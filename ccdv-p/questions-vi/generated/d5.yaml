@@ -1,0 +1,275 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "Một nhóm xây dựng golden set cho trợ lý hỗ trợ bằng cách tự viết tay 100 câu hỏi thân thiện, dễ dàng. Các lỗi production liên quan đến cách diễn đạt bất thường và trạng thái tài khoản hiếm gặp mà bộ câu hỏi không bao giờ đề cập đến. Nên xây dựng golden set như thế nào?"
+    options:
+      - "Từ những câu hỏi ngắn nhất, để giữ cho các lần chạy đánh giá nhanh."
+      - "Từ các câu hỏi do model tạo ra mà prompt hiện tại đã trả lời tốt."
+      - "Từ traffic thực tế, bao gồm các trường hợp hiếm gặp và khó theo tỷ lệ đã biết."
+      - "Từ những câu hỏi mà product manager cho là quan trọng nhất."
+    correct: [C]
+    explanation: "Golden set nên được lấy từ traffic thực tế, bao gồm các trường hợp hiếm gặp và khó theo tỷ lệ đã biết."
+    why_not:
+      A: "Độ ngắn không phản ánh đầu vào thực tế."
+      B: "Những câu hỏi mà prompt đã xử lý được sẽ không phát lộ điểm yếu."
+      D: "Ưu tiên của stakeholder không phản ánh traffic thực tế."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-002"
+    stem: "Một nhóm chỉ chạy bộ đánh giá trước các lần phát hành lớn. Một lần chỉnh sửa mô tả tool nhỏ tuần trước đã làm hỏng việc lựa chọn tool cho một workflow và không ai chú ý trong nhiều ngày. Bộ regression suite nên chạy khi nào?"
+    options:
+      - "Chỉ sau khi thay đổi phiên bản model."
+      - "Chỉ khi người dùng báo cáo regression."
+      - "Mỗi quý, cùng với một lần review thủ công."
+      - "Với mỗi thay đổi về prompt, model, tool, hoặc agent."
+    correct: [D]
+    explanation: "Regression suite chạy với mỗi thay đổi về prompt, model, tool, hoặc agent."
+    why_not:
+      A: "Chỉnh sửa tool và prompt cũng có thể gây ra regression."
+      B: "Chờ báo cáo có nghĩa là phát hiện regression sau khi đã gây hại."
+      C: "Chạy theo quý sẽ bỏ sót các regression tuần qua tuần."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-003"
+    stem: "Một extraction agent chỉ được kiểm tra xem văn bản cuối của nó có trông ổn không. Trong production, đôi khi nó trả về JSON không qua được schema downstream, hoặc gọi nhầm tool. Nên thêm loại kiểm tra nào vào offline suite?"
+    options:
+      - "So sánh với điểm trung bình của tháng trước."
+      - "Rubric dài hơn đánh giá phong cách và giọng văn."
+      - "Các kiểm tra hành vi như tính hợp lệ của schema và tool được gọi đúng."
+      - "Đếm số ký tự trong mỗi response."
+    correct: [C]
+    explanation: "Các kiểm tra hành vi bao gồm tính hợp lệ của schema, tool được gọi đúng, trích dẫn có mặt, và từ chối ở những nơi mong đợi."
+    why_not:
+      A: "So sánh điểm không xác minh các hành vi cụ thể."
+      B: "Đánh giá phong cách không phát hiện lỗi schema hay tool."
+      D: "Độ dài không phải kiểm tra tính đúng đắn hành vi."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-004"
+    stem: "Một hệ thống Q&A có nền tảng đưa ra câu trả lời nghe có vẻ đúng, nhưng người review không thể biết chúng có đến từ các tài liệu được truy xuất hay không. Đánh giá nên bao gồm những thước đo nào?"
+    options:
+      - "Độ dài response và mức độ đọc, đo cho mỗi câu trả lời trong bộ."
+      - "Precision và recall của truy xuất, và tính có cơ sở của câu trả lời."
+      - "Chi phí token mỗi câu trả lời, đo trên tất cả các trường hợp trong bộ."
+      - "Phân vị độ trễ theo route, đo trên tất cả các trường hợp trong bộ."
+    correct: [B]
+    explanation: "Đánh giá offline bao gồm precision và recall của truy xuất và tính có cơ sở của câu trả lời."
+    why_not:
+      A: "Những thứ này mô tả phong cách, không phải tính có cơ sở."
+      C: "Chi phí không cho thấy câu trả lời có được hỗ trợ hay không."
+      D: "Độ trễ không phải thước đo chất lượng cho tính có cơ sở."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-005"
+    stem: "Một prompt mới nâng điểm đánh giá trung bình từ 88 lên 90, nhưng phần câu hỏi thanh toán giảm từ 91 xuống 70. Điều kiện phát hành của nhóm chỉ kiểm tra điểm trung bình. Hướng dẫn khuyến nghị điều gì?"
+    options:
+      - "Tiêu chí phát hành trong đó không phần nào được phép regression quá ngưỡng, bất kể điểm trung bình."
+      - "Xóa phần thanh toán khỏi bộ, vì đó là thiểu số traffic."
+      - "Mục tiêu trung bình tổng thể cao hơn, như 92, mà mỗi lần phát hành phải đạt."
+      - "Một kỹ sư kiểm tra thủ công năm đầu ra ngẫu nhiên trước mỗi lần phát hành."
+    correct: [A]
+    explanation: "CI/CD gate cần tiêu chí phát hành trong đó không phần nào regression quá ngưỡng, bất kể điểm trung bình. Điểm trung bình che giấu phần đang thất bại là anti-pattern được liệt kê."
+    why_not:
+      B: "Xóa phần đó che giấu regression thay vì ngăn chặn nó."
+      C: "Mục tiêu trung bình cao hơn vẫn có thể che giấu một phần đang thất bại."
+      D: "Kiểm tra thủ công năm đầu ra không phải gate hệ thống."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-006"
+    stem: "Một nhóm dán một số câu hỏi eval cùng câu trả lời lý tưởng vào prompt production như các ví dụ few-shot. Điểm tăng nhưng chất lượng production không thay đổi. Vấn đề tính hợp lệ của bộ này là gì?"
+    options:
+      - "Khoảng trống bao phủ, vì các loại đầu vào mới không có trường hợp trong bộ."
+      - "Nhiễm bẩn, vì các trường hợp kiểm tra đã rò rỉ vào prompt hoặc ví dụ."
+      - "Judge drift, vì model judge đã được thay đổi giữa hai lần phát hành."
+      - "Bão hòa, vì mọi trường hợp trong bộ đều vượt qua mọi lần phát hành."
+    correct: [B]
+    explanation: "Nhiễm bẩn là các trường hợp kiểm tra rò rỉ vào prompt hoặc ví dụ, làm phồng điểm mà không cải thiện hành vi thực tế."
+    why_not:
+      A: "Khoảng trống bao phủ là về các trường hợp còn thiếu cho tính năng mới."
+      C: "Không có gì trong kịch bản thay đổi judge."
+      D: "Bão hòa mô tả mọi thứ đều đạt điểm tối đa nên bộ ngừng phân biệt."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-007"
+    stem: "Một eval suite đã đạt 100% trong mỗi mười lần phát hành gần đây, nhưng các kỹ sư tin rằng chất lượng thay đổi giữa chúng. Vấn đề có khả năng nhất là gì?"
+    options:
+      - "Bão hòa: bộ không còn phân biệt được giữa các phiên bản tốt và xấu."
+      - "Nhiễm bẩn: judge đã thấy câu trả lời cho các trường hợp trong bộ trước rồi."
+      - "Position bias: judge ưu tiên câu trả lời nào được hiển thị cho nó trước."
+      - "Judge drift: model judge đã được thay thế bằng phiên bản mới hơn của chính nó."
+    correct: [A]
+    explanation: "Bão hòa là mọi thứ đều đạt 100%, nên bộ không còn phân biệt được nữa. Cách khắc phục là làm mới bộ với các trường hợp khó hơn."
+    why_not:
+      B: "Nhiễm bẩn là sự rò rỉ riêng biệt của các trường hợp vào prompt, và bằng chứng ở đây chỉ là điểm trần."
+      C: "Position bias áp dụng cho so sánh theo cặp."
+      D: "Không có bằng chứng nào trong tình huống này chỉ ra sự thay đổi judge."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-008"
+    stem: "Một công ty ra mắt tính năng nhập liệu bằng giọng nói mới, và eval suite của họ không có bản ghi âm giọng nói nào. Điểm vẫn cao trong khi người dùng giọng nói báo cáo vấn đề. Đây là vấn đề gì, và cách khắc phục là gì?"
+    options:
+      - "Nhiễm bẩn, khắc phục bằng cách ẩn bộ khỏi các kỹ sư."
+      - "Bão hòa, khắc phục bằng cách xóa các trường hợp dễ nhất."
+      - "Khoảng trống bao phủ, khắc phục bằng cách thêm các trường hợp cho tính năng và loại đầu vào mới."
+      - "Judge drift, khắc phục bằng cách hiệu chỉnh lại trên model mới."
+    correct: [C]
+    explanation: "Khoảng trống bao phủ là các tính năng mới và loại đầu vào không có trường hợp. Hãy làm mới và mở rộng bộ khi sản phẩm thay đổi."
+    why_not:
+      A: "Không có sự rò rỉ trường hợp kiểm tra nào được mô tả."
+      B: "Xóa trường hợp không thêm bao phủ giọng nói."
+      D: "Judge không thay đổi trong kịch bản này."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-009"
+    stem: "Một nhóm muốn một con số cho thấy LLM judge của họ đồng thuận với nhãn của con người ở mức nào, có điều chỉnh cho sự đồng thuận xảy ra do ngẫu nhiên. Hướng dẫn gọi tên thước đo nào?"
+    options:
+      - "Độ dài response trung bình của judge."
+      - "Phương sai độ trễ giữa các lần chạy."
+      - "Phần trăm đồng thuận thô."
+      - "Cohen's kappa."
+    correct: [D]
+    explanation: "Sự đồng thuận với nhãn của con người được đo bằng thống kê độ tin cậy giữa các rater như Cohen's kappa, có điều chỉnh cho sự đồng thuận do ngẫu nhiên."
+    why_not:
+      A: "Độ dài không nói lên gì về sự đồng thuận."
+      B: "Phương sai độ trễ không phải thước đo độ tin cậy của judge."
+      C: "Phần trăm đồng thuận thô không điều chỉnh cho ngẫu nhiên."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-010"
+    stem: "Một judge trả về điểm từ 1 đến 10 thuần túy không có giải thích, và điểm có vẻ tùy tiện. Hướng dẫn khuyến nghị những thực hành thiết kế rubric nào?"
+    options:
+      - "Tiêu chí cụ thể, thang điểm rõ ràng, câu bằng chứng mỗi điểm, và lý luận trước khi cho điểm."
+      - "Bỏ thang điểm hoàn toàn để judge tự chọn phạm vi điểm của mình."
+      - "Tăng số điểm có thể lên một trăm điểm để chi tiết hơn."
+      - "Yêu cầu một ấn tượng toàn diện duy nhất để tránh ràng buộc quá nhiều judge."
+    correct: [A]
+    explanation: "Thiết kế rubric dùng tiêu chí cụ thể, thang điểm rõ ràng, câu bằng chứng mỗi điểm, và grader lý luận trước khi cho điểm."
+    why_not:
+      B: "Thang điểm không xác định làm tăng tính tùy tiện."
+      C: "Thang điểm chi tiết hơn không thêm bằng chứng hay tiêu chí."
+      D: "Ấn tượng toàn diện duy nhất là thiết kế mơ hồ cần tránh."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-011"
+    stem: "Trong so sánh theo cặp, judge chọn câu trả lời đầu tiên 70% thời gian bất kể chất lượng. Nhóm nên kiểm soát điều này như thế nào?"
+    options:
+      - "Yêu cầu judge trong prompt bỏ qua thứ tự."
+      - "Luôn hiển thị phiên bản mới trước để nhất quán."
+      - "Chọn phán quyết mà judge đưa ra trong lần chạy đầu tiên."
+      - "Ngẫu nhiên hóa hoặc hoán đổi thứ tự và chỉ giữ các phán quyết nhất quán."
+    correct: [D]
+    explanation: "Đối với ảnh hưởng vị trí trong so sánh theo cặp, hãy ngẫu nhiên hóa hoặc hoán đổi thứ tự và chỉ giữ các phán quyết nhất quán."
+    why_not:
+      A: "Yêu cầu trong prompt không loại bỏ được bias."
+      B: "Thứ tự cố định đưa bias vào mọi kết quả."
+      C: "Lần chạy đầu tiên mang cùng ảnh hưởng vị trí."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-012"
+    stem: "Một nhóm đang thay thế model judge của họ bằng model mới hơn. Hiệu chỉnh hiện tại cho thấy sự đồng thuận tốt với nhãn của con người. Điều gì nên xảy ra?"
+    options:
+      - "Bỏ qua hiệu chỉnh, vì model mới hơn luôn chính xác hơn."
+      - "Chỉ hiệu chỉnh nếu điểm giảm sau khi chuyển đổi."
+      - "Hiệu chỉnh lại judge với nhãn của con người khi model judge thay đổi."
+      - "Tái sử dụng hiệu chỉnh cũ, vì rubric không thay đổi."
+    correct: [C]
+    explanation: "Judge drift qua các phiên bản có nghĩa là bạn hiệu chỉnh lại khi model judge thay đổi."
+    why_not:
+      A: "Mới hơn không có nghĩa là đồng thuận với nhãn của bạn."
+      B: "Chờ cho đến khi điểm giảm có thể bỏ sót việc cho điểm đã thay đổi nhưng vẫn trông hợp lý."
+      D: "Hiệu chỉnh cũ đo một judge khác."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-013"
+    stem: "Một judge mới vừa được xây dựng và chưa được so sánh với nhãn của con người. Một thành viên nhóm muốn nó chặn các lần phát hành bắt đầu từ ngày mai. Hướng dẫn nói gì?"
+    options:
+      - "Cho nó quyền gate sau khi đã chạy 10 lần phát hành mà không gặp sự cố."
+      - "Chỉ cấp quyền gate sau khi sự đồng thuận với con người đạt mức chấp nhận được."
+      - "Cho nó quyền gate ngay lập tức, vì judge rẻ hơn người review."
+      - "Cho nó quyền gate chỉ với các tính năng ít quan trọng nhất."
+    correct: [B]
+    explanation: "Quyền gate chờ đến khi sự đồng thuận đạt mức chấp nhận được. Gate điều khiển bởi judge chưa hiệu chỉnh vượt qua mọi thứ hoặc chặn mọi thứ vì lý do sai."
+    why_not:
+      A: "Chạy mà không gặp sự cố không nói lên gì về sự đồng thuận."
+      C: "Chi phí không phải thước đo tính hợp lệ."
+      D: "Ít quan trọng hơn không làm cho phán quyết chưa hiệu chỉnh đáng tin cậy."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-014"
+    stem: "Một nhóm muốn so sánh hai prompt trên traffic thực và quyết định với sự tự tin cái nào tốt hơn. Hướng dẫn mô tả thiết kế nào?"
+    options:
+      - "Chọn prompt đạt điểm cao hơn trên offline suite."
+      - "Ship cả hai prompt cho tất cả mọi người và hỏi support họ ưa cái nào."
+      - "A/B test với metric và cỡ mẫu được xác định trước."
+      - "Chỉ so sánh chi phí token của hai prompt."
+    correct: [C]
+    explanation: "Đo lường chất lượng online dùng A/B test với metric và cỡ mẫu được xác định trước, cùng với grading lấy mẫu và vòng phản hồi."
+    why_not:
+      A: "Offline suite bỏ sót những gì người dùng thực sự làm."
+      B: "Sở thích giai thoại không phải so sánh có kiểm soát."
+      D: "Chi phí không cho thấy chất lượng."
+    source: "5.3 Online quality measurement"
+
+  - id: "g-d5-015"
+    stem: "Một nhóm có ba sản phẩm: bộ trích xuất trường hóa đơn, bộ tạo nội dung marketing, và FAQ bot có cơ sở từ truy xuất. Cặp sản phẩm và metric online nào theo đúng hướng dẫn?"
+    options:
+      - "Extractor: rubric score; copy generator: field-level accuracy; FAQ bot: step count."
+      - "Cả ba: độ dài response trung bình."
+      - "Extractor: groundedness; copy generator: task success; FAQ bot: field-level accuracy."
+      - "Extractor: field-level accuracy; copy generator: rubric scores; FAQ bot: groundedness."
+    correct: [D]
+    explanation: "Khớp metric với tác vụ: field-level accuracy cho trích xuất, rubric scores cho tạo nội dung, task success và số bước cho agent, groundedness cho câu trả lời có cơ sở."
+    why_not:
+      A: "Hoán đổi metric cho trích xuất và tạo nội dung, và áp dụng bước của agent cho FAQ bot."
+      B: "Độ dài không phải metric phù hợp cho bất kỳ cái nào trong số chúng."
+      C: "Gán groundedness cho trích xuất và field accuracy cho FAQ bot."
+    source: "5.3 Online quality measurement"
+
+  - id: "g-d5-016"
+    stem: "Một nhóm kiểm soát bias của judge trong so sánh theo cặp. Chọn HAI thực hành từ hướng dẫn."
+    options:
+      - "Kiểm soát độ dài, vì câu trả lời dài hơn có thể đạt điểm cao hơn."
+      - "Luôn trình bày câu trả lời baseline trước."
+      - "Dùng cùng model cho cả generator và judge."
+      - "Ưu tiên judge từ model khác với model đang được chấm điểm."
+      - "Ẩn rubric khỏi judge để nó không bị thiên lệch."
+    correct: [A, D]
+    explanation: "Hướng dẫn khuyên kiểm soát độ dài và ưu tiên judge từ model khác với model đang được chấm điểm, cùng với hoán đổi thứ tự."
+    why_not:
+      B: "Thứ tự cố định củng cố position bias."
+      C: "Dùng cùng model cho cả hai là điều hướng dẫn khuyên tránh."
+      E: "Rubric cụ thể là một phần của thiết kế judge tốt."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-017"
+    stem: "Một nhóm xem xét lý do tại sao eval suite của họ ngừng hữu ích sau một năm. Chọn HAI vấn đề tính hợp lệ của bộ mà hướng dẫn đặt tên."
+    options:
+      - "Sử dụng quá nhiều traffic thực tế trong golden set."
+      - "Dùng schema check làm behavioral check."
+      - "Quá nhiều người review gán nhãn các trường hợp."
+      - "Bão hòa, nơi mọi trường hợp đạt 100% và không có gì phân biệt."
+      - "Khoảng trống bao phủ, nơi các tính năng và loại đầu vào mới không có trường hợp."
+    correct: [D, E]
+    explanation: "Hướng dẫn đặt tên nhiễm bẩn, bão hòa, và khoảng trống bao phủ là các vấn đề tính hợp lệ của bộ."
+    why_not:
+      A: "Traffic thực tế là nguồn được khuyến nghị cho golden set."
+      B: "Schema check được liệt kê là behavioral check hợp lệ."
+      C: "Nhiều gán nhãn của con người hơn không phải vấn đề tính hợp lệ."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-018"
+    stem: "Một nhóm muốn đo lường chất lượng trên traffic thực sau khi ra mắt. Chọn HAI thực hành từ hướng dẫn."
+    options:
+      - "Lấy mẫu traffic production để chấm điểm."
+      - "Chỉ chấm điểm các trường hợp từ golden set gốc."
+      - "Kết nối các tín hiệu phản hồi như thumbs, corrections, và escalations vào eval set."
+      - "Chờ đo lường cho đến sau lần nâng cấp model tiếp theo."
+      - "Chỉ đo độ dài response trung bình."
+    correct: [A, C]
+    explanation: "Chất lượng online dùng traffic production được lấy mẫu để chấm điểm, A/B test, và vòng phản hồi đưa vào eval set."
+    why_not:
+      B: "Golden set gốc không thể phản ánh những gì người dùng thực làm."
+      D: "Trì hoãn để chất lượng không được đo lường."
+      E: "Độ dài không phải thước đo chất lượng."
+    source: "5.3 Online quality measurement"
