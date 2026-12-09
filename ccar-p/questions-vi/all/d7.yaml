@@ -1,0 +1,129 @@
+# Domain 7: Developer Productivity and Operational Enablement. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 7
+"questions":
+- "id": "d7-028"
+  "stem": "Claude Code chạy trong CI pipeline của bạn, và cả nhóm đồng ý rằng nó không bao giờ được chạy git push hoặc curl ở bất kỳ nơi nào repository được sử dụng. Hạn chế này nên được đặt ở đâu?"
+  "options":
+  - "Một chỉ dẫn `CLAUDE.md` ở đầu repository nêu rõ không bao giờ chạy git push hoặc gọi curl"
+  - "Các quy tắc từ chối trong cài đặt dự án đã được commit, chẳng hạn như `Bash(git push *)` và `Bash(curl *)`"
+  - "Một trang wiki liệt kê các lệnh mà Claude Code không bao giờ được chạy trong bất kỳ pipeline nào"
+  - "File `~/.claude/settings.json` của mỗi developer, được thiết lập trong quá trình onboarding cho cả nhóm"
+  "correct":
+  - "B"
+  "explanation": "Các quy tắc phân quyền trong cài đặt dự án được kiểm soát phiên bản sẽ áp dụng ở mọi nơi repository chạy, kể cả CI, và client thực thi chúng (B). Cài đặt người dùng (D) không tiếp cận được CI hay các developer khác. `CLAUDE.md` (A) là hướng dẫn mà model cân nhắc. Một wiki (C) vô hình với công cụ."
+- "id": "d7-029"
+  "stem": "Một nhóm platform đã xây dựng một code-review subagent và một release-notes skill mà mọi repository trong công ty đều nên dùng, với cùng một phiên bản. Cách tốt nhất để phân phối chúng là gì?"
+  "options":
+  - "Đăng văn bản prompt lên kênh chat để các developer tự sao chép vào cài đặt của họ"
+  - "Yêu cầu mỗi developer tự sao chép các file vào thư mục `~/.claude/` của họ trong quá trình onboarding"
+  - "Dán cả hai định nghĩa vào `CLAUDE.md` của mọi repository, để mỗi dự án mang theo chúng"
+  - "Đóng gói chúng thành plugin, hoặc triển khai qua managed settings, để mọi người đều dùng một phiên bản"
+  "correct":
+  - "D"
+  "explanation": "Plugin đóng gói skill và subagent để phân phối, và managed settings có thể đẩy chúng cho toàn bộ tổ chức, giúp duy trì một phiên bản duy nhất (D). Phân phối bằng cách sao chép (A, B) sẽ bị lệch phiên bản ngay khi bản gốc thay đổi. `CLAUDE.md` (C) chứa các chỉ dẫn luôn bật và không thể định nghĩa một subagent hay một skill theo yêu cầu."
+- "id": "d7-030"
+  "stem": "Một nhóm áp dụng Claude Code đã cấu hình repository sao cho các pull request do Claude viết sẽ tự động được merge khi CI pass. Một sự cố production được truy nguyên về một trong những lần merge đó, và không ai trong nhóm có thể giải thích thay đổi đó. Biện pháp kiểm soát nào giúp khôi phục quyền sở hữu code cho con người?"
+  "options":
+  - "Nhờ một phiên Claude thứ hai review từng pull request trước khi nó được merge vào nhánh chính"
+  - "Gắn nhãn các pull request do AI viết để dễ tìm sau khi xảy ra sự cố"
+  - "Yêu cầu một người review được chỉ định đích danh phê duyệt mọi pull request, kể cả những cái do AI viết"
+  - "Nâng ngưỡng độ phủ kiểm thử cho các pull request do AI viết trước khi chúng có thể được merge"
+  "correct":
+  - "C"
+  "explanation": "Quyền sở hữu có nghĩa là một người phê duyệt và chịu trách nhiệm về mỗi thay đổi trước khi nó được merge (C). Một AI reviewer (A) thêm một bước kiểm tra mà không thêm trách nhiệm giải trình. Độ phủ cao hơn (D) bắt được nhiều lỗi hơn nhưng vẫn không có ai sở hữu thay đổi đó. Nhãn (B) giúp sau khi sự cố xảy ra và không làm gì trước đó."
+- "id": "enk-057"
+  "stem": "Bộ phận bảo mật yêu cầu không có developer nào được chạy Claude Code ở chế độ bỏ qua phân quyền hoặc kết nối các MCP server chưa được phê duyệt. Điều này nên được cấu hình ở đâu?"
+  "options":
+  - "Trong file CLAUDE.md của từng repository."
+  - "Trong managed (enterprise) settings được triển khai đến mọi máy."
+  - "Trong file ~/.claude/settings.json của từng developer."
+  - "Trong checklist onboarding trên wiki của nhóm."
+  "correct":
+  - "B"
+  "explanation": "Managed settings được ưu tiên hơn và không thể bị ghi đè bởi người dùng hay dự án."
+  "why_not":
+    "A": "Hướng dẫn, không phải thực thi."
+    "C": "Developer có thể thay đổi file của chính họ."
+    "D": "Tài liệu không phải thực thi."
+- "id": "enk-058"
+  "stem": "Phiên Claude Code của nhân viên mới bỏ qua các quy ước kiểm thử của repo, trong khi phiên của nhân viên kỳ cựu lại tuân theo chúng. Nhân viên kỳ cựu giữ các quy ước trong file ~/.claude/CLAUDE.md của họ. Cách khắc phục là gì?"
+  "options":
+  - "Yêu cầu mỗi nhân viên mới sao chép file CLAUDE.md cá nhân của một nhân viên kỳ cựu."
+  - "Chuyển nhân viên mới sang model có năng lực hơn."
+  - "Thêm các quy ước vào file cài đặt cục bộ của mỗi developer."
+  - "Chuyển các quy ước vào CLAUDE.md cấp dự án được commit vào repository."
+  "correct":
+  - "D"
+  "explanation": "Các quy ước của nhóm nên ở phạm vi dự án dùng chung để mọi phiên trong repo đều nhận được chúng."
+  "why_not":
+    "A": "Thủ công và sẽ bị lệch theo thời gian."
+    "B": "Model mạnh hơn không thể tuân theo các quy ước mà nó không bao giờ thấy."
+    "C": "Lại là phạm vi cá nhân."
+- "id": "enk-059"
+  "stem": "Một nhóm muốn Claude review mọi pull request tự động, với đầu ra có cấu trúc để bot đăng lên dưới dạng comment. Cài đặt tốt nhất là gì?"
+  "options":
+  - "Chạy Claude Code ở chế độ headless trong CI (ví dụ qua GitHub Action) với đầu ra JSON và danh sách tool được phép có phạm vi. Con người vẫn phê duyệt merge."
+  - "Yêu cầu developer dán từng diff vào phiên chat và sao chép lại review."
+  - "Để phiên đã viết code tự review và merge pull request của nó."
+  - "Chạy phiên Claude Code tương tác trên server dùng chung mà cả nhóm thay nhau sử dụng."
+  "correct":
+  - "A"
+  "explanation": "Chế độ headless được thiết kế cho CI. Đầu ra có cấu trúc cung cấp cho bot, và phê duyệt của con người giữ kỷ luật review."
+  "why_not":
+    "B": "Thủ công và không nhất quán."
+    "C": "Tác giả chia sẻ điểm mù của chính mình. Hãy dùng người review độc lập."
+    "D": "Không tự động."
+- "id": "enk-060"
+  "stem": "Câu trả lời của agent production giảm chất lượng qua đêm, và các kỹ sư trực ca phải gọi cho kiến trúc sư mỗi lần. Cách khắc phục lâu dài tốt nhất là gì?"
+  "options":
+  - "Giữ kiến trúc sư trong lịch trực ca thường xuyên."
+  - "Chuyển agent sang model có năng lực hơn."
+  - "Xây dựng runbook ánh xạ triệu chứng đến nguyên nhân kiến trúc (retrieval, phiên bản prompt, thay đổi model, lỗi tool), cùng với trace, dashboard, và lệnh eval mà cả nhóm có thể chạy."
+  - "Tự động tắt agent bất cứ khi nào chất lượng giảm."
+  "correct":
+  - "C"
+  "explanation": "Kết nối triệu chứng với nguyên nhân và trang bị công cụ cho nhóm giúp xây dựng sự tự chủ."
+  "why_not":
+    "A": "Hệ thống vẫn phụ thuộc vào một người."
+    "B": "Model mạnh hơn mà không có chẩn đoán."
+    "D": "Phản ứng thái quá và không xây dựng được năng lực."
+- "id": "ameyamg-q17"
+  "stem": "Một studio ứng dụng di động 12 người đã áp dụng Claude Code, nhưng mỗi kỹ sư duy trì cấu hình riêng: quy ước code khác nhau giữa các phiên, và đầu ra của trợ lý tuân theo các mẫu khác nhau tùy vào người chạy. Tech lead muốn mọi phiên đều bắt đầu từ cùng một ngữ cảnh dự án. Cách tiếp cận nào là TỐT NHẤT?"
+  "options":
+  - "Đăng các quy ước của nhóm lên wiki nội bộ và yêu cầu kỹ sư dán các phần liên quan vào mỗi prompt"
+  - "Commit một file CLAUDE.md cấp dự án vào repository ghi lại các quy ước và chỉ dẫn thường trực, để mọi phiên đều tải cùng một baseline"
+  - "Nâng cấp toàn bộ nhóm lên model có năng lực nhất để chất lượng đầu ra không còn phụ thuộc vào cài đặt cá nhân"
+  - "Yêu cầu mỗi kỹ sư tiếp tục tinh chỉnh cấu hình global cá nhân của họ cho đến khi đầu ra hội tụ"
+  "correct":
+  - "B"
+  "explanation": "CLAUDE.md là file markdown được tải ở đầu mỗi phiên Claude Code, nên một file cấp dự án được commit vào repository cho mọi kỹ sư cùng các chỉ dẫn và quy ước thường trực — một baseline mà cả nhóm có thể review, quản lý phiên bản, và cải thiện một lần cho tất cả. Trang wiki phụ thuộc vào việc mỗi người nhớ dán nó và sẽ bị lệch ngay lập tức. Model có năng lực hơn không thể cung cấp các quy ước dự án mà nó chưa bao giờ được cung cấp. Cấu hình cá nhân chính là các cài đặt cá nhân drifting đang gây ra sự không nhất quán ngay từ đầu."
+- "id": "ameyamg-q18"
+  "stem": "Một SRE trực ca nhận cảnh báo: độ trễ p95 trên trợ lý nội bộ được hỗ trợ bởi Claude đã tăng gấp ba kể từ hôm qua, trong khi không có lần triển khai nào trong khoảng thời gian đó. Hành động nào SRE nên thực hiện TRƯỚC TIÊN?"
+  "options":
+  - "Chuyển sang tier model nhanh hơn để khôi phục độ trễ, rồi điều tra nguyên nhân sau"
+  - "Khởi động lại các dịch vụ của trợ lý và chờ xem liệu độ trễ có tự phục hồi không"
+  - "Lấy request trace và telemetry để tìm span chậm nhất — kiểm tra số lượng token mỗi request, lần gọi tool chậm nhất, và hành vi cache hit"
+  - "Thêm retry với exponential backoff để người dùng được bảo vệ khỏi các request chậm"
+  "correct":
+  - "C"
+  "explanation": "Tình trạng tăng độ trễ mà không có lần triển khai thường do tăng kích thước context, một tool downstream bị chậm, hoặc cache ngừng hit, và request trace giúp xác định span nào thực sự chậm trước khi thay đổi bất cứ thứ gì. Chuyển tier model giải quyết nguyên nhân chưa được xác nhận và không có tác dụng nếu bottleneck là lần gọi tool chậm. Khởi động lại là phỏng đoán và phá hủy cơ hội quan sát trạng thái lỗi. Retry giải quyết lỗi, không phải các request chậm đồng đều, và tăng thêm tải lên vấn đề."
+- "id": "ameyamg-q19"
+  "stem": "Chính sách của nhóm healthtech yêu cầu một script scrub PHI phải chạy trước mỗi commit mà Claude Code thực hiện. Quy tắc được viết nổi bật trong CLAUDE.md, nhưng các cuộc audit vẫn tiếp tục phát hiện các commit mà script không bao giờ chạy. Cách khắc phục TỐT NHẤT là gì?"
+  "options":
+  - "Thực thi một kiểm tra pre-commit được bảo vệ, fail-closed bao phủ mọi đường dẫn commit được phép, dùng hook phù hợp nếu được hỗ trợ và ngăn agent bỏ qua hoặc thay đổi cổng kiểm soát"
+  - "Chuyển chỉ dẫn lên đầu CLAUDE.md và viết lại bằng ngôn ngữ mạnh mẽ, rõ ràng hơn"
+  - "Chuyển nhóm sang model có năng lực hơn để tuân theo các chỉ dẫn thường trực đáng tin cậy hơn"
+  - "Yêu cầu developer theo dõi từng commit và chạy scrubber thủ công bất cứ khi nào Claude quên"
+  "correct":
+  - "A"
+  "explanation": "Một kiểm tra bắt buộc phải nằm trong ranh giới thực thi trước commit, không chỉ trong các chỉ dẫn thường trực. Hook có thể chạy kiểm tra, nhưng độ phủ, xử lý lỗi và bảo vệ khỏi việc bỏ qua hoặc sửa đổi phải được xác minh; sự tồn tại của hook đơn thuần không phải là bảo đảm. Văn xuôi mạnh hơn, model khác và giám sát thủ công không làm cho kiểm tra trở thành bắt buộc. Ngay cả một scrubber được thực thi đáng tin cậy vẫn cần xác nhận cho các mẫu PHI mà nó được thiết kế để phát hiện."
+- "id": "ameyamg-q20"
+  "stem": "Một nhóm release-engineering viễn thông chạy Claude Code theo chế độ headless trong CI để soạn thảo release notes và ghi kết quả vào một đường dẫn artifact được phê duyệt. Bảo mật yêu cầu không có phê duyệt tương tác và cấm thực thi bên ngoài bộ tool/lệnh được phê duyệt tường minh. Thiết kế chính sách phân quyền nào đáp ứng TỐT NHẤT cả hai yêu cầu?"
+  "options":
+  - "Vô hiệu hóa kiểm tra phân quyền vì môi trường CI được tin cậy"
+  - "Dùng chính sách phê duyệt tương tác và nhờ người vận hành trả lời các prompt"
+  - "Dùng chính sách chỉ đọc không thể ghi artifact cần thiết"
+  - "Thực thi bộ tool/lệnh được phép tường minh và đường dẫn đầu ra, từ chối các thao tác ngoài phạm vi mà không cần prompt, và bảo vệ chính sách khỏi bị job sửa đổi"
+  "correct":
+  - "D"
+  "explanation": "CI cần cả xử lý không tương tác lẫn ranh giới năng lực được thực thi. Phân quyền có phạm vi tường minh, từ chối các thao tác khác và chính sách được bảo vệ cung cấp thiết kế đó. Vô hiệu hóa kiểm tra loại bỏ ranh giới; phê duyệt tương tác vi phạm yêu cầu headless; và quyền truy cập chỉ đọc không thể ghi artifact được yêu cầu tường minh ở đây. Chỉ từ chối các hành động sẽ gây ra prompt không phải bằng chứng rằng mọi hành động được phép ngầm định cũng đã được loại trừ. Hãy xác minh hành vi của client đã cài đặt thay vì suy luận sự giới hạn hoàn toàn từ tên chế độ."
