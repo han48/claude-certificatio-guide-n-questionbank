@@ -1,0 +1,396 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "Một trợ lý chính sách vượt qua bộ đánh giá chỉ chấm điểm theo độ chính xác so với câu trả lời có nhãn. Trong production, nó đưa ra câu trả lời trôi chảy trích dẫn một quy tắc không xuất hiện trong bất kỳ tài liệu nào được truy xuất. Bộ đánh giá thiếu chỉ số nào?"
+    options:
+      - "Groundedness: liệu mọi khẳng định có thể truy ngược về văn bản đã truy xuất hay không."
+      - "Phân vị độ trễ, chẳng hạn thời gian phản hồi p95 và p99."
+      - "Chi phí mỗi yêu cầu, đo bằng token mỗi tác vụ."
+      - "Thời gian đến token đầu tiên trên các phản hồi được stream."
+    correct: [A]
+    explanation: "Bộ đánh giá chỉ chấm độ chính xác không thể phát hiện câu trả lời trôi chảy nhưng thiếu căn cứ. Groundedness đo lường liệu câu trả lời có được hỗ trợ bởi các nguồn hay không."
+    why_not:
+      B: "Phân vị độ trễ đo tốc độ, không phải các khẳng định thiếu căn cứ."
+      C: "Chỉ số chi phí phát hiện vượt ngân sách, không phải câu trả lời thiếu căn cứ."
+      D: "Thời gian đến token đầu tiên là chỉ số về khả năng phản hồi."
+    source: "5.1 Coverage gaps: metrics match failures"
+
+  - id: "g-d4-002"
+    stem: "Một bot hỗ trợ làm theo các chỉ dẫn ẩn trong tệp PDF do khách hàng tải lên và tiết lộ bảng giá nội bộ. Bộ đánh giá chưa bao giờ bao gồm các tài liệu thù địch. Biện pháp nào bị thiếu?"
+    options:
+      - "Độ chính xác so với tập dữ liệu có nhãn gồm các ticket thông thường."
+      - "Tỷ lệ vượt qua kiểm tra bảo mật đối với các tấn công đã biết, chạy trên các đầu vào đối nghịch."
+      - "Chi phí mỗi yêu cầu, theo dõi trên từng khách hàng và mọi route model."
+      - "Phân vị độ trễ, theo dõi theo từng bước."
+    correct: [B]
+    explanation: "Injection và rò rỉ dữ liệu được đo bằng tỷ lệ vượt qua kiểm tra bảo mật đối với các tấn công đã biết. Bộ đánh giá chưa bao giờ chạy đầu vào đối nghịch thì không thể phát hiện injection."
+    why_not:
+      A: "Độ chính xác trên ticket thông thường không kiểm tra các tấn công."
+      C: "Theo dõi chi phí không phát hiện dữ liệu bị rò rỉ."
+      D: "Độ trễ không liên quan đến injection."
+    source: "5.1 Coverage gaps: metrics match failures"
+
+  - id: "g-d4-003"
+    stem: "Người dùng phàn nàn rằng một trợ lý soạn thảo bị chậm vào giờ cao điểm, dù thời gian phản hồi trung bình trong báo cáo trông ổn. Chỉ số nào tiết lộ vấn đề đuôi phân phối này?"
+    options:
+      - "Độ chính xác so với tập dữ liệu có nhãn từ ticket tháng trước."
+      - "Groundedness của các khẳng định trong mỗi câu trả lời."
+      - "Phân vị độ trễ (p95/p99) và thời gian đến token đầu tiên."
+      - "Tỷ lệ vi phạm an toàn trên các tập đối nghịch."
+    correct: [C]
+    explanation: "Phản hồi chậm được đo bằng phân vị độ trễ (p95/p99) và thời gian đến token đầu tiên, những chỉ số này phơi bày hành vi đuôi mà giá trị trung bình che giấu."
+    why_not:
+      A: "Độ chính xác không đo tốc độ."
+      B: "Groundedness liên quan đến sự hỗ trợ từ nguồn."
+      D: "Tỷ lệ vi phạm an toàn đo đầu ra có hại."
+    source: "5.1 Coverage gaps: metrics match failures"
+
+  - id: "g-d4-004"
+    stem: "Một kiến trúc sư thiết kế bộ đánh giá để quyết định có nên chuyển hệ thống xử lý yêu cầu bồi thường sang model rẻ hơn hay không. Tiêu chí thành công nên được lấy từ đâu?"
+    options:
+      - "Điểm benchmark mà nhà cung cấp model công bố."
+      - "Điểm mà nhóm kỹ thuật cho là hợp lý với model."
+      - "Bất kỳ tiêu chí nào mà model đánh giá đề xuất trong lần chạy đầu tiên."
+      - "Kết quả kinh doanh, chẳng hạn số yêu cầu bồi thường được xử lý đúng."
+    correct: [D]
+    explanation: "Lấy tiêu chí thành công từ kết quả kinh doanh (yêu cầu bồi thường được xử lý đúng, ticket được giải quyết mà không cần mở lại) cho quy trình mà quyết định ảnh hưởng đến."
+    why_not:
+      A: "Benchmark của nhà cung cấp không phản ánh quy trình kinh doanh này."
+      B: "Cảm giác không phải tiêu chí được định nghĩa rõ ràng."
+      C: "Để model đánh giá tự bịa tiêu chí sẽ tách bộ đánh giá khỏi quyết định thực tế."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-005"
+    stem: "Một nhóm điều chỉnh prompt trích xuất trong khi theo dõi các case đánh giá. Điểm tăng lên 98%, nhưng độ chính xác thực tế lại thấp hơn nhiều. Thực hành nào cần được áp dụng?"
+    options:
+      - "Giữ tập đánh giá ngoài quá trình phát triển prompt và làm mới khi traffic thay đổi."
+      - "Thêm mọi case đánh giá thất bại vào prompt dưới dạng ví dụ few-shot mới mỗi khi thất bại."
+      - "Chỉ chạy đánh giá một lần sau khi prompt cuối cùng được triển khai."
+      - "Thay tập đánh giá bằng tập nhỏ hơn để chạy nhanh hơn."
+    correct: [A]
+    explanation: "Giữ tập đánh giá ngoài quá trình phát triển prompt và làm mới khi traffic thay đổi. Điều chỉnh theo tập kiểm tra là anti-pattern được liệt kê."
+    why_not:
+      B: "Dán các case đánh giá vào prompt làm rò rỉ tập kiểm tra vào quá trình phát triển."
+      C: "Một lần chạy hậu kỳ duy nhất không thể hướng dẫn các lần phát hành."
+      D: "Tập nhỏ hơn làm giảm độ phủ."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-006"
+    stem: "Một bộ đánh giá trích xuất hóa đơn được xây dựng từ 500 hóa đơn sạch nhất mà nhóm có. Trong production, 30% hóa đơn là định dạng EU được quét, và một số là đối nghịch. Điểm yếu là gì?"
+    options:
+      - "Tập quá lớn, làm chậm mỗi lần phát hành khi chạy."
+      - "Nó thiếu phân phối thực tế của các case khó và hiếm theo tỷ lệ đã biết."
+      - "Tập sử dụng các ví dụ có nhãn, không phù hợp với trích xuất."
+      - "Tập thiếu bản tóm tắt do model tạo ra cho mỗi hóa đơn."
+    correct: [B]
+    explanation: "Tập kiểm tra phải phủ phân phối thực tế, bao gồm cả các case khó và hiếm theo tỷ lệ đã biết."
+    why_not:
+      A: "Điểm yếu là độ phủ, không phải kích thước."
+      C: "Giá trị kỳ vọng có nhãn chính xác là thứ bộ đánh giá trích xuất sử dụng."
+      D: "Bản tóm tắt không liên quan đến độ chính xác trích xuất."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-007"
+    stem: "Một bộ đánh giá hóa đơn báo cáo 94% tổng thể. Người review phát hiện slice `eu-scanned` chỉ đạt 61%, bị che khuất vì slice đó chỉ chiếm 8% case. Thực hành nào được hướng dẫn quy định?"
+    options:
+      - "Báo cáo chỉ số tổng thể, vì nó trên mục tiêu 90%."
+      - "Loại slice `eu-scanned` khỏi tập cho đến khi model cải thiện."
+      - "Chấm điểm theo slice, vì chỉ số tổng hợp có thể che giấu một slice thất bại."
+      - "Tăng gấp đôi kích thước tập và tiếp tục báo cáo một con số duy nhất."
+    correct: [C]
+    explanation: "Chấm điểm theo slice; chỉ số tổng hợp có thể che giấu một slice thất bại. Bẫy chỉ số tổng hợp là điều mà đánh giá theo từng slice là câu trả lời chuyên nghiệp."
+    why_not:
+      A: "Con số duy nhất chính là thứ che giấu slice thất bại."
+      B: "Loại bỏ slice che giấu sự thất bại thay vì sửa chữa nó."
+      D: "Tập lớn hơn vẫn bị chi phối bởi các slice khác."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-008"
+    stem: "Một nhóm phải chấm điểm tóm tắt mở về tính trung thực, đầy đủ và giọng điệu, đồng thời xác minh mọi đầu ra là JSON hợp lệ với các trường bắt buộc. Cách phân công grader nào tốt nhất?"
+    options:
+      - "Dùng LLM judge cho tất cả tiêu chí, bao gồm cả kiểm tra tính hợp lệ JSON và trường bắt buộc trên mọi phản hồi."
+      - "Dùng grader dựa trên code cho tất cả tiêu chí, bao gồm cả giọng điệu."
+      - "Để con người review mọi đầu ra, không dùng grader tự động."
+      - "Grader code cho tính hợp lệ JSON, cộng với LLM judge theo rubric cho chất lượng mở."
+    correct: [D]
+    explanation: "Dùng grader dựa trên code cho các thuộc tính khách quan như tính hợp lệ schema và trường bắt buộc, và LLM-as-judge với rubric viết sẵn cho chất lượng mở."
+    why_not:
+      A: "Tính hợp lệ schema là khách quan và rẻ hơn, đáng tin cậy hơn với code."
+      B: "Giọng điệu và tính đầy đủ là mở và không dễ viết code."
+      C: "Con người review tất cả không mở rộng được; con người hiệu chỉnh judge."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-009"
+    stem: "Một judge theo cặp liên tục ưa câu trả lời nào được hiển thị đầu tiên, bất kể nội dung. Cách sửa nào phù hợp?"
+    options:
+      - "Đánh giá cả hai thứ tự và chỉ giữ lại các phán quyết nhất quán."
+      - "Thêm tiêu chí rubric thưởng cho câu trả lời dài hơn."
+      - "Chuyển sang judge từ gia đình model khác."
+      - "Hiệu chỉnh lại judge trên tập mẫu được con người gán nhãn mới."
+    correct: [A]
+    explanation: "Thiên lệch vị trí được sửa bằng cách đánh giá cả hai thứ tự và chỉ giữ lại các phán quyết nhất quán."
+    why_not:
+      B: "Thưởng cho câu dài hơn gây ra thiên lệch về độ dài."
+      C: "Gia đình khác là cách sửa cho self-preference."
+      D: "Hiệu chỉnh lại giải quyết sự trôi dạt theo thời gian."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-010"
+    stem: "Điểm judge tăng theo độ dài câu trả lời, dù người review đánh giá câu dài hơn không tốt hơn. Cách sửa nào phù hợp?"
+    options:
+      - "Đánh giá mỗi cặp theo cả hai thứ tự và chỉ giữ lại phán quyết nhất quán."
+      - "Tiêu chí rubric không thưởng cho độ dài, cộng với so sánh khớp độ dài."
+      - "Dùng judge từ gia đình model khác và so sánh với con người."
+      - "Nghỉ hưu judge và thay bằng grader dựa trên code cho tất cả loại đầu ra."
+    correct: [B]
+    explanation: "Thiên lệch về độ dài được sửa bằng tiêu chí rubric không thưởng cho độ dài và bằng cách so sánh khớp độ dài."
+    why_not:
+      A: "Đánh giá cả hai thứ tự sửa thiên lệch vị trí."
+      C: "Gia đình khác sửa self-preference."
+      D: "Grader code không thể đánh giá chất lượng mở."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-011"
+    stem: "Một nhóm chấm điểm đầu ra Claude bằng Claude judge, và judge liên tục đánh giá đầu ra của Claude cao hơn các lựa chọn thay thế được con người ưa thích từ nhà cung cấp khác. Cách sửa nào phù hợp?"
+    options:
+      - "Kéo dài mỗi câu trả lời để judge có nhiều bằng chứng hơn để chấm điểm."
+      - "Trình bày mỗi cặp theo cả hai thứ tự, rồi lấy trung bình hai điểm."
+      - "Dùng judge từ model hoặc gia đình khác, được kiểm tra so với nhãn của con người."
+      - "Chờ một tháng và kiểm tra lại, vì các thiên lệch có xu hướng tự biến mất theo thời gian."
+    correct: [C]
+    explanation: "Self-preference, nơi judge ưa đầu ra từ gia đình riêng của mình, được sửa bằng judge từ model hoặc gia đình khác, được kiểm tra so với nhãn của con người."
+    why_not:
+      A: "Độ dài không liên quan đến self-preference và có nguy cơ gây thiên lệch về độ dài."
+      B: "Hoán đổi thứ tự giải quyết thiên lệch vị trí."
+      D: "Thiên lệch không tự biến mất khi chờ đợi."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-012"
+    stem: "Hai tháng sau khi ra mắt, điểm judge tăng đều trong khi khiếu nại khách hàng cũng tăng. Con người bây giờ bất đồng với judge nhiều hơn so với lúc ra mắt. Phản hồi đúng là gì?"
+    options:
+      - "Tăng ngưỡng vượt qua trên judge để nâng chất lượng lên."
+      - "Thêm nhiều case vào tập đánh giá và giữ cùng judge."
+      - "Chuyển từ LLM judging sang lý luận được nhắc trong system prompt."
+      - "Hiệu chỉnh lại judge định kỳ trên các mẫu được con người gán nhãn mới."
+    correct: [D]
+    explanation: "Judge drift, nơi sự đồng thuận với con người giảm theo thời gian, được sửa bằng hiệu chỉnh lại định kỳ trên các mẫu được con người gán nhãn mới."
+    why_not:
+      A: "Ngưỡng cao hơn trên judge chưa được hiệu chỉnh không khôi phục sự đồng thuận."
+      B: "Nhiều case được chấm bởi cùng judge bị trôi dạt lặp lại vấn đề."
+      C: "Lý luận được nhắc trong system prompt là kỹ thuật cho câu trả lời, không phải cách sửa judge."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-013"
+    stem: "Một nhóm so sánh hai phiên bản prompt trên tập đánh giá. Phiên bản A chạy trên một lô case từ tập giữ lại, và phiên bản B trên một lô khác lấy từ log của khách hàng dễ hơn. Điều gì cần thay đổi?"
+    options:
+      - "Chạy cả hai phiên bản trên cùng các case, lấy từ phân phối thực tế."
+      - "Chạy phiên bản B trên nhiều case hơn để cân bằng kích thước lô."
+      - "Chọn phiên bản có câu trả lời đọc tốt hơn với người review."
+      - "Loại bỏ phiên bản A vì lô của nó khó hơn phiên bản B và chỉ chạy lại B."
+    correct: [A]
+    explanation: "Thiết kế thực nghiệm dùng cùng case cho cả hai nhánh (so sánh theo cặp), lấy từ phân phối thực tế."
+    why_not:
+      B: "Kích thước mẫu không khắc phục sự khác biệt về độ khó case."
+      C: "Chọn phiên bản 'cảm giác tốt hơn' là anti-pattern đã được kiểm tra."
+      D: "Loại bỏ phiên bản vì lô của nó khó hơn chính là thiên lệch mà việc ghép cặp tránh được."
+    source: "5.4 Experimental design"
+
+  - id: "g-d4-014"
+    stem: "Một kỹ sư thay đổi prompt và bậc model trong cùng một lần chạy, rồi báo cáo cải thiện 6 điểm. Vấn đề của thực nghiệm này là gì?"
+    options:
+      - "Hai nhánh là chưa đủ; cần ít nhất bốn cấu hình."
+      - "Nhiều hơn một biến đã thay đổi, nên không thể quy nguyên nhân cho thay đổi nào."
+      - "Bậc đã thay đổi, điều này không bao giờ được phép trong bất kỳ thực nghiệm nào trên bất kỳ gia đình model nào."
+      - "Prompt phải cố định trong mọi thực nghiệm trên cùng model."
+    correct: [B]
+    explanation: "Mỗi thực nghiệm chỉ một biến. Thay đổi prompt hoặc model, không bao giờ cả hai."
+    why_not:
+      A: "So sánh hai nhánh là ổn; vấn đề là thay đổi hai thứ cùng lúc."
+      C: "Model có thể được so sánh độc lập khi giữ cố định prompt."
+      D: "Prompt có thể được so sánh khi giữ cố định model."
+    source: "5.4 Experimental design"
+
+  - id: "g-d4-015"
+    stem: "Một nhóm chạy mỗi case kiểm tra một lần mỗi cấu hình và thấy cấu hình B đánh bại cấu hình A 1,5 điểm. Đầu ra thay đổi mỗi lần chạy. Thiết kế này sai chỗ nào?"
+    options:
+      - "Mỗi case nên chạy đúng một lần để tránh làm nhiễm kết quả."
+      - "Các case nên được viết lại cho mỗi nhánh để mỗi nhánh được điều chỉnh theo nhánh đó."
+      - "Một lần chạy không thể tách hiệu ứng khỏi nhiễu, nên hãy chạy mỗi case vài lần."
+      - "Hiệu số đủ lớn để triển khai vì 1,5 điểm là trên 0 mà không cần thêm lần chạy nào."
+    correct: [C]
+    explanation: "Đầu ra thay đổi mỗi lần chạy, nên một lần chạy mỗi case không thể tách hiệu ứng cấu hình khỏi nhiễu. Hãy chạy mỗi case đủ số lần (thường 3-5) và so sánh nhiều hơn so với độ lan rộng."
+    why_not:
+      A: "Chạy một lần chính là bẫy một-lần-mỗi-case."
+      B: "Các case khác nhau mỗi nhánh phá vỡ so sánh theo cặp."
+      D: "Nếu không xem độ lan rộng, khoảng cách 1,5 điểm có thể là nhiễu."
+    source: "5.4 Experimental design"
+
+  - id: "g-d4-016"
+    stem: "Trace của trợ lý RAG cho thấy các đoạn chính sách đúng đã được truy xuất, nhưng câu trả lời lại mâu thuẫn với chúng. Nguyên nhân có thể và cách sửa đầu tiên là gì?"
+    options:
+      - "Lỗi truy xuất; xây dựng lại chunking và thêm re-ranker."
+      - "Không khớp model; chuyển thẳng sang bậc lớn nhất hiện có."
+      - "Lỗi prompt; viết lại toàn bộ prompt để xử lý mọi loại đầu vào."
+      - "Grounding yếu; tăng cường grounding và yêu cầu trích dẫn đến văn bản đã truy xuất."
+    correct: [D]
+    explanation: "Tài liệu đúng được truy xuất nhưng câu trả lời vẫn sai chỉ ra ảo giác hoặc grounding yếu. Cách sửa đầu tiên là tăng cường grounding và yêu cầu trích dẫn đến văn bản đã truy xuất."
+    why_not:
+      A: "Truy xuất đang hoạt động tốt ở đây, nên thay đổi nó không giải quyết gì."
+      B: "Thay đổi bậc dành cho các lỗi chỉ trên suy luận đa bước phức tạp."
+      C: "Lỗi thống nhất trên mọi loại đầu vào mới gợi ý lỗi prompt; ở đây các đoạn đã đúng."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-017"
+    stem: "Một trace cho thấy trợ lý trả lời từ tài liệu về phiên bản sản phẩm sai. Các tài liệu đúng chưa bao giờ được trả về. Nguyên nhân và cách sửa đầu tiên nào được hướng dẫn chỉ ra?"
+    options:
+      - "Lỗi truy xuất; sửa chunking và truy vấn, và thêm re-ranking."
+      - "Ảo giác; tăng cường grounding và yêu cầu trích dẫn."
+      - "Không khớp model; thử cùng prompt trên bậc cao hơn."
+      - "Lỗi tool; trả về lỗi cho agent thay vì kết quả rỗng."
+    correct: [A]
+    explanation: "Tài liệu sai hoặc thiếu khi truy xuất là lỗi truy xuất. Cách sửa đầu tiên là chunking, context và xây dựng truy vấn, cộng với re-ranking."
+    why_not:
+      B: "Ảo giác là chẩn đoán khi tài liệu đúng đã được truy xuất."
+      C: "Thay đổi bậc dành cho các lỗi chỉ trên suy luận phức tạp."
+      D: "Kịch bản không có lỗi tool."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-018"
+    stem: "Một agent xử lý tốt các tra cứu đơn giản nhưng chỉ thất bại trên các tác vụ suy luận đa bước phức tạp, dùng cùng prompt và truy xuất tốt. Nguyên nhân có thể và bài kiểm tra đầu tiên là gì?"
+    options:
+      - "Lỗi prompt; viết lại tiêu chí để rõ ràng và có thể kiểm tra."
+      - "Không khớp model; thử cùng prompt trên bậc cao hơn."
+      - "Lỗi truy xuất; thêm re-ranking vào pipeline truy xuất."
+      - "Lỗi tool; sửa tool đã bỏ qua lỗi của chính nó."
+    correct: [B]
+    explanation: "Chỉ thất bại trên suy luận đa bước phức tạp chỉ ra không khớp model (bậc quá thấp). Cách sửa đầu tiên là thử cùng prompt trên bậc cao hơn."
+    why_not:
+      A: "Lỗi prompt xuất hiện đồng đều trên mọi loại đầu vào."
+      C: "Truy xuất được mô tả là tốt."
+      D: "Không có lỗi tool nào xuất hiện trong kịch bản."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-019"
+    stem: "Một bộ phân loại hoạt động sai trên mọi loại đầu vào: ngắn và dài, trang trọng và bình thường. Truy xuất và tool đều hoạt động tốt. Nguyên nhân có thể và cách sửa đầu tiên là gì?"
+    options:
+      - "Không khớp model; thử cùng prompt trên bậc cao hơn."
+      - "Lỗi truy xuất; re-rank tập ứng viên trước prompt."
+      - "Lỗi prompt; viết lại tiêu chí để rõ ràng và có thể kiểm tra."
+      - "Ảo giác; yêu cầu trích dẫn đến các đoạn đã truy xuất."
+    correct: [C]
+    explanation: "Thất bại đồng đều trên mọi loại đầu vào chỉ ra lỗi prompt. Cách sửa đầu tiên là viết lại tiêu chí để rõ ràng và có thể kiểm tra."
+    why_not:
+      A: "Vấn đề bậc xuất hiện trên suy luận đa bước phức tạp, không phải đồng đều."
+      B: "Truy xuất được mô tả là tốt."
+      D: "Grounding áp dụng khi tài liệu đúng được truy xuất nhưng câu trả lời sai."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-020"
+    stem: "Một nhóm tài chính muốn giảm chi phí LLM cho trợ lý đa-route. Trước khi thay đổi bất cứ thứ gì, kiến trúc sư nên làm gì?"
+    options:
+      - "Chuyển mọi route sang bậc rẻ nhất và kiểm tra chất lượng sau trên mọi dòng sản phẩm và nhóm."
+      - "Cắt một nửa system prompt trên tất cả các route, như bước đầu tiên."
+      - "Tắt caching, vì caching làm phức tạp phân tích chi phí."
+      - "Đọc telemetry: chi phí theo route và bước, tỷ lệ cache hit, và nơi độ trễ tích lũy."
+    correct: [D]
+    explanation: "Đọc telemetry trước khi tối ưu hóa: chi phí tập trung ở đâu, tỷ lệ cache hit trên các route nên cache, và nơi độ trễ tích lũy. Sau đó áp dụng đòn bẩy giữ được mức chất lượng sàn."
+    why_not:
+      A: "Cắt bậc khắp nơi có nguy cơ hạ chất lượng sàn mà không có bằng chứng."
+      B: "Cắt bù nhìn có thể loại bỏ nội dung liên quan đến tác vụ."
+      C: "Caching là đòn bẩy giúp giảm chi phí cho đầu vào lặp lại."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-021"
+    stem: "Một phiên bản model sẽ ngừng hoạt động trong bốn tháng. Model thay thế ứng viên cho thấy các hồi quy nhỏ trên hai slice, và các bài kiểm tra gợi ý chỉnh sửa prompt có thể sửa chúng. Phản hồi đúng là gì?"
+    options:
+      - "Điều chỉnh lại prompt, rồi cơ sở lại bộ đánh giá trên model mới."
+      - "Trì hoãn migration đến ngày ngừng hoạt động và giữ cố định cho đến lúc đó."
+      - "Migration ngay mà không thay đổi và chấp nhận các hồi quy như chi phí phải trả."
+      - "Bỏ qua đánh giá cho model mới vì các hồi quy nhỏ."
+    correct: [A]
+    explanation: "Các hồi quy nhỏ có thể sửa bằng prompt đòi hỏi điều chỉnh lại prompt rồi cơ sở lại bộ đánh giá trên model mới."
+    why_not:
+      B: "Trì hoãn dành cho các hồi quy lớn còn thời gian."
+      C: "Chấp nhận hồi quy đã biết bỏ qua việc có thể sửa bằng prompt."
+      D: "Bỏ qua đánh giá loại bỏ kiểm tra xác nhận bản sửa."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-022"
+    stem: "Một model ngừng hoạt động trong hai tuần. Model ứng viên cho thấy hồi quy lớn trên nhiều slice, và các bản sửa vẫn đang được xử lý. Kiến trúc sư nên làm gì?"
+    options:
+      - "Tiếp tục dùng model đang ngừng hoạt động vì model ứng viên không vượt qua đánh giá."
+      - "Migration với các biện pháp giảm thiểu, chẳng hạn triển khai hẹp hơn và review nhiều hơn."
+      - "Tắt tính năng cho đến khi các hồi quy được sửa hoàn toàn."
+      - "Tuyên bố model ứng viên vượt qua vì ngày ngừng hoạt động là ràng buộc bắt buộc."
+    correct: [B]
+    explanation: "Khi ngừng hoạt động sắp xảy ra, hãy migration với các biện pháp giảm thiểu (triển khai hẹp hơn, review nhiều hơn) thay vì chạy trên model sắp ngừng hoạt động."
+    why_not:
+      A: "Tiếp tục cố định dành cho hồi quy lớn còn thời gian; model này sắp ngừng hoạt động."
+      C: "Câu trả lời của hướng dẫn là giữ dịch vụ chạy với biện pháp giảm thiểu."
+      D: "Báo cáo sai kết quả không sửa các hồi quy."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-023"
+    stem: "Một nhóm phân công grader cho pipeline trích xuất-và-tóm-tắt mới. Chọn HAI phân công tuân theo hướng dẫn."
+    options:
+      - "Dùng LLM judge để kiểm tra JSON đầu ra của mỗi kết quả có hợp lệ theo schema hay không."
+      - "Dùng grader dựa trên code cho tính hợp lệ schema và trường bắt buộc."
+      - "Dùng grader exact-match dựa trên code cho giọng điệu mở."
+      - "Dùng LLM judge với rubric viết sẵn cho chất lượng mở."
+      - "Không dùng review của con người khi judge đồng thuận với chính nó qua các lần chạy."
+    correct: [B, D]
+    explanation: "Grader dựa trên code kiểm tra các thuộc tính khách quan như tính hợp lệ schema và trường bắt buộc. LLM-as-judge với rubric viết sẵn chấm chất lượng mở, và con người hiệu chỉnh judge."
+    why_not:
+      A: "Tính hợp lệ schema là khách quan và thuộc về code."
+      C: "Giọng điệu mở không thể kiểm tra bằng exact match."
+      E: "Review của con người hiệu chỉnh judge; tự đồng thuận không thể thay thế."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-024"
+    stem: "Một trace cho thấy subagent trả về lỗi timeout, mà orchestrator đã bỏ qua trước khi viết câu trả lời cuối tự tin. Chọn HAI hành động tuân theo bảng root-cause."
+    options:
+      - "Sửa tool hoặc subagent đã trả về lỗi."
+      - "Viết lại toàn bộ prompt, vì mọi lỗi đều bắt nguồn từ prompting."
+      - "Nâng cấp mọi route lên bậc lớn nhất để cải thiện suy luận."
+      - "Tăng độ sâu truy xuất từ 5 lên 20 trên tất cả các truy vấn."
+      - "Đưa lỗi ra bề mặt thay vì tiếp tục qua chúng."
+    correct: [A, E]
+    explanation: "Lỗi tool hoặc subagent mà agent bỏ qua được sửa bằng cách sửa tool và bằng cách đưa lỗi ra bề mặt thay vì tiếp tục."
+    why_not:
+      B: "Lỗi prompt xuất hiện đồng đều trên mọi loại đầu vào; đây là lỗi tool cụ thể."
+      C: "Thay đổi bậc dành cho các lỗi trên suy luận đa bước phức tạp."
+      D: "Tăng độ sâu truy xuất là bẫy nhồi context và không liên quan đến timeout."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-025"
+    stem: "Một model có ngày ngừng hoạt động được công bố. Model ứng viên không vượt qua bộ đánh giá với hồi quy lớn, nhưng còn năm tháng. Chọn HAI hành động hợp lý."
+    options:
+      - "Migration đúng lịch trình và cố định phiên bản mới, bất kể kết quả."
+      - "Loại bỏ bộ đánh giá của model cũ để model ứng viên không bị so sánh với chúng."
+      - "Tiếp tục cố định và trì hoãn trong khi các hồi quy đang được sửa."
+      - "Lên kế hoạch để hoàn thành việc chuyển đổi trước ngày ngừng hoạt động."
+      - "Bỏ qua phiên bản mới và chờ model cũ được gia hạn."
+    correct: [C, D]
+    explanation: "Hồi quy lớn còn thời gian: tiếp tục cố định và trì hoãn trong khi sửa, và lên kế hoạch hoàn thành việc chuyển đổi trước ngày ngừng hoạt động."
+    why_not:
+      A: "Migration đúng lịch trình dành cho model ứng viên vượt qua bộ đánh giá."
+      B: "Xóa bộ đánh giá che giấu các hồi quy."
+      E: "Chờ gia hạn không phải kế hoạch trước ngày ngừng hoạt động đã công bố."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-026"
+    stem: "Một nhóm lên kế hoạch so sánh A/B hai system prompt trong ngân sách mẫu cố định. Chọn HAI lựa chọn thiết kế tuân theo hướng dẫn."
+    options:
+      - "Xác định chỉ số thành công và kích thước mẫu trước khi bắt đầu."
+      - "Chọn prompt cảm giác tốt hơn sau khoảng mười lần spot check."
+      - "Thay đổi prompt và bậc model cùng nhau để tiết kiệm ngân sách."
+      - "Chạy mỗi case một lần và dựa vào số lượng case lớn hơn."
+      - "Chạy mỗi case vài lần và so sánh nhiều hơn so với độ lan rộng."
+    correct: [A, E]
+    explanation: "Xác định trước chỉ số thành công và kích thước mẫu, và chạy nhiều lần mỗi case để so sánh vượt quá độ lan rộng mỗi lần chạy."
+    why_not:
+      B: "Chọn theo cảm giác sau spot check là anti-pattern đã được kiểm tra."
+      C: "Mỗi thực nghiệm chỉ một biến."
+      D: "Một lần chạy mỗi case không thể tách hiệu ứng khỏi nhiễu."
+    source: "5.4 Experimental design"
