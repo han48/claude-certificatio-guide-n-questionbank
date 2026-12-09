@@ -1,0 +1,45 @@
+# Domain 3: Observability and Production Monitoring. Source: preporato/claude-certification-guide (MIT)
+"domain": 3
+"questions":
+- "id": "d3-012"
+  "stem": "Một khách hàng trong lĩnh vực y tế triển khai hệ thống với chính sách không lưu trữ dữ liệu (zero data retention), và nhóm kỹ thuật muốn ghi trace để debug một agent sử dụng tool. Cấu hình nào phù hợp để ghi nội dung?"
+  "options":
+  - "Lưu toàn bộ nội dung vào trace nhưng tự động xóa sau 30 ngày, vì dữ liệu hầu hết tồn tại trong thời gian ngắn"
+  - "Tắt hoàn toàn tính năng tracing cho khách hàng này, vì bất kỳ trace nào về cuộc hội thoại y tế đều là vấn đề bảo mật riêng tư"
+  - "Ghi toàn bộ prompt và response vào công cụ APM, vì cam kết zero retention chỉ áp dụng cho nhà cung cấp API"
+  - "Chỉ ghi metadata như số token, độ trễ, stop reason và request ID, không ghi hoặc che đi nội dung"
+  "correct":
+  - "D"
+  "explanation": "Việc đo lường phải phục vụ mục đích debug trong giới hạn bảo mật: metadata đủ để giải thích hầu hết lỗi, còn nội dung không được ghi trừ khi có thể che đi và xử lý đúng theo cam kết (D). Ghi toàn bộ nội dung (C) vi phạm cam kết lưu trữ của khách hàng ngay trên hệ thống của bạn; không tracing (B) từ bỏ khả năng debug mà metadata vẫn cung cấp an toàn; lưu 30 ngày (A) vẫn là lưu trữ dữ liệu."
+- "id": "d3-013"
+  "stem": "Một dịch vụ tóm tắt hợp đồng đạt SLO availability 99,9% mỗi tháng, nhưng khách hàng phản ánh chất lượng bản tóm tắt giảm sút kể từ khi cập nhật model. Nhóm cần bổ sung NHỮNG HAI chỉ số nào?"
+  "options":
+  - "Cảnh báo burn-rate trên SLO availability 99,9% hiện tại"
+  - "Đo uptime từ nhiều khu vực trên thế giới hơn, mỗi phút một lần"
+  - "Độ trễ p99 của mỗi yêu cầu, báo cáo mỗi tuần một lần"
+  - "Điểm chất lượng từ việc đánh giá trực tuyến có lấy mẫu trên các bản tóm tắt thực tế"
+  - "Tỷ lệ từ chối và cắt ngắn, theo dõi theo phiên bản model và route"
+  "correct":
+  - "D"
+  - "E"
+  "explanation": "Chỉ số availability không phát hiện được câu trả lời sai nhưng nghe có vẻ đúng; điểm chất lượng có lấy mẫu mới làm được điều đó (D), và tỷ lệ từ chối và cắt ngắn theo phiên bản model giúp phát hiện thay đổi hành vi sau khi cập nhật (E). Thêm probe uptime (B) hay cảnh báo burn-rate trên availability (A) chỉ đo chỉ số vốn đã ổn, còn độ trễ (C) không đo tính đúng đắn."
+- "id": "d3-014"
+  "stem": "Một nền tảng ghi khoảng 50.000 agent trace mỗi phút và giữ lại 1% mẫu ngẫu nhiên. Một lỗi chỉ ảnh hưởng 0,05% số lần chạy nhưng gây chi phí cao nhất mỗi lần gần như không bao giờ xuất hiện trong mẫu. Chiến lược lấy mẫu nào khắc phục điều này?"
+  "options":
+  - "Tăng mẫu ngẫu nhiên lên 5% để các lỗi hiếm xuất hiện nhiều hơn gấp năm lần"
+  - "Head-based sampling: chỉ giữ yêu cầu đầu tiên của mỗi phiên từ đầu đến cuối"
+  - "Tail-based sampling: luôn giữ mọi trace lỗi, chậm và tốn kém, cộng thêm một baseline ngẫu nhiên"
+  - "Chỉ dùng aggregate metric, không lưu trace, vì dashboard đã hiển thị tỷ lệ lỗi tổng thể"
+  "correct":
+  - "C"
+  "explanation": "Tail-based sampling quyết định sau khi trace hoàn thành, nên các trace hiếm, tốn kém và có lỗi luôn được giữ lại trong khi baseline ngẫu nhiên vẫn cho bức tranh tổng thể (C). Mẫu ngẫu nhiên lớn hơn (A) vẫn bỏ qua hầu hết trường hợp hiếm với chi phí lưu trữ gấp năm lần; head-based sampling (B) quyết định trước khi biết trace có đáng giữ không; chỉ aggregate (D) không thể cho thấy điểm chung của các lần chạy lỗi."
+- "id": "d3-015"
+  "stem": "Sau khi deploy hôm thứ Ba, chi phí mỗi yêu cầu tăng 60%. Trong dữ liệu usage, `cache_read_input_tokens` giảm xuống gần bằng 0 trong khi `cache_creation_input_tokens` tăng ở hầu hết mỗi yêu cầu. Nguyên nhân khả dĩ nhất là gì?"
+  "options":
+  - "Thời gian tồn tại (TTL) của cache quá ngắn so với lưu lượng và cần chuyển từ 5 phút sang tùy chọn 1 giờ"
+  - "Cài đặt `max_tokens` quá thấp khiến response bị cắt ngắn và buộc cache phải ghi lại"
+  - "Lần deploy đã đặt nội dung thay đổi, chẳng hạn như timestamp, vào đầu prompt nên prefix không bao giờ khớp"
+  - "Prompt cần thêm điểm cache breakpoint vì một breakpoint duy nhất không thể bao phủ prompt dài như dịch vụ này gửi"
+  "correct":
+  - "C"
+  "explanation": "Ghi mỗi yêu cầu mà không có lần đọc nào nghĩa là prefix được cache thay đổi mỗi lần, và một lần deploy đặt nội dung biến đổi gần đầu prompt là nguyên nhân thường gặp; hãy chuyển nội dung biến động ra sau breakpoint (C). TTL dài hơn (A) hay thêm breakpoint (D) không giúp ích gì khi prefix không bao giờ lặp lại, và `max_tokens` (B) giới hạn đầu ra và không ảnh hưởng đến caching."
