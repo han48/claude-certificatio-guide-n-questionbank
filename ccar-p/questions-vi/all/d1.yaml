@@ -1,0 +1,217 @@
+# Domain 1: Solution Design and Architecture. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 1
+"questions":
+- "id": "d1-001"
+  "stem": "Một nhóm hỗ trợ muốn trả lời các câu hỏi về sản phẩm dựa trên tài liệu hướng dẫn 300 trang. Các câu hỏi là đơn lượt, và tài liệu được cập nhật hàng tháng. Kiến trúc đơn giản nhất và đủ dùng là gì?"
+  "options":
+  - "Truy xuất từ tài liệu hướng dẫn rồi thực hiện một lần gọi model có trích dẫn các đoạn văn đã dùng"
+  - "Một agent tự trị duyệt qua từng trang của tài liệu hướng dẫn cho đến khi tìm được câu trả lời"
+  - "Một model được tinh chỉnh theo tài liệu hướng dẫn hàng tháng để câu trả lời luôn phản ánh phiên bản mới nhất"
+  - "Một hệ thống multi-agent nghiên cứu với một agent lập kế hoạch và ba agent chuyên biệt cho tài liệu hướng dẫn"
+  "correct":
+  - "A"
+  "explanation": "Một lần gọi có phạm vi rõ ràng và được bổ trợ bởi dữ liệu thực đáp ứng yêu cầu, nên truy xuất cộng với một lần gọi đơn là mẫu đơn giản nhất và đủ dùng (A). D và B thêm tính tự trị mà tác vụ không cần, kéo theo chi phí và độ trễ tương ứng. Tinh chỉnh hàng tháng (C) nặng nề, cập nhật chậm hơn so với tái lập chỉ mục, và không cung cấp trích dẫn."
+- "id": "d1-002"
+  "stem": "Đề xuất kiến trúc nào cho trợ lý xử lý hóa đơn là hoàn chỉnh?"
+  "options":
+  - "Nhận email và OCR; trích xuất bằng model có năng lực nhất ở mức độ cao; đăng thẳng vào hệ thống ERP"
+  - "Nhận email và OCR; nhóm trích xuất multi-agent với một agent kiểm duyệt; đăng lên ERP; thông báo ra mắt"
+  - "Nhận và OCR; trích xuất có xác thực schema; đăng lên ERP với hàng đợi ngoại lệ; đánh giá và phản hồi sửa chữa"
+  - "Trích xuất có xác thực schema; đăng lên ERP với hàng đợi ngoại lệ; dashboard khối lượng hóa đơn hàng tháng"
+  "correct":
+  - "C"
+  "explanation": "Một kiến trúc hoàn chỉnh có đầu vào, xử lý, đầu ra và vòng phản hồi biến đánh giá, sửa chữa của người dùng và giám sát thành các thay đổi thiết kế (C). A không có vòng phản hồi. D không có giai đoạn đầu vào, và dashboard khối lượng đo lường hoạt động mà không đưa chất lượng trở lại. B thêm độ phức tạp và vẫn không có vòng phản hồi."
+- "id": "d1-003"
+  "stem": "Hai thiết kế đều đạt mục tiêu độ chính xác. Thiết kế 1 dùng bậc cao nhất: độ trễ p95 là 6 giây, $0,09 mỗi yêu cầu. Thiết kế 2 định tuyến giữa bậc nhanh và cân bằng: độ trễ p95 là 2 giây, $0,02 mỗi yêu cầu. Ràng buộc đã nêu của khách hàng là SLA p95 3 giây với 2 triệu yêu cầu mỗi tháng. Thiết kế nào, và tại sao?"
+  "options":
+  - "Thiết kế 2, vì nó đáp ứng SLA độ trễ và cột chi phí ở cùng độ chính xác"
+  - "Hoãn quyết định cho đến khi có model mới hơn ra mắt, vì giá liên tục giảm"
+  - "Chạy cả hai thiết kế trong production vô thời hạn và để lưu lượng quyết định theo thời gian"
+  - "Thiết kế 1, vì bậc cao nhất để lại dư địa chất lượng cho các yêu cầu khó hơn sau này"
+  "correct":
+  - "A"
+  "explanation": "Khi cả hai phương án đều đáp ứng độ chính xác, ràng buộc kinh doanh đã nêu sẽ quyết định, và chỉ Thiết kế 2 đáp ứng SLA 3 giây, với khoảng $40.000 mỗi tháng so với $180.000 (A). D phá vỡ SLA. C tăng gấp đôi chi phí và độ phức tạp mà không có lý do. B bỏ qua quyết định mà dữ liệu đã hỗ trợ."
+- "id": "d1-004"
+  "stem": "Một hệ thống thẩm định phải phân tích tài chính, hồ sơ pháp lý và tin tức báo chí của từng công ty mục tiêu. Ba phân tích này độc lập với nhau và mỗi phân tích cần các công cụ và nguồn khác nhau. Thiết kế nào phù hợp?"
+  "options":
+  - "Một agent thực hiện ba phân tích theo thứ tự tuần tự, hoàn thành từng phân tích trước khi bắt đầu phân tích tiếp theo"
+  - "Ba hệ thống riêng biệt, mỗi hệ thống cho một phân tích, mỗi hệ thống giao báo cáo riêng cho khách hàng"
+  - "Một agent giữ tất cả công cụ cho cả ba phân tích, để một context duy nhất thấy được tất cả"
+  - "Một orchestrator với ba subagent có phạm vi hẹp chạy song song, sau đó là bước tổng hợp"
+  "correct":
+  - "D"
+  "explanation": "Các tác vụ con độc lập với nhu cầu công cụ khác nhau là lý do để phân rã: mỗi subagent có bộ công cụ hẹp và context riêng, và orchestrator gộp các kết quả lại (D). C là phình to năng lực. A từ bỏ tính song song và trộn lẫn ba context. B bỏ qua phần tổng hợp mà khách hàng thực sự cần."
+- "id": "d1-005"
+  "stem": "Trợ lý chính sách của một nhà bán lẻ toàn cầu bao gồm 14 khu vực. Chính sách của mỗi khu vực khác nhau và do các nhóm khác nhau quản lý. Câu trả lời pha trộn các quy tắc từ các khu vực khác nhau. Thay đổi thiết kế tốt nhất là gì?"
+  "options":
+  - "Mười bốn agent khu vực thương lượng với nhau về mọi câu hỏi cho đến khi đồng thuận"
+  - "Yêu cầu người dùng đề cập đến khu vực của họ trong mỗi câu hỏi, và không thay đổi gì khác trong hệ thống"
+  - "Đưa chính sách của tất cả 14 khu vực vào mọi yêu cầu, để model luôn có bộ đầy đủ để làm việc"
+  - "Gắn thẻ tài liệu với khu vực của chúng và lọc truy xuất theo khu vực của người dùng trước khi tìm kiếm ngữ nghĩa"
+  "correct":
+  - "D"
+  "explanation": "Dữ liệu có phân vùng rõ ràng, nên lọc theo metadata khu vực giữ các quy tắc của khu vực khác ra khỏi context (D). A thêm máy móc điều phối vào một vấn đề truy xuất. C là nhồi nhét context. B để nguyên việc truy xuất hỗn hợp."
+- "id": "enk-001"
+  "stem": "Một công ty logistics phải xử lý 25.000 vận đơn mỗi đêm. Mỗi tài liệu cần trích xuất 14 trường giống nhau, kiểm tra với bảng danh sách carrier chính, và gửi bất kỳ sự không khớp nào đến nhân viên. Nhóm đề xuất một agent tự trị có công cụ. Kiến trúc nào phù hợp nhất?"
+  "options":
+  - "Một agent tự trị quyết định, theo từng tài liệu, bước trích xuất và xác thực nào cần chạy và khi nào dừng."
+  - "Một workflow: trích xuất với đầu ra có cấu trúc, xác thực xác định với bảng danh sách chính, không khớp được định tuyến đến hàng đợi nhân viên, chạy qua Message Batches API."
+  - "Một hệ thống multi-agent với một subagent chuyên biệt cho mỗi trường và một orchestrator gộp 14 kết quả."
+  - "Một lần gọi đến model có năng lực nhất với các tài liệu trong đêm được nối vào một yêu cầu context dài duy nhất."
+  "correct":
+  - "B"
+  "explanation": "Các bước đã được biết trước và giống hệt nhau cho mọi tài liệu, nên một workflow với các đường dẫn mã được xác định trước là phù hợp. Xác thực xác định thuộc về code, và Batch API phù hợp với khối lượng không khẩn cấp với chi phí bằng 50%."
+  "why_not":
+    "A": "Quá phức tạp. Một agent thêm độ trễ, token và tính không dự đoán vào một chuỗi cố định."
+    "C": "Quá phức tạp. Mười bốn subagent nhân token và điều phối cho một bước trích xuất duy nhất."
+    "D": "Lối tắt kém chính xác. 25.000 tài liệu sẽ không vừa vào một context, và sự chú ý suy giảm trước khi đạt giới hạn."
+- "id": "enk-002"
+  "stem": "Một orchestrator nghiên cứu tạo ra sáu subagent, mỗi subagent cho một phân khúc thị trường. Người dùng đã nói với orchestrator sớm hơn là loại trừ các công ty dưới $10 triệu doanh thu và báo cáo theo định dạng bảng cố định. Báo cáo của subagent bỏ qua cả hai hướng dẫn. Nguyên nhân và cách sửa có thể nhất là gì?"
+  "options":
+  - "Các subagent chạy trên model nhỏ hơn. Nâng cấp mọi subagent lên model của orchestrator."
+  - "Các subagent đã đạt giới hạn đầu ra. Tăng max_tokens cho mỗi lần gọi subagent."
+  - "Subagent không kế thừa hội thoại của orchestrator. Truyền quy tắc loại trừ và định dạng đầu ra tường minh trong tác vụ của từng subagent."
+  - "Thêm một subagent thứ bảy lọc ra các công ty nhỏ và định dạng lại các báo cáo khác sau đó."
+  "correct":
+  - "C"
+  "explanation": "Mỗi subagent bắt đầu chỉ với context được cung cấp cho nó. Các ràng buộc mà người dùng đã nêu với orchestrator phải được viết vào mọi tác vụ được giao."
+  "why_not":
+    "A": "Model lớn hơn. Không có model nào có thể tuân theo hướng dẫn mà nó chưa bao giờ nhận được."
+    "B": "Sai nguyên nhân. Việc cắt ngắn sẽ làm ngắn báo cáo; nó không bỏ các quy tắc cụ thể."
+    "D": "Khắc phục hậu quả, không giải quyết gốc rễ. Một agent dọn dẹp bù đắp cho context bị thiếu với chi phí thêm thay vì sửa vấn đề."
+- "id": "enk-003"
+  "stem": "Với tác vụ nào, thiết kế multi-agent orchestrator-workers LÁT THÍCH HỢP NHẤT?"
+  "options":
+  - "Tái cấu trúc một module trong đó mỗi thay đổi phụ thuộc vào các định nghĩa kiểu dùng chung mà các thay đổi khác cũng chỉnh sửa."
+  - "Khảo sát tài liệu công khai của 30 vendor độc lập theo cùng tiêu chí."
+  - "Thẩm định trên tám phòng dữ liệu không liên quan, mỗi phòng được tóm tắt theo checklist."
+  - "Tìm kiếm tài liệu theo chiều rộng trên nhiều nguồn mà tổng văn bản vượt quá một cửa sổ context."
+  "correct":
+  - "A"
+  "explanation": "Công việc có sự liên kết chặt chẽ trong đó mọi worker cần cùng context đang thay đổi mất nhiều hơn vào điều phối so với lợi ích từ tính song song. Một agent duy nhất phù hợp hơn."
+  "why_not":
+    "B": "Phù hợp tốt: công việc độc lập, song song, theo chiều rộng."
+    "C": "Phù hợp tốt: các phân vùng độc lập với checklist dùng chung."
+    "D": "Phù hợp tốt: thông tin vượt quá một cửa sổ context và phân chia rõ ràng."
+- "id": "enk-004"
+  "stem": "Một công ty quản lý tài sản muốn các cố vấn có thể hỏi: 'Phân bổ hiện tại của khách hàng X là gì, và so sánh với hồ sơ rủi ro đã nêu của họ như thế nào?' Phân chia công việc nào là tốt nhất?"
+  "options":
+  - "Tải sao kê hàng tháng lên một cuộc trò chuyện dài và để Claude tính toán phân bổ hiện tại từ những gì nó nhớ."
+  - "Tinh chỉnh một model trên tất cả sao kê khách hàng lịch sử để nó biết danh mục đầu tư của từng khách hàng."
+  - "Tải danh mục đầu tư của mọi khách hàng vào system prompt mỗi buổi sáng để Claude luôn có sẵn."
+  - "Hệ thống danh mục đầu tư tính phân bổ hiện tại qua lần gọi công cụ. Claude truy xuất hồ sơ rủi ro và giải thích sự so sánh. Cố vấn chịu trách nhiệm cho mọi khuyến nghị."
+  "correct":
+  - "D"
+  "explanation": "Các con số chính xác, trực tiếp thuộc về hệ thống lưu trữ. Claude chịu trách nhiệm về sự so sánh có ngôn ngữ. Con người chịu trách nhiệm cho khuyến nghị có hậu quả."
+  "why_not":
+    "A": "Lối tắt kém chính xác. Sao kê bị cũ, và Claude không nên chịu trách nhiệm tính toán trên các con số chính xác."
+    "B": "Quá phức tạp. Tinh chỉnh không giữ cho danh mục đầu tư trực tiếp được cập nhật và là công cụ sai cho dữ liệu thực tế."
+    "C": "Lối tắt kém chính xác. Snapshot hàng ngày bị cũ cho trạng thái trực tiếp và lãng phí context cho mọi khách hàng."
+- "id": "enk-005"
+  "stem": "Một trợ lý đánh giá hợp đồng ra mắt ba tháng trước. Chất lượng đã đạt ngưỡng và nhóm không thể xác định loại lỗi nào phổ biến nhất. Người đánh giá sửa đầu ra bằng tay trong trình soạn thảo tài liệu. Kiến trúc thiếu gì?"
+  "options":
+  - "Một model với cửa sổ context lớn hơn để toàn bộ nhóm hợp đồng vừa vào một yêu cầu."
+  - "Một vòng phản hồi nắm bắt sửa chữa và ghi đè của người đánh giá, gắn nhãn chúng, thêm vào bộ đánh giá, và thúc đẩy thay đổi prompt và truy xuất."
+  - "Một model thứ hai đánh giá lại mọi đầu ra trước khi người đánh giá con người thấy nó."
+  - "Một system prompt dài hơn, chi tiết hơn liệt kê mọi loại điều khoản mà nhóm đã thấy."
+  "correct":
+  - "B"
+  "explanation": "Nếu không có vòng lặp từ đầu ra trở lại vào đánh giá, nhóm không thể đo lường lỗi hay cải thiện. Chỉnh sửa của người đánh giá là dữ liệu có nhãn miễn phí."
+  "why_not":
+    "A": "Model lớn hơn. Không có gì chỉ ra kích thước context là nguyên nhân."
+    "C": "Quá phức tạp. Nó thêm chi phí mà không cho ai biết cái gì thất bại."
+    "D": "Đoán mò prompt mà không có đo lường. Nó có thể giúp hoặc gây hại, và không ai biết được."
+- "id": "enk-006"
+  "stem": "Một giám đốc bồi thường nói 'chúng tôi muốn AI.' Khám phá cho thấy nhân viên xử lý dành 40% thời gian tóm tắt hồ sơ y tế, và 30% bồi thường bỏ lỡ SLA quyết định 5 ngày làm việc. Khung giá trị nào nên làm nền tảng thiết kế?"
+  "options":
+  - "Chuyển đổi, đo bằng số tính năng AI được triển khai cho nhóm bồi thường trong năm nay."
+  - "Chi phí, đo bằng cách giữ chi phí token model hàng tháng dưới ngân sách cố định."
+  - "Hiệu quả và SLA hiệu suất, đo bằng thời gian xử lý mỗi bồi thường và tỷ lệ bồi thường được quyết định trong vòng 5 ngày."
+  - "Năng suất, đo bằng số prompt mỗi nhân viên xử lý chạy mỗi ngày."
+  "correct":
+  - "C"
+  "explanation": "Vấn đề là thời gian của nhân viên xử lý và SLA bị bỏ lỡ, nên hai cột là hiệu quả và hiệu suất SLA, với các chỉ số mà giám đốc đã báo cáo."
+  "why_not":
+    "A": "Số lượng tính năng là đầu ra, không phải giá trị kinh doanh."
+    "B": "Chi phí token là đầu vào chi phí. Nó không nói gì về vấn đề bồi thường."
+    "D": "Khối lượng prompt đo lường hoạt động, không phải kết quả."
+- "id": "enk-007"
+  "stem": "Một prompt duy nhất đánh giá một pull request gồm 120 file. Phản hồi về từng file rất sơ sài, và các lỗi interface liên file bị bỏ sót. Phân rã nào là tốt nhất?"
+  "options":
+  - "Các lượt phân tích cục bộ theo từng file, sau đó là một lượt tích hợp liên file riêng biệt tập trung vào interface và luồng dữ liệu."
+  - "Một model với cửa sổ context lớn hơn để tất cả 120 file và lịch sử của chúng vừa vào một lần gọi đánh giá."
+  - "Thêm 'hãy kỹ lưỡng và kiểm tra các vấn đề liên file' vào prompt và chạy cùng một đánh giá hai lần."
+  - "Chỉ đánh giá 20 file lớn nhất, vì hầu hết lỗi tập trung ở các thay đổi lớn."
+  "correct":
+  - "A"
+  "explanation": "Chia thành các lượt cục bộ có trọng tâm cộng với một lượt tích hợp tránh làm loãng sự chú ý trên 120 file và nhắm trực tiếp vào các vấn đề liên file."
+  "why_not":
+    "B": "Model lớn hơn. Không gian nhiều hơn không sửa được sự phân tán sự chú ý trên một prompt khổng lồ."
+    "C": "Nhấn mạnh trong prompt không thay đổi cách sự chú ý được phân phối."
+    "D": "Lối tắt kém chính xác. Các file nhỏ có thể chứa thay đổi gây lỗi."
+- "id": "enk-008"
+  "stem": "HAI tín hiệu nào biện minh cho việc dùng agent thay vì workflow?"
+  "options":
+  - "Các bước giống hệt nhau cho mọi đầu vào."
+  - "Phản hồi phải đến trong vòng dưới một giây."
+  - "Số lượng và thứ tự các bước phụ thuộc vào những gì được khám phá trong quá trình."
+  - "Môi trường trả về sự thật thực tế ở mỗi bước (kết quả công cụ, lần chạy kiểm thử) mà model có thể dùng để tự sửa."
+  - "Kiểm toán viên yêu cầu một chuỗi bước cố định, có tài liệu."
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "Agent phù hợp với các vấn đề mở trong đó đường đi không thể dự đoán trước và môi trường cung cấp phản hồi ở mỗi bước."
+  "why_not":
+    "A": "Các bước giống hệt nhau mô tả một workflow."
+    "B": "Vòng lặp agent thêm độ trễ, nên ngân sách độ trễ chặt là lý do chống lại chúng."
+    "E": "Một chuỗi đã được kiểm toán cố định là một đường dẫn mã được xác định trước, tức là một workflow."
+- "id": "enk-009"
+  "stem": "Bản sao chiến dịch phải được dịch sang chín ngôn ngữ theo hướng dẫn phong cách thương hiệu chi tiết với thang điểm đánh giá. Chất lượng quan trọng hơn tốc độ. Mẫu nào phù hợp nhất?"
+  "options":
+  - "Định tuyến, gửi mỗi ngôn ngữ đến một bậc model khác nhau dựa trên mức độ phổ biến của ngôn ngữ đó."
+  - "Evaluator-optimizer, với các ngôn ngữ được xử lý song song: một lần gọi dịch, một lần gọi khác chấm điểm theo thang điểm và yêu cầu chỉnh sửa."
+  - "Một agent tự trị nghiên cứu từng thị trường và quyết định cách dịch bản sao."
+  - "Một lần gọi zero-shot mỗi ngôn ngữ đến model có năng lực nhất, giao hàng mà không cần đánh giá."
+  "correct":
+  - "B"
+  "explanation": "Tiêu chí đánh giá rõ ràng cộng với lợi ích đo lường được từ việc lặp lại là trường hợp điển hình cho evaluator-optimizer. Các ngôn ngữ độc lập có thể xử lý song song."
+  "why_not":
+    "A": "Định tuyến giải quyết các loại đầu vào khác nhau, không phải tinh chỉnh chất lượng theo thang điểm."
+    "C": "Quá phức tạp. Các bước đã được biết trước."
+    "D": "Model lớn hơn. Nó bỏ qua bước kiểm tra thang điểm mà chất lượng phụ thuộc vào."
+- "id": "enk-010"
+  "stem": "Các agent trung tâm liên lạc muốn được gợi ý câu trả lời trong các cuộc gọi trực tiếp, được xây dựng từ cơ sở tri thức sản phẩm và trạng thái đơn hàng hiện tại của người gọi, trong vòng 2 giây. Thiết kế nào phù hợp?"
+  "options":
+  - "Một lần gọi augmented-LLM: truy xuất từ cơ sở tri thức cộng với công cụ trạng thái đơn hàng, model nhanh, system prompt được cache, và streaming."
+  - "Một hệ thống nghiên cứu multi-agent điều tra từng câu hỏi trên tất cả nguồn nội bộ trước khi trả lời."
+  - "Một công việc batch hàng đêm tạo sẵn câu trả lời cho các câu hỏi có khả năng nhất cho mọi đơn hàng mở."
+  - "Truy xuất từ bản xuất dữ liệu đơn hàng hàng đêm kết hợp với cơ sở tri thức trong một chỉ mục."
+  "correct":
+  - "A"
+  "explanation": "Bổ trợ cho tương tác trực tiếp đòi hỏi mẫu đơn giản nhất: một lần gọi với truy xuất và công cụ trực tiếp, được tinh chỉnh cho độ trễ."
+  "why_not":
+    "B": "Quá phức tạp. Độ trễ và chi phí của multi-agent phá vỡ ngân sách 2 giây."
+    "C": "Câu trả lời được tạo sẵn không thể phản ánh cuộc gọi trực tiếp hay trạng thái hiện tại."
+    "D": "Truy xuất đang làm công việc mà trạng thái trực tiếp nên đảm nhiệm. Trạng thái đơn hàng thay đổi trong ngày."
+- "id": "ameyamg-q01"
+  "stem": "Một công ty bảo hiểm thương mại nhận các hồ sơ broker dưới dạng email không có cấu trúc. Quy trình tiếp nhận được cố định và hiểu rõ: trích xuất thông tin người nộp đơn và chi tiết bảo hiểm từ email, phân loại hồ sơ vào một danh mục rủi ro, sau đó soạn thảo tóm tắt bảo lãnh cho nhân viên bảo lãnh được phân công. Mỗi giai đoạn tiêu thụ đầu ra của giai đoạn trước, và các giai đoạn không bao giờ thay đổi. Mẫu kiến trúc nào PHÙ HỢP NHẤT với quy trình này?"
+  "options":
+  - "Một workflow prompt-chaining trong đó đầu ra của mỗi giai đoạn được truyền làm đầu vào cho giai đoạn tiếp theo"
+  - "Một agent tự trị được cung cấp email và bộ công cụ, tự quyết định trình tự hành động của mình"
+  - "Một workflow song song hóa chạy cả ba giai đoạn đồng thời và tổng hợp các kết quả"
+  - "Một vòng lặp evaluator-optimizer tái tạo tóm tắt bảo lãnh cho đến khi thang điểm chất lượng vượt qua"
+  "correct":
+  - "A"
+  "explanation": "Tác vụ phân rã thành các giai đoạn tuần tự đã biết với bàn giao rõ ràng (trích xuất, phân loại, soạn thảo), đây chính xác là hình dạng mà prompt chaining được xây dựng để xử lý, và giữ luồng kiểm soát trong code làm cho mỗi bước có thể ghi log và kiểm thử. Agent trả tiền cho tính tự trị mà quy trình không cần, vì đường đi có thể liệt kê đầy đủ trước. Song song hóa đòi hỏi các tác vụ con độc lập, nhưng mỗi giai đoạn ở đây phụ thuộc vào đầu ra của giai đoạn trước, nên các giai đoạn không thể chạy đồng thời. Vòng lặp evaluator-optimizer giải quyết chất lượng một lượt không đáng tin cậy trên đầu ra có thể xác minh, không phải vấn đề được mô tả."
+- "id": "ameyamg-q02"
+  "stem": "Một nhóm nền tảng bảo hiểm đang tranh luận về việc liệu khả năng nghiên cứu bồi thường mới có nên được xây dựng như một agent tự trị thay vì một workflow hay không. HAI điều kiện nào phải ĐỒNG THỜI đúng trước khi mẫu agentic là lựa chọn có biện minh? (Chọn HAI.)"
+  "options":
+  - "Nhóm muốn chi phí token mỗi yêu cầu thấp nhất có thể"
+  - "Trình tự các bước thực sự không thể liệt kê trước"
+  - "Hệ thống phải đáp ứng mục tiêu độ trễ dưới một giây nghiêm ngặt"
+  - "Chi phí của một đầu ra bất ngờ thỉnh thoảng là chấp nhận được và có thể phục hồi"
+  - "Công việc liên quan đến việc đọc số lượng rất lớn tài liệu"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Agent chỉ được biện minh khi hai điều kiện cùng đúng: đường đi qua công việc không thể viết ra trước, và hậu quả của một đầu ra bất ngờ là có thể chịu đựng và phục hồi. Nếu một trong hai thất bại, workflow là lựa chọn an toàn hơn, rẻ hơn và dễ quan sát hơn. Giảm thiểu chi phí token và mục tiêu độ trễ nghiêm ngặt thực ra là lý do chống lại agent, vì các lần chạy đa lượt lặp lại thường tốn kém nhất và ít bị ràng buộc thời gian nhất. Số lượng tài liệu lớn tự nó gợi ý song song hóa trên các đơn vị độc lập, không phải tính tự trị."
