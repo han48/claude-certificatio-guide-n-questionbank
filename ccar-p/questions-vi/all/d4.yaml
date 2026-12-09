@@ -1,0 +1,236 @@
+# Domain 4: Evaluation, Testing, and Optimization. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 4
+"questions":
+- "id": "d4-016"
+  "stem": "Một dịch vụ trích xuất hợp đồng nhận được ba khiếu nại: giá trị sai, phản hồi chậm vào giờ cao điểm và hóa đơn hàng tháng tăng cao. Ba chỉ số nào kế hoạch giám sát nên theo dõi? (Chọn BA)"
+  "options":
+  - "Độ dài phản hồi trung bình"
+  - "Độ trễ p95 và p99"
+  - "Độ chính xác ở cấp độ trường dữ liệu so với bộ dữ liệu có nhãn"
+  - "Số lần sửa đổi prompt mỗi tháng"
+  - "Chi phí mỗi tài liệu và số token mỗi tác vụ"
+  "correct":
+  - "B"
+  - "C"
+  - "E"
+  "explanation": "Mỗi khiếu nại tương ứng với một chỉ số: giá trị sai tương ứng với độ chính xác (C), phản hồi chậm tương ứng với độ trễ đuôi (B), và hóa đơn tăng tương ứng với chi phí mỗi đơn vị công việc (E). Số lần sửa đổi prompt (D) và độ dài phản hồi (A) đo lường hoạt động, và không cái nào cho thấy liệu các khiếu nại đã được khắc phục hay chưa."
+
+- "id": "d4-017"
+  "stem": "Một nhóm tinh chỉnh prompt của mình dựa trên cùng 200 ví dụ dùng để báo cáo độ chính xác. Kiểm thử cho thấy 98%, còn production cho thấy 84%. Điều gì đã xảy ra sai và cách khắc phục là gì?"
+  "options":
+  - "Model quá nhỏ so với sự đa dạng trong production, nên hệ thống cần chuyển lên tier cao hơn"
+  - "Lưu lượng production có chất lượng thấp hơn các ví dụ kiểm thử, nên cần lọc trước khi model xử lý"
+  - "Bộ eval đã bị rò rỉ vào quá trình tinh chỉnh; hãy tinh chỉnh trên development set và báo cáo trên held-out set như production"
+  - "200 ví dụ quá ít để đáng tin cậy, nên nhóm cần thêm 20 ví dụ cùng loại"
+  "correct":
+  - "C"
+  "explanation": "Tinh chỉnh dựa trên test set sẽ overfit theo nó, khiến điểm số không còn dự đoán được performance trong production (C). B đổ lỗi cho dữ liệu mà hệ thống phải xử lý. A thay đổi model mà không khắc phục phép đo. D giữ nguyên rò rỉ với bộ dữ liệu lớn hơn một chút."
+
+- "id": "d4-018"
+  "stem": "Một nhóm muốn triển khai đồng thời prompt mới, cài đặt retrieval mới và thay đổi tier, vì 'cảm thấy tốt hơn qua 15 lần kiểm tra nhanh.' Cách tiếp cận đúng là gì?"
+  "options":
+  - "Hỏi các bên liên quan xem họ thích phiên bản nào hơn sau demo ngắn của cả hai phiên bản"
+  - "Chạy thêm 15 lần kiểm tra nhanh với người review khác để xác nhận ấn tượng ban đầu"
+  - "Kiểm thử từng biến một, với chỉ số và cỡ mẫu được xác định trước, và triển khai dựa trên kết quả có ý nghĩa thống kê"
+  - "Triển khai cả ba thay đổi cùng lúc vì các lần kiểm tra nhanh cho kết quả tích cực và tiết kiệm một lần phát hành"
+  "correct":
+  - "C"
+  "explanation": "Thử nghiệm đúng đắn thay đổi một biến và quyết định dựa trên chỉ số được chọn trước (C). Với ba thay đổi cùng lúc (D), không thể quy kết thắng hay thua cho bất kỳ điều gì. Ý kiến (A) và thêm lần kiểm tra nhanh (B) vẫn là phương pháp 'cảm thấy tốt hơn'."
+
+- "id": "d4-019"
+  "stem": "Trace cho thấy các đoạn văn bản chính sách đúng đã được truy xuất, nhưng câu trả lời vẫn nêu sai cửa sổ hoàn tiền. Lỗi nằm ở đâu và cách khắc phục đầu tiên là gì?"
+  "options":
+  - "Generation: chỉ trả lời từ các đoạn đã truy xuất, trích dẫn chúng và đánh giá độ trung thực"
+  - "Quá ít đoạn: tăng số đoạn truy xuất mỗi câu hỏi để model có thêm dữ liệu tham chiếu"
+  - "Retrieval: re-chunk và re-embed toàn bộ corpus để các đoạn khớp hơn với câu hỏi"
+  - "Index đã lỗi thời, nên cần rebuild từ phiên bản mới nhất của mọi tài liệu chính sách"
+  "correct":
+  - "A"
+  "explanation": "Khi tài liệu đúng đã được truy xuất mà câu trả lời vẫn sai, lỗi nằm ở khâu generation và grounding (A). C và D khắc phục retrieval, nhưng trace cho thấy retrieval đang hoạt động tốt. B thêm nhiễu vào context đã chứa câu trả lời."
+
+- "id": "d4-020"
+  "stem": "Câu trả lời về chính sách nghỉ phép bỏ sót các ngoại lệ. Trace cho thấy các chunk đã truy xuất chứa câu quy tắc, trong khi ngoại lệ nằm ở đoạn tiếp theo và không được truy xuất. Cách khắc phục tốt nhất là gì?"
+  "options":
+  - "Re-chunk theo cấu trúc tài liệu, có phần overlap, để quy tắc và ngoại lệ nằm cùng nhau"
+  - "Chuyển sang model có năng lực cao hơn, vốn giỏi hơn trong việc suy luận ngoại lệ từ câu quy tắc"
+  - "Chỉ dẫn model trong system prompt nhớ rằng hầu hết các chính sách đều có ngoại lệ"
+  - "Truy xuất 30 chunk thay vì 5 để đoạn chứa ngoại lệ có nhiều khả năng được đưa vào hơn"
+  "correct":
+  - "A"
+  "explanation": "Các chunk nhỏ hơn đơn vị ý nghĩa sẽ tách quy tắc khỏi điều kiện của chúng, vì vậy chunking theo cấu trúc khắc phục đơn vị truy xuất (A). Nhiều chunk hơn (D) có thể lấy được ngoại lệ nhưng kèm theo nhiều nhiễu. Không model nào (B) có thể dùng đoạn văn nó chưa từng nhận được, và một chỉ dẫn (C) không thể cung cấp văn bản còn thiếu."
+
+- "id": "enk-031"
+  "stem": "Tiêu chí thành công nào cho tính năng tóm tắt tài liệu là tốt nhất?"
+  "options":
+  - "Bản tóm tắt phải tốt, chính xác và hữu ích cho doanh nghiệp."
+  - "Người dùng phải hài lòng với bản tóm tắt trong hầu hết các trường hợp."
+  - "Ít nhất 90% bản tóm tắt đạt điểm 4 trở lên trên rubric độ trung thực được xác nhận so với người đánh giá con người, không có khẳng định không có cơ sở trên bộ 200 trường hợp held-out, p95 dưới 5 giây, dưới 0,01 đô la mỗi bản tóm tắt."
+  - "Bản tóm tắt phải sử dụng model có năng lực cao nhất hiện có."
+  "correct":
+  - "C"
+  "explanation": "Tiêu chí phải cụ thể và đo lường được trên các khía cạnh độ chính xác, an toàn, độ trễ và chi phí."
+  "why_not":
+    "A": "Không đo lường được."
+    "B": "Mơ hồ và chậm phản hồi. Không thể dùng để kiểm soát việc phát hành."
+    "D": "Là quyết định thiết kế, không phải tiêu chí thành công."
+
+- "id": "enk-032"
+  "stem": "Một hệ thống phân loại ticket hỗ trợ và soạn thảo câu trả lời. Hai phương pháp đánh giá nào là đúng đắn?"
+  "options":
+  - "Chấm điểm bằng code với exact-match cho nhãn phân loại."
+  - "Dùng chính prompt và model đang được kiểm thử để tự đánh giá câu trả lời của mình như là giám khảo duy nhất."
+  - "Giám khảo LLM với rubric chi tiết cho độ chính xác và giọng điệu câu trả lời, được xác nhận so với mẫu do con người chấm."
+  - "Chỉ kiểm thử trên 20 ticket được chọn thủ công mà prompt hiện tại đã xử lý tốt."
+  - "Tinh chỉnh prompt dựa trên toàn bộ bộ dữ liệu, bao gồm cả held-out set."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Phương pháp hỗn hợp: chấm điểm bằng code khi đầu ra có thể kiểm tra được, giám khảo LLM đã được xác nhận khi đầu ra có nhiều sắc thái."
+  "why_not":
+    "B": "Tự đánh giá sẽ chia sẻ điểm mù của hệ thống."
+    "D": "Các trường hợp được chọn lọc sẽ che giấu các lỗi."
+    "E": "Tinh chỉnh trên held-out set sẽ làm rò rỉ nó và làm phồng điểm số."
+
+- "id": "enk-033"
+  "stem": "Một biến thể prompt mới đạt điểm cao hơn 2,1 điểm trên chỉ số giám khảo LLM qua 60 cuộc hội thoại. Chi phí và độ trễ không thay đổi. PM muốn triển khai toàn cầu ngay hôm nay. Cách tốt nhất là gì?"
+  "options":
+  - "Coi kết quả là chưa kết luận, ước tính cỡ mẫu cần thiết để phát hiện hiệu ứng 2 điểm, chạy đến cỡ mẫu đó với các chỉ số bảo vệ, rồi mới quyết định."
+  - "Triển khai ngay; mọi cải thiện đo lường được đều đáng để phát hành."
+  - "Rollback; chênh lệch 2 điểm luôn là nhiễu với đầu ra LLM."
+  - "Thay đổi thêm ba yếu tố prompt trong lần kiểm thử tiếp theo để tìm hiệu ứng lớn hơn nhanh hơn."
+  "correct":
+  - "A"
+  "explanation": "Sáu mươi mẫu có nhiễu không đủ cơ sở để khẳng định kết quả. Hãy định cỡ mẫu, theo dõi các chỉ số bảo vệ và đừng khẳng định quá mức."
+  "why_not":
+    "B": "Khẳng định quá mức kết quả có thể chỉ là nhiễu."
+    "C": "Khẳng định quá mức theo hướng ngược lại. Hiệu ứng có thể là thực."
+    "D": "Nhiều thay đổi đồng thời khiến kết quả không thể quy kết được."
+
+- "id": "enk-034"
+  "stem": "Sau khi chuyển sang phiên bản model mới hơn, pipeline trích xuất JSON vẫn trả về JSON hợp lệ, nhưng các trường chuỗi giờ có thêm bình luận phụ. Prompt và retrieval không thay đổi. Nguyên nhân khả năng nhất và cách khắc phục đầu tiên là gì?"
+  "options":
+  - "Index retrieval đã lỗi thời. Hãy rebuild và re-embed corpus."
+  - "Temperature quá thấp. Tăng lên để khôi phục hành vi cũ."
+  - "Cửa sổ context đã thu hẹp. Cắt bớt tài liệu đầu vào."
+  - "Prompt được tinh chỉnh theo hành vi của model cũ. Chạy lại eval và thắt chặt ràng buộc đầu ra cho model mới, ví dụ dùng schema chặt chẽ với structured outputs."
+  "correct":
+  - "D"
+  "explanation": "Thay đổi duy nhất là model. Model mới hơn tuân theo hướng dẫn theo cách khác, nên cần đánh giá lại và điều chỉnh prompt cùng ràng buộc đầu ra."
+  "why_not":
+    "A": "Sai nguyên nhân. Retrieval không thay đổi."
+    "B": "Sai nguyên nhân. Temperature không thêm bình luận phụ."
+    "C": "Sai nguyên nhân. Cửa sổ context không thu hẹp."
+
+- "id": "enk-035"
+  "stem": "Một bot Q&A về chính sách đôi khi bịa đặt các điều khoản khi knowledge base thiếu câu trả lời. Với các câu hỏi đó, retrieval chỉ trả về các chunk có độ liên quan thấp. Tổ hợp nào hiệu quả nhất?"
+  "options":
+  - "Chuyển sang model có năng lực cao hơn, vốn hiểu ngôn ngữ chính sách nhiều hơn."
+  - "Cho phép trả lời 'Tôi không biết' khi nguồn không có câu trả lời, yêu cầu trích dẫn các đoạn đã truy xuất và từ chối câu trả lời chứa khẳng định mà văn bản truy xuất không hỗ trợ."
+  - "Đặt temperature về 0 rồi triển khai."
+  - "Thêm ví dụ few-shot về câu trả lời tự tin, đầy đủ để model ngừng do dự."
+  "correct":
+  - "B"
+  "explanation": "Grounding kết hợp lối thoát tường minh cùng kiểm tra hỗ trợ nhắm vào việc bịa đặt khi retrieval không có kết quả."
+  "why_not":
+    "A": "Model lớn hơn sẽ bịa đặt các điều khoản trôi chảy hơn."
+    "C": "Lấy mẫu xác định vẫn bịa đặt, chỉ là nhất quán hơn."
+    "D": "Dạy sự tự tin sẽ làm cho việc bịa đặt tệ hơn."
+
+- "id": "enk-036"
+  "stem": "Sau khi chuyển sang model nhỏ hơn để tiết kiệm chi phí, độ chính xác tổng thể giảm 2 điểm. Toàn bộ sự sụt giảm đến từ các câu hỏi pháp lý nhiều mệnh đề, chiếm 8% lưu lượng. Các danh mục khác không thay đổi. Cách tốt nhất là gì?"
+  "options":
+  - "Chuyển toàn bộ lưu lượng về model lớn."
+  - "Giữ model nhỏ cho tất cả và chấp nhận mức giảm 2 điểm."
+  - "Định tuyến danh mục nhiều mệnh đề sang model lớn hơn và giữ model nhỏ cho phần còn lại, được xác nhận trên bộ eval."
+  - "Thêm 'hãy suy nghĩ kỹ hơn về câu hỏi pháp lý' vào prompt cho toàn bộ lưu lượng."
+  "correct":
+  - "C"
+  "explanation": "Đây là sự không phù hợp model ở một danh mục cụ thể. Định tuyến giữ được phần lớn khoản tiết kiệm và khôi phục độ chính xác ở nơi quan trọng."
+  "why_not":
+    "A": "Từ bỏ khoản tiết kiệm cho 92% hoạt động tốt."
+    "B": "Chấp nhận lỗi đã biết và có thể khắc phục."
+    "D": "Điều chỉnh prompt không đo lường được thay vì cách khắc phục có mục tiêu và có thể kiểm thử."
+
+- "id": "enk-037"
+  "stem": "Mỗi đêm, 50.000 mô tả sản phẩm được tạo ra với cùng 6.000 token hướng dẫn. Không có gì hiển thị cho người dùng cho đến sáng. Tối ưu hóa chi phí tốt nhất là gì?"
+  "options":
+  - "Gửi các job qua Message Batches API và cache các hướng dẫn dùng chung."
+  - "Dùng real-time API với streaming để mỗi mô tả trả về nhanh hơn."
+  - "Dùng model có năng lực cao nhất với nỗ lực tối đa để tránh phải tạo lại."
+  - "Cắt hướng dẫn xuống còn 1.000 token để giảm chi phí đầu vào."
+  "correct":
+  - "A"
+  "explanation": "Khối lượng không khẩn cấp phù hợp với mức giảm giá 50% của Batch API, và caching cắt giảm thêm chi phí hướng dẫn lặp lại."
+  "why_not":
+    "B": "Streaming giúp cảm nhận độ trễ, điều không ai cần qua đêm."
+    "C": "Tăng chi phí mà không có vấn đề chất lượng được nêu ra."
+    "D": "Cắt bớt gây mất mát. Hướng dẫn ảnh hưởng đến chất lượng."
+
+- "id": "enk-038"
+  "stem": "Chỉ số nào nên hướng dẫn tối ưu hóa chi phí cho agent giải quyết ticket hỗ trợ?"
+  "options":
+  - "Chi phí mỗi input token trên tất cả các yêu cầu."
+  - "Tổng token hàng tháng mà agent tiêu thụ."
+  - "Độ dài phản hồi trung bình tính bằng token."
+  - "Chi phí mỗi ticket được giải quyết thành công, bao gồm các lần retry và công sức xử lý thủ công."
+  "correct":
+  - "D"
+  "explanation": "Doanh nghiệp trả tiền theo kết quả. Cấu hình rẻ hơn nhưng thất bại nhiều hơn có thể tốn kém hơn sau các lần retry và leo thang."
+  "why_not":
+    "A": "Giá mỗi token bỏ qua số lượng token và số lần thử cần thiết để giải quyết."
+    "B": "Khối lượng tăng theo thành công. Đây không phải hiệu quả."
+    "C": "Độ dài là proxy không nói lên gì về việc giải quyết."
+
+- "id": "enk-039"
+  "stem": "Hai điều kiện nào nên kích hoạt cảnh báo cho hệ thống Claude đang chạy trong production?"
+  "options":
+  - "Bất kỳ khiếu nại đơn lẻ nào từ người dùng về giọng điệu."
+  - "Điểm giám khảo LLM được lấy mẫu giảm bền vững so với baseline."
+  - "Bất kỳ yêu cầu nào dùng hơn 1.000 token."
+  - "Tỷ lệ từ chối hoặc tỷ lệ lỗi schema tăng vượt ngưỡng đã đặt."
+  - "Tên model xuất hiện trong log ứng dụng."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Cảnh báo dựa trên sự trôi dạt bền vững về tín hiệu chất lượng và an toàn được đo so với ngưỡng."
+  "why_not":
+    "A": "Một khiếu nại đơn lẻ là nhiễu để kích hoạt cảnh báo. Hãy theo dõi nó như một xu hướng."
+    "C": "Sử dụng bình thường. Sẽ kích hoạt cảnh báo liên tục."
+    "E": "Được mong đợi và vô hại."
+
+- "id": "enk-040"
+  "stem": "Chi phí đầu vào tăng gấp đôi mỗi tuần trong khi lưu lượng ổn định. Log sử dụng cho thấy `cache_read_input_tokens` giảm xuống gần bằng không ngay sau khi triển khai có thêm timestamp hiện tại ở đầu system prompt. Cách khắc phục là gì?"
+  "options":
+  - "Chuyển sang model rẻ hơn để bù đắp chi phí đầu vào cao hơn."
+  - "Chuyển khối lượng công việc sang Message Batches API."
+  - "Di chuyển timestamp ra sau nội dung tĩnh để prefix được cache giống nhau qua các yêu cầu."
+  - "Tăng giới hạn tốc độ của tổ chức."
+  "correct":
+  - "C"
+  "explanation": "Caching khớp theo prefix chính xác. Một giá trị thay đổi ở đầu sẽ làm vô hiệu cache ở mỗi yêu cầu."
+  "why_not":
+    "A": "Xử lý triệu chứng và có thể ảnh hưởng đến chất lượng."
+    "B": "Bất đồng bộ. Thay đổi sản phẩm chứ không phải nguyên nhân."
+    "D": "Không liên quan đến chi phí."
+
+- "id": "ameyamg-q07"
+  "stem": "Một công ty bảo hiểm xây dựng giám khảo LLM để chấm điểm xem bản tóm tắt hồ sơ có phản ánh trung thực tài liệu nguồn không. Trước khi dùng điểm của giám khảo như cổng kiểm soát phát hành, nhóm nên làm gì TRƯỚC TIÊN?"
+  "options":
+  - "Mở rộng bộ dữ liệu eval lên vài nghìn mục để điểm của giám khảo ổn định về mặt thống kê"
+  - "Đặt temperature của model giám khảo về không để điểm của nó trở nên có thể lặp lại"
+  - "Chạy giám khảo trên các đầu ra đã được reviewer con người gán nhãn và xác nhận mức độ đồng thuận của nó với các nhãn đó là đủ cao"
+  - "Xuất bản điểm của giám khảo lên dashboard nhóm để xu hướng trở nên rõ ràng sớm"
+  "correct":
+  - "C"
+  "explanation": "Giám khảo phải được hiệu chỉnh trước khi được tin tưởng: chạy nó trên các đầu ra mà con người đã gán nhãn và xác nhận mức độ đồng thuận là đủ cao, bởi vì giám khảo chưa hiệu chỉnh tạo ra điểm tự tin mà có thể không phản ánh chất lượng thực, điều này tệ hơn không có điểm tự động vì có vẻ đáng tin cậy. Mở rộng bộ dữ liệu chỉ tạo thêm nhiều điểm có giá trị không xác định. Điều chỉnh temperature khiến giám khảo bị hiệu chỉnh sai một cách nhất quán thay vì đúng. Hiển thị điểm trên dashboard công bố tín hiệu chưa được xác nhận mà không kiểm thử nó."
+
+- "id": "ameyamg-q08"
+  "stem": "Bộ trích xuất hồ sơ bồi thường của một công ty bảo hiểm đạt điểm 99% trên bộ dữ liệu vàng, gồm toàn bộ là các biểu mẫu được đánh máy sạch. Trong production, lỗi thường xuyên xảy ra trên các phần viết tay, biểu mẫu thiếu trường và bố cục phi tiêu chuẩn. Thay đổi nào trong thiết kế eval là TỐT NHẤT?"
+  "options":
+  - "Nâng ngưỡng đạt lên trên 99% để buộc chất lượng cao hơn"
+  - "Chuyển bộ chấm điểm từ code-based matching sang LLM-as-a-judge"
+  - "Thêm các danh mục edge case có nhãn, như viết tay, không đầy đủ và biểu mẫu phi tiêu chuẩn, vào bộ dữ liệu vàng để điểm phản ánh đầu vào thực trong production"
+  - "Cắt bộ dữ liệu xuống còn 10% ví dụ khó nhất để lỗi xuất hiện nhanh hơn"
+  "correct":
+  - "C"
+  "explanation": "Điểm 99% là tạo phẩm của bộ dữ liệu không đại diện: đầu vào chỉ gồm các biểu mẫu sạch không thể dự đoán hiệu suất trên các biểu mẫu viết tay, không đầy đủ và phi tiêu chuẩn mà production thực sự gửi đến, vì vậy thêm các danh mục edge case có nhãn giúp điểm phản ánh phân phối thực và cho phép theo dõi hồi quy theo từng danh mục. Nâng ngưỡng chỉ đo lường sai đối tượng một cách nghiêm ngặt hơn. Chuyển sang giám khảo LLM thay đổi bộ chấm điểm trong khi vấn đề nằm ở dữ liệu, và trích xuất trường vẫn có tính xác định để chấm điểm. Chỉ giữ 10% khó nhất lại nghiêng theo hướng ngược lại và làm mất bằng chứng về hiệu suất trên lưu lượng thông thường."
