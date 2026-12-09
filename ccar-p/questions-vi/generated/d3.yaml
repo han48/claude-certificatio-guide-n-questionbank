@@ -1,0 +1,472 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "Ba nhóm sản phẩm cần cùng một chức năng tra cứu giá nội bộ trong Claude Code, một ứng dụng desktop và một agent hướng đến khách hàng. Cơ chế kết nối nào phù hợp?"
+    options:
+      - "Một MCP server hiển thị chức năng tra cứu cho cả ba client và bề mặt."
+      - "Ba tích hợp API trực tiếp riêng biệt, mỗi cái do một nhóm duy trì."
+      - "Bàn giao agent-to-agent từ mỗi bề mặt đến một pricing agent."
+      - "Một template prompt dùng chung mà mỗi nhóm dán vào system prompt của mình."
+    correct: [A]
+    explanation: "Khi nhiều nhóm và client cần cùng một khả năng, câu trả lời là MCP, một giao thức mở hiển thị tool cho bất kỳ client nào tuân thủ."
+    why_not:
+      B: "Ba bản sao nhân ba lần công việc bảo trì cho một khả năng được tạo ra để tái sử dụng."
+      C: "Ủy quyền agent-to-agent dành cho các miền trách nhiệm riêng biệt, không phải một tool tra cứu dùng chung."
+      D: "Một template prompt mô tả logic nhưng không thể hiển thị tool cho nhiều client."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-002"
+    stem: "Một ứng dụng nội bộ duy nhất cần gọi một dịch vụ tính phí vận chuyển. Độ trễ quan trọng, chỉ ứng dụng này mới dùng nó, và nhóm muốn toàn quyền kiểm soát. Cơ chế nào tốt nhất?"
+    options:
+      - "Một MCP server trước dịch vụ, phòng trường hợp các ứng dụng khác cần nó."
+      - "Tích hợp API trực tiếp từ ứng dụng đến dịch vụ."
+      - "Bàn giao agent-to-agent đến một shipping agent chuyên dụng."
+      - "Một gói Skills bọc các mức phí vận chuyển trong một procedure."
+    correct: [B]
+    explanation: "Trường hợp dùng một lần trong một sản phẩm duy nhất có nghĩa là tích hợp trực tiếp: độ trễ thấp nhất, toàn quyền kiểm soát, không cần tái sử dụng. Bọc nó trong một lớp giao thức thêm bảo trì mà không có lợi ích."
+    why_not:
+      A: "Một lớp giao thức trên một tích hợp dùng một lần là anti-pattern."
+      C: "Ủy quyền giữa các hệ thống tự trị thêm bước nhảy và trạng thái mà không có sự phân tách trách nhiệm."
+      D: "Skills đóng gói procedure; chúng không gọi dịch vụ bên ngoài."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-003"
+    stem: "Hệ thống phát hiện gian lận và hệ thống tranh chấp khách hàng của một ngân hàng đều có tool và logic suy luận riêng. Chúng phải hoạt động, mở rộng và gặp sự cố độc lập, nhưng vẫn chuyển case cho nhau. Cơ chế nào phù hợp?"
+    options:
+      - "Một MCP server dùng chung chứa tất cả tool từ cả hai hệ thống."
+      - "Một lệnh gọi API trực tiếp duy nhất từ hệ thống tranh chấp vào cơ sở dữ liệu gian lận."
+      - "Bàn giao agent-to-agent giữa hai hệ thống."
+      - "Một agent kết hợp sở hữu tất cả tool từ cả hai hệ thống."
+    correct: [C]
+    explanation: "Bàn giao agent-to-agent phù hợp với các miền trách nhiệm riêng biệt phải hoạt động, mở rộng và gặp sự cố độc lập."
+    why_not:
+      A: "Gộp tool vào một server kết hợp trách nhiệm của hai hệ thống."
+      B: "Một lệnh gọi trực tiếp vào cơ sở dữ liệu không cho phép hai hệ thống suy luận duy trì độc lập."
+      D: "Một agent kết hợp là mega-agent với bán kính nổ rộng hơn."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-004"
+    stem: "Một kiến trúc sư so sánh một lệnh gọi trực tiếp, một MCP server và bàn giao agent cho một đường dẫn quan trọng về thời gian. Nhận định nào về sự đánh đổi là chính xác?"
+    options:
+      - "Mỗi bước nhảy thêm vào đều miễn phí, nên độ trễ không phải yếu tố phân biệt giữa ba cơ chế."
+      - "Các lo ngại bảo mật chỉ phụ thuộc vào tier model chứ không phụ thuộc vào cơ chế."
+      - "Tính lưu trạng thái không liên quan vì mỗi trong ba cơ chế đều không lưu trạng thái theo mặc định."
+      - "Mỗi bước nhảy thêm thời gian, và một lệnh gọi trực tiếp là nhanh nhất trong ba."
+    correct: [D]
+    explanation: "Cân nhắc độ trễ (mỗi bước nhảy thêm thời gian; lệnh gọi trực tiếp là nhanh nhất), bảo mật (ai xác thực với cái gì), và tính lưu trạng thái (liệu bên kia có giữ trạng thái qua các lần gọi không)."
+    why_not:
+      A: "Hướng dẫn nói mỗi bước nhảy thêm thời gian."
+      B: "Ai xác thực với cái gì là câu hỏi bảo mật ở cấp cơ chế."
+      C: "Liệu bên kia có giữ trạng thái là một trong ba yếu tố cần cân nhắc."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-005"
+    stem: "Một agent được trang bị 45 tool. Log gọi tool cho thấy 38 cái chưa bao giờ được dùng, một số có mô tả gần giống nhau và một vài cái cấp quyền ghi 'phòng khi cần'. Kiến trúc sư nên làm gì?"
+    options:
+      - "Xóa các tool chưa dùng và thu hẹp phạm vi hoặc gộp các tool trùng lặp."
+      - "Giữ tất cả tool nhưng thêm văn bản prompt chỉ dẫn model ưu tiên dùng cái nào."
+      - "Nâng cấp lên tier lớn hơn để chọn tool hoạt động tốt với tất cả 45 tool."
+      - "Thêm nhiều tool hơn với mô tả hẹp hơn để mỗi trường hợp có một kết quả khớp chính xác."
+    correct: [A]
+    explanation: "Đây là capability bloat. Với mỗi kết nối, hãy quyết định xóa nó, thu hẹp phạm vi, hoặc thay thế bằng một pattern tiết kiệm context."
+    why_not:
+      B: "Gợi ý trong prompt để lại bloat và quyền ghi vẫn còn đó."
+      C: "Tier lớn hơn không xóa các quyền không cần thiết hay sự trùng lặp."
+      D: "Thêm tool làm bloat tệ hơn."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-006"
+    stem: "Một reporting agent cần dữ liệu khách hàng để xây dựng bản tóm tắt, nhưng hiện tại nó giữ quyền đọc-ghi trên tất cả tenant. Nó không bao giờ thay đổi bản ghi. Thay đổi đúng theo nguyên tắc least-privilege là gì?"
+    options:
+      - "Giữ nguyên quyền truy cập và dựa vào system prompt để cấm mọi chỉnh sửa."
+      - "Thu hẹp tool xuống quyền chỉ đọc cho tenant duy nhất đang dùng."
+      - "Xóa tool dữ liệu và dựa vào kiến thức chung của agent."
+      - "Cấp cho agent một tài khoản admin dùng chung để nó có thể truy cập dữ liệu khi cần."
+    correct: [B]
+    explanation: "Thu hẹp phạm vi: chỉ đọc, một tài nguyên, một tenant. Quyền hạn phải khớp với những gì task yêu cầu."
+    why_not:
+      A: "Chỉ dẫn trong prompt mang tính xác suất; quyền hạn vẫn còn tồn tại."
+      C: "Xóa tool sẽ làm hỏng các bản tóm tắt; task cần dữ liệu."
+      D: "Tài khoản admin dùng chung mở rộng đặc quyền, ngược với mục tiêu."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-007"
+    stem: "Một agent nội bộ hiển thị 40 tool riêng biệt, mỗi cái cho một endpoint của API ticketing. Độ chính xác chọn tool kém, và các định nghĩa tool chiếm phần lớn context. Thay đổi nào được hướng dẫn khuyến nghị?"
+    options:
+      - "Nâng mức effort để model xem xét kỹ từng mô tả tool."
+      - "Đặt mô tả dài hơn cho mỗi endpoint để các tool rõ ràng hơn."
+      - "Thay thế chúng bằng một search tool, hoặc thực thi code trên API."
+      - "Chia 40 tool theo thứ tự chữ cái thành 4 agent giống nhau."
+    correct: [C]
+    explanation: "Thay thế một bộ công cụ phình to bằng một pattern truy cập tiết kiệm context, chẳng hạn một search tool thay cho bốn mươi endpoint tool, hoặc thực thi code trên một API."
+    why_not:
+      A: "Effort không thu nhỏ các định nghĩa hay khắc phục sự trùng lặp."
+      B: "Mô tả dài hơn thêm token vào context đã đầy."
+      D: "Chia theo thứ tự chữ cái là tùy tiện; các subagent có phạm vi chia theo khả năng, không phải theo tên."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-008"
+    stem: "Một agent có tool cho billing, hồ sơ nhân sự, pipeline triển khai và email khách hàng. Bán kính nổ của nó rộng và chọn tool không đáng tin. Giải pháp cấu trúc là gì?"
+    options:
+      - "Giữ một agent và thêm quy tắc rằng nó không nên dùng các tool không liên quan."
+      - "Cấp cho nó các tool giống nhau dưới một credential tài khoản dịch vụ dùng chung."
+      - "Thêm bản sao thứ hai của agent tương tự làm backup khi có sự cố."
+      - "Chia nó thành các subagent có phạm vi, mỗi cái chỉ có tool cần cho task của mình."
+    correct: [D]
+    explanation: "Agent quá lớn được chia thành các subagent có phạm vi. Bẫy mega-agent: capability bloat làm giảm chất lượng chọn tool và mở rộng bán kính nổ."
+    why_not:
+      A: "Một quy tắc trong prompt để lại mọi quyền hạn."
+      B: "Credential dùng chung xóa ranh giới theo từng người dùng và không thu hẹp tool."
+      C: "Bản sao có cùng độ rộng và cùng bán kính nổ."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-009"
+    stem: "Một agent có thể truy cập 300 tool nội bộ và một thư viện Skills lớn. Tải tất cả định nghĩa lên trước làm các yêu cầu chậm và tốn kém, và model chọn sai tool. Cách tiếp cận nào phù hợp?"
+    options:
+      - "Progressive discovery, tải định nghĩa và Skills theo nhu cầu khi agent thu hẹp dần."
+      - "Tải toàn bộ một lần, vì hiển thị mọi định nghĩa cải thiện độ chính xác chọn tool."
+      - "Cắt ngắn system prompt xuống một dòng để các định nghĩa tool có thêm chỗ."
+      - "Nhân đôi danh sách tool trong cả system prompt và tin nhắn đầu tiên."
+    correct: [A]
+    explanation: "Progressive discovery thắng khi bộ tool hoặc corpus lớn: chi phí token thấp hơn, chú ý tốt hơn, độ chính xác chọn tool cao hơn, với cái giá là thêm một bước khám phá."
+    why_not:
+      B: "Tải tất cả lên trước chính là nguyên nhân gây chi phí và chọn tool kém."
+      C: "Rút ngắn prompt không giải quyết hàng trăm định nghĩa."
+      D: "Nhân đôi làm tăng thêm token."
+    source: "3.3 Progressive discovery versus monolithic context"
+
+  - id: "g-d3-010"
+    stem: "Một voice agent nhạy cảm với độ trễ sử dụng sáu tool ổn định và một bảng tham chiếu ngắn. Một kỹ sư đề xuất tìm kiếm tool với tải chậm. Đánh giá đúng là gì?"
+    options:
+      - "Áp dụng nó, vì progressive discovery luôn tốt hơn tải định nghĩa lên trước."
+      - "Giữ tải toàn bộ một lần: sáu tool ổn định tránh được một bước khám phá thêm."
+      - "Áp dụng nó, vì một bước khám phá làm giảm độ trễ trên mỗi yêu cầu."
+      - "Thay thế sáu tool bằng một bàn giao agent-to-agent duy nhất."
+    correct: [B]
+    explanation: "Tải toàn bộ một lần là ổn với bộ tool nhỏ, ổn định trong đường dẫn nhạy cảm với độ trễ. Progressive discovery tốn thêm một bước khám phá."
+    why_not:
+      A: "Progressive discovery thắng với bộ tool lớn; không phải lúc nào cũng vậy."
+      C: "Một bước khám phá thêm thời gian thay vì giảm đi."
+      D: "Bàn giao thêm bước nhảy và không phù hợp với sáu tool đơn giản."
+    source: "3.3 Progressive discovery versus monolithic context"
+
+  - id: "g-d3-011"
+    stem: "Agent hỗ trợ của một công ty gọi CRM qua một service account có quyền truy cập tất cả hồ sơ khách hàng. Mọi yêu cầu của người dùng vì vậy đều có thể truy cập bất kỳ khách hàng nào, và audit log chỉ hiển thị service account. Khiếm khuyết cốt lõi là gì?"
+    options:
+      - "Tier model quá thấp để tôn trọng các ranh giới tài khoản mà CRM định nghĩa cho từng bản ghi."
+      - "CRM nên được hiển thị qua MCP thay vì một service account."
+      - "Nó không hoạt động với quyền của người dùng đang gọi, điều này xóa các ranh giới theo từng người dùng."
+      - "Audit log nên được lưu trữ trong thời gian dài hơn."
+    correct: [C]
+    explanation: "Agent hoạt động với quyền của người dùng đang gọi. Một service account dùng chung có quá nhiều đặc quyền xóa các ranh giới và audit trail theo từng người dùng."
+    why_not:
+      A: "Ranh giới quyền hạn được thực thi bởi hệ thống, không phải bởi tier."
+      B: "Chuyển cùng credential dùng chung sang sau MCP không khôi phục quyền theo từng người dùng."
+      D: "Lưu giữ lâu hơn bảo tồn log vẫn không thể quy trách nhiệm hành động cho từng người dùng."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-012"
+    stem: "Một đánh giá bảo mật phát hiện API key được nhúng trong code phía browser của một chat widget được hỗ trợ bởi Claude. Biện pháp giảm thiểu đúng là gì?"
+    options:
+      - "Làm mờ key trong client bundle để khó đọc hơn."
+      - "Thêm một dòng vào system prompt yêu cầu model không tiết lộ key."
+      - "Xoay vòng key hàng tháng và tiếp tục nhúng nó vào ứng dụng client."
+      - "Dùng secret manager và token có phạm vi ngắn hạn được cấp phát phía server."
+    correct: [D]
+    explanation: "Lộ credential đòi hỏi lưu secret trong secret manager và dùng token có phạm vi ngắn hạn, với lệnh gọi được thực hiện ngoài ứng dụng client."
+    why_not:
+      A: "Làm mờ không xóa key khỏi client."
+      B: "Một dòng prompt không làm gì được với key có thể đọc trong client bundle."
+      C: "Xoay vòng rút ngắn thời gian lộ nhưng key vẫn còn nhúng trong code client."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-013"
+    stem: "Một HR assistant cho phép bất kỳ nhân viên nào yêu cầu 'bản tóm tắt file nhóm'. Một nhân viên cấp thấp dùng nó để đọc dữ liệu lương mà họ không thể mở trực tiếp. Kiểm soát nào đóng leo thang đặc quyền này?"
+    options:
+      - "Kiểm tra ủy quyền theo từng người dùng bên trong chính tool."
+      - "Một system prompt yêu cầu model tránh thảo luận về lương."
+      - "Chuyển sang model mạnh hơn giỏi từ chối yêu cầu hơn."
+      - "Thời gian lưu giữ audit log dài hơn cho các lần gọi tool của assistant."
+    correct: [A]
+    explanation: "Leo thang đặc quyền là một tool cho phép người dùng ít đặc quyền truy cập dữ liệu nhiều đặc quyền qua agent. Biện pháp giảm thiểu là kiểm tra ủy quyền theo từng người dùng trong chính tool."
+    why_not:
+      B: "Quy tắc trong prompt mang tính xác suất và không thực thi kiểm soát truy cập."
+      C: "Hành vi từ chối không phải kiểm soát truy cập."
+      D: "Lưu giữ log ghi lại vụ rò rỉ nhưng không ngăn chặn nó."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-014"
+    stem: "Sau một sự cố, kiểm toán viên hỏi ai đã kích hoạt một lệnh xóa được thực hiện bởi một agent tool, dưới quyền nào và trên tài nguyên nào. Thuộc tính thiết kế nào cần có từ trước?"
+    options:
+      - "Nhiệt độ cao hơn cho model để đa dạng hóa các lựa chọn tool."
+      - "Quy trách nhiệm mọi lần gọi tool cho người dùng, quyền hạn và tài nguyên."
+      - "Một credential dùng chung duy nhất để mọi hành động xuất hiện dưới một tên."
+      - "Một system prompt dài hơn mô tả ai được phép xóa bản ghi."
+    correct: [B]
+    explanation: "Mọi lần gọi tool phải có thể quy trách nhiệm: ai đã kích hoạt nó, với quyền nào, đối với tài nguyên nào."
+    why_not:
+      A: "Nhiệt độ không liên quan đến trách nhiệm giải trình."
+      C: "Credential dùng chung che giấu ai đã hành động."
+      D: "Prompt có thể mô tả chính sách nhưng không ghi lại các lần gọi thực tế."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-015"
+    stem: "Trong một đợt tăng lưu lượng, trace cho thấy bùng phát lỗi 429 từ API. Kiểm soát nào nhóm nên áp dụng trước tiên?"
+    options:
+      - "Retry ngay mỗi yêu cầu thất bại trong vòng lặp chặt cho đến khi thành công mà không có độ trễ."
+      - "Thêm idempotency key vào mọi yêu cầu đọc trong ứng dụng."
+      - "Rate limiting và xếp hàng phía client, với backoff tôn trọng `retry-after`."
+      - "Chuyển tất cả lưu lượng vĩnh viễn sang tier model lớn hơn."
+    correct: [C]
+    explanation: "Bùng phát lỗi 429 rate-limit đòi hỏi rate limiting và xếp hàng phía client, với backoff tôn trọng `retry-after`."
+    why_not:
+      A: "Retry ngay lập tức làm sâu thêm bùng phát."
+      B: "Idempotency key bảo vệ tác dụng phụ và không giảm lỗi rate-limit."
+      D: "Tier lớn hơn không xóa giới hạn tốc độ yêu cầu."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-016"
+    stem: "Một batch qua đêm thấy các lỗi 500 và 529 thoáng qua lẻ tẻ mà thành công khi lặp lại ngay sau đó. Kiểm soát nào phù hợp?"
+    options:
+      - "Chuyển sang region khác vĩnh viễn sau khi xảy ra lỗi đầu tiên."
+      - "Bỏ các item thất bại và ghi chú chúng trong báo cáo hàng tháng."
+      - "Thêm idempotency key vào batch và không có logic retry."
+      - "Retry với exponential backoff có giới hạn và jitter."
+    correct: [D]
+    explanation: "Lỗi 500 / 529 thoáng qua đòi hỏi retry với exponential backoff và jitter, có giới hạn."
+    why_not:
+      A: "Chuyển vĩnh viễn vì lỗi thoáng qua là phản ứng nặng; fallback routing dành cho tình trạng không khả dụng dai dẳng."
+      B: "Bỏ item mất công việc mà retry có thể khôi phục."
+      C: "Idempotency làm cho retry an toàn nhưng bản thân không retry các lần gọi thất bại."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-017"
+    stem: "Một payment tool đã thực hiện một khoản tính phí, nhưng client bị timeout trước khi thấy kết quả. Việc retry tạo ra khoản tính phí thứ hai. Giải pháp nào xử lý nguyên nhân?"
+    options:
+      - "Idempotency key trên tool có tác dụng phụ, để retry trả về kết quả gốc."
+      - "Một dòng prompt yêu cầu model kiểm tra các khoản tính phí trước đó trước khi tính phí."
+      - "Timeout dài hơn, đảm bảo client luôn thấy kết quả."
+      - "Vô hiệu hóa retry hoàn toàn, để mỗi lần thất bại cho xử lý thủ công vào mỗi sáng làm việc."
+    correct: [A]
+    explanation: "Khi một tool đã thực thi nhưng client bị timeout, mỗi lần retry lặp lại một hành động đã hoàn thành. Idempotency key làm cho retry an toàn."
+    why_not:
+      B: "Retry xảy ra ở client nơi model không bao giờ thấy kết quả trước đó."
+      C: "Timeout dài hơn làm cho tình huống ít xảy ra hơn mà không làm cho retry an toàn."
+      D: "Vô hiệu hóa retry từ bỏ khả năng phục hồi đối với tất cả các lỗi khác."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-018"
+    stem: "Một nhóm cho rằng có thể khắc phục tạo ticket trùng lặp sau khi retry bằng system prompt: 'Luôn kiểm tra xem ticket có tồn tại chưa trước khi tạo.' Tại sao điều này không đủ?"
+    options:
+      - "Prompt không thể chứa hướng dẫn về việc dùng tool dưới bất kỳ hình thức nào trong system prompt."
+      - "Client thực hiện retry, và model không bao giờ thấy kết quả trước đó."
+      - "Hệ thống ticket từ chối mọi hướng dẫn đến qua model."
+      - "Prompt phải được đặt sau tin nhắn người dùng mới có hiệu lực."
+    correct: [B]
+    explanation: "Prompt 'kiểm tra trước' không thể khắc phục trùng lặp vì retry xảy ra ở client, nơi model không bao giờ thấy kết quả trước đó."
+    why_not:
+      A: "Prompt có thể mang hướng dẫn dùng tool; vấn đề là nơi retry xảy ra."
+      C: "Khẳng định về hệ thống ticket là bịa đặt."
+      D: "Vị trí prompt không phải vấn đề."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-019"
+    stem: "Một region phục vụ một model đã liên tục không khả dụng trong vài giờ. Kiểm soát nào trong hướng dẫn khớp với pattern này?"
+    options:
+      - "Tăng số lần retry trên mỗi yêu cầu đến region đó."
+      - "Thêm timeout dài hơn cho mỗi lần gọi và chờ region bị ảnh hưởng phục hồi."
+      - "Fallback routing sang model hoặc bề mặt khác, với sự đánh đổi chất lượng được chấp nhận trước."
+      - "Thêm idempotency key vào tất cả lần gọi đi qua region đó."
+    correct: [C]
+    explanation: "Model hoặc region liên tục không khả dụng đòi hỏi fallback routing, với sự đánh đổi chất lượng được chấp nhận trước."
+    why_not:
+      A: "Retry không giúp ích khi region liên tục bị ngừng."
+      B: "Chờ đợi để người dùng không có dịch vụ."
+      D: "Idempotency làm cho retry an toàn và không cung cấp tính khả dụng."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-020"
+    stem: "Ràng buộc cốt lõi của một hệ thống Q&A tài liệu là độ chính xác. Retrieval giai đoạn đầu có recall tốt nhưng precision kém, và ngân sách độ trễ còn một ít chỗ. Thay đổi ứng viên nào giải quyết ràng buộc với chi phí thấp nhất cho yếu tố kia?"
+    options:
+      - "Lấy gấp ba chunk và đặt tất cả vào prompt."
+      - "Nâng cấp tier model, mua độ chính xác bằng cả chi phí và độ trễ."
+      - "Cache system prompt, chủ yếu cắt giảm chi phí hơn là nâng độ chính xác."
+      - "Thêm re-ranker, mua độ chính xác bằng một ít độ trễ."
+    correct: [D]
+    explanation: "Chọn thay đổi giải quyết ràng buộc cốt lõi với chi phí thấp nhất cho yếu tố kia. Re-ranking mua độ chính xác bằng độ trễ, điều mà ngân sách có thể hấp thụ, và nó giải quyết precision trực tiếp."
+    why_not:
+      A: "Nhiều chunk hơn thêm nhiễu và chi phí mà không cải thiện precision."
+      B: "Nâng cấp tier tốn cả độ trễ và chi tiêu và không khắc phục vấn đề retrieval."
+      C: "Cache giúp độ trễ và chi phí, không phải độ chính xác."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-021"
+    stem: "Ràng buộc cốt lõi của một chat assistant là độ trễ và chi phí. Phần mở đầu chính sách 8.000 token giống nhau trên mỗi lần gọi, và các lần gọi thường xuyên. Thay đổi nào giải quyết ràng buộc với chi phí thấp nhất cho độ chính xác?"
+    options:
+      - "Prompt caching của stable prefix, mua độ trễ và chi phí mà không mất gì."
+      - "Hạ xuống tier rẻ hơn, mua tốc độ bằng độ chính xác."
+      - "Thêm giai đoạn re-ranking, mua độ chính xác bằng độ trễ và một ít chi phí thêm."
+      - "Làm system prompt dài hơn để model cần ít lần hỏi thêm hơn."
+    correct: [A]
+    explanation: "Caching mua độ trễ và chi phí mà không mất gì, nên nó giải quyết ràng buộc cốt lõi mà không đánh đổi yếu tố kia."
+    why_not:
+      B: "Tier thấp hơn đánh đổi mất độ chính xác."
+      C: "Re-ranking thêm độ trễ, trong khi đó chính là ràng buộc đang được giải quyết."
+      D: "Prompt dài hơn thêm token và độ trễ."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-022"
+    stem: "Chất lượng tóm tắt của một dịch vụ cho một ngôn ngữ suy giảm trong ba tuần trước khi khách hàng phàn nàn. Dashboard cho thấy độ trễ trung bình và tỷ lệ lỗi bình thường. Tín hiệu giám sát nào đã phát hiện vấn đề sớm hơn?"
+    options:
+      - "Độ trễ trung bình trên tất cả yêu cầu, báo cáo hàng giờ."
+      - "Lấy mẫu chất lượng theo lát cắt, với điểm số chia theo ngôn ngữ."
+      - "Tổng số yêu cầu mỗi ngày, như một thước đo lưu lượng tổng thể."
+      - "Tỷ lệ cache hit, báo cáo riêng cho system prompt."
+    correct: [B]
+    explanation: "Khi 'không ai chú ý trong ba tuần', hãy hỏi tín hiệu nào sẽ phát hiện ra. Lấy mẫu chất lượng theo lát cắt phát hiện suy giảm chất lượng trong một lát cắt mà các con số tổng hợp che giấu."
+    why_not:
+      A: "Độ trễ không nói lên gì về chất lượng trong một lát cắt."
+      C: "Khối lượng yêu cầu không phản ánh chất lượng đầu ra."
+      D: "Tỷ lệ cache hit không đo lường chất lượng câu trả lời."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-023"
+    stem: "Một nhóm nhỏ có tài liệu sản phẩm 60 trang, hiếm khi thay đổi, vừa vặn trong ngân sách context. Các truy vấn đến với khối lượng vừa phải. Kiến trúc retrieval nào đơn giản nhất và đủ dùng?"
+    options:
+      - "Một pipeline RAG được xây dựng sẵn với chunking, embeddings và re-ranker."
+      - "Tìm kiếm agentic với các tool grep và fetch trên các file tài liệu."
+      - "Full-corpus context: đặt tài liệu vào prompt và cache nó."
+      - "Fine-tuning model trên tài liệu trước khi trả lời truy vấn đầu tiên."
+    correct: [C]
+    explanation: "Full-corpus context phù hợp với corpus nhỏ, ổn định trong ngân sách context, và corpus có thể được cache."
+    why_not:
+      A: "Bộ máy RAG phù hợp với corpus lớn và thêm các thành phần không cần thiết."
+      B: "Tìm kiếm agentic phù hợp với câu hỏi nhiều bước khám phá và corpus thay đổi."
+      D: "Fine-tuning không nằm trong các kiến trúc retrieval của hướng dẫn và nặng hơn cần thiết."
+    source: "4.1 Choosing the retrieval architecture"
+
+  - id: "g-d3-024"
+    stem: "Một công ty có 2 triệu bài viết hỗ trợ, hầu hết truy vấn là các tra cứu có thể dự đoán và ngân sách độ trễ chặt. Kiến trúc retrieval nào phù hợp?"
+    options:
+      - "Full-corpus context, với tất cả bài viết được đặt trong mỗi prompt."
+      - "Tìm kiếm agentic nơi agent khám phá các bài viết tự do cho mỗi truy vấn."
+      - "Một người tra cứu từng bài viết và dán vào chat."
+      - "Một pipeline RAG được xây dựng sẵn, chunk, embed và lập chỉ mục trước."
+    correct: [D]
+    explanation: "Pipeline RAG được xây dựng sẵn phù hợp với corpus lớn, truy vấn tra cứu có thể dự đoán và độ trễ chặt."
+    why_not:
+      A: "Corpus vượt xa ngân sách context."
+      B: "Khám phá tự do thêm biến động độ trễ mà ngân sách chặt không cho phép."
+      C: "Tra cứu thủ công không mở rộng được và loại bỏ mục đích của hệ thống."
+    source: "4.1 Choosing the retrieval architecture"
+
+  - id: "g-d3-025"
+    stem: "Các nhà phân tích đặt câu hỏi nhiều bước khám phá trên một kho lưu trữ thay đổi liên tục suốt ngày. Kiến trúc retrieval nào phù hợp nhất?"
+    options:
+      - "Tìm kiếm agentic với các tool để tìm kiếm, đọc và tinh chỉnh theo quá trình."
+      - "Chỉ mục RAG xây dựng hàng đêm, chỉ được xây lại mỗi tối."
+      - "Full-corpus context với toàn bộ kho lưu trữ được đặt trong mỗi prompt."
+      - "FAQ tĩnh với các câu trả lời cho câu hỏi được hỏi quý trước."
+    correct: [A]
+    explanation: "Tìm kiếm agentic với các tool phù hợp với câu hỏi nhiều bước khám phá và corpus thay đổi liên tục."
+    why_not:
+      B: "Chỉ mục được xây dựng sẵn trở nên lỗi thời trong khi corpus thay đổi suốt ngày."
+      C: "Kho lưu trữ thay đổi, lớn sẽ không vừa vặn và lãng phí token."
+      D: "Câu trả lời cũ không thể đáp ứng câu hỏi nhiều bước mới."
+    source: "4.1 Choosing the retrieval architecture"
+
+  - id: "g-d3-026"
+    stem: "Chỉ mục hợp đồng chứa một chunk chỉ ghi 'phí tăng 3%.' Một truy vấn về gia hạn nhà cung cấp 2026 không tìm thấy nó. Thay đổi nào ở thời điểm lập chỉ mục giải quyết điều này?"
+    options:
+      - "Làm tất cả chunk lớn hơn để mỗi chunk bao phủ cả một hợp đồng."
+      - "Contextual retrieval: thêm mô tả tài liệu và phần vào đầu mỗi chunk trước khi lập chỉ mục."
+      - "Tăng `k` từ 5 lên 25 để chunk có nhiều khả năng được đưa vào hơn."
+      - "Xóa các chunk ngắn vì chúng mang quá ít thông tin."
+    correct: [B]
+    explanation: "Contextual retrieval thêm mô tả ngắn về vị trí của từng chunk trong tài liệu và lập chỉ mục cho cả embeddings và tìm kiếm từ khóa (BM25), để chunk như vậy được tìm thấy."
+    why_not:
+      A: "Chunk toàn hợp đồng làm loãng điểm relevance và thổi phồng chi phí token."
+      C: "Tăng `k` là bẫy retrieve-more được đánh dấu và không khắc phục thiếu context."
+      D: "Xóa chunk mất các dữ kiện hợp đồng."
+    source: "4.2 Index quality: chunking, contextual retrieval, and fallbacks"
+
+  - id: "g-d3-027"
+    stem: "Một assistant tra cứu linh kiện thất bại với SKU và mã lỗi chính xác, và trả lời tự tin khi điểm retrieval thấp. Chọn HAI cấu hình fallback phù hợp."
+    options:
+      - "Chỉ dùng semantic search vì các định danh chính xác luôn embed tốt."
+      - "Trả lời từ đoạn văn tốt nhất hiện có ngay cả khi điểm của nó yếu."
+      - "Thêm hybrid keyword-plus-semantic search cho các định danh chính xác."
+      - "Tăng số chunk gửi đến prompt cho mỗi truy vấn."
+      - "Fallback sang tìm kiếm rộng hơn hoặc agentic khi điểm retrieval thấp."
+    correct: [C, E]
+    explanation: "Cấu hình fallback: hybrid search cho các định danh chính xác như mã lỗi và SKU, và fallback sang tìm kiếm rộng hơn hoặc agentic khi điểm retrieval thấp, thay vì trả lời từ các đoạn văn yếu."
+    why_not:
+      A: "Chỉ semantic search là thứ bỏ sót các định danh chính xác."
+      B: "Trả lời từ đoạn văn yếu là hành vi cần tránh."
+      D: "Gửi nhiều chunk hơn đưa thêm nhiễu cho model."
+    source: "4.2 Index quality: chunking, contextual retrieval, and fallbacks"
+
+  - id: "g-d3-028"
+    stem: "Một agent mới ra mắt chỉ có dashboard độ trễ. Chọn HAI tín hiệu mà hướng dẫn liệt kê để phát hiện vấn đề chất lượng và chi phí."
+    options:
+      - "Tỷ lệ lỗi tool theo từng tool, để xem tool nào đang thất bại."
+      - "Tổng số người dùng đăng nhập, như chỉ số sức khỏe hàng đầu."
+      - "Chi phí mỗi task, để phát hiện vòng lặp bùng phát hoặc creep token."
+      - "Phát biểu của model rằng nó cảm thấy tự tin vào câu trả lời."
+      - "Độ dài system prompt, theo dõi sau mỗi lần triển khai."
+    correct: [A, C]
+    explanation: "Giám sát nên bao gồm lấy mẫu chất lượng theo lát cắt, tỷ lệ lỗi tool theo từng tool, tỷ lệ từ chối và cắt ngắn, chi phí mỗi task, percentile độ trễ theo từng bước và trace liên kết câu trả lời với nguồn."
+    why_not:
+      B: "Số người dùng đăng nhập không nói lên gì về chất lượng hay chi phí."
+      D: "Độ tự tin tự báo cáo không phải tín hiệu giám sát trong hướng dẫn."
+      E: "Độ dài prompt không phải tín hiệu sức khỏe cho chất lượng hay chi phí."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-029"
+    stem: "Một coding agent chạy với database token được commit vào kho lưu trữ, và một tool cho phép bất kỳ người dùng nào chạy truy vấn trên tất cả schema. Chọn HAI biện pháp giảm thiểu khớp với hướng dẫn."
+    options:
+      - "Giữ token trong secret manager và cấp token có phạm vi ngắn hạn."
+      - "Yêu cầu model trong system prompt tránh các schema nhạy cảm."
+      - "Làm cho tên token khó đoán hơn trước khi commit."
+      - "Chia sẻ token giữa các người dùng để mọi vấn đề được xử lý ở một nơi."
+      - "Thêm kiểm tra ủy quyền theo từng người dùng bên trong chính tool."
+    correct: [A, E]
+    explanation: "Chỉ định biện pháp giảm thiểu cho từng rủi ro: secret trong secret manager với token có phạm vi ngắn hạn cho lộ credential, và kiểm tra ủy quyền theo từng người dùng trong tool cho leo thang đặc quyền."
+    why_not:
+      B: "Chỉ dẫn trong prompt không phải kiểm soát truy cập được thực thi."
+      C: "Đổi tên token đã commit không xóa lộ credential."
+      D: "Token dùng chung xóa ranh giới theo từng người dùng."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-030"
+    stem: "Một refunds tool bị timeout trên một số lần gọi, và client retry mỗi cái. Chọn HAI nhận định về idempotency là chính xác."
+    options:
+      - "Ít retry hơn làm giảm tác dụng trùng lặp, và idempotency key làm cho retry an toàn."
+      - "Một key trả về kết quả mới cho mỗi lần retry để tác dụng có thể lặp lại."
+      - "Idempotency key áp dụng cho các tool có tác dụng phụ như thanh toán và tạo ticket."
+      - "Cần key cho các tra cứu chỉ đọc vì chúng thay đổi trạng thái nếu lặp lại."
+      - "Một key cho phép model tự quyết định xem khoản hoàn tiền đã xảy ra chưa."
+    correct: [A, C]
+    explanation: "Idempotency key được đặt trên các tool có tác dụng phụ để một yêu cầu được retry trả về kết quả gốc. Ít retry hơn chỉ làm cho trùng lặp ít xảy ra hơn; key làm cho retry an toàn."
+    why_not:
+      B: "Yêu cầu được retry trả về kết quả gốc."
+      D: "Tra cứu chỉ đọc không có tác dụng phụ để trùng lặp."
+      E: "Key hoạt động ở lớp client hoặc server nơi retry xảy ra, không phải theo phán đoán của model."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-031"
+    stem: "Câu trả lời từ một RAG assistant thường sai vì các chunk được lấy về lạc đề, và corpus phân chia rõ ràng theo sản phẩm, khu vực và trạng thái tài liệu. Chọn HAI thay đổi phù hợp với hướng dẫn."
+    options:
+      - "Tăng số chunk được lấy từ 5 lên 20."
+      - "Lọc theo metadata như sản phẩm và trạng thái tài liệu trước khi semantic search."
+      - "Thêm re-ranker sắp xếp lại tập ứng viên rộng để chỉ những cái tốt nhất đến prompt."
+      - "Chuyển sang tier model lớn nhất trước khi thay đổi bất kỳ bước retrieval nào."
+      - "Xóa tất cả keyword search và chỉ dựa vào embeddings."
+    correct: [B, C]
+    explanation: "Khắc phục chất lượng retrieval trước khi nhồi context: lọc theo metadata khi corpus phân chia rõ ràng, và re-rank tập ứng viên high-recall để có precision."
+    why_not:
+      A: "Lấy nhiều hơn đưa cho model nhiều nhiễu hơn với chi phí cao hơn."
+      D: "Các tài liệu sai được lấy về, nên nâng cấp tier chẩn đoán sai vấn đề."
+      E: "Hybrid keyword search là một phần của cấu hình chỉ mục được khuyến nghị."
+    source: "4.3 The retrieval quality rules"
