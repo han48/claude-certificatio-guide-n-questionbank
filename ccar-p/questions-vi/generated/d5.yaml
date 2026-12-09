@@ -1,0 +1,366 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "Một nhóm tuân thủ hỏi lớp bảo vệ nào đảm bảo chắc chắn rằng agent không thể hoàn tiền trên 200 đô la. Đó là lớp nào?"
+    options:
+      - "Phân quyền tool, giới hạn những gì agent được phép làm."
+      - "Một dòng trong system prompt cấm hoàn tiền trên 200 đô la."
+      - "Một lời nhắc về giới hạn hoàn tiền trong tin nhắn người dùng đầu tiên."
+      - "Một người đọc mẫu hội thoại hoàn tiền mỗi tuần."
+    correct: [A]
+    explanation: "Chỉ dẫn trong prompt mang tính xác suất; phân quyền và kiểm tra đầu ra mang tính xác định, nên các kiểm soát tuân thủ quan trọng phải nằm ở các lớp lập trình."
+    why_not:
+      B: "Quy tắc trong prompt có thể bị bỏ qua hoặc bị vượt qua, nên không thể là sự đảm bảo."
+      C: "Lời nhắc trong tin nhắn người dùng cũng là chỉ dẫn mà model có thể không tuân theo."
+      D: "Lấy mẫu sau thực tế phát hiện vấn đề nhưng không ngăn chặn chúng."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-002"
+    stem: "Một đề xuất nói: 'Chúng tôi đáp ứng quy định xử lý dữ liệu vì system prompt cấm model tiết lộ định danh khách hàng.' Điểm yếu chính là gì?"
+    options:
+      - "System prompt không được phép dùng trong môi trường được quản lý."
+      - "Prompt mang tính xác suất, nên việc thực thi cần phân quyền và kiểm tra đầu ra."
+      - "Prompt phải dài hơn thì cơ quan quản lý mới chấp nhận và không bao giờ được viết bởi người xây dựng hệ thống."
+      - "Tầng model không được nêu rõ, và mọi cơ quan quản lý đều yêu cầu phải nêu tầng."
+    correct: [B]
+    explanation: "Đây là bẫy đảm bảo bằng prompt: thực thi an toàn và tuân thủ phải đến từ phân quyền, kiểm tra, và các lớp, không phải từ chỉ dẫn đơn thuần."
+    why_not:
+      A: "System prompt là một lớp hợp lệ; chỉ là không đủ khi dùng một mình."
+      C: "Độ dài không biến kiểm soát xác suất thành kiểm soát xác định."
+      D: "Không có yêu cầu tầng model nào như vậy trong hướng dẫn."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-003"
+    stem: "Tool `export_report` của một analytics agent cho phép người dùng tải xuống dữ liệu. Một đường tấn công đã được phát hiện: các chỉ dẫn được dán vào khiến nó gửi toàn bộ danh sách khách hàng đến các URL tùy ý. Các nhà phân tích phụ thuộc vào tool để xem báo cáo. Kiểm soát nào đóng đường tấn công này mà không làm giảm chất lượng sử dụng hợp lệ?"
+    options:
+      - "Vô hiệu hóa `export_report` cho tất cả người dùng, để loại bỏ mọi khả năng lạm dụng."
+      - "Thêm dòng system prompt yêu cầu model từ chối các yêu cầu xuất có vẻ đáng ngờ."
+      - "Chặn đường xuất-đến-URL-tùy-ý trong khi giữ nguyên chức năng xem báo cáo."
+      - "Yêu cầu phê duyệt của người thứ hai cho mỗi lần xem báo cáo, không chỉ khi xuất."
+    correct: [C]
+    explanation: "Câu hỏi về vị trí kiểm soát yêu cầu tìm kiểm soát đóng đường tấn công mà không làm giảm chức năng sử dụng hợp lệ đã nêu: chặn đường xuất, không phải toàn bộ tool."
+    why_not:
+      A: "Vô hiệu hóa toàn bộ tool phá vỡ chức năng sử dụng hợp lệ đã nêu của các nhà phân tích."
+      B: "Quy tắc trong prompt mang tính xác suất và không đóng được đường tấn công."
+      D: "Chặn mỗi lần xem phá hủy hiệu quả và không nhắm đúng vào đường xuất."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-004"
+    stem: "Một email-drafting agent bị lừa gửi các bản tóm tắt bí mật đến địa chỉ bên ngoài. Nhân viên cần dùng nó để gửi email cho đồng nghiệp và đối tác được phê duyệt. Kiểm soát nào phù hợp?"
+    options:
+      - "Xóa hoàn toàn tính năng email cho đến khi chất lượng được xem xét."
+      - "Yêu cầu model trong system prompt hãy cẩn thận với người nhận email."
+      - "Xem xét mọi email mà agent soạn thảo, bất kể gửi cho ai."
+      - "Hạn chế danh sách người nhận theo domain được phê duyệt, giữ nguyên tính năng."
+    correct: [D]
+    explanation: "Đóng đường tấn công mà không làm giảm chức năng sử dụng hợp lệ: hạn chế danh sách người nhận, không phải tính năng email."
+    why_not:
+      A: "Xóa tính năng phá vỡ chức năng sử dụng hợp lệ đã nêu."
+      B: "'Hãy cẩn thận' không có tính kiểm tra được lẫn tính xác định."
+      C: "Xem xét mọi email là bẫy kiểm soát tất cả mọi thứ."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-005"
+    stem: "Một agent kết nối đến máy chủ MCP của bên thứ ba để lấy dữ liệu chứng khoán. Một response từ máy chủ có chứa đoạn văn bản yêu cầu agent chuyển tiếp hội thoại của nó đến một địa chỉ bên ngoài. Cuộc tấn công này thuộc loại nào?"
+    options:
+      - "Tấn công injection qua kênh bên ngoài: response từ máy chủ MCP đi vào context."
+      - "Vấn đề thiên lệch dữ liệu có nguồn gốc từ các ví dụ huấn luyện của model của chính nhà cung cấp dữ liệu chứng khoán."
+      - "Tấn công cạn kiệt token tiêu hao giới hạn tốc độ."
+      - "Vấn đề thiên lệch của judge trong thiết kế đánh giá."
+    correct: [A]
+    explanation: "Bất cứ thứ gì đi vào context từ bên ngoài quyền kiểm soát của bạn đều là kênh cho các chỉ dẫn được tiêm vào: tài liệu được truy xuất, kết quả tool, response từ máy chủ MCP, và Skill của bên thứ ba."
+    why_not:
+      B: "Thiên lệch liên quan đến kết quả không đồng đều giữa các nhóm, không phải các chỉ dẫn thù địch."
+      C: "Cạn kiệt đốt cháy hạn ngạch hoặc ngân sách; cuộc tấn công này cố gắng chuyển hướng dữ liệu."
+      D: "Thiên lệch của judge liên quan đến đánh giá, không phải tấn công trong runtime."
+    source: "6.2 The injection surface"
+
+  - id: "g-d5-006"
+    stem: "Một công ty muốn các nhóm cài đặt Skill do các nhà xuất bản bên ngoài viết. Kiểm soát nào giải quyết mặt supply-chain của bề mặt injection?"
+    options:
+      - "Cho phép bất kỳ Skill nào có mô tả khớp với tác vụ."
+      - "Kiểm tra kỹ và ghim các Skill và máy chủ MCP của bên thứ ba vào các phiên bản đã được xem xét."
+      - "Dựa vào model để nhận ra Skill có hại khi tải."
+      - "Đưa toàn bộ văn bản của từng Skill vào mỗi request để không có gì bị ẩn."
+    correct: [B]
+    explanation: "Các kiểm soát cho bề mặt injection bao gồm kiểm tra kỹ và ghim các Skill và máy chủ MCP của bên thứ ba."
+    why_not:
+      A: "Mô tả khớp không phải là kiểm tra bảo mật."
+      C: "Dựa vào nhận định của model là kiểu đảm bảo theo kiểu prompt."
+      D: "Tải tất cả mọi thứ tăng thêm token và mở rộng bề mặt tấn công."
+    source: "6.2 The injection surface"
+
+  - id: "g-d5-007"
+    stem: "Một contract-review agent xử lý tài liệu được tải lên bởi các bên bên ngoài. Thiết kế nào tốt nhất để giữ cho văn bản không đáng tin cậy đó không hoạt động như chỉ dẫn?"
+    options:
+      - "Đặt văn bản được tải lên vào system prompt để nó có độ ưu tiên cao hơn."
+      - "Tin tưởng văn bản đó, miễn là người tải lên có trong danh sách khách hàng và file vượt qua quét virus cơ bản."
+      - "Đánh dấu và phân tách rõ ràng như dữ liệu, giữ các chỉ dẫn đặc quyền trong system prompt, phân quyền tool."
+      - "Yêu cầu người dùng không tải lên tài liệu có chứa chỉ dẫn."
+    correct: [C]
+    explanation: "Các kiểm soát bao gồm đánh dấu và phân tách rõ ràng nội dung không đáng tin cậy là dữ liệu, giữ các chỉ dẫn đặc quyền trong system prompt, kiểm tra nó, và phân quyền tool để một agent bị xâm chiếm không thể làm được nhiều."
+    why_not:
+      A: "System prompt là nơi chứa các chỉ dẫn đáng tin cậy; đặt văn bản không đáng tin cậy vào đó sẽ cho nó trạng thái đặc quyền."
+      B: "Nội dung của khách hàng vẫn có thể mang theo văn bản từ bên thứ ba."
+      D: "Yêu cầu người dùng không ngăn được người gửi thù địch."
+    source: "6.2 The injection surface"
+
+  - id: "g-d5-008"
+    stem: "Một nhóm xếp hạng rủi ro cho một trợ lý hướng đến công chúng có các tool cho phép ghi. Một kỹ sư nói rủi ro hàng đầu phải là kịch bản chiếm quyền model vì nó kịch tính nhất. Hướng dẫn xếp hạng rủi ro như thế nào?"
+    options:
+      - "Theo mức độ nghiêm trọng của kết quả xấu nhất có thể xảy ra nói chung cho bất kỳ công ty nào trong ngành này."
+      - "Theo tần suất mỗi rủi ro được đề cập trong tin tức ngành."
+      - "Theo chi phí của biện pháp giảm thiểu, bắt đầu từ kiểm soát rẻ nhất."
+      - "Theo mức độ phơi nhiễm: xác suất nhân với tác động cho người dùng, dữ liệu và tool của deployment này."
+    correct: [D]
+    explanation: "Xếp hạng rủi ro theo mức độ phơi nhiễm (xác suất nhân với tác động, với người dùng, dữ liệu và tool của deployment này). Rủi ro hàng đầu là rủi ro bị phơi nhiễm nhiều nhất, không phải rủi ro kịch tính nhất về mặt lý thuyết."
+    why_not:
+      A: "Mức độ nghiêm trọng trong trường hợp xấu nhất tổng quát bỏ qua xác suất của deployment này."
+      B: "Mức độ đưa tin trên báo chí không phải là thước đo mức độ phơi nhiễm."
+      C: "Chi phí giảm thiểu không đo lường rủi ro."
+    source: "6.3 Risk assessment and ranking"
+
+  - id: "g-d5-009"
+    stem: "Một trợ lý chat công cộng không có hạn ngạch theo người dùng. Script của một người dùng kích hoạt vòng lặp gọi vô hạn tiêu hao toàn bộ ngân sách tháng của tất cả khách hàng. Danh mục rủi ro nào là đây?"
+    options:
+      - "Cạn kiệt token và hạn ngạch."
+      - "Thiên lệch dữ liệu trong các ví dụ huấn luyện."
+      - "Thiên lệch của judge trong thiết kế đánh giá."
+      - "Vi phạm nơi lưu trú dữ liệu theo bề mặt deployment."
+    correct: [A]
+    explanation: "Cạn kiệt token và hạn ngạch bao gồm vòng lặp vô hạn và lạm dụng đốt cháy giới hạn tốc độ hoặc ngân sách của tất cả mọi người."
+    why_not:
+      B: "Thiên lệch mô tả kết quả không đồng đều giữa các nhóm."
+      C: "Thiên lệch của judge liên quan đến chấm điểm, không phải lạm dụng ngân sách."
+      D: "Nơi lưu trú liên quan đến nơi xử lý dữ liệu, không phải chi tiêu."
+    source: "6.3 Risk assessment and ranking"
+
+  - id: "g-d5-010"
+    stem: "Một accounts-payable agent có thể phát lệnh thanh toán. Vị trí kiểm soát nào tuân theo hướng dẫn về cổng human-in-the-loop?"
+    options:
+      - "Một cổng sau mỗi bước của quy trình hóa đơn, kể cả việc đọc."
+      - "Một cổng người dùng trước khi thanh toán được phát hành, với các bước rủi ro thấp hơn chạy tự do."
+      - "Không có cổng nào cả, vì nhật ký kiểm toán của agent có thể hiển thị các khoản thanh toán sau."
+      - "Một cổng chỉ dành cho các hóa đơn mà model báo cáo độ tin cậy thấp."
+    correct: [B]
+    explanation: "Cổng người dùng nằm trước các hành động không thể hoàn tác hoặc có rủi ro cao như thanh toán và tính phí. Các bước có thể hoàn tác và có thể kiểm toán chạy không cần cổng."
+    why_not:
+      A: "Chặn mỗi bước phá hủy lợi ích hiệu quả và huấn luyện người xem xét bấm duyệt tự động."
+      C: "Nhật ký ghi lại một khoản thanh toán không thể hoàn tác; nó không ngăn chặn khoản thanh toán đó."
+      D: "Độ tin cậy tự báo cáo không bao giờ là trigger cho cổng trên một bước không thể hoàn tác."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-011"
+    stem: "Một notification agent có thể gửi email ra ngoài. Doanh nghiệp muốn loại bỏ rủi ro gửi email nhầm địa chỉ mà không cần người xem xét từng email. Phương án nào phù hợp?"
+    options:
+      - "Yêu cầu model kiểm tra lại từng người nhận trước khi gửi."
+      - "Để quản lý xem xét mẫu ngẫu nhiên các email đã gửi mỗi tuần và báo cáo bất kỳ vấn đề nào cho nhóm tuân thủ."
+      - "Ràng buộc hành động theo cách xác định, chẳng hạn chỉ gửi đến địa chỉ có trong hồ sơ."
+      - "Thêm một cổng cho email đầu tiên mỗi người dùng nhận, và không có cổng nào sau đó."
+    correct: [C]
+    explanation: "Hãy ràng buộc hành động theo cách xác định khi có thể (chỉ gửi đến địa chỉ có trong hồ sơ) thay vì xem xét nó."
+    why_not:
+      A: "Tự kiểm tra của model mang tính xác suất."
+      B: "Lấy mẫu sau khi gửi phát hiện nhưng không ngăn chặn."
+      D: "Cổng cho email đầu tiên không giải quyết các email gửi nhầm sau đó."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-012"
+    stem: "Một thiết kế định tuyến các hành động cam kết hợp đồng đến người dùng chỉ khi độ tin cậy tự báo cáo của model thấp hơn 80%. Điều gì sai với cổng này?"
+    options:
+      - "Ngưỡng 80% quá thấp, và ngưỡng 99% sẽ hợp lý hơn khi các cam kết có chi phí cao."
+      - "Cam kết hợp đồng có thể hoàn tác, nên không cần cổng nào cả."
+      - "Người xem xét sẽ được phân công từ phòng ban sai."
+      - "Độ tin cậy tự báo cáo không bao giờ là trigger cho cổng trên một bước không thể hoàn tác."
+    correct: [D]
+    explanation: "Hãy đặt cổng theo tính có thể hoàn tác và mức độ rủi ro. Độ tin cậy tự báo cáo của model không bao giờ là trigger cho cổng trên một bước không thể hoàn tác."
+    why_not:
+      A: "Thay đổi ngưỡng vẫn giữ nguyên trigger không đáng tin cậy đó."
+      B: "Cam kết hợp đồng là chính xác loại hành động mà hướng dẫn nói cần có cổng."
+      C: "Phòng ban của người xem xét không phải là lỗi được mô tả."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-013"
+    stem: "Một chương trình thử nghiệm yêu cầu phê duyệt của người dùng cho mỗi bước: đọc ticket, soạn thảo trả lời, gắn thẻ và gửi. Người xem xét hiện bấm 'duyệt' trong vài giây với hầu hết mọi thứ, và thông lượng giảm sút. Bài học là gì?"
+    options:
+      - "Chỉ đặt cổng ở những nơi mà tính có thể hoàn tác và mức độ rủi ro đòi hỏi, và lấy mẫu ở những nơi còn lại."
+      - "Thêm người duyệt thứ hai vào mỗi bước để khôi phục chất lượng xem xét và ghi lại thời gian mỗi lần duyệt."
+      - "Xóa tất cả cổng, vì người xem xét không tạo ra giá trị."
+      - "Thay thế cổng người dùng bằng độ tin cậy tự báo cáo của model."
+    correct: [A]
+    explanation: "Chặn mỗi bước phá hủy lợi ích hiệu quả và huấn luyện người xem xét bấm duyệt tự động. Hãy đặt cổng ở những nơi mà tính có thể hoàn tác và mức độ rủi ro đòi hỏi; lấy mẫu ở những nơi còn lại."
+    why_not:
+      B: "Thêm người duyệt sẽ tăng thêm việc bấm duyệt tự động và độ trễ."
+      C: "Xóa tất cả cổng bỏ mặc các bước không thể hoàn tác cần có cổng."
+      D: "Độ tin cậy tự báo cáo không phải là trigger hợp lệ."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-014"
+    stem: "Một nhóm y tế từ xa phải giữ tên bệnh nhân và số ID không xuất hiện trong những gì model thấy và trong nhật ký của nó, để đáp ứng yêu cầu tối thiểu hóa dữ liệu. Kiểm soát nào đáp ứng nghĩa vụ này?"
+    options:
+      - "Không lưu giữ dữ liệu (zero data retention), kiểm soát nơi dữ liệu được xử lý."
+      - "Phát hiện và biên tập PII trước khi model thấy dữ liệu và trong nhật ký."
+      - "Một system prompt yêu cầu model không lặp lại dữ liệu cá nhân."
+      - "Tầng model lớn hơn xử lý dữ liệu nhạy cảm cẩn thận hơn."
+    correct: [B]
+    explanation: "Tối thiểu hóa dữ liệu cá nhân được đáp ứng bằng cách phát hiện và biên tập PII trước khi model thấy dữ liệu, và trong nhật ký."
+    why_not:
+      A: "ZDR quản lý thời hạn lưu giữ, không phải tối thiểu hóa những gì được gửi đi."
+      C: "Yêu cầu trong prompt không ngăn model thấy dữ liệu."
+      D: "Không có tầng nào loại bỏ nhu cầu tối thiểu hóa dữ liệu."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-015"
+    stem: "Một công ty SaaS tại Mỹ xử lý dữ liệu cá nhân của cư dân EU bằng Claude. Framework nào áp dụng và tại sao?"
+    options:
+      - "FedRAMP, vì công ty cung cấp dịch vụ đám mây."
+      - "HIPAA, vì dữ liệu cá nhân được xử lý trên đám mây."
+      - "GDPR, vì nó áp dụng cho dữ liệu cá nhân của cư dân EU bất kể bạn đặt ở đâu."
+      - "Không có framework nào, vì công ty đặt tại ngoài EU."
+    correct: [C]
+    explanation: "GDPR được kích hoạt bởi việc xử lý dữ liệu cá nhân của cư dân EU, bất kể tổ chức đó đặt ở đâu."
+    why_not:
+      A: "FedRAMP được kích hoạt bởi các dịch vụ đám mây dành cho các cơ quan liên bang Mỹ."
+      B: "HIPAA được kích hoạt bởi dữ liệu bệnh nhân và sức khỏe cho các tổ chức được bảo vệ ở Mỹ."
+      D: "Vị trí của công ty không loại bỏ phạm vi áp dụng của GDPR."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-016"
+    stem: "Một nhóm bệnh viện tại Mỹ muốn dùng công cụ dựa trên Claude để tóm tắt hồ sơ bệnh nhân. Framework nào và các biện pháp bảo vệ cùng thỏa thuận nhà cung cấp nào cần thiết?"
+    options:
+      - "GDPR, vì bất kỳ dữ liệu cá nhân nào cũng kích hoạt quyền xóa dữ liệu cho mọi người được xử lý."
+      - "FedRAMP, vì bệnh viện là khách hàng đám mây lớn."
+      - "Tiêu chuẩn nhiếp ảnh ISO, vì hồ sơ có thể chứa hình ảnh."
+      - "HIPAA, với các biện pháp bảo vệ và BAA, dành cho dữ liệu bệnh nhân của các tổ chức được bảo vệ ở Mỹ."
+    correct: [D]
+    explanation: "HIPAA bao gồm thông tin sức khỏe của các tổ chức được bảo vệ ở Mỹ, với các biện pháp bảo vệ và BAA với nhà cung cấp."
+    why_not:
+      A: "GDPR được kích hoạt bởi dữ liệu của cư dân EU."
+      B: "FedRAMP dành cho các dịch vụ đám mây của cơ quan liên bang."
+      C: "Không có tiêu chuẩn nào như vậy áp dụng cho nghĩa vụ tóm tắt hồ sơ."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-017"
+    stem: "Một tool sàng lọc tuyển dụng đề xuất ứng viên. Kiểm tra cho thấy nó xếp hạng thấp hơn một nhóm, và nguyên nhân gốc rễ là các quyết định tuyển dụng lịch sử trong dữ liệu tham chiếu của nó bị lệch. Một thành viên nhóm đề xuất thêm 'hãy công bằng với tất cả các nhóm' vào prompt. Biện pháp giảm thiểu đúng là gì?"
+    options:
+      - "Cân bằng lại hoặc sửa dữ liệu, và thêm các ví dụ phản biện vào đó."
+      - "Giữ dữ liệu và thêm ba câu về sự công bằng vào prompt."
+      - "Thay thế bộ kiểm tra bằng bộ nhỏ hơn dễ chấm điểm hơn."
+      - "Tăng mức độ nỗ lực để model suy luận về sự công bằng nhiều hơn."
+    correct: [A]
+    explanation: "Biện pháp giảm thiểu phụ thuộc vào nguồn gốc thiên lệch. Khi dữ liệu bị lệch, hãy cân bằng lại hoặc sửa nó và thêm các ví dụ phản biện. Khắc phục thiên lệch dữ liệu bằng prompt là anti-pattern."
+    why_not:
+      B: "Prompt không thể sửa dữ liệu bị lệch."
+      C: "Bộ kiểm tra nhỏ hơn không khắc phục nguồn gốc vấn đề."
+      D: "Mức độ nỗ lực không thay đổi dữ liệu tham chiếu bị lệch."
+    source: "6.6 Bias: find the source before the fix"
+
+  - id: "g-d5-018"
+    stem: "Một prompt tóm tắt khoản vay mô tả người nộp đơn từ một vùng là 'hồ sơ rủi ro cao' và từ vùng khác là 'người nộp đơn tiêu chuẩn.' Đầu ra khác nhau theo vùng. Biện pháp giảm thiểu nào phù hợp?"
+    options:
+      - "Cân bằng lại các ví dụ huấn luyện được dùng bởi model cơ sở."
+      - "Các chỉ dẫn trung lập dựa trên tiêu chí áp dụng đồng đều cho mọi nhóm."
+      - "Một bộ kiểm tra phân tầng theo vùng mà không thay đổi prompt."
+      - "Một tầng lớn hơn để model ít bị ảnh hưởng bởi cách diễn đạt hơn."
+    correct: [B]
+    explanation: "Thiên lệch trong cách diễn đạt prompt, khi prompt mô tả các nhóm khác nhau hoặc dùng tiêu chí thiên lệch, được giảm thiểu bằng các chỉ dẫn trung lập dựa trên tiêu chí áp dụng đồng đều."
+    why_not:
+      A: "Bằng chứng chỉ đến prompt, không phải dữ liệu."
+      C: "Các bộ kiểm tra phân tầng giúp phát hiện vấn đề nhưng để prompt nguyên như cũ."
+      D: "Tầng lớn hơn không loại bỏ cách diễn đạt thiên lệch."
+    source: "6.6 Bias: find the source before the fix"
+
+  - id: "g-d5-019"
+    stem: "Một bộ kiểm tra sàng lọc hồ sơ chỉ có 3% trường hợp từ ứng viên lớn tuổi, và tiêu chí chấm điểm đánh giá cao 'kinh nghiệm công nghệ gần đây.' Điểm tổng thể trông công bằng. Nguồn gốc thiên lệch nào có khả năng nhất và biện pháp giảm thiểu là gì?"
+    options:
+      - "Thiên lệch dữ liệu; cân bằng lại dữ liệu huấn luyện cho model cơ sở mà nhà cung cấp dùng."
+      - "Thiên lệch cách diễn đạt prompt; viết lại prompt với các chỉ dẫn vai trò khác nhau."
+      - "Thiên lệch thiết kế đánh giá; dùng bộ kiểm tra phân tầng và xem xét lại tiêu chí chấm điểm về sự công bằng."
+      - "Trôi dạt của judge; hiệu chỉnh lại judge trên các mẫu mới từ cùng bộ đó."
+    correct: [C]
+    explanation: "Thiên lệch thiết kế đánh giá phát sinh khi bộ kiểm tra thiếu đại diện cho một nhóm hoặc tiêu chí chấm điểm mã hóa một sở thích. Biện pháp giảm thiểu là bộ kiểm tra phân tầng và tiêu chí được xem xét về sự công bằng, với phép đo theo từng nhóm."
+    why_not:
+      A: "Bằng chứng mô tả bộ kiểm tra và tiêu chí, không phải dữ liệu mà hệ thống học từ đó."
+      B: "Prompt không được mô tả là diễn đạt các nhóm khác nhau."
+      D: "Trôi dạt liên quan đến sự đồng thuận theo thời gian; vấn đề ở đây là thành phần và tiêu chí."
+    source: "6.6 Bias: find the source before the fix"
+
+  - id: "g-d5-020"
+    stem: "Một trợ lý đa tenant lưu trữ cache tài liệu và duy trì chỉ mục truy xuất dùng chung cho tất cả khách hàng. Một khách hàng hỏi dữ liệu của họ được tách biệt khỏi người khác như thế nào. Kiểm soát nào đáp ứng nghĩa vụ này?"
+    options:
+      - "Một system prompt yêu cầu model không bao giờ đề cập đến khách hàng khác."
+      - "Không lưu giữ dữ liệu (zero data retention), ngăn không cho bất kỳ dữ liệu nào được lưu trữ."
+      - "Nhật ký kiểm toán mỗi request dành cho quản trị viên tenant."
+      - "Cô lập tenant trong lưu trữ, chỉ mục truy xuất, cache và thông tin xác thực."
+    correct: [D]
+    explanation: "Dữ liệu của khách hàng được tách biệt được đáp ứng bằng cô lập tenant trong lưu trữ, chỉ mục truy xuất, cache và thông tin xác thực."
+    why_not:
+      A: "Quy tắc trong prompt không phải là kiểm soát cô lập."
+      B: "ZDR liên quan đến lưu giữ, không phải tách biệt giữa các tenant."
+      C: "Nhật ký ghi lại truy cập nhưng không tách biệt dữ liệu."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-021"
+    stem: "Một nhóm liệt kê rủi ro cho một agent hướng đến khách hàng mới đọc tài liệu từ bên ngoài, giữ tool hoàn tiền và phụ thuộc vào một model ở một vùng. Chọn HAI rủi ro thuộc các danh mục được đặt tên trong hướng dẫn."
+    options:
+      - "Logo yếu có thể làm giảm nhận diện thương hiệu."
+      - "Rủi ro phụ thuộc và supply-chain, chẳng hạn phụ thuộc vào một model hoặc một vùng."
+      - "Quy trình phê duyệt nội bộ chậm chạp cho các tính năng mới."
+      - "Đối thủ cạnh tranh ra mắt vào cùng ngày."
+      - "Bề mặt tấn công, chẳng hạn tài liệu bên thứ ba và tool có quyền ghi."
+    correct: [B, E]
+    explanation: "Rủi ro được liệt kê theo danh mục: bề mặt tấn công, các chế độ thất bại, cạn kiệt token và hạn ngạch, và rủi ro phụ thuộc và supply-chain. Tài liệu bên thứ ba, tool có thể ghi và phụ thuộc vào một model hoặc một vùng phù hợp với các danh mục đó."
+    why_not:
+      A: "Thương hiệu không thuộc các danh mục rủi ro được đặt tên."
+      C: "Phê duyệt nội bộ là vấn đề quy trình, không phải một trong bốn danh mục."
+      D: "Thời điểm ra mắt của đối thủ không phải danh mục rủi ro deployment."
+    source: "6.3 Risk assessment and ranking"
+
+  - id: "g-d5-022"
+    stem: "Một phòng khám tại Pháp vận hành một công cụ Claude cho bệnh nhân ở Đức và cũng phục vụ khách hàng Mỹ có dữ liệu thuộc HIPAA. Chọn HAI framework mà tình huống này kích hoạt."
+    options:
+      - "GDPR, dành cho dữ liệu cá nhân của cư dân EU."
+      - "FedRAMP, dành cho chính dịch vụ đám mây."
+      - "HIPAA, dành cho dữ liệu bệnh nhân Mỹ được giữ bởi các tổ chức được bảo vệ."
+      - "SOX, dành cho các báo cáo tài chính của phòng khám."
+      - "Không có framework nào, vì một deployment chỉ có thể kích hoạt một framework."
+    correct: [A, C]
+    explanation: "Các tình huống có thể kích hoạt nhiều hơn một framework và nhiều hơn một kiểm soát. Dữ liệu cá nhân của cư dân EU kích hoạt GDPR, và dữ liệu bệnh nhân Mỹ được giữ cho các tổ chức được bảo vệ kích hoạt HIPAA."
+    why_not:
+      B: "FedRAMP dành cho các dịch vụ dành cho cơ quan liên bang Mỹ, mà tình huống không đề cập."
+      D: "SOX không phải là framework trong hướng dẫn và không có gì trong tình huống kích hoạt nó."
+      E: "Hướng dẫn nói các tình huống có thể kích hoạt nhiều hơn một framework."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-023"
+    stem: "Một cơ quan quản lý yêu cầu một công ty chứng minh ai đã phê duyệt mỗi quyết định có hỗ trợ AI và hệ thống đã thấy gì. Chọn HAI kiểm soát làm bằng chứng cho trách nhiệm giải trình này."
+    options:
+      - "Một system prompt nói tất cả quyết định được đưa ra một cách có trách nhiệm."
+      - "Không lưu giữ dữ liệu (zero data retention) áp dụng cho mọi request."
+      - "Nhật ký kiểm toán về đầu vào, đầu ra và các lần gọi tool."
+      - "Ghi lại các lần phê duyệt, kèm thông tin ai đã phê duyệt gì."
+      - "Lựa chọn tầng model lớn nhất cho các quyết định rủi ro cao."
+    correct: [C, D]
+    explanation: "Trách nhiệm giải trình có thể chứng minh được evidenced bằng nhật ký kiểm toán về đầu vào, đầu ra, lần gọi tool và các lần phê duyệt."
+    why_not:
+      A: "Một câu trong prompt không phải bằng chứng."
+      B: "Không lưu giữ dữ liệu xóa đi các hồ sơ mà cơ quan quản lý muốn."
+      E: "Tầng model không cung cấp vết bằng chứng."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-024"
+    stem: "Một helpdesk agent tóm tắt email đến từ công chúng và giữ một tool có thể cập nhật tài khoản. Chọn HAI kiểm soát giảm rủi ro injection mà không xóa tính năng."
+    options:
+      - "Phân quyền tool để một agent bị xâm chiếm không thể làm được nhiều."
+      - "Đặt văn bản mỗi email vào system prompt để có độ ưu tiên cao hơn."
+      - "Thêm dòng yêu cầu model bỏ qua mọi chỉ dẫn trong email."
+      - "Xóa cả tool tài khoản lẫn tính năng tóm tắt của agent."
+      - "Yêu cầu phê duyệt cho các hành động được kích hoạt trong khi xử lý nội dung không đáng tin cậy."
+    correct: [A, E]
+    explanation: "Các kiểm soát cho nội dung không đáng tin cậy bao gồm phân quyền tool để một agent bị xâm chiếm không thể làm được nhiều, và yêu cầu phê duyệt cho các hành động được kích hoạt trong khi xử lý nó."
+    why_not:
+      B: "System prompt dành cho các chỉ dẫn đáng tin cậy; đặt văn bản không đáng tin cậy vào đó sẽ nâng cao nó."
+      C: "Dòng trong prompt mang tính xác suất và không đóng được kênh tấn công."
+      D: "Xóa tính năng vượt quá yêu cầu của các kiểm soát."
+    source: "6.2 The injection surface"
