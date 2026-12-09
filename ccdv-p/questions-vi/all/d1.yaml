@@ -1,0 +1,55 @@
+# Domain 1: Advanced Agent Architecture and Orchestration. Source: preporato/claude-certification-guide (MIT)
+"domain": 1
+"questions":
+- "id": "d1-001"
+  "stem": "Một hệ thống xem xét hợp đồng sử dụng một agent giám sát giao nhiệm vụ tìm kiếm cho ba worker agent. Khi công cụ tìm kiếm của một worker bị timeout, worker đó trả về danh sách rỗng, và agent giám sát thông báo với người dùng rằng không có hợp đồng nào khớp. Điều gì khắc phục nguyên nhân gốc rễ?"
+  "options":
+  - "Truyền toàn bộ transcript của từng worker lại cho agent giám sát để nó có thể đọc từng lần gọi tool và tự quyết định điều gì đã xảy ra"
+  - "Yêu cầu worker báo cáo thành công, rỗng, hoặc thất bại kèm lý do, và xử lý kết quả thất bại khác với kết quả rỗng"
+  - "Nâng mức độ nỗ lực của agent giám sát để nó suy luận cẩn thận hơn về việc liệu kết quả rỗng từ mỗi worker có hợp lý không"
+  - "Chạy lại toàn bộ nhóm cả ba worker bất cứ khi nào có worker nào trả về kết quả rỗng, và chỉ báo cáo câu trả lời lần hai"
+  "correct":
+  - "B"
+  "explanation": "Agent giám sát không thể phân biệt \"không tìm thấy gì\" với \"tìm kiếm thất bại\" vì bàn giao không nói rõ điều gì đã xảy ra; một trường trạng thái tường minh trong hợp đồng kết quả khắc phục điều đó (B). Nỗ lực cao hơn (C) không thể khôi phục thông tin mà worker chưa bao giờ gửi, toàn bộ transcript (A) làm ngập context của agent giám sát để vòng qua một trường bị thiếu, và chạy lại tất cả (D) nhân chi phí lên và vẫn không thể phân biệt kết quả rỗng thực sự với lỗi."
+- "id": "d1-002"
+  "stem": "Một agent onboarding chạy quy trình bảy bước tạo tài khoản trong nhiều hệ thống bên ngoài. Quy trình bị crash sau bước 4, và khi khởi động lại nó chạy lại bước 1 đến 4, tạo ra các tài khoản trùng lặp. Thiết kế nào ngăn điều này?"
+  "options":
+  - "Yêu cầu model khi khởi động lại đọc log ứng dụng và tự xác định những tài khoản nào đã tồn tại"
+  - "Checkpoint từng bước đã hoàn thành, tiếp tục từ bước cuối, và đặt idempotency key cho các lần gọi tạo đối tượng"
+  - "Phát lại toàn bộ hội thoại trước đó cho model khi khởi động lại để nó thấy được bước nào đã hoàn thành"
+  - "Chạy agent trên một instance lớn hơn, ổn định hơn để crash giữa chừng ít xảy ra hơn"
+  "correct":
+  - "B"
+  "explanation": "Thực thi bền vững có nghĩa là ghi lại tiến độ bên ngoài model và làm cho các tác dụng phụ an toàn khi lặp lại: checkpoint cho từng bước cộng với idempotency key đảm bảo lần chạy tiếp tục không bỏ sót cũng không làm trùng lặp công việc (B). Phát lại transcript (C) hay yêu cầu model suy ra trạng thái từ log (A) phó mặc tính đúng đắn cho sự đoán mò, và instance lớn hơn (D) giảm khả năng crash mà không làm cho quá trình khôi phục an toàn hơn."
+- "id": "d1-003"
+  "stem": "Một agent phân loại hóa đơn đã chạy trên production ba tháng. Trace cho thấy 94% lần chạy gọi cùng ba tool theo cùng một thứ tự, trong khi các lần chạy còn lại đi theo con đường khác nhau. Chi phí trên mỗi hóa đơn và độ biến thiên giữa các lần chạy đều cao hơn ngân sách mà nhóm đặt ra. Bằng chứng này ủng hộ điều gì?"
+  "options":
+  - "Cung cấp cho agent thêm tool để nó có thể xử lý được nhiều loại hóa đơn hơn"
+  - "Thêm một agent giám sát xem xét từng lần chạy trước khi kết quả đến tay nhóm tài chính"
+  - "Chuyển agent sang model có năng lực cao hơn để các lựa chọn con đường của nó trở nên nhất quán hơn"
+  - "Chuyển con đường phổ biến thành một workflow cố định và chỉ gửi các trường hợp ngoại lệ cho agent"
+  "correct":
+  - "D"
+  "explanation": "Dữ liệu production cho thấy một con đường chiếm ưu thế, cố định là tín hiệu để phát triển phần đó của hệ thống từ agent thành workflow — rẻ hơn và dự đoán được hơn — trong khi agent giữ lại các trường hợp cần phán xét (D). Thêm tool (A) làm tăng độ biến thiên, model mạnh hơn (C) trả thêm tiền cho một con đường mà code có thể chạy được, và agent giám sát (B) thêm một lớp chi phí thứ hai cho mỗi lần chạy."
+- "id": "d1-004"
+  "stem": "Một trợ lý đã được 40 lượt trong một session dài. Operator cần chuyển nó sang chế độ trả lời ngắn gọn ở giữa chừng, và trợ lý có 180 định nghĩa tool, phần lớn trong số đó không có session nào sử dụng. Mỗi khi nhóm chỉnh sửa system prompt, tỷ lệ cache hit bị sụt giảm. Hai thay đổi nào phù hợp?"
+  "options":
+  - "Tải danh mục tool qua tìm kiếm tool với deferred loading, để chỉ những tool một lượt cần mới có trong context"
+  - "Chuyển sang model có cửa sổ context lớn hơn để toàn bộ danh mục tool và lịch sử luôn vừa"
+  - "Chỉnh sửa system prompt để thêm chế độ mới, và chấp nhận một lần cache write thêm cho mỗi session đang hoạt động"
+  - "Thêm chỉ dẫn terse-mode như một system message giữa hội thoại thay vì chỉnh sửa system prompt"
+  - "Dán mô tả của cả 180 tool vào system prompt dạng văn bản thuần túy thay vì định nghĩa tool"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "System message giữa hội thoại mang quyền hạn của operator mà không thay đổi tiền tố đã cache (D), và deferred loading giữ danh mục tool lớn ra khỏi context cho đến khi tìm kiếm tìm thấy tool mà một lượt cần (A). Chỉnh sửa system prompt (C) chính là thứ phá vỡ cache, cửa sổ lớn hơn (B) giữ nguyên sự lãng phí, và mô tả dạng văn bản thuần túy (E) giữ nguyên tất cả token trong khi mất đi các lần gọi tool có cấu trúc."
+- "id": "d1-005"
+  "stem": "Một agent hoàn tiền yêu cầu người duyệt chấp thuận mọi hành động nó thực hiện, kể cả tra cứu đơn hàng chỉ đọc. Người duyệt hiện xử lý khoảng 400 phê duyệt mỗi ngày, và tuần trước một người trong số họ đã chấp thuận một khoản hoàn tiền gian lận lẫn trong hàng chục tra cứu thông thường. Quy trình phê duyệt nên thay đổi như thế nào?"
+  "options":
+  - "Bỏ toàn bộ phê duyệt, vì người duyệt đã gần như chấp thuận mọi yêu cầu mà không xem xét kỹ"
+  - "Chỉ yêu cầu phê duyệt cho các hành động có hậu quả, chẳng hạn hoàn tiền vượt ngưỡng, được thực thi bằng code, và cho phép các thao tác đọc chạy tự do"
+  - "Yêu cầu agent viết lý do ngắn gọn cho từng hành động để người duyệt có thể phê duyệt các yêu cầu nhanh hơn"
+  - "Thêm một người duyệt thứ hai vào mỗi phê duyệt, để hai người kiểm tra từng hành động mà agent đề xuất"
+  "correct":
+  - "B"
+  "explanation": "Cổng phê duyệt thuộc về các hành động không thể hoàn tác, có hậu quả; gating mọi thứ gây mệt mỏi cho người duyệt, đó là lý do khoản hoàn tiền gian lận lọt qua (B). Người duyệt thứ hai (D) nhân đôi sự mệt mỏi, bỏ cổng (A) để lại hoàn tiền không được bảo vệ, và lý do (C) làm cho việc phê duyệt qua loa nhanh hơn thay vì ít đi."
