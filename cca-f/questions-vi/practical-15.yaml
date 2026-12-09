@@ -1,0 +1,386 @@
+source: utkarsh
+questions:
+- id: utkarsh-e1-24
+  scenario: Multi-Agent Research System
+  stem: A search subagent times out. What should it report back to the coordinator?
+  options:
+  - An empty result set marked as a success
+  - 'Structured error context: failure type, what was attempted, any partial results, possible alternatives'
+  - A generic "search unavailable" string
+  - Nothing — silently retry indefinitely without reporting
+  correct:
+  - B
+  explanation: Structured error context (failure type, attempted action, partial results, alternatives) lets the coordinator make an informed recovery decision. Silently succeeding (A) or vague strings (C) hide information; runaway retries (D) risk resource exhaustion without reporting.
+  domain: D2, D5
+- id: utkarsh-e1-46
+  scenario: Claude Code for Continuous Integration
+  stem: A single-pass review across a 15-file PR produces inconsistent depth — some files get thorough feedback, others get superficial comments, and the same pattern is flagged in one file but approved in another. What's the fix?
+  options:
+  - Use a model with a larger context window
+  - Split into per-file local-analysis passes, plus a separate cross-file integration pass
+  - Require developers to submit smaller PRs
+  - Run the same single pass three times and vote on findings
+  correct:
+  - B
+  explanation: Splitting into per-file passes plus a separate cross-file integration pass avoids the attention dilution causing inconsistent, contradictory findings.
+  domain: D1, D4
+- id: utkarsh-e1-49
+  scenario: Claude Code for Continuous Integration
+  stem: A CI review pipeline needs its findings to be reliably parseable by a downstream bot that posts PR comments. Which is the most robust approach?
+  options:
+  - Ask the model nicely in the prompt to "format your response as JSON"
+  - Use `--output-format json` with a `--json-schema` to enforce structure
+  - Parse the model's free-text output with regular expressions
+  - Manually reformat the output after each run
+  correct:
+  - B
+  explanation: Enforced structured output via CLI flags is far more reliable than asking nicely in a prompt or parsing free text with regex.
+  domain: D3, D4
+- id: utkarsh-e1-55
+  scenario: Structured Data Extraction
+  stem: Two tools have nearly identical descriptions, causing selection confusion, and you've already rewritten both descriptions with clear boundaries — but genuinely ambiguous edge cases still cause mistakes. What's the next lever?
+  options:
+  - 2–4 few-shot examples showing correct selection with reasoning for the ambiguous cases
+  - Force `tool_choice` to always pick one tool
+  - Merge the tools into one
+  - Increase `max_tokens`
+  correct:
+  - A
+  explanation: Once description improvements are exhausted, few-shot examples with reasoning are the next lever for genuinely ambiguous residual cases.
+  domain: D2, D4
+- id: utkarsh-e2-22
+  scenario: Multi-Agent Research System
+  stem: A web-search subagent times out mid-query. What should it return to the coordinator?
+  options:
+  - An empty result set marked as a successful query
+  - A retry loop that continues indefinitely until it succeeds
+  - Nothing — the coordinator should assume failure from a lack of response
+  - 'Structured error context: failure type, what was attempted, any partial results, and possible alternatives'
+  correct:
+  - D
+  explanation: Structured failure context (failure type, what was attempted, partial results, alternatives) lets the coordinator make an informed recovery decision; masking it as success (A), retrying forever (B), or going silent (C) all destroy that information.
+  domain: D5/D2
+- id: utkarsh-e2-30
+  scenario: Multi-Agent Research System
+  stem: Structured findings from subagents should separate content from metadata. Which of these best exemplifies that separation?
+  options:
+  - Separate fields for `claim`, `evidence_excerpt`, `source_url`, and `publication_date`
+  - A markdown-formatted paragraph with inline citations
+  - 'A single string like `"Retail vacancy hit 18% (Source: CBRE, March 2026, cbre.com/report-2026)"`'
+  - A raw dump of the source webpage's HTML
+  correct:
+  - A
+  explanation: Separate fields for claim, excerpt, source, and date keep content and provenance metadata independently addressable through further processing; a formatted string (C) or prose paragraph (B) bakes metadata into content where it's easily lost or mis-parsed.
+  domain: D1/D5
+- id: utkarsh-e2-40
+  scenario: Developer Productivity with Claude
+  stem: A developer is asked to add comprehensive tests to a legacy codebase with no existing test coverage and unclear module boundaries. What task-decomposition approach fits best?
+  options:
+  - Map the codebase structure first, identify high-impact areas, then build a prioritized plan that adapts as dependencies are discovered
+  - A fixed, fully pre-specified sequential checklist decided before any exploration
+  - Escalate to a human immediately since the task is too undefined for an agent
+  - Write tests for every file in alphabetical order
+  correct:
+  - A
+  explanation: 'This is the textbook adaptive-decomposition case: with unclear module boundaries, mapping structure and prioritizing as dependencies are discovered beats any fixed upfront checklist, which can''t account for what hasn''t been explored yet.'
+  domain: D1/D3
+- id: utkarsh-e3-20
+  scenario: Claude Code for Continuous Integration
+  stem: The same Claude Code session that generated a bug fix is also used, immediately afterward, to review that fix before merge — and subtle logic errors keep slipping through to a human reviewer instead. What's the underlying issue?
+  options:
+  - The context window is too small to hold both the fix and the review
+  - The session retains reasoning from generation and is less likely to challenge its own prior decisions; use an independent instance for review
+  - '`--output-format json` wasn''t enabled during review'
+  - The prompt needs more few-shot examples of what bugs look like
+  correct:
+  - B
+  explanation: The session retains its own generation reasoning and is structurally less inclined to challenge decisions it just made, so an independent review instance is the fix — not a config flag (C) or more few-shot examples (D). This exact pattern shows up in both the CI/CD-workflow material and the multi-instance-review material, so it genuinely straddles both domains rather than being a clean D3-vs-D4 call.
+  domain: D3/D4
+- id: utkarsh-e4-17
+  scenario: Code Generation with Claude Code
+  stem: A developer spends 90 minutes exploring a legacy data-processing module before asking Claude to write a new version of a core function. The generated code is syntactically clean and passes a quick smoke test, but it silently violates a constraint documented in a code comment the developer read in the first 20 minutes of exploration — a comment Claude never referenced when generating the new version. What should have been set up during the exploration phase to prevent this?
+  options:
+  - Use the `Explore` subagent to keep verbose discovery output out of the main context, and have Claude maintain a scratchpad file recording critical constraints found along the way
+  - Start a brand-new session for the implementation step so old exploration context doesn't interfere
+  - Ask for a larger context window so nothing needs to be dropped during the session
+  - Switch to plan mode specifically to review the findings before implementation begins
+  correct:
+  - A
+  explanation: 'A scratchpad file capturing constraints discovered during exploration — paired with the `Explore` subagent to keep the verbose search process itself out of the main context — is the direct fix for exactly this failure mode: a constraint noticed early gets silently dropped by the time implementation happens. A fresh session (B) or a bigger context window (C) don''t capture and resurface the constraint; they just change how much gets forgotten and when.'
+  domain: D3, D5
+- id: utkarsh-e4-20
+  scenario: Code Generation with Claude Code
+  stem: A developer spends over two hours exploring a large, unfamiliar monorepo — reading 40+ files, tracing call chains, and building a mental model of a thread-safety requirement documented in a file read early in the session. Near the end of the session, they ask Claude to refactor the module for readability. The refactor passes unit tests but breaks a downstream integration test because it violates that early thread-safety requirement — which Claude never cites or references while making the change. What should have been done differently during exploration?
+  options:
+  - Run `/compact` after every new file is read, aggressively trimming context to make room for new information
+  - Maintain a scratchpad file recording critical constraints, assumptions, and invariants discovered during exploration, so they can be explicitly rechecked before any later implementation step
+  - Restart the session every 90 minutes to avoid context window saturation
+  - Only ever use the `Explore` subagent for discovery, and always implement in a completely fresh session afterward
+  correct:
+  - B
+  explanation: A scratchpad recording constraints and invariants discovered during exploration is what lets a later implementation step recheck against them explicitly, instead of relying on the model to spontaneously recall something read an hour earlier in a long session. Aggressive `/compact` (A) and periodic restarts (C) both actively discard the very information that needed to be preserved.
+  domain: D3, D5
+- id: utkarsh-e4-24
+  scenario: Multi-Agent Research System
+  stem: 'A document-analysis subagent queries a restricted research database for licensing information. Every failure — expired license, database outage, malformed input, or a valid search with zero matching records — comes back as `{"isError": true, "message": "Request failed"}`. The coordinator can''t reliably decide whether to retry, reformat the input, escalate for license renewal, or move on with a documented coverage gap. What should the tool result include instead?'
+  options:
+  - A generic success/failure boolean, leaving recovery logic entirely to the coordinator's judgment
+  - 'Structured error context: category (expired/timeout/validation/not-found), whether retrying is worthwhile, what was attempted, and a suggested next step'
+  - A confidence score reflecting how sure the subagent is that the call actually failed
+  - A verbose internal log of every retry the subagent already attempted, for the coordinator to replay
+  correct:
+  - B
+  explanation: Categorized error context — cause, retryability, what was attempted, and a suggested next step — is what lets the coordinator make an informed recovery decision instead of guessing. A bare boolean (A) or a self-reported confidence score (C) don't distinguish a temporary outage from a permission problem, which is exactly the ambiguity causing unpredictable recovery here.
+  domain: D2, D5
+- id: utkarsh-e4-31
+  scenario: Developer Productivity with Claude
+  stem: A developer asks Claude to "find all places where the request handler deserializes payloads without a null check" while investigating intermittent null-pointer exceptions. Claude runs `Grep`, finds 14 matching files, reads three of them, and concludes with a vague "most callers look safe." Asked for a specific prioritized list of entry points to review, Claude admits it only read a small fraction of the 14 matches. What's the most direct fix for the next investigation?
+  options:
+  - Increase the context window so Claude can read all 14 files in one pass
+  - Maintain a scratchpad file recording each candidate file's path, line number, and null-check status as it's checked, before synthesizing a final answer
+  - Replace `Grep` with a more elaborate `Bash find` pipeline to pre-filter matches
+  - Add a system-prompt instruction telling Claude to "be thorough" when reviewing security-sensitive code
+  correct:
+  - B
+  explanation: A scratchpad tracking each candidate's path, line number, and status as it's actually checked gives Claude a persistent record to synthesize from, instead of drawing a conclusion from a small, arbitrary subset of the 14 matches. A bigger context window (A) doesn't force the remaining 11 files to actually get checked, and "be thorough" (D) is a probabilistic instruction, not a structural fix.
+  domain: D2, D5
+- id: utkarsh-e4-37
+  scenario: Developer Productivity with Claude
+  stem: After three hours exploring a monorepo's service-to-service communication, Claude has answered several detailed questions correctly, citing specific classes. On the next question — about the same system — Claude says it "doesn't have enough context to be specific." Asked to recall a class name it named accurately 15 minutes earlier, it now proposes a slightly different, incorrect name. What's happening, and what's the most direct fix?
+  options:
+  - The context window is full; restart the session
+  - The agent's grip on earlier specifics is degrading as the conversation grows; maintain a scratchpad file recording key class names, interface boundaries, and dependency relationships, and reference it in later prompts
+  - The developer's questions have become too vague; ask more specific, narrowly-scoped questions instead
+  - Reduce `max_tokens` so responses stay short enough to avoid straining context
+  correct:
+  - B
+  explanation: This is context degradation over a long session — earlier specifics get lost even though the conversation is still "about" the same system. A scratchpad recording key class names and relationships, referenced in later prompts, is the direct mitigation. Restarting (A) throws away three hours of legitimate exploration.
+  domain: D2, D5
+- id: utkarsh-e4-39
+  scenario: Developer Productivity with Claude
+  stem: A team's custom MCP server for repo analysis is configured in `.mcp.json` with `${GIT_API_TOKEN}` for credential expansion. A teammate launches Claude Code and the server fails to initialize with an error that the environment variable isn't set — even though they've added `export GIT_API_TOKEN=...` to their `~/.bashrc`. What's actually going on, and what's the fix?
+  options:
+  - Credentials referenced via environment-variable expansion only work from `~/.claude.json`, not `.mcp.json`
+  - A variable set in `~/.bashrc` only applies to shells that source that file when they start; if Claude Code was launched from a shell or process that never sourced it, the variable simply isn't in its environment — export it in the current terminal session (or set it at the OS/session level) before launching Claude Code
+  - The syntax is wrong; it must be `${GIT_API_TOKEN:-default}`, since bare `${VAR}` isn't supported
+  - Environment-variable expansion isn't supported in `.mcp.json` at all; the token must be hardcoded or read from a separate `.env` file
+  correct:
+  - B
+  explanation: A variable exported only in `~/.bashrc` is available to shells that source that file at startup — it doesn't automatically propagate to every process on the machine. If Claude Code was launched from a context that never sourced `.bashrc`, the variable simply isn't present in its environment. The fix is ensuring the variable is actually set in the shell/session Claude Code is launched from — this is standard environment-variable scoping, not an `.mcp.json` syntax or location problem (A, C, D).
+  domain: D2, D3
+- id: utkarsh-e4-40
+  scenario: Developer Productivity with Claude
+  stem: 'A team wants an exploration phase (read-only: `Read`, `Grep`, `Bash` restricted to read-only commands) to hand off to a separate modification phase (`Read`, `Write`, `Edit`) once a refactor target is identified — without maintaining two entirely disconnected agents. What''s the best way to enforce this tool scoping?'
+  options:
+  - Configure `allowedTools` at each agent/role definition so exploration and modification each only ever have access to the tools appropriate for that phase
+  - Build two fully separate agent definitions that share no context whatsoever between phases
+  - Use a single agent and rely on prompt instructions telling it which tools to avoid during the exploration phase
+  - Use hooks to dynamically intercept and block any tool call not on the current phase's approved list
+  correct:
+  - A
+  explanation: '`allowedTools` scoped at the agent/role definition is exactly the mechanism for restricting which tools are available during which phase, without needing two fully disconnected agents (B) or relying on prompt instructions alone (C) to enforce what should be a hard boundary.'
+  domain: D1, D2
+- id: utkarsh-e4-45
+  scenario: Claude Code for Continuous Integration
+  stem: 'A CI reviewer is configured to emit `--output-format json` with a `--json-schema`, and a downstream bot parses that JSON to post PR comments. The bot has recently started rejecting otherwise-valid runs because a finding''s text field contains a literal `{` or `}` (e.g., "O{n} complexity" or "refactor: {old} → {new}"), which trips up a naive bracket-counting step the bot added as an extra sanity check before parsing. What''s the most robust fix?'
+  options:
+  - Have the bot search for the first `[` in the raw response and parse only from there onward
+  - 'Add a prompt instruction: "output JSON only, no prose before or after"'
+  - Remove the bot's ad hoc bracket-sanity-check step and parse directly against the enforced `--json-schema`, since schema-enforced output is already structurally reliable and the extra heuristic is what's actually misfiring on legitimate content
+  - Have the bot trigger a second review run with a different prompt whenever the first one fails to parse
+  correct:
+  - C
+  explanation: '`--output-format json` with `--json-schema` already produces structurally enforced, schema-valid JSON; the bracket-counting sanity check the bot added on top is a redundant heuristic that misfires on legitimate finding text containing `{`/`}`. Removing that extra, unnecessary check and parsing directly against the enforced schema is more robust than patching around it with string-search heuristics (A) or hoping a prompt instruction (B) prevents `{`/`}` from ever appearing in prose.'
+  domain: D3, D4
+- id: utkarsh-e4-47
+  scenario: Claude Code for Continuous Integration
+  stem: A team splits large PR reviews into (1) per-file local-analysis passes and (2) a cross-file integration pass for API-contract and shared-type issues — but both stages currently run as two prompts inside one long-lived session. In practice, the integration pass re-flags issues the per-file pass already caught, and by the time the integration prompt runs, the accumulated session context has grown large enough that its findings get noticeably less precise. What's the best architectural fix?
+  options:
+  - Keep both stages in the same session, separated by a clear divider comment, and instruct the model not to repeat findings from the prior stage
+  - Run each stage as a separate `-p` CLI invocation with fresh context, passing the per-file findings into the integration invocation's input so it can focus only on genuinely new cross-file issues
+  - Merge both stages into one comprehensive prompt that analyzes every file at once for full consistency
+  - Run the per-file passes in parallel, but still run the integration pass afterward inside the same accumulated session
+  correct:
+  - B
+  explanation: Running each stage as its own fresh `-p` invocation avoids both the session-bloat precision loss and the re-flagging problem, as long as the per-file findings are explicitly passed into the integration invocation so it knows what's already been caught and can focus on genuinely new cross-file issues. Keeping both stages in one long session (A, D) preserves the very context accumulation causing the precision loss.
+  domain: D3, D4
+- id: utkarsh-e4-50
+  scenario: Claude Code for Continuous Integration
+  stem: 'A CI-facing project `CLAUDE.md` has grown past 650 lines: API design conventions, a deployment-readiness checklist, test-writing standards, migration guidelines, and detailed false-positive-reduction criteria for 15+ finding categories, all loaded on every single invocation regardless of what''s actually being reviewed. Reviews are now missing context from the actual diff and producing vaguer findings, and logs show a large share of the context budget going to configuration rather than the code under review. What''s the most effective fix?'
+  options:
+  - Split `CLAUDE.md` into several files connected with `@path` imports, so the content is easier for humans to navigate
+  - 'Move file-type- or path-specific guidance (e.g., migration rules scoped to `paths: ["**/migrations/*"]`) into `.claude/rules/`, and keep only genuinely universal guidance in `CLAUDE.md`'
+  - Cut `CLAUDE.md` down to under 100 lines of high-level guidance and rely on the model's general training knowledge for the rest
+  - Build a custom `/review` skill that dynamically selects which subset of guidance to load based on which files changed in the PR
+  correct:
+  - B
+  explanation: Moving path- or category-specific guidance into `.claude/rules/` with scoped frontmatter means it only loads for matching files, freeing up context budget for the actual diff being reviewed. `@path` imports (A) still get fully expanded into context regardless of relevance, and gutting `CLAUDE.md` to under 100 lines (C) throws away guidance the team still needs, just less selectively than option B.
+  domain: D3, D4
+- id: utkarsh-e4-56
+  scenario: Structured Data Extraction
+  stem: 'A single document has both receipt-like fields (vendor, total, date) and invoice-like fields (itemized line items, subtotal). Two purpose-built tools exist — `extract_receipt` and `extract_invoice` — and merging them would bloat both schemas. With `tool_choice: "auto"`, the model sometimes picks receipt (losing line-item detail) and sometimes picks invoice (fabricating a PO number that doesn''t exist on the document). The team needs both the line-item data and the receipt-style category field, without a bloated unified schema. What''s the best design?'
+  options:
+  - Merge into one universal schema, marking invoice-only fields as optional
+  - 'Keep `tool_choice: "any"` with sharpened, non-overlapping descriptions distinguishing point-of-sale receipts from formal itemized invoices, and add a validation step: if the extraction doesn''t match the detected document type, return a structured error and let the model retry against the corrected schema'
+  - Add a `classify_document_type` tool that must run first, before either extractor can be invoked
+  - 'Keep `tool_choice: "auto"` and just add stronger prompt language about when each tool applies'
+  correct:
+  - B
+  explanation: Sharpened, mutually exclusive tool descriptions reduce ambiguity up front, and a validation step that checks the extraction against the detected document type — returning a structured error and allowing a corrected retry when they don't match — handles the genuinely ambiguous cases that description quality alone won't fully resolve. A merged schema (A) is explicitly what the team is trying to avoid.
+  domain: D2, D4
+- id: utkarsh-e5-20
+  scenario: Code Generation with Claude Code
+  stem: 'A developer spends four hours refactoring a component library. Two hours in, Claude reads and correctly restates an explicit architectural constraint: "all async operations must use Suspense; no raw promises directly in JSX." At hour four, asked to add a new async feature, Claude writes a component that awaits a promise directly inside a `useEffect`, violating that constraint without comment. The developer points it out, Claude fixes it, and then the same category of violation resurfaces an hour later in a different component. What would most reliably prevent this recurrence?'
+  options:
+  - Restart the session every two hours to keep context "fresh"
+  - Maintain a scratchpad file (e.g., a running constraints doc) recording critical architectural invariants as they're discovered, and have Claude reference it before generating new async code — giving the constraint a durable source of truth instead of relying on it staying salient in a long, growing conversation
+  - Run a context-compaction command every hour regardless of what's happening
+  - Ask Claude to restate the constraint out loud every 30 minutes
+  correct:
+  - B
+  explanation: A running scratchpad of architectural constraints, checked before generating new code in the affected area, gives a long session a durable place for a constraint to live outside the conversation's own "salience," which is what silently erodes as the session grows and moves on to new topics. Restarting periodically (A) or compacting on a fixed schedule (C) don't specifically preserve this kind of constraint — they just change what else gets lost along with it.
+  domain: D3, D5
+- id: utkarsh-e5-38
+  scenario: Developer Productivity with Claude
+  stem: A coordinator delegates codebase analysis across three subagents — one traces API handlers, one traces database writes, one analyzes tests — and each returns its findings as free-form prose summaries. When an implementation-focused step later tries to act on those summaries, it struggles to cite exact file paths, line numbers, or code snippets, since the prose only describes what was found in general terms. What change most improves reliability downstream?
+  options:
+  - Have the coordinator manually go back through the prose afterward and try to reconstruct file paths and line numbers from it
+  - Reduce the number of subagents to one or two so there's less to reconcile
+  - Require each subagent to return structured findings — the claim, the exact file path, a line range, and a short source excerpt — instead of unstructured prose, so precise attribution survives all the way through to the implementation step
+  - Merge every subagent's findings into a single combined document and have the implementation step search for the referenced code itself
+  correct:
+  - C
+  explanation: Structured findings (claim, file path, line range, source excerpt) preserve exactly the precision that free-form prose summaries lose — without them, a later step has to try to reconstruct file-level detail from a paragraph that was never designed to carry it. Manually reconstructing that detail after the fact (A) is error-prone and doesn't scale, and merging everything into one document (D) doesn't restore detail that was never captured in the first place.
+  domain: D1, D2
+- id: utkarsh-e5-39
+  scenario: Developer Productivity with Claude
+  stem: A team wants a slash command that only ever operates on files matching a specific pattern (e.g., generated API client files under a particular directory), regardless of which developer runs it or what else is open in their session. They configure this by adding `disallowedTools` to the command's own definition to block file types outside that pattern. In testing, the command still successfully edits files outside the intended pattern when a developer runs it from a broader working context. What's actually going wrong?
+  options:
+  - '`disallowedTools` blocks entire tools (like `Edit` or `Write`) from being used at all — it has no concept of restricting a tool to only certain file paths, so it cannot enforce a pattern-based boundary on its own; a path-based restriction needs to be enforced elsewhere, such as through a hook that inspects the target path before allowing the edit'
+  - '`disallowedTools` only applies to MCP tools, never to built-in tools like `Edit` and `Write`'
+  - The command definition is being overridden by a broader project-level configuration every time
+  - '`disallowedTools` requires an accompanying `allowed-tools` entry to take effect at all'
+  correct:
+  - A
+  explanation: '`disallowedTools` operates at the level of whole tools, not individual file paths within a tool''s use — it can prevent `Edit` from being used at all, but it has no mechanism for saying "only allow edits to files matching this pattern." Enforcing a path-based restriction requires something that actually inspects the target path before the edit happens, such as a hook, not a tool-level allow/deny list.'
+  domain: D2, D3
+- id: utkarsh-e5-40
+  scenario: Developer Productivity with Claude
+  stem: A developer-productivity agent needs to hand off from a broad, exploratory investigation phase to a narrow, high-precision code-modification phase for the same task, without losing the context gathered during exploration. Using two entirely separate agent definitions with no shared context would solve the tool-scoping problem but would also force the modification phase to start blind. What approach best preserves context while still narrowing tool access for the second phase?
+  options:
+  - Keep a single agent and rely on prompt instructions to describe which tools are appropriate for which phase, without changing what's actually available
+  - Delegate the modification phase to a subagent that receives the exploration phase's key findings explicitly in its invocation prompt, and is scoped to a narrower toolset appropriate for making the actual edits — preserving continuity through the handoff while still tightening tool access for the higher-risk phase
+  - Run the whole task in one phase with all tools available throughout, since narrowing access isn't worth the coordination overhead
+  - Have the developer manually copy relevant findings into a new session before the modification phase begins
+  correct:
+  - B
+  explanation: Delegating the modification phase to a subagent that receives the exploration phase's key findings explicitly, while restricting its own toolset to what modification actually needs, preserves the continuity a fully separate, context-blind agent (the alternative being ruled out here) would lose, while still tightening tool access for the riskier, higher-precision phase.
+  domain: D1, D2
+- id: utkarsh-e5-47
+  scenario: Claude Code for Continuous Integration
+  stem: A `PostToolUse` hook runs a code formatter after every file write, keeping the repository consistently formatted. A code-review job separately reads source files to analyze them and produce line-numbered findings as JSON. Because the review job's own file reads don't trigger the formatter, that's not the issue — instead, a separate process reformats the PR's files as part of an unrelated pre-review step, and the review job's line numbers, computed after that reformatting, no longer line up with the original PR diff's line numbers. Posted comments end up pointing at the wrong lines. What's the underlying issue, and the fix?
+  options:
+  - The review job should read from a snapshot of the files exactly as they existed in the PR diff, before any reformatting step touches them, so its line numbers stay aligned with what reviewers actually see in the diff
+  - The formatter is changing line counts when it shouldn't; configure it to never alter line counts, even when reformatting
+  - This is expected and unavoidable; the review prompt should instruct the model to guess at likely line-number drift
+  - The review job needs a larger context window so it can somehow account for the reformatting on its own
+  correct:
+  - A
+  explanation: Once a separate process reformats the PR's files before review reads them, any line numbers the review computes are aligned to the reformatted version, not to the diff reviewers are actually looking at. Reading from a snapshot taken before that reformatting step keeps the review's line numbers aligned with the PR diff itself, which is what the posted comments need to match.
+  domain: D3, D4
+- id: utkarsh-e5-50
+  scenario: Claude Code for Continuous Integration
+  stem: A test-generation job runs in a completely fresh session for each PR, producing tests that technically pass locally but consistently fail once merged into the team's CI suite — because they use generic ad hoc mocking instead of the repository's established test harness, custom fixtures, and helper utilities. The invocation only receives the changed code; none of the team's testing conventions or available utilities are documented anywhere the generation step can see them. What combination of changes would most improve generated test quality here?
+  options:
+  - Move testing guidance to an external wiki that developers are expected to read themselves; tests will improve once humans internalize the conventions
+  - Document the team's testing conventions, available fixtures/helpers, and test-harness setup in `CLAUDE.md` so every test-generation invocation has that context available, and include a short example showing correct use of the existing test infrastructure
+  - Restrict test generation to only the simplest, dependency-free utility functions
+  - Stop using Claude Code for test generation on anything that depends on shared test infrastructure
+  correct:
+  - B
+  explanation: The generated tests fail in CI because nothing in the invocation describes the team's actual test infrastructure; documenting conventions, fixtures, and helpers in `CLAUDE.md` (giving every invocation that context) combined with a concrete example of correct usage (showing, not just telling, what "correct" looks like) directly targets the missing information, rather than relying on developers to catch it after the fact or restricting generation to only the simplest possible cases.
+  domain: D3, D4
+- id: utkarsh-e5-56
+  scenario: Structured Data Extraction
+  stem: Two extraction tools, one for pulling out defined terms from a contract and one for pulling out the parties' actual obligations, both currently have descriptions that vaguely claim to cover "important contract terms." Developers have observed that the terms-extraction tool is sometimes relied on to also capture obligations, leading to silently incomplete extractions when it doesn't. What's the most effective first fix?
+  options:
+  - Rewrite both descriptions to explicitly separate their scope — state precisely what each tool does and doesn't cover, with a short example for each, so the overlap in "important contract terms" no longer blurs the boundary
+  - Force the pipeline to always call both tools on every document regardless of content
+  - Merge the two tools into a single combined extraction tool
+  - Add a validation check after extraction that tries to detect whether obligations are missing from the output
+  correct:
+  - A
+  explanation: Both tools currently describe themselves with the same vague phrase ("important contract terms"), which is exactly what's letting one substitute for the other. Rewriting the descriptions to state precisely what each does and doesn't cover, with an example apiece, removes the ambiguity directly — well ahead of forcing both tools to always run (B) or merging them outright (C), which gives up the distinction the team wants to keep.
+  domain: D2, D4
+- id: utkarsh-e6-20
+  scenario: Code Generation with Claude Code
+  stem: 'A developer is deep into a four-hour refactoring session, having created 25+ new utility functions along the way. The session started with an explicit constraint: "every new utility function must include a full parameter/return-type doc comment." Around the three-and-a-half-hour mark, Claude quietly stops following that convention and starts writing bare one-line comments on new utilities instead. The developer doesn''t want to restart and lose the accumulated refactoring context. What''s the most effective fix?'
+  options:
+  - Restart the session to reset context and re-establish the constraint from scratch
+  - Maintain a short scratchpad file stating the doc-comment constraint explicitly, and have Claude check it before writing a new utility, giving the rule a durable anchor outside the flow of an increasingly long conversation
+  - Increase `max_tokens` so Claude has more room to "remember" the constraint
+  - Repeat the constraint verbally in the chat with extra emphasis whenever it's noticed slipping
+  correct:
+  - B
+  explanation: A short scratchpad stating the constraint explicitly, checked before writing a new utility, gives the rule a durable anchor outside the conversation's own shifting "salience" — which is what quietly erodes over a long session and is why the convention started slipping around hour three and a half. Restarting (A) throws away the accumulated refactoring context the developer explicitly wants to keep, and repeating the constraint verbally (D) is exactly the kind of reminder that already stopped working once.
+  domain: D3, D5
+- id: utkarsh-e6-39
+  scenario: Developer Productivity with Claude
+  stem: 'A generic `refactor_code` tool handles three unrelated jobs — renaming symbols globally, restructuring module boundaries, and updating dependency declarations — and CI/CD runs occasionally apply the wrong one of the three (e.g., a symbol-rename operation gets applied where a module-boundary restructure was actually needed, causing cascading breakage). The team splits it into three purpose-specific tools: `rename_symbols`, `restructure_modules`, `update_dependencies`. To further reduce the odds of the wrong tool being applied to the wrong kind of change specifically in CI/CD, what should also be added?'
+  options:
+  - A `PreToolUse` hook that inspects which of the three new tools is being invoked together with its target path, and blocks the call if that combination doesn't make sense for the kind of change actually being made (e.g., blocking a `rename_symbols` call whose target sits inside a migrations directory)
+  - Set `tool_choice` to force one specific tool for every CI/CD invocation, regardless of task
+  - Increase `max_tokens` so the agent has more room to reason before choosing
+  - Move all refactoring guidance out of `CLAUDE.md` and into a custom `/refactor` skill that must be invoked manually every time
+  correct:
+  - A
+  explanation: A `PreToolUse` hook that inspects the specific tool being called together with its target path is what can actually block a mismatched combination (like a rename operation aimed at a migrations directory) before it executes — this is a real, path-aware enforcement mechanism, unlike `.claude/rules/`, which scopes what *guidance text* loads for matching files but has no ability to restrict which *tools* are available based on path. Forcing one tool globally via `tool_choice` (B) would break the other two legitimate use cases, and more reasoning room (C) or a manually-invoked skill (D) don't add any actual enforcement.
+  domain: D2, D3
+- id: utkarsh-e6-40
+  scenario: Developer Productivity with Claude
+  stem: 'A coordinator splits codebase exploration across several subagents, each with `Read`, `Grep`, and its own specialized MCP tools. When something goes wrong, the three subagents report failures in three different shapes: one returns structured JSON with `error_type`/`is_recoverable` fields, another returns free-text error prose, and a third returns an empty result set marked as a plain success. The coordinator''s recovery logic can''t reliably decide whether to retry, escalate, or proceed with partial data, because it''s working from three incompatible failure formats. What should be fixed first, and why does it span two domains at once?'
+  options:
+  - Add normalization logic inside the coordinator that translates all three formats into one internal shape
+  - Standardize what every subagent's underlying tools report on failure — a consistent `errorCategory`, `isRetryable`, and actionable context — which is a tool-design fix that in turn is what makes a reliable, consistent coordinator-level retry/escalation policy possible in the first place
+  - Merge all the subagents into one larger agent so there's only one place errors can come from
+  - Give each subagent its own `PostToolUse` hook that normalizes its own errors before reporting back to the coordinator
+  correct:
+  - B
+  explanation: Standardizing what tools report on failure is a tool-design fix (D2) that's the actual prerequisite for a reliable coordinator-level retry/escalation policy (D1) — without a consistent shape to react to, no amount of coordinator-side logic (A) can reliably tell the three formats apart. Merging subagents (C) or pushing normalization down into each subagent separately (D) both sidestep fixing the inconsistency at its source.
+  domain: D1, D2
+- id: utkarsh-e6-47
+  scenario: Claude Code for Continuous Integration
+  stem: A PR accumulates new commits as a developer responds to earlier feedback. Each commit triggers a fresh review run, but because upstream lines were deleted, several newly-generated findings reference line numbers that belonged to the *previous* commit's version of the file — so a comment reading "line 215 has a concurrency bug" now points at code that isn't even related to that issue anymore. How should the pipeline handle this across commits?
+  options:
+  - Stop re-running review after the first commit and only ever review the final version once
+  - After each run, export findings (with their file/line references) to a state file; on the next run, before posting anything new, drop any previously-tracked finding whose referenced line no longer exists in the current diff, and only post genuinely new issues
+  - Regenerate a full-context diff and manually recompute every old line reference by hand before each new review
+  - Post every finding as-is, with a blanket disclaimer that line numbers may have shifted since it was originally flagged
+  correct:
+  - B
+  explanation: Persisting prior findings and then explicitly dropping any that no longer correspond to a real location in the current diff — before deciding what's actually new — keeps the review current with the code as it stands, without silently mislabeling old, no-longer-relevant lines as bugs in the new code. Reviewing only the final commit (A) throws away the benefit of fast per-commit feedback; manual line renumbering (C) doesn't scale; a blanket disclaimer (D) doesn't fix the underlying misattribution.
+  domain: D3, D4
+- id: utkarsh-e6-50
+  scenario: Claude Code for Continuous Integration
+  stem: Review standards genuinely differ by PR type — "breaking-changes" PRs need strict API-compatibility analysis, "performance-optimization" PRs need benchmarking evidence, "documentation" PRs need no code review at all — and a single do-everything prompt has become unmaintainable. The team wants to load the right guidance for the right PR type without hand-rolling a large conditional block inside one prompt. How should this actually be structured?
+  options:
+  - Use shell environment variables in the CI job to swap in a different `CLAUDE.md` file depending on PR type before invoking Claude Code
+  - Add a `labels` field to `.claude/rules/` frontmatter so Claude Code automatically detects the PR's GitHub labels and loads the matching rule file on its own
+  - Create separate skills for each review type (e.g., `/review-breaking-changes`, `/review-performance`, `/review-docs`), each with its type-specific guidance built in, and have the CI job read the PR's actual labels (via the GitHub API) and invoke whichever skill matches
+  - Keep everything in one prompt and add `if`/`then` conditional logic to the review-invocation script itself
+  correct:
+  - C
+  explanation: Separate skills, each carrying the guidance specific to one review type, with the CI job itself reading the PR's real labels (via the GitHub API, which is ordinary CI scripting, not a Claude-Code-specific feature) and invoking the matching skill, uses only real, documented building blocks. There's no `labels` field in `.claude/rules/` frontmatter — path-scoped rules only match against file paths Claude actually reads locally, not external metadata like GitHub labels, so option B describes a capability that doesn't exist. Swapping `CLAUDE.md` files via environment variables (A) is a real but clunkier alternative to the same end, and keeping everything in one prompt with inline conditionals (D) is exactly the unmaintainable pattern the team is trying to get away from.
+  domain: D3, D4
+- id: utkarsh-e6-56
+  scenario: Structured Data Extraction
+  stem: Two extraction tools — one for software license agreements, one for software purchase orders — both have clear, detailed descriptions with examples and non-examples. Documents that are genuinely both at once (e.g., "we are purchasing 50 seats of Software X under the following license terms...") still get routed to the wrong single tool often enough to cause schema mismatches, and neither more prompt clarification nor more few-shot examples has closed the gap. What architectural change would most reliably handle documents that are genuinely, structurally ambiguous like this?
+  options:
+  - Add an explicit document-type classification step first — licensing, purchase, or hybrid — and route based on that classification's result rather than asking either extraction tool to also do double duty as a classifier
+  - 'Switch from `tool_choice: "any"` to `"auto"` so the model can decline to extract at all if it''s unsure'
+  - Force `tool_choice` to always select one specific tool (say, the purchase-order tool) regardless of content
+  - Merge both tools into a single, multi-purpose extraction tool
+  correct:
+  - A
+  explanation: When a document is genuinely, structurally both things at once, no amount of sharpening either extraction tool's own description will fully resolve the ambiguity, because the ambiguity is a property of the document, not the tool definitions; an explicit classification step (including a genuine "hybrid" outcome) that then routes accordingly is what actually handles that case, rather than asking one of the two extraction tools to also silently double as a classifier.
+  domain: D2, D4

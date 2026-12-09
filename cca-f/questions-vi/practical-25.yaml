@@ -1,0 +1,980 @@
+source: lufeloga
+questions:
+- id: lufeloga-001
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: The agent sometimes stops mid-task, closing the conversation with a line like "I'll look that up now." Every tool the agent called returned successfully, and the loop exits as soon as the model produces text. What is the flaw?
+  options:
+  - End the loop on `end_turn` rather than on the presence of assistant text.
+  - Raise `maxTurns`, which is capping the loop before the task can finish.
+  - Instruct the model to complete all tool work before producing narration.
+  - Append each tool result to the history so the model tracks what it did.
+  correct:
+  - A
+  explanation: The stop signal is structural, and a single turn can carry both text and a `tool_use` block. Treating text as completion truncates work the model intended to continue.
+  why_not:
+    B: An iteration cap is a safety fuse, never the primary stopping mechanism; the loop here is ending early by design, not by exhaustion.
+    C: Prose cannot repair a mechanical termination condition that fires before the model is consulted again.
+    D: Dropping tool results produces an agent that loses track of its work, not one that halts while announcing an intention.
+- id: lufeloga-002
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: Policy requires identity verification with `get_customer` before any refund executes. The system prompt states this explicitly and was reviewed for clarity, and 3% of transcripts still show `process_refund` running first. What should be done?
+  options:
+  - Add explicit ordering language and two worked examples to the system prompt.
+  - Block `process_refund` programmatically until `get_customer` returns an id.
+  - Force `get_customer` with `tool_choice` on every request in the conversation.
+  - Route refunds to a subagent invoked only after verification has completed.
+  correct:
+  - B
+  explanation: A prerequisite gate makes the out-of-order call structurally impossible rather than merely discouraged.
+  why_not:
+    A: This is the mechanism that already failed. Prompt instructions retain a non-zero failure rate, and the 3% is that rate.
+    C: 'Forcing the tool on every request is the right mechanism at the wrong scope: the agent could never return a final answer.'
+    D: Moving the call into a subagent relocates the work without gating it; nothing prevents the subagent from being invoked early.
+- id: lufeloga-003
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: The agent escalates mid-process to a human specialist who works from a separate queue and has no access to the conversation transcript. What should the handoff contain?
+  options:
+  - The full transcript, so the specialist can form an independent judgment.
+  - The last three messages plus a read on the customer's current tone.
+  - A session link the specialist can open to review the case directly.
+  - Customer id, root cause, refund amount, and the recommended action.
+  correct:
+  - D
+  explanation: A self-contained package gives the specialist identity, cause, amount at stake, and a proposed action, which is everything needed to act.
+  why_not:
+    A: Handing over raw material transfers the reading work rather than the conclusion, and the specialist has to redo the diagnosis.
+    B: Three messages are a fragment of the case, and tone is not a fact the specialist can act on.
+    C: The scenario states the specialist has no transcript access, so a link resolves to nothing.
+- id: lufeloga-004
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: Three MCP tools return order status as a Unix timestamp, an ISO 8601 string, and a numeric code respectively. All three tools are healthy and their outputs are correct. The agent's reasoning about which event came first is inconsistent. Where does normalization belong?
+  options:
+  - In each tool's description, documenting the timestamp format it returns.
+  - In the system prompt, as an explicit rule for comparing the three formats.
+  - In a `PreToolUse` hook that rewrites each request before it is dispatched.
+  - In a `PostToolUse` hook, before the model reasons over the returned values.
+  correct:
+  - D
+  explanation: Results are transformed once, in code, before they enter the model's reasoning at all.
+  why_not:
+    A: Documenting the inconsistency leaves the model to reconcile it on every comparison instead of removing the variance.
+    B: A prompt rule asks the model to do conversion work reliably on every turn, which is precisely what it is failing to do.
+    C: A pre-call hook intercepts the outgoing request; the heterogeneity is in what comes back.
+- id: lufeloga-005
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: A specialist subagent receives a prompt naming its task and the customer id. It completes every task it is given without error, yet its resolutions repeatedly violate constraints the customer stated earlier in the conversation. What explains this?
+  options:
+  - Subagent context is isolated, so constraints must be restated in its prompt.
+  - The coordinator lacks `Task` in `allowedTools`, so the delegation is partial.
+  - The coordinator's context degraded before it composed the delegation prompt.
+  - Subagents retain parent memory only for the turn in which they are spawned.
+  correct:
+  - A
+  explanation: A subagent sees its prompt and nothing else. A constraint stated to the coordinator never reaches it unless it is written into the delegation.
+  why_not:
+    B: Without `Task` the coordinator could not spawn the subagent at all; here the subagent runs and completes work.
+    C: Degradation would produce erratic delegations across the board, not the consistent omission of one class of information.
+    D: There is no partial inheritance window. Subagents do not inherit parent memory at any point.
+- id: lufeloga-006
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: You return to an investigation session paused five days ago. Of its 26 cached tool results, 24 are order statuses that have since changed. The reasoning the session recorded about the customer's entitlement is unaffected by those changes. What do you do?
+  options:
+  - Resume the session and flag in each response that statuses may be stale.
+  - Start fresh, inject a summary of the reasoning, and re-fetch the statuses.
+  - Resume the session and selectively re-fetch the 24 statuses that changed.
+  - Fork the session so both the old and the new investigation stay available.
+  correct:
+  - B
+  explanation: When the great majority of tool results are stale, the reliable move is a clean session carrying forward only the part that survived, which is the reasoning.
+  why_not:
+    A: A caveat does not stop the model from reasoning over the stale values that are still sitting in context.
+    C: Targeted re-fetch is the right call when most of the context still holds. Here 24 of 26 results are invalid, so the session is stale rather than lightly outdated.
+    D: 'Forking preserves a baseline for divergent exploration, which is not the problem: there is one line of investigation and its data expired.'
+- id: lufeloga-007
+  scenario: Customer Support Resolution Agent
+  domain: Tool Design & MCP Integration
+  stem: 'Which two statements correctly describe `tool_choice`?
+
+
+    Select two'
+  options:
+  - Setting `any` forces a tool call but lets the model choose which one.
+  - Forcing one tool on every request prevents a final text answer.
+  - Setting `auto` guarantees the model calls at least one tool per turn.
+  - A forced tool selection persists for the remainder of the conversation.
+  correct:
+  - A
+  - B
+  explanation: '`any` guarantees a call is made while leaving selection to the model. If every request must call the named tool, the turn that would carry the final answer is consumed by another call.'
+  why_not:
+    C: '`auto` leaves the model free to answer in text without calling anything; that is exactly what distinguishes it from `any`.'
+    D: '`tool_choice` is set per request. Nothing carries it forward on its own.'
+- id: lufeloga-008
+  scenario: Customer Support Resolution Agent
+  domain: Tool Design & MCP Integration
+  stem: Before answering entitlement questions the agent calls `list_plans` to see what exists, then `get_plan` for the one it needs. `list_plans` runs in nearly every conversation and the catalog changes twice a year. An engineer proposes caching its response. What is the better approach?
+  options:
+  - Cache the response, since the catalog changes only twice a year.
+  - Merge the two tools so a single call returns catalog and plan.
+  - Expose the plan catalog as an MCP resource the agent can consult.
+  - Sharpen the description so `list_plans` is called only when needed.
+  correct:
+  - C
+  explanation: A resource gives the agent visibility into what exists without spending a tool call to ask.
+  why_not:
+    A: Caching is defensible and would help, but it only makes an unnecessary call cheap. The call itself is what should disappear.
+    B: Merging couples a browse operation to a fetch operation and returns catalog data the agent usually does not need.
+    D: The agent is not calling the tool by mistake; it calls it because it genuinely has no other way to see the catalog.
+- id: lufeloga-009
+  scenario: Customer Support Resolution Agent
+  domain: Tool Design & MCP Integration
+  stem: A `run_report` tool takes a free-text spec and returns a rendered table, a JSON object, or prose depending on what was asked. Its description is thorough and accurate, and the tool is selected correctly every time. Downstream consumers fail on 20% of calls. What is the correct fix?
+  options:
+  - Add an enum to the spec parameter listing the supported report types.
+  - Split it into purpose-specific tools with declared return shapes.
+  - Post-process the output into one shape before consumers receive it.
+  - Rename it and document the varying return shape in the description.
+  correct:
+  - B
+  explanation: Each report type becomes a tool with a typed parameter and a single declared return shape, which is a contract consumers can rely on.
+  why_not:
+    A: An enum constrains what goes in. What varies here is what comes out, so the consumers keep breaking.
+    C: A normalization layer hides the variance from consumers while leaving three shapes flowing through the system.
+    D: The description is already accurate and selection already works; documenting the variance does not remove it.
+- id: lufeloga-010
+  scenario: Customer Support Resolution Agent
+  domain: Context Management & Reliability
+  stem: Which is the weakest basis for escalating a conversation to a human?
+  options:
+  - The customer has explicitly asked to speak with a person.
+  - The request falls outside the agent's documented authority.
+  - The agent reports low confidence in the answer it produced.
+  - Three turns have passed with no progress on the issue.
+  correct:
+  - C
+  explanation: A self-reported score is the model grading its own work, and it correlates poorly with whether the case is actually beyond the agent.
+  why_not:
+    A: An explicit request for a human is the strongest trigger there is, and it is honored immediately.
+    B: Acting outside documented authority is exactly the boundary escalation exists to respect.
+    D: Lack of progress is observable from the outside and does not depend on the model assessing itself.
+- id: lufeloga-011
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: Conventions for database migrations apply only when someone edits files under `migrations/`. They must load without anyone invoking them, and they should not occupy context when the work is elsewhere. Where do they belong?
+  options:
+  - In a skill under `.claude/skills/` described as covering migrations.
+  - In the project `CLAUDE.md`, under a clearly marked migrations heading.
+  - In a rules file with a `paths` glob that matches `migrations/`.
+  - In a `.claude/commands/` command run before touching a migration.
+  correct:
+  - C
+  explanation: Path-scoped rules load automatically and only when a matching file is being edited, which is both requirements at once.
+  why_not:
+    A: A skill is invoked on demand. Its description makes it findable, not automatic, so the conventions load only when someone thinks to ask.
+    B: '`CLAUDE.md` is always loaded, so the conventions would occupy context during every unrelated task.'
+    D: A command depends on the engineer remembering to run it, which is the automatic loading the scenario rules out.
+- id: lufeloga-012
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: The team has a nine-step release procedure run about twice a month, and a file naming convention that applies to every file in the repository. Both are currently pasted into chat by hand. How should they be handled?
+  options:
+  - The release procedure as a skill, the naming convention in `CLAUDE.md`.
+  - Both as skills, so that neither one loads until it becomes relevant.
+  - The release procedure in `CLAUDE.md`, the naming convention as a rule.
+  - The release procedure as a command, the naming convention as a skill.
+  correct:
+  - A
+  explanation: A long procedure needed twice a month is on-demand work; a convention that governs every file is a universal standard that should always be loaded.
+  why_not:
+    B: Making the naming convention on-demand means it is absent from the many edits where nobody thinks to invoke it.
+    C: 'This inverts both: a nine-step procedure occupies context permanently while a repository-wide rule loads only for some paths.'
+    D: A command is a reasonable home for a procedure, but putting a universal convention behind on-demand invocation repeats the error in B.
+- id: lufeloga-013
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: An engineer wants her personal preferences applied in every repository she works in, while the team's conventions must reach everyone who clones this one. Which pair is correct?
+  options:
+  - '`~/.claude/config.json` for hers, the repository `CLAUDE.md` for the team.'
+  - '`.claude/settings.yaml` for hers, the `.claude/rules/` directory for the team.'
+  - The repository `CLAUDE.md` for both, with hers in a clearly marked section.
+  - '`~/.claude/CLAUDE.md` for hers, the repository `CLAUDE.md` for the team.'
+  correct:
+  - D
+  explanation: User-level configuration follows the person across every repository and is never shared; project-level travels with the clone.
+  why_not:
+    A: The project half is right, but instructions for Claude live in `CLAUDE.md`; there is no `config.json` in this hierarchy.
+    B: '`.claude/rules/` is a real home for team conventions, but a settings file is not where personal instructions go, and this pair puts hers inside the repository.'
+    C: Anything committed to the repository reaches everyone who clones it, so her preferences would be imposed on the team.
+- id: lufeloga-014
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: A developer asks for a fix to a null dereference in one utility function. She has the stack trace and the failing input, and the function has no other callers under change. What is the best first step?
+  options:
+  - Enter plan mode so the change is scoped before any edit is made.
+  - Make the fix directly and review the resulting diff with her.
+  - Write a failing test first and iterate on it until it passes.
+  - Explore the function's call sites before changing anything at all.
+  correct:
+  - B
+  explanation: A single-file fix with a known cause and a known failing input is the textbook case for direct execution.
+  why_not:
+    A: Plan mode earns its cost on architectural decisions and multi-file work; here the scope is one function and the cause is already known.
+    C: Test-driven iteration is valuable when behavior is unclear, but the failing input is already in hand and the fix is one line of judgment.
+    D: Call-site exploration matters when a signature changes; the scenario states the callers are not in scope.
+- id: lufeloga-015
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: A team is adding rate limiting to a service for the first time. Nobody has worked with it before, and when asked what behavior they want they are unsure what they even need to specify. Which approach fits best?
+  options:
+  - Supply input and output examples of limited and unlimited requests.
+  - Enter plan mode so the design is reviewed before implementation.
+  - Have the agent ask questions that surface what they have not considered.
+  - Implement a first version directly and refine it once the gaps appear.
+  correct:
+  - C
+  explanation: The interview pattern surfaces the considerations a team new to a domain does not know to raise, which is precisely the stated gap.
+  why_not:
+    A: Examples are the strongest tool when you know the transformation you want. This team cannot yet state it.
+    B: Plan mode produces a plan from the requirements you bring it, and the requirements are the missing piece.
+    D: Building first and discovering the requirements through rework is the cost the interview is meant to avoid.
+- id: lufeloga-016
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: Two hours into a refactor the agent begins citing patterns typical of such services rather than what is in this repository, and repeats work it already completed. The code it produced earlier in the session was correct. What should be done?
+  options:
+  - Move to a model configuration with a larger context window.
+  - Clear the context and restart with what has been learned so far.
+  - Persist the refactor state to a scratchpad and work from that file.
+  - Summarize the session so far and continue in the same session.
+  correct:
+  - C
+  explanation: A scratchpad moves the findings out of the window entirely, so they survive degradation and can be referenced deliberately.
+  why_not:
+    A: A larger window delays the same degradation without addressing where the findings live.
+    B: Clearing discards the specific discoveries that are the expensive part of the session.
+    D: An in-session summary is a reasonable step, but it leaves the record inside the same degrading context it is meant to protect.
+- id: lufeloga-017
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: A code review agent produces a long report. Reviewers act on the first and last sections and consistently miss issues in the middle, including severe ones. The findings themselves have been verified as accurate. What addresses this?
+  options:
+  - Drop findings below a severity threshold so the report is shorter.
+  - Split the report into one comment attached to each affected file.
+  - Append a summary at the end so that nothing goes unnoticed.
+  - Lead with the key findings and add headers that make it navigable.
+  correct:
+  - D
+  explanation: Front-loading what matters and giving the body explicit structure works with the way long inputs are read rather than against it.
+  why_not:
+    A: Filtering by severity removes real findings to work around a position effect, and the missed issues include severe ones.
+    B: Per-file comments are a genuine improvement in delivery, but each one still has a middle that readers skim.
+    C: A trailing summary reinforces the end, which is already one of the two positions readers do attend to.
+- id: lufeloga-018
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: You must assess whether a deprecation affects any of 11 packages, each around 80 files with its own conventions. The combined relevant code runs to several times your context window. Which approach fits?
+  options:
+  - Grep the symbol across all packages and read the lines around each hit.
+  - Map each package from its imports before reading any implementation.
+  - Read the three largest packages in depth and generalize from those.
+  - Delegate one scoped subagent per package, each returning call sites.
+  correct:
+  - D
+  explanation: Each subagent absorbs the exploration in its own context and returns a compact answer, so the coordinator holds only conclusions.
+  why_not:
+    A: Grep finds the direct hits and misses every package that renames the symbol behind a wrapper, which is likely across 11 sets of conventions.
+    B: Structural mapping is the right opening move for understanding one unfamiliar package, but eleven maps still land in the same window.
+    C: Generalizing from three packages assumes the other eight follow their conventions, which the scenario explicitly denies.
+- id: lufeloga-019
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: 'A session is approaching its context limit. Tool outputs carry more than forty fields each, of which the agent uses four, and the conversation spans several topics that are already resolved. Which two actions are appropriate?
+
+
+    Select two'
+  options:
+  - Prune each tool output to the four fields the agent actually uses.
+  - Switch to a model configuration with a larger context window.
+  - Summarize the resolved topics, keeping the active thread verbatim.
+  - Start a new session so that the context is clean from this point.
+  correct:
+  - A
+  - C
+  explanation: Thirty-six unused fields per call are pure accumulation, and trimming them is the cheapest reclamation available. Compressing what is settled while preserving what is live is the shape progressive summarization is meant to take.
+  why_not:
+    B: A larger window postpones the limit without reducing what is consuming it.
+    D: A clean session discards the resolved history along with the active thread that still needs it.
+- id: lufeloga-020
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: Which of these is not an appropriate response to a session approaching its context limit?
+  options:
+  - Summarizing the portions of the conversation that are already resolved.
+  - Pruning verbose tool outputs down to the fields the agent actually uses.
+  - Persisting the working state externally and continuing from that file.
+  - Clearing the context and starting over without carrying a summary.
+  correct:
+  - D
+  explanation: Starting over with nothing carried forward throws away the findings the session was assembling, which is the cost the other three avoid.
+  why_not:
+    A: Compressing settled material is the standard way to reclaim room without losing the thread.
+    B: Field pruning removes accumulation that was never contributing to the reasoning.
+    C: Externalizing state is what allows work to cross a context boundary intact.
+- id: lufeloga-021
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: The coordinator spawns the same five subagents for every query. Narrow questions come back with overlapping material, and broad ones leave whole areas uncovered. Each subagent completes its assignment successfully. What is the root cause?
+  options:
+  - The subagents cannot see each other's work, so overlap goes unnoticed.
+  - The decomposition is fixed rather than derived from the query itself.
+  - The synthesis step has no criteria for resolving overlapping claims.
+  - Five full reports exceed what the coordinator can hold at synthesis.
+  correct:
+  - B
+  explanation: One pipeline for every query is too much machinery for a narrow question and too little for a broad one, which is exactly the two symptoms reported.
+  why_not:
+    A: Subagent isolation is by design, and the coordinator is the component meant to prevent overlap by partitioning scope before delegating.
+    C: Deduplicating at synthesis tidies the output after the redundant work has already been paid for, and it does nothing for the uncovered areas.
+    D: A capacity ceiling would truncate results, not produce coverage that is simultaneously duplicated and incomplete.
+- id: lufeloga-022
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: After synthesis, the report leaves two of the original sub-questions unanswered. The team wants the system to close those gaps itself rather than shipping an incomplete report. Which design fits?
+  options:
+  - Raise the number of subagents so more ground is covered on the first pass.
+  - Have the synthesis subagent flag each gap so the reader knows what is missing.
+  - Score coverage against the sub-questions, re-delegate, and re-synthesize.
+  - Have each subagent verify its own coverage before it returns to the coordinator.
+  correct:
+  - C
+  explanation: Evaluating the synthesis against the original sub-questions and re-delegating targeted queries is the loop that converges on coverage.
+  why_not:
+    A: More parallel work widens the first pass without ever checking whether the questions were answered.
+    B: Annotating the gaps is honest reporting and worth doing, but the team asked for the system to close them, not to describe them.
+    D: A subagent can confirm it finished its own assignment; it cannot know which sub-questions the report as a whole still misses.
+- id: lufeloga-023
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: The coordinator needs four independent literature searches before drafting. It currently spawns them one per turn, each waiting for the previous to return, and latency is roughly four times what the team expected. What should change?
+  options:
+  - Build one composite search tool that runs the four searches internally.
+  - Have the first subagent emit `Task` calls for the other three beneath it.
+  - Emit the four `Task` calls within a single coordinator response.
+  - Keep the sequence and narrow each subagent's scope to shorten it.
+  correct:
+  - C
+  explanation: Multiple `Task` calls in one response start the four searches together while every result still returns to the coordinator.
+  why_not:
+    A: A composite tool builds new infrastructure to obtain parallelism the coordinator can already express natively.
+    B: Nested spawning does run the work concurrently, but it moves three subagents outside the coordinator's view and breaks hub-and-spoke observability.
+    D: Four shorter serial steps are still four serial steps, and the searches are independent.
+- id: lufeloga-024
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: The coordinator produces a written plan naming which subagents should run, then answers the question itself with no subagent executing. The subagent definitions are correct and their prompts have been reviewed. What is the most likely cause?
+  options:
+  - '`Task` is absent from the coordinator''s allowed tools, so it cannot spawn.'
+  - The system prompt frames delegation as guidance rather than as instruction.
+  - The subagent descriptions do not make clear when each of them applies.
+  - '`maxTurns` is too low for the delegation round trip to complete in time.'
+  correct:
+  - A
+  explanation: The coordinator reasons about delegation correctly and then has no mechanism to act, which is exactly what reasoning-but-not-executing looks like.
+  why_not:
+    B: Softly worded delegation would produce inconsistent spawning across runs, not a plan that names the right subagents and then never invokes any.
+    C: Poor descriptions cause the wrong subagent to be chosen; here the coordinator names the right ones.
+    D: A turn ceiling truncates work in progress rather than preventing the first call from ever being emitted.
+- id: lufeloga-025
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: The coordinator must produce a comparative market report on three companies. Which step cannot run in parallel with the others?
+  options:
+  - Retrieving the last four quarterly filings for each of the three companies.
+  - Searching recent news coverage for each of the three companies by name.
+  - Collecting analyst ratings for the three from two subscription sources.
+  - Writing the assessment that weighs the three companies against each other.
+  correct:
+  - D
+  explanation: A comparison consumes all three companies' material, so it can only start once the gathering steps have returned.
+  why_not:
+    A: Filing retrieval is per company and depends on nothing else in the list.
+    B: News searches are independent per company and can be issued at once.
+    C: Rating collection touches two sources and no other step's output.
+- id: lufeloga-026
+  scenario: Multi-Agent Research System
+  domain: Tool Design & MCP Integration
+  stem: The coordinator exposes `analyze_content` for retrieved web pages and `analyze_document` for uploaded files. Each description is accurate about its own tool and neither is malformed. Traces show uploaded PDFs routed to `analyze_content` in 38% of cases, and both invoked on the same item. What is the most effective fix?
+  options:
+  - Expand `analyze_content`'s description until it excludes uploaded files.
+  - Merge the two into one tool that branches internally on the input type.
+  - Restrict `analyze_document` to the document analysis subagent's tool set.
+  - Rename both and have each description say when the other one applies.
+  correct:
+  - D
+  explanation: Names that do not compete, plus descriptions that each point at the other's territory, remove the ambiguity from both sides at once.
+  why_not:
+    A: Adding exclusions to one side leaves the other still describing itself in terms that fit both, so the boundary is only half drawn.
+    B: Merging removes the confusion by removing the distinction, which costs the specificity that made two tools worth having.
+    C: Scoping stops one subagent from reaching the wrong tool, but the coordinator itself is the component doing the misrouting.
+- id: lufeloga-027
+  scenario: Multi-Agent Research System
+  domain: Tool Design & MCP Integration
+  stem: The synthesis subagent has no search tools by design. Review shows that in 15% of reports it needed to confirm a single figure, and a small share of those cases require reconciling sources that contradict each other. What is the most effective change?
+  options:
+  - Give it the full `web_search` tool set the research subagents use.
+  - Give it a scoped `verify_fact` tool and route contradictions upward.
+  - Keep its tool set as it is and have the coordinator verify each figure.
+  - Move verification into the report step that runs after synthesis.
+  correct:
+  - B
+  explanation: A narrow tool covers the frequent simple need in place, while the harder judgment stays with the component that can see all the sources.
+  why_not:
+    A: Handing a synthesis agent the full research kit is the over-broad access that leads agents to misuse tools outside their specialization.
+    C: Pre-verifying every figure pays the cost on 100% of figures to serve the 15% that need it.
+    D: Verifying after synthesis means the claim has already been written into the report before anyone checks it.
+- id: lufeloga-028
+  scenario: Multi-Agent Research System
+  domain: Tool Design & MCP Integration
+  stem: 'A document analysis subagent hits several failures in one run: a source times out and succeeds on retry, another returns a persistent authorization error, and a third returns zero matches. Which two responses follow the guidance?
+
+
+    Select two'
+  options:
+  - 'Return `isError: false` for the authorization failure, since nothing came back.'
+  - Report the zero-match source as a valid empty result rather than an error.
+  - Return `isError` with a category, a retryable flag, and a readable cause.
+  - Return a uniform `source unavailable` status so all failures look alike.
+  correct:
+  - B
+  - C
+  explanation: A successful query that matched nothing is information, not a fault, and labeling it an error would trigger pointless retries. Category, retryability, and a readable cause are exactly what let the coordinator choose between retrying, escalating, and moving on.
+  why_not:
+    A: Reporting a permission failure as an empty result silently converts a problem into an answer, and the coordinator never learns it needs credentials.
+    D: 'A uniform message is what prevents recovery: the coordinator cannot tell a timeout worth retrying from a permission wall that never will be.'
+- id: lufeloga-029
+  scenario: Multi-Agent Research System
+  domain: Tool Design & MCP Integration
+  stem: The team wants to connect a widely used issue tracker with a maintained community MCP server. A developer proposes writing their own instead, to keep full control. What do you tell them?
+  options:
+  - Write the custom server, since control over a central integration is worth it.
+  - Write the custom server, because the tracker touches every team process.
+  - Wrap the community server in a custom one to add team-specific behavior.
+  - Use the community server and keep custom builds for team-specific work.
+  correct:
+  - D
+  explanation: Standard integrations are where community servers are strongest, and custom effort is reserved for what only this team needs.
+  why_not:
+    A: Control over a standard integration buys little and costs the ongoing maintenance of an API surface someone else already tracks.
+    B: How central the tracker is argues for a well-maintained integration, not for a bespoke one the team must keep current alone.
+    C: Wrapping is the right instinct once there is genuine team-specific behavior to add, but nothing in the scenario says there is any yet.
+- id: lufeloga-030
+  scenario: Multi-Agent Research System
+  domain: Context Management & Reliability
+  stem: 'Two sources report headcount for the same company: a regulatory filing dated March states 4,200, and a press article dated September states 3,850. Both sources are credible. The report must be defensible to the client. What should the agent do?'
+  options:
+  - Report both figures with their sources and their collection dates attached.
+  - Report the filing's figure, since regulatory filings outrank press coverage.
+  - Report the September figure, since the later reading supersedes the earlier.
+  - Report the average of the two, with a note describing the range observed.
+  correct:
+  - A
+  explanation: With both values dated and attributed, the reader can see whether this is a contradiction or a company that shrank over six months.
+  why_not:
+    B: Ranking sources by type discards a later observation on the strength of a general rule about credibility.
+    C: Preferring the newer figure assumes the two are measuring the same moment, which is the very thing the dates would settle.
+    D: Averaging invents a number that neither source reported and that describes no point in time.
+- id: lufeloga-031
+  scenario: Developer Productivity with Claude
+  domain: Tool Design & MCP Integration
+  stem: A job must run against every component test file in the monorepo. The convention is a `.test.tsx` suffix, three legacy directories still use `.spec.tsx`, and some test files import shared helpers while others define their own. What produces the complete list most reliably?
+  options:
+  - Grep for `describe(` and `it(`, collecting every file that matches.
+  - Glob for `**/*.test.tsx` and `**/*.spec.tsx`, then merge the two.
+  - Grep for imports of the shared helpers and collect those files.
+  - Glob for `**/*.tsx` and read each file to decide what it is.
+  correct:
+  - B
+  explanation: Both naming conventions are file path patterns, so two globs cover the whole population exactly.
+  why_not:
+    A: Searching for a test function name finds files by their contents, which misses any suite written with a different harness and catches non-test files that mention it.
+    C: The scenario states some test files define their own helpers, so this misses them by construction.
+    D: Reading every `.tsx` file in a monorepo to classify it works, at a cost far above matching two patterns.
+- id: lufeloga-032
+  scenario: Developer Productivity with Claude
+  domain: Tool Design & MCP Integration
+  stem: A configuration constant appears in seven places in one file, and only the occurrence inside the staging block should change. The `Edit` call fails because the target text is not unique. What do you do?
+  options:
+  - Extend the search text with surrounding lines until the match is unique.
+  - Use a replace-all edit and then revert the six unintended changes.
+  - Read the file, change the intended occurrence, and write it back whole.
+  - Append the corrected constant at the end so the later value wins.
+  correct:
+  - C
+  explanation: Reading the full contents and writing them back is the documented fallback precisely because it does not depend on a unique anchor existing.
+  why_not:
+    A: Widening the anchor sometimes works and is worth a try, but it depends on the surrounding lines happening to differ, which seven repetitions in one file make unlikely.
+    B: Making six wrong changes in order to make one right one leaves the file correct only if every revert lands.
+    D: Appending a duplicate definition changes behavior through shadowing rather than editing the value that was meant to change.
+- id: lufeloga-033
+  scenario: Developer Productivity with Claude
+  domain: Tool Design & MCP Integration
+  stem: You need every call site of `validateToken`, which is exported from `auth/core.ts` and re-exported under different names by three wrapper modules. The wrappers themselves are documented and correct. What is the correct first move?
+  options:
+  - Grep for `validateToken` repository-wide and compile the matches found.
+  - Glob for the files under `auth/` and read each one of them in turn.
+  - Read the library and wrappers for every exported name, then search each.
+  - Grep for imports of `auth/core` and trace outward from those files.
+  correct:
+  - C
+  explanation: Enumerating the aliases first turns one incomplete search into a complete set of searches.
+  why_not:
+    A: Searching the original name finds only the callers that use it, and the wrappers exist precisely to expose other names.
+    B: The callers are spread across the codebase; reading the `auth/` directory describes the source, not its consumers.
+    D: Import tracing finds the wrappers themselves, then stops one hop short of the code that calls them by their new names.
+- id: lufeloga-034
+  scenario: Developer Productivity with Claude
+  domain: Tool Design & MCP Integration
+  stem: You must understand how retry backoff is reached in an unfamiliar 28-file service before changing it. The whole service fits comfortably inside your context window. Which approach fits best?
+  options:
+  - Read all 28 files in order so nothing in the service is missed.
+  - Glob for the files whose names reference retry or backoff logic.
+  - Delegate the survey to a subagent and work from the report it returns.
+  - Grep the retry entry points, read those, and follow their imports.
+  correct:
+  - D
+  explanation: Finding the entry points and following imports traces the actual path through the service, which is the thing being asked about.
+  why_not:
+    A: Reading everything fits here, but it spends the whole window on a question about one flow and buries the answer in unrelated material.
+    B: File names are a weak proxy for behavior, and backoff logic frequently lives in files named for something else.
+    C: Delegation earns its overhead when the material will not fit; the scenario states that it does.
+- id: lufeloga-035
+  scenario: Developer Productivity with Claude
+  domain: Claude Code Configuration & Workflows
+  stem: Two engineers working in the same repository, on the same version, get noticeably different behavior from the assistant. Both have pulled the latest commit. What is the first step to diagnose it?
+  options:
+  - Check which memory files each session has actually loaded.
+  - Compare their user-level settings files line by line for drift.
+  - Have both re-clone the repository to rule out a stale checkout.
+  - Consolidate every project convention into one `CLAUDE.md` file.
+  correct:
+  - A
+  explanation: Different behavior on identical code means different instructions are in play, and listing what each session loaded shows that directly.
+  why_not:
+    B: User-level files are one plausible source of the difference, but reading them by hand guesses at what is loaded instead of observing it.
+    C: Both engineers are on the same commit, so the checkout is not the variable.
+    D: Consolidation might mask the difference without ever revealing which layer caused it.
+- id: lufeloga-036
+  scenario: Developer Productivity with Claude
+  domain: Agentic Architecture & Orchestration
+  stem: A review across 40 changed files produces findings that contradict one another and misses issues in the middle of the set. The review criteria themselves have been validated on smaller changes. How should the review be decomposed?
+  options:
+  - Run the same review once more against a more capable model tier.
+  - Review only the files carrying the largest diffs in the change set.
+  - Ask the model to re-read the full set before it states conclusions.
+  - Run per-file local passes plus one separate cross-file integration pass.
+  correct:
+  - D
+  explanation: Local issues get a focused pass per file, and the interactions that produce contradictions get a pass of their own.
+  why_not:
+    A: Attention dilutes across 40 files regardless of tier, and the criteria are already known to work at smaller scale.
+    B: Diff size is a poor proxy for risk, and the approach abandons coverage rather than restoring it.
+    C: A second read of the same oversized input reproduces the same middle-of-the-set gap.
+- id: lufeloga-037
+  scenario: Developer Productivity with Claude
+  domain: Agentic Architecture & Orchestration
+  stem: Which of these does not describe how the agentic loop operates?
+  options:
+  - It continues on `tool_use` and terminates when `end_turn` is returned.
+  - Tool results are appended to the history sent with the next request.
+  - The program reads the assistant's text to judge whether work is done.
+  - The model decides at each step whether to call a tool or to answer.
+  correct:
+  - C
+  explanation: Reading natural language to infer completion is the named anti-pattern; the signal is structural, not textual.
+  why_not:
+    A: This is the loop's control flow exactly as specified.
+    B: Appending results is what lets the model reason about what it has already learned.
+    D: Model-driven decision making at each step is what separates an agentic loop from a fixed sequence.
+- id: lufeloga-038
+  scenario: Developer Productivity with Claude
+  domain: Agentic Architecture & Orchestration
+  stem: Policy states that deletions above a threshold must never execute without a recorded approval. Deletions can be requested at any point in a session, and the current prompt-based rule is followed in the large majority of cases. Which mechanism enforces this?
+  options:
+  - A `PreToolUse` hook that blocks the call and routes it to approval.
+  - A `PostToolUse` hook that records the approval once deletion completes.
+  - '`tool_choice` forcing the approval tool on the turn after the request.'
+  - A system prompt rule stating the threshold, plus two worked examples.
+  correct:
+  - A
+  explanation: Intercepting before execution is the only point at which the deletion can still be prevented rather than merely noted.
+  why_not:
+    B: A post-execution hook produces an audit trail of deletions that already happened, which is not what never-without-approval means.
+    C: Forcing a tool shapes what the model calls next; it does not stop a call the model has already decided to make.
+    D: Examples raise compliance and leave a residual failure rate, which a policy written as never does not tolerate.
+- id: lufeloga-039
+  scenario: Developer Productivity with Claude
+  domain: Agentic Architecture & Orchestration
+  stem: 'Which two statements are correct about subagent configuration?
+
+
+    Select two'
+  options:
+  - The `allowedTools` list restricts which tools the subagent may call.
+  - A subagent inherits the coordinator's conversation history automatically.
+  - A subagent's `systemPrompt` is inherited unless it is explicitly set.
+  - A coordinator can spawn subagents only if `Task` is among its tools.
+  correct:
+  - A
+  - D
+  explanation: Tool restriction per subagent is what keeps each one inside its specialization. Without `Task` the coordinator can reason about delegating and never actually delegate.
+  why_not:
+    B: Subagent context is isolated, which is why anything it must know has to be written into its prompt.
+    C: Each subagent definition carries its own system prompt; there is no inheritance to fall back on.
+- id: lufeloga-040
+  scenario: Developer Productivity with Claude
+  domain: Agentic Architecture & Orchestration
+  stem: You want to compare two refactoring approaches that both start from the same completed codebase analysis, and you expect to revisit both branches later. What fits?
+  options:
+  - Fork the session so each approach branches from the shared baseline.
+  - Resume the analysis session twice in succession by its session name.
+  - Start two fresh sessions, injecting the analysis summary into each.
+  - Continue the most recent session once the first approach is finished.
+  correct:
+  - A
+  explanation: Forking gives two independent branches that share the analysis without either overwriting the other.
+  why_not:
+    B: Resuming the same session twice extends one line of work; the second run inherits whatever the first one did.
+    C: Fresh sessions with an injected summary do isolate the branches, at the cost of re-deriving context the baseline already holds in full.
+    D: Continuing serializes the comparison and lets the first approach's context shape the second.
+- id: lufeloga-041
+  scenario: Claude Code for Continuous Integration
+  domain: Claude Code Configuration & Workflows
+  stem: A nightly job must run the assistant without any interaction and emit machine-readable findings that a later step posts automatically as inline comments. Which invocation is correct?
+  options:
+  - Set `CLAUDE_HEADLESS=1` and parse the job's standard output.
+  - Run with `--batch` and read the aggregated results file it writes.
+  - Run with `-p`, `--output-format json`, and `--json-schema`.
+  - Run interactively in the container and capture the terminal output.
+  correct:
+  - C
+  explanation: Non-interactive mode prevents the hang, and the two output flags together produce findings a later step can post without parsing prose.
+  why_not:
+    A: There is no such environment variable, and parsing free-form output is what structured output exists to replace.
+    B: There is no `--batch` flag on the CLI; batching is a property of the API, not of a Claude Code invocation.
+    D: Running interactively in CI is what hangs the job waiting for input that never arrives.
+- id: lufeloga-042
+  scenario: Claude Code for Continuous Integration
+  domain: Claude Code Configuration & Workflows
+  stem: The pipeline reviews several pull requests within one run, and reviewers notice comments on one pull request that reference code belonging to another. Each review on its own is accurate. What should the pipeline do?
+  options:
+  - Clear the context between pull requests inside the same session.
+  - Run each pull request in a session isolated from the others.
+  - Reduce how many pull requests are handled in a single run.
+  - Instruct the agent to consider only the current diff each time.
+  correct:
+  - B
+  explanation: Separate sessions make cross-contamination structurally impossible rather than something the pipeline has to remember to prevent.
+  why_not:
+    A: Clearing inside one session depends on the clearing being complete every time, which is a weaker guarantee than never sharing the context at all.
+    C: Fewer pull requests per run reduces how often the bleed happens without removing the cause.
+    D: An instruction asks the model not to use context that is still sitting in front of it.
+- id: lufeloga-043
+  scenario: Claude Code for Continuous Integration
+  domain: Claude Code Configuration & Workflows
+  stem: When the review re-runs after new commits, it posts duplicate comments on issues that were already raised and discussed in the thread. The findings themselves are accurate. What should change?
+  options:
+  - Supply the prior findings and ask for new or unaddressed issues only.
+  - Review only the diff introduced by the most recent commit each time.
+  - Deduplicate the comments after they have been posted to the thread.
+  - Run the review a single time, when the pull request is first opened.
+  correct:
+  - A
+  explanation: The agent repeats itself because each run starts blind; giving it the prior findings is what lets it tell new from already-said.
+  why_not:
+    B: Restricting to the latest diff hides issues that earlier commits introduced and later commits never touched.
+    C: Post-hoc deduplication cleans the thread after the noise has already reached the developers.
+    D: Reviewing once abandons the point of re-running, which is to catch what the new commits introduce.
+- id: lufeloga-044
+  scenario: Claude Code for Continuous Integration
+  domain: Claude Code Configuration & Workflows
+  stem: Generated tests frequently duplicate scenarios the existing suite already covers. The duplicated tests are themselves correct and they pass. What addresses this?
+  options:
+  - Ask for a smaller number of generated tests on each run.
+  - Filter out duplicates after the generation step completes.
+  - Generate tests only for files that currently have no coverage.
+  - Provide the existing test files in context during generation.
+  correct:
+  - D
+  explanation: Once the agent can see what the suite already asserts, it stops proposing it.
+  why_not:
+    A: Fewer tests means proportionally fewer duplicates and proportionally fewer new ones too.
+    B: Filtering afterwards spends the generation on work that is discarded and needs a reliable equivalence check.
+    C: 'File-level coverage is too coarse: a covered file can still have uncovered branches, which is where the useful tests are.'
+- id: lufeloga-045
+  scenario: Claude Code for Continuous Integration
+  domain: Claude Code Configuration & Workflows
+  stem: 'The tests the CI job generates are low value: trivial assertions, the wrong fixtures, and coverage of paths nobody cares about. The job invocation and output handling are both correct. What is the most effective change?'
+  options:
+  - Document the standards, what makes a test valuable, and the fixtures.
+  - Add few-shot examples of well-written tests to the prompt used in CI.
+  - Raise the model tier the continuous integration job runs against.
+  - Have a second instance review the generated tests before they land.
+  correct:
+  - A
+  explanation: All three symptoms are missing project knowledge, and the always-loaded project file is where CI-invoked runs pick that knowledge up.
+  why_not:
+    B: Examples are strong for format and for ambiguous judgment calls, but they cannot tell the agent which fixtures this repository has.
+    C: A stronger model still cannot know which paths this team considers worth covering.
+    D: Review catches bad tests after they are written rather than causing better ones to be written.
+- id: lufeloga-046
+  scenario: Claude Code for Continuous Integration
+  domain: Claude Code Configuration & Workflows
+  stem: A module has a suite of assertions that already define its expected behavior, including its edge cases, and the implementation is now being written against them. Which refinement technique fits?
+  options:
+  - Iterate by sharing the failing tests until the suite passes.
+  - Provide two or three input and output examples to work from.
+  - Have the agent interview the team about the module's design.
+  - Enter plan mode before any implementation code is written.
+  correct:
+  - A
+  explanation: The suite already encodes the specification, so each failure is a precise, checkable instruction for the next iteration.
+  why_not:
+    B: Examples communicate a transformation when no executable specification exists; here one already does, in more detail.
+    C: An interview surfaces requirements nobody has stated, and the edge cases are stated already.
+    D: Plan mode weighs approaches, and the approach here is to satisfy an existing suite.
+- id: lufeloga-047
+  scenario: Claude Code for Continuous Integration
+  domain: Prompt Engineering & Structured Output
+  stem: The pipeline runs two workloads. A pre-merge check blocks the merge and requires the agent to call repository tools while it reasons. A weekly audit of the whole repository is read on Monday mornings and is submitted the preceding Friday. How should each be run?
+  options:
+  - Both with the batch API, since both are bounded and repeatable jobs.
+  - Both synchronously, because batch carries no guaranteed latency floor.
+  - Pre-merge with batch at pull request open, and the audit synchronously.
+  - Pre-merge synchronously, and the weekly audit with the batch API.
+  correct:
+  - D
+  explanation: The blocking, tool-calling workload goes synchronous; the latency-tolerant one takes the savings.
+  why_not:
+    A: 'The pre-merge check fails two batch preconditions at once: it blocks a person, and it needs tool calls inside a single request.'
+    B: Running the weekly audit synchronously is correct but pays full price for a job with three days of slack.
+    C: This is the correct reasoning applied to the wrong workload, and the batch limitation on mid-request tool calls makes the pre-merge check unrunnable.
+- id: lufeloga-048
+  scenario: Claude Code for Continuous Integration
+  domain: Prompt Engineering & Structured Output
+  stem: The team wants to catch subtle defects in code the same pipeline generated earlier in the run. Which approach is least effective?
+  options:
+  - Reviewing in a separate instance that lacks the generation context.
+  - Having the generating session review its own output while thinking.
+  - Splitting the review into per-file passes plus a cross-file pass.
+  - Having the review self-report confidence per finding for triage.
+  correct:
+  - B
+  explanation: The session that produced the code carries the reasoning that made it look right, and more deliberation inside that same context does not dislodge it.
+  why_not:
+    A: An instance without the generator's reasoning has no commitment to the decisions it is inspecting.
+    C: Splitting the passes addresses attention dilution, which is a different failure and a real one.
+    D: Per-finding confidence does not catch defects by itself, but it routes maintainer attention usefully.
+- id: lufeloga-049
+  scenario: Claude Code for Continuous Integration
+  domain: Prompt Engineering & Structured Output
+  stem: The review reports 14 findings per pull request and developers act on 4. The noise is concentrated in style-adjacent observations about patterns that are established conventions in this repository. A developer proposes adding "only report high-confidence issues" to the prompt. What is the most effective change?
+  options:
+  - Add the proposed instruction, since it directly targets over-reporting.
+  - Have the agent critique its findings and drop the ones it cannot justify.
+  - Name explicitly which issue classes to report and which ones to skip.
+  - Attach a confidence score to each finding and suppress the low ones.
+  correct:
+  - C
+  explanation: The noise falls in one identifiable category, and a criterion that names it removes the category without touching the findings developers act on.
+  why_not:
+    A: 'Confidence is not the problem: the agent is highly confident about style observations that this team simply does not want.'
+    B: Self-critique helps where the gaps vary unpredictably; here the unwanted class is stable and nameable, so it can just be excluded.
+    D: A numeric threshold is the same confidence filter in numeric clothing, and it drops accurate findings alongside unwanted ones.
+- id: lufeloga-050
+  scenario: Claude Code for Continuous Integration
+  domain: Prompt Engineering & Structured Output
+  stem: 'The continuous integration job must decide automatically whether to block a merge. Which two approaches produce output the pipeline can rely on?
+
+
+    Select two'
+  options:
+  - Ask for JSON in the prompt and parse the model's text output.
+  - Have the agent write prose and search it for a verdict keyword.
+  - Define a tool whose input is the verdict schema and read `tool_use`.
+  - Run headless with `--output-format json` and a declared verdict schema.
+  correct:
+  - C
+  - D
+  explanation: A schema attached to a tool makes the response structurally conformant instead of hopefully conformant. The CLI flags enforce the same guarantee at the invocation level, which is where a pipeline consumes it.
+  why_not:
+    A: Asking for JSON in prose produces JSON most of the time, and a pipeline that blocks merges cannot run on most of the time.
+    B: 'Keyword search over prose is the least reliable option here: a single hedged sentence flips the verdict.'
+- id: lufeloga-051
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: The pipeline uses tool use with a strict JSON schema, and the team confirms that schema violations and JSON syntax errors no longer occur. Operations reports that 8% of records carry the purchase order number in the invoice number field, and 5% have line items that do not sum to the declared total. What is the most likely cause?
+  options:
+  - Field descriptions do not distinguish the two identifier fields clearly.
+  - The values are semantically wrong, which a schema has no way to detect.
+  - Source layouts vary, so few-shot examples are needed for consistency.
+  - The model is fabricating values for fields the documents do not contain.
+  correct:
+  - B
+  explanation: A schema constrains shape and type. Both symptoms are well-formed values that happen to be wrong, which is exactly the gap schema enforcement leaves open.
+  why_not:
+    A: Sharper descriptions would help the misplaced identifier, and they say nothing about arithmetic that does not add up.
+    C: Layout variation produces inconsistent extraction, not values landing confidently in the wrong field.
+    D: Fabrication fills fields that have no source; here the source has both values and they are being placed and summed incorrectly.
+- id: lufeloga-052
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: A contract schema includes `governing_law`, `renewal_term`, and `liability_cap`, and 30% of contracts genuinely omit at least one of the three. Which approach is least appropriate?
+  options:
+  - Keeping all three required so every record arrives downstream complete.
+  - Declaring them nullable and instructing a null when the clause is absent.
+  - Adding an "unclear" value for clauses present but ambiguously worded.
+  - Flagging records that contain nulls so a reviewer confirms the omission.
+  correct:
+  - A
+  explanation: A required field the document does not contain leaves the model one way to satisfy the schema, which is to invent a value. Completeness is bought with fabrication.
+  why_not:
+    B: Nullable plus an explicit instruction gives absence a way to be recorded truthfully.
+    C: An "unclear" value separates a clause that is missing from one that is present but unreadable.
+    D: Flagging nulls routes the genuine gaps to a human rather than papering over them.
+- id: lufeloga-053
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: A product schema uses an enum of eight categories that covers 94% of listings. The remainder are genuinely novel products, and a separate handful of listings are worded too vaguely to categorize at all. What should the schema add?
+  options:
+  - Forty categories in place of eight, so novel products find a match.
+  - A nullable category field that the model leaves empty when unsure.
+  - A free-text category with a mapping table maintained downstream.
+  - An "other" value with a detail field, plus an "unclear" value.
+  correct:
+  - D
+  explanation: The escape hatch carries its own detail, and ambiguity gets a value of its own rather than sharing one with novelty.
+  why_not:
+    A: Enumerating forty categories chases a long tail that is novel by definition, and the next unfamiliar product still has no home.
+    B: 'A single null collapses two different situations: a product that is new and one that is unreadable.'
+    C: Free text abandons the enum's guarantee and moves the categorization problem downstream unchanged.
+- id: lufeloga-054
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: Three document types arrive through the same pipeline, each with its own extraction tool and schema. The type is not known until the document has been read, and every document must produce a structured record. Which `tool_choice` setting fits?
+  options:
+  - '`auto`, so the model can decide whether extraction is needed at all.'
+  - Forced selection on the tool for the most common document type.
+  - '`any`, so a tool must be called and the model picks the schema.'
+  - No tool at all, deciding the schema in code before making the call.
+  correct:
+  - C
+  explanation: The call is guaranteed while selection stays with the component that has actually read the document.
+  why_not:
+    A: '`auto` permits a text answer, and a pipeline that requires a record on every document cannot accept prose.'
+    B: Forcing one type would be right if the type were known; here it misroutes every document that is not the common case.
+    D: Deciding in code requires classifying the document first, which is the step the model is being asked to perform.
+- id: lufeloga-055
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: Validation fails on two groups. In one, `effective_date` returns as `03/04/2026` where ISO 8601 is expected. In the other, `counterparty_registration` is empty because it appears only in an annex that was never part of the input. The team raises the retry limit with validation feedback attached. What will that achieve?
+  options:
+  - It resolves both groups, since retry with feedback is the standard remedy.
+  - It fixes the dates and pushes the model to invent registration numbers.
+  - It resolves neither, since retries only address transient API failures.
+  - It fixes the registration group by forcing a closer read of the source.
+  correct:
+  - B
+  explanation: A format error is correctable from the same source; a value that is not in the input can only be satisfied by making one up.
+  why_not:
+    A: Retry with feedback is genuinely the remedy for the date group, and applying it to the second group misreads a missing document as a formatting mistake.
+    C: Retry with validation feedback is squarely aimed at semantic and format errors, not just transport failures.
+    D: No amount of re-reading recovers a number that lives in an annex nobody supplied.
+- id: lufeloga-056
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: Discrepancies between a document's stated total and its itemized amounts must surface before records reach the ledger. The extraction itself is schema-compliant. Which design does that?
+  options:
+  - Extract a calculated total beside the stated one and flag any difference.
+  - Add a required boolean the model sets after checking its own arithmetic.
+  - Restrict the total field in the schema to two-decimal numeric values.
+  - Retry the extraction whenever the ledger rejects an incoming record.
+  correct:
+  - A
+  explanation: Capturing both numbers turns an invisible disagreement into a field comparison that code can evaluate.
+  why_not:
+    B: A self-assessed boolean asks the model to grade the arithmetic it just performed, in the same pass that produced the error.
+    C: A numeric constraint governs the format of the total, never whether it matches the items above it.
+    D: Reacting to ledger rejections is detection after the record has already left the pipeline.
+- id: lufeloga-057
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: 'Research papers cite sources in two ways: inline in the body, or gathered in a bibliography. Extraction of the citation fields is consistent within each style but differs between them, and the schema is satisfied in both cases. What addresses this?'
+  options:
+  - Tighten the citation field definitions in the extraction schema.
+  - Post-process the extracted citations into one common shape.
+  - Retry extraction with validation feedback when the style differs.
+  - Give few-shot examples of correct extraction from both structures.
+  correct:
+  - D
+  explanation: Two worked examples show what the same fields look like when the document is laid out each way, which is exactly the ambiguity in play.
+  why_not:
+    A: The schema is already satisfied by both outputs, so tightening it constrains a shape that is not what varies.
+    B: Normalizing afterwards standardizes the output while leaving the model interpreting the two structures differently.
+    C: Feedback needs a validation failure to fire on, and both styles pass validation.
+- id: lufeloga-058
+  scenario: Structured Data Extraction
+  domain: Prompt Engineering & Structured Output
+  stem: 'A batch of 12,000 documents returns with 400 failures caused by exceeding the context limit. A 50,000-document run is planned for next month. Which two actions are appropriate?
+
+
+    Select two'
+  options:
+  - Split the coming run into five batches so that failures stay contained.
+  - Refine the prompt on a sample set before the 50,000-document run.
+  - Resubmit the full batch with chunking applied to every document.
+  - Resubmit only the failures, keyed by `custom_id`, once chunked.
+  correct:
+  - B
+  - D
+  explanation: Refining on a sample is what keeps a 50,000-document run from repeating this at four times the scale. The correlation id exists precisely so failures can be identified and reprocessed on their own.
+  why_not:
+    A: Splitting bounds the blast radius without improving the first-pass rate, so the same proportion still fails.
+    C: Reprocessing 11,600 successful documents pays for work already done, and chunking documents that fit degrades them for no reason.
+- id: lufeloga-059
+  scenario: Structured Data Extraction
+  domain: Context Management & Reliability
+  stem: Before removing human review for one document type, the team measures 96% field-level accuracy across all document types combined, which clears the agreed threshold. What should govern the decision?
+  options:
+  - The 96% figure, since it already exceeds the threshold the team agreed.
+  - Accuracy measured on that document type alone, which the aggregate hides.
+  - The agent's self-reported confidence on that type over a sampling window.
+  - The overall rate at which reviewers currently change the agent's output.
+  correct:
+  - B
+  explanation: The decision is scoped to one document type, so the evidence has to be scoped the same way.
+  why_not:
+    A: An aggregate over all types can clear a threshold while the one type being automated sits well below it.
+    C: Self-reported confidence is the model's own estimate, and it needs calibration against labeled data before it means anything.
+    D: An overall change rate is another aggregate, and it inherits the same masking problem as the accuracy figure.
+- id: lufeloga-060
+  scenario: Structured Data Extraction
+  domain: Context Management & Reliability
+  stem: An extraction cannot determine a value because the source wording is genuinely ambiguous, and the downstream system expects the field to be populated. What should the pipeline do?
+  options:
+  - Return the most likely reading, with a note recording the ambiguity.
+  - Return the designated "unclear" value and flag the record for review.
+  - Leave the field empty and let the downstream system decide what to do.
+  - Retry the extraction until it produces a determinate, populated value.
+  correct:
+  - B
+  explanation: Ambiguity is recorded as itself, the record still satisfies the schema, and a human is directed to the case that needs judgment.
+  why_not:
+    A: A guess with a footnote is still a guess in the field, and downstream consumers read the field rather than the note.
+    C: An empty field pushes an interpretation decision onto a system with less context than the extractor had.
+    D: Repetition against ambiguous wording produces a confident answer without producing a correct one.

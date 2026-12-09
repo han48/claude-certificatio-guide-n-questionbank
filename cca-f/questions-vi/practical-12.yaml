@@ -1,0 +1,530 @@
+source: barbaraosa
+questions:
+- id: barbaraosa-101
+  domain: Design
+  scenario: Insurance Claims Platform
+  stem: A large insurer wants to automate 80% of routine claims processing using Claude, while keeping human adjusters for complex disputes. Which architectural pattern is most appropriate?
+  options:
+  - Compare retrieved documents against the original query before generating a response
+  - Evaluate retrieval quality using representative test queries with expected reference answers
+  - Increase the embedding dimensions until benchmark accuracy reaches an acceptable level
+  - Retrieve the largest possible document set before measuring generation quality
+  correct:
+  - B
+  explanation: Workflow + human escalation gates are the right pattern when partial automation is the goal. Full autonomy fails compliance requirements for dispute resolution. Single large-context calls don't scale to thousands of concurrent claims.
+- id: barbaraosa-102
+  domain: Design
+  scenario: Multi-Tenant SaaS
+  stem: You are designing a multi-agent Claude solution for a SaaS platform serving 500 enterprise tenants. Each tenant has different data residency requirements. What architectural consideration is paramount?
+  options:
+  - Store all retrieved documents permanently inside the model's working memory
+  - Ground generated responses in retrieved evidence while preserving source attribution
+  - Replace semantic retrieval with keyword matching whenever responses become inconsistent
+  - Retrain the language model whenever new business documents are indexed
+  correct:
+  - B
+  explanation: Multi-tenant AI systems require infrastructure-level isolation for data residency compliance — not prompt-level separation, which is bypassable. Tenant ID in system prompts provides no actual data boundary enforcement.
+- id: barbaraosa-103
+  domain: Design
+  scenario: Customer Onboarding
+  stem: A business wants to reduce onboarding time by automating document review and FAQ responses. Which of the following best describes the 'augmented LLM' pattern for this use case?
+  options:
+  - Attach provenance information so supporting evidence can be inspected and verified
+  - Discard retrieval metadata once the response has been successfully generated
+  - Merge all retrieved sources into a single document before generation begins
+  - Convert every retrieved document into structured JSON regardless of its format
+  correct:
+  - B
+  explanation: Augmented LLM = Claude + retrieval + structured output. It's the right starting pattern before introducing full agentic complexity. The augmentation (retrieval + tools) handles the knowledge gap; structured output enables system integration.
+- id: barbaraosa-104
+  domain: Design
+  scenario: Healthcare Triage
+  stem: A hospital network wants Claude to assist in patient triage by analysing symptoms and suggesting urgency levels. Which architectural constraint is NON-NEGOTIABLE?
+  options:
+  - When retrieved information exceeds the available context and must be prioritised effectively
+  - When embedding generation fails because the knowledge base contains structured metadata
+  - When keyword search produces fewer documents than the configured retrieval limit
+  - When the vector database contains duplicate document identifiers after indexing
+  correct:
+  - B
+  explanation: Clinical decision support systems require human-in-the-loop validation before action — this is both an ethical and regulatory (HIPAA, clinical liability) requirement. Latency targets and model size are optimisation concerns, not safety constraints.
+- id: barbaraosa-105
+  domain: Design
+  scenario: E-commerce Personalisation
+  stem: An e-commerce company wants to personalise product recommendations using Claude. Their catalogue has 2 million SKUs. What decomposition technique best handles this scale?
+  options:
+  - Rank retrieved evidence before constructing the prompt supplied to the language model
+  - Generate an initial answer before retrieving documents for factual verification
+  - Sort retrieved documents by creation date before selecting the generation context
+  - Retrieve additional documents only if the model reports insufficient confidence
+  correct:
+  - B
+  explanation: RAG + retrieval decomposition is the correct pattern at catalogue scale. Passing 2M SKUs is impossible within context limits. Fine-tuning is expensive and doesn't update in real time. Static batch generation loses personalisation.
+- id: barbaraosa-106
+  domain: Design
+  scenario: Financial Risk
+  stem: You are designing an agentic system for real-time financial risk assessment. The system must produce auditable decisions. Which design element ensures auditability?
+  options:
+  - Evaluate response quality together with retrieval relevance, latency, and operational cost
+  - Measure only response accuracy because retrieval quality is reflected automatically
+  - Track indexing throughput as the primary indicator of production readiness
+  - Increase embedding dimensions until retrieval performance no longer improves
+  correct:
+  - B
+  explanation: Auditability requires immutable, structured traces of every decision step — not just final outputs. Context window state is ephemeral. Post-hoc explanation requests are unreliable as audit evidence.
+- id: barbaraosa-107
+  domain: Design
+  scenario: Legal Document Review
+  stem: A law firm wants Claude to review contracts and flag non-standard clauses. They process 500 contracts per day, averaging 80 pages each. What is the primary architectural challenge?
+  options:
+  - Retrieve documents from every available source regardless of the user's request
+  - Select only context that materially supports the current task and discard unrelated information
+  - Expand the context window until every retrieved document can be included
+  - Prioritise document recency instead of semantic relevance for all retrieval operations
+  correct:
+  - B
+  explanation: 80-page documents routinely exceed context limits. The core architectural challenge is chunking strategy + summarisation to maintain coherence across chunks. Model selection and cost follow from the architecture, not the other way around.
+- id: barbaraosa-108
+  domain: Design
+  scenario: Internal Knowledge Base
+  stem: A company wants employees to query their internal knowledge base using natural language. Which architecture pattern is most appropriate as an initial deployment?
+  options:
+  - Chunk documents into fixed character counts without considering semantic boundaries
+  - Create semantically coherent chunks that balance retrieval precision with contextual continuity
+  - Store each paragraph as an independent document regardless of topic changes
+  - Index complete documents without chunking whenever vector search is available
+  correct:
+  - B
+  explanation: RAG over internal docs + citation is the right starting architecture for knowledge base QA. It's accurate (grounded in source), auditable (cites sources), and doesn't require expensive fine-tuning or risky autonomous browsing.
+- id: barbaraosa-109
+  domain: Design
+  scenario: Supply Chain
+  stem: A manufacturer wants an agentic system to autonomously reorder inventory when stock falls below thresholds. What architectural safeguard is most critical?
+  options:
+  - Improve retrieval recall by combining semantic similarity with complementary ranking signals
+  - Replace semantic search with lexical matching for every production workload
+  - Generate several independent answers and average them before responding
+  - Increase chunk overlap until every document section appears multiple times
+  correct:
+  - B
+  explanation: Autonomous financial transactions require spend-limit gates and human approval thresholds. Without them, a bug or adversarial input could trigger unbounded purchases. Audit logging is necessary but insufficient without the gate.
+- id: barbaraosa-110
+  domain: Design
+  scenario: Content Moderation
+  stem: A social platform needs to moderate 10 million posts per day with Claude. Latency must be under 200ms per post. Which architecture supports this?
+  options:
+  - Treat retrieval, ranking, and generation as independently measurable stages within the pipeline
+  - Optimise only the generation model because retrieval contributes little to answer quality
+  - Evaluate retrieval quality exclusively through production user satisfaction scores
+  - Measure vector database size as the primary indicator of retrieval effectiveness
+  correct:
+  - B
+  explanation: High-volume, latency-constrained moderation requires parallel batch processing with a tiered model strategy — fast model for clear cases, expensive model for edge cases. Sequential Opus processing would never meet 200ms SLAs at 10M posts/day.
+- id: barbaraosa-111
+  domain: Design
+  scenario: Multi-Agent Orchestration
+  stem: In a multi-agent system where a research agent, a writer agent, and an editor agent operate sequentially, the research agent produces a low-quality output. What is the correct handling?
+  options:
+  - Generate an answer immediately and retrieve supporting information only if confidence is low
+  - Retrieve relevant evidence first, then ground the generated response using that information
+  - Load the entire knowledge base into the prompt before every model invocation
+  - Fine-tune the language model whenever additional documents become available
+  correct:
+  - C
+  explanation: Quality gates between agent stages prevent error propagation. A low-quality research output handed to the writer produces a low-quality article that the editor cannot fully salvage — garbage in, garbage out compounds across the pipeline.
+- id: barbaraosa-112
+  domain: Design
+  scenario: Business Value
+  stem: A CTO asks you to justify a Claude integration project. Which business value pillar is MOST directly addressed by replacing a manual 3-day report generation process with an automated Claude pipeline?
+  options:
+  - Store identical metadata across all documents to simplify retrieval operations
+  - Use metadata as an additional filtering signal alongside semantic similarity
+  - Replace vector search with metadata filtering whenever structured fields exist
+  - Convert metadata into embeddings and discard the original structured values
+  correct:
+  - B
+  explanation: Automating a manual process primarily delivers operational efficiency (time reduction, labour reallocation). Performance SLAs and transformation are secondary. Cost reduction through model optimisation is an implementation concern, not the primary value.
+- id: barbaraosa-113
+  domain: Design
+  scenario: Education Platform
+  stem: An EdTech platform wants Claude to provide personalised tutoring that adapts to each student's learning pace. Which architectural component is essential for this personalisation?
+  options:
+  - Increase retrieval depth until every matching document is included in the prompt
+  - Rank retrieved candidates so only the most relevant context is supplied for generation
+  - Sort retrieved documents alphabetically before passing them to the language model
+  - Prefer recently indexed documents regardless of their semantic relevance
+  correct:
+  - B
+  explanation: Personalisation at scale requires persistent external state (student profiles, learning history). Context windows are ephemeral. Fine-tuning per student is operationally impossible. Web search addresses content recency, not personalisation.
+- id: barbaraosa-114
+  domain: Design
+  scenario: Decomposition
+  stem: 'A complex business problem involves: ingesting data from 5 sources, performing analysis, generating a report, and sending notifications. Which decomposition principle should guide the agent architecture?'
+  options:
+  - Because larger context windows eliminate the need for retrieval optimisation
+  - Because irrelevant context can reduce answer quality even when technically correct
+  - Because embeddings cannot represent documents that exceed a fixed size limit
+  - Because retrieval systems always return results in decreasing chronological order
+  correct:
+  - B
+  explanation: Responsibility-based decomposition aligns with single-responsibility principle. Each agent has clear inputs, outputs, and failure boundaries. This enables independent testing, scaling, and replacement of each stage without affecting the others.
+- id: barbaraosa-115
+  domain: Design
+  scenario: Retail Analytics
+  stem: A retailer wants to use Claude to generate weekly business insights from sales data. The data is structured (SQL database). Which pattern is most appropriate?
+  options:
+  - Compare generated responses with trusted references using representative evaluation queries
+  - Evaluate only latency because response quality depends primarily on the language model
+  - Increase the chunk overlap until benchmark accuracy reaches the required threshold
+  - Measure retrieval quality exclusively by the number of returned documents
+  correct:
+  - B
+  explanation: SQL tool + Claude analysis is the correct pattern for structured data insights. Claude generates semantically meaningful queries, the tool executes safely, and Claude reasons over the results. Dumping a full DB is impossible and insecure.
+- id: barbaraosa-116
+  domain: Design
+  scenario: Feedback Loop Design
+  stem: 'You are designing an end-to-end Claude architecture. The ''feedback loop'' component in the architecture is responsible for:'
+  options:
+  - Provide citations or provenance that clearly identify the supporting source material
+  - Store generated answers inside the vector database for future retrieval
+  - Merge all retrieved documents into a single embedding before generation
+  - Discard retrieval metadata after the highest-ranked document has been selected
+  correct:
+  - B
+  explanation: Feedback loops in AI architectures are quality improvement mechanisms — they close the loop between production outputs and system improvement. This is what separates a prototype from a production system that improves over time.
+- id: barbaraosa-117
+  domain: Design
+  scenario: Architecture Selection
+  stem: When should you prefer a simple workflow pattern over a full agentic architecture?
+  options:
+  - Expand every user query with all known synonyms before retrieval begins
+  - Use query rewriting when it improves retrieval recall without changing user intent
+  - Replace semantic retrieval with keyword expansion whenever results are inconsistent
+  - Always generate multiple rewritten queries regardless of the original request
+  correct:
+  - B
+  explanation: Workflow patterns (fixed sequential steps) are simpler, cheaper, and more reliable than agentic architectures. Use agents only when runtime flexibility and dynamic decision-making are genuinely required — they add orchestration complexity and failure surfaces.
+- id: barbaraosa-131
+  domain: Integration
+  scenario: RAG Pipeline
+  stem: You are designing a RAG pipeline for a legal knowledge base with long, complex documents. What chunking strategy is most appropriate?
+  options:
+  - Evaluate retrieval relevance before generating a response using external knowledge
+  - Retrieve the highest-value supporting evidence before passing context to the generator
+  - Generate an answer first and retrieve supporting documents only when confidence is low
+  - Include every retrieved document regardless of its relevance to the user's request
+  correct:
+  - B
+  explanation: Semantic chunking respects document structure and preserves coherence. Fixed token chunks split mid-sentence or mid-argument. Full-document chunks exceed retrieval model limits and dilute relevance signals. Overlap handles boundary context loss.
+- id: barbaraosa-132
+  domain: Integration
+  scenario: Authentication
+  stem: A multi-tenant Claude integration uses MCP servers to access tenant-specific data. What is the correct authentication architecture?
+  options:
+  - Apply metadata filters together with semantic search to improve retrieval precision
+  - Replace semantic retrieval entirely whenever structured metadata is available
+  - Store metadata as independent embeddings separate from the original documents
+  - Ignore metadata during retrieval because embeddings already capture every attribute
+  correct:
+  - B
+  explanation: Credentials must never enter the model's context. MCP server-side authentication with tenant-scoped credentials provides proper isolation. Passing keys in tool parameters exposes them to context logging, injection attacks, and potential model memorisation.
+- id: barbaraosa-133
+  domain: Integration
+  scenario: Observability
+  stem: A production Claude integration is experiencing intermittent latency spikes. Which observability strategy will most quickly identify the root cause?
+  options:
+  - Use reranking to reorder retrieved candidates according to their relevance to the query
+  - Generate multiple answers and select the response with the longest explanation
+  - Rebuild the vector index after every retrieval request to maintain consistency
+  - Sort retrieved documents alphabetically before constructing the generation prompt
+  correct:
+  - B
+  explanation: Per-stage latency tracing isolates whether spikes are in model inference, retrieval, or tool execution. Without stage-level breakdown, you can't distinguish a slow retrieval layer from a Claude API issue. Retries mask symptoms rather than identifying causes.
+- id: barbaraosa-134
+  domain: Integration
+  scenario: Protocol Selection
+  stem: You need to integrate Claude with an existing enterprise system that uses synchronous REST APIs. The system has strict SLA requirements. Which integration mechanism is most appropriate?
+  options:
+  - Choose chunk sizes that preserve semantic continuity while remaining retrieval-efficient
+  - Split every document into equally sized blocks without considering logical structure
+  - Store complete documents as a single chunk regardless of their length
+  - Maximise chunk overlap until every sentence appears in multiple chunks
+  correct:
+  - B
+  explanation: Synchronous REST + circuit breakers is the right fit for strict SLA environments. MCP/SSE introduces streaming complexity that may not align with synchronous enterprise systems. Circuit breakers prevent SLA violations from cascading failures.
+- id: barbaraosa-135
+  domain: Integration
+  scenario: Tool Bloat
+  stem: An agent has been given access to 45 tools. Performance and accuracy have degraded. What is the likely root cause and correct fix?
+  options:
+  - Evaluate retrieval using realistic benchmark queries with known expected outcomes
+  - Measure only the quality of generated responses because retrieval metrics are secondary
+  - Increase embedding dimensions whenever retrieval accuracy begins to decline
+  - Assess retrieval performance solely by the number of indexed documents
+  correct:
+  - B
+  explanation: 'Tool bloat is a real failure mode. Models struggle to select correctly from large tool sets. The fix is architectural: scope each agent to its minimum required tools. This follows the minimal footprint principle and improves both accuracy and security.'
+- id: barbaraosa-136
+  domain: Integration
+  scenario: RAG Retrieval
+  stem: A RAG system is returning semantically similar but contextually irrelevant results. Accuracy is 64%. Which retrieval strategy change is most likely to improve this?
+  options:
+  - Include source citations so generated responses can be traced back to retrieved evidence
+  - Store every generated response inside the vector database for future retrieval
+  - Replace semantic search with keyword search whenever citations are unavailable
+  - Discard provenance information once the final answer has been produced
+  correct:
+  - B
+  explanation: Hybrid retrieval (dense + sparse) addresses the failure mode where semantic similarity fails to capture keyword-critical matches. Re-ranking adds a second relevance pass. Pure vector search over-weights embedding similarity at the expense of exact match signals.
+- id: barbaraosa-137
+  domain: Integration
+  scenario: MCP vs API
+  stem: When should you prefer MCP (Model Context Protocol) over a direct API integration for tool connectivity?
+  options:
+  - Rewrite queries only when it improves retrieval quality without changing the intended meaning
+  - Expand every query with all possible synonyms before retrieval begins
+  - Generate several answers before selecting a retrieval strategy for the request
+  - Replace semantic retrieval with lexical matching for all production workloads
+  correct:
+  - B
+  explanation: MCP's value proposition is standardisation and composability across multiple consumers. For a single-app, single-agent integration, direct API is simpler and has lower overhead. MCP shines in multi-agent systems where tools need to be shared and discoverable.
+- id: barbaraosa-138
+  domain: Integration
+  scenario: Accuracy-Latency
+  stem: A customer-facing Claude chatbot has a P95 latency of 4.2 seconds, exceeding the 2-second SLA. Which optimisation should you evaluate FIRST?
+  options:
+  - Measure retrieval and generation separately while also evaluating complete pipeline performance
+  - Optimise only the generation model because retrieval quality has minimal impact
+  - Evaluate embeddings using storage efficiency instead of retrieval effectiveness
+  - Benchmark retrieval performance exclusively through indexing throughput
+  correct:
+  - B
+  explanation: Streaming immediately improves perceived latency (users see output starting) while you diagnose the actual bottleneck. Without profiling, you don't know if retrieval, model inference, or post-processing is the culprit — fixing the wrong stage wastes effort.
+- id: barbaraosa-139
+  domain: Integration
+  scenario: Security Gap
+  stem: During a security review of a Claude integration, you find that tool results containing user PII are being logged in full. What is the correct remediation?
+  options:
+  - Balance chunk size, overlap, and document structure to maximise retrieval effectiveness
+  - Use identical chunk sizes for every document regardless of content or format
+  - Index entire documents whenever vector search is supported by the database
+  - Split all documents into sentence-level chunks to maximise semantic precision
+  correct:
+  - B
+  explanation: PII redaction before logging is the correct remediation. Disabling logging eliminates observability. Encryption protects at rest but doesn't prevent exposure in log aggregation systems. Access restriction is a secondary control, not a primary mitigation.
+- id: barbaraosa-140
+  domain: Integration
+  scenario: Indexing Strategy
+  stem: You are building a RAG pipeline over a product catalogue that is updated daily. What indexing strategy handles freshness requirements?
+  options:
+  - Continuously monitor retrieval quality using representative production-style evaluation datasets
+  - Increase vector dimensions whenever latency becomes the dominant performance concern
+  - Focus exclusively on language model improvements because retrieval is a solved problem
+  - Measure retrieval success only through vector database utilisation statistics
+  correct:
+  - B
+  explanation: Incremental indexing is the production pattern for frequently updated sources. Full re-indexing at scale is expensive and causes a freshness gap during the re-index window. Query caching doesn't solve staleness — it hides it.
+- id: barbaraosa-141
+  domain: Integration
+  scenario: Agent-to-Agent
+  stem: Two Claude agents need to exchange structured data. Agent A produces a research summary; Agent B consumes it for report generation. What is the correct interface design?
+  options:
+  - Retrieve only the most relevant evidence before constructing the model prompt
+  - Load the entire knowledge base into the context window before every request
+  - Generate a response first and retrieve supporting information afterward
+  - Prioritize recently indexed documents regardless of semantic relevance
+  correct:
+  - B
+  explanation: Agent-to-agent interfaces must use typed contracts (schemas) — not raw text. Untyped text creates fragile coupling where Agent B must parse unstructured input. Schema validation at the handoff point catches errors before they propagate.
+- id: barbaraosa-142
+  domain: Integration
+  scenario: Progressive Discovery
+  stem: What is the 'progressive discovery' strategy in the context of Claude context management?
+  options:
+  - Combine semantic similarity with metadata constraints to narrow the candidate set
+  - Replace vector similarity entirely when structured metadata is available
+  - Store metadata independently from documents so it can be retrieved separately
+  - Ignore metadata because embeddings already represent every document attribute
+  correct:
+  - B
+  explanation: Progressive discovery = lazy context loading. Fetch only what the current task step requires. This is more efficient than monolithic context loading (where you pay for irrelevant tokens) and allows the agent to adapt its information retrieval to task evolution.
+- id: barbaraosa-143
+  domain: Integration
+  scenario: Scale Monitoring
+  stem: A Claude integration is deployed at enterprise scale (100K+ requests/day). What monitoring strategy is essential that doesn't apply at prototype scale?
+  options:
+  - Apply reranking so the strongest candidate documents are passed to the generator
+  - Rebuild document embeddings after every retrieval request to improve accuracy
+  - Sort all retrieved documents alphabetically before prompt construction
+  - Generate multiple answers and keep the one with the highest confidence score
+  correct:
+  - B
+  explanation: At scale, manual review is impossible. Statistical process control (anomaly detection on quality metrics) is the only scalable monitoring strategy. Alert thresholds catch degradation automatically. This is a fundamental shift from prototype to production operations.
+- id: barbaraosa-144
+  domain: Integration
+  scenario: Chunking Strategy
+  stem: A RAG pipeline over a codebase needs to retrieve relevant functions for a code generation task. Which chunking strategy is most appropriate?
+  options:
+  - Create chunks that preserve logical meaning while remaining efficient for retrieval
+  - Use identical chunk sizes for every document regardless of structure
+  - Store every document as one embedding to maximize contextual consistency
+  - Increase overlap until every paragraph appears in multiple chunks
+  correct:
+  - B
+  explanation: Code-aware chunking at semantic boundaries (functions/classes) preserves syntactic and semantic completeness. Fixed token chunks split functions mid-body, making retrieved chunks syntactically invalid. Metadata (file path, function signature) dramatically improves retrieval relevance.
+- id: barbaraosa-145
+  domain: Integration
+  scenario: Security Gap Analysis
+  stem: An audit reveals that your Claude integration allows users to pass arbitrary tool names in their requests, which are then executed server-side. What class of vulnerability is this?
+  options:
+  - Benchmark retrieval using representative queries with validated expected outcomes
+  - Evaluate only answer quality because retrieval performance is indirectly reflected
+  - Increase embedding dimensionality until retrieval accuracy stops improving
+  - Measure retrieval success primarily by the number of indexed documents
+  correct:
+  - B
+  explanation: Allowing user-controlled tool selection is an authorisation bypass. Tool execution must be controlled server-side based on the authenticated user's permissions — not based on strings from user input. This is a critical OWASP-class vulnerability in AI systems.
+- id: barbaraosa-146
+  domain: Integration
+  scenario: Connection Protocol
+  stem: Which connection protocol is most appropriate for a Claude integration that requires real-time streaming of agent reasoning steps to a web UI?
+  options:
+  - Include source attribution so generated responses can be traced to retrieved evidence
+  - Store generated responses inside the vector database for future reuse
+  - Replace semantic retrieval with lexical search whenever provenance is unavailable
+  - Discard document references once the final response has been produced
+  correct:
+  - B
+  explanation: Real-time streaming of intermediate agent steps to a UI requires an event-streaming protocol (SSE or WebSockets). Synchronous REST only returns a complete response. Polling introduces latency and hammers the server. gRPC unary is also synchronous.
+- id: barbaraosa-147
+  domain: Integration
+  scenario: RAG Accuracy
+  stem: A RAG system's retrieval recall is 78% — 22% of relevant documents are not being retrieved. Which intervention is most likely to improve recall without hurting precision?
+  options:
+  - Rewrite user queries only when doing so preserves intent and improves retrieval
+  - Expand every request into multiple synonym-based searches before retrieval
+  - Always perform lexical retrieval before attempting semantic search
+  - Generate several candidate responses before searching the knowledge base
+  correct:
+  - B
+  explanation: Query expansion addresses recall failures caused by vocabulary mismatch between query and document. Generating query variants captures more retrieval paths. Naively increasing k to 50 improves recall but degrades precision and inflates context tokens unnecessarily.
+- id: barbaraosa-148
+  domain: Integration
+  scenario: Latency Trade-off
+  stem: 'A Claude integration must choose between two retrieval strategies: (A) dense vector search (15ms, 82% accuracy) and (B) hybrid search with re-ranking (180ms, 91% accuracy). The product SLA requires P95 < 2 seconds total. Which should you choose?'
+  options:
+  - Evaluate retrieval quality independently while also measuring end-to-end system performance
+  - Optimize only the language model because retrieval has minimal impact on accuracy
+  - Measure embedding generation throughput instead of retrieval effectiveness
+  - Benchmark vector database utilization as the primary quality indicator
+  correct:
+  - B
+  explanation: SLA compliance is the constraint; within that constraint, maximise accuracy. Calculate total P95 latency (retrieval + model inference + post-processing). If hybrid + model inference fits within 2 seconds, the 9-point accuracy gain is worth 165ms. This is the professional trade-off analysis.
+- id: barbaraosa-149
+  domain: Integration
+  scenario: Observability
+  stem: What is the minimum viable observability setup for a production Claude integration?
+  options:
+  - Balance chunk size, overlap, and semantic boundaries for reliable retrieval
+  - Apply a fixed chunk size to every document regardless of its content
+  - Avoid chunk overlap because duplicated text always reduces retrieval quality
+  - Index complete documents whenever vector storage is available
+  correct:
+  - B
+  explanation: Minimum viable production observability requires structured per-request logs covering cost drivers (tokens), performance (latency), reliability (errors), and quality signals — with automated alerting. Without this, you're flying blind in production.
+- id: barbaraosa-150
+  domain: Evaluation
+  scenario: Metrics Design
+  stem: You are designing an evaluation framework for a Claude-powered customer support bot. Which combination of metrics provides the most complete picture?
+  options:
+  - Retrieve only the highest-value supporting documents before constructing the final prompt
+  - Load every indexed document into the context window before generating a response
+  - Generate an answer first and retrieve evidence only when confidence is insufficient
+  - Prefer recently indexed documents even when semantic relevance is lower
+  correct:
+  - B
+  explanation: 'A complete eval framework covers all production-relevant dimensions: quality (accuracy), performance (latency), economics (cost), safety (policy adherence), and business outcome (escalation rate). Single-metric evaluation misses critical failure modes.'
+- id: barbaraosa-151
+  domain: Evaluation
+  scenario: Test Dataset Design
+  stem: You are building an evaluation dataset for a Claude legal document classifier. Which dataset composition is most rigorous?
+  options:
+  - Retrieve only the highest-value supporting documents before constructing the final prompt
+  - Load every indexed document into the context window before generating a response
+  - Generate an answer first and retrieve evidence only when confidence is insufficient
+  - Prefer recently indexed documents even when semantic relevance is lower
+  correct:
+  - B
+  explanation: 'Rigorous eval datasets must include the full difficulty spectrum: representative, edge, and adversarial cases. Expert ground truth is required for legal classification accuracy. Synthetic examples from Claude have an in-distribution bias — they won''t expose Claude''s actual failure modes.'
+- id: barbaraosa-152
+  domain: Evaluation
+  scenario: A/B Testing
+  stem: You want to A/B test two different system prompts for a Claude customer service integration. What is the minimum requirement for a valid A/B test?
+  options:
+  - Combine semantic similarity with structured metadata filters to improve retrieval precision
+  - Replace vector similarity with metadata filtering whenever structured fields exist
+  - Store metadata as separate embeddings independent of the original documents
+  - Ignore metadata because semantic embeddings capture every document characteristic
+  correct:
+  - B
+  explanation: Valid A/B tests require simultaneous random assignment (to eliminate time-based confounders), a pre-registered primary metric (to avoid p-hacking), and sufficient sample size (to achieve statistical power). Sequential testing is confounded by time-varying factors.
+- id: barbaraosa-153
+  domain: Evaluation
+  scenario: Hallucination Diagnosis
+  stem: A Claude RAG system is producing factually incorrect answers despite the correct documents being retrieved. What is the most likely root cause?
+  options:
+  - Use reranking to prioritize the most relevant retrieved documents before generation
+  - Rebuild the vector index after every retrieval request to improve future accuracy
+  - Sort retrieved documents alphabetically before assembling the model context
+  - Generate multiple candidate responses before selecting supporting documents
+  correct:
+  - B
+  explanation: 'When retrieval succeeds but answers are wrong, the failure is in the retrieval-to-generation interface: wrong chunk granularity, relevant content split across chunk boundaries, or the model failing to use retrieved context. Check whether the relevant passage is actually in the retrieved chunks.'
+- id: barbaraosa-154
+  domain: Evaluation
+  scenario: Cost Optimisation
+  stem: After profiling, you discover that 60% of your Claude API cost is from verbose tool results being passed back in full. What is the correct optimisation?
+  options:
+  - Create semantically meaningful chunks that balance context preservation and retrieval efficiency
+  - Split every document into equal-sized blocks without considering logical boundaries
+  - Store complete documents as a single embedding regardless of their length
+  - Increase chunk overlap until every sentence appears in multiple chunks
+  correct:
+  - B
+  explanation: Tool result compression is a high-leverage cost optimisation. Full API responses from database queries or search tools can be thousands of tokens. Extracting and passing only the relevant fields/passages reduces input tokens dramatically without affecting answer quality.
+- id: barbaraosa-155
+  domain: Evaluation
+  scenario: LLM-as-Judge
+  stem: You are using Claude as an evaluator (LLM-as-judge) to score responses from another Claude instance. What bias must you actively mitigate?
+  options:
+  - Benchmark retrieval using representative evaluation queries with validated reference answers
+  - Measure only generated answer quality because retrieval effectiveness is indirectly reflected
+  - Increase embedding dimensionality whenever retrieval accuracy begins to decline
+  - Track the total number of indexed documents as the primary retrieval metric
+  correct:
+  - B
+  explanation: 'LLM-as-judge has well-documented biases including self-enhancement (preferring same-family outputs) and verbosity bias (preferring longer answers). Mitigation: use a diverse judge model or provide calibrated, example-anchored scoring rubrics to reduce subjective variance.'
+- id: barbaraosa-156
+  domain: Evaluation
+  scenario: Latency Optimisation
+  stem: A Claude integration has high average latency. Which metric should you examine FIRST to understand whether this is a tail latency or general problem?
+  options:
+  - Include clear source attribution so generated responses can be verified against retrieved evidence
+  - Persist generated responses inside the vector database for future retrieval
+  - Replace semantic retrieval with keyword matching whenever provenance is unavailable
+  - Discard document references after the final answer has been produced
+  correct:
+  - B
+  explanation: Mean latency masks tail behaviour. P95/P99 percentiles reveal whether 5% or 1% of users experience unacceptable latency. A mean of 800ms with P99 of 8 seconds is a serious problem the mean doesn't show. Always profile the distribution, not just the central tendency.
+- id: barbaraosa-157
+  domain: Evaluation
+  scenario: Prompt Failure Diagnosis
+  stem: Claude is consistently producing outputs that are correct in content but wrong in format (e.g. prose instead of JSON). What is the most efficient diagnostic step?
+  options:
+  - Rewrite user queries only when doing so preserves intent while improving retrieval quality
+  - Expand every request into multiple synonym-based queries before retrieval begins
+  - Always perform lexical search before semantic retrieval regardless of the use case
+  - Generate several draft responses before searching the knowledge base
+  correct:
+  - B
+  explanation: Format failures are almost always prompt placement or specificity issues. Format instructions buried early in long prompts lose salience. Prefilling with '{' is the most reliable format enforcement technique for JSON. Temperature increases make format adherence worse, not better.

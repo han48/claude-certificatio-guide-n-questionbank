@@ -1,0 +1,328 @@
+source: rwilepana-full
+questions:
+- id: rwilepana-full-04
+  stem: 'Your agent handles single-concern requests with 94% accuracy (e.g., "I need a refund for order #1234"). However, when customers include multiple concerns in one message (e.g., "I need a refund for order #1234 and also want to update my shipping address for order #5678"), tool selection accuracy drops to 58%. The agent typically addresses only one concern or mixes up parameters between requests. What''s the most effective approach to improve reliability for multi-concern requests?'
+  options:
+  - Implement a preprocessing layer that uses a separate model call to decompose multi-concern messages into individual requests, process each independently, then combine the results.
+  - Add few-shot examples to your prompt demonstrating the correct reasoning and tool sequence for multi-concern requests.
+  - Consolidate related tools into fewer, more general-purpose tools.
+  - Implement response validation that detects incomplete responses and automatically re-prompts the agent to address any missed concerns.
+  correct:
+  - B
+  explanation: Few-shot examples are the most effective first approach because the agent already handles single-concern requests well (94% accuracy), indicating it understands the tools—it just needs guidance on the multi-concern pattern. This is a low-cost, proven technique that directly addresses the root cause. Option A over-engineers the solution with added latency and complexity. Option C misdiagnoses the problem—tool selection isn't the issue since single-concern accuracy is high. Option D is reactive rather than preventive and doesn't address the parameter mixing issue.
+- id: rwilepana-full-05
+  stem: After calling `get_customer` and `lookup_order`, the agent has retrieved all available system data but faces uncertainty. Which situation represents the most appropriate trigger for calling `escalate_to_human`?
+  options:
+  - The customer's message mentions both a billing question and a product return. The agent should escalate so a human can coordinate handling both issues in a single interaction.
+  - The customer requests a price match against a competitor. Your policies allow adjustments for price drops on your own site within 14 days but are silent on competitor pricing. The agent should escalate for policy interpretation.
+  - The customer wants to cancel an order that shipped yesterday, with delivery scheduled for tomorrow. The agent should escalate because the customer might change their mind once they receive the package.
+  - The customer claims they never received their order, but tracking shows it was delivered and signed for at their address three days ago. The agent should escalate because presenting contradictory evidence might damage the customer relationship.
+  correct:
+  - B
+  explanation: Option B is correct because it identifies a genuine policy gap—the policy explicitly covers own-site price drops but is silent on competitor price matching. The agent cannot invent policy, so human judgment is required. Option A is wrong because multi-issue requests can be handled sequentially without escalation. Option C is wrong because escalating based on speculation about future customer intent is not a valid criterion. Option D is wrong because the stated reason (avoiding relationship damage) reflects emotional avoidance rather than operational necessity—the agent should present factual tracking evidence according to policy.
+- id: rwilepana-full-06
+  stem: You're implementing the agentic loop for your support agent. After each API call to Claude, you need to determine whether to continue the loop (execute the requested tools and call Claude again) or stop (present the final response to the customer). What determines this decision?
+  options:
+  - Check the `stop_reason` field in Claude's response—continue when it equals `"tool_use"` and stop when it equals `"end_turn"`.
+  - Set a maximum iteration count (e.g., 10 calls) and stop when reached, regardless of whether Claude indicates more work is needed.
+  - Parse Claude's response text for phrases like "I've completed" or "Is there anything else?"—these natural language signals indicate the task is finished.
+  - Check whether the response includes any assistant text content—if Claude generated explanatory text, the loop should end.
+  correct:
+  - A
+  explanation: 'The `stop_reason` field is Claude''s explicit signal for loop control: "tool_use" means Claude wants to execute a tool and receive results, while "end_turn" means Claude has finished its response. Option B describes a safety guardrail, not the primary control mechanism. Option C relies on unreliable natural language parsing instead of structured API signals. Option D is incorrect because Claude often generates both text and tool calls in the same response—text presence doesn''t indicate completion.'
+- id: rwilepana-full-07
+  stem: In testing, you notice the agent frequently calls `get_customer` when users ask about order status, even though `lookup_order` would be more appropriate. What should you examine first to address this issue?
+  options:
+  - Review tool descriptions to ensure they clearly distinguish each tool's purpose
+  - Add few-shot examples covering every possible order-related query pattern to the system prompt
+  - Implement a pre-processing classifier that detects order queries and routes directly to `lookup_order`
+  - Reduce the number of tools available to the agent to simplify selection
+  correct:
+  - A
+  explanation: Tool descriptions are the primary input the model uses to decide which tool to call. When an agent consistently selects the wrong tool, the first diagnostic step is always to examine whether tool descriptions clearly distinguish their purposes and specify when each should be used. Option B's "every possible pattern" approach is impractical and addresses symptoms rather than root cause. Option C over-engineers the solution by building a separate classifier instead of fixing the underlying tool definitions. Option D sacrifices necessary functionality rather than addressing why the confusion exists.
+- id: rwilepana-full-08
+  stem: 'Production logs show that for simple requests like "refund order #1234", your agent succeeds in 3-4 tool calls with 91% resolution rate. However, for complex requests like "I''ve been charged twice, my discount didn''t apply, and I want to cancel", the agent averages 12+ tool calls with only 54% resolution—often investigating concerns sequentially and gathering redundant customer data for each one. What''s the most effective change to improve complex request handling?'
+  options:
+  - Add explicit verification gates between steps requiring the agent to checkpoint after resolving each concern before moving to the next.
+  - Decompose the request into distinct concerns, then investigate each in parallel using shared customer context before synthesizing a resolution.
+  - Add few-shot examples demonstrating ideal tool call sequences for various multi-part billing scenarios to your system prompt.
+  - Reduce the number of available tools by consolidating get_customer, lookup_order, and billing-related lookups into a single investigate_issue tool.
+  correct:
+  - B
+  explanation: 'Option B (decompose-parallelize-synthesize) directly addresses both problems: sequential investigation causing excessive tool calls, and redundant customer data gathering. By decomposing the request into distinct concerns first and reusing the same customer context across parallel investigations, the agent eliminates redundancy and reduces total calls. Option A would make the sequential problem worse by adding more gates. Option C doesn''t systematically address context reuse or parallel investigation. Option D hides useful tool structure and doesn''t address the workflow pattern issue.'
+- id: rwilepana-full-09
+  stem: Production metrics show your agent averages 4+ API round-trips per resolution. Analysis reveals Claude frequently requests `get_customer` and `lookup_order` in separate sequential turns even when both are needed upfront. What's the most effective way to reduce round-trips?
+  options:
+  - Prompt Claude to batch tool requests per turn, and return all tool results together before the next API call.
+  - Implement speculative execution that automatically calls likely-needed tools alongside any requested tool, returning all results regardless of what was requested.
+  - Create composite tools like `get_customer_with_orders` that bundle common lookup combinations into single calls.
+  - Increase `max_tokens` to give Claude more space to plan ahead and naturally batch its tool requests.
+  correct:
+  - A
+  explanation: Claude can request multiple tools in a single response, and executors should return all results together before the next API call. Prompting Claude to batch related information-gathering calls leverages this native capability with minimal architecture changes. Speculative execution (B) wastes resources on unneeded calls and introduces complexity. Composite tools (C) reduce flexibility and create maintenance burden without addressing the root cause. Increasing max_tokens (D) doesn't affect tool batching behavior—it only limits output length.
+- id: rwilepana-full-10
+  stem: 'Production logs reveal a consistent pattern: when customers include "account" in messages (e.g., "I want to check my account for the order I placed yesterday"), the agent calls `get_customer` first 78% of the time. When customers phrase similar requests without "account" (e.g., "I want to check on the order I placed yesterday"), it calls `lookup_order` first 93% of the time. The tool descriptions are well-written and unambiguous. What is the most likely root cause of this discrepancy?'
+  options:
+  - The system prompt contains keyword-sensitive instructions that steer behavior based on terms like "account," creating unintended tool selection patterns
+  - The tool descriptions need additional negative examples specifying when NOT to use each tool to prevent this keyword-triggered confusion
+  - The model requires more training data on multi-concept messages and should be fine-tuned on examples that include both account and order language
+  - The model's base training creates associations between "account" terminology and customer-related operations that override the tool descriptions
+  correct:
+  - A
+  explanation: The systematic pattern (78% vs 93%) triggered by a specific keyword indicates explicit routing logic in the system prompt rather than tool description issues or model limitations. Option B contradicts the stated premise that descriptions are unambiguous. Option C proposes impractical fine-tuning when simpler prompt fixes would address the issue. Option D is unlikely because the model correctly selects tools 93% of the time when the keyword is absent, demonstrating it can make correct selections without the triggering term.
+- id: rwilepana-full-11
+  stem: 'Production logs reveal that the agent misinterprets data from your MCP tools: Unix timestamps from `get_customer`, ISO 8601 dates from `lookup_order`, and numeric status codes (1=pending, 2=shipped). Some tools are third-party MCP servers you cannot modify. What''s the most maintainable approach to normalize data formats?'
+  options:
+  - Use a PostToolUse hook to intercept tool results and apply formatting transformations before agent processing
+  - Add detailed format documentation to your system prompt explaining each tool's data conventions
+  - Modify tools you control to return human-readable formats; create wrapper tools for third-party tools
+  - Create a `normalize_data` tool that the agent calls after each data retrieval to transform values
+  correct:
+  - A
+  explanation: PostToolUse hooks provide a single, centralized point for data normalization that works uniformly across all tools (including third-party ones you cannot modify). This approach is deterministic—code transforms data reliably, unlike option B which relies on probabilistic LLM interpretation. Option C creates inconsistent dual approaches (modify some tools, wrap others), violating maintainability principles. Option D requires the agent to remember to call a tool after every retrieval, doubling API calls and relying on unreliable agent behavior for deterministic transformations.
+- id: rwilepana-full-14
+  stem: 'Your support agent uses progressive summarization—when context reaches 70% capacity, older turns are summarized while recent ones remain verbatim. Production logs reveal a pattern: customers reference specific amounts ("the 15% discount I mentioned"), but the agent responds with incorrect values. Investigation shows these details were stated 20+ turns ago and got condensed into vague summaries like "discussed promotional pricing." What''s the most effective fix?'
+  options:
+  - Extract transactional facts (amounts, dates, order numbers) into a persistent "case facts" block included in each prompt, outside the summarized history.
+  - Revise the summarization prompt to explicitly preserve all numerical values, percentages, dates, and customer-stated expectations verbatim.
+  - Increase the summarization threshold from 70% to 85% capacity so conversations have more room before summarization triggers.
+  - Store full conversation history externally and implement retrieval to search it when the agent detects reference phrases like "as I mentioned."
+  correct:
+  - A
+  explanation: 'Option A is correct because structured extraction addresses the root cause: summarization is inherently lossy for precise details. By extracting transactional facts (amounts, dates, order numbers) into a persistent block before summarization, critical information is preserved reliably and available in every prompt. Option B fails because LLMs don''t reliably follow preservation instructions under context pressure—you can''t "prompt your way out" of summarization being lossy. Option C only delays the problem without solving it; longer conversations will still lose early details. Option D is over-engineered and fragile—reference phrase detection is unreliable, and it doesn''t help when the agent proactively uses wrong values without the customer explicitly referencing them.'
+- id: rwilepana-full-15
+  stem: Your `get_customer` tool returns all matches when searching by name. Claude currently picks the customer with the most recent order when multiple results are returned, but production data shows this causes 15% of multi-match cases to proceed with the wrong customer account. How should you address this?
+  options:
+  - Instruct Claude to ask for an additional identifier (email, phone, or order number) when `get_customer` returns multiple matches, before taking any customer-specific action.
+  - Modify `get_customer` to return only the single most likely match based on a ranking algorithm, simplifying Claude's decision by eliminating ambiguous results.
+  - Add few-shot examples showing Claude how to use conversational context (products mentioned, dates referenced) to infer the correct customer without requiring clarification.
+  - Implement a confidence scoring system that proceeds automatically above 85% confidence and prompts for clarification below that threshold.
+  correct:
+  - A
+  explanation: When tool results are ambiguous (multiple matches), asking the user for a disambiguating identifier is the most reliable approach. The user has definitive knowledge of their own identity, making one extra conversation turn worth avoiding the 15% error rate. Option B hides ambiguity from Claude, removing its ability to handle edge cases. Option C relies on unreliable contextual inference. Option D uses arbitrary confidence thresholds that aren't well-calibrated for accuracy.
+- id: rwilepana-full-22
+  stem: The document analysis subagent encounters a corrupted PDF file it cannot parse. When designing the system's error handling, what is the most effective way to handle this failure?
+  options:
+  - Return the error with context to the coordinator agent, letting it decide how to proceed.
+  - Silently skip the corrupted document and continue processing other files to avoid interrupting the workflow.
+  - Throw an exception that terminates the entire research workflow.
+  - Automatically retry parsing the document three times with exponential backoff before reporting failure.
+  correct:
+  - A
+  explanation: Returning errors with context to the coordinator is the correct approach because it allows the coordinator agent to make informed decisions about how to proceed—whether to skip the document, try an alternative, or inform the user. Silent failures (B) hide critical information and undermine report completeness. Terminating the entire workflow (C) is disproportionate for a single file issue. Retrying (D) is pointless for corrupted files since corruption is a permanent failure, not a transient one that might resolve.
+- id: rwilepana-full-23
+  stem: The web search and document analysis agents have both completed their tasks and returned findings to the coordinator. What is the appropriate next step for producing an integrated research output?
+  options:
+  - The coordinator concatenates the raw outputs from both agents and returns them as the final result
+  - The coordinator passes both sets of findings to the synthesis agent for unified integration
+  - Each agent directly sends its findings to the report generation agent, bypassing the coordinator
+  - The document analysis agent requests the web search results and merges them internally
+  correct:
+  - B
+  explanation: The orchestrator-workers pattern requires the coordinator to maintain control of the workflow by collecting results from subagents and passing them to the appropriate specialized component. Option B correctly uses the synthesis agent for its intended purpose—integrating findings into a coherent output. Option A fails because concatenation is not integration and produces incoherent results. Options C and D violate the coordination pattern by having agents bypass the coordinator or communicate peer-to-peer, which breaks centralized control and creates architectural problems.
+- id: rwilepana-full-27
+  stem: 'Production logs reveal a consistent pattern: requests to "analyze the quarterly report I uploaded" are routed to the web search agent 45% of the time instead of the document analysis agent. Examining the tool definitions, you find the web search agent has an `analyze_content` tool described as "analyzes content and extracts key information," while the document analysis agent has an `analyze_document` tool described as "analyzes documents and extracts key information." How should you address this misrouting?'
+  options:
+  - Rename the web search tool to `extract_web_results` and update its description to "processes and returns information retrieved from web searches and URLs."
+  - Add a pre-routing classifier that determines whether the user is referencing uploaded files or web content before the coordinator makes delegation decisions.
+  - Expand the document analysis tool's description to include example use cases like "Use for uploaded PDFs, Word documents, and spreadsheets" while leaving the web search tool unchanged.
+  - 'Add few-shot examples to the coordinator''s prompt showing correct routing: "User uploads quarterly report → document analysis agent" and "User asks about a webpage → web search agent."'
+  correct:
+  - A
+  explanation: 'Option A directly addresses the root cause: the semantic overlap between tool names and descriptions. Renaming `analyze_content` to `extract_web_results` and using "processes and returns information retrieved from web searches" completely eliminates the ambiguous "analyze" terminology that was confusing the coordinator. Option B over-engineers with an unnecessary classifier when the fix is simply clearer descriptions. Option C only fixes one side of the overlap, leaving the web search tool ambiguous. Option D treats the symptom through prompt workarounds rather than fixing the underlying tool definition problem.'
+- id: rwilepana-full-28
+  stem: The document analysis subagent frequently encounters failures when processing PDF files—some have corrupted sections causing parsing exceptions, others are password-protected, and occasionally the parsing library times out on large files. Currently, any exception immediately terminates the subagent and returns an error to the coordinator, which must decide whether to retry, skip the document, or fail the entire research task. This is causing excessive coordinator involvement in routine error handling. What's the most effective architectural improvement?
+  options:
+  - Have the subagent implement local recovery for transient failures and only propagate errors it cannot resolve to the coordinator, including what was attempted and any partial results obtained.
+  - Configure the subagent to always return partial results with success status, embedding error details in metadata. The coordinator treats all responses as successful and filters problematic items during synthesis.
+  - Have the coordinator validate all documents before dispatching to the subagent, rejecting documents likely to cause failures to ensure the subagent only receives processable files.
+  - Create a dedicated error-handling agent that monitors all subagent failures via a shared queue and makes recovery decisions independently, dispatching retry commands directly to subagents.
+  correct:
+  - A
+  explanation: Option A is correct because it follows the principle of handling errors at the lowest level capable of resolving them. The subagent handles transient failures locally (reducing coordinator burden) while escalating only unresolvable issues with context for informed decisions. Option B masks errors as success, hiding problems rather than solving them. Option C increases coordinator burden by adding validation responsibilities. Option D adds unnecessary architectural complexity and coordination overhead.
+- id: rwilepana-full-29
+  stem: When designing the system, you gave the document analysis agent access to a general-purpose `fetch_url` tool so it could load documents from URLs. Production logs reveal this agent now frequently fetches search engine result pages to conduct ad-hoc web searches—behavior that should route through the web search agent. This causes inconsistent results. What's the most effective fix?
+  options:
+  - Replace `fetch_url` with a `load_document` tool that validates URLs point to document formats.
+  - Remove `fetch_url` from the document analysis agent and route all URL loading through the coordinator to the web search agent.
+  - Add instructions to the document analysis agent's prompt clarifying it should only use `fetch_url` for loading document URLs, not searching.
+  - Implement filtering that blocks `fetch_url` calls to known search engine domains while allowing other URLs.
+  correct:
+  - A
+  explanation: Option A is correct because it addresses the root cause by constraining the tool's capability at the interface level. A `load_document` tool with format validation makes the undesired search behavior impossible rather than merely discouraged—following the principle of least privilege. Option B removes useful capability and adds latency for legitimate document loading. Option C relies on prompt instructions, which provide unreliable enforcement since LLMs can ignore instructions when the tool technically permits the behavior. Option D uses a blocklist approach that requires ongoing maintenance and can never be complete, addressing symptoms rather than the underlying design flaw.
+- id: rwilepana-full-34
+  stem: 'You''re adding error handling wrappers to external API calls across a 120-file codebase. The task has three phases: (1) discovering all API call locations and patterns, (2) designing the error handling approach collaboratively, and (3) implementing wrappers consistently. During Phase 1, Claude generates verbose output listing hundreds of call sites with context. Your context window is filling rapidly before you''ve finished discovery.
+
+
+    What''s the most effective approach to complete this while maintaining implementation consistency?'
+  options:
+  - Use the Explore subagent for Phase 1 to isolate verbose output and return a summary, then continue Phases 2-3 in the main conversation.
+  - Continue all phases in the main conversation, using /compact periodically to reduce context usage as you progress through the files.
+  - Define your error handling pattern in CLAUDE.md, then process files in batches across multiple sessions, relying on the shared memory file for consistency.
+  - Switch to headless mode with --continue, passing explicit context summaries between batch invocations to maintain continuity.
+  correct:
+  - A
+  explanation: The Explore subagent is designed for tasks producing verbose output you don't need retained, returning concise summaries. Keeping Phases 2 and 3 in the main conversation preserves context for iterative refinement and multi-phase work. Option B's /compact is lossy and may discard needed pattern details. Option C loses session context about edge case decisions across files. Option D adds manual overhead that subagents handle automatically and is designed for automation, not interactive work.
+- id: rwilepana-full-35
+  stem: Your team created an `/analyze-codebase` skill that performs comprehensive code analysis—dependency scanning, test coverage calculation, and code quality metrics. After running this command, team members report that Claude becomes less responsive in the session and loses track of their original task. What's the most effective way to address this while preserving full analysis capability?
+  options:
+  - 'Add `context: fork` to the skill''s frontmatter to run the analysis in an isolated sub-agent context'
+  - Add instructions to the skill to compress all outputs into a brief summary before displaying
+  - Split the skill into three smaller skills that each generate less output
+  - 'Add `model: haiku` to the frontmatter to use a faster, more efficient model for the analysis'
+  correct:
+  - A
+  explanation: 'The `context: fork` frontmatter option runs skills in an isolated sub-agent context, preventing verbose output from polluting the main conversation and causing responsiveness issues. Option B violates the requirement to preserve full analysis capability by compressing outputs. Option C doesn''t solve the problem—running three skills sequentially still pollutes context with the same total output. Option D misunderstands the issue; model tier affects speed and cost but doesn''t address context window pollution from analysis output. Note: Custom slash commands have been merged into skills in Claude Code. Files at `.claude/commands/` still work, but `.claude/skills/` is now the recommended location with additional features like supporting files and automatic loading.'
+- id: rwilepana-full-36
+  stem: You've found that including 2-3 full exemplar endpoint implementations as context significantly improves consistency when generating new API endpoints. However, this context is only useful for creating new endpoints—not for bug fixes, code reviews, or other API directory work. What's the most efficient configuration approach?
+  options:
+  - Add the exemplar endpoint code with pattern documentation to the project CLAUDE.md file so it's automatically available.
+  - Create a skill that references the exemplar endpoints and includes pattern-following instructions, invoked on-demand via slash command.
+  - Configure path-specific rules in .claude/rules/api/ that include the exemplar code and activate when working in the API directory.
+  - Reference the exemplar endpoints manually in each generation request by copying relevant code into your prompt.
+  correct:
+  - B
+  explanation: Skills provide on-demand context loading via slash commands (e.g., a skill at .claude/skills/api-patterns/SKILL.md creates /api-patterns), adding overhead only when explicitly invoked for endpoint generation. Option A loads the exemplar code for every session regardless of task type, wasting context on unrelated work. Option C uses location-based activation (path rules), which would still load the context for bug fixes and reviews in the API directory—exactly what the scenario says is unnecessary. Option D works but is manual and tedious, not leveraging Claude Code's configuration capabilities.
+- id: rwilepana-full-37
+  stem: Your team has been using Claude Code for several months. Recently, three developers report that Claude correctly follows your "always include comprehensive error handling" guideline, but a fourth developer who just joined reports Claude isn't following this guideline. All four developers are working in the same repository and have the latest code pulled. What's the most likely cause and appropriate fix?
+  options:
+  - The new developer's ~/.claude/CLAUDE.md contains conflicting instructions that override the project settings. Have them remove the conflicting section from their user-level configuration.
+  - The guideline exists in the original developers' ~/.claude/CLAUDE.md files (user-level) instead of the project's .claude/CLAUDE.md. Move the instruction to the project-level file so all team members receive it.
+  - Claude Code builds per-user preference models over time through repeated interactions. The new developer needs to repeatedly specify the error handling requirement until Claude learns their preferences.
+  - Claude Code caches CLAUDE.md contents after first read. The original developers have cached versions while the new developer loaded after the file was modified. Have all developers clear their Claude Code cache.
+  correct:
+  - B
+  explanation: B is correct because if team guidelines were added to individual developers' user-level ~/.claude/CLAUDE.md files instead of the project's .claude/CLAUDE.md, only those developers would receive the instructions. Moving guidelines to the project-level file ensures all team members (including new joiners) receive them. A is unlikely since new developers rarely have pre-existing conflicting configurations. C is incorrect because Claude Code doesn't build persistent per-user preference models through repeated interactions. D is incorrect because Claude Code reads CLAUDE.md files fresh at session start rather than caching them across sessions.
+- id: rwilepana-full-38
+  stem: You're creating a custom `/explore-alternatives` skill that your team uses to brainstorm and evaluate different implementation approaches before committing to one. However, developers report that after running this skill, Claude's subsequent responses are influenced by the exploration discussion—sometimes referencing abandoned approaches or maintaining exploratory context that confuses actual implementation work. What's the most effective way to configure this skill?
+  options:
+  - 'Add `context: fork` to the skill''s frontmatter.'
+  - Split the skill into two separate skills—`/explore-start` and `/explore-end`—to demarcate when exploration context should be discarded.
+  - Create the skill in `~/.claude/skills/` instead of `.claude/skills/`.
+  - Use the `!` prefix in the skill to execute the exploration logic as a bash subprocess.
+  correct:
+  - A
+  explanation: 'The `context: fork` frontmatter option runs the skill in an isolated sub-agent context, preventing exploration discussion from affecting subsequent conversation. Option B fails because there''s no mechanism to discard context mid-conversation—history is additive. Option C is wrong because skill directory location affects discoverability and precedence, not execution context. Option D misunderstands the `!` prefix—bash output still flows into conversation context, and exploration requires LLM reasoning.'
+- id: rwilepana-full-39
+  stem: Your team wants to add a GitHub MCP server to enable PR lookups and CI status checks through Claude Code. Each of the six developers has their own GitHub personal access token. You want consistent tooling across the team without committing credentials to version control. What's the most effective configuration approach?
+  options:
+  - Add the server to a project-scoped `.mcp.json` with environment variable expansion (`${GITHUB_TOKEN}`) for authentication, and document the required environment variable in your project README.
+  - Have each developer configure the server in user scope with `claude mcp add --scope user`.
+  - Configure the server in project scope with a placeholder token value, then instruct developers to override it in their local scope configuration.
+  - Create an MCP server wrapper that reads tokens from a `.env` file and proxies requests to the GitHub API, then add this wrapper to your project `.mcp.json`.
+  correct:
+  - A
+  explanation: Option A is correct because project-scoped `.mcp.json` with environment variable expansion is the idiomatic pattern for sharing MCP configurations—it provides a single source of truth for the team while allowing each developer to supply their own credentials via environment variables. Option B fails the consistency requirement since user-scoped configurations across six developers will inevitably diverge. Option C is an anti-pattern that commits placeholder values and relies on a fragile override mechanism. Option D is over-engineered, building a custom wrapper when native environment variable expansion already solves the problem.
+- id: rwilepana-full-40
+  stem: You need to add Slack as a new notification channel. The existing codebase has clear, consistent patterns for email, SMS, and push channels. However, the Slack API offers fundamentally different integration approaches—incoming webhooks (simple, one-way only), bot tokens (enables delivery confirmation and programmatic control), or Slack Apps (bidirectional events, requires workspace approval). Your ticket says "add Slack support" without specifying which integration method or whether advanced features like delivery tracking will be needed. How should you approach this task?
+  options:
+  - Enter plan mode to explore the integration options and their architectural implications, then present a recommendation before implementing.
+  - Start direct execution using incoming webhooks to match the existing one-way notification pattern.
+  - Start direct execution using the bot token approach to enable delivery confirmation capabilities.
+  - Start direct execution to scaffold the Slack channel class following existing patterns, deferring the integration method decision until later.
+  correct:
+  - A
+  explanation: When facing multiple valid implementation approaches with different architectural implications AND ambiguous requirements, plan mode is appropriate. The Slack integration method choice (webhooks vs bot tokens vs Apps) affects authentication flows, error handling, and future capabilities—this architectural decision warrants exploration and team alignment before implementation. Options B and C both make assumptions about which approach is correct without evaluating trade-offs. Option D incorrectly assumes scaffolding can proceed meaningfully before the integration method is chosen, when the authentication pattern and response handling differ significantly between approaches.
+- id: rwilepana-full-41
+  stem: You've asked Claude Code to implement a function that transforms API responses into a normalized internal format. After two iterations, the output structure still doesn't match expectations—some fields are nested differently and timestamps aren't formatted correctly. You've been describing the requirements in prose, but Claude seems to interpret them differently each time. What's the most effective approach for the next iteration?
+  options:
+  - Provide 2-3 concrete input-output examples showing the expected transformation for representative API responses.
+  - Rewrite your requirements with greater technical precision, specifying exact field mappings, nesting rules, and timestamp format strings.
+  - Write a JSON schema defining the expected output structure and validate Claude's output against it after each iteration.
+  - Ask Claude to explain its current interpretation of the requirements so you can identify where understanding diverges.
+  correct:
+  - A
+  explanation: 'Concrete input-output examples are the most effective approach because they directly address the core problem: prose descriptions being interpreted ambiguously. Examples bypass linguistic ambiguity by showing exactly what transformation is expected. Option B continues using prose, which has already failed twice. Option C validates output structure but doesn''t help Claude understand the transformation logic. Option D is diagnostic but doesn''t provide a concrete target for iteration—after identifying divergence, you''d still need to use examples or other methods to fix it.'
+- id: rwilepana-full-42
+  stem: Your team's CLAUDE.md file has grown to over 500 lines, mixing TypeScript conventions, testing guidelines, API patterns, and deployment procedures. Developers find it difficult to locate and update relevant sections. What approach does Claude Code support for organizing project-level instructions into focused, topic-specific modules?
+  options:
+  - Create separate markdown files in `.claude/rules/`, each covering one topic (e.g., `testing.md`, `api-conventions.md`)
+  - Create multiple files named `CLAUDE.md` at different levels of the directory tree, each one overriding the parent's instructions
+  - Define a `.claude/config.yaml` file that maps file patterns to specific sections within CLAUDE.md
+  - Split instructions into README.md files in relevant subdirectories, which Claude automatically loads as instructions
+  correct:
+  - A
+  explanation: Claude Code supports a `.claude/rules/` directory where you can create separate markdown files for topic-specific guidelines (e.g., `testing.md`, `api-conventions.md`). This allows teams to organize large instruction sets into maintainable modules. Option B describes the directory hierarchy feature, which provides context for different parts of the codebase but doesn't solve the problem of organizing a single project's many guidelines. Option C doesn't exist as a Claude Code feature. Option D confuses README files (human documentation) with CLAUDE.md files (instructions for Claude).
+- id: rwilepana-full-43
+  stem: 'Your team has created a `/migration` skill that generates database migration files. The skill accepts a migration name via `$ARGUMENTS`. In production, you''re seeing three issues: (1) developers often invoke the skill without arguments, resulting in poorly-named files, (2) the skill sometimes incorporates database schema details from unrelated earlier conversations, and (3) a developer accidentally triggered destructive test cleanup when the skill had broad tool access. Which configuration approach addresses all three issues?'
+  options:
+  - 'Add `argument-hint` frontmatter to prompt for required parameters, use `context: fork` to isolate execution, and restrict `allowed-tools` to file write operations.'
+  - Split into separate `/migration-create` and `/migration-apply` skills, add instructions in each SKILL.md to request a migration name if not provided, and use different `allowed-tools` scopes for each skill.
+  - Include validation instructions in the skill's SKILL.md that direct Claude to verify `$ARGUMENTS` contains a valid name, add prompts to ignore prior conversation context, and list forbidden operations Claude should avoid.
+  - Use positional parameters `$1` and `$2` instead of `$ARGUMENTS` to enforce specific inputs, include explicit schema file references via `@` syntax to control context, and add `description` frontmatter warning about destructive operations.
+  correct:
+  - A
+  explanation: 'Option A correctly uses three distinct skill configuration features to address each specific issue: `argument-hint` frontmatter shows expected parameters during autocomplete (addressing missing arguments), `context: fork` isolates execution in a subagent context separate from conversation history (preventing context bleeding), and `allowed-tools` restricts tool access (preventing unauthorized operations). Option B attempts three fixes but splitting skills doesn''t inherently solve context isolation, and relying on SKILL.md instructions to request arguments is less effective than `argument-hint` which provides autocomplete hints. Option C relies entirely on prompt-based instructions which are unreliable—skills are markdown templates that become part of the prompt, not programs with enforcement mechanisms; telling Claude to "ignore prior context" or "avoid forbidden operations" doesn''t actually restrict access. Option D''s positional parameters don''t enforce argument presence (they''re just empty if not provided), `@` file references control what''s explicitly included but don''t prevent context from prior conversation, and `description` frontmatter only appears in help text—it doesn''t restrict tool access.'
+- id: rwilepana-full-45
+  stem: You've created a `/commit` skill in `.claude/skills/commit/SKILL.md` that your team uses. One developer wants to customize it for their personal workflow (different commit message format, additional checks) without affecting teammates. What should you recommend?
+  options:
+  - Create a personal version in `~/.claude/skills/` with a different name like `/my-commit`
+  - Create a personal version at `~/.claude/skills/commit/SKILL.md` with the same name
+  - 'Set `override: true` in the personal skill''s frontmatter to take precedence over the project version'
+  - Add username-based conditional logic to the project skill's frontmatter
+  correct:
+  - A
+  explanation: 'Project skills in `.claude/skills/` take precedence over personal skills in `~/.claude/skills/` when they share the same name. Creating a personal `/commit` skill won''t override the project version—the developer must use a different skill name. Skills are the current approach for creating custom slash commands, having replaced the older `.claude/commands/` system (which still works for backwards compatibility). Skills add optional features: a directory for supporting files, frontmatter to control whether you or Claude invokes them, and the ability for Claude to load them automatically when relevant. Options C and D reference frontmatter features that don''t exist; there is no `override` option and no username-based conditional logic in skill frontmatter.'
+- id: rwilepana-full-51
+  stem: Your automated review generates test case suggestions for each PR. When reviewing a PR that adds course completion tracking, Claude suggests 10 test cases but developer feedback indicates 6 duplicate scenarios already covered in the existing test suite. What change would most effectively reduce duplicate suggestions?
+  options:
+  - Include the existing test file in the context so Claude can identify what scenarios are already covered
+  - Add instructions directing Claude to focus exclusively on edge cases and error conditions rather than successful paths
+  - Implement post-processing that filters suggestions whose descriptions match keywords from existing test names
+  - Reduce requested suggestions from 10 to 5, assuming Claude will prioritize the most valuable cases first
+  correct:
+  - A
+  explanation: The correct answer is A because LLMs can only reason about information in their context. Without knowing what tests already exist, Claude cannot avoid suggesting duplicates. Providing the existing test file directly addresses this root cause. Option B doesn't solve duplication since edge cases might also be covered. Option C uses brittle keyword matching that misses semantically equivalent tests with different names. Option D incorrectly assumes reducing quantity improves relevance—Claude has no basis to prioritize non-duplicates without context about what exists.
+- id: rwilepana-full-53
+  stem: 'Your team uses Claude Code to generate code suggestions, but you notice a pattern: subtle issues—performance optimizations that break edge cases, cleanups that change behavior unexpectedly—only surface when a different team member reviews the PR. Claude''s reasoning during generation shows it considered these cases but concluded its approach was correct. Which approach directly addresses the root cause of this self-review limitation?'
+  options:
+  - Have a second, independent Claude Code instance review the changes without seeing the generator's reasoning.
+  - Add explicit self-review instructions to the generation prompt, asking Claude to critique its own suggestions before finalizing output.
+  - Enable extended thinking mode for the generation pass, allowing more thorough deliberation before producing suggestions.
+  - Include comprehensive test files and documentation in the prompt context so Claude better understands expected behavior during generation.
+  correct:
+  - A
+  explanation: Running a second, independent Claude instance without the generator's reasoning addresses the root cause of self-review blind spots. LLMs exhibit confirmation bias when reviewing their own work within the same context. By giving the reviewer only the code and proposed changes (not the reasoning behind them), it evaluates changes from a fresh perspective. Option B fails because self-review within the same context carries the same biases. Options C and D improve generation quality but don't address the fundamental self-review limitation—the question explicitly states Claude considered these cases during generation and concluded its approach was correct, so more thinking time (C) or more context (D) won't help catch issues Claude has already rationalized.
+- id: rwilepana-full-54
+  stem: Your automated code review system shows inconsistent severity ratings—similar issues like null pointer risks receive "critical" severity in some PRs but only "medium" in others. Developer trust is declining because teams can't predict which findings require immediate attention. What's the most effective way to improve severity consistency?
+  options:
+  - Include explicit severity criteria in your prompt with concrete code examples for each severity level
+  - Add a CLAUDE.md file that lists issue types and their default severities, instructing Claude to reference this mapping when assigning ratings
+  - Request that Claude include its reasoning for each severity assignment, then use that reasoning to manually calibrate and adjust ratings during review
+  - Modify the prompt to ask Claude to rate severity relative to other issues in the same PR, so the most severe issue is always marked critical and others rated proportionally
+  correct:
+  - A
+  explanation: 'Explicit severity criteria with concrete code examples directly address the root cause of inconsistency: ambiguous interpretation of what each severity level means. This is a proven prompt engineering technique for improving classification reliability. Option B''s issue-type-to-severity mapping loses important context (the same issue type may warrant different severities based on code path). Option C shifts the burden to manual review, defeating automation. Option D''s relative ratings would make a single minor issue "critical" if it''s the only finding, introducing more inconsistency rather than less.'
+- id: rwilepana-full-55
+  stem: Your CI pipeline runs the Claude Code CLI (with `--print` mode) using CLAUDE.md to provide project context for code reviews, and developers generally find the reviews insightful. However, they report that integrating findings into your workflow is difficult—Claude produces narrative paragraphs that must be manually copied into PR comments. Your team wants to automatically post each finding as a separate inline PR comment at the relevant code location, which requires structured data with file path, line number, severity, and suggested fix. What's the most effective approach?
+  options:
+  - Add a "Review Output Format" section to CLAUDE.md with examples showing structured findings, so Claude learns the expected format from project context.
+  - Use CLI flags `--output-format json` and `--json-schema` to enforce structured findings, then parse output to post inline comments via the GitHub API.
+  - Include explicit formatting instructions in your review prompt requiring each finding to follow a parseable template like `[FILE:path] [LINE:n] [SEVERITY:level] ...`.
+  - Keep the narrative review format but add a summarization step that uses Claude to generate a structured JSON summary of the findings.
+  correct:
+  - B
+  explanation: The Claude Code CLI supports `--output-format json` with `--json-schema` to guarantee well-formed structured output that can be reliably parsed for automation. Options A and C rely on prompt-based formatting which LLMs follow inconsistently—fine for human consumption but unreliable for automated pipelines requiring specific fields. Option D adds unnecessary complexity and cost with a second LLM call when the problem is solved natively with structured output enforcement via CLI flags.
+- id: rwilepana-full-57
+  stem: 'Your CI pipeline includes two Claude-powered code review modes: a `pre-merge-commit` hook that blocks PR merging until complete, and "deep analysis" that runs overnight, polls for batch completion, then posts detailed suggestions to the PR. You want to reduce API costs using the Message Batches API, which offers 50% cost savings but requires polling and may take up to 24 hours to complete. Which mode should use batch processing?'
+  options:
+  - Pre-merge-commit hook only
+  - Deep analysis only
+  - Both modes
+  - Neither mode
+  correct:
+  - B
+  explanation: 'Deep analysis is the correct choice because it runs overnight and doesn''t require immediate results, making it ideal for batch processing''s up-to-24-hour latency in exchange for 50% cost savings. The Message Batches API works asynchronously: you submit requests, poll for completion status, then retrieve results from a JSONL file—there''s no callback mechanism. This polling model fits perfectly with overnight jobs that can check periodically and post PR comments once complete. Pre-merge-commit hooks block PR merging and require timely completion, making them incompatible with batch processing''s latency—even though most batches complete in under an hour, the system makes no timing guarantees. Using batch for both modes would break the pre-merge-commit workflow, and avoiding batch entirely wastes cost savings on the latency-tolerant deep analysis workload.'
+- id: rwilepana-full-58
+  stem: 'Analysis of your automated code review shows significant variation in false positive rates across finding categories. Security and correctness findings have an 8% false positive rate, performance findings have 18%, style and naming findings have 52%, and documentation findings have 48%.
+
+
+    Developer surveys indicate growing distrust—many have started dismissing findings without review because "half are wrong." The high false positive categories are undermining confidence in the accurate categories. What approach best restores developer trust while improving the system?'
+  options:
+  - Temporarily disable high false positive categories (style, naming, documentation) and run only high-precision categories while improving prompts.
+  - Apply a uniform strictness reduction across all categories to bring the overall false positive rate to an acceptable level.
+  - Keep all categories but display a confidence score with each finding, letting developers decide which to investigate.
+  - Keep all categories enabled while adding few-shot examples to improve each category's accuracy over the coming weeks.
+  correct:
+  - A
+  explanation: Option A is correct because it immediately stops trust erosion by removing high-FP categories while preserving the value of accurate ones (security, correctness, performance). A tool giving 50% wrong advice is worse than no tool—developers who've lost trust won't regain it while noisy findings continue. Option B damages working categories to compensate for broken ones. Option C shifts burden to developers without reducing noise, and those who already distrust the system won't trust confidence scores. Option D addresses the right problem but ignores urgency—trust will continue eroding during iteration.

@@ -1,0 +1,222 @@
+source: gmusliaj-agents
+questions:
+- id: gmusliaj-agents-001
+  domain: Multi-Agent Orchestration
+  stem: A legal research pipeline runs 12 subagents sequentially, each searching a different jurisdiction's case database. The full pipeline takes 180 seconds. A peer suggests running all 12 in parallel. Jurisdiction research is fully independent — no subagent depends on another's results. What is the expected outcome and the correct implementation mechanism?
+  options:
+  - Parallel execution reduces latency to ~15 seconds; implement by invoking all 12 subagents via the `Task` tool in a single coordinator turn before awaiting any results
+  - Parallel execution is unsafe because subagents share the coordinator's context window and may overwrite each other's findings — sequential execution with context isolation is required for independent tasks
+  - Parallel execution of subagents is only supported within a single agent's tool calls, not across multiple subagents — the Agent SDK requires explicit sequential chaining via the `handoff` mechanism
+  - Parallel execution reduces latency to ~15 seconds but requires routing all 12 subagents through the Batch API to avoid per-minute rate limits; direct parallel `Task` invocations will be throttled
+  correct:
+  - A
+  explanation: Independent data items are the canonical use case for parallel subagent execution. The coordinator invokes all 12 subagents in a single turn using the `Task` tool — each runs concurrently in an isolated context. 12 sequential calls at ~15s each = 180s; 12 parallel calls = ~15s (time of the slowest). Subagents do not share context — isolation is by design. The Batch API is for single-step async inference, not multi-step subagent orchestration.
+- id: gmusliaj-agents-002
+  domain: Memory & Context Architecture
+  stem: A multi-agent pipeline has 8 subagents that each produce research findings. The coordinator passes each subagent's full conversation log to the next subagent for context. By the 5th subagent, input token costs have grown 4× and some subagents are ignoring early findings. What architectural change addresses both problems?
+  options:
+  - Have each subagent summarize its predecessor's output into a compressed format before passing it forward — this reduces token count linearly while preserving the sequential handoff architecture
+  - Enable prompt caching on the repeated conversation prefix so that each subsequent subagent benefits from cached input tokens, reducing cost by up to 90% without changing the daisy-chain topology
+  - 'Replace the daisy-chain with a shared vector store: each subagent indexes its findings; subsequent subagents retrieve relevant context via semantic search rather than receiving full logs'
+  - Reduce the pipeline to 4 subagents with broader research scopes so the cumulative context stays within the model's effective attention window and earlier findings aren't ignored
+  correct:
+  - C
+  explanation: 'Daisy-chaining full conversation logs has exponential token cost — each new subagent receives all prior logs in full. A shared vector store decouples state from invocation: subagents index structured findings to a shared store and retrieve only semantically relevant context for their specific task. This is O(1) context per subagent instead of O(n). Prompt caching reduces cost of repeated tokens but doesn''t solve the lost-in-the-middle effect on a 5-subagent conversation chain.'
+- id: gmusliaj-agents-003
+  domain: Execution & Reliability
+  stem: 'A document processing agent must call `extract_metadata` before `enrich_content` on every run. In 12% of cases, the agent calls `enrich_content` first. Adding system prompt instructions has reduced but not eliminated this. A developer suggests using `tool_choice: {"type": "tool", "name": "extract_metadata"}` on the first API call. Why is this the correct fix?'
+  options:
+  - It forces the first API call to invoke `extract_metadata` at the API level, making the constraint deterministic rather than probabilistic — the model has no choice
+  - It adds a strong hint in the API request that makes the model prioritize extract_metadata first, but the model can still choose enrich_content if it judges that to be more appropriate for the input
+  - It temporarily removes enrich_content from the available tool list for the first call, forcing the model to select from the remaining tools — you then re-add enrich_content on the second call
+  - It sets a persistent default tool preference across all subsequent API calls in the session, so the model will continue to prefer extract_metadata throughout the entire conversation
+  correct:
+  - A
+  explanation: '`tool_choice: {"type": "tool", "name": "X"}` forces the model to call exactly tool X on that API call — regardless of what it might otherwise infer. This is an API-level constraint, not a prompt instruction. Once `extract_metadata` has returned, subsequent calls use `tool_choice: auto` normally. This converts a probabilistic behavior (prompt says ''call X first'', followed 88% of the time) into a deterministic one (API forces X first, 100%).'
+- id: gmusliaj-agents-004
+  domain: Multi-Agent Orchestration
+  stem: A team is building a system to evaluate two different agent architectures for the same task — one using hub-and-spoke, one using a flat parallel topology. Both branches start from a common 'task analysis' step. What is the correct approach to avoid context contamination between the two branches?
+  options:
+  - Run both architectures in completely separate sessions with independent task analysis steps, ensuring no shared context exists between them — duplicating the initial step guarantees full isolation
+  - Run both architectures sequentially in the same session, clearing the conversation history between runs so the second branch starts from a fresh state without residual context from the first
+  - Use a single continuous session for both architectures but insert clear section headers and role-switching prompts to logically separate the two branches within the same context window
+  - Fork the session after the shared 'task analysis' step, creating two independent branches from the same foundational context
+  correct:
+  - D
+  explanation: When exploring two different implementation approaches, context contamination is the risk — reasoning about approach A can bias the evaluation of approach B. The fork pattern creates two independent session branches from the shared context (the task analysis). Each branch runs its approach without seeing the other's intermediate reasoning. Results from both branches can then be compared without the anchoring effect of seeing one solution before evaluating the other.
+- id: gmusliaj-agents-005
+  domain: Execution & Reliability
+  stem: 'A synthesis agent aggregates outputs from three research subagents. Each subagent''s output section is tagged: `[COVERAGE: FULL]`, `[COVERAGE: PARTIAL — missing post-2022 data]`, and `[COVERAGE: MISSING]`. The synthesis agent''s instructions say ''synthesize all sections.'' The final report presents all three sections equally without flagging the gaps. What instruction is missing?'
+  options:
+  - The subagents should remove coverage annotations before sending output to the synthesis agent — the tags create confusion and cause the synthesis agent to treat all sections as equivalent
+  - 'The synthesis agent needs explicit instruction to propagate coverage annotations: preserve PARTIAL and MISSING flags in the output, and highlight gaps to the end consumer'
+  - The synthesis agent should be instructed to reject and re-run any subagent section tagged PARTIAL or MISSING, blocking synthesis until all sections achieve FULL coverage status
+  - Coverage annotations should be omitted from subagent outputs and instead added post-synthesis by a dedicated quality-check agent that evaluates completeness of the final report
+  correct:
+  - B
+  explanation: 'Coverage annotations are only useful if they survive synthesis. The synthesis agent was told to ''synthesize all sections'' — which it did, correctly, but without any instruction about what to do with coverage metadata. The fix: explicit instruction to preserve coverage annotations in the final output and surface gaps clearly. FULL sections integrate normally; PARTIAL sections note what''s missing; MISSING sections are flagged as gaps requiring additional research. Without this, coverage metadata is silently discarded.'
+- id: gmusliaj-agents-006
+  domain: Memory & Context Architecture
+  stem: A long-running codebase refactoring session (45 minutes, 60+ tool calls) has the agent maintaining an `investigation-notes.md` file with key findings. The engineer resumes the session the next morning. The codebase has changed overnight — 3 files were modified by another developer. The engineer resumes the session directly. What is the correct resumption approach?
+  options:
+  - Start a completely fresh session without loading the prior transcript — the 3 changed files invalidate all prior findings, and resuming from stale context will produce incorrect refactoring decisions
+  - Resume directly from the full prior transcript without additional context — the investigation-notes.md file contains all key findings, so the agent already has everything it needs to continue
+  - Resume from the prior transcript and let the agent naturally detect the 3 changed files when it reads them via its file tools — it will automatically reconcile differences with its prior findings
+  - Resume from the prior transcript but explicitly inform the agent of the 3 changed files and their changes before it continues
+  correct:
+  - D
+  explanation: 'The prior session''s findings about the codebase were based on state that has since changed. A blind resume treats stale observations as current facts. A complete restart wastes the 45 minutes of valid analysis in the scratchpad. The correct approach: resume from the prior transcript (preserving the valid analysis) but immediately inject the delta — which 3 files changed and what changed in them. The agent then updates its understanding of the affected areas without re-reading everything else.'
+- id: gmusliaj-agents-007
+  domain: Multi-Agent Orchestration
+  stem: 'A coordinator distributes research across 5 subagents by domain: Finance, Tech, Legal, Healthcare, Energy. After synthesis, the report has 3 Finance sections, 2 Tech sections, and nothing on Legal, Healthcare, or Energy. All subagents ran without errors. What design flaw caused this?'
+  options:
+  - The Legal, Healthcare, and Energy subagents encountered silent timeouts during execution, but the coordinator lacked error-handling logic to detect failures and reassign their tasks to other agents
+  - The coordinator assigned all subagents the same query without domain-specific scope — multiple agents searched overlapping Finance and Tech topics, producing duplicate coverage while other domains were never assigned
+  - The synthesis agent applied deduplication logic during report assembly and incorrectly classified Legal, Healthcare, and Energy findings as redundant with Finance and Tech content, removing them
+  - The coordinator should have used strict sequential execution instead of parallel dispatch — sequential ordering prevents scope overlap by letting each subagent see what prior agents already covered
+  correct:
+  - B
+  explanation: 'Parallel subagents need explicitly partitioned research spaces. If the coordinator passes the same query to all 5 agents without assigning distinct domains, each agent searches based on its own interpretation — which tends toward the most prominent topics (Finance and Tech in this case). The coordinator must explicitly assign each subagent its domain before delegating: Agent 1: Finance only; Agent 2: Tech only; etc. Without explicit partitioning, parallel agents converge on the same popular subtopics and miss niche but required domains.'
+- id: gmusliaj-agents-008
+  domain: Memory & Context Architecture
+  stem: A multi-agent synthesis pipeline has subagent outputs in three different formats — structured JSON tables, markdown prose, and numbered lists. The synthesis agent receives all three and produces inconsistent reports where source attributions are frequently absent. The team considers having subagents produce both their native format and a plain-text summary. What is the better solution?
+  options:
+  - 'Insert a format normalization layer that converts all subagent outputs to a standard intermediate format before they reach the synthesis agent: `{claim, evidence, source, confidence}`'
+  - Have each subagent produce both its native format and a plain-text summary alongside it, then let the synthesis agent choose whichever version is easier to parse for each input on a case-by-case basis
+  - Standardize all subagents to output structured JSON tables exclusively, eliminating format heterogeneity at the source so the synthesis agent only ever processes a single consistent input format
+  - Have the synthesis agent process each format type in a separate pass — one pass for JSON tables, one for markdown prose, one for numbered lists — then merge the three partial reports into one final output
+  correct:
+  - A
+  explanation: 'A normalization layer converts heterogeneous formats to a standard schema before synthesis. This solves both problems: (1) the synthesis agent has a consistent interface regardless of which subagent produced the content; (2) attributions are preserved structurally as a required `source` field — they can''t accidentally be dropped. Dual-format output gives the synthesis agent optional context but doesn''t solve attribution loss. Restricting to JSON-only subagents limits the types of analysis that can be performed.'
+- id: gmusliaj-agents-009
+  domain: Execution & Reliability
+  stem: A multi-agent pipeline processes 500 legal documents daily. The synthesis step consumes an 80,000-token context (all prior subagent outputs) on every run. This step costs significantly more than all other steps combined. What is the most cost-effective optimization that preserves output quality?
+  options:
+  - Enable prompt caching on the 80,000-token synthesis context — the context is static across most documents, so cache hits reduce input token costs by up to 90%
+  - Switch the synthesis step to the Batch API, which provides a 50% discount on input tokens — the 24-hour turnaround is acceptable for daily document processing and preserves the full 80,000-token context
+  - Reduce the synthesis context to 10,000 tokens by having each subagent compress its output into a brief summary before the synthesis step, trading some detail for a proportional cost reduction
+  - Batch documents into groups of 5 and run the synthesis step once per group rather than per-document, amortizing the 80,000-token context cost across multiple documents simultaneously
+  correct:
+  - A
+  explanation: When a large context is repeated across many requests (instructions, schema definitions, reference material), prompt caching stores the KV cache after the first request and reuses it for subsequent ones — reducing cached token costs by up to 90%. An 80,000-token synthesis context that's structurally identical across 500 documents is the canonical prompt caching use case. The Batch API applies only to single-step inference, not multi-step synthesis. Summarizing context risks losing precision. Per-5-document synthesis misses per-document nuances.
+- id: gmusliaj-agents-010
+  domain: Multi-Agent Orchestration
+  stem: 'A coordinator agent receives a complex research task. Instead of specifying ''search for X then analyze Y then synthesize Z,'' the coordinator''s instructions say: ''Produce a comprehensive analysis of climate policy impacts on emerging markets, covering economic, political, and environmental dimensions. Prioritize sources from the last 3 years. Output: executive summary + detailed findings with citations.'' Three subagents return excellent results covering all dimensions. Which principle explains why this approach works?'
+  options:
+  - 'Implicit tool specification: by mentioning ''sources'' and ''citations'' in the output requirements, the coordinator effectively mapped each subagent to specific search and retrieval tools without explicit tool_choice directives'
+  - 'Domain pre-training coverage: Claude''s training data includes extensive climate policy research, so the subagents already have strong priors on this topic and can produce comprehensive output without detailed decomposition'
+  - 'Broad query coverage: the coordinator''s mention of ''economic, political, and environmental dimensions'' functioned as an implicit task decomposition that mapped one dimension per subagent by keyword matching'
+  - 'Goal-oriented delegation: specifying the target outcome and quality criteria allows subagents to self-direct their strategy adaptively, covering gaps the coordinator didn''t anticipate'
+  correct:
+  - D
+  explanation: The coordinator specified the goal (comprehensive analysis), the scope (economic, political, environmental), quality criteria (last 3 years, citation-backed), and output format (executive summary + detailed findings). This is goal-oriented delegation — the subagents determined their own search strategies, source selection, and depth allocation to meet these criteria. Procedural instructions would have specified steps that might miss unforeseen angles. Goal-oriented instructions transfer responsibility for strategy to the subagent, which can adapt to what it actually finds.
+- id: gmusliaj-agents-011
+  domain: Multi-Agent Orchestration
+  stem: In MCP's client-host-server architecture, which component is responsible for enforcing security policies, managing user authorization decisions, and controlling cross-server interactions?
+  options:
+  - Each MCP Server, which self-enforces its own security constraints independently
+  - The Host process, which acts as the container and coordinator for all client instances
+  - A dedicated MCP security gateway that sits between all clients and servers
+  - The MCP Client, which validates authorization tokens before forwarding requests to servers
+  correct:
+  - B
+  explanation: The MCP spec explicitly states the Host process controls client connection permissions, enforces security policies, handles user authorization decisions, and coordinates AI/LLM integration. Servers operate independently but must respect constraints — they don't self-enforce cross-server security. Clients maintain isolated 1:1 sessions but don't own authorization policy. There is no separate security gateway in the MCP architecture.
+- id: gmusliaj-agents-012
+  domain: Execution & Reliability
+  stem: An agent connected to 30 MCP servers with a total of 500 tools experiences high latency and cost. According to Anthropic's recommended pattern, what is the most effective mitigation?
+  options:
+  - Split the 500 tools evenly across multiple parallel agents so each agent receives the full tool set, then aggregate their responses in a final orchestration step
+  - Cache all 500 tool definitions in a prompt cache block at the system prompt level and reuse them across every turn to amortize the initial injection cost
+  - Use code execution so the agent writes code against MCP server APIs, loading tools on-demand rather than injecting all definitions into context
+  - Increase the model's max token output and context window size to accommodate all 500 tool definitions without truncation, accepting higher per-call cost for completeness
+  correct:
+  - C
+  explanation: 'Anthropic''s engineering blog describes code-execution-with-MCP as the solution for tool scaling: agents write code that calls MCP server APIs instead of using direct tool calls, achieving up to 98.7% token reduction. Increasing context window doesn''t reduce cost or latency from processing definitions. Splitting tools across parallel agents with full sets doesn''t reduce per-agent overhead. Prompt caching helps with repeated prefixes but doesn''t address the fundamental overhead of 500 tool definitions consuming context every turn.'
+- id: gmusliaj-agents-013
+  domain: Multi-Agent Orchestration
+  stem: In MCP, each Client maintains a 1:1 relationship with a Server. What is the primary architectural reason for this isolation?
+  options:
+  - To enable servers to access the full conversation history for better contextual responses
+  - To simplify load balancing by ensuring each server handles exactly one concurrent request
+  - To prevent servers from seeing into each other and ensure each receives only the contextual information it needs
+  - To allow multiple servers to share state through a common client-side session store
+  correct:
+  - C
+  explanation: The MCP spec explicitly states that servers should not be able to read the whole conversation or see into other servers. The 1:1 client-server relationship ensures each server receives only necessary contextual information. Sharing state across servers contradicts the isolation principle. Full conversation access is explicitly prohibited — the host retains it. The 1:1 relationship is about security isolation, not load balancing.
+- id: gmusliaj-agents-014
+  domain: Memory & Context Architecture
+  stem: An agent using direct MCP tool calls processes a 50-row database result, filters it to 3 relevant rows, then passes those to a second tool. What is the primary context window inefficiency in this pattern?
+  options:
+  - The full 50-row intermediate result is injected into the context window even though only 3 rows are needed downstream
+  - The tool definitions for both tools are loaded twice, once per invocation
+  - The second tool call cannot reference the first tool's output without a session persistence layer
+  - The agent must re-authenticate with the MCP server for each tool call, adding auth tokens to context
+  correct:
+  - A
+  explanation: Anthropic's engineering blog specifically identifies intermediate tool results consuming additional tokens as a key scaling problem. When agents use direct tool calls, all results pass through the context window — even when most data is discarded. Tool definitions are loaded once (not per-call). MCP uses stateful sessions so re-authentication per call is not a concern. Tool chaining works natively in the agent loop without a separate persistence layer.
+- id: gmusliaj-agents-015
+  domain: Execution & Reliability
+  stem: When implementing the code-execution-with-MCP pattern, how should tools be organized for progressive discovery by the agent?
+  options:
+  - As a vector database of tool embeddings that the agent queries with natural language, returning the top-k most relevant tool schemas for injection into context
+  - As a single monolithic JSON file containing all tool schemas loaded entirely at agent startup, relying on the model's attention mechanism to select relevant tools per query
+  - 'As filesystem-based code files with a `search_tools` function supporting multiple detail levels: name-only, name+description, and full schema'
+  - As environment variables injected into the execution sandbox at initialization time, with each variable name mapping to a tool and its value containing the full JSON schema
+  correct:
+  - C
+  explanation: The code-execution-with-MCP pattern organizes tools as filesystem-based code files and supports search_tools with multiple detail levels (name-only, name+description, full schema), enabling agents to load only what they need. A monolithic JSON file defeats the purpose of progressive discovery. Environment variables cannot represent complex tool schemas. While vector search is a valid retrieval technique, the documented pattern specifically uses filesystem organization with tiered detail levels.
+- id: gmusliaj-agents-016
+  domain: Execution & Reliability
+  stem: 'A Claude agent''s API response returns `stop_reason: "tool_use"`. What should the agent loop do next?'
+  options:
+  - Re-send the original user prompt with the tool name appended as a system instruction, forcing the model to bypass the tool call and generate a text-only response instead
+  - Terminate the agent loop immediately and return the last assistant message to the user, since a stop_reason of tool_use indicates the model has completed its reasoning task
+  - Execute the requested tool, then send a new message with the tool result in a `tool_result` content block so the model can continue
+  - Parse the tool call parameters from the response and return them directly to the end user as the final structured output, treating the tool_use block as the completed answer
+  correct:
+  - C
+  explanation: When stop_reason is 'tool_use', the model is requesting that the client execute a tool and return the result. The agent loop must execute the tool, then continue the conversation with the result. Returning tool params to the user would break the loop. Re-sending with the tool name appended is nonsensical. Terminating the loop would abandon an incomplete task — tool_use explicitly means the model needs more information to continue.
+- id: gmusliaj-agents-017
+  domain: Multi-Agent Orchestration
+  stem: In MCP, capability negotiation occurs during session initialization. Which statement correctly describes this process?
+  options:
+  - Capabilities are dynamically renegotiated on every individual request based on the tool being invoked, allowing the server to expand or restrict features mid-session as needed
+  - Both the server and client declare their supported features at initialization, and both must respect the declared capabilities throughout the session
+  - The host process broadcasts a universal capability set to all connected servers during startup, overriding any individual server declarations to enforce a consistent feature baseline
+  - Only the server declares its capabilities during initialization; the client has no capability declaration step and automatically adapts its behavior to whatever the server supports
+  correct:
+  - B
+  explanation: The MCP spec states that capability negotiation is bilateral — servers declare what they support (resources, tools, prompts) and clients declare theirs (sampling, roots, elicitation). Both must respect these throughout the session. It's not server-only; clients also declare features. Capabilities are negotiated once at initialization, not per-request. The host manages clients but doesn't broadcast a universal capability set to servers.
+- id: gmusliaj-agents-018
+  domain: Memory & Context Architecture
+  stem: An MCP server needs to request additional information from the user during a tool execution — for example, asking for a confirmation code. Which MCP client feature enables this?
+  options:
+  - Roots — a client feature that lets servers query filesystem boundaries to find stored credentials
+  - Elicitation — a client feature that allows servers to make secure out-of-band requests for additional information from users
+  - Prompts — a server feature that provides templated messages the user can select from
+  - Sampling — a client feature that lets servers invoke the LLM to generate the missing information
+  correct:
+  - B
+  explanation: Elicitation is the MCP client feature specifically designed for servers to request additional information from users during execution, described as 'secure out-of-band interactions' in the November 2025 spec. Sampling lets servers request LLM completions — not user input. Roots let servers discover filesystem/URI boundaries, not credentials. Prompts are server-exposed templates for users to invoke, not a mechanism for servers to request information mid-execution.
+- id: gmusliaj-agents-019
+  domain: Execution & Reliability
+  stem: The November 2025 MCP specification introduced *Tasks*. What problem do Tasks solve in agent architectures?
+  options:
+  - They provide a queuing mechanism that batches multiple tool calls into a single network round-trip
+  - They enable servers to directly write results into a shared memory store accessible by other servers
+  - They replace tool calls entirely, providing a higher-level abstraction for all server interactions
+  - They enable asynchronous operation tracking, allowing clients to query the status of long-running server operations
+  correct:
+  - D
+  explanation: The November 2025 spec introduced Tasks specifically for async operation tracking with status queries — essential for long-running operations like data processing or file generation. Tasks don't replace tool calls; they complement them for async workflows. Tasks don't enable cross-server shared memory, which violates MCP's isolation principles. Tasks are not a batching mechanism — they track individual operation lifecycles.
+- id: gmusliaj-agents-020
+  domain: Multi-Agent Orchestration
+  stem: An architect is designing an MCP deployment where servers run on remote infrastructure behind a load balancer. Which MCP transport should they use?
+  options:
+  - stdio, which supports both local and remote server processes natively
+  - gRPC, which MCP adopted as its default remote transport in the 2025 specification
+  - WebSocket with custom JSON-RPC framing, which is the only transport supporting stateful sessions
+  - Streamable HTTP, which is the transport designed for remote MCP services
+  correct:
+  - D
+  explanation: 'MCP specifies two transports: stdio for local processes and Streamable HTTP for remote services. Streamable HTTP is the correct choice for remote infrastructure. stdio is only for local processes — it does not support remote connections. MCP uses JSON-RPC 2.0 over its own transports, not raw WebSocket with custom framing. gRPC is not an MCP transport; MCP uses JSON-RPC 2.0.'

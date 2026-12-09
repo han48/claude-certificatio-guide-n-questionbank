@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="questions-data.js"></script>
+  <script src="questions-ja-data.js"></script>
   <script src="guides-data.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
@@ -16,6 +17,7 @@
       <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm" role="group" aria-label="Language">
         <button type="button" data-lang-btn="en" class="px-3 py-1.5">EN</button>
         <button type="button" data-lang-btn="vi" class="px-3 py-1.5 border-l border-slate-300">VI</button>
+        <button type="button" data-lang-btn="ja" class="px-3 py-1.5 border-l border-slate-300">JA</button>
       </div>
     </div>
   </header>
@@ -25,7 +27,7 @@
 
   <script>
     const STORAGE_KEY = 'lang';
-    const SUPPORTED = ['en', 'vi'];
+    const SUPPORTED = ['en', 'vi', 'ja'];
     const EXAM_SIZE = 60;
     const PASS_SCALED = 720;
 
@@ -34,16 +36,16 @@
         title: 'Claude Certification Study Hub',
         intro: "Guides and practice tests for Anthropic's Claude certification exams. Each guide covers the material by topic, re-indexes it by exam domain, and ends with exam strategy, worked questions and a checklist.",
         guidesTitle: 'Guides',
-        guidesDesc: 'Open a guide in English or Vietnamese.',
+        guidesDesc: 'Open a guide in English, Vietnamese, or Japanese.',
         practiceTitle: 'Practice questions',
         practiceDesc: 'Take a timed-free test with scoring and a pass/fail result. Each attempt uses up to 60 random questions.',
         footer: 'Study material based on public exam guides. Not affiliated with Anthropic.',
-        read: 'Read guide', otherLang: 'Tiếng Việt',
+        read: 'Read guide', guideEn: 'English', guideVi: 'Tiếng Việt', guideJa: '日本語',
         practical: 'Practical', all: 'All',
         generated: 'Guide-based', generatedHint: 'Generated from the guide, by domain',
         practicalHint: 'Scenario-based sets',
         allHint: 'Question bank by domain',
-        soon: 'Coming soon', qLang: 'Question language',
+        soon: 'Coming soon', qLang: 'Question language', guideLanguage: 'Guide language',
         guideError: 'Could not load this guide. Make sure guides-data.js sits next to index.html (regenerate it with build-questions-js.py).',
         refsTitle: 'Official references', refsDesc: 'Documentation and specifications that the exam material draws on.',
         coursesTitle: 'Free Anthropic courses', coursesDesc: '13 free courses and certificates from Anthropic Academy.',
@@ -73,16 +75,16 @@
         title: 'Trung tâm ôn thi chứng chỉ Claude',
         intro: 'Hướng dẫn và bài thi thử cho các kỳ thi chứng chỉ Claude của Anthropic. Mỗi hướng dẫn trình bày kiến thức theo chủ đề, hệ thống lại theo từng domain thi, và kết thúc bằng chiến lược làm bài, câu hỏi mẫu và checklist.',
         guidesTitle: 'Hướng dẫn',
-        guidesDesc: 'Mở hướng dẫn bằng tiếng Anh hoặc tiếng Việt.',
+        guidesDesc: 'Mở hướng dẫn bằng tiếng Anh, tiếng Việt hoặc tiếng Nhật.',
         practiceTitle: 'Câu hỏi luyện tập',
         practiceDesc: 'Làm bài test có chấm điểm và kết quả đạt/không đạt. Mỗi lượt làm lấy tối đa 60 câu ngẫu nhiên.',
         footer: 'Tài liệu học dựa trên hướng dẫn thi công khai. Không liên kết với Anthropic.',
-        read: 'Đọc hướng dẫn', otherLang: 'English',
+        read: 'Đọc hướng dẫn', guideEn: 'English', guideVi: 'Tiếng Việt', guideJa: '日本語',
         practical: 'Practical', all: 'All',
         generated: 'Theo guide', generatedHint: 'Tạo từ hướng dẫn, theo domain',
         practicalHint: 'Bộ câu hỏi theo tình huống',
         allHint: 'Ngân hàng câu hỏi theo domain',
-        soon: 'Sắp ra mắt', qLang: 'Ngôn ngữ câu hỏi',
+        soon: 'Sắp ra mắt', qLang: 'Ngôn ngữ câu hỏi', guideLanguage: 'Ngôn ngữ hướng dẫn',
         guideError: 'Không tải được hướng dẫn này. Hãy chắc chắn guides-data.js nằm cạnh index.html (tạo lại bằng build-questions-js.py).',
         refsTitle: 'Tài liệu tham khảo chính thức', refsDesc: 'Tài liệu và đặc tả mà nội dung thi dựa vào.',
         coursesTitle: 'Khóa học Anthropic miễn phí', coursesDesc: '13 khóa học và chứng chỉ miễn phí từ Anthropic Academy.',
@@ -107,11 +109,51 @@
           'ccdv-f': ['Claude Certified Developer - Foundations', 'Chứng chỉ lập trình viên, gồm Claude API và Claude Code.'],
           'ccdv-p': ['Claude Certified Developer - Professional', 'Kỳ thi lập trình viên cấp Professional.']
         }
+      },
+      ja: {
+        title: 'Claude 認定資格 学習ハブ',
+        intro: 'Anthropic の Claude 認定試験向けガイドと模擬試験です。各ガイドではトピック別に内容を解説し、試験ドメイン別に整理したうえで、試験対策、解答例、チェックリストを掲載しています。',
+        guidesTitle: 'ガイド',
+        guidesDesc: 'ガイドは英語、ベトナム語、日本語で利用できます。',
+        practiceTitle: '練習問題',
+        practiceDesc: '採点と合否判定付きの模擬試験に挑戦できます。1回につき最大60問がランダムに出題されます。',
+        footer: '公開されている試験ガイドに基づく学習教材です。Anthropic とは提携していません。',
+        read: 'ガイドを読む', guideEn: 'English', guideVi: 'Tiếng Việt', guideJa: '日本語',
+        practical: '実践問題', all: 'すべて',
+        generated: 'ガイド準拠', generatedHint: 'ガイドからドメイン別に作成',
+        practicalHint: 'シナリオ形式の問題',
+        allHint: 'ドメイン別の問題バンク',
+        soon: '近日公開', qLang: '問題の言語', guideLanguage: 'ガイドの言語',
+        guideError: 'ガイドを読み込めませんでした。guides-data.js が index.html と同じ場所にあることを確認してください（build-questions-js.py で再生成できます）。',
+        refsTitle: '公式資料', refsDesc: '試験内容の参考資料と仕様です。',
+        coursesTitle: 'Anthropic の無料コース', coursesDesc: 'Anthropic Academy の無料コースと修了証明書 13 件。',
+        chooseTest: 'テストを選択', allDomains: 'すべて（全ドメイン）', weighted: '試験のドメイン配分に基づくランダム出題', questions: '問', close: '閉じる',
+        loading: '問題を読み込んでいます…',
+        loadError: '問題を読み込めませんでした。questions-data.js が index.html と同じ場所にあることを確認してください（build-questions-js.py で再生成できます）。',
+        question: '問題', of: '/', answered: '回答済み',
+        selectOne: '1つ選択してください', selectN: n => `${n}つ選択してください（一部正解の得点なし）`,
+        prev: '前へ', next: '次へ', submit: 'テストを提出', quit: '終了',
+        confirmSubmit: n => `未回答の問題が ${n} 問あります。このまま提出しますか？`,
+        confirmQuit: 'テストを終了しますか？回答は失われます。',
+        result: '結果', pass: '合格', fail: '不合格',
+        score: '換算スコア', correct: '正解', passMark: `合格ライン: 100〜1000 点中 ${PASS_SCALED} 点`,
+        byDomain: 'ドメイン別', domain: 'ドメイン', review: '解答を確認',
+        onlyWrong: '不正解のみ表示', showAll: 'すべて表示',
+        yourAnswer: 'あなたの回答', correctAnswer: '正解', none: '未選択',
+        explanation: '解説', retake: 'もう一度挑戦', backHome: 'ホームに戻る',
+        certs: {
+          'cca-f': ['Claude Certified Architect - Foundations', 'アーキテクチャ、エージェント設計、ツール連携、Claude Code。'],
+          'ccao-f': ['Claude Certified Associate - Foundations', '非技術者向け: プロンプト、出力評価、ワークフロー、ガバナンス。'],
+          'ccar-p': ['Claude Certified Architect - Professional', 'プロフェッショナル向けアーキテクト試験。'],
+          'ccdv-f': ['Claude Certified Developer - Foundations', 'Claude API と Claude Code を扱う開発者向け認定資格。'],
+          'ccdv-p': ['Claude Certified Developer - Professional', 'プロフェッショナル向け開発者試験。']
+        }
       }
     };
 
     const CERTS = ['cca-f', 'ccao-f', 'ccar-p', 'ccdv-f', 'ccdv-p'];
-    // All question data and exam config come from questions-data.js (generated by build-questions-js.py).
+    // English/Vietnamese question data and exam config come from questions-data.js.
+    // Japanese question translations are loaded separately from questions-ja-data.js.
     const availableSets = cert => Object.keys((window.QUESTION_DATA || {})[cert] || {}).filter(s => (window.QUESTION_DATA[cert][s] || []).length);
     const countQuestions = (cert, set) => window.QUESTION_DATA[cert][set].reduce((s, d) => s + (d.questions || []).length, 0);
     const weightsFor = cert => ((window.CERT_CONFIG || {})[cert] || {}).weights;
@@ -136,20 +178,20 @@
     ].map(([group, title, url]) => ({ group, title, url }));
 
     const COURSES = [
-      ['claude-101', 'Claude 101', 'Learn Claude for everyday work. Core features and best practices.', 'Học dùng Claude cho công việc hằng ngày. Tính năng cốt lõi và thực hành tốt nhất.'],
-      ['ai-fluency-framework-foundations', 'AI Fluency: Framework & Foundations', 'The foundational thinking course.', 'Khóa học tư duy nền tảng.'],
-      ['introduction-to-agent-skills', 'Introduction to Agent Skills', 'Build, configure, and share Skills in Claude Code.', 'Xây dựng, cấu hình và chia sẻ Skills trong Claude Code.'],
-      ['claude-with-the-anthropic-api', 'Building with the Claude API', 'Function calling, tool use, streaming, SDKs, and production patterns.', 'Function calling, tool use, streaming, SDK và các mẫu triển khai production.'],
-      ['claude-code-in-action', 'Claude Code in Action', 'Integrate Claude Code into your dev workflow.', 'Tích hợp Claude Code vào quy trình phát triển của bạn.'],
-      ['introduction-to-model-context-protocol', 'Intro to Model Context Protocol', 'Build MCP servers and clients from scratch in Python.', 'Xây dựng MCP server và client từ đầu bằng Python.'],
-      ['model-context-protocol-advanced-topics', 'MCP: Advanced Topics', 'Sampling, notifications, file system access, and transport for production MCP servers.', 'Sampling, notifications, truy cập hệ thống tệp và transport cho MCP server production.'],
-      ['ai-fluency-for-students', 'AI Fluency for Students', 'AI skills for learning, career planning, and academic success.', 'Kỹ năng AI cho học tập, định hướng nghề nghiệp và thành công trong học thuật.'],
-      ['ai-fluency-for-educators', 'AI Fluency for Educators', 'For faculty and instructional designers applying AI Fluency into teaching.', 'Dành cho giảng viên và nhà thiết kế bài giảng áp dụng AI Fluency vào giảng dạy.'],
-      ['teaching-ai-fluency', 'Teaching AI Fluency', 'Teach and assess AI Fluency in instructor-led settings.', 'Giảng dạy và đánh giá AI Fluency trong các lớp có giảng viên.'],
-      ['ai-fluency-for-nonprofits', 'AI Fluency for Nonprofits', 'Increase organizational impact while staying mission-true.', 'Tăng tác động của tổ chức mà vẫn đúng sứ mệnh.'],
-      ['claude-in-amazon-bedrock', 'Claude with Amazon Bedrock', 'The full AWS accreditation course, now open to everyone.', 'Khóa học chứng nhận AWS đầy đủ, nay mở cho mọi người.'],
-      ['claude-with-google-vertex', "Claude with Google Cloud's Vertex AI", "Work with Claude through Google Cloud's Vertex AI, from setup to production.", 'Làm việc với Claude qua Vertex AI của Google Cloud, từ thiết lập đến production.']
-    ].map(([slug, title, en, vi]) => ({ url: `https://anthropic.skilljar.com/${slug}`, title, en, vi }));
+      ['claude-101', 'Claude 101', 'Learn Claude for everyday work. Core features and best practices.', 'Học dùng Claude cho công việc hằng ngày. Tính năng cốt lõi và thực hành tốt nhất.', 'Claude を日常業務で活用する方法と、主要機能やベストプラクティスを学びます。'],
+      ['ai-fluency-framework-foundations', 'AI Fluency: Framework & Foundations', 'The foundational thinking course.', 'Khóa học tư duy nền tảng.', 'AI Fluency の基本的な考え方を学ぶ入門コースです。'],
+      ['introduction-to-agent-skills', 'Introduction to Agent Skills', 'Build, configure, and share Skills in Claude Code.', 'Xây dựng, cấu hình và chia sẻ Skills trong Claude Code.', 'Claude Code の Skills の作成、設定、共有方法を学びます。'],
+      ['claude-with-the-anthropic-api', 'Building with the Claude API', 'Function calling, tool use, streaming, SDKs, and production patterns.', 'Function calling, tool use, streaming, SDK và các mẫu triển khai production.', 'Function calling、ツール利用、ストリーミング、SDK、本番環境向けの設計パターンを学びます。'],
+      ['claude-code-in-action', 'Claude Code in Action', 'Integrate Claude Code into your dev workflow.', 'Tích hợp Claude Code vào quy trình phát triển của bạn.', 'Claude Code を開発ワークフローに取り入れる方法を学びます。'],
+      ['introduction-to-model-context-protocol', 'Intro to Model Context Protocol', 'Build MCP servers and clients from scratch in Python.', 'Xây dựng MCP server và client từ đầu bằng Python.', 'Python で MCP サーバーとクライアントを一から構築します。'],
+      ['model-context-protocol-advanced-topics', 'MCP: Advanced Topics', 'Sampling, notifications, file system access, and transport for production MCP servers.', 'Sampling, notifications, truy cập hệ thống tệp và transport cho MCP server production.', '本番環境の MCP サーバーにおけるサンプリング、通知、ファイルシステムへのアクセス、トランスポートを学びます。'],
+      ['ai-fluency-for-students', 'AI Fluency for Students', 'AI skills for learning, career planning, and academic success.', 'Kỹ năng AI cho học tập, định hướng nghề nghiệp và thành công trong học thuật.', '学習、キャリア設計、学業で役立つ AI スキルを学びます。'],
+      ['ai-fluency-for-educators', 'AI Fluency for Educators', 'For faculty and instructional designers applying AI Fluency into teaching.', 'Dành cho giảng viên và nhà thiết kế bài giảng áp dụng AI Fluency vào giảng dạy.', 'AI Fluency を授業に取り入れる教員やインストラクショナルデザイナー向けのコースです。'],
+      ['teaching-ai-fluency', 'Teaching AI Fluency', 'Teach and assess AI Fluency in instructor-led settings.', 'Giảng dạy và đánh giá AI Fluency trong các lớp có giảng viên.', '講師主導の授業で AI Fluency を教え、評価する方法を学びます。'],
+      ['ai-fluency-for-nonprofits', 'AI Fluency for Nonprofits', 'Increase organizational impact while staying mission-true.', 'Tăng tác động của tổ chức mà vẫn đúng sứ mệnh.', '組織の使命を大切にしながら、活動の効果を高める方法を学びます。'],
+      ['claude-in-amazon-bedrock', 'Claude with Amazon Bedrock', 'The full AWS accreditation course, now open to everyone.', 'Khóa học chứng nhận AWS đầy đủ, nay mở cho mọi người.', 'AWS 認定向けの包括的なコースを、どなたでも受講できます。'],
+      ['claude-with-google-vertex', "Claude with Google Cloud's Vertex AI", "Work with Claude through Google Cloud's Vertex AI, from setup to production.", 'Làm việc với Claude qua Vertex AI của Google Cloud, từ thiết lập đến production.', 'Google Cloud の Vertex AI を通じて、セットアップから本番環境まで Claude を利用する方法を学びます。']
+    ].map(([slug, title, en, vi, ja]) => ({ url: `https://anthropic.skilljar.com/${slug}`, title, en, vi, ja }));
 
     let lang = getLang();
     let state = { view: 'home' };
@@ -158,12 +200,12 @@
       let l = null;
       try { l = localStorage.getItem(STORAGE_KEY); } catch (e) {}
       if (SUPPORTED.includes(l)) return l;
-      return (navigator.language || 'en').toLowerCase().startsWith('vi') ? 'vi' : 'en';
+      const browserLang = (navigator.language || 'en').toLowerCase();
+      return browserLang.startsWith('vi') ? 'vi' : browserLang.startsWith('ja') ? 'ja' : 'en';
     }
     function setLang(l) {
       lang = l;
       try { localStorage.setItem(STORAGE_KEY, l); } catch (e) {}
-      if (state.view === 'guide') state.guide.lang = l;
       render();
     }
 
@@ -214,10 +256,13 @@
     function loadSet(cert, set, paper) {
       const docs = getDocs(cert, set);
       const viDocs = (window.QUESTION_DATA_VI && window.QUESTION_DATA_VI[cert] && window.QUESTION_DATA_VI[cert][set]) || [];
+      const jaDocs = (window.QUESTION_DATA_JA && window.QUESTION_DATA_JA[cert] && window.QUESTION_DATA_JA[cert][set]) || [];
       const norm = n => (docs[n].questions || []).map((q, k) => {
         const item = normalize(q, `${set}${n}`, docs[n].domain);
         const vq = viDocs[n] && viDocs[n].questions && viDocs[n].questions[k];
         if (vq) { item.vi = normalize(vq, `${set}${n}`, viDocs[n].domain); item.vi.correct = item.correct; }
+        const jq = jaDocs[n] && jaDocs[n].questions && jaDocs[n].questions[k];
+        if (jq) { item.ja = normalize(jq, `${set}${n}`, jaDocs[n].domain); item.ja.correct = item.correct; }
         return item;
       });
       if (paper === 'all') return docs.flatMap((_, n) => norm(n));
@@ -236,13 +281,16 @@
       return norm(+paper);
     }
     // question language is independent of the UI language and is not persisted
-    const LQ = q => (state.qlang === 'vi' && q.vi) ? q.vi : q;
-    const hasVi = () => !!(state.questions && state.questions.some(q => q.vi));
+    const LQ = q => (state.qlang !== 'en' && q[state.qlang]) ? q[state.qlang] : q;
+    const questionLanguages = () => ['en', 'vi', 'ja'].filter(language =>
+      language === 'en' || !!(state.questions && state.questions.some(q => q[language])));
     function qLangToggle(t) {
-      if (!hasVi()) return '';
-      const btn = (v, label) => `<button data-qlang="${v}" class="px-2.5 py-1 ${state.qlang === v ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'} ${v === 'vi' ? 'border-l border-slate-300' : ''}">${label}</button>`;
+      const languages = questionLanguages();
+      if (languages.length < 2) return '';
+      const labels = { en: 'EN', vi: 'VI', ja: 'JA' };
+      const btn = (v, i) => `<button data-qlang="${v}" class="px-2.5 py-1 ${state.qlang === v ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'} ${i ? 'border-l border-slate-300' : ''}">${labels[v]}</button>`;
       return `<span class="inline-flex items-center gap-2 text-xs text-slate-500" title="${t.qLang} (L)">${t.qLang} <kbd class="px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 font-mono text-[10px]">L</kbd>
-        <span class="inline-flex rounded-md border border-slate-300 overflow-hidden">${btn('en', 'EN')}${btn('vi', 'VI')}</span></span>`;
+        <span class="inline-flex rounded-md border border-slate-300 overflow-hidden">${languages.map(btn).join('')}</span></span>`;
     }
     function shuffle(a) {
       a = [...a];
@@ -284,15 +332,17 @@
     function viewHome(t) {
       const guides = CERTS.map(id => {
         const [name, desc] = t.certs[id];
-        const primary = lang === 'vi' ? 'guide-vi.md' : 'guide.md';
-        const other = lang === 'vi' ? 'guide.md' : 'guide-vi.md';
+        const guideLangs = [
+          ['en', t.guideEn],
+          ['vi', t.guideVi],
+          ['ja', t.guideJa]
+        ];
         return `<div class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col">
           <span class="text-xs font-mono font-semibold text-indigo-600">${id.toUpperCase()}</span>
           <h3 class="mt-1 font-semibold text-slate-900">${name}</h3>
           <p class="mt-2 text-sm text-slate-600 flex-1">${desc}</p>
-          <div class="mt-4 flex gap-2 text-sm">
-            <button data-guide="${id}|${lang}" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.read}</button>
-            <button data-guide="${id}|${lang === 'vi' ? 'en' : 'vi'}" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">${t.otherLang}</button>
+          <div class="mt-4 flex flex-wrap gap-2 text-sm">
+            ${guideLangs.map(([guideLang, label]) => `<button data-guide="${id}|${guideLang}" class="px-3 py-1.5 rounded-lg ${guideLang === lang ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-slate-300 hover:bg-slate-100'}">${guideLang === lang ? t.read : label}</button>`).join('')}
           </div></div>`;
       }).join('');
 
@@ -450,10 +500,11 @@
     function render() {
       const t = T[lang];
       document.documentElement.lang = lang;
+      document.title = t.title;
       document.getElementById('footer').textContent = t.footer;
       document.querySelectorAll('[data-lang-btn]').forEach(b => {
         const on = b.dataset.langBtn === lang;
-        b.className = 'px-3 py-1.5 ' + (b.dataset.langBtn === 'vi' ? 'border-l border-slate-300 ' : '') +
+        b.className = 'px-3 py-1.5 ' + (b.dataset.langBtn !== 'en' ? 'border-l border-slate-300 ' : '') +
           (on ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100');
         b.setAttribute('aria-pressed', on);
       });
@@ -488,10 +539,23 @@
       const g = state.guide;
       const md = window.GUIDE_DATA && window.GUIDE_DATA[g.cert] && window.GUIDE_DATA[g.cert][g.lang];
       const back = `<button data-home class="text-sm text-indigo-600 hover:underline">← ${t.backHome}</button>`;
-      if (!md) return `${back}<p class="mt-4 text-red-700">${t.guideError}</p>`;
-      return `<div class="space-y-4">${back}
+      const controls = `<div class="flex flex-wrap items-center justify-between gap-3">${back}${guideLangToggle(t)}</div>`;
+      if (!md) return `<div class="space-y-4">${controls}<p class="text-red-700">${t.guideError}</p></div>`;
+      return `<div class="space-y-4">${controls}
         <article id="guideBody" class="prose prose-slate max-w-none prose-pre:bg-slate-900 prose-code:before:content-none prose-code:after:content-none prose-code:bg-slate-100 prose-code:px-1 prose-code:rounded">${renderMarkdown(md)}</article>
         ${back}</div>`;
+    }
+    const GUIDE_LANGUAGES = ['en', 'vi', 'ja'];
+    const guideLanguages = () => GUIDE_LANGUAGES.filter(language =>
+      !!(window.GUIDE_DATA && window.GUIDE_DATA[state.guide.cert] && window.GUIDE_DATA[state.guide.cert][language]));
+    function guideLangToggle(t) {
+      const languages = guideLanguages();
+      if (languages.length < 2) return '';
+      const labels = { en: t.guideEn, vi: t.guideVi, ja: t.guideJa };
+      return `<span class="inline-flex items-center gap-2 text-xs text-slate-500" title="${t.guideLanguage} (L)">${t.guideLanguage} <kbd class="px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 font-mono text-[10px]">L</kbd>
+        <span class="inline-flex rounded-md border border-slate-300 overflow-hidden">${languages.map((language, i) =>
+          `<button type="button" data-guide-lang="${language}" aria-pressed="${state.guide.lang === language}" class="px-2.5 py-1 ${state.guide.lang === language ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'} ${i ? 'border-l border-slate-300' : ''}">${labels[language]}</button>`
+        ).join('')}</span></span>`;
     }
     function openGuide(cert, glang) {
       state = { view: 'guide', guide: { cert, lang: glang } };
@@ -511,8 +575,8 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
-      const m = href.match(/(?:\.\.\/)?(cca-f|ccao-f|ccar-p|ccdv-f|ccdv-p)\/(guide(?:-vi)?)\.md/);
-      if (m) openGuide(m[1], m[2] === 'guide-vi' ? 'vi' : 'en');
+      const m = href.match(/(?:\.\.\/)?(cca-f|ccao-f|ccar-p|ccdv-f|ccdv-p)\/(guide(?:-vi|-ja)?)\.md/);
+      if (m) openGuide(m[1], m[2] === 'guide-vi' ? 'vi' : m[2] === 'guide-ja' ? 'ja' : 'en');
     }, true);
 
     function goHome() { state = { view: 'home' }; render(); window.scrollTo(0, 0); }
@@ -520,10 +584,19 @@
     // Hotkey "L": toggle the question language while taking or reviewing a test
     document.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'l') return;
+      if (state.view === 'guide') {
+        const languages = guideLanguages();
+        if (languages.length < 2) return;
+        e.preventDefault();
+        state.guide.lang = languages[(languages.indexOf(state.guide.lang) + 1) % languages.length];
+        render();
+        return;
+      }
       if (state.view !== 'quiz' && state.view !== 'result') return;
-      if (!hasVi()) return;
+      const languages = questionLanguages();
+      if (languages.length < 2) return;
       e.preventDefault();
-      state.qlang = state.qlang === 'vi' ? 'en' : 'vi';
+      state.qlang = languages[(languages.indexOf(state.qlang) + 1) % languages.length];
       render();
     });
 
@@ -535,6 +608,7 @@
       const d = el.dataset;
       if (d.langBtn) return setLang(d.langBtn);
       if (d.qlang) { state.qlang = d.qlang; return render(); }
+      if (d.guideLang && state.view === 'guide') { state.guide.lang = d.guideLang; return render(); }
       if (d.guide) { const [c, l] = d.guide.split('|'); return openGuide(c, l); }
       if (el.id === 'homeLink' || 'home' in d) return goHome();
       if (d.start) { const [c, s] = d.start.split('|'); state.modal = { cert: c, set: s }; return render(); }

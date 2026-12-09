@@ -1,0 +1,572 @@
+source: maro-v1
+questions:
+- id: maro-405
+  stem: A user sends an ambiguous first message to your application. What is the ideal response strategy?
+  options:
+  - Create a new playlist immediately based on best interpretation
+  - Ask one targeted clarifying question
+  - Play popular tracks immediately and offer to adjust
+  - Start a multi-step preference configuration
+  correct:
+  - B
+  explanation: A single, targeted clarifying question resolves ambiguity with minimal friction. Guessing (A, C) risks delivering the wrong result. Multi-step configuration (D) is overly heavy for a single ambiguous request.
+- id: maro-406
+  stem: When a user's message contains implicit signals about their expertise level (e.g., using technical jargon or asking basic questions), how should the system adapt?
+  options:
+  - Ask a clarifying question about their expertise when unclear
+  - Follow a general principle of matching their level, with one safety conditional for consequential actions
+  - Implement a pre-conversation intake form
+  - Add conditional branches in the prompt for each expertise level
+  correct:
+  - B
+  explanation: Matching implicit expertise signals with a safety conditional for consequential actions (e.g., "confirm before executing destructive operations regardless of expertise level") provides adaptive behavior without over-engineering. Explicit questions (A) are unnecessary when signals are clear. Intake forms (C) add friction. Multiple conditional branches (D) are brittle.
+- id: maro-407
+  stem: Where should persistent behavior guidelines and constraints for an AI agent be placed?
+  options:
+  - In the first assistant message of each conversation
+  - In environment variables accessible to the runtime
+  - Prepended to each user message
+  - In the system prompt
+  correct:
+  - D
+  explanation: The system prompt is the designated location for persistent behavioral constraints that apply throughout the entire conversation. It has the highest authority level and frames all subsequent interactions. First assistant messages (A) can be ignored. Environment variables (B) don't influence model behavior. Prepending to user messages (C) adds redundant tokens.
+- id: maro-408
+  stem: Your RAG system retrieves relevant documents for each query, but in longer conversations the retrieved context crowds out conversation history. What is the best approach to maintain conversational coherence?
+  options:
+  - Compress RAG results into a one-line summary
+  - Use a sliding window keeping only the last 2-3 query-response pairs alongside RAG results
+  - Prioritize RAG results over conversation history
+  - Apply semantic deduplication across RAG and history
+  correct:
+  - B
+  explanation: A sliding window of recent exchanges maintains conversational coherence (the user can reference prior answers) while leaving room for fresh RAG context. Compressing RAG (A) loses the detail that makes retrieval valuable. Prioritizing RAG over history (C) breaks conversation flow. Deduplication (D) may remove legitimately repeated concepts.
+- id: maro-409
+  stem: You update your agent's system prompt between versions. Existing conversations that were started with the old prompt now show contradictions when resumed. What is the best solution?
+  options:
+  - Add a transition message explaining the update to users
+  - Version prompts per conversation — each conversation retains the prompt version it started with
+  - Add instructions to the prompt about maintaining consistency
+  - Regenerate all summaries from previous conversations
+  correct:
+  - B
+  explanation: Versioning prompts per conversation ensures continuity within each conversation while allowing new conversations to use updated prompts. Transition messages (A) acknowledge but don't solve contradictions. Consistency instructions (C) can't override contradicting source instructions. Regenerating summaries (D) is expensive and may introduce new inconsistencies.
+- id: maro-410
+  stem: A research assistant helps users analyze academic papers over multiple sessions. Users report that precise numerical details (p-values, sample sizes, specific measurements) from earlier sessions are lost or generalized. What approach preserves precision?
+  options:
+  - A structured database of key facts extracted from each paper
+  - Re-inject relevant paper sections when precision loss is detected
+  - Keep methodology and results sections permanently in context
+  - Use higher-fidelity summaries with more detail
+  correct:
+  - A
+  explanation: A structured database of key facts (paper ID, finding, exact value, page reference) provides persistent, precise storage that doesn't degrade through summarization. Re-injection (B) is reactive and may be too late. Permanent sections (C) don't scale across papers. Higher-fidelity summaries (D) still lose precision over time as they're recursively summarized.
+- id: maro-411
+  stem: A customer support session has grown to 50+ turns. What is the most effective context management strategy to maintain quality while controlling costs?
+  options:
+  - Increase the context window to 50 message pairs
+  - Use separate summarization API calls between turns
+  - 'Hybrid approach: summarize older messages while keeping the most recent 5-10 turns verbatim'
+  - Vector similarity search over the full conversation
+  correct:
+  - C
+  explanation: The hybrid approach preserves recent context verbatim (maintaining conversational flow and precise details) while summarizing older content (controlling token growth). Fixed large windows (A) still hit limits. Separate summarization calls (B) add latency and cost. Vector search (D) adds infrastructure complexity for a single-session problem.
+- id: maro-412
+  stem: Users report that the assistant's responses have repetitive, formulaic openings ("I'd be happy to help with that!"). What is the most effective fix?
+  options:
+  - Post-processing to strip common opening phrases
+  - System prompt instruction specifying prohibited phrases and preferred style
+  - Append a partial assistant message that starts the response differently
+  - Lower the temperature parameter
+  correct:
+  - B
+  explanation: System prompt instructions are the most direct and maintainable way to control response style. Specifying prohibited phrases and preferred alternatives gives the model clear guidance. Post-processing (A) is a band-aid. Partial assistant messages (C) work but are inflexible. Temperature (D) affects randomness, not style.
+- id: maro-413
+  stem: Your agent's behavior starts drifting from instructions around turn 25-30 in long conversations. What is the most effective mitigation?
+  options:
+  - Start a new session after 20 turns
+  - Reinforce critical guidelines at periodic breakpoints in the conversation
+  - Move guidelines from system prompt to the first user message
+  - Regenerate responses until they conform
+  correct:
+  - B
+  explanation: Periodic reinforcement of critical guidelines (e.g., inserting reminder content at regular intervals) counteracts attention degradation without disrupting the conversation. Forced new sessions (A) lose context. Moving to user messages (C) reduces authority. Regeneration (D) is expensive and doesn't address the root cause.
+- id: maro-414
+  stem: A session has reached 78K tokens. The application needs to maintain factual accuracy while managing context length. What is the optimal strategy?
+  options:
+  - Summarize the entire history into one condensed block
+  - Move everything to external semantic search storage
+  - Maintain structured key facts separately, plus a summary of older context, plus the most recent turns verbatim
+  - Apply sliding window to only keep the last N messages
+  correct:
+  - C
+  explanation: A three-tier approach (structured facts for precision, summaries for older context, verbatim recent turns for conversational flow) balances accuracy, context size, and natural interaction. Full summarization (A) loses precision. External storage (B) adds latency. Sliding windows (D) lose older context entirely.
+- id: maro-415
+  stem: Your chatbot asks too many clarifying questions, making interactions feel interrogative. Users abandon conversations. What is the best fix?
+  options:
+  - Hard-limit clarifying questions to one per turn
+  - Pre-define default interpretations for common ambiguous inputs
+  - Add a preprocessing ambiguity classifier
+  - Instruct the model to make reasonable assumptions, state them explicitly, and offer to adjust
+  correct:
+  - D
+  explanation: Making assumptions while being transparent about them (and offering adjustment) moves the conversation forward while giving users an escape hatch. Hard limits (A) are inflexible — some turns genuinely need clarification. Defaults (B) are rigid. Classifiers (C) add complexity without improving the interaction.
+- id: maro-416
+  stem: You need to extract menu items from restaurant images with consistent formatting (price format, category names, dietary labels). How do you ensure format consistency?
+  options:
+  - A strict schema with normalization rules explained in the prompt
+  - Extract as-is and normalize in post-processing
+  - Make separate API calls per field
+  - Multiple extraction attempts with majority voting
+  correct:
+  - A
+  explanation: Combining a strict output schema with explicit normalization rules in the prompt (e.g., "always format prices as $X.XX", "use these category labels") gives the model clear expectations for consistent output. Post-processing (B) shifts complexity. Separate calls (C) lose context between fields. Voting (D) is expensive and doesn't address root cause.
+- id: maro-417
+  stem: Your document processing system receives a mix of urgent (SLA < 1 hour) and standard (SLA < 24 hours) documents. How do you optimize cost while meeting both SLAs?
+  options:
+  - Queue everything in hourly batches
+  - Submit all to the Batch API with custom_ids for tracking
+  - Route standard documents to the Batch API and urgent documents to the Messages API
+  - Process everything through the real-time Messages API
+  correct:
+  - C
+  explanation: Routing by urgency lets you capture the Batch API's 50% cost savings on standard documents while ensuring urgent documents meet their tight SLA via the real-time API. Hourly batches (A) violate the 1-hour SLA. All-batch (B) risks SLA violations for urgent items. All-realtime (D) sacrifices cost savings unnecessarily.
+- id: maro-418
+  stem: A batch processing job for document extraction partially fails — 20 of 200 documents fail. What is the most efficient recovery strategy?
+  options:
+  - Increase max_tokens and resubmit the entire batch
+  - Resubmit the entire batch with a larger model
+  - Resubmit only the 20 failures, chunked into smaller pieces if needed
+  - Reprocess the full set with prompt caching enabled
+  correct:
+  - C
+  explanation: Resubmitting only failures is the most efficient approach — it minimizes redundant processing. Chunking large documents that failed due to size addresses the likely cause. Resubmitting everything (A, B, D) wastes resources on the 180 that already succeeded.
+- id: maro-419
+  stem: Your extraction pipeline produces inconsistent results for a specific field — sometimes it formats materials lists as comma-separated, sometimes as JSON arrays, sometimes as bullet points. What is the most effective fix?
+  options:
+  - Make the field required with stricter validation
+  - Switch to a more capable model tier
+  - Set temperature to 0
+  - Add few-shot examples showing the exact desired format
+  correct:
+  - D
+  explanation: Few-shot examples demonstrating the exact desired output format are the most effective technique for achieving format consistency. Seeing concrete examples makes the requirement unambiguous. Required fields (A) don't fix format. Model upgrades (B) may not address format issues. Temperature 0 (C) affects randomness but doesn't guarantee a specific format.
+- id: maro-420
+  stem: A contract extraction system must handle amendments that supersede original terms. The same field might have different values in the base contract and an amendment. How should the schema handle this?
+  options:
+  - A schema that captures multiple values with metadata indicating source and effective date
+  - Post-extraction pattern matching to detect conflicts
+  - Preprocess to remove superseded sections before extraction
+  - Prompt instructions to always prioritize the amendment
+  correct:
+  - A
+  explanation: Capturing multiple values with source metadata (document section, date, amendment number) preserves the full picture and lets downstream systems resolve conflicts with business logic. Preprocessing (C) may incorrectly remove relevant context. Simple prioritization (D) may not handle partial amendments. Pattern matching (B) is reactive and error-prone.
+- id: maro-421
+  stem: Your real estate extraction schema has a property_type enum (house, apartment, condo, townhouse). Users submit listings for "tiny home", "houseboat", and "converted church". How do you handle this?
+  options:
+  - Change property_type to a freeform string field
+  - Add "other" to the enum with a companion property_type_detail field
+  - Continuously expand the enum as new types appear
+  - Use few-shot examples to map unusual types to existing enum values
+  correct:
+  - B
+  explanation: An "other" enum value with a detail field handles unexpected types gracefully while maintaining schema structure. Freeform strings (A) lose the benefits of enumeration. Continuous expansion (C) requires constant schema updates. Force-mapping (D) loses information about the actual property type.
+- id: maro-422
+  stem: Your event extraction system occasionally fabricates metadata (venue capacity, ticket prices) that wasn't in the source document. What is the most effective fix?
+  options:
+  - Make all metadata fields required
+  - Add a prompt instruction to return null for any field not explicitly stated in the source
+  - Switch to a more capable model tier
+  - Add a separate verification LLM call for each extraction
+  correct:
+  - B
+  explanation: Explicit instructions to return null for unstated information directly addresses hallucination by giving the model permission to indicate absence. Required fields (A) might force fabrication. Model upgrades (C) may help but don't guarantee the behavior. Verification calls (D) are expensive and may also hallucinate.
+- id: maro-423
+  stem: You have 10,000 legacy contracts to extract structured data from. You need to optimize both the prompt and cost. What is the most efficient approach?
+  options:
+  - Submit all 10,000 to the Batch API, iterate on failures
+  - Process all through the real-time API for immediate feedback
+  - Process a representative sample via real-time API to optimize the prompt, then batch all 10,000
+  - Submit sequential small batches, refining the prompt between each
+  correct:
+  - C
+  explanation: Optimizing on a sample first ensures you have a well-tuned prompt before committing to the full batch — avoiding expensive re-runs. Sequential refinement (D) is slow and doesn't capture the 50% batch savings effectively. All-batch first (A) risks high failure rates with an unoptimized prompt. All-realtime (B) is maximally expensive.
+- id: maro-424
+  stem: What technique most reliably ensures Claude's extraction output conforms to a specific schema?
+  options:
+  - Regex parsing of JSON output with retry on format failure
+  - Using a tool with an input_schema that matches your desired output structure
+  - 'Two-pass approach: extract freely first, then format in a second call'
+  - Detailed JSON format instructions in the prompt
+  correct:
+  - B
+  explanation: Tool use with input_schema leverages Claude's built-in tool calling mechanism, which is specifically trained to produce structured output matching the schema. This is more reliable than prompt-only approaches (D), less complex than regex parsing (A), and more efficient than two-pass approaches (C).
+- id: maro-425
+  stem: A skills extraction system produces inconsistent results — sometimes extracting "Python programming" and "Python" as separate skills, sometimes combining them. What is the most effective fix?
+  options:
+  - Post-extraction normalization and deduplication
+  - Few-shot examples demonstrating deduplication and normalization rules
+  - Hard constraints limiting output to 10-20 skills maximum
+  - Rich schema with metadata per skill (category, proficiency, years)
+  correct:
+  - B
+  explanation: Few-shot examples showing how to handle duplicates and normalize variations (e.g., showing "Python programming" → "Python") teach the model the expected behavior directly. Post-processing (A) shifts complexity. Hard limits (C) might miss skills. Rich schemas (D) don't address the duplication problem.
+- id: maro-426
+  stem: An engineering specification has conflicting dimensions — the text says "10mm" but the specifications table says "12mm". How should the extraction system handle this?
+  options:
+  - Array capturing all values with their source locations
+  - conflict_detected boolean flag only
+  - Schema validation requiring the model to resolve conflicts
+  - Prompt instructions to prioritize the detailed specifications table over body text
+  correct:
+  - D
+  explanation: Clear prioritization rules (specifications table > body text) give the model a deterministic resolution strategy, which is most useful for downstream systems that need a single value. Capturing all values (A) pushes resolution downstream. Boolean flags (B) don't help resolve the conflict. Forcing the model to resolve (C) may produce unreliable results without clear rules.
+- id: maro-427
+  stem: An extraction system for product reviews needs to handle ambiguous text where sentiment or specific pros/cons are unclear. How should the schema accommodate this?
+  options:
+  - Allow null for pros/cons arrays, and add "unclear" as a valid sentiment option
+  - Make all fields optional with a "neutral" sentiment default
+  - Add extraction_confidence scores per field
+  - Use empty arrays for missing pros/cons with unclear as a sentiment option
+  correct:
+  - A
+  explanation: Allowing null explicitly signals "couldn't determine" (different from empty array meaning "none found"), and "unclear" as a sentiment value acknowledges genuine ambiguity rather than forcing a classification. Optional fields (B) lose the distinction. Confidence scores (C) add complexity. Empty arrays (D) conflate "none" with "unknown".
+- id: maro-428
+  stem: Which documents should be routed to human review in an extraction pipeline?
+  options:
+  - Documents where extraction confidence is low or source material is ambiguous
+  - A random 5% sample of all documents
+  - Documents that caused downstream processing failures
+  - Documents routed based on entity type (e.g., all contracts go to legal review)
+  correct:
+  - A
+  explanation: Routing based on confidence and ambiguity targets human attention where it's most needed — on documents the system is uncertain about. Random sampling (B) catches systematic issues but misses targeted failures. Downstream failures (C) are reactive. Entity-type routing (D) doesn't account for extraction difficulty.
+- id: maro-429
+  stem: Your document processing SLA requires all documents submitted before noon to be processed by end of day. Processing time for the Batch API can be up to 24 hours. How do you ensure SLA compliance?
+  options:
+  - Use the real-time API exclusively for SLA compliance
+  - Submit one batch at end of day
+  - Submit batches every 4 hours throughout the day
+  - Submit batches every 6 hours
+  correct:
+  - C
+  explanation: Submitting every 4 hours ensures documents submitted before noon will be in a batch by noon at the latest, and the 24-hour processing window completes well within the end-of-day SLA. Every 6 hours (D) risks SLA violation for noon submissions. End-of-day batch (B) doesn't finish until the next day. All-realtime (A) is unnecessarily expensive.
+- id: maro-563
+  stem: In the Claude Agent SDK agentic loop, what does a `stop_reason` value of `"tool_use"` indicate, and what should the agent do in response?
+  options:
+  - The agent has completed its task successfully and should terminate the loop.
+  - The model wants to invoke one or more tools; the agent should execute the requested tools and return results to continue the loop.
+  - An error occurred during tool execution and the agent should restart the entire conversation.
+  - The context window is full and the agent should summarize previous messages before continuing.
+  correct:
+  - B
+  explanation: '`stop_reason: "tool_use"` means the model has decided to call one or more tools and is waiting for their results. The agent must execute all requested tool calls, collect the results, append them to the conversation, and send the updated conversation back to the model to continue the loop. This is the fundamental mechanism of the agentic loop — the loop only terminates when `stop_reason` is `"end_turn"` (or an error stop reason).'
+- id: maro-564
+  stem: What is the correct mechanism for the coordinator to spawn and communicate with the search subagent in the Claude Agent SDK?
+  options:
+  - The coordinator sends a natural language message in the conversation saying "Please search for X" and waits for the subagent to respond.
+  - The coordinator directly calls the subagent's tools by name using the same tool-calling mechanism it uses for its own tools.
+  - The coordinator invokes the Task tool, passing the subagent's definition and a fully specified prompt containing all necessary context for the search task.
+  - The coordinator sends an HTTP request to the subagent's MCP endpoint with the task specification as the request body.
+  correct:
+  - C
+  explanation: The Task tool is the Claude Agent SDK's mechanism for spawning subagents. The coordinator calls Task with the subagent's `AgentDefinition` and a prompt that must include all context the subagent needs — because subagents do NOT automatically inherit the coordinator's conversation history. The coordinator then receives the subagent's complete output as a tool result and can use it in subsequent reasoning.
+- id: maro-565
+  stem: A coordinator agent has conducted extensive research and built up a rich conversation history. It now needs to delegate a synthesis task to a subagent. Which statement about the subagent's access to that conversation history is correct?
+  options:
+  - The subagent automatically inherits the coordinator's full conversation history, so no special context passing is required.
+  - The subagent receives a read-only snapshot of the coordinator's last 10 messages by default.
+  - Subagents do not inherit any conversation history from their parent; all necessary context must be explicitly included in the Task tool prompt.
+  - The coordinator must first summarize its conversation into a special "context handoff" format before the subagent can access any information.
+  correct:
+  - C
+  explanation: 'Subagents are stateless and isolated — they start with only what is explicitly passed in their Task prompt. This is a critical architectural fact: if the coordinator has discovered key findings that the synthesis subagent needs, those findings must be explicitly serialized into the Task prompt. Assuming automatic context inheritance is a common and costly mistake that results in subagents operating with incomplete information, producing poor outputs.'
+- id: maro-566
+  stem: Which of the following agentic loop termination strategies is considered an anti-pattern and why?
+  options:
+  - Terminating the loop when `stop_reason` equals `"end_turn"`, because this misses tool call results.
+  - Using natural language conditions in the system prompt (e.g., "stop when you have found 3 sources") to control termination, because model compliance is not guaranteed.
+  - Terminating the loop when no tool calls are present in the model's response, because this can cause premature termination.
+  - Checking `stop_reason` on every iteration because it introduces unnecessary latency.
+  correct:
+  - B
+  explanation: 'Relying on natural language conditions in a system prompt for termination is an anti-pattern because LLM compliance with such instructions is probabilistic — the model may not follow the instruction precisely, particularly in complex scenarios. Correct termination must be based on programmatic checks of `stop_reason`: continue when `"tool_use"`, stop when `"end_turn"`. Business rules (like "find 3 sources") should be validated programmatically in the orchestration layer, not left to the model to self-enforce.'
+- id: maro-567
+  stem: Claude model invocations are stateless — each API call is independent. In a multi-turn agentic workflow, how should persistent state (e.g., a running list of items found so far) be managed?
+  options:
+  - State is automatically stored in Claude's server-side memory between API calls and retrieved using a session ID.
+  - State must be maintained by the orchestration layer (your application code) and explicitly included in every subsequent message to the model.
+  - State can be stored in the model's system prompt, which persists across all turns of a conversation automatically.
+  - The model maintains internal memory for the duration of a session using a special `session_state` parameter in the API request.
+  correct:
+  - B
+  explanation: 'Claude has no server-side memory between API calls. Each call receives the full conversation history as input and produces a response — nothing is stored on Anthropic''s servers between calls. Your application (the orchestration layer) is responsible for managing state: accumulating tool results, tracking progress, and including the relevant state in each API request. This is the fundamental statefulness responsibility in agentic systems.'
+- id: maro-568
+  stem: According to best practices, which condition should trigger the `escalate_to_human` tool?
+  options:
+  - Any time the customer uses negative sentiment or profanity in their message, as detected by keyword matching.
+  - When the customer explicitly requests human assistance, when the issue falls outside the agent's defined resolution capabilities, or when a high-value exception requires human judgment.
+  - After every third unsuccessful resolution attempt, regardless of the nature of the failure.
+  - When the agent's self-reported confidence score for its proposed solution falls below 70%.
+  correct:
+  - B
+  explanation: 'Escalation should be triggered by explicit, well-defined conditions: (1) the customer directly requests a human, (2) the issue type falls outside the agent''s defined resolution scope, or (3) the decision involves exceptions that require human judgment (e.g., high-value refunds above a threshold). These conditions are programmatically reliable. Sentiment analysis and self-reported confidence are poor escalation signals — sentiment can be aggressive for resolvable issues, and model confidence scores are poorly calibrated.'
+- id: maro-569
+  stem: What is the key difference between `PreToolUse` and `PostToolUse` hooks in the Claude Agent SDK, and what is each best suited for?
+  options:
+  - '`PreToolUse` fires after tool execution to log results; `PostToolUse` fires before to validate inputs. They can both modify the tool''s return value.'
+  - '`PreToolUse` fires before tool execution and can inspect/block the call; `PostToolUse` fires after and can inspect/transform the result. Neither can modify the original tool call parameters.'
+  - '`PreToolUse` is for read-only tools; `PostToolUse` is for tools that modify state. Using them on the wrong tool type causes runtime errors.'
+  - '`PreToolUse` fires before tool execution and can modify parameters or block the call; `PostToolUse` fires after and can inspect results but cannot modify them.'
+  correct:
+  - D
+  explanation: '`PreToolUse` hooks fire before a tool executes, allowing the hook to inspect input parameters, block the call (e.g., for compliance gating), or modify the parameters before they reach the tool. `PostToolUse` hooks fire after the tool returns its result, allowing inspection (e.g., audit logging, data normalization) but cannot change what the tool was called with — the tool has already executed. This ordering makes `PreToolUse` ideal for prerequisite enforcement and `PostToolUse` ideal for side effects and result processing.'
+- id: maro-570
+  stem: What constitutes a well-formed, production-safe termination condition for an agentic loop?
+  options:
+  - The loop terminates when the model's response contains the phrase "Task complete" or similar confirmation text.
+  - The loop terminates after a fixed maximum of 20 iterations to prevent runaway agents.
+  - The loop terminates when `stop_reason` is `"end_turn"` (programmatic signal), with a wall-clock timeout as a safety backstop.
+  - The loop terminates when the total token count across all messages exceeds 100,000 tokens.
+  correct:
+  - C
+  explanation: 'The correct termination pattern combines two elements: (1) `stop_reason: "end_turn"` as the primary signal — this is the model''s programmatic indication that it has finished and no more tool calls are needed; and (2) a wall-clock timeout as a safety backstop for cases where the loop runs unexpectedly long. Token count and iteration caps are arbitrary and unreliable; text-based detection of "task complete" is fragile and model-behavior-dependent.'
+- id: maro-571
+  stem: In a coordinator-subagent architecture, which agent should hold the retry logic when a subagent fails, and why?
+  options:
+  - The subagent should contain its own retry logic, since it has the most context about why the failure occurred.
+  - The coordinator should hold retry logic, since it manages the overall workflow and can decide whether to retry, use a fallback, or escalate based on the broader task context.
+  - Retry logic should be split evenly between the coordinator and subagent, with the subagent handling transient failures and the coordinator handling structural failures.
+  - Neither should contain retry logic; a separate retry orchestrator agent should be introduced for this purpose.
+  correct:
+  - B
+  explanation: 'Retry logic belongs in the coordinator (orchestrator) because it has the full task context needed to make intelligent recovery decisions: Is this subagent failure transient or structural? Should we retry the same subagent, try an alternative, skip this step with a documented gap, or escalate? Subagents should be stateless and focused on their specific task. Subagent-level retry creates hidden control flow that the coordinator cannot observe or override.'
+- id: maro-572
+  stem: A monorepo needs TypeScript-specific linting rules applied to all `.ts` files scattered across multiple directories, and Python-specific rules applied to all `.py` files. Which Claude Code mechanism correctly handles path-specific rules scoped by file type across the entire repo?
+  options:
+  - Create a single `.claude/CLAUDE.md` with all rules, and ask Claude to infer which rules apply based on the file extension it is editing.
+  - Create `frontend/CLAUDE.md` and `backend/CLAUDE.md`; Claude Code will infer file-type rules from the directory context.
+  - 'Create rule files in `.claude/rules/` (e.g., `typescript.md`, `python.md`) with YAML frontmatter specifying glob patterns (e.g., `globs: ["**/*.ts"]`); Claude Code applies each rule file only to matching paths.'
+  - Path-specific rules by file type are not supported; you must add file-type rules to every directory-level CLAUDE.md manually.
+  correct:
+  - C
+  explanation: 'The `.claude/rules/` directory enables path-scoped rules using YAML frontmatter with `globs` patterns. A file like `.claude/rules/typescript.md` with frontmatter `globs: ["**/*.ts"]` is automatically applied whenever Claude works on TypeScript files, regardless of which directory they are in. This is the correct mechanism for cross-directory, file-type-scoped rules. Directory-level CLAUDE.md files scope by location, not file type — they cannot target scattered `.ts` files across many directories.'
+- id: maro-573
+  stem: In a long Claude Code session with extensive conversation history, performance degrades and context limits approach. What is the recommended approach to manage this situation?
+  options:
+  - Start a completely new Claude Code session from scratch and re-explain the entire project context.
+  - Use `/compact` to intelligently summarize the conversation history while preserving key context, reducing token usage without losing important information.
+  - Delete the CLAUDE.md file to free up context tokens, then recreate it after the session.
+  - Switch to a model with a larger context window, which will automatically resolve the token limit issue.
+  correct:
+  - B
+  explanation: '`/compact` is Claude Code''s built-in command for context management in long sessions. It summarizes the conversation history intelligently, retaining the key decisions, code changes, and context needed to continue productively while significantly reducing token count. This is preferable to starting over (which loses all session context) or simply clearing (which loses everything).'
+- id: maro-574
+  stem: What distinguishes a Claude Code Agent Skill from a simple custom slash command, and when should you use each?
+  options:
+  - Agent Skills are defined in JSON; slash commands are defined in Markdown. Use JSON for complex workflows and Markdown for simple prompts.
+  - Agent Skills are reusable, multi-step workflows with their own system prompts, tool access, and context that can be invoked and composed; slash commands are simple prompt shortcuts. Use Skills for complex recurring workflows, slash commands for quick single-step tasks.
+  - There is no functional difference; Agent Skills and slash commands are two names for the same feature.
+  - Agent Skills run in a separate subprocess with isolated file system access; slash commands run in the main session. Skills are for security-sensitive operations.
+  correct:
+  - B
+  explanation: Agent Skills are complete, encapsulated workflows with their own system prompts, specific tool permissions, and defined behavior patterns. They represent reusable agentic capabilities (e.g., a "security review" skill or "refactor to tests" skill) that can be composed with other skills. Custom slash commands are simpler — they're prompt templates that expand into instructions for the current session. Use Skills for complex, multi-step recurring workflows; use slash commands for quick repeatable prompts.
+- id: maro-575
+  stem: What information is most appropriate and valuable to include in a project-level CLAUDE.md file?
+  options:
+  - User-specific API keys, database passwords, and authentication tokens for Claude to use during code generation.
+  - Build commands, test commands, architecture overview, coding conventions, key file locations, and team-specific patterns Claude should follow.
+  - A complete copy of the codebase so Claude has offline access to all files without needing to use the Read or Grep tools.
+  - A log of all previous Claude sessions and the decisions made in each session.
+  correct:
+  - B
+  explanation: 'Project-level `.claude/CLAUDE.md` should contain: build and test commands (so Claude runs them correctly), architectural overview (system design, key modules), coding conventions (style, patterns, naming), important file paths, and team-specific practices. For large projects, use the `@import` syntax to split context into multiple files (e.g., `@import ./docs/architecture.md`) keeping the main CLAUDE.md concise while including domain-specific detail on demand. This context saves Claude from rediscovering it every session.'
+- id: maro-576
+  stem: What is the semantic difference between Claude Code's `Write` and `Edit` built-in tools, and when should each be used?
+  options:
+  - '`Write` creates files larger than 1MB; `Edit` handles smaller files. The choice is automatic based on file size.'
+  - '`Write` completely overwrites a file''s content (or creates a new file); `Edit` makes targeted modifications to specific sections of an existing file.'
+  - '`Write` is for text files; `Edit` is for binary files. They cannot be used interchangeably.'
+  - '`Write` and `Edit` are identical in function; the naming is a stylistic choice with no behavioral difference.'
+  correct:
+  - B
+  explanation: '`Write` replaces the entire file content — it is used for creating new files or when the entire content needs to be replaced. `Edit` makes surgical, targeted changes to specific lines or blocks within an existing file without touching the rest. Using `Edit` is preferred for modifying existing files because it only sends the delta, is safer (less risk of accidentally overwriting unrelated content), and is more efficient. `Write` should be reserved for new files or complete rewrites.'
+- id: maro-577
+  stem: When using few-shot examples to guide Claude's output format, what is the recommended number of examples, and why?
+  options:
+  - 10 or more examples, because more examples always lead to better generalization and format adherence.
+  - 2 to 4 targeted, high-quality examples, because this is sufficient to establish the pattern without consuming excessive context tokens.
+  - Exactly 1 example, because a single clear example avoids pattern confusion.
+  - As many examples as possible up to the context limit, because Claude's pattern matching improves linearly with example count.
+  correct:
+  - B
+  explanation: '2 to 4 well-chosen, representative examples strike the optimal balance: they clearly establish the output pattern and edge case handling without consuming significant context tokens. More examples have diminishing returns — Claude is capable of generalizing from few examples. Critically, examples should be *targeted* (covering the specific patterns and edge cases you care about), not random. Poor-quality examples with many examples can actually mislead the model.'
+- id: maro-578
+  stem: What is the most reliable approach to guarantee Claude returns valid, schema-compliant JSON?
+  options:
+  - 'Add "IMPORTANT: Always return valid JSON" to the system prompt and include a JSON example.'
+  - Define a tool named `extract_invoice` with a JSON Schema that specifies all required fields and their types, then force Claude to respond by calling this tool.
+  - Use a JSON validator after Claude's response and ask Claude to fix any errors found.
+  - Switch to a larger Claude model, which will naturally produce more reliable JSON.
+  correct:
+  - B
+  explanation: 'Forcing Claude to respond via a tool call with a JSON Schema-defined input is the most reliable way to guarantee structured output. When Claude calls a tool, it must conform to the tool''s JSON Schema — the SDK validates this. This eliminates syntax errors entirely (invalid JSON fails validation before Claude can return it) and enforces required fields. This is the `tool_use` pattern for structured output: define a "dummy" tool that represents your schema, force tool use, extract the tool call arguments.'
+- id: maro-579
+  stem: What is the correct structure of a validation retry loop for structured output generation?
+  options:
+  - Generate output → if invalid, restart the entire conversation from the beginning with a new system prompt.
+  - Generate output → validate → if invalid, send specific error feedback (what failed and why) back to Claude in the same conversation → regenerate → repeat up to N times.
+  - Generate output → if invalid, increase the model's temperature setting and try again without explaining the error.
+  - Generate output → if invalid, use a smaller model to fix the JSON syntax, then return the fixed output.
+  correct:
+  - B
+  explanation: 'The validation retry loop follows this pattern: (1) generate output, (2) validate against schema/business rules, (3) if validation fails, send the specific validation error back to the model as a user message in the same conversation (e.g., "The total_amount field is missing. Please regenerate the response with all required fields."), (4) regenerate, (5) repeat up to a maximum number of attempts. Keeping the conversation context means Claude understands what it generated and what specifically needs to be fixed.'
+- id: maro-580
+  stem: What is the difference between syntax validation and semantic validation in structured output pipelines, and why do both matter?
+  options:
+  - Syntax validation checks grammar correctness; semantic validation checks spelling. Both are needed for polished output.
+  - Syntax validation verifies the output is valid JSON (parseable, correct types); semantic validation verifies the values make business sense (amounts are positive, dates are in range, required relationships hold). Both catch different failure modes.
+  - They are equivalent terms for the same process; using one automatically performs the other.
+  - Syntax validation is performed by the model; semantic validation is performed by the developer. Only one is needed at a time.
+  correct:
+  - B
+  explanation: 'Syntax validation checks structural correctness: is the JSON parseable? Are field types correct? Are required fields present? A response can pass syntax validation and still be semantically wrong. Semantic validation checks business logic: is the invoice total positive? Does the line items sum equal the total? Is the date in a valid range? Claude can produce syntactically valid JSON with semantically incorrect values. Production pipelines need both layers: syntax as a first gate, semantic as a second gate.'
+- id: maro-581
+  stem: A product team wants to use the Message Batches API to power their real-time customer chat interface to reduce API costs by 50%. Why is this a problematic design choice?
+  options:
+  - The Batches API does not support the Claude 3 model family and would require a model downgrade.
+  - The Batches API provides no guaranteed response latency — results can take up to 24 hours. Real-time chat requires sub-second responses, making Batches completely unsuitable.
+  - The Batches API has a minimum request size of 1,000 messages, making individual chat turns too expensive.
+  - The Batches API does not support system prompts, which are required for consistent chat persona.
+  correct:
+  - B
+  explanation: The Message Batches API's fundamental trade-off is cost savings in exchange for latency guarantees. Batch results may take anywhere from minutes to up to 24 hours, making it completely unsuitable for any interactive or real-time use case. A customer waiting 24 hours for a chat response is an unusable product. The 50% cost saving is attractive, but the architectural mismatch is disqualifying. Batches API is only appropriate for asynchronous, non-time-sensitive workloads.
+- id: maro-582
+  stem: When is it most effective to specify a persona or role for Claude using the system prompt rather than the first user message?
+  options:
+  - System prompt persona specification is only necessary when using Claude via API; the Claude.ai web interface handles personas automatically.
+  - System prompt persona specification is most effective when the role should apply consistently across all turns of a conversation, ensuring every response reflects that expertise without requiring repetition in each user turn.
+  - System prompt personas are weaker than user-turn personas because the model treats system prompts as lower priority.
+  - Personas should never be in system prompts; they belong in the first user message so the model can acknowledge the role before adopting it.
+  correct:
+  - B
+  explanation: System prompts are the correct place for persistent persona specification because they apply to the entire conversation — every response from the first turn onwards. If you specify a "senior security engineer" persona in the system prompt, Claude maintains that voice and expertise level throughout without you needing to remind it. User-turn persona specification would need to be repeated or would apply only to the response immediately following it.
+- id: maro-583
+  stem: What is the primary trade-off when requesting chain-of-thought reasoning from Claude?
+  options:
+  - Chain-of-thought always reduces accuracy because reasoning steps introduce more opportunities for errors.
+  - Chain-of-thought increases accuracy on complex reasoning tasks but also increases response latency and token consumption, making it unsuitable for latency-sensitive applications.
+  - Chain-of-thought only works with Claude 3 Opus and degrades performance on other model tiers.
+  - Chain-of-thought eliminates the need for few-shot examples, so using both simultaneously reduces performance.
+  correct:
+  - B
+  explanation: Chain-of-thought prompting (asking Claude to "think step by step" or show reasoning) improves accuracy on complex, multi-step reasoning tasks by allowing the model to work through logic incrementally. The trade-off is increased token output (longer responses with reasoning steps shown), which increases both cost and latency. For latency-sensitive applications like real-time chat, the latency increase may be unacceptable. For offline complex analysis tasks, the accuracy improvement is worth the cost.
+- id: maro-584
+  stem: When Claude decides which tool to call from a set of available tools, what is the primary factor it uses for tool selection?
+  options:
+  - The order in which tools are listed in the API request — Claude prefers tools listed first.
+  - The tool's function/variable name — Claude looks for names that semantically match the task.
+  - The tool's description field — Claude uses the description to understand the tool's purpose, appropriate use cases, and input requirements.
+  - The tool's parameter count — Claude prefers tools with fewer parameters to minimize complexity.
+  correct:
+  - C
+  explanation: Tool descriptions are the primary routing mechanism. Claude reads tool descriptions to understand what each tool does, when it should be used, what inputs it expects, and what it returns. A well-written description that clearly states the tool's purpose, use cases, input formats, and constraints leads to correct tool selection. A poorly written description — even with a perfectly named function — leads to incorrect tool selection or tool avoidance. Descriptions are more important than function names.
+- id: maro-585
+  stem: Where should the team MCP server be configured, and where should personal MCP servers be configured?
+  options:
+  - Both team and personal MCP servers should be in the user-level `~/.claude.json` to ensure they are always available.
+  - 'Team MCP server: project-level `.mcp.json` in the repository root (committed to version control, shared with the team). Personal MCP servers: user-level `~/.claude.json` (private, per-developer).'
+  - 'Both should be in the project-level `.mcp.json` to ensure consistency. Personal servers are identified by adding a `personal: true` flag.'
+  - MCP servers cannot be scoped; all configured servers are always available to all users on the machine.
+  correct:
+  - B
+  explanation: 'MCP scoping matches the use case: project-level `.mcp.json` (in the repo root, committed to git) is shared with everyone who clones the repo, making it ideal for team-shared tools like the internal database MCP server. User-level `~/.claude.json` is per-developer and private — ideal for personal tools (local dev scripts, personal database access) that shouldn''t be shared. This separation ensures team members don''t need to reconfigure shared servers and keeps personal tools private.'
+- id: maro-586
+  stem: When a tool execution fails, what does the official best practice for structured error responses include, and why is it important?
+  options:
+  - Throw a Python/JavaScript exception from the tool function; the agent SDK will automatically convert it to a recoverable tool result.
+  - 'Return a structured error result containing `isError: true`, an `errorCategory` (e.g., "transient", "validation", "permission"), and `isRetryable` flag, so the coordinator can make intelligent recovery decisions.'
+  - Return an empty string or null; the coordinator will detect missing output and trigger its default retry policy.
+  - Return a plausible-looking fabricated result to maintain workflow continuity and report the error in a separate log file.
+  correct:
+  - B
+  explanation: 'Structured error responses enable intelligent coordinator recovery. The `isError: true` flag signals programmatic failure. `errorCategory` classifies the failure type: "transient" (e.g., network timeout — retry makes sense), "validation" (bad input — retry without fixing input is useless), "permission" (access denied — retry is pointless without authorization change), "business" (business rule violation — escalate). `isRetryable` directly tells the coordinator whether to retry. Without this structure, the coordinator cannot distinguish an access failure from an empty valid result, and cannot choose the right recovery path.'
+- id: maro-587
+  stem: When designing tool results returned to Claude, when should you return plain text versus structured JSON?
+  options:
+  - Always return plain text; Claude cannot parse JSON in tool results.
+  - Always return structured JSON; plain text is never appropriate in tool results.
+  - Return structured JSON when the result has multiple distinct fields the model needs to reason about individually; return plain text when the result is a simple message or status that the model only needs to read as prose.
+  - Return plain text for all tools under 100 tokens; return JSON for results over 100 tokens.
+  correct:
+  - C
+  explanation: Tool result format should match how the model will use the data. Structured JSON is ideal for multi-field data (customer records, search results, API responses) where Claude needs to reference specific fields for reasoning or further tool calls. Plain text is appropriate for simple messages, status updates, or human-readable output where the whole response is a unit (e.g., "File deleted successfully" or a block of code). Using JSON unnecessarily adds parsing overhead to simple responses; using plain text for complex data makes field extraction error-prone.
+- id: maro-588
+  stem: What is the "Lost in the Middle" effect in large language models, and how does it affect content placement strategy?
+  options:
+  - Models lose accuracy when processing content longer than 10,000 tokens; the fix is to truncate all inputs to 10,000 tokens.
+  - Models reliably process content at the beginning and end of their context window, but tend to miss or underweight content placed in the middle. Important instructions and key data should be placed at the start or end, not buried in the middle.
+  - Models treat all positions in the context window equally; "Lost in the Middle" is a debunked myth from earlier model generations.
+  - The effect occurs only for numeric data; text-based content is processed uniformly regardless of position.
+  correct:
+  - B
+  explanation: The "Lost in the Middle" effect is a demonstrated phenomenon where LLMs show higher attention and recall at the beginning and end of their context window compared to content in the middle. For agentic systems, this means critical instructions, key summaries, and important constraints should be placed in the system prompt (beginning) or at the end of the most recent user message — not buried in the middle of a long conversation history or appended to the middle of a system prompt. This is especially important when passing context to subagents.
+- id: maro-589
+  stem: In an agentic system, why is using the model's self-reported confidence score as the primary trigger for human escalation considered an anti-pattern?
+  options:
+  - Confidence scores slow down the agent because generating them requires additional API calls.
+  - LLM confidence scores are poorly calibrated — models can be highly confident when wrong and uncertain when correct. Explicit, programmatic escalation triggers are more reliable.
+  - Confidence scores are a premium feature not available on all Claude API tiers.
+  - The model's confidence score applies only to the previous response and cannot predict future uncertainty.
+  correct:
+  - B
+  explanation: 'LLM confidence scores (whether self-reported in text or derived from log probabilities) are poorly calibrated — this is a well-established finding. Models frequently express high confidence on factually incorrect claims and lower confidence on correct answers, particularly in specialized domains. Using these scores as escalation triggers would cause the system to escalate correctly-handled cases and pass through incorrectly-handled ones. Better escalation triggers are explicit and programmatic: customer explicitly requested a human, issue type matches an escalation category, action would exceed a financial threshold.'
+- id: maro-590
+  stem: In a multi-agent research pipeline that processes documents and generates citations, what is "provenance preservation" and why is it critical?
+  options:
+  - Provenance preservation means keeping copies of all original documents in the agent's context window throughout the entire pipeline.
+  - Provenance preservation means maintaining a traceable chain linking each claim in the final output back to the specific source document and passage that supports it, through every stage of the pipeline.
+  - Provenance preservation means using version control for all documents processed by the agent system.
+  - Provenance preservation means ensuring the model only generates content it is confident about, discarding uncertain claims.
+  correct:
+  - B
+  explanation: 'Provenance preservation maintains the chain of evidence from source to output. In a multi-stage pipeline (ingest → analyze → synthesize → report), each stage must pass along source attribution: "This claim comes from Document X, Section Y, Paragraph Z." Without provenance, the final report''s citations cannot be verified, errors cannot be traced to their source, and the system produces unverifiable outputs. Implementation: each stage attaches source metadata to extracted claims, and the final stage uses this metadata to generate accurate citations.'
+- id: maro-591
+  stem: What is the risk of progressive summarization in long-running agentic workflows?
+  options:
+  - Progressive summarization increases context window usage because summaries are longer than original content.
+  - Repeated summarization introduces semantic drift — each summarization loses information, and after multiple rounds, the accumulated summaries may omit or distort key details from the original sources.
+  - Progressive summarization is incompatible with multi-agent architectures because summaries cannot be passed between agents.
+  - Progressive summarization only works with documents under 10,000 tokens; larger documents cannot be summarized accurately.
+  correct:
+  - B
+  explanation: Progressive summarization (summarizing summaries of summaries) suffers from information loss at each stage — like a game of telephone. The first summary loses some detail from the source. Summarizing that summary loses more. After several rounds, the accumulated summaries may contain distortions, dropped nuances, or amplified errors from intermediate summaries. For long-running agents, the mitigation is to preserve key raw data/conclusions separately (not just summaries), use structured storage rather than text summaries for important information, and be judicious about when and what to summarize.
+- id: maro-592
+  stem: A multi-agent research system returns an incomplete report despite all subagents completing successfully. Which is the most likely root cause?
+  options:
+  - One subagent timed out silently
+  - The coordinator's task decomposition was too narrow
+  - Subagents shared context incorrectly
+  - The synthesis model hit its context limit
+  correct:
+  - B
+  explanation: Subagents can only research topics they are explicitly assigned. If the coordinator's decomposition omits areas, no subagent covers them — resulting in gaps even when all subagents complete their assigned tasks successfully.
+- id: maro-593
+  stem: An agent consistently confuses two similarly-named tools (`get_customer` and `lookup_order`) despite both being correctly implemented. What is the most effective fix?
+  options:
+  - Rename the functions to be more distinct
+  - Add disambiguation to the system prompt
+  - Expand the tool descriptions with input formats, examples, and edge cases
+  - Reduce the tool count by merging both into one tool
+  correct:
+  - C
+  explanation: Tool descriptions are the primary signal the model uses for tool selection. Rich descriptions with input formats, examples, and edge cases give Claude sufficient context to distinguish similar tools. Function names and system prompts are secondary signals.
+- id: maro-594
+  stem: Your manager proposes using the Message Batches API for both PR review automation (blocking merges) and a nightly codebase audit. Which use is appropriate?
+  options:
+  - Both are appropriate for the Batches API
+  - Neither — always use the synchronous Messages API
+  - PR review only
+  - Nightly audit only
+  correct:
+  - D
+  explanation: The Message Batches API has up to a 24-hour processing window with no latency SLA. This is unacceptable for blocking PR workflows where developers wait for results. Use it only for non-time-sensitive batch jobs like nightly audits.

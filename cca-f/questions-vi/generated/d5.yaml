@@ -1,335 +1,338 @@
-# Generated from cca-f/guide.md; not from an external question bank.
 domain: 5
 questions:
-  - id: "g-d5-001"
-    stem: "Trong một prompt dài, các ràng buộc quan trọng của tài khoản nằm ở giữa 60 trang đầu ra tool, và Claude thường bỏ qua chúng. Hướng dẫn khuyến nghị gì?"
-    options:
-      - "Chuyển các thông tin quan trọng lên đầu prompt, trong một khối riêng."
-      - "Chuyển sang model có context window lớn hơn và giữ nguyên bố cục."
-      - "Lặp lại toàn bộ đầu ra tool hai lần để các ràng buộc xuất hiện hai lần."
-      - "Nói với Claude trong prompt rằng hãy chú ý đặc biệt đến phần giữa."
-    correct: [A]
-    explanation: "Model chú ý tốt ở đầu và cuối context, còn ở giữa thì kém, nên các thông tin quan trọng phải đặt ở đầu (hoặc cuối), trong một khối tách biệt khỏi phần còn lại."
-    why_not:
-      B: "Tăng context window là một câu bẫy điển hình, vì vấn đề lost-in-the-middle vẫn còn đó."
-      C: "Nhân đôi đầu ra lớn chỉ thêm phần giữa và tốn thêm chi phí."
-      D: "Yêu cầu trong prompt không sửa được đường cong chú ý."
-    source: "7.1 Lost-in-the-middle"
-
-  - id: "g-d5-002"
-    stem: "Một nhóm cho rằng câu trả lời của Claude kém đi với đầu vào rất dài và đề xuất nâng cấp lên model có context window lớn hơn. Hướng dẫn phân loại đề xuất này như thế nào?"
-    options:
-      - "Một bẫy điển hình; cách khắc phục là tái cấu trúc hoặc chia công việc thành các lượt xử lý tập trung."
-      - "Cách tốt nhất, vì thêm không gian luôn cải thiện khả năng chú ý trên toàn context."
-      - "Không liên quan, vì context window không bao giờ ảnh hưởng đến chất lượng câu trả lời."
-      - "Chỉ đúng nếu window được tăng hơn gấp đôi sau khi nâng cấp."
-    correct: [A]
-    explanation: "'Tăng context window' không phải cách khắc phục vấn đề chú ý. Hướng dẫn nói phải tái cấu trúc: đặt các thông tin quan trọng vào một khối ở đầu, hoặc chia thành các lượt xử lý tập trung."
-    why_not:
-      B: "Lost-in-the-middle vẫn còn trong các window lớn hơn."
-      C: "Hướng dẫn coi khả năng chú ý trong context là mối quan tâm thực sự."
-      D: "Không có ngưỡng kích thước nào thay đổi nguyên tắc này."
-    source: "7.1 Lost-in-the-middle"
-
-  - id: "g-d5-003"
-    stem: "Một agent chạy dài thêm toàn bộ response API vào lịch sử, và hầu hết các trường không liên quan đến bước tiếp theo. Hành động nào phù hợp với hướng dẫn?"
-    options:
-      - "Giữ lại tất cả, vì xóa dữ liệu khỏi lịch sử luôn có rủi ro."
-      - "Cắt bớt đầu ra tool chỉ còn các trường bước tiếp theo cần trước khi thêm vào lịch sử."
-      - "Xóa toàn bộ lịch sử mỗi lượt và bắt đầu mọi lần gọi từ đầu."
-      - "Nhờ người dùng dán lại các trường liên quan vào cuộc hội thoại."
-    correct: [B]
-    explanation: "Để giữ context gọn, hãy cắt bớt đầu ra tool chỉ còn các trường bước tiếp theo cần trước khi thêm vào lịch sử."
-    why_not:
-      A: "Lịch sử phình to làm xấu đi cả chi phí lẫn khả năng chú ý."
-      C: "Xóa toàn bộ lịch sử làm mất trạng thái mà agent cần."
-      D: "Cách này đẩy công việc của agent sang người dùng."
-    source: "7.2 Keeping context lean"
-
-  - id: "g-d5-004"
-    stem: "Sau mỗi lần ghi file, tool trả về 'file saved successfully', và hàng trăm dòng như vậy chất đống trong lịch sử. Kỹ thuật nào nhắm vào vấn đề này?"
-    options:
-      - "Subagent offloading, trong đó mỗi message có context riêng."
-      - "Scratchpad file, trong đó mỗi message đó được ghi ra đĩa."
-      - "Pruning ceremony, loại bỏ các success message không liên quan khỏi lịch sử."
-      - "Key-fact extraction, trong đó dòng đó trở thành một phần của khối đầu."
-    correct: [C]
-    explanation: "Hướng dẫn liệt kê pruning ceremony, ví dụ như các message 'file saved successfully' và các xác nhận thành công không liên quan khác, là cách giữ context gọn."
-    why_not:
-      A: "Offloading dành cho công việc phân tích lớn, không phải để loại bỏ nhiễu."
-      B: "Scratchpad lưu trữ các phát hiện, không phải các xác nhận vô nghĩa."
-      D: "Key fact là tên, số, ngày và quyết định, không phải các dòng thành công."
-    source: "7.2 Keeping context lean"
-
-  - id: "g-d5-005"
-    stem: "Một trợ lý lập trình làm việc hàng giờ, và lịch sử chi tiết ban đầu của nó ngày càng lớn. Cứ mỗi 20 lệnh gọi tool, nhóm thay thế lịch sử chi tiết bằng một bản tóm tắt. Kỹ thuật này được gọi là gì?"
-    options:
-      - "Idempotent replay."
-      - "Progressive summarization."
-      - "Circuit breaker."
-      - "Stratified sampling."
-    correct: [B]
-    explanation: "Progressive summarization nghĩa là cứ mỗi N lệnh gọi tool, lịch sử chi tiết được thay thế bằng một bản tóm tắt."
-    why_not:
-      A: "Idempotency nghĩa là việc phát lại các lệnh gọi tool không có tác dụng phụ trùng lặp."
-      C: "Circuit breaker dừng retry sau nhiều lần thất bại liên tiếp."
-      D: "Stratified sampling là phương pháp đảm bảo chất lượng."
-    source: "7.2 Keeping context lean"
-
-  - id: "g-d5-006"
-    stem: "Một nhóm dùng scratchpad file để lưu phát hiện, nhưng mỗi prompt tải toàn bộ file. Context lại phình to. Hướng dẫn nói điểm cốt lõi của pattern này là gì?"
-    options:
-      - "Tải toàn bộ file, vì scratchpad có nghĩa là phải hiển thị đầy đủ."
-      - "Xóa scratchpad sau mỗi bước để nó không bao giờ phình to."
-      - "Chuyển scratchpad vào system prompt để nó luôn hiện diện."
-      - "Selective read-back; chỉ đọc phần bước tiếp theo cần."
-    correct: [D]
-    explanation: "Một scratchpad được nạp toàn bộ vào mỗi prompt là tái tạo lại đúng context phình to mà nó được tạo ra để ngăn chặn. Điểm cốt lõi của pattern là selective read-back."
-    why_not:
-      A: "Đó chính là sự phình to mà pattern được tạo ra để tránh."
-      B: "Xóa nó làm mất các phát hiện đã được lưu trữ."
-      C: "Đặt nó trong mọi prompt là cùng một vấn đề."
-    source: "7.3 Position-aware input and scratchpads"
-
-  - id: "g-d5-007"
-    stem: "Một prompt chứa thông tin khách hàng, một tác vụ, và 40 trang log hỗ trợ. Bố cục nào theo đúng thiết kế position-aware của hướng dẫn?"
-    options:
-      - "Log hỗ trợ trước, rồi tác vụ, rồi thông tin khách hàng ở cuối."
-      - "Tác vụ trước, rồi log, rồi các thông tin bị chôn ở giữa."
-      - "Tất cả các phần xen kẽ từng đoạn theo thứ tự thu thập."
-      - "Khối thông tin sự kiện trước, rồi tác vụ, rồi tài liệu hỗ trợ để tham khảo."
-    correct: [D]
-    explanation: "Ví dụ trong hướng dẫn đặt khối CASE FACTS trước, rồi TASK, rồi SUPPORTING MATERIAL chỉ để tham khảo."
-    why_not:
-      A: "Cách này chôn tác vụ dưới phần lớn và đặt thông tin ở cuối."
-      B: "Thông tin ở giữa rơi vào vùng chú ý yếu nhất."
-      C: "Xen kẽ không tạo ra vị trí có chủ đích cho khối quan trọng."
-    source: "7.3 Position-aware input and scratchpads"
-
-  - id: "g-d5-008"
-    stem: "Giữa session, Claude bắt đầu mô tả 'các pattern phổ biến trong codebase như thế này' thay vì trích dẫn các file nó đã đọc, và chạy lại các tìm kiếm đã có trong lịch sử. Điều gì đang xảy ra?"
-    options:
-      - "Context degradation; các biện pháp khắc phục bao gồm scratchpad, subagent offloading và compaction."
-      - "Hành vi bình thường báo hiệu tác vụ gần hoàn tất, không cần thêm bước nào."
-      - "Lỗi quyền truy cập tool khiến người dùng phải phê duyệt từng tìm kiếm."
-      - "Lỗi schema validation mà một vài lần retry sẽ tự khắc phục."
-    correct: [A]
-    explanation: "Hướng dẫn liệt kê các hành vi này là tín hiệu degradation: tham chiếu đến các pattern điển hình thay vì phát hiện cụ thể, và chạy lại tool mà kết quả đã có trong lịch sử."
-    why_not:
-      B: "Các hành vi này là dấu hiệu mất context."
-      C: "Vấn đề về quyền sẽ được báo lỗi."
-      D: "Không có schema nào liên quan, và retry không khôi phục được context đã mất."
-    source: "7.4 Detecting context degradation"
-
-  - id: "g-d5-009"
-    stem: "Cái nào trong số này được liệt kê là tín hiệu cho thấy model đã mất mạch của một session?"
-    options:
-      - "Nó trích dẫn một nguồn đã được cung cấp trước đó trong cuộc hội thoại."
-      - "Nó đưa ra câu trả lời không nhất quán cho cùng một câu hỏi trong một session."
-      - "Nó đưa ra cùng một câu trả lời cho cùng một câu hỏi hai lần trong một session."
-      - "Nó gọi một tool lần đầu tiên với các đối số hợp lệ."
-    correct: [B]
-    explanation: "Câu trả lời không nhất quán cho cùng một câu hỏi trong một session là tín hiệu đầu tiên được liệt kê. Các tín hiệu khác bao gồm trích dẫn thông tin chưa từng được cung cấp."
-    why_not:
-      A: "Trích dẫn thông tin đã được cung cấp là hành vi đúng."
-      C: "Tính nhất quán là dấu hiệu tốt."
-      D: "Lần gọi tool đầu tiên với đối số hợp lệ là bình thường."
-    source: "7.4 Detecting context degradation"
-
-  - id: "g-d5-010"
-    stem: "Một khách hàng rõ ràng đang tức giận, nhưng yêu cầu là một lần hoàn trả tiêu chuẩn nằm trong chính sách rõ ràng. Agent nên làm gì?"
-    options:
-      - "Xử lý trong phạm vi chính sách; sự thất vọng đơn thuần không phải lý do để leo thang."
-      - "Leo thang ngay lập tức, vì cảm xúc tiêu cực là tín hiệu leo thang đáng tin cậy."
-      - "Nhờ model tự chấm điểm độ tự tin và leo thang nếu dưới 0.9."
-      - "Từ chối hoàn trả cho đến khi khách hàng bình tĩnh lại."
-    correct: [A]
-    explanation: "Không leo thang chỉ vì khách hàng nghe có vẻ thất vọng. Sự phức tạp trong phạm vi chính sách rõ ràng là công việc của agent."
-    why_not:
-      B: "Cảm xúc không phải tín hiệu leo thang."
-      C: "Điểm tự tin không được hiệu chỉnh tốt."
-      D: "Hướng dẫn không có gì ủng hộ việc giữ lại dịch vụ dựa trên giọng điệu."
-    source: "8.1 Escalation and human-in-the-loop"
-
-  - id: "g-d5-011"
-    stem: "Một nhóm muốn leo thang mỗi khi độ tự tin tự báo cáo của Claude xuống dưới 70%. Hướng dẫn nói gì?"
-    options:
-      - "Hoạt động tốt, miễn là ngưỡng được kiểm tra trong code."
-      - "Đúng, vì model biết chính xác mức độ chắc chắn của mình."
-      - "Không được hiệu chỉnh tốt; hãy dùng ngưỡng xác định và rule trigger thay thế."
-      - "Chỉ đúng cho hoàn tiền và không đúng cho bất kỳ loại yêu cầu nào khác."
-    correct: [C]
-    explanation: "Độ tự tin tự báo cáo không được hiệu chỉnh tốt, và bài kiểm tra đặt tên bẫy này cụ thể. Calibration Check nói phải thay thế bằng external validation và ngưỡng xác định."
-    why_not:
-      A: "Kiểm tra con số trong code không làm cho con số đó đáng tin cậy hơn."
-      B: "Hướng dẫn nói model không báo cáo độ tự tin một cách đáng tin cậy."
-      D: "Vấn đề hiệu chỉnh không phụ thuộc vào loại yêu cầu."
-    source: "8.1 Escalation and human-in-the-loop"
-
-  - id: "g-d5-012"
-    stem: "Một agent đã thử ba cách tiếp cận khác nhau cho một tranh chấp hóa đơn và không có tiến triển. Cơ sở leo thang nào áp dụng?"
-    options:
-      - "Phát hiện cảm xúc, vì thất bại lặp đi lặp lại luôn khiến người dùng khó chịu."
-      - "Phát hiện vòng lặp xác định: không có tiến triển sau nhiều lần thử."
-      - "Độ tự tin tự báo cáo, vì agent có thể nhận ra mình đang bị kẹt."
-      - "Không leo thang, vì sự phức tạp luôn là việc của agent."
-    correct: [B]
-    explanation: "Hướng dẫn liệt kê không có tiến triển sau nhiều lần thử, được phát hiện qua deterministic loop detection, là tín hiệu leo thang."
-    why_not:
-      A: "Cảm xúc không phải tín hiệu leo thang."
-      C: "Độ tự tin tự báo cáo không được hiệu chỉnh tốt."
-      D: "Sự phức tạp trong phạm vi chính sách rõ ràng là việc của agent, nhưng agent bị kẹt không có tiến triển là tín hiệu leo thang."
-    source: "8.1 Escalation and human-in-the-loop"
-
-  - id: "g-d5-013"
-    stem: "Một agent chạy nhiều giờ bị crash và phải khởi động lại mà không làm lại công việc đã hoàn thành. Hướng dẫn khuyến nghị gì làm checkpoint?"
-    options:
-      - "Bản tóm tắt do người dùng gõ từ trí nhớ tại thời điểm khởi động lại."
-      - "Một session mới được kỳ vọng sẽ nhớ tiến độ của session trước."
-      - "Một context window lớn hơn giữ mọi thứ trong bộ nhớ lâu hơn, kể cả sau khi process crash."
-      - "Một manifest file với các bước đã hoàn thành, bước đang chờ, kết quả trung gian và timestamp."
-    correct: [D]
-    explanation: "Các agent chạy dài checkpoint vào một manifest file, và coordinator tải nó vào prompt mới rồi tiếp tục từ checkpoint."
-    why_not:
-      A: "Cách này phụ thuộc vào trí nhớ của con người và không phải cơ chế bền vững."
-      B: "API là stateless, nên một session mới không nhớ gì."
-      C: "Bộ nhớ không tồn tại sau crash."
-    source: "8.3 Crash recovery"
-
-  - id: "g-d5-014"
-    stem: "Một agent tiếp tục từ checkpoint và thực thi lại một bước đã gửi email, khiến khách hàng nhận được hai email. Thuộc tính nào đang thiếu?"
-    options:
-      - "Circuit breaker, dừng retry sau một loạt lần thất bại liên tiếp."
-      - "Stratified sampling, kiểm tra chất lượng riêng cho từng loại tài liệu."
-      - "Idempotency, để các lệnh gọi tool an toàn khi phát lại mà không có tác dụng phụ trùng lặp."
-      - "Coverage annotation, liệt kê các file bị bỏ qua trong audit."
-    correct: [C]
-    explanation: "Các lệnh gọi tool idempotent làm cho việc thực thi lại từ checkpoint vô hại, không có tác dụng phụ trùng lặp."
-    why_not:
-      A: "Circuit breaker xử lý lỗi lặp đi lặp lại, không phải trùng lặp."
-      B: "Sampling là kỹ thuật đảm bảo chất lượng cho trích xuất."
-      D: "Annotation báo cáo độ phủ và không ngăn các tác dụng phụ trùng lặp."
-    source: "8.3 Crash recovery"
-
-  - id: "g-d5-015"
-    stem: "Một tool thất bại năm lần gọi liên tiếp, và agent vẫn tiếp tục gọi nó. Hướng dẫn đưa ra cơ chế nào để dừng điều này?"
-    options:
-      - "Một system prompt dài lịch sự yêu cầu agent thử ít lần hơn."
-      - "Một giá trị `max_tokens` lớn hơn để agent có thể lên kế hoạch cẩn thận hơn trước khi gọi tool."
-      - "Circuit breaker: dừng retry sau N lần thất bại, dùng fallback, và reset sau cooldown."
-      - "Stratified sampling đầu ra của tool để xem cái nào thất bại sau khi chạy xong."
-    correct: [C]
-    explanation: "Sau N lần thất bại liên tiếp của một tool, circuit breaker dừng retry, chuyển sang fallback, và reset sau cooldown."
-    why_not:
-      A: "Lịch sự trong prompt không thi hành được giới hạn."
-      B: "Độ dài đầu ra không giới hạn được số lần retry."
-      D: "Sampling dùng để đảm bảo chất lượng kết quả."
-    source: "8.3 Crash recovery"
-
-  - id: "g-d5-016"
-    stem: "Tool quét bảo mật tùy chọn trong pipeline báo cáo không khả dụng. Hướng dẫn gợi ý gì?"
-    options:
-      - "Hủy toàn bộ workflow vì một tool không phản hồi."
-      - "Âm thầm bỏ qua lần quét và báo cáo kết quả như thể nó đã chạy."
-      - "Tạo ra kết quả quét giả để báo cáo vẫn đầy đủ."
-      - "Thu hẹp đầu ra và nêu rõ kết quả không bao gồm lần quét không khả dụng."
-    correct: [D]
-    explanation: "Graceful degradation: một tool không quan trọng bị lỗi nên thu hẹp đầu ra (ví dụ 'results exclude the security scan, which was unavailable') và không bao giờ hủy workflow."
-    why_not:
-      A: "Hủy là điều graceful degradation tránh."
-      B: "Im lặng khiến 'không có vấn đề' trông như một audit hoàn chỉnh."
-      C: "Bịa đặt kết quả không bao giờ được chấp nhận."
-    source: "8.3 Crash recovery"
-
-  - id: "g-d5-017"
-    stem: "Một audit agent báo cáo 'không tìm thấy vấn đề' nhưng thực tế chỉ xử lý 60% số file. Hướng dẫn yêu cầu gì để tránh đọc nhầm?"
-    options:
-      - "Coverage annotation liệt kê các file đã xem xét, các file bị bỏ qua kèm lý do, và tỷ lệ độ phủ."
-      - "Một bản tóm tắt vui vẻ cho người đọc biết audit diễn ra tốt."
-      - "Một model lớn hơn, vì nó sẽ luôn xử lý tất cả file trong một lượt."
-      - "Một quy tắc rằng audit không bao giờ chứa quá 20 file, bất kể kích thước dự án."
-    correct: [A]
-    explanation: "Nếu không có annotation, 'không tìm thấy vấn đề trong audit' và 'không tìm thấy vấn đề trong 60% đã chạy' không phân biệt được. Coverage annotation liệt kê các mục đã xem xét, bị bỏ qua và tỷ lệ độ phủ."
-    why_not:
-      B: "Giọng điệu không báo cáo được những gì đã được phủ."
-      C: "Kích thước model không loại bỏ nhu cầu báo cáo độ phủ."
-      D: "Giới hạn kích thước tùy ý không giải quyết khoảng trống báo cáo."
-    source: "8.4 Coverage annotations"
-
-  - id: "g-d5-018"
-    stem: "Hai nguồn đưa ra các con số doanh thu khác nhau cho cùng một công ty, và synthesis agent âm thầm chọn con số mới hơn. Hướng dẫn nhận xét gì?"
-    options:
-      - "Đúng, vì tính mới nhất luôn là cách tốt nhất để giải quyết xung đột giữa các nguồn."
-      - "Sai; nên annotate cả hai giá trị kèm nguồn và làm nổi bật xung đột."
-      - "Đúng, vì một con số sạch sẽ tốt hơn cho người đọc cuối."
-      - "Sai; nên bỏ con số đó và loại doanh thu ra khỏi báo cáo."
-    correct: [B]
-    explanation: "Khi các nguồn xung đột, hãy annotate cả hai giá trị kèm ghi nhận nguồn và làm nổi bật xung đột. Âm thầm chọn một cái là anti-pattern được kiểm tra."
-    why_not:
-      A: "Tính mới được theo dõi như metadata, nhưng không biện minh cho việc giải quyết âm thầm."
-      C: "Che giấu xung đột đánh lừa người đọc."
-      D: "Bỏ con số đó làm mất thông tin mà người đọc có thể dùng."
-    source: "8.5 Provenance"
-
-  - id: "g-d5-019"
-    stem: "Một hệ thống báo cáo độ chính xác trích xuất tổng thể 97%, nhưng 90% đầu vào là dễ. Phương pháp nào cho thấy liệu loại tài liệu khó hiếm gặp có đang thất bại không?"
-    options:
-      - "Random sampling 100 tài liệu, giữ nguyên tỷ lệ."
-      - "Chạy lại cùng tài liệu với cùng metric chính xác."
-      - "Stratified sampling theo loại tài liệu và theo trường, với ngưỡng riêng cho từng stratum."
-      - "Nhờ Claude tự đánh giá độ chính xác mà nó tin là các trích xuất của mình đạt được."
-    correct: [C]
-    explanation: "Tổng hợp 97% có thể che giấu việc thất bại hoàn toàn ở một loại hiếm. Stratified sampling theo loại và trường, với ngưỡng theo từng stratum và human review cho các mục độ tự tin thấp, sẽ phơi bày điều đó."
-    why_not:
-      A: "Random sampling phản ánh tỷ lệ, nên loại hiếm hầu như không xuất hiện."
-      B: "Cùng metric tổng hợp che giấu cùng vấn đề."
-      D: "Tự đánh giá không được hiệu chỉnh tốt."
-    source: "8.6 Quality assurance beyond the average"
-
-  - id: "g-d5-020"
-    stem: "Chọn HAI. Hai kỹ thuật nào giữ context của agent dài gọn, theo hướng dẫn?"
-    options:
-      - "Trích xuất tên, số, ngày và quyết định vào một khối có cấu trúc ở đầu."
-      - "Lưu phát hiện trong scratchpad file và chỉ đọc lại phần cần thiết."
-      - "Giữ toàn bộ đầu ra tool thô trong lịch sử để không bao giờ mất gì."
-      - "Đặt các thông tin quan trọng ở giữa, nơi chúng được bao quanh bởi context."
-      - "Giữ cả mười tài liệu trong một context để so sánh dễ hơn."
-    correct: [A, B]
-    explanation: "Key-fact extraction và scratchpad file với selective read-back đều là các phương pháp được liệt kê để giữ context gọn."
-    why_not:
-      C: "Giữ lại tất cả chính là sự phình to đang được tránh."
-      D: "Giữa là vùng chú ý yếu nhất."
-      E: "Mười tài liệu thuộc về mười context subagent tập trung riêng."
-    source: "7.2 Keeping context lean"
-
-  - id: "g-d5-021"
-    stem: "Chọn HAI. Hai tình huống nào biện minh cho việc leo thang đến con người theo hướng dẫn?"
-    options:
-      - "Hành động không thể đảo ngược, chẳng hạn hoàn tiền vượt ngưỡng."
-      - "Khách hàng dùng ngôn từ mạnh, nhưng trường hợp nằm trong chính sách rõ ràng."
-      - "Tác vụ dài và phức tạp, nhưng chính sách rõ ràng bao phủ mọi bước."
-      - "Các nguồn xung đột theo cách không thể giải quyết bằng chương trình."
-      - "Model báo cáo độ tự tin thấp cho một yêu cầu thông thường."
-    correct: [A, D]
-    explanation: "Hành động không thể đảo ngược và xung đột nguồn không thể giải quyết là các tín hiệu leo thang được liệt kê. Cảm xúc, độ tự tin tự báo cáo thấp, và sự phức tạp trong phạm vi chính sách rõ ràng thì không."
-    why_not:
-      B: "Cảm xúc không phải tín hiệu leo thang."
-      C: "Sự phức tạp là việc của agent khi chính sách rõ ràng."
-      E: "Điểm tự tin không được hiệu chỉnh tốt."
-    source: "8.1 Escalation and human-in-the-loop"
-
-  - id: "g-d5-022"
-    stem: "Chọn HAI. Một coordinator chạy bốn lần quét và một thất bại. Hai thực hành nào tuân theo quy tắc khôi phục của hướng dẫn?"
-    options:
-      - "Trả về danh sách rỗng cho lần quét thất bại để việc gộp không bị lỗi."
-      - "Để lỗi lan sang các subagent không liên quan để đảm bảo tính nhất quán."
-      - "Giữ lại kết quả một phần của ba lần quét thành công."
-      - "Bỏ toàn bộ bốn kết quả để báo cáo không bao giờ chỉ hoàn thành một phần."
-      - "Cung cấp cho coordinator error context có cấu trúc để đưa ra quyết định khôi phục."
-    correct: [C, E]
-    explanation: "Các quy tắc ở tầng orchestration là giữ kết quả một phần, cung cấp cho coordinator context có cấu trúc để đưa ra quyết định khôi phục, và không bao giờ để một lỗi lan sang các phần khác."
-    why_not:
-      A: "Kết quả rỗng được trình bày như thành công sẽ chặn khả năng khôi phục."
-      B: "Lỗi lan sang là anti-pattern."
-      D: "Ba lần quét thành công vẫn có giá trị, nên bỏ chúng là lãng phí công sức."
-    source: "8.2 Error propagation in chains"
+- id: g-d5-001
+  stem: Trong một prompt dài, các ràng buộc quan trọng của tài khoản nằm ở giữa 60 trang đầu ra tool, và Claude thường bỏ qua chúng. Hướng dẫn khuyến nghị gì?
+  options:
+  - Chuyển các thông tin quan trọng lên đầu prompt, trong một khối riêng.
+  - Chuyển sang model có context window lớn hơn và giữ nguyên bố cục.
+  - Lặp lại toàn bộ đầu ra tool hai lần để các ràng buộc xuất hiện hai lần.
+  - Nói với Claude trong prompt rằng hãy chú ý đặc biệt đến phần giữa.
+  correct:
+  - A
+  explanation: Model chú ý tốt ở đầu và cuối context, còn ở giữa thì kém, nên các thông tin quan trọng phải đặt ở đầu (hoặc cuối), trong một khối tách biệt khỏi phần còn lại.
+  why_not:
+    B: Tăng context window là một câu bẫy điển hình, vì vấn đề lost-in-the-middle vẫn còn đó.
+    C: Nhân đôi đầu ra lớn chỉ thêm phần giữa và tốn thêm chi phí.
+    D: Yêu cầu trong prompt không sửa được đường cong chú ý.
+  source: 7.1 Lost-in-the-middle
+- id: g-d5-002
+  stem: Một nhóm cho rằng câu trả lời của Claude kém đi với đầu vào rất dài và đề xuất nâng cấp lên model có context window lớn hơn. Hướng dẫn phân loại đề xuất này như thế nào?
+  options:
+  - Một bẫy điển hình; cách khắc phục là tái cấu trúc hoặc chia công việc thành các lượt xử lý tập trung.
+  - Cách tốt nhất, vì thêm không gian luôn cải thiện khả năng chú ý trên toàn context.
+  - Không liên quan, vì context window không bao giờ ảnh hưởng đến chất lượng câu trả lời.
+  - Chỉ đúng nếu window được tăng hơn gấp đôi sau khi nâng cấp.
+  correct:
+  - A
+  explanation: '''Tăng context window'' không phải cách khắc phục vấn đề chú ý. Hướng dẫn nói phải tái cấu trúc: đặt các thông tin quan trọng vào một khối ở đầu, hoặc chia thành các lượt xử lý tập trung.'
+  why_not:
+    B: Lost-in-the-middle vẫn còn trong các window lớn hơn.
+    C: Hướng dẫn coi khả năng chú ý trong context là mối quan tâm thực sự.
+    D: Không có ngưỡng kích thước nào thay đổi nguyên tắc này.
+  source: 7.1 Lost-in-the-middle
+- id: g-d5-003
+  stem: Một agent chạy dài thêm toàn bộ response API vào lịch sử, và hầu hết các trường không liên quan đến bước tiếp theo. Hành động nào phù hợp với hướng dẫn?
+  options:
+  - Giữ lại tất cả, vì xóa dữ liệu khỏi lịch sử luôn có rủi ro.
+  - Cắt bớt đầu ra tool chỉ còn các trường bước tiếp theo cần trước khi thêm vào lịch sử.
+  - Xóa toàn bộ lịch sử mỗi lượt và bắt đầu mọi lần gọi từ đầu.
+  - Nhờ người dùng dán lại các trường liên quan vào cuộc hội thoại.
+  correct:
+  - B
+  explanation: Để giữ context gọn, hãy cắt bớt đầu ra tool chỉ còn các trường bước tiếp theo cần trước khi thêm vào lịch sử.
+  why_not:
+    A: Lịch sử phình to làm xấu đi cả chi phí lẫn khả năng chú ý.
+    C: Xóa toàn bộ lịch sử làm mất trạng thái mà agent cần.
+    D: Cách này đẩy công việc của agent sang người dùng.
+  source: 7.2 Keeping context lean
+- id: g-d5-004
+  stem: Sau mỗi lần ghi file, tool trả về 'file saved successfully', và hàng trăm dòng như vậy chất đống trong lịch sử. Kỹ thuật nào nhắm vào vấn đề này?
+  options:
+  - Subagent offloading, trong đó mỗi message có context riêng.
+  - Scratchpad file, trong đó mỗi message đó được ghi ra đĩa.
+  - Pruning ceremony, loại bỏ các success message không liên quan khỏi lịch sử.
+  - Key-fact extraction, trong đó dòng đó trở thành một phần của khối đầu.
+  correct:
+  - C
+  explanation: Hướng dẫn liệt kê pruning ceremony, ví dụ như các message 'file saved successfully' và các xác nhận thành công không liên quan khác, là cách giữ context gọn.
+  why_not:
+    A: Offloading dành cho công việc phân tích lớn, không phải để loại bỏ nhiễu.
+    B: Scratchpad lưu trữ các phát hiện, không phải các xác nhận vô nghĩa.
+    D: Key fact là tên, số, ngày và quyết định, không phải các dòng thành công.
+  source: 7.2 Keeping context lean
+- id: g-d5-005
+  stem: Một trợ lý lập trình làm việc hàng giờ, và lịch sử chi tiết ban đầu của nó ngày càng lớn. Cứ mỗi 20 lệnh gọi tool, nhóm thay thế lịch sử chi tiết bằng một bản tóm tắt. Kỹ thuật này được gọi là gì?
+  options:
+  - Idempotent replay.
+  - Progressive summarization.
+  - Circuit breaker.
+  - Stratified sampling.
+  correct:
+  - B
+  explanation: Progressive summarization nghĩa là cứ mỗi N lệnh gọi tool, lịch sử chi tiết được thay thế bằng một bản tóm tắt.
+  why_not:
+    A: Idempotency nghĩa là việc phát lại các lệnh gọi tool không có tác dụng phụ trùng lặp.
+    C: Circuit breaker dừng retry sau nhiều lần thất bại liên tiếp.
+    D: Stratified sampling là phương pháp đảm bảo chất lượng.
+  source: 7.2 Keeping context lean
+- id: g-d5-006
+  stem: Một nhóm dùng scratchpad file để lưu phát hiện, nhưng mỗi prompt tải toàn bộ file. Context lại phình to. Hướng dẫn nói điểm cốt lõi của pattern này là gì?
+  options:
+  - Tải toàn bộ file, vì scratchpad có nghĩa là phải hiển thị đầy đủ.
+  - Xóa scratchpad sau mỗi bước để nó không bao giờ phình to.
+  - Chuyển scratchpad vào system prompt để nó luôn hiện diện.
+  - Selective read-back; chỉ đọc phần bước tiếp theo cần.
+  correct:
+  - D
+  explanation: Một scratchpad được nạp toàn bộ vào mỗi prompt là tái tạo lại đúng context phình to mà nó được tạo ra để ngăn chặn. Điểm cốt lõi của pattern là selective read-back.
+  why_not:
+    A: Đó chính là sự phình to mà pattern được tạo ra để tránh.
+    B: Xóa nó làm mất các phát hiện đã được lưu trữ.
+    C: Đặt nó trong mọi prompt là cùng một vấn đề.
+  source: 7.3 Position-aware input and scratchpads
+- id: g-d5-007
+  stem: Một prompt chứa thông tin khách hàng, một tác vụ, và 40 trang log hỗ trợ. Bố cục nào theo đúng thiết kế position-aware của hướng dẫn?
+  options:
+  - Log hỗ trợ trước, rồi tác vụ, rồi thông tin khách hàng ở cuối.
+  - Tác vụ trước, rồi log, rồi các thông tin bị chôn ở giữa.
+  - Tất cả các phần xen kẽ từng đoạn theo thứ tự thu thập.
+  - Khối thông tin sự kiện trước, rồi tác vụ, rồi tài liệu hỗ trợ để tham khảo.
+  correct:
+  - D
+  explanation: Ví dụ trong hướng dẫn đặt khối CASE FACTS trước, rồi TASK, rồi SUPPORTING MATERIAL chỉ để tham khảo.
+  why_not:
+    A: Cách này chôn tác vụ dưới phần lớn và đặt thông tin ở cuối.
+    B: Thông tin ở giữa rơi vào vùng chú ý yếu nhất.
+    C: Xen kẽ không tạo ra vị trí có chủ đích cho khối quan trọng.
+  source: 7.3 Position-aware input and scratchpads
+- id: g-d5-008
+  stem: Giữa session, Claude bắt đầu mô tả 'các pattern phổ biến trong codebase như thế này' thay vì trích dẫn các file nó đã đọc, và chạy lại các tìm kiếm đã có trong lịch sử. Điều gì đang xảy ra?
+  options:
+  - Context degradation; các biện pháp khắc phục bao gồm scratchpad, subagent offloading và compaction.
+  - Hành vi bình thường báo hiệu tác vụ gần hoàn tất, không cần thêm bước nào.
+  - Lỗi quyền truy cập tool khiến người dùng phải phê duyệt từng tìm kiếm.
+  - Lỗi schema validation mà một vài lần retry sẽ tự khắc phục.
+  correct:
+  - A
+  explanation: 'Hướng dẫn liệt kê các hành vi này là tín hiệu degradation: tham chiếu đến các pattern điển hình thay vì phát hiện cụ thể, và chạy lại tool mà kết quả đã có trong lịch sử.'
+  why_not:
+    B: Các hành vi này là dấu hiệu mất context.
+    C: Vấn đề về quyền sẽ được báo lỗi.
+    D: Không có schema nào liên quan, và retry không khôi phục được context đã mất.
+  source: 7.4 Detecting context degradation
+- id: g-d5-009
+  stem: Cái nào trong số này được liệt kê là tín hiệu cho thấy model đã mất mạch của một session?
+  options:
+  - Nó trích dẫn một nguồn đã được cung cấp trước đó trong cuộc hội thoại.
+  - Nó đưa ra câu trả lời không nhất quán cho cùng một câu hỏi trong một session.
+  - Nó đưa ra cùng một câu trả lời cho cùng một câu hỏi hai lần trong một session.
+  - Nó gọi một tool lần đầu tiên với các đối số hợp lệ.
+  correct:
+  - B
+  explanation: Câu trả lời không nhất quán cho cùng một câu hỏi trong một session là tín hiệu đầu tiên được liệt kê. Các tín hiệu khác bao gồm trích dẫn thông tin chưa từng được cung cấp.
+  why_not:
+    A: Trích dẫn thông tin đã được cung cấp là hành vi đúng.
+    C: Tính nhất quán là dấu hiệu tốt.
+    D: Lần gọi tool đầu tiên với đối số hợp lệ là bình thường.
+  source: 7.4 Detecting context degradation
+- id: g-d5-010
+  stem: Một khách hàng rõ ràng đang tức giận, nhưng yêu cầu là một lần hoàn trả tiêu chuẩn nằm trong chính sách rõ ràng. Agent nên làm gì?
+  options:
+  - Xử lý trong phạm vi chính sách; sự thất vọng đơn thuần không phải lý do để leo thang.
+  - Leo thang ngay lập tức, vì cảm xúc tiêu cực là tín hiệu leo thang đáng tin cậy.
+  - Nhờ model tự chấm điểm độ tự tin và leo thang nếu dưới 0.9.
+  - Từ chối hoàn trả cho đến khi khách hàng bình tĩnh lại.
+  correct:
+  - A
+  explanation: Không leo thang chỉ vì khách hàng nghe có vẻ thất vọng. Sự phức tạp trong phạm vi chính sách rõ ràng là công việc của agent.
+  why_not:
+    B: Cảm xúc không phải tín hiệu leo thang.
+    C: Điểm tự tin không được hiệu chỉnh tốt.
+    D: Hướng dẫn không có gì ủng hộ việc giữ lại dịch vụ dựa trên giọng điệu.
+  source: 8.1 Escalation and human-in-the-loop
+- id: g-d5-011
+  stem: Một nhóm muốn leo thang mỗi khi độ tự tin tự báo cáo của Claude xuống dưới 70%. Hướng dẫn nói gì?
+  options:
+  - Hoạt động tốt, miễn là ngưỡng được kiểm tra trong code.
+  - Đúng, vì model biết chính xác mức độ chắc chắn của mình.
+  - Không được hiệu chỉnh tốt; hãy dùng ngưỡng xác định và rule trigger thay thế.
+  - Chỉ đúng cho hoàn tiền và không đúng cho bất kỳ loại yêu cầu nào khác.
+  correct:
+  - C
+  explanation: Độ tự tin tự báo cáo không được hiệu chỉnh tốt, và bài kiểm tra đặt tên bẫy này cụ thể. Calibration Check nói phải thay thế bằng external validation và ngưỡng xác định.
+  why_not:
+    A: Kiểm tra con số trong code không làm cho con số đó đáng tin cậy hơn.
+    B: Hướng dẫn nói model không báo cáo độ tự tin một cách đáng tin cậy.
+    D: Vấn đề hiệu chỉnh không phụ thuộc vào loại yêu cầu.
+  source: 8.1 Escalation and human-in-the-loop
+- id: g-d5-012
+  stem: Một agent đã thử ba cách tiếp cận khác nhau cho một tranh chấp hóa đơn và không có tiến triển. Cơ sở leo thang nào áp dụng?
+  options:
+  - Phát hiện cảm xúc, vì thất bại lặp đi lặp lại luôn khiến người dùng khó chịu.
+  - 'Phát hiện vòng lặp xác định: không có tiến triển sau nhiều lần thử.'
+  - Độ tự tin tự báo cáo, vì agent có thể nhận ra mình đang bị kẹt.
+  - Không leo thang, vì sự phức tạp luôn là việc của agent.
+  correct:
+  - B
+  explanation: Hướng dẫn liệt kê không có tiến triển sau nhiều lần thử, được phát hiện qua deterministic loop detection, là tín hiệu leo thang.
+  why_not:
+    A: Cảm xúc không phải tín hiệu leo thang.
+    C: Độ tự tin tự báo cáo không được hiệu chỉnh tốt.
+    D: Sự phức tạp trong phạm vi chính sách rõ ràng là việc của agent, nhưng agent bị kẹt không có tiến triển là tín hiệu leo thang.
+  source: 8.1 Escalation and human-in-the-loop
+- id: g-d5-013
+  stem: Một agent chạy nhiều giờ bị crash và phải khởi động lại mà không làm lại công việc đã hoàn thành. Hướng dẫn khuyến nghị gì làm checkpoint?
+  options:
+  - Bản tóm tắt do người dùng gõ từ trí nhớ tại thời điểm khởi động lại.
+  - Một session mới được kỳ vọng sẽ nhớ tiến độ của session trước.
+  - Một context window lớn hơn giữ mọi thứ trong bộ nhớ lâu hơn, kể cả sau khi process crash.
+  - Một manifest file với các bước đã hoàn thành, bước đang chờ, kết quả trung gian và timestamp.
+  correct:
+  - D
+  explanation: Các agent chạy dài checkpoint vào một manifest file, và coordinator tải nó vào prompt mới rồi tiếp tục từ checkpoint.
+  why_not:
+    A: Cách này phụ thuộc vào trí nhớ của con người và không phải cơ chế bền vững.
+    B: API là stateless, nên một session mới không nhớ gì.
+    C: Bộ nhớ không tồn tại sau crash.
+  source: 8.3 Crash recovery
+- id: g-d5-014
+  stem: Một agent tiếp tục từ checkpoint và thực thi lại một bước đã gửi email, khiến khách hàng nhận được hai email. Thuộc tính nào đang thiếu?
+  options:
+  - Circuit breaker, dừng retry sau một loạt lần thất bại liên tiếp.
+  - Stratified sampling, kiểm tra chất lượng riêng cho từng loại tài liệu.
+  - Idempotency, để các lệnh gọi tool an toàn khi phát lại mà không có tác dụng phụ trùng lặp.
+  - Coverage annotation, liệt kê các file bị bỏ qua trong audit.
+  correct:
+  - C
+  explanation: Các lệnh gọi tool idempotent làm cho việc thực thi lại từ checkpoint vô hại, không có tác dụng phụ trùng lặp.
+  why_not:
+    A: Circuit breaker xử lý lỗi lặp đi lặp lại, không phải trùng lặp.
+    B: Sampling là kỹ thuật đảm bảo chất lượng cho trích xuất.
+    D: Annotation báo cáo độ phủ và không ngăn các tác dụng phụ trùng lặp.
+  source: 8.3 Crash recovery
+- id: g-d5-015
+  stem: Một tool thất bại năm lần gọi liên tiếp, và agent vẫn tiếp tục gọi nó. Hướng dẫn đưa ra cơ chế nào để dừng điều này?
+  options:
+  - Một system prompt dài lịch sự yêu cầu agent thử ít lần hơn.
+  - Một giá trị `max_tokens` lớn hơn để agent có thể lên kế hoạch cẩn thận hơn trước khi gọi tool.
+  - 'Circuit breaker: dừng retry sau N lần thất bại, dùng fallback, và reset sau cooldown.'
+  - Stratified sampling đầu ra của tool để xem cái nào thất bại sau khi chạy xong.
+  correct:
+  - C
+  explanation: Sau N lần thất bại liên tiếp của một tool, circuit breaker dừng retry, chuyển sang fallback, và reset sau cooldown.
+  why_not:
+    A: Lịch sự trong prompt không thi hành được giới hạn.
+    B: Độ dài đầu ra không giới hạn được số lần retry.
+    D: Sampling dùng để đảm bảo chất lượng kết quả.
+  source: 8.3 Crash recovery
+- id: g-d5-016
+  stem: Tool quét bảo mật tùy chọn trong pipeline báo cáo không khả dụng. Hướng dẫn gợi ý gì?
+  options:
+  - Hủy toàn bộ workflow vì một tool không phản hồi.
+  - Âm thầm bỏ qua lần quét và báo cáo kết quả như thể nó đã chạy.
+  - Tạo ra kết quả quét giả để báo cáo vẫn đầy đủ.
+  - Thu hẹp đầu ra và nêu rõ kết quả không bao gồm lần quét không khả dụng.
+  correct:
+  - D
+  explanation: 'Graceful degradation: một tool không quan trọng bị lỗi nên thu hẹp đầu ra (ví dụ ''results exclude the security scan, which was unavailable'') và không bao giờ hủy workflow.'
+  why_not:
+    A: Hủy là điều graceful degradation tránh.
+    B: Im lặng khiến 'không có vấn đề' trông như một audit hoàn chỉnh.
+    C: Bịa đặt kết quả không bao giờ được chấp nhận.
+  source: 8.3 Crash recovery
+- id: g-d5-017
+  stem: Một audit agent báo cáo 'không tìm thấy vấn đề' nhưng thực tế chỉ xử lý 60% số file. Hướng dẫn yêu cầu gì để tránh đọc nhầm?
+  options:
+  - Coverage annotation liệt kê các file đã xem xét, các file bị bỏ qua kèm lý do, và tỷ lệ độ phủ.
+  - Một bản tóm tắt vui vẻ cho người đọc biết audit diễn ra tốt.
+  - Một model lớn hơn, vì nó sẽ luôn xử lý tất cả file trong một lượt.
+  - Một quy tắc rằng audit không bao giờ chứa quá 20 file, bất kể kích thước dự án.
+  correct:
+  - A
+  explanation: Nếu không có annotation, 'không tìm thấy vấn đề trong audit' và 'không tìm thấy vấn đề trong 60% đã chạy' không phân biệt được. Coverage annotation liệt kê các mục đã xem xét, bị bỏ qua và tỷ lệ độ phủ.
+  why_not:
+    B: Giọng điệu không báo cáo được những gì đã được phủ.
+    C: Kích thước model không loại bỏ nhu cầu báo cáo độ phủ.
+    D: Giới hạn kích thước tùy ý không giải quyết khoảng trống báo cáo.
+  source: 8.4 Coverage annotations
+- id: g-d5-018
+  stem: Hai nguồn đưa ra các con số doanh thu khác nhau cho cùng một công ty, và synthesis agent âm thầm chọn con số mới hơn. Hướng dẫn nhận xét gì?
+  options:
+  - Đúng, vì tính mới nhất luôn là cách tốt nhất để giải quyết xung đột giữa các nguồn.
+  - Sai; nên annotate cả hai giá trị kèm nguồn và làm nổi bật xung đột.
+  - Đúng, vì một con số sạch sẽ tốt hơn cho người đọc cuối.
+  - Sai; nên bỏ con số đó và loại doanh thu ra khỏi báo cáo.
+  correct:
+  - B
+  explanation: Khi các nguồn xung đột, hãy annotate cả hai giá trị kèm ghi nhận nguồn và làm nổi bật xung đột. Âm thầm chọn một cái là anti-pattern được kiểm tra.
+  why_not:
+    A: Tính mới được theo dõi như metadata, nhưng không biện minh cho việc giải quyết âm thầm.
+    C: Che giấu xung đột đánh lừa người đọc.
+    D: Bỏ con số đó làm mất thông tin mà người đọc có thể dùng.
+  source: 8.5 Provenance
+- id: g-d5-019
+  stem: Một hệ thống báo cáo độ chính xác trích xuất tổng thể 97%, nhưng 90% đầu vào là dễ. Phương pháp nào cho thấy liệu loại tài liệu khó hiếm gặp có đang thất bại không?
+  options:
+  - Random sampling 100 tài liệu, giữ nguyên tỷ lệ.
+  - Chạy lại cùng tài liệu với cùng metric chính xác.
+  - Stratified sampling theo loại tài liệu và theo trường, với ngưỡng riêng cho từng stratum.
+  - Nhờ Claude tự đánh giá độ chính xác mà nó tin là các trích xuất của mình đạt được.
+  correct:
+  - C
+  explanation: Tổng hợp 97% có thể che giấu việc thất bại hoàn toàn ở một loại hiếm. Stratified sampling theo loại và trường, với ngưỡng theo từng stratum và human review cho các mục độ tự tin thấp, sẽ phơi bày điều đó.
+  why_not:
+    A: Random sampling phản ánh tỷ lệ, nên loại hiếm hầu như không xuất hiện.
+    B: Cùng metric tổng hợp che giấu cùng vấn đề.
+    D: Tự đánh giá không được hiệu chỉnh tốt.
+  source: 8.6 Quality assurance beyond the average
+- id: g-d5-020
+  stem: Chọn HAI. Hai kỹ thuật nào giữ context của agent dài gọn, theo hướng dẫn?
+  options:
+  - Trích xuất tên, số, ngày và quyết định vào một khối có cấu trúc ở đầu.
+  - Lưu phát hiện trong scratchpad file và chỉ đọc lại phần cần thiết.
+  - Giữ toàn bộ đầu ra tool thô trong lịch sử để không bao giờ mất gì.
+  - Đặt các thông tin quan trọng ở giữa, nơi chúng được bao quanh bởi context.
+  - Giữ cả mười tài liệu trong một context để so sánh dễ hơn.
+  correct:
+  - A
+  - B
+  explanation: Key-fact extraction và scratchpad file với selective read-back đều là các phương pháp được liệt kê để giữ context gọn.
+  why_not:
+    C: Giữ lại tất cả chính là sự phình to đang được tránh.
+    D: Giữa là vùng chú ý yếu nhất.
+    E: Mười tài liệu thuộc về mười context subagent tập trung riêng.
+  source: 7.2 Keeping context lean
+- id: g-d5-021
+  stem: Chọn HAI. Hai tình huống nào biện minh cho việc leo thang đến con người theo hướng dẫn?
+  options:
+  - Hành động không thể đảo ngược, chẳng hạn hoàn tiền vượt ngưỡng.
+  - Khách hàng dùng ngôn từ mạnh, nhưng trường hợp nằm trong chính sách rõ ràng.
+  - Tác vụ dài và phức tạp, nhưng chính sách rõ ràng bao phủ mọi bước.
+  - Các nguồn xung đột theo cách không thể giải quyết bằng chương trình.
+  - Model báo cáo độ tự tin thấp cho một yêu cầu thông thường.
+  correct:
+  - A
+  - D
+  explanation: Hành động không thể đảo ngược và xung đột nguồn không thể giải quyết là các tín hiệu leo thang được liệt kê. Cảm xúc, độ tự tin tự báo cáo thấp, và sự phức tạp trong phạm vi chính sách rõ ràng thì không.
+  why_not:
+    B: Cảm xúc không phải tín hiệu leo thang.
+    C: Sự phức tạp là việc của agent khi chính sách rõ ràng.
+    E: Điểm tự tin không được hiệu chỉnh tốt.
+  source: 8.1 Escalation and human-in-the-loop
+- id: g-d5-022
+  stem: Chọn HAI. Một coordinator chạy bốn lần quét và một thất bại. Hai thực hành nào tuân theo quy tắc khôi phục của hướng dẫn?
+  options:
+  - Trả về danh sách rỗng cho lần quét thất bại để việc gộp không bị lỗi.
+  - Để lỗi lan sang các subagent không liên quan để đảm bảo tính nhất quán.
+  - Giữ lại kết quả một phần của ba lần quét thành công.
+  - Bỏ toàn bộ bốn kết quả để báo cáo không bao giờ chỉ hoàn thành một phần.
+  - Cung cấp cho coordinator error context có cấu trúc để đưa ra quyết định khôi phục.
+  correct:
+  - C
+  - E
+  explanation: Các quy tắc ở tầng orchestration là giữ kết quả một phần, cung cấp cho coordinator context có cấu trúc để đưa ra quyết định khôi phục, và không bao giờ để một lỗi lan sang các phần khác.
+  why_not:
+    A: Kết quả rỗng được trình bày như thành công sẽ chặn khả năng khôi phục.
+    B: Lỗi lan sang là anti-pattern.
+    D: Ba lần quét thành công vẫn có giá trị, nên bỏ chúng là lãng phí công sức.
+  source: 8.2 Error propagation in chains

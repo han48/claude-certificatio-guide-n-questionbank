@@ -1,0 +1,732 @@
+source: haytam-exam2
+questions:
+- id: haytam-e2-01
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: A developer asks the agent to "find all files that call the `processPayment` function in the codebase." Which built-in tool is appropriate?
+  options:
+  - Glob — it searches for file patterns like `**/*.ts` to find all TypeScript files, which can then be filtered for the function.
+  - Grep — it searches file contents for patterns, making it the correct tool to find all files containing `processPayment`.
+  - Read — read each source file in the project and search for the function call.
+  - Bash — run `find . -name "*.ts"` to locate TypeScript files containing the function.
+  correct:
+  - B
+  explanation: Grep searches file contents for patterns. Glob searches file names/paths. The question asks to find files calling a function — that's content search = Grep. Read (C) is inefficient at scale. Bash (D) works but isn't the intended built-in tool.
+- id: haytam-e2-02
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: 'The agent needs to update a function signature in `src/api/payments.ts`. It tries using the Edit tool with this anchor text: `function process(` but fails because three functions in the file start with `function process(`. What is the correct fallback?'
+  options:
+  - Use Bash to run a `sed` command that replaces the specific line number.
+  - Use Read to load the full file contents, then use Write to write the modified version back.
+  - Use Edit with a longer anchor text that is unique within the file.
+  - Both B and C are valid approaches; try C first and fall back to B if uniqueness can't be achieved.
+  correct:
+  - D
+  explanation: When Edit fails due to non-unique anchor text, try a longer unique anchor first (C). If uniqueness can't be achieved, fall back to Read + Write (B). Both are valid approaches. D correctly identifies both. `sed` (A) is fragile for code modifications.
+- id: haytam-e2-03
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: A developer asks the agent to understand a legacy payment processing module. The agent reads all 47 files in the module upfront, consuming most of the context window. Subsequent questions about the module get vague, generic answers. What's the better approach?
+  options:
+  - Start by reading all files but use `/compact` after each question to free up context.
+  - 'Build understanding incrementally: start with Grep to find entry points, then use Read to follow imports and trace flows — only reading files as needed.'
+  - Ask the developer to identify the specific files that are relevant before research begins.
+  - Split the module into smaller submodules and analyze each in a separate session.
+  correct:
+  - B
+  explanation: 'Incremental investigation: Grep → find entry points → Read to follow imports → trace flows. Reading all 47 files upfront floods the context. `/compact` (A) loses details. Asking the developer (C) defeats the purpose of the agent.'
+- id: haytam-e2-04
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: The agent needs to trace how the `calculateDiscount` function is used across the codebase. It is exported from `src/utils/pricing.ts`, but other modules re-export it through wrapper modules. What's the correct investigation strategy?
+  options:
+  - Grep for `calculateDiscount` across the entire codebase — this will find all callers regardless of re-exports.
+  - Read `src/utils/pricing.ts` to understand the function, then Grep for `calculateDiscount` and also identify all exported names from wrapper modules, then Grep for each re-exported name across the codebase.
+  - Use Glob to find all files importing from `pricing.ts`, then read each one.
+  - Use Bash to generate a dependency graph and analyze it programmatically.
+  correct:
+  - B
+  explanation: 'Wrapper modules re-export under different names. Simple Grep (A) misses these. The correct strategy: read the source, identify re-exports, then Grep for each re-exported name. Glob (C) finds importers of the module but not re-exported callers.'
+- id: haytam-e2-05
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: Your team has both a Jira MCP server and a custom internal deployment MCP server. The Jira integration is standard; the deployment server is team-specific. How should you configure them?
+  options:
+  - Both in `.mcp.json` — project-scoped and version-controlled.
+  - Jira in `~/.claude.json` (user-level), deployment in `.mcp.json` (project-level).
+  - Use the community Jira MCP server configured in `.mcp.json`. Configure the custom deployment server in `.mcp.json` too, since both are team tools.
+  - Both in `~/.claude.json` to avoid polluting the project repository.
+  correct:
+  - C
+  explanation: Use community MCP server for standard integrations (Jira). Configure both in project-scoped `.mcp.json` since both are team tools. User-level (B, D) for team tools prevents sharing.
+- id: haytam-e2-06
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: Your team has an MCP server with a `search_issues` tool that provides semantic search across Jira tickets. However, the agent keeps using the built-in Grep tool to search for issue numbers in local files instead. What's the most likely cause?
+  options:
+  - The MCP server isn't properly connected — check the `.mcp.json` configuration.
+  - The MCP tool's description is too minimal. Enhance it to explain capabilities, typical queries, output format, and when to use it versus Grep.
+  - Built-in tools always take priority over MCP tools. This can't be changed.
+  - 'Add `"preferred": true` to the MCP tool configuration to prioritize it.'
+  correct:
+  - B
+  explanation: Minimal MCP tool descriptions cause agents to prefer familiar built-in tools. Enhance the description to explain capabilities, outputs, and when to use it vs Grep. Built-in tools don't inherently take priority (C). `"preferred"` flag (D) doesn't exist.
+- id: haytam-e2-07
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Tool Design & MCP Integration
+  stem: You want to expose your internal API documentation hierarchy (100+ endpoints, organized by service) to the agent so it can answer developer questions about APIs without making exploratory tool calls. What MCP concept should you use?
+  options:
+  - Configure 100 individual MCP tools — one per API endpoint.
+  - Expose the API documentation as an MCP **resource** — a read-only content catalog that gives the agent visibility into available data.
+  - Include all API documentation in the CLAUDE.md file.
+  - Create a `list_apis` MCP tool that the agent calls to discover available endpoints.
+  correct:
+  - B
+  explanation: MCP resources expose read-only content catalogs (documentation, schemas) without requiring tool calls. 100 individual tools (A) is impractical. CLAUDE.md (C) would be enormous. A discovery tool (D) adds a tool call when passive exposure suffices.
+- id: haytam-e2-08
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Claude Code Configuration & Workflows
+  stem: A developer on your team created a personal `/quick-test` command for running their preferred test workflow. Another developer wants a different test workflow. How should this be managed?
+  options:
+  - Both developers put their commands in `.claude/commands/` with different names.
+  - Each developer creates their personal command in `~/.claude/commands/` — user-scoped commands that don't affect teammates.
+  - Create a single configurable command in `.claude/commands/` that accepts a parameter to select the workflow.
+  - The second developer forks the repository to maintain their own command set.
+  correct:
+  - B
+  explanation: Personal commands go in user-scoped `~/.claude/commands/`. Project-scoped `.claude/commands/` (A) would force one developer's preference on all. Forking (D) is extreme. A configurable command (C) adds unnecessary complexity for personal preference.
+- id: haytam-e2-09
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Agentic Architecture & Orchestration
+  stem: Your development agent has an agentic loop that processes tool calls. Currently, the loop checks whether the response contains a `TextBlock` to determine if Claude is done. During complex tasks with interleaved text and tool calls, the agent sometimes stops prematurely. Why?
+  options:
+  - The temperature is too low, causing the model to generate text too early.
+  - Checking for `TextBlock` is an anti-pattern. Claude responses can contain both text AND tool calls simultaneously. The correct signal is `stop_reason == "end_turn"`.
+  - The model's `max_tokens` is too low, causing it to end the response before finishing its tool calls.
+  - The system prompt needs to instruct the model to never produce text until all tool calls are complete.
+  correct:
+  - B
+  explanation: Checking for `TextBlock` is an anti-pattern — responses can contain both text and tool calls. The correct signal is `stop_reason == "end_turn"`. Low temperature (A), max_tokens (C), and prompt instructions (D) don't address the fundamental issue.
+- id: haytam-e2-10
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Agentic Architecture & Orchestration
+  stem: 'The developer productivity agent has 18 tools: 6 built-in (Read, Write, Edit, Bash, Grep, Glob) plus 12 MCP tools for Jira, GitHub, CI/CD, documentation, monitoring, and alerting. Tool selection reliability is poor. How should you restructure?'
+  options:
+  - Keep all 18 tools but add detailed descriptions and few-shot examples showing correct tool selection.
+  - 'Create specialized subagents with scoped tool sets: a code exploration agent (Read, Grep, Glob), a code modification agent (Write, Edit, Bash), and a DevOps agent (Jira, GitHub, CI/CD, monitoring tools). The coordinator routes tasks to the appropriate subagent.'
+  - Prioritize MCP tools over built-in tools in the system prompt to reduce confusion.
+  - Remove the least-used MCP tools until you have 10 or fewer total.
+  correct:
+  - B
+  explanation: 18 tools degrades selection reliability. Create specialized subagents with scoped tool sets (4-5 per agent). Better descriptions (A) help but don't solve the 18-tool cognitive load. Removing tools (D) loses functionality. System prompt priority (C) is unreliable.
+- id: haytam-e2-11
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Context Management & Reliability
+  stem: Your agent is exploring a large codebase to understand the refund processing flow. After reading 25 files, context starts degrading — the agent references "typical patterns" instead of specific classes it discovered. What should you do?
+  options:
+  - Start a new session and re-read the most important files.
+  - Have the agent maintain a scratchpad file recording key findings. Re-read the scratchpad for subsequent questions instead of re-discovering information.
+  - Use `/compact` to free up context space and continue exploration.
+  - Increase the model's context window by using a higher-tier model.
+  correct:
+  - B
+  explanation: Scratchpad files persist findings across context boundaries. The agent writes key findings to a file and re-reads it instead of re-discovering. New session (A) loses all context. `/compact` (C) helps but doesn't prevent future degradation.
+- id: haytam-e2-12
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Agentic Architecture & Orchestration
+  stem: You want to compare two refactoring approaches — one using the Strategy pattern and one using the Builder pattern — from the same codebase analysis baseline. What feature enables this?
+  options:
+  - Run the agent twice with different system prompts.
+  - Use `fork_session` to create independent branches from the shared analysis baseline, exploring each pattern in its own branch.
+  - Create two separate agents with different `AgentDefinition` configurations.
+  - Use `--resume` to return to the analysis point and try the second approach.
+  correct:
+  - B
+  explanation: '`fork_session` creates independent branches from a shared baseline. Running twice (A) lacks shared context. `--resume` (D) doesn''t create branches — it continues linearly. Different agents (C) don''t share the existing analysis.'
+- id: haytam-e2-13
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Agentic Architecture & Orchestration
+  stem: "Your agent's agentic loop has been running tool calls for a code exploration task. The loop condition is:\n\n```python\nfor i in range(20):\n    response = client.messages.create(...)\n    if response.stop_reason == \"end_turn\":\n        break\n    # ... process tool calls\n```\n\nWhat's wrong with this implementation?"
+  options:
+  - Nothing — this is the correct pattern with a safety limit.
+  - The iteration cap (`range(20)`) as a primary stopping mechanism is an anti-pattern. If the model needs 21 iterations to complete, it will stop prematurely. Use `stop_reason` as the primary mechanism; if you must have a safety limit, make it very generous and log a warning when hit.
+  - '`"end_turn"` is the wrong signal. It should check for `"stop"`.'
+  - The loop should check for tool calls in the content blocks, not the `stop_reason`.
+  correct:
+  - B
+  explanation: The code already uses `stop_reason == "end_turn"` as the primary mechanism, which is correct. The issue is that `range(20)` acts as a tight cap that could prematurely terminate a legitimate exploration needing 21+ iterations. Safety limits are valid as a secondary safeguard but should be generous (e.g., 50+) with a warning logged when hit.
+- id: haytam-e2-14
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Agentic Architecture & Orchestration
+  stem: 'Your development agent spawns a subagent to investigate "Which test files cover the refund module?". The subagent returns: `"Based on typical Node.js project structures, test files are usually in a __tests__ directory."` The subagent didn''t actually search the codebase. Why?'
+  options:
+  - The subagent doesn't have access to the Grep and Glob tools needed to search the codebase.
+  - The subagent inherited the coordinator's context, which doesn't include the codebase files.
+  - The subagent's system prompt doesn't instruct it to use tools for investigation.
+  - Both A and C are likely contributing factors. Ensure the subagent's `allowedTools` includes search tools AND its prompt instructs it to investigate rather than guess.
+  correct:
+  - D
+  explanation: 'Two issues: the subagent needs the right tools AND proper instructions. Without Grep/Glob in `allowedTools`, it can''t search. Without investigation instructions, it defaults to knowledge-based guessing. Both A and C contribute.'
+- id: haytam-e2-15
+  scenario: You are building developer productivity tools using the Claude Agent SDK. The agent helps engineers explore unfamiliar codebases, understand legacy systems, generate boilerplate code, and automate repetitive tasks. It uses the built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers.
+  domain: Agentic Architecture & Orchestration
+  stem: A developer resumes a session from yesterday using `--resume investigation`. Since yesterday, three critical files in the codebase have been refactored. The agent continues analyzing based on stale information. What's the solution?
+  options:
+  - Always start a new session instead of resuming.
+  - After resuming, inform the agent about the specific files that changed so it can re-analyze those files rather than re-exploring the entire codebase.
+  - Run Bash to `git diff` and pipe the results into the agent context.
+  - Use `/compact` after resuming to force the agent to re-read everything.
+  correct:
+  - B
+  explanation: After resuming, inform the agent about specific file changes for targeted re-analysis. Always starting fresh (A) wastes prior work. Git diff (C) helps but should be combined with targeted guidance. `/compact` (D) doesn't trigger re-reading.
+- id: haytam-e2-16
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your CI review prompt says: "Review this code and report any issues you find. Be thorough." The output varies wildly between runs — sometimes a detailed 20-finding report, sometimes 3 superficial comments. What''s the root cause?'
+  options:
+  - The model needs a higher temperature for consistent creative output.
+  - The instructions are too vague. "Be thorough" doesn't define what to look for. Replace with explicit criteria specifying which issue types to report (bugs, security) versus skip (style, naming).
+  - The model's `max_tokens` varies between runs, limiting output length.
+  - Add `--deterministic` flag to the Claude Code CLI for consistent output.
+  correct:
+  - B
+  explanation: Vague instructions ("be thorough") produce inconsistent output. Explicit criteria defining what to report vs skip is the fix. Temperature (A) isn't the issue. `max_tokens` (C) doesn't vary. `--deterministic` (D) doesn't exist.
+- id: haytam-e2-17
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Prompt Engineering & Structured Output
+  stem: Your automated code review flags "unused import" in 70% of Python files, but developers dismiss most of these because the imports are used in type annotations behind `if TYPE_CHECKING:` blocks. This has eroded trust in all review findings. What's the fix?
+  options:
+  - Lower the confidence threshold to only report high-confidence findings.
+  - Temporarily disable the "unused import" category to restore developer trust while refining the prompt to handle `TYPE_CHECKING` patterns correctly.
+  - Add "be more conservative" to the review prompt.
+  - Require developers to add `# noqa` comments to all type-checking imports.
+  correct:
+  - B
+  explanation: High false positives in one category damage trust in ALL categories. Disable the noisy category, fix its prompt separately, re-enable when accuracy is acceptable. Confidence thresholds (A) and "be conservative" (C) are too vague. `# noqa` (D) burdens developers.
+- id: haytam-e2-18
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Prompt Engineering & Structured Output
+  stem: You want to define explicit severity levels for your CI review. Currently, the agent inconsistently classifies findings as "high" or "low." How do you achieve consistent classification?
+  options:
+  - Add "Only report high-severity issues" to the prompt.
+  - 'Define explicit severity criteria with **concrete code examples** for each level: Critical (SQL injection, RCE), High (null dereference, data loss), Medium (missing error handling), Low (unused variable).'
+  - 'Add `severity_threshold: high` to the output schema.'
+  - Use a separate classifier model to re-classify the agent's findings.
+  correct:
+  - B
+  explanation: Explicit severity criteria with concrete code examples for each level. "Only report high-severity" (A) is vague. Schema thresholds (C) don't improve classification. A separate classifier (D) adds complexity without fixing the root cause.
+- id: haytam-e2-19
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: Your CI pipeline generates test cases for new code. It suggests tests that already exist in the test suite, and suggests testing patterns that conflict with your team's testing standards. How do you fix both issues?
+  options:
+  - Post-filter the generated tests to remove duplicates.
+  - Provide existing test files in context to avoid duplicate suggestions, and document testing standards/conventions/available fixtures in CLAUDE.md.
+  - Run the generated tests and discard any that fail due to conflicts.
+  - Limit test generation to only uncovered functions identified by a coverage tool.
+  correct:
+  - B
+  explanation: Provide existing tests in context to avoid duplicates. Document standards, conventions, and fixtures in CLAUDE.md for quality. Post-filtering (A) is reactive. Running and discarding (C) is wasteful. Coverage tools (D) don't address convention compliance.
+- id: haytam-e2-20
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Prompt Engineering & Structured Output
+  stem: A pull request modifies the authentication module across 8 files. Your review prompt uses few-shot examples that demonstrate reviewing a single-file utility change. The review misses cross-file security implications (a middleware bypassing auth checks due to incorrect import). What architectural change addresses this?
+  options:
+  - Add more few-shot examples covering multi-file reviews.
+  - Split into per-file local analysis passes plus a separate cross-file integration pass that specifically examines data flow, import chains, and authentication pathways between files.
+  - Use a larger context window model.
+  - Route all authentication-related PRs to human reviewers instead.
+  correct:
+  - B
+  explanation: 'Multi-pass review: per-file local analysis + cross-file integration pass. Single-file examples (A) don''t demonstrate cross-file analysis. Larger context (C) doesn''t fix attention dilution. Human-only review (D) doesn''t scale.'
+- id: haytam-e2-21
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: Your CI pipeline posts Claude Code review comments on every PR. After a developer pushes fixes in response to the first review, the re-review posts the same findings again alongside new ones. Developers complain about duplicate comment spam. What's the fix?
+  options:
+  - Delete all previous review comments before each new review run.
+  - Include the prior review findings in context when re-running, and instruct Claude to report only new or still-unaddressed issues.
+  - Only review the diff between the latest commit and the previous review.
+  - Use PR labels to track which findings have been addressed.
+  correct:
+  - B
+  explanation: Include prior findings in context, ask for only new/unresolved issues. Deleting comments (A) loses history. Diff-only review (C) misses issues from earlier code. PR labels (D) require manual tracking.
+- id: haytam-e2-22
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: You need your CI review to output findings as structured JSON that can be programmatically posted as inline PR comments at specific line numbers. What's the correct CLI invocation?
+  options:
+  - '`claude -p "Review this PR" --json`'
+  - '`claude -p "Review this PR" --output-format json --json-schema ''{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"severity":{"type":"string"},"message":{"type":"string"}}}}}}''`'
+  - '`claude "Review this PR" --output-format json`'
+  - '`claude -p "Review this PR" | jq ''.findings''`'
+  correct:
+  - B
+  explanation: '`claude -p "..." --output-format json --json-schema ''{...}''` is the correct CLI invocation. Other flag combinations (A, C, D) are incorrect. Note: `-p` is required for CI (non-interactive).'
+- id: haytam-e2-23
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: Your team uses Claude Code to generate unit tests during CI. The generated tests are syntactically correct but test trivial cases (e.g., `expect(true).toBe(true)`) instead of meaningful behavior. What improves quality?
+  options:
+  - Add "Write meaningful tests" to the prompt.
+  - Document testing standards, what constitutes a valuable test, and available test fixtures in CLAUDE.md. Provide concrete examples of good vs bad tests.
+  - Increase the model's temperature for more creative test generation.
+  - Use a separate model to review and filter generated tests.
+  correct:
+  - B
+  explanation: Document testing standards, valuable test criteria, and available fixtures in CLAUDE.md with concrete good/bad examples. "Write meaningful tests" (A) is too vague. Temperature (C) doesn't improve test quality. A review model (D) adds latency.
+- id: haytam-e2-24
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: Your CI code review is configured with a `CLAUDE.md` that includes review criteria. But a specific subpackage `packages/legacy-api/` has different standards (it uses callbacks instead of async/await, and that's intentional). How should you configure this?
+  options:
+  - 'Add an exception note to the root CLAUDE.md: "In packages/legacy-api/, callbacks are acceptable."'
+  - 'Create `.claude/rules/legacy-api.md` with `paths: ["packages/legacy-api/**/*"]` containing the specific conventions for this package, or create a `packages/legacy-api/CLAUDE.md` with the local standards.'
+  - Instruct reviewers to ignore findings from the legacy-api package.
+  - Exclude the `packages/legacy-api/` directory from CI reviews entirely.
+  correct:
+  - B
+  explanation: Path-specific rules in `.claude/rules/` or a directory-level CLAUDE.md for the legacy package. Root CLAUDE.md exceptions (A) become messy at scale. Ignoring findings (C) and excluding directories (D) lose review value.
+- id: haytam-e2-25
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: Your CI pipeline reviews a PR and produces findings. The same session is then asked to review its own findings for accuracy. It marks all findings as accurate. An independent human review reveals 3 of 12 findings are false positives. Why?
+  options:
+  - The model needs explicit instructions to be self-critical.
+  - The model retains reasoning context from the initial review, biasing it toward confirming its own decisions. Use an independent Claude instance (separate session) for review validation.
+  - The model's temperature should be higher for the self-review pass.
+  - The original review prompt is too lenient, so the self-review inherits the same leniency.
+  correct:
+  - B
+  explanation: Self-review bias — the model retains reasoning context. Use an independent instance. Instructions to be self-critical (A) don't overcome retained context bias. Temperature (C) and prompt leniency (D) aren't the root cause.
+- id: haytam-e2-26
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your CI review prompt includes: "When unsure about a finding, report it with a note about your uncertainty." This results in high false positive rates as the agent reports many uncertain findings that are incorrect. What''s the better approach?'
+  options:
+  - Add "Only report findings you're at least 90% confident about."
+  - 'Replace uncertainty-based reporting with explicit categorical criteria: define exactly what constitutes a reportable issue (bugs, security, data loss) versus what to skip (style, naming, uncertain patterns).'
+  - Add a confidence score field and filter findings below 0.8 in post-processing.
+  - Have the agent run a second pass to verify its uncertain findings.
+  correct:
+  - B
+  explanation: Explicit categorical criteria over confidence-based filtering. "90% confident" (A) is uncalibrated and vague. Post-processing filters (C) and second passes (D) add complexity without fixing the root cause.
+- id: haytam-e2-27
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: Your CI pipeline needs to run Claude Code non-interactively but occasionally the `-p` flag conflicts with CI-specific requirements. Which of the following statements about `-p` is correct?
+  options:
+  - '`-p` reads input from a file instead of stdin.'
+  - '`-p` (or `--print`) runs Claude Code in non-interactive mode: it processes the prompt, outputs the result to stdout, and exits without waiting for user input.'
+  - '`-p` enables parallel processing of multiple prompts.'
+  - '`-p` formats the output for printing to a physical printer.'
+  correct:
+  - B
+  explanation: '`-p` / `--print` = non-interactive mode. Processes prompt, outputs to stdout, exits. The other descriptions (A, C, D) are incorrect.'
+- id: haytam-e2-28
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Claude Code Configuration & Workflows
+  stem: You need Claude Code to both generate tests AND review code on each PR. A colleague suggests using a single Claude session for both tasks to "share context." What's the issue?
+  options:
+  - A single session can't run two different prompts.
+  - There's no issue — shared context improves both tasks.
+  - Using the same session for generation and review introduces self-review bias. The generator's reasoning context makes the reviewer less likely to find issues in its own generated tests. Use separate, independent sessions.
+  - The combined context might exceed the model's token limit.
+  correct:
+  - C
+  explanation: Self-review bias affects both generation and review in the same session. The generator's reasoning context makes the reviewer less critical. Use separate, independent sessions. Context sharing (B) is the problem, not a benefit.
+- id: haytam-e2-29
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Context Management & Reliability
+  stem: Your CI review analyzes one large file (2,000 lines) and flags a function on line 450 as problematic. The same function pattern appears on line 1,100, but the review doesn't flag it. What explains this inconsistency?
+  options:
+  - The model's random seed varies between inference calls.
+  - The model's attention is non-uniform across long inputs — the "lost-in-the-middle" effect. Content near the middle of a long document gets less attention. Structure the review to ensure coverage across all file sections.
+  - The model's `max_tokens` ended before it could analyze the second instance.
+  - The model only reviews the first half of files exceeding a certain length.
+  correct:
+  - B
+  explanation: 'Lost-in-the-middle effect: content near the middle of long inputs gets less attention. Structure the review to ensure coverage across all sections (e.g., chunking or multi-pass). Random seed (A), max_tokens (C), and length limits (D) aren''t the mechanism.'
+- id: haytam-e2-30
+  scenario: You are integrating Claude Code into your CI/CD pipeline. The system runs automated code reviews, generates test cases, and provides feedback on pull requests. You need to design prompts that provide actionable feedback and minimize false positives.
+  domain: Prompt Engineering & Structured Output
+  stem: Your CI review prompt includes 12 few-shot examples showing various bug types. Adding 3 more examples demonstrating that certain patterns are **acceptable** (not bugs) reduced false positives by 40% without missing real bugs. Why were these "non-bug" examples so effective?
+  options:
+  - More examples always improve accuracy by giving the model more training data.
+  - Few-shot examples showing acceptable patterns (non-bugs) help the model distinguish genuine issues from acceptable patterns, enabling generalization to novel cases rather than matching only pre-specified bug patterns.
+  - The non-bug examples increased the model's context window, giving it more room for analysis.
+  - The examples reduced the model's temperature, making it more conservative.
+  correct:
+  - B
+  explanation: Few-shot examples showing acceptable patterns help the model distinguish genuine issues from non-issues, enabling generalization to novel cases. It's not about data volume (A), context size (C), or temperature (D).
+- id: haytam-e2-31
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Agentic Architecture & Orchestration
+  stem: Your agent loop appends each tool result to the conversation messages and sends them back to Claude for the next iteration. A colleague suggests optimizing by only sending the latest tool result instead of the full conversation history. What's wrong with this optimization?
+  options:
+  - Nothing — sending only the latest result reduces token costs.
+  - The full conversation history must be sent in subsequent API requests so Claude can reason about accumulated context. Without prior results, the model loses track of what's already been investigated and may repeat actions.
+  - Only the system prompt and latest result are needed — the model's internal memory handles the rest.
+  - You can omit tool results but must keep assistant messages.
+  correct:
+  - B
+  explanation: Full conversation history must be sent so Claude reasons about accumulated context. Without prior results, the model repeats investigations and loses track of the case. This is how the Messages API works — it's stateless.
+- id: haytam-e2-32
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Agentic Architecture & Orchestration
+  stem: 'Your agent handles a customer''s return request correctly: verifies identity, checks eligibility, processes the refund. But when the customer adds "also, what''s my loyalty points balance?" as a follow-up, the agent starts a new identity verification instead of using the already-verified customer record. What''s the issue?'
+  options:
+  - The agent's system prompt doesn't instruct it to maintain session state across follow-up questions.
+  - The agent's conversation history includes the verified customer data, but the prompt doesn't guide it to recognize that prior verification applies to follow-up questions about the same customer. Add instructions for maintaining verified state within a session.
+  - Each new customer question should trigger re-verification for security purposes.
+  - The `get_customer` tool cache has expired between the two requests.
+  correct:
+  - B
+  explanation: The conversation history contains the verification, but the agent needs guidance to recognize that a verified customer doesn't need re-verification for follow-up questions. Add session state management instructions. Re-verification (C) is unnecessary friction.
+- id: haytam-e2-33
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Tool Design & MCP Integration
+  stem: 'Your coordinator agent handles complex cases by delegating billing inquiries to a billing subagent and shipping inquiries to a shipping subagent. The billing subagent encounters a transient database error when looking up invoice records. It retries 3 times, then returns to the coordinator:
+
+
+    ```json
+
+    {"status": "error", "message": "Service unavailable"}
+
+    ```
+
+
+    The coordinator tells the customer: "I can''t help with billing right now." What should the subagent return instead?'
+  options:
+  - The raw database error log with stack trace for debugging.
+  - 'Structured error context: `{"status": "partial_failure", "errorCategory": "transient", "attempted": "lookup invoice #4521", "retries": 3, "partial_results": ["invoice found in cache: $284.50 due 2025-04-01"], "alternatives": ["retry in 5 minutes", "check cached records"]}`.'
+  - 'A generic message: `{"status": "error", "isRetryable": true}`.'
+  - The subagent should keep retrying indefinitely until the database becomes available.
+  correct:
+  - B
+  explanation: Structured error context with category, partial results, retries attempted, and alternatives. Generic errors (C) prevent intelligent recovery. Stack traces (A) aren't useful for the coordinator. Infinite retries (D) cause hangs.
+- id: haytam-e2-34
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: "A customer writes: \"Order #5582 hasn't arrived. It's been two weeks.\" The agent calls `lookup_order` and gets:\n\n```json\n{\"order_id\": \"5582\", \"status\": 3, \"carrier\": \"USPS\", \n \"tracking\": \"9400111...\", \"ship_date\": 1709251200,\n \"estimated_delivery\": 1709856000, \"items\": [...],\n \"internal_notes\": \"Flagged for weight discrepancy\",\n \"warehouse_id\": \"WH-47\", \"picking_station\": \"A-14\",\n \"audit_log\": [... 40 entries ...]}\n```\n\nThis 40+ field response accumulates across multiple order lookups, filling the context. What's the fix?"
+  options:
+  - Increase the model's max context window.
+  - 'Implement a `PostToolUse` hook that trims `lookup_order` results to only customer-relevant fields: `order_id`, `status`, `carrier`, `tracking`, `ship_date`, `estimated_delivery`, `items`.'
+  - Instruct the model to ignore irrelevant fields in the prompt.
+  - Store full results in a database and give the model only a reference ID.
+  correct:
+  - B
+  explanation: PostToolUse hook trims results to relevant fields. 40+ fields per lookup (including internal audit logs) rapidly fills context. Larger context (A) doesn't fix the waste. Prompt instructions (C) are probabilistic. Database references (D) add complexity.
+- id: haytam-e2-35
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: 'The agent handles a complex return and mentions: "Your refund of $347.50 for order #8842 has been processed." But looking at the actual order, the amount was $374.50. The agent transposed the digits from a previous order lookup earlier in the session. What pattern prevents this?'
+  options:
+  - Double-check all amounts using a calculator tool before stating them.
+  - Extract transactional facts (amounts, order numbers, dates) into a persistent "case facts" block that is included in every prompt, separate from the summarizable conversation history.
+  - Use lower temperature to reduce hallucination.
+  - Always re-call `lookup_order` immediately before stating any amounts.
+  correct:
+  - B
+  explanation: Persistent case facts block prevents detail transposition. Exact amounts, IDs, and dates in a structured block that's included in every prompt, surviving any compression. Calculator tools (A) and re-lookups (D) are reactive, not preventive.
+- id: haytam-e2-36
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Agentic Architecture & Orchestration
+  stem: 'Your support agent needs to handle: "I was charged twice for order #3311 and I also need to change my shipping address for order #3400." The system prompt says: "Handle one issue at a time." But the customer clearly has two distinct issues. What''s the right behavior?'
+  options:
+  - Follow the system prompt exactly — address only the first issue and ask the customer to submit the second issue separately.
+  - Decompose the request into two distinct items. Since these are independent issues, address them sequentially (double charge first, address change second) and synthesize a unified response.
+  - Decompose into two items and investigate both in parallel since they're independent.
+  - Escalate because multi-issue requests exceed the agent's scope.
+  correct:
+  - B
+  explanation: Decompose multi-issue requests into distinct items. Since double charge and address change are independent, address sequentially. Refusing the second issue (A) is poor service. Parallel investigation (C) pairs with D1 multi-concern decomposition but sequential is better for independent items.
+- id: haytam-e2-37
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Agentic Architecture & Orchestration
+  stem: Your agent now uses hooks to enforce a $500 refund limit. A customer is owed $1,200 for three defective items in a single order ($400, $350, $450). The agent attempts to process three separate refunds of $400, $350, and $450 — all below the $500 limit. Is this a problem?
+  options:
+  - No — each individual refund is below the threshold, so the hooks correctly allow them.
+  - Yes — the hook should track cumulative refund amounts per order/customer, not just per-transaction amounts. $1,200 total for one order likely exceeds the policy intent even if individual items don't.
+  - No — the $500 limit applies per-transaction only; cumulative tracking is the responsibility of the business system.
+  - Yes — the agent should process a single $1,200 refund, which the hook would correctly block.
+  correct:
+  - B
+  explanation: Cumulative refund tracking is needed. Individual-transaction hooks miss split-refund circumvention. The $500 policy likely applies to total exposure, not per-item. The hook should track cumulative amounts per order or customer session.
+- id: haytam-e2-38
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: 'A customer says: "I''m frustrated with your company, but I think you can fix this. My order arrived late." The agent should:'
+  options:
+  - Escalate immediately because the customer expressed frustration.
+  - Acknowledge the frustration, then investigate and attempt to resolve the late delivery issue — the customer indicated they want the AI to help.
+  - Use sentiment analysis to determine whether the frustration level warrants escalation.
+  - Transfer to a human agent because any negative emotion suggests the AI can't handle the situation.
+  correct:
+  - B
+  explanation: The customer expressed frustration BUT indicated willingness to let the agent help ("I think you can fix this"). Acknowledge frustration, investigate. Sentiment escalation (A, C, D) is unreliable — the customer's words override sentiment signals.
+- id: haytam-e2-39
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Tool Design & MCP Integration
+  stem: Which `tool_choice` configuration should you use when the agent's first action in every conversation MUST be to call `get_customer` for identity verification?
+  options:
+  - '`tool_choice: "auto"` — let the model decide based on the user''s message.'
+  - '`tool_choice: "any"` — force the model to call a tool, but let it choose which one.'
+  - '`tool_choice: {"type": "tool", "name": "get_customer"}` — force the model to call `get_customer` specifically.'
+  - '`tool_choice: "required"` — a special mode that requires a specific tool sequence.'
+  correct:
+  - C
+  explanation: 'Forced tool selection (`{"type": "tool", "name": "get_customer"}`) guarantees a specific tool is called. `"auto"` (A) lets the model skip it. `"any"` (B) lets the model choose any tool. `"required"` (D) doesn''t exist.'
+- id: haytam-e2-40
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Tool Design & MCP Integration
+  stem: 'Your `update_account` tool returns different errors for different failure modes, but all use the same format: `{"success": false, "error": "Update failed"}`. This prevents the agent from distinguishing between a locked account (needs manager unlock), an invalid email format (needs correction), and a system timeout (needs retry). How should the tool be improved?'
+  options:
+  - Add error codes (500, 400, 403) matching HTTP conventions.
+  - 'Return structured error metadata: `{"isError": true, "errorCategory": "validation|permission|transient", "isRetryable": true|false, "message": "...", "customer_explanation": "..."}`.'
+  - 'Return different error messages for each failure type (but keep the same `success: false` format).'
+  - Log errors server-side and have the agent check an error log endpoint.
+  correct:
+  - B
+  explanation: Structured error metadata with `errorCategory`, `isRetryable`, and `customer_explanation` enables appropriate agent responses. HTTP codes (A) lack context. Same-format errors (C) don't fix distinguishability. Error logs (D) are async and slow.
+- id: haytam-e2-41
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: After deploying the agent, metrics show it escalates 45% of cases — far above the 20% target. Analysis reveals it escalates all billing disputes regardless of complexity, even straightforward ones like duplicate charges with clear evidence. What's the most effective fix?
+  options:
+  - Remove the `escalate_to_human` tool to force the agent to handle everything.
+  - Add explicit escalation criteria with few-shot examples to the system prompt, showing when to escalate (policy gaps, customer insistence) versus resolve autonomously (clear-cut duplicate charges, standard returns).
+  - Implement a separate routing model that pre-classifies cases as "agent-handleable" or "needs human."
+  - Have the agent self-report a confidence score and only escalate below a threshold.
+  correct:
+  - B
+  explanation: Explicit escalation criteria with few-shot examples fix over-escalation. Removing the tool (A) removes a safety valve. Routing models (C) add complexity. Self-confidence (D) is poorly calibrated.
+- id: haytam-e2-42
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: Your agent receives tool results accumulating across a 20-turn conversation. By turn 15, the context window is 85% full with verbose order lookups and account data. The agent's responses become increasingly unreliable. What's the best mitigation?
+  options:
+  - Set a hard limit of 10 turns per conversation.
+  - Use `/compact` at turn 10 to compress the history, but first extract critical case facts (IDs, amounts, dates, statuses) into a persistent block that survives compression.
+  - Discard tool results older than 5 turns.
+  - Route long conversations to human agents after 12 turns.
+  correct:
+  - B
+  explanation: Extract critical facts before `/compact` so they survive compression. Hard turn limits (A) and discarding results (C) are too aggressive. Routing to humans (D) fails the 80% resolution target.
+- id: haytam-e2-43
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: "A customer provides their name as \"Alex Chen\" and says their phone number is \"555-0142.\" The `get_customer` tool returns:\n\n```json\n{\"matches\": [\n  {\"id\": \"C-1001\", \"name\": \"Alex Chen\", \"phone\": \"555-0142\", \"email\": \"alex@work.com\"},\n  {\"id\": \"C-1002\", \"name\": \"Alex Chen\", \"phone\": \"555-0142\", \"email\": \"alexc@home.com\"}\n]}\n```\n\nBoth records match on name AND phone. How should the agent proceed?"
+  options:
+  - Select C-1001 because it appears first in the results.
+  - Select the one with the most recent activity.
+  - Ask the customer for an additional identifier — in this case, their email address — to disambiguate between the two accounts.
+  - Merge the two records and proceed with the combined information.
+  correct:
+  - C
+  explanation: Both name and phone match two accounts — need additional identifiers (email). First-result (A) and recency (B) are heuristics that may be wrong. Merging records (D) is a data integrity violation.
+- id: haytam-e2-44
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Context Management & Reliability
+  stem: 'The agent receives: "I heard you guys do price matching. Can you match what Amazon has for this product?" Your price adjustment policy states: "We will match prices from our own website promotions. No other price matching is offered." What should the agent do?'
+  options:
+  - 'Deny the request, citing the policy: "We only match our own website promotions."'
+  - Attempt the competitor price match since the customer's request seems reasonable and similar.
+  - Escalate to a human agent because the policy is ambiguous about competitor price matching.
+  - Ask the customer for the Amazon listing URL to evaluate whether a match is possible.
+  correct:
+  - A
+  explanation: The policy explicitly states — "No other price matching is offered." This is NOT a policy gap (unlike Mock 1 Q15 where the policy was silent). Here, the policy directly addresses the request. Denial is correct. Escalation (C) is for gaps, not for clearly denied requests.
+- id: haytam-e2-45
+  scenario: You are building a customer support resolution agent using the Claude Agent SDK. The agent handles returns, billing disputes, and account issues. It has MCP tools (`get_customer`, `lookup_order`, `process_refund`, `update_account`, `escalate_to_human`). Your target is 80%+ first-contact resolution.
+  domain: Agentic Architecture & Orchestration
+  stem: Your coordinator agent needs to pass a verified customer record to a billing subagent. Which approach correctly preserves the information?
+  options:
+  - 'Tell the billing subagent: "The customer has been verified. Look up their billing history."'
+  - 'Include the complete verified customer data in the billing subagent''s Task prompt: `"Verified customer: ID C-1001, name Alex Chen, email alex@work.com. Investigate billing dispute for order #5582, amount $284.50, charged on 2025-02-15."`'
+  - Store the customer data in a shared memory object that both agents can access.
+  - Have the billing subagent re-call `get_customer` to verify independently.
+  correct:
+  - B
+  explanation: Subagents have isolated context. Pass complete verified data in the Task prompt. Vague instructions (A) leave the subagent without critical data. Shared memory (C) doesn't exist in the SDK pattern. Re-verification (D) wastes a tool call.
+- id: haytam-e2-46
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction schema marks `effective_date` as `required` with type `"string"`. For contracts that are undated (surprisingly common in draft contracts), Claude fabricates a plausible date. You also notice Claude invents a `governing_law` value when the contract is silent on jurisdiction. What single schema design principle fixes both issues?
+  options:
+  - Add validation rules that check extracted dates against a reasonable range.
+  - Make fields that may be absent from source documents optional with nullable types (`["string", "null"]`) and remove them from `required`. This prevents the model from fabricating values to satisfy schema constraints.
+  - Add "Do not hallucinate" to the extraction prompt.
+  - Implement a post-extraction verification step that checks all dates against the document.
+  correct:
+  - B
+  explanation: Nullable optional fields prevent fabrication for both `effective_date` and `governing_law`. When information is absent, Claude returns `null`. Validation (A) catches but doesn't prevent. Prompt instructions (C) are probabilistic. Post-verification (D) is reactive.
+- id: haytam-e2-47
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your financial statement extraction tool uses `tool_choice: "auto"`. The model processes 80% of documents correctly but returns conversational text for 20%: "This appears to be a financial statement from..." without calling the extraction tool. Changing to `tool_choice: "any"` resolves this. However, you now have a new problem: you have two extraction tools (`extract_income_statement` and `extract_balance_sheet`) and the model sometimes picks the wrong one. What''s the best overall configuration?'
+  options:
+  - 'Keep `tool_choice: "any"` and improve both tool descriptions to make them clearly distinguishable.'
+  - 'Use `tool_choice: "auto"` with stronger prompt instructions.'
+  - Create a single combined `extract_financial_data` tool that handles both document types.
+  - Use forced tool selection to always call `extract_income_statement` first.
+  correct:
+  - A
+  explanation: '`tool_choice: "any"` guarantees a tool call. The wrong-tool problem is solved by improving descriptions. Better descriptions are the primary mechanism for tool selection. Combined tool (C) loses type-specific extraction logic. Forced selection (D) doesn''t handle varying document types.'
+- id: haytam-e2-48
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction pipeline processes medical records. For the field `blood_pressure`, some documents contain "120/80 mmHg," some contain "BP normal," and some don't mention blood pressure at all. How should you design the schema?
+  options:
+  - '`"blood_pressure": {"type": "string"}` — accept any text and normalize later.'
+  - '`"blood_pressure": {"type": ["string", "null"]}` (nullable) with format normalization rules in the prompt: "Normalize to ''systolic/diastolic mmHg'' format. If described as ''normal'' without values, use ''normal''. If not mentioned, return null."'
+  - '`"blood_pressure_systolic": {"type": "integer"}, "blood_pressure_diastolic": {"type": "integer"}` — separate numeric fields.'
+  - '`"blood_pressure": {"type": "string", "enum": ["normal", "elevated", "high", "critical"]}` — categorize instead of extracting raw values.'
+  correct:
+  - B
+  explanation: 'Nullable field + format normalization rules handles all three cases: structured values, descriptive values ("normal"), and absence (null). Plain string (A) pushes normalization downstream. Separate integers (C) can''t handle "normal." Enum (D) loses actual values.'
+- id: haytam-e2-49
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: 'After extraction, Pydantic validation catches: `"contract_value"` is `"approximately $2.5 million"` but the schema expects a numeric field. You retry, providing the original document, the failed extraction, and the specific error. Claude corrects to `2500000.00`. After adding format normalization rules to the prompt ("Convert currency descriptions to numeric: ''$2.5 million'' → 2500000"), the same error stops appearing in new documents. What does this demonstrate?'
+  options:
+  - Retries always fix format errors eventually.
+  - The most effective approach combines validation-retry for immediate correction AND prompt refinement to prevent the error category from recurring, reducing iterative resubmission costs.
+  - Format normalization rules alone are sufficient; retries are unnecessary.
+  - Pydantic validation should be replaced with Claude-based validation.
+  correct:
+  - B
+  explanation: Validation-retry for immediate correction + prompt refinement to prevent the error category from recurring. Both mechanisms together optimize quality and cost. Retries alone (A) fix individual cases but not the pattern. Rules alone (C) don't handle edge cases.
+- id: haytam-e2-50
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Context Management & Reliability
+  stem: 'You extract data from two types of documents: formal contracts (structured, consistent formatting) and informal agreements (emails, handwritten notes, varied layouts). Overall accuracy is 95%. Stakeholders are satisfied. However, your operations team reports frequent errors in informal agreements causing downstream failures. What happened?'
+  options:
+  - The model needs additional training on informal documents.
+  - The 95% aggregate accuracy masks poor performance on informal agreements. You need stratified accuracy analysis by document type — the formal contract accuracy may be 99%+ while informal agreements may be 70%.
+  - Informal agreements shouldn't be processed by the extraction system.
+  - The downstream system needs better error handling for malformed data.
+  correct:
+  - B
+  explanation: Aggregate accuracy masks per-type performance. 95% overall might be 99% formal + 70% informal. Stratified analysis by document type reveals hidden failures. Additional training (A) isn't applicable. Excluding documents (C) loses business value.
+- id: haytam-e2-51
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your self-correction pipeline extracts data, validates it, and retries on failure. For a lease agreement, the extraction includes `monthly_rent: 2500` but the lease actually states "twenty-five hundred per month for the first year, increasing to three thousand in year two." What additional schema field would capture this complexity?'
+  options:
+  - '`"rent_notes": {"type": "string"}` for free-text context.'
+  - 'Design a structured rent schedule: `"rent_schedule": {"type": "array", "items": {"type": "object", "properties": {"period": {"type": "string"}, "monthly_amount": {"type": "number"}, "start_date": {"type": ["string", "null"]}, "end_date": {"type": ["string", "null"]}}}}`.'
+  - 'Add `"rent_is_variable": {"type": "boolean"}`.'
+  - 'Add `"rent_range": {"type": "object", "properties": {"min": {"type": "number"}, "max": {"type": "number"}}}`.'
+  correct:
+  - B
+  explanation: A structured rent schedule array captures multi-period variable amounts. Single field (existing) loses the year-two increase. Free-text notes (A) aren't structured. Boolean flag (C) indicates variability but doesn't capture amounts. Range (D) loses temporal information.
+- id: haytam-e2-52
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your batch job processes 1,000 contracts overnight using the Batches API. 950 succeed. Of the 50 failures, 30 are `context_limit_exceeded` (very long contracts), 15 are extraction validation failures, and 5 are transient API errors. What's the correct recovery strategy?
+  options:
+  - Resubmit all 1,000 contracts with a more concise prompt.
+  - 'Handle each failure category separately: chunk the 30 oversized contracts, refine the prompt for the 15 validation failures (test on a sample first), and simply resubmit the 5 transient errors. Identify all by `custom_id`.'
+  - Resubmit only the 50 failures with the same prompt and hope for different results.
+  - Switch all 50 failures to synchronous processing.
+  correct:
+  - B
+  explanation: 'Handle each failure category differently: chunk oversized, refine prompt for validation errors (test on sample), resubmit transient errors. Use `custom_id` to identify each. Resubmitting all (A, C) is wasteful. Synchronous (D) doesn''t fix the underlying issues.'
+- id: haytam-e2-53
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Context Management & Reliability
+  stem: Your extraction system has been running for 3 months with 98% accuracy on high-confidence extractions routed to auto-approval. Your quality team suggests stopping human review of high-confidence extractions entirely. What should you do first?
+  options:
+  - Agree — 98% over 3 months proves the system is reliable.
+  - Implement stratified random sampling of high-confidence extractions to continuously measure error rates and detect novel error patterns. Don't eliminate human review; reduce it while maintaining ongoing validation.
+  - Add a second Claude instance to review high-confidence extractions instead of humans.
+  - Increase the confidence threshold to 99.5% before auto-approving.
+  correct:
+  - B
+  explanation: Stratified random sampling for ongoing validation. Never eliminate human review entirely — reduce it while maintaining ongoing measurement. 3 months of 98% doesn't guarantee future performance. Novel patterns could emerge. AI review (C) has its own biases.
+- id: haytam-e2-54
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Context Management & Reliability
+  stem: 'A contract extraction produces: `"governing_law": "State of California"` but a parallel extraction from a rider amendment to the same contract says: `"governing_law": "State of New York"`. The rider supersedes the original contract. How should your system handle this?'
+  options:
+  - Use the original contract's value since it's the primary document.
+  - Use the rider's value since it was processed more recently.
+  - Preserve both values with source attribution, annotate the conflict, and include document dates so a reviewer can determine which takes precedence. Flag the extraction as needing human verification.
+  - 'Concatenate: `"governing_law": "State of California; State of New York"`.'
+  correct:
+  - C
+  explanation: Preserve both values with source attribution and dates. The rider may supersede, but that's a legal determination — the extraction system should preserve both and flag the conflict. Picking either (A, B) makes assumptions. Concatenation (D) is meaningless.
+- id: haytam-e2-55
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction prompt produces clean output for invoices but struggles with contracts that have footnotes referencing key terms. For example, a contract body says "standard terms" but footnote 3 defines specific non-standard payment terms. The extraction misses the footnote data. What prompting technique fixes this?
+  options:
+  - Add "Check footnotes" to the system prompt.
+  - Add 2-3 few-shot examples showing correct extraction from documents where critical data appears in footnotes, appendices, and sidebar annotations — demonstrating that the model should search the entire document structure.
+  - Pre-process the document to inline all footnotes into the body text.
+  - Create a separate "footnote extraction" pass.
+  correct:
+  - B
+  explanation: Few-shot examples showing extraction from footnotes, appendices, and sidebars. Demonstrates that critical data can appear anywhere in document structure. Simple instructions (A) are less effective than examples. Pre-processing (C) and separate passes (D) add complexity.
+- id: haytam-e2-56
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: You process both income statements and balance sheets. Your single extraction prompt handles both, but frequently places balance sheet data into income statement fields and vice versa. Claude generates valid JSON that passes schema validation but with incorrect field mappings. What type of error is this?
+  options:
+  - Schema syntax error — fixable by making the schema more strict.
+  - Semantic validation error — `tool_use` with schemas eliminates syntax errors but NOT semantic errors like values in wrong fields. Implement a separate validation step for cross-field consistency.
+  - Prompt engineering error — the prompt needs more explicit field definitions.
+  - Both B and C — fix the semantic validation AND improve the prompt.
+  correct:
+  - D
+  explanation: Both semantic validation (cross-field consistency checks) AND better prompting (explicit field definitions with examples) address this. Schema syntax is correct — the error is semantic (wrong fields). Either B or C alone is partial.
+- id: haytam-e2-57
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your team processes 5,000 documents weekly. A pre-merge CI check blocks developers until compliance documents are extracted and validated. A weekly compliance audit extracts data from historical documents for regulatory review. Your manager proposes using the Batch API for both workflows. What's correct?
+  options:
+  - Use Batch API for both — the 50% savings applies to both workflows.
+  - Use synchronous API for the pre-merge check (developers are blocking) and Batch API for the weekly audit (latency-tolerant, cost-sensitive).
+  - Use Batch API for the pre-merge check with aggressive polling for fast results.
+  - Use synchronous API for both to guarantee consistent processing.
+  correct:
+  - B
+  explanation: Blocking pre-merge = synchronous (developers wait). Weekly audit = batch (latency-tolerant, cost-sensitive). Batch for blocking (A, C) risks 24h delays for developers. Synchronous for everything (D) wastes 50% on the audit.
+- id: haytam-e2-58
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction of `total_contract_value` works by extracting both the stated total and independently summing all line items. In 5% of documents, the stated total and calculated sum differ. Your system currently discards these documents. What's a better approach?
+  options:
+  - Always use the stated total — it's what the original document says.
+  - Always use the calculated sum — it's mathematically correct.
+  - 'Design the schema to extract both `stated_total` and `calculated_total`, add `conflict_detected: boolean`, and route conflicts to human review with both values and the discrepancy amount.'
+  - Average the two values.
+  correct:
+  - C
+  explanation: Extract both values, flag conflict, route to human review. Always using one value (A, B) risks errors. Averaging (D) is nonsensical for financial data. Preserving both with a conflict flag enables informed human decisions.
+- id: haytam-e2-59
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Context Management & Reliability
+  stem: Your extraction system needs to output field-level confidence scores for routing to human review. After deployment, you find that extractions marked "0.95 confidence" are wrong 30% of the time. What's needed?
+  options:
+  - Lower the auto-approval threshold to 0.99.
+  - Calibrate confidence thresholds using a labeled validation set. Out-of-the-box model confidence is not well-calibrated; you need to measure actual accuracy at each confidence level and set thresholds based on empirical data.
+  - Replace model confidence with a rule-based confidence system.
+  - Remove confidence scoring and send all extractions to human review.
+  correct:
+  - B
+  explanation: Model confidence is not well-calibrated out of the box. Calibrate using labeled validation sets — measure actual accuracy at each stated confidence level, then set empirically-grounded thresholds. Arbitrary threshold changes (A) don't fix calibration.
+- id: haytam-e2-60
+  scenario: You are building a structured data extraction system using Claude. The system extracts information from contracts, medical records, and financial statements. It validates output using JSON schemas and routes low-confidence extractions to human reviewers.
+  domain: Context Management & Reliability
+  stem: Your synthesis report combines data from 15 extracted contracts into a portfolio summary. Sources are compressed into a paragraph summary during aggregation. A stakeholder asks "Where did the $2.3M total come from?" and no one can trace it to specific contracts. What architectural change prevents this?
+  options:
+  - Include all raw extraction data in the final report.
+  - 'Require the aggregation step to maintain claim-source mappings: each figure in the summary must be traceable to specific contracts with contract IDs, page references, and extraction dates.'
+  - Add a disclaimer that figures are approximations.
+  - Store raw extractions in a separate database for manual lookup.
+  correct:
+  - B
+  explanation: Claim-source mappings maintain provenance through aggregation. Every figure must be traceable to specific contracts. Raw data dumps (A) are unreadable. Disclaimers (C) are evasions. Separate databases (D) require manual lookup.

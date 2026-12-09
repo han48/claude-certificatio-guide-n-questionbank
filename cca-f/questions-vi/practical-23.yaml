@@ -1,0 +1,398 @@
+source: heyalexchoi
+questions:
+- id: heyalexchoi-q01
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: Your agentic loop occasionally stops mid-task, leaving refunds half-processed. Reviewing the code, the loop terminates as soon as the assistant message contains the phrase "I'll take care of that." What is the correct loop-termination condition?
+  options:
+  - Continue while `stop_reason` is `"tool_use"`; terminate when `stop_reason` is `"end_turn"`.
+  - Continue until the assistant's text no longer contains action phrases like "I'll" or "let me."
+  - Set a fixed cap of 10 iterations and terminate when it is reached.
+  - Terminate when the most recent tool returns a success status code.
+  correct:
+  - A
+  explanation: 'Terminate the agentic loop on `stop_reason`: continue while `"tool_use"`, stop on `"end_turn"`. Parsing natural-language phrases (B), arbitrary iteration caps as the primary stop (C), and checking tool status/assistant text (D) are the named anti-patterns.'
+- id: heyalexchoi-q02
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: Production data shows that in 9% of refund cases the agent calls `process_refund` before ever calling `get_customer`, occasionally refunding the wrong account. The business requires that identity is always verified before any refund. What most reliably enforces this?
+  options:
+  - 'Add a sentence to the system prompt: "Always verify the customer with `get_customer` before processing refunds."'
+  - Add a programmatic prerequisite gate that blocks `process_refund` until `get_customer` has returned a verified customer ID.
+  - Add three few-shot examples showing `get_customer` being called before `process_refund`.
+  - Implement a routing classifier that inspects each request and enables only the subset of tools appropriate to that request type.
+  correct:
+  - B
+  explanation: 'A required tool *sequence* with financial consequences needs deterministic enforcement. A programmatic prerequisite gate guarantees it; prompt instructions (A) and few-shot (C) are probabilistic with a non-zero failure rate. A routing classifier (D) controls which tools are *available* for a request, not the *order* they''re invoked — so it can''t guarantee `get_customer` runs before `process_refund`. *(Heuristic #1)*'
+- id: heyalexchoi-q03
+  scenario: Customer Support Resolution Agent
+  domain: Tool Design & MCP Integration
+  stem: 'Logs show the agent frequently calls `get_customer` when users ask about orders (e.g., "where''s order #12345?"). Both `get_customer` ("Retrieves customer information") and `lookup_order` ("Retrieves order details") have minimal descriptions. What is the most effective first step?'
+  options:
+  - Add 6–8 few-shot examples to the system prompt showing order queries routing to `lookup_order`.
+  - Expand each tool's description to specify input formats, example queries, edge cases, and when to use it versus the similar tool.
+  - Implement a keyword router that pre-selects the tool before the model sees the request.
+  - Merge both into one `lookup_entity` tool that accepts any identifier and decides internally.
+  correct:
+  - B
+  explanation: 'Tool descriptions are the primary mechanism the model uses to select tools. With minimal descriptions, the low-effort, root-cause fix is to enrich them (inputs, examples, edge cases, boundaries). Few-shot (A) adds token overhead without fixing the cause; a router (C) is over-engineered; consolidation (D) is a bigger architectural change than a "first step" warrants. *(Heuristic #2)*'
+- id: heyalexchoi-q04
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: Compliance requires that no single refund exceed $500 without human approval. The agent is otherwise reliable. What is the most appropriate mechanism?
+  options:
+  - Instruct the agent in the system prompt to escalate any refund over $500.
+  - A tool-call interception hook that blocks `process_refund` calls above $500 and redirects them to the escalation workflow.
+  - A few-shot example showing the agent escalating a $600 refund.
+  - A nightly audit job that flags any processed refund over $500 for compliance review.
+  correct:
+  - B
+  explanation: 'A hard compliance limit ($500) requires a deterministic guarantee *before* the action: a tool-call interception hook that blocks and redirects to escalation. Prompt/few-shot (A, C) are probabilistic. A nightly audit (D) only flags violations *after* the refund has already been issued — too late for a hard prevention requirement. *(Heuristic #1)*'
+- id: heyalexchoi-q05
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: 'A single customer message says: "My order arrived damaged, I was double-charged, and I want to update my email." What is the best way for the agent to handle this?'
+  options:
+  - Escalate immediately to a human because the request has multiple concerns.
+  - Handle only the first concern and ask the customer to open separate tickets for the others.
+  - Decompose the message into distinct items, investigate each (in parallel where possible) using shared context, then synthesize a unified resolution.
+  - Pick the highest-priority concern (the double-charge) and address only that.
+  correct:
+  - C
+  explanation: Decompose multi-concern requests into distinct items, investigate each (in parallel, shared context), then synthesize one resolution. Escalating (A), deferring (B), or dropping concerns (D) all fail the customer.
+- id: heyalexchoi-q06
+  scenario: Customer Support Resolution Agent
+  domain: Context Management & Reliability
+  stem: Your support policy covers price adjustments for items discounted on your own site, but is silent on matching a competitor's price. A customer asks for a competitor price match. What should the agent do?
+  options:
+  - Decline, since the policy does not authorize it.
+  - Approve it, since price matching is generally customer-friendly.
+  - Escalate to a human, because the policy is silent (a policy gap) on this specific request.
+  - Apply the closest matching policy (own-site adjustment) and grant a partial credit.
+  correct:
+  - C
+  explanation: Escalate on a **policy gap** — the policy is silent on competitor matching. Don't decline by default (A), unilaterally approve (B), or stretch an unrelated policy (D).
+- id: heyalexchoi-q07
+  scenario: Customer Support Resolution Agent
+  domain: Context Management & Reliability
+  stem: Over a long multi-turn conversation, the agent starts losing track of the exact refund amount and order number it confirmed earlier, because history is being progressively summarized. What is the best fix?
+  options:
+  - Keep the most recent N turns verbatim and only summarize older history.
+  - Extract transactional facts (amounts, dates, order numbers, statuses) into a persistent "case facts" block included in each prompt, separate from summarized history.
+  - Disable summarization and always send the entire raw transcript.
+  - Ask the customer to re-state the order number each turn.
+  correct:
+  - B
+  explanation: Extract transactional facts into a persistent "case facts" block included each turn, outside summarized history. A recency window (A) still drops those facts once they age past the verbatim cutoff; disabling summarization and sending the raw transcript (C) doesn't scale and reintroduces the cost summarization solved; (D) shifts the burden to the customer.
+- id: heyalexchoi-q08
+  scenario: Customer Support Resolution Agent
+  domain: Tool Design & MCP Integration
+  stem: '`process_refund` can fail for several reasons: the payment processor times out, the refund violates a business rule, or the input is malformed. Currently it returns "Operation failed" for all of them. Why is this a problem, and what should it return?'
+  options:
+  - It's fine; the agent should retry any failure automatically.
+  - Uniform errors prevent appropriate recovery; return structured metadata with `errorCategory` (transient/validation/business/permission), an `isRetryable` boolean, and a human-readable description.
+  - It should always raise an exception so the loop terminates safely.
+  - It should return an empty success so the conversation continues smoothly.
+  correct:
+  - B
+  explanation: 'Uniform "Operation failed" prevents appropriate recovery. Return structured metadata: `errorCategory`, `isRetryable`, human-readable description. Blind retry (A), terminating (C), and empty-success (D) are anti-patterns.'
+- id: heyalexchoi-q09
+  scenario: Customer Support Resolution Agent
+  domain: Context Management & Reliability
+  stem: A customer provides only a common name ("John Smith"), and `get_customer` returns three matching accounts. What should the agent do?
+  options:
+  - Select the most recently active account and proceed.
+  - Infer the correct account by matching other details from the conversation (recent order, ZIP) and proceed with the best match.
+  - Ask the customer for an additional identifier (email, order number, or account ID) to disambiguate.
+  - Escalate to a human immediately.
+  correct:
+  - C
+  explanation: Multiple matches → ask for an additional identifier. Don't pick by recency (A) or infer identity from fuzzy context matches (B) — both risk acting on the wrong person's account — and don't jump straight to a human (D) when one clarifying question resolves it.
+- id: heyalexchoi-q10
+  scenario: Customer Support Resolution Agent
+  domain: Agentic Architecture & Orchestration
+  stem: When the agent escalates to `escalate_to_human`, the human agent has no access to the conversation transcript. What should the handoff include?
+  options:
+  - Just the customer's last message, so the human can start fresh.
+  - A link to the full raw transcript for the human to read.
+  - 'A structured summary: customer ID, root cause, refund amount, and recommended action.'
+  - Only the customer ID; the human will look up the rest.
+  correct:
+  - C
+  explanation: 'The human lacks the transcript, so the handoff must be a structured summary: customer ID, root cause, refund amount, recommended action. A bare last message (A), a raw transcript link (B), or ID-only (D) make the human redo the work.'
+- id: heyalexchoi-q11
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: You want a `/review` slash command running your team's review checklist, available to every developer automatically when they clone the repo. Where should it live?
+  options:
+  - '`.claude/commands/` in the project repository.'
+  - '`~/.claude/commands/` in each developer''s home directory.'
+  - The root `CLAUDE.md` file.
+  - A `.claude/config.json` file with a `commands` array.
+  correct:
+  - A
+  explanation: Project-scoped slash commands live in `.claude/commands/` in the repo (version-controlled, auto-available on clone/pull). `~/.claude/commands/` (B) is personal; `CLAUDE.md` (C) is for context, not command definitions; (D) `.claude/config.json` with a `commands` array doesn't exist.
+- id: heyalexchoi-q12
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: A new team member reports Claude Code isn't following the team's documented conventions, while everyone else's setup works. You suspect a configuration-hierarchy issue. What is the most likely cause?
+  options:
+  - The conventions were placed in user-level `~/.claude/CLAUDE.md` (not shared via version control) instead of project-level config.
+  - The new member needs to run `/compact` to load the conventions.
+  - The project `CLAUDE.md` is too long and is being truncated.
+  - The conventions must be re-stated in every prompt.
+  correct:
+  - A
+  explanation: Conventions placed at user level (`~/.claude/CLAUDE.md`) aren't shared via version control, so a new member doesn't get them. `/compact` (B), truncation (C), and re-stating per prompt (D) miss the hierarchy issue. (Diagnose with `/memory`.)
+- id: heyalexchoi-q13
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: You're assigned to restructure a monolith into microservices — dozens of files, decisions about service boundaries and dependencies. Which approach fits best?
+  options:
+  - Enter plan mode to explore the codebase, understand dependencies, and design the approach before changing anything.
+  - Start direct execution and let the implementation reveal natural service boundaries.
+  - Use direct execution with comprehensive upfront instructions specifying each service's structure.
+  - Begin in direct execution and switch to plan mode only if unexpected complexity appears.
+  correct:
+  - A
+  explanation: 'Plan mode fits large-scale, multi-file, multiple-valid-approach, architectural work — exactly monolith→microservices. Incremental discovery (B) and "switch later" (D) risk costly rework; comprehensive upfront instructions (C) assume you already know the structure. *(Heuristic #5)*'
+- id: heyalexchoi-q14
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: Your codebase has tests spread throughout, alongside the code they test (`Button.test.tsx` next to `Button.tsx`). You want Claude to apply your testing conventions automatically whenever it edits any test file, regardless of directory. What's the most maintainable approach?
+  options:
+  - 'A `.claude/rules/` file with YAML frontmatter `paths: ["**/*.test.tsx"]` containing the testing conventions.'
+  - Put all conventions in the root `CLAUDE.md` under a "Testing" header and rely on Claude to infer when it applies.
+  - Place a `CLAUDE.md` in every directory that contains test files.
+  - Create a `/test-conventions` slash command developers run before writing tests.
+  correct:
+  - A
+  explanation: '`.claude/rules/` with `paths:` glob frontmatter applies conventions by file type regardless of location and loads only when editing matching files. Monolithic CLAUDE.md relies on inference (B); per-directory CLAUDE.md is directory-bound (C); a manual slash command (D) isn''t automatic. *(Heuristic #6)*'
+- id: heyalexchoi-q15
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: Your `/analyze-architecture` skill produces a large volume of exploratory output that clutters the main conversation and pushes out relevant context. Which frontmatter option addresses this?
+  options:
+  - '`context: fork` — run the skill in an isolated sub-agent context so its output doesn''t pollute the main conversation.'
+  - '`allowed-tools: Read` — restrict it to read-only.'
+  - '`argument-hint` — prompt for parameters.'
+  - '`model: opus` — give it a bigger context window.'
+  correct:
+  - A
+  explanation: '`context: fork` runs the skill in an isolated sub-agent context so verbose/exploratory output doesn''t pollute the main conversation. `allowed-tools` (B) restricts tools; `argument-hint` (C) prompts for params; (D) doesn''t address pollution.'
+- id: heyalexchoi-q16
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: Your root `CLAUDE.md` has grown to cover testing, API conventions, and deployment for many packages, and it's becoming unwieldy. Each package's maintainer knows which standards apply. What's the cleanest way to keep it modular?
+  options:
+  - Use `@import` to reference external standards files, and/or split topics into focused files under `.claude/rules/`.
+  - Delete the rarely-used sections to keep it short.
+  - Move everything into a single skill so it's only loaded on demand.
+  - Duplicate the full CLAUDE.md into each subdirectory.
+  correct:
+  - A
+  explanation: Keep CLAUDE.md modular with `@import` to reference external standards files and/or split topics into `.claude/rules/`. Deleting sections (B) loses content; one giant skill (C) changes loading semantics; duplication (D) creates drift.
+- id: heyalexchoi-q17
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: During a long debugging session, Claude starts giving inconsistent answers and referencing "typical patterns" rather than the specific classes it identified earlier. What helps most?
+  options:
+  - Use `/clear` periodically and re-paste the original task, so the model starts each stretch fresh.
+  - Have Claude maintain a scratchpad file recording key findings and reference it for later questions; use `/compact` when context fills with verbose discovery output.
+  - Switch to a larger-context-window model so the entire session always fits in context.
+  - Paste the entire codebase into the prompt at the start.
+  correct:
+  - B
+  explanation: Use scratchpad files to persist key findings across context boundaries and `/compact` to reduce context when it fills with verbose output. Periodic `/clear` (A) discards the very findings you need; switching to a bigger-context model (C) doesn't address degradation caused by *clutter* rather than capacity; pasting the whole codebase (D) accelerates the problem.
+- id: heyalexchoi-q18
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: You're building a `/deploy-check` skill that should only ever read files and run read-only validation — never modify anything — and you want it to prompt the developer for the target environment if they don't supply one. Which frontmatter combination fits?
+  options:
+  - '`allowed-tools` restricted to read/validation tools, plus `argument-hint` for the environment parameter.'
+  - '`context: fork` plus `model: haiku`.'
+  - '`paths: ["deploy/**/*"]` plus `@import`.'
+  - '`context: fork` plus `argument-hint` for the environment parameter.'
+  correct:
+  - A
+  explanation: '`allowed-tools` restricts the skill to read/validation (prevents destructive actions); `argument-hint` prompts for the missing environment parameter. (B) and (C) miss the restriction or the prompt. (D) is the tempting near-miss: `argument-hint` is right, but `context: fork` only isolates the skill''s context — it doesn''t stop it from modifying files, which is the actual requirement.'
+- id: heyalexchoi-q19
+  scenario: Code Generation with Claude Code
+  domain: Context Management & Reliability
+  stem: You return to a refactoring task the next day. Several files have changed substantially since your last session, and the prior session's tool results are now stale. What's the most reliable way to continue?
+  options:
+  - Resume the old session with `--resume`; the cached tool results are good enough.
+  - Start a fresh session with a structured summary of the current state, rather than resuming with stale tool results.
+  - Fork the old session and hope the changes don't matter.
+  - Re-run every tool call from the old session in order.
+  correct:
+  - B
+  explanation: When prior tool results are stale, start fresh with a structured summary rather than resuming with stale results. Resuming (A) or forking (C) trusts stale data; re-running everything (D) is wasteful.
+- id: heyalexchoi-q20
+  scenario: Code Generation with Claude Code
+  domain: Claude Code Configuration & Workflows
+  stem: You need to plan a library migration affecting ~45 files and then carry it out. What's the best combination of modes?
+  options:
+  - Use plan mode to investigate and design the migration, then direct execution to implement the planned approach.
+  - Use direct execution throughout; plan mode is only for documentation.
+  - Use plan mode for both the planning and the file edits.
+  - Skip planning and rely on the Explore subagent to make the edits.
+  correct:
+  - A
+  explanation: Combine plan mode (investigate/design the 45-file migration) with direct execution (implement the planned approach). Direct-only (B), plan-for-edits (C), and Explore-makes-edits (D) misuse the modes.
+- id: heyalexchoi-q21
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: You research "impact of AI on creative industries." Every subagent succeeds — web search finds articles, doc analysis summarizes correctly, synthesis is coherent — but the report covers only visual arts, missing music, writing, and film. The coordinator's logs show it decomposed the topic into "AI in digital art," "AI in graphic design," and "AI in photography." Most likely root cause?
+  options:
+  - The synthesis agent lacks instructions to identify coverage gaps.
+  - The coordinator's task decomposition is too narrow, producing subagent assignments that don't cover all relevant domains of the topic.
+  - The web search agent's queries aren't comprehensive enough.
+  - The document analysis agent is filtering out non-visual sources.
+  correct:
+  - B
+  explanation: 'The coordinator''s logs reveal it decomposed "creative industries" into only visual-arts subtasks. The subagents executed their assignments correctly — the gap is too-narrow coordinator decomposition. Don''t blame downstream agents working within scope (A, C, D). *(Heuristic #7)*'
+- id: heyalexchoi-q22
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: Your synthesis subagent produces reports missing details that the web-search subagent clearly found. You assumed the synthesis agent could see the search agent's results. What's the issue?
+  options:
+  - Subagents share memory by default, so something corrupted it.
+  - Subagents operate with isolated context and do NOT inherit other agents' results; the search findings must be passed explicitly in the synthesis agent's prompt.
+  - The coordinator invokes synthesis before the search agent has finished, so the results aren't available yet.
+  - The synthesis agent needs the web search tool to re-fetch everything.
+  correct:
+  - B
+  explanation: Subagents have isolated context and don't inherit other agents' results; pass the search findings explicitly in the synthesis agent's prompt. Memory isn't shared (A). It isn't an ordering race (C) — search finished and found the data; it simply never entered synthesis's context. Giving synthesis the search tool to re-fetch (D) is wasteful and treats the symptom.
+- id: heyalexchoi-q23
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: Your coordinator runs three independent subagents one after another, and total latency is high. The subagents don't depend on each other's output. How do you run them in parallel?
+  options:
+  - Emit multiple `Task` tool calls in a single coordinator response.
+  - Spawn each subagent in a separate conversation turn, one per turn.
+  - 'Set a `max_concurrent: 3` option in the coordinator config to run them simultaneously.'
+  - Pass all three subagent prompts as an array to a single `Task` call so they batch together.
+  correct:
+  - A
+  explanation: Spawn parallel subagents by emitting multiple `Task` calls in a single coordinator response — the runtime runs them concurrently. Separate turns (B) serialize them; a `max_concurrent` config option (C) doesn't exist; passing prompts as an array to one `Task` call (D) isn't the mechanism.
+- id: heyalexchoi-q24
+  scenario: Multi-Agent Research System
+  domain: Context Management & Reliability
+  stem: The web-search subagent times out on a complex topic. You're designing how that failure flows back to the coordinator to enable intelligent recovery. Best approach?
+  options:
+  - 'Return structured error context: failure type, the attempted query, any partial results, and potential alternative approaches.'
+  - Retry with backoff inside the subagent and, after exhausting retries, return a generic "search unavailable" status.
+  - Catch the timeout and return an empty result set marked successful.
+  - Propagate the timeout up so a top-level handler terminates the entire research workflow.
+  correct:
+  - A
+  explanation: 'Return structured error context (failure type, attempted query, partial results, alternatives) so the coordinator can recover. Generic status (B), empty-as-success (C), and terminating the workflow (D) are anti-patterns. *(Heuristic #8)*'
+- id: heyalexchoi-q25
+  scenario: Multi-Agent Research System
+  domain: Tool Design & MCP Integration
+  stem: The synthesis agent frequently needs simple fact-checks (dates, names, statistics) while combining findings. Currently it routes every verification back through the coordinator to the web-search agent — adding 2–3 round trips and 40% latency. 85% of these are simple lookups; 15% need deeper investigation. Best fix?
+  options:
+  - Give the synthesis agent a scoped `verify_fact` tool for simple lookups, while complex verifications continue routing through the coordinator.
+  - Give the synthesis agent access to all web-search tools so it can handle any verification directly.
+  - Have the synthesis agent batch all verification needs and send them to the web-search agent at the end of its pass.
+  - Have the web-search agent speculatively cache extra context around every source during initial research.
+  correct:
+  - A
+  explanation: 'Least privilege for the 85% common case: give synthesis a scoped `verify_fact` tool and keep complex cases routing through the coordinator. Over-provisioning (B), end-of-pass batching that creates blocking deps (C), and speculative caching (D) are all worse. *(Heuristic #9)*'
+- id: heyalexchoi-q26
+  scenario: Multi-Agent Research System
+  domain: Context Management & Reliability
+  stem: During synthesis, source attribution is being lost — the final report makes claims without traceable sources because intermediate summarization compressed the findings. How do you preserve provenance?
+  options:
+  - Add a disclaimer that sources may be approximate.
+  - Require subagents to output structured claim-source mappings (URLs, document names, relevant excerpts) that downstream agents preserve through synthesis.
+  - Have the report agent re-search every claim at the end.
+  - Have each subagent append a bibliography of all sources it consulted to the end of its output.
+  correct:
+  - B
+  explanation: Require structured claim-source mappings (claim → URL/doc + excerpt) preserved through synthesis. A disclaimer (A) and re-searching every claim at the end (C) don't help; a per-agent bibliography (D) records *which sources were seen* but not *which claim came from which source*, so provenance is still lost.
+- id: heyalexchoi-q27
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: Some research queries are simple and others are broad and multi-faceted. Routing every query through the full four-subagent pipeline wastes time on simple ones. What's the better coordinator design?
+  options:
+  - Always run the full pipeline for consistency.
+  - Design the coordinator to analyze query requirements and dynamically select which subagents to invoke based on complexity.
+  - Hard-code a fixed sequence and add an iteration cap.
+  - Let each subagent decide whether to run itself.
+  correct:
+  - B
+  explanation: Design the coordinator to analyze the query and dynamically select which subagents to invoke based on complexity, rather than always routing through the full pipeline (A) or hard-coding sequences (C). Subagents shouldn't self-select (D).
+- id: heyalexchoi-q28
+  scenario: Multi-Agent Research System
+  domain: Context Management & Reliability
+  stem: Two credible sources report different market-size statistics for the same sector, and one is from 2021 while the other is from 2023. How should the synthesis handle this?
+  options:
+  - Report only the more recent (2023) figure, since newer data supersedes older.
+  - Pick the value from the more authoritative source and discard the other.
+  - Annotate the conflict with source attribution and include publication/collection dates so the temporal difference isn't misread as a contradiction.
+  - Omit the statistic entirely to avoid confusion.
+  correct:
+  - C
+  explanation: Annotate conflicting credible stats with source attribution and include publication dates so temporal differences aren't read as contradictions. Taking only the newer figure (A) or only the more authoritative source (B) silently drops context; omitting it (D) loses the data point.
+- id: heyalexchoi-q29
+  scenario: Multi-Agent Research System
+  domain: Agentic Architecture & Orchestration
+  stem: The coordinator's first synthesis pass reveals that one subtopic is thinly covered. What's the best pattern to improve coverage?
+  options:
+  - Accept the gap and note it; re-running is too expensive.
+  - 'Implement an iterative refinement loop: the coordinator evaluates synthesis output for gaps, re-delegates to search/analysis agents with targeted queries, and re-invokes synthesis until coverage is sufficient.'
+  - Have the synthesis agent note the thin subtopic as a limitation and recommend the reader consult additional sources.
+  - Restart the whole research run from scratch.
+  correct:
+  - B
+  explanation: 'Iterative refinement: the coordinator evaluates synthesis for gaps, re-delegates targeted queries, and re-invokes synthesis until coverage suffices. Accepting the gap (A) or disclaiming it to the reader as a "limitation" (C) leave the report incomplete when it''s fixable; a full restart (D) wastes the work already done.'
+- id: heyalexchoi-q30
+  scenario: Multi-Agent Research System
+  domain: Tool Design & MCP Integration
+  stem: A document-analysis subagent hits a transient parse error on one of ten documents. How should it behave?
+  options:
+  - Terminate the entire research workflow.
+  - Attempt local recovery for the transient failure; if unrecoverable, propagate only that error to the coordinator along with partial results and what was attempted.
+  - Fail the entire ten-document batch and return so the coordinator can retry the whole set.
+  - Silently drop the document and report success on the other nine.
+  correct:
+  - B
+  explanation: Subagents recover locally for transient failures; if unrecoverable, propagate only that error plus partial results and what was attempted. Terminating the workflow (A) or failing the whole batch (C) discards nine good results; silently dropping the doc (D) hides the gap.
+- id: heyalexchoi-q31
+  scenario: Developer Productivity Tools
+  domain: Tool Design & MCP Integration
+  stem: The agent needs to find every place a function `processPayment` is called across a large codebase. Which built-in tool is the right choice?
+  options:
+  - Grep — search file contents for the pattern.
+  - Glob — match file path/name patterns.
+  - Read — open every file and scan it.
+  - Bash — write a custom traversal script.
+  correct:
+  - A
+  explanation: Grep searches file *contents* (callers of a function). Glob (B) matches paths/names; Read-everything (C) is inefficient; a custom Bash script (D) reinvents Grep.
+- id: heyalexchoi-q32
+  scenario: Developer Productivity Tools
+  domain: Tool Design & MCP Integration
+  stem: The agent tries to use Edit to change a line, but the target text appears multiple times in the file, so Edit fails on the non-unique match. What's the reliable fallback?
+  options:
+  - Read the full file, then Write it back with the modification.
+  - Use the Edit tool's `replace_all` option to change every occurrence at once.
+  - Delete the file and recreate it from memory.
+  - Use Glob to find a unique version of the file.
+  correct:
+  - A
+  explanation: When Edit fails on non-unique text, Read the full file then Write it back with the change. `replace_all` (B) would change *every* occurrence, not the single intended line; delete/recreate (C) is destructive; Glob (D) finds files, not unique text.
+- id: heyalexchoi-q33
+  scenario: Developer Productivity Tools
+  domain: Tool Design & MCP Integration
+  stem: Your team wants a shared MCP server (with a credential) available to everyone on the project, while you personally want to experiment with another MCP server that teammates shouldn't get. How do you configure these?
+  options:
+  - Shared server in project `.mcp.json` (with `${ENV_VAR}` expansion for the credential); personal server in user-level `~/.claude.json`.
+  - 'Both in `.mcp.json`, distinguished by a `personal: true` flag.'
+  - Both in `~/.claude.json` since MCP is always user-scoped.
+  - Hard-code the credential in `.mcp.json` and commit it so everyone has access.
+  correct:
+  - A
+  explanation: 'Shared team server → project `.mcp.json` (with `${ENV_VAR}` for the credential); personal/experimental → user `~/.claude.json`. A fictional `personal: true` flag (B), user-only assumption (C), and committing secrets (D) are wrong. *(Heuristic #4)*'

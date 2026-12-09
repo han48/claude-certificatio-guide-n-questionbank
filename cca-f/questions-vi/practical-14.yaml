@@ -1,0 +1,355 @@
+source: keerthi
+questions:
+- id: keerthi-A1
+  scenario: Internal Analytics Assistant
+  stem: In 9% of sessions the assistant calls `run_metric_query` before `get_user_entitlements`, occasionally returning numbers the user should not see. Compliance requires this never happens. Most effective change?
+  options:
+  - Lower the temperature so the model follows instructions more consistently
+  - Add few-shot examples always showing entitlements checked first
+  - 'Strengthen the system prompt: "You MUST verify entitlements before any query"'
+  - Add a programmatic prerequisite blocking `run_metric_query` until `get_user_entitlements` has returned for this session
+  correct:
+  - D
+  explanation: '"Never" plus compliance means a deterministic gate. C and B are probabilistic; the observed 9% *is* their failure rate. A does not change instruction-following guarantees.'
+- id: keerthi-A2
+  scenario: Internal Analytics Assistant
+  stem: '`search_metrics` ("Searches metrics") and `run_report` ("Runs reports") get confused: users asking "find the churn report" trigger metric searches. First step?'
+  options:
+  - Merge them into one `search_everything` tool
+  - Add eight few-shot routing examples to the system prompt
+  - Rewrite both descriptions with purpose, input formats, example queries and boundaries ("use run_report when the user names a saved report; use search_metrics to discover individual metrics")
+  - Add a pre-classifier that routes by keyword before the model sees the request
+  correct:
+  - C
+  explanation: Descriptions are the selection mechanism; enriching them is the proportionate first step. D over-engineers, A is a larger change than a first step, B adds tokens without fixing the root.
+- id: keerthi-A3
+  scenario: Internal Analytics Assistant
+  stem: '`run_metric_query` times out on a warehouse hiccup. The tool returns `isError: true` with "Query failed." The agent retries the identical query four times, then tells the user the metric does not exist. Fix the tool''s contract.'
+  options:
+  - Have the tool retry internally until the warehouse responds
+  - 'Return `errorCategory: "transient"`, `isRetryable: true`, the attempted query, and a suggestion to narrow the date range, distinct from the "no rows matched" success case'
+  - 'Return `isError: false` with an empty result so the agent stops retrying'
+  - Return a stack trace so the agent has maximum information
+  correct:
+  - B
+  explanation: Structured error metadata enables intelligent recovery and separates failure from valid-empty. C lies (empty-as-success produces "does not exist" answers); A hides the failure and blocks; D leaks internals without structure.
+- id: keerthi-A4
+  scenario: Internal Analytics Assistant
+  stem: The assistant has grown to seventeen tools. Selection accuracy dropped; the report agent sometimes calls raw metric tools mid-report. The architecture uses a coordinator with report, metrics and access subagents. Best restructure?
+  options:
+  - Scope each subagent to its role's three to five tools; if the report agent frequently needs one metric lookup, give it a single scoped tool for that and route complex metric work through the coordinator
+  - Give every subagent all seventeen tools plus clearer descriptions
+  - Collapse the subagents into one agent to remove routing complexity
+  - Set `tool_choice` to forced selection per turn from the coordinator
+  correct:
+  - A
+  explanation: Tool scoping plus the scoped-exception pattern. B keeps the oversized decision space; D misuses forced choice as routing; C concentrates all seventeen tools on one agent, the original problem made worse.
+- id: keerthi-A5
+  scenario: Internal Analytics Assistant
+  stem: Transcripts show that after about thirty turns the assistant misstates previously fetched figures (quotes $48,200 as "$48k or so," then "about $50k"). Which change most directly prevents this?
+  options:
+  - Instruct the model to "always quote numbers exactly"
+  - Increase the context window by upgrading the model
+  - Summarize more aggressively so less history accumulates
+  - Persist fetched figures into a structured facts block (metric, value, filters, as-of date) included with every prompt, outside summarized history
+  correct:
+  - D
+  explanation: The case-facts pattern for exact values. B postpones; A is a vague instruction; C increases the value-blurring that caused this.
+- id: keerthi-A6
+  scenario: Internal Analytics Assistant
+  stem: 'A user writes: "This is wrong AGAIN. Just get me a human analyst." The issue is a simple filter fix the assistant can make. The assistant should…'
+  options:
+  - Ask the user to rate their frustration from 1 to 10 to calibrate
+  - Escalate immediately, honoring the explicit request for a human
+  - Run sentiment analysis and escalate only if negativity exceeds a threshold
+  - Fix the filter first, then offer escalation if the user is still unhappy
+  correct:
+  - B
+  explanation: An explicit request for a human means immediate escalation, no investigation first. D is the pattern for frustration *without* an explicit request; C and A are the distrusted proxies.
+- id: keerthi-A7
+  scenario: Internal Analytics Assistant
+  stem: When escalating, the analyst receives only "user needs help with churn numbers." Analysts lack transcript access. What should escalation carry?
+  options:
+  - Just the session ID for lookup
+  - The full raw transcript, unedited
+  - 'A structured handoff: user identity, the question, queries already run with results, a root-cause hypothesis, a recommended next step'
+  - The assistant's confidence score and sentiment reading
+  correct:
+  - C
+  explanation: Structured handoff summaries are the named pattern when the human lacks transcript access. B dumps unstructured noise the analyst cannot access anyway; A assumes access that does not exist; D forwards unreliable proxies.
+- id: keerthi-A8
+  scenario: Internal Analytics Assistant
+  stem: '`run_report` returns about sixty fields per row; the assistant needs six. After three reports, answer quality degrades and costs spike. Best remedy?'
+  options:
+  - Trim tool output to the relevant fields (in the tool, or via a PostToolUse hook) before results enter context
+  - Ask users to request fewer reports per session
+  - Raise max_tokens for longer answers
+  - Have the model re-summarize the full outputs each turn
+  correct:
+  - A
+  explanation: Trim verbose tool outputs before accumulation, with the hook variant available. C and D add cost without removing the tax; B shifts the burden to users.
+- id: keerthi-B1
+  scenario: Multi-Agent Competitive Research
+  stem: The coordinator never spawns any subagent; it answers from its own knowledge. Its `AgentDefinition`s are correct. Likeliest configuration cause?
+  options:
+  - '`tool_choice` is `"auto"` instead of `"any"`'
+  - The subagents lack descriptions
+  - The subagents' system prompts are too long
+  - '`"Task"` is missing from the coordinator''s `allowedTools`'
+  correct:
+  - D
+  explanation: No Task in `allowedTools`, no delegation. A would matter only to force *some* tool call; B affects selection among subagents, not the absence of any spawn.
+- id: keerthi-B2
+  scenario: Multi-Agent Competitive Research
+  stem: The synthesis subagent's output ignores everything the filings agent found. Filings results are visible in the coordinator's transcript. Why?
+  options:
+  - Subagent context is isolated; the coordinator must include the filings findings explicitly in the synthesis agent's prompt
+  - Subagents share memory only when running in parallel
+  - The filings agent must write to a shared conversation the synthesis agent inherits
+  - The synthesis agent's temperature is too high to attend to details
+  correct:
+  - A
+  explanation: No automatic inheritance; explicit passing only. B and C describe sharing mechanisms that do not exist; D is noise.
+- id: keerthi-B3
+  scenario: Multi-Agent Competitive Research
+  stem: 'Briefs on "the competitor landscape in game engines" consistently cover only rendering technology. Logs: the coordinator decomposed into "rendering benchmarks," "graphics API adoption," "GPU partnerships." Subagents each succeeded. Root cause?'
+  options:
+  - The synthesis agent should detect coverage gaps
+  - The coordinator's decomposition is too narrow for the topic; fix its decomposition prompt to enumerate the domain's breadth (pricing, ecosystem, licensing, tooling)
+  - The web-search agent needs broader queries
+  - The filings agent filters non-rendering documents too aggressively
+  correct:
+  - B
+  explanation: The evidence points at the coordinator's split; downstream agents executed their assignments correctly.
+- id: keerthi-B4
+  scenario: Multi-Agent Competitive Research
+  stem: Briefs take eleven minutes; tracing shows search → filings → synthesis run strictly one after another, though search and filings are independent. Fix?
+  options:
+  - Give synthesis the search tools to begin early
+  - Cache prior briefs and reuse overlapping sections
+  - The coordinator emits the search and filings Task calls together in one response; synthesis runs after both return
+  - Merge search and filings into one subagent
+  correct:
+  - C
+  explanation: Parallel means multiple Task calls in a single response; the dependent step stays sequenced. D loses specialization; A breaks scoping; B does not address fresh topics.
+- id: keerthi-B5
+  scenario: Multi-Agent Competitive Research
+  stem: The filings subagent hits a paywalled document set and reports "analysis unavailable." The coordinator then cancels the entire brief. Design the correct propagation.
+  options:
+  - Keep termination; a brief missing filings data is misleading
+  - 'The subagent returns structured context (failure type: permission, which sources were attempted, partial results from open sources, suggested alternatives) and the coordinator proceeds, annotating the brief''s coverage gaps'
+  - The subagent returns its partial results marked fully successful
+  - The subagent retries the paywall with exponential backoff before reporting the same generic status
+  correct:
+  - B
+  explanation: Structured error context plus partial results plus coverage annotation. D retries a non-retryable permission failure; C hides the gap; A kills recoverable work.
+- id: keerthi-B6
+  scenario: Multi-Agent Competitive Research
+  stem: Final briefs contain claims nobody can trace ("revenue grew 40%" with no source). Findings pass through two summarization steps. Structural fix?
+  options:
+  - Require every subagent to emit structured claim-source mappings (claim, excerpt, source name or URL, date) and require each downstream step to preserve them through synthesis
+  - Reduce to one summarization step
+  - Append a bibliography of all consulted sources to the end of the brief
+  - Prompt the synthesis agent to "always cite sources"
+  correct:
+  - A
+  explanation: Provenance survives only as preserved structure. D is a vague instruction; C lists sources without linking claims to them; B reduces but does not prevent loss.
+- id: keerthi-B7
+  scenario: Multi-Agent Competitive Research
+  stem: Two credible sources give competitor headcount as 3,800 and 5,200. One is from 2023, one from 2026, but dates were dropped during analysis. The report calls this "conflicting data." What prevents this class of error?
+  options:
+  - Flag all numeric disagreements for human review
+  - Let the synthesis agent average conflicting numerics
+  - Require publication or collection dates in every subagent's structured output so temporal differences are not misread as contradictions
+  - Prefer the source with higher domain authority
+  correct:
+  - C
+  explanation: The temporal-data rule. D and B arbitrate silently; A outsources a problem structure would dissolve; both values are likely correct for their dates.
+- id: keerthi-B8
+  scenario: Multi-Agent Competitive Research
+  stem: You want to compare two report formats (narrative versus tabular) from the same expensive analysis baseline without re-running research. Mechanism?
+  options:
+  - Run the full pipeline twice with different synthesis prompts
+  - Ask one session to produce both, then `/compact`
+  - '`--resume` the original session twice in parallel terminals'
+  - '`fork_session` from the post-analysis baseline and explore each format in its own branch'
+  correct:
+  - D
+  explanation: '`fork_session` exists for divergent branches off a shared baseline. A pays twice; C resumes one linear session; B risks cross-contaminating the comparison.'
+- id: keerthi-C1
+  scenario: Claude Code for CI Review
+  stem: The CI job runs `claude "Review this diff"` and hangs until the runner times out. Fix?
+  options:
+  - '`claude "Review this diff" < /dev/null`'
+  - '`claude --batch "Review this diff"`'
+  - '`claude -p "Review this diff"`'
+  - '`CLAUDE_HEADLESS=true claude "Review this diff"`'
+  correct:
+  - C
+  explanation: '`-p` / `--print` is non-interactive mode. B and D reference features that do not exist; A is a shell workaround, not the documented mechanism.'
+- id: keerthi-C2
+  scenario: Claude Code for CI Review
+  stem: You need findings as machine-readable objects (file, line, severity, message) to post as inline PR comments. Which invocation?
+  options:
+  - '`claude -p --output-format xml "…"`'
+  - '`claude -p --output-format json --json-schema findings.json "…"`'
+  - '`claude -p "… respond in JSON please"`'
+  - Parse the prose output with a regex in the pipeline
+  correct:
+  - B
+  explanation: The CLI's structured-output flags. C hopes for the format; A is not the tested flag; D is the fragile parsing the flags exist to avoid.
+- id: keerthi-C3
+  scenario: Claude Code for CI Review
+  stem: Reviews flag dozens of nitpicks; developers now ignore the bot entirely, including its two real bug catches last week. Most effective prompt change?
+  options:
+  - 'Define explicit report/skip categories (report: logic bugs, security, data loss; skip: style, naming, local idioms) with a concrete example per severity, and temporarily disable the noisiest category while its prompt improves'
+  - Limit output to the five most important findings
+  - Have the reviewer self-rate each finding from 1 to 10 and drop those under 7
+  - Add "be conservative; only report high-confidence issues"
+  correct:
+  - A
+  explanation: Categorical criteria plus the sanctioned disable-while-fixing move; trust is the stake. D is officially ineffective; C is self-reported confidence; B caps volume without changing what is reported.
+- id: keerthi-C4
+  scenario: Claude Code for CI Review
+  stem: On a sixteen-file PR, single-pass review gives detailed feedback on early files, superficial on later ones, and flags a pattern in one file it approved in another. Restructure how?
+  options:
+  - A larger-context model so all sixteen files fit comfortably
+  - Three full-PR passes; keep findings appearing in at least two
+  - Require smaller PRs from developers
+  - Per-file passes for local issues plus one separate cross-file integration pass
+  correct:
+  - D
+  explanation: Attention dilution calls for multi-pass review. C shifts the burden; A mistakes window size for attention quality; B suppresses intermittently caught real bugs.
+- id: keerthi-C5
+  scenario: Claude Code for CI Review
+  stem: The pipeline generates code fixes and then asks the same session to review them; the review approves nearly everything. Improve the defect catch rate.
+  options:
+  - Add "review critically, as if someone else wrote it" to the same session
+  - Have the same session review twice and diff the findings
+  - Run the review in a fresh, independent instance without the generator's context
+  - Enable extended thinking on the self-review
+  correct:
+  - C
+  explanation: 'Session context isolation: the generator retains its reasoning and defends it; A, D and B keep that context in place.'
+- id: keerthi-C6
+  scenario: Claude Code for CI Review
+  stem: Each new commit re-triggers review, and the bot reposts the same six findings every time. Fix within the review design?
+  options:
+  - Review only once per PR, on open
+  - Only review the newest commit's diff hunk
+  - De-duplicate comments in the GitHub API layer by string match
+  - 'Include prior findings in context and instruct: report only new or still-unaddressed issues'
+  correct:
+  - D
+  explanation: The tested pattern. B loses cross-commit context; C de-duplicates text, not judgment (rephrased duplicates slip through); A misses regressions introduced later.
+- id: keerthi-C7
+  scenario: Claude Code for CI Review
+  stem: Generated tests duplicate scenarios the suite already covers and ignore the team's fixture conventions. **Pick two** changes the exam expects.
+  options:
+  - Generate tests in a fresh session with no repo context for objectivity
+  - Provide existing test files in context during generation
+  - Document testing standards, valuable-test criteria and available fixtures in CLAUDE.md
+  - Raise max_tokens so more tests fit
+  correct:
+  - B
+  - C
+  explanation: Both are named skills. D adds volume, not fit; A removes exactly the context that prevents duplication.
+- id: keerthi-C8
+  scenario: Claude Code for CI Review
+  stem: The team also wants a nightly technical-debt report over the whole monorepo and a pre-merge review gate. Cost pressure says use Batches for both. Correct evaluation?
+  options:
+  - Batch the nightly report (latency-tolerant, 50% cheaper); keep the pre-merge gate synchronous (developers block on it, and batches have no latency SLA)
+  - Batch both; poll status for the gate
+  - Batch both with a timeout fallback to synchronous
+  - Keep both synchronous; batches cannot return results reliably
+  correct:
+  - A
+  explanation: Match the API to latency tolerance. B and C gamble a blocking gate on "usually fast"; D forfeits legitimate savings.
+- id: keerthi-D1
+  scenario: Contract Data Extraction
+  stem: Prompt-formatted JSON output breaks parsing about 4% of the time (trailing commas, prose preambles). Most reliable fix?
+  options:
+  - A regex post-processor stripping non-JSON text
+  - Ask for YAML instead
+  - Few-shot examples of perfectly formatted JSON
+  - Define an extraction tool whose input schema is the output structure; call with `tool_choice` forcing it; read the `tool_use` block
+  correct:
+  - D
+  explanation: '`tool_use` plus schema eliminates syntax errors by construction. C reduces but cannot guarantee; A patches symptoms; B changes the format, not the guarantee.'
+- id: keerthi-D2
+  scenario: Contract Data Extraction
+  stem: 'Contracts arrive as one of three types (MSA, SOW, amendment), each with its own extraction schema, and the type is not known upfront. You must guarantee structured output. Configure:'
+  options:
+  - '`tool_choice: "any"` with all three extraction tools; the model must call one and picks the fitting schema'
+  - '`tool_choice: "auto"` with all three extraction tools'
+  - Three sequential forced calls, one per schema
+  - '`tool_choice` forced to the MSA tool as the most common'
+  correct:
+  - A
+  explanation: '`"any"` guarantees a tool call and lets the model select among schemas, the exact pattern for unknown document types. B permits a text reply; D misfits two-thirds of documents; C triples cost and produces two wrong extractions.'
+- id: keerthi-D3
+  scenario: Contract Data Extraction
+  stem: 'Validation fails on an extraction: the date is "March 2026" where the schema wants ISO 8601, and separately `governing_law` is missing because the contract genuinely never states it. Handle the retry decision.'
+  options:
+  - Retry both errors with error feedback until valid
+  - Retry `governing_law` with a higher-capability model
+  - Retry the date (a format error; feedback fixes it); do not retry `governing_law` (information absent from the source); make it nullable and route onward
+  - Retry neither; send the whole document to human review
+  correct:
+  - C
+  explanation: 'The retry boundary: format and structure errors are retryable; absent information is not, and no model tier conjures it (B fails the same way). D wastes reviewers on a mechanical fix.'
+- id: keerthi-D4
+  scenario: Contract Data Extraction
+  stem: The `auto_renewal` field is an enum `["yes","no"]`, and reviewers notice the model answers "no" for contracts with genuinely ambiguous renewal language. Schema fix?
+  options:
+  - Keep the binary enum but lower the temperature
+  - Add `"unclear"` to the enum (and, for open categories elsewhere, an `"other"` plus detail-string pattern); route `"unclear"` to review
+  - Change the enum to free text
+  - Make `auto_renewal` required so the model commits
+  correct:
+  - B
+  explanation: Enums need an escape valve for ambiguity or the model launders uncertainty into a confident wrong value. C loses structure; A and D increase forced commitment.
+- id: keerthi-D5
+  scenario: Contract Data Extraction
+  stem: Ten thousand legacy contracts must be extracted within 36 hours for a migration; results feed a nightly import, not a waiting user. Cheapest compliant design?
+  options:
+  - Synchronous API with twenty parallel workers
+  - Batches for the first 5,000, synchronous for the rest as the deadline nears
+  - 'Message Batches: 50% cheaper; with processing up to 24 hours, submit in windows sized so submission plus 24 hours fits 36 hours; track failures by `custom_id` and resubmit only those, chunking any oversized documents'
+  - One batch at hour 30 for maximum prompt-refinement time
+  correct:
+  - C
+  explanation: Latency-tolerant plus a deadline means batch with SLA arithmetic and `custom_id` failure handling. A pays double for unneeded speed; B is A with extra steps; D's 30 plus 24 exceeds 36 and can miss the deadline outright.
+- id: keerthi-D6
+  scenario: Contract Data Extraction
+  stem: Extraction quality is inconsistent on scanned amendments whose tables render as prose. Detailed instructions have not helped. Next lever?
+  options:
+  - Reject scanned documents at intake
+  - Lower the temperature
+  - A longer system prompt describing table structures abstractly
+  - Two to four few-shot examples demonstrating correct extraction from exactly these structural variants (prose-rendered tables, inline amendments)
+  correct:
+  - D
+  explanation: Few-shot targeted at the structural variety is the named remedy when instructions alone produce inconsistency. C is more of what already failed; B does not teach structure; A abandons the workload.
+- id: keerthi-D7
+  scenario: Contract Data Extraction
+  stem: Overall accuracy is 97%, so leadership wants human review removed for high-confidence extractions. The tested prerequisite before agreeing?
+  options:
+  - Verify accuracy segmented by document type and by field, and set up stratified random sampling of high-confidence extractions for ongoing error measurement
+  - Accept; 97% exceeds the 95% target
+  - Have the model self-report confidence and trust anything 8 or above
+  - Review only documents the model flags as difficult
+  correct:
+  - A
+  explanation: Aggregates mask segments; sampling watches where you have stopped looking. B trusts the mask; C is uncalibrated self-report; D lets the model choose its own oversight.
+- id: keerthi-D8
+  scenario: Contract Data Extraction
+  stem: You add field-level confidence scores to route review. Before thresholds go live, what makes them trustworthy?
+  options:
+  - Route everything below 100% confidence to review
+  - Calibrate the scores against a labeled validation set, then set routing thresholds from measured error rates
+  - Use them as is; the model knows its own uncertainty
+  - Average confidence across fields per document
+  correct:
+  - B
+  explanation: Confidence is usable only after calibration. C is the distrusted proxy; A erases the point of routing; D hides the low-confidence field that matters inside a high average.

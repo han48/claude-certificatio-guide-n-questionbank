@@ -1,0 +1,562 @@
+source: jaysevak
+questions:
+- id: jaysevak-003
+  stem: Structured Data Extraction - Reliable JSON Schema Compliance You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high edge cases gracefully and integrate with downstream systems. Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. Downstream systems reject any malformed or non-conformant JSON. What approach provides the most reliable schema compliance?
+  options:
+  - Include detailed JSON formatting instructions and the target schema in your prompt, then parse Claude’s text response as JSON.
+  - Pre-fill Claude’s response with an opening brace to force JSON output, then complete and parse the response.
+  - Append instructions like “Output only valid JSON matching the schema exactly” and implement retry logic to re-prompt when JSON parsing fails.
+  - Define a tool with your target schema as input parameters and have Claude call it with the extracted data.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-004
+  stem: 'Structured Data Extraction - Skills Schema Your schema includes a skills: string[] field. Production monitoring reveals three consistency issues: (1) compound phrases like “Python and SQL” are sometimes kept as one entry, sometimes split; (2) implied but unstated skills occasionally appear in extractions; (3) similar documents produce wildly different array lengths (5-10 vs 40+ entries). Your prompt currently says “Extract all skills mentioned.” What’s the most effective improvement?'
+  options:
+  - Add few-shot examples demonstrating compound phrase handling, explicit mention criteria, and appropriate entry granularity.
+  - 'Enrich the schema to {skill: string, confidence: float, source_quote: string}[] to capture extraction metadata.'
+  - 'Add constraints: “Extract 10-20 skills maximum, one skill per entry, only explicitly named skills.”'
+  - Add post-extraction normalization that maps skills to a canonical taxonomy and deduplicates similar entries.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-005
+  stem: Structured Data Extraction - Restaurant Menus Your extraction pipeline processes restaurant menus and must output structured JSON with fields for item names, descriptions, prices, and dietary tags. Some menus use inconsistent formatting — prices as “$12” vs “$12.00”, dietary info as icons vs text. What’s the most reliable approach?
+  options:
+  - Request multiple extraction attempts per document and select the most common format.
+  - Define a strict output schema and include format normalization rules in your prompt.
+  - Extract data as-is and normalize formats in post-processing code after Claude returns.
+  - Use separate extraction calls for each field to ensure consistent handling of each type.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-006
+  stem: 'Structured Data Extraction - Document Type Classification The extraction pipeline receives documents of varying types — some are invoices, others are contracts, and some are receipts. You’ve defined separate extraction tools, each with its own JSON schema tailored to the document type. During testing, you observe that with tool_choice: "auto", Claude sometimes returns conversational text instead of calling an extraction tool, causing downstream parsing failures. You need guaranteed structured output without knowing the document type in advance. What’s the most effective approach?'
+  options:
+  - Consolidate all document types into a single unified-schema extraction tool and force that tool.
+  - Add a preliminary classification call, then make a second call with tool_choice forced to the identified extraction tool.
+  - 'Keep tool_choice: "auto" with system prompt instructions requiring tool use.'
+  - 'Set tool_choice: "any" with all extraction tools defined.'
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-007
+  stem: Structured Data Extraction - Resume Extraction The system needs to extract candidate information (name, contact details, skills, work experience, education) from uploaded resumes. The extracted data must strictly conform to a predefined JSON schema, as missing required fields or incorrect data types will cause downstream validation failures. What is the most reliable approach to ensure Claude’s output consistently matches the schema?
+  options:
+  - Define a tool with an input schema matching your required JSON structure and extract the data from Claude’s tool_use response.
+  - Make two separate API calls — first extracting information as text, then asking Claude to format that text as JSON.
+  - Include detailed JSON formatting instructions and a template example in the system prompt, asking Claude to output only valid JSON.
+  - Parse Claude’s text response with regex patterns to extract JSON objects, using retry logic for malformed responses.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-008
+  stem: Structured Data Extraction - Batch Processing Strategy Your team is extracting structured data from 50,000 legacy legal contracts under a two-week deadline. Initial testing with 500 sample documents shows 82% pass JSON schema validation on the first attempt, while the remaining 18% fail due to diverse issues — missing required fields, malformed dates, and incorrectly identified parties. Documents that fail typically need 2-3 prompt refinements targeting their specific failure modes before extraction succeeds. Which batch processing strategy is the most cost-efficient while still meeting the deadline?
+  options:
+  - Use the real-time API for all 50,000 documents since the batch API’s 24-hour processing window creates unacceptable deadline risk.
+  - Split documents into 10 sequential batches of 5,000 each, analyzing results and refining prompts between batches to improve extraction quality progressively.
+  - Submit all 50,000 documents via batch API, then submit failed extractions in successive batches — refining prompts between each batch — until all documents pass validation.
+  - Process 2,000 sample documents via real-time API to identify failure patterns and refine prompts, then batch process all 50,000 with the optimized prompts.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-009
+  stem: 'Structured Data Extraction - High-Confidence Error Detection The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (>85%) also contain errors — cases where the model finds plausible-but-incorrect values. Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. What approach is most effective?'
+  options:
+  - Implement stratified random sampling reviewing a fixed percentage of high-confidence extractions weekly, enabling error rate measurement and novel pattern detection.
+  - Add a verification pass that re-extracts from each high-confidence document, flagging cases where the two extraction attempts produce different results.
+  - Lower the confidence threshold from 85% to 70%, routing a larger volume of extractions to human review.
+  - Implement heuristic rules that flag documents containing comparison tables or appendices for review regardless of confidence score.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-010
+  stem: 'Structured Data Extraction - Inconsistent Source Values Monitoring reveals that specifications sometimes appear inconsistently within source documents. For example, a summary section might state “Battery: 4000mAh” while the detailed specs table shows “Battery: 4200mAh.” Your current schema uses a single battery_capacity_mah field. This inconsistency occurs in approximately 15% of documents, and historical analysis confirms the detailed specs table is more accurate 90% of the time. What’s the most effective approach?'
+  options:
+  - Include extraction instructions specifying to prefer values from the detailed specs table when multiple values exist, keeping the single-value schema.
+  - Implement schema validation that rejects results containing conflicting values, requiring source document correction before processing.
+  - Add a conflict_detected boolean field that flags inconsistencies, triggering manual review for affected documents.
+  - Change to an array field that captures all values found with their source locations, letting downstream systems apply precedence rules.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-011
+  stem: 'Structured Data Extraction - Informal Measurements Your system has been running for 3 weeks and human reviewers have corrected 847 extractions. Analysis reveals a recurring pattern: when recipes use informal measurements like “a handful” or “a splash,” the model either invents specific amounts or leaves fields empty — accounting for 23% of all corrections. How should you use this feedback to improve extraction accuracy?'
+  options:
+  - Update your JSON schema to add a “measurement_type” enum field (precise/informal).
+  - Add few-shot examples to your prompt demonstrating correct handling of informal measurements — extracting them verbatim rather than converting or omitting them.
+  - Implement a post-processing layer that uses pattern matching to detect informal measurement phrases in source text and automatically populate values when the extraction is empty.
+  - Fine-tune the model on the 847 corrected extractions.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-012
+  stem: 'Structured Data Extraction - Processing Pipeline Architecture Your extraction system processes two document types: standard monthly reports (archived after processing) and urgent exception reports (must trigger business alerts within 30 minutes of receipt). Both use the same JSON schema. You want to minimize API costs while meeting latency requirements. How should you architect the processing pipeline?'
+  options:
+  - Submit all documents to the real-time Messages API to ensure consistent processing latency across document types.
+  - Submit all documents to the Batch API with custom_ids for tracking. When results arrive, immediately process urgent documents and trigger delayed alerts for exceptions.
+  - Route standard reports to the Batch API for 50% cost savings, and route urgent exception reports to the real-time Messages API.
+  - Queue all documents and submit hourly batches, flagging urgent documents for expedited handling when batch results return.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-013
+  stem: 'Structured Data Extraction - Hallucination Prevention with Optional Fields Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy your schema’s required fields. For example, a document mentioning only dimensions receives a fabricated “weight: 2.3 kg” in the extraction output. What schema design change most effectively addresses this hallucination behavior?'
+  options:
+  - Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
+  - Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
+  - Add explicit instructions to the prompt stating “only extract information explicitly stated in the document; use placeholder text for missing values”
+  - Add a “confidence” field alongside each specification where the model self-reports its certainty, then filter out low-confidence extractions.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-014
+  stem: Structured Data Extraction - Inconsistent Material Extraction Your extraction system parses e-commerce product descriptions to extract specifications like dimensions, weight, and materials into JSON. Despite having a well-defined schema, the model inconsistently extracts the “materials” field — sometimes returning “cotton blend”, other times “Cotton/Polyester mix”, and occasionally omitting the field when material information is clearly present in the source. What’s the most effective way to improve extraction consistency?
+  options:
+  - Switch to a more capable model tier since inconsistent extraction indicates insufficient model capability.
+  - Make the “materials” field required instead of optional in the schema to force the model to always extract a value.
+  - Add few-shot examples showing 2-3 complete input-output pairs with standardized material description formats.
+  - Set temperature to 0 to eliminate randomness and ensure deterministic outputs.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-015
+  stem: Structured Data Extraction - Tool Ordering Your pipeline uses a tool called extract_metadata with a JSON schema for paper details. You’ve also defined lookup_citations and verify_doi tools for enrichment. During testing, you notice that when users include requests like “extract the metadata and tell me how cited it is,” Claude sometimes calls lookup_citations first, which fails because it needs the DOI that extract_metadata would provide. What’s the most effective way to ensure structured metadata extraction happens first?
+  options:
+  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} and process the enrichment requests in subsequent turns after receiving the extracted metadata.'
+  - Set tool_choice to “any” so Claude must use a tool, combined with system prompt instructions prioritizing extract_metadata.
+  - Set tool_choice to “auto” and reorder the tool definitions so extract_metadata appears first in the tools array, since Claude prioritizes earlier-listed tools.
+  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} for every API call in the pipeline, ensuring Claude always extracts metadata before any enrichment can occur.'
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-016
+  stem: Structured Data Extraction - Semantic Validation Failures Your invoice extraction uses tool use with strict JSON schemas. JSON syntax errors never occur, but 12% of extractions fail semantic validation — for example, line item amounts don’t sum to the extracted total, or vendor IDs don’t match valid formats. These failures currently route to manual review. What’s the most effective approach to reduce manual review volume while maintaining accuracy?
+  options:
+  - Retry the extraction up to 3 times when validation fails, accepting the first result that passes validation.
+  - When validation fails, make a follow-up request with the document, extraction, and validation errors for model correction.
+  - Implement post-processing logic that automatically corrects common errors, such as recalculating totals from line items when sums don’t match.
+  - Add stricter schema constraints with detailed field descriptions to prevent the model from generating invalid values initially.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-017
+  stem: Structured Data Extraction - Context Length Exceeded in Batch After your daily batch of 10,000 documents completes, 300 documents (3%) failed with “context_length_exceeded” errors. The results file identifies each failure by custom_id. What’s the most cost-effective approach to process these failures?
+  options:
+  - Resubmit the entire 10,000 document batch using a model tier with a larger context window.
+  - Increase the max_tokens parameter for the 300 failed documents and resubmit them in a new batch.
+  - Resubmit only the 300 failed documents after chunking them into smaller pieces, then combine the partial extractions.
+  - Reprocess the entire batch with prompt caching enabled to reduce the cost of retrying requests with identical system prompts.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-021
+  stem: 'Agent - Comparing Testing Strategies Your agent has analyzed a complex service module — reading 23 source files, tracing request flows, and identifying error handling patterns. A developer wants to compare two testing strategies before committing to one: end-to-end tests with mocked external services vs. snapshot tests capturing expected outputs. They need to independently develop both approaches to evaluate trade-offs. How should you manage the sessions?'
+  options:
+  - Resume the analysis session with fork_session enabled, creating a separate branch for each testing strategy.
+  - Continue in the original session, developing end-to-end tests first, then snapshot tests sequentially.
+  - Export the analysis session’s key findings to a file, then create two new sessions that reference this file.
+  - Start two fresh sessions, having each re-read the relevant source files before beginning.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-023
+  stem: Agent - Resuming a Named Session An engineer used Claude Code yesterday to investigate authentication flows in a legacy monolith, building up significant context over a 2-hour session. Today she wants to continue that specific investigation. She’s worked on three other codebases since then and knows the session was named “auth-deep-dive”. How should she resume?
+  options:
+  - Use --session-id with the UUID from yesterday’s session transcript file.
+  - Use --continue to pick up where the most recent conversation left off.
+  - Start fresh and re-read the same files.
+  - Use --resume auth-deep-dive to load that specific session by name.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-024
+  stem: Agent - Prioritizing Test Coverage An engineer asks your agent to add comprehensive tests to a legacy codebase with 200 files and minimal existing test coverage. The engineer hasn’t specified which modules to prioritize. How should the agent decompose this open-ended task?
+  options:
+  - Systematically read all 200 files to create a complete function inventory before writing any tests, ensuring the testing plan accounts for every function before beginning.
+  - Use Glob and Grep to map codebase structure, identify heavily-coupled modules, create a prioritized plan for high-impact areas, and revise as dependencies are discovered.
+  - Start writing tests for the first module alphabetically, using test failures and imports to discover related files organically.
+  - Create a fixed testing schedule upfront based on directory structure, allocating equal effort to each top-level directory regardless of code complexity or business importance.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-025
+  stem: 'Agent - Multi-Phase Workflow Benefit An engineer submits two requests: - Request A: “Rename the getUserData function to fetchUserProfile everywhere it’s used.” - Request B: “Improve error handling throughout the data processing module — add try/catch blocks, meaningful error messages, and ensure failures don’t silently corrupt data.” For which request does specifying an explicit multi-phase workflow (such as analyze → propose → implement with review) most improve outcome quality?'
+  options:
+  - Request A, the function rename task
+  - Request B, the error handling task
+  - Neither request benefits significantly
+  - Both requests benefit equally
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-031
+  stem: Agent - Investigating 500 Errors Across Layers A developer asks the agent to investigate why a specific API endpoint intermittently returns 500 errors. The codebase has 200+ files and the developer doesn’t know which components are involved. The agent must trace the error through routing, middleware, business logic, and database layers. What task decomposition approach would be most effective?
+  options:
+  - Run parallel worker agents that simultaneously investigate all four layers, then synthesize their findings to identify where the error originates.
+  - Have the agent dynamically generate investigation subtasks based on what it discovers at each step, adapting its exploration plan as new information about the error path emerges.
+  - Define a fixed sequence of investigation steps upfront — grep for error patterns, then read error handlers, then check database queries, then examine middleware — executing each step regardless of intermediate findings.
+  - Have the agent first create a comprehensive plan mapping all code paths through the endpoint before beginning any file exploration or code reading.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-033
+  stem: Multi-Agent Research - Citation Attribution In production, final reports frequently contain claims without proper source attribution. Investigation shows that while the web search and document analysis agents correctly attach citations to their outputs, the synthesis agent loses track of which sources support which conclusions when combining findings. What’s the most effective architectural change?
+  options:
+  - Require all subagents to output structured claim-source mappings that the synthesis agent must preserve and merge when combining findings from multiple sources.
+  - Have the coordinator inject source identifier prefixes into text before each handoff, then parse these prefixes at report generation to reconstruct citations.
+  - Add a verification step where the report generator uses semantic similarity matching against original sources to reconstruct which claims came from which documents.
+  - Maintain complete transcripts of all subagent interactions and add a citation-resolution agent to analyze logs and determine attributions before report generation.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-034
+  stem: Multi-Agent Research - Slow Summarization Requests Production monitoring shows that follow-up queries like “summarize what we learned about market trends” consistently take 40+ seconds. Investigation reveals the coordinator spawns the synthesis subagent for each summarization request, passing 80K+ tokens of accumulated findings. The coordinator already has these findings in its context from orchestrating the research. What’s the most effective way to improve response time for these follow-up summaries?
+  options:
+  - Pre-generate and cache summaries at multiple granularities whenever new findings accumulate.
+  - Spawn the synthesis subagent with reduced context and have it request specific findings from the coordinator on-demand.
+  - Have the coordinator handle straightforward summarization requests directly using its existing context, reserving subagent spawning for complex analysis.
+  - Enable prompt caching on the synthesis subagent to reduce the overhead of repeatedly transferring the same research findings.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-035
+  stem: Multi-Agent Research - Incomplete Coverage The synthesis agent completes its initial pass but flags that three key research questions remain unanswered because the web search and document analysis agents didn’t find relevant information on those specific subtopics. The coordinator currently proceeds directly to report generation, producing reports with incomplete coverage. What change would most effectively improve research completeness?
+  options:
+  - Have the coordinator evaluate synthesis output for gaps, then re-delegate to web search and document analysis agents with targeted queries before invoking synthesis again.
+  - Increase the initial breadth of queries sent to web search and document analysis to reduce the probability of missing relevant information.
+  - Give the synthesis agent direct access to web search tools so it can autonomously fill knowledge gaps without returning control to the coordinator.
+  - Have the report generation agent note which research questions couldn’t be answered, so users understand the limitations of the final output.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-036
+  stem: Multi-Agent Research - Synthesis Format Handling A user is expanding the research system beyond its single web search agent by adding specialized data sources. They add a financial API agent that returns structured JSON with revenue, margins, and growth rates; a news monitoring agent that returns prose summaries of recent developments; and a patent analysis agent that returns structured lists of technology areas. The synthesis agent combines these into executive briefings. Currently, it converts everything to bullet points, causing financial comparisons to lose tabular clarity and news summaries to lose narrative flow. What change would most improve briefing quality?
+  options:
+  - Add a format conversion layer between subagents and synthesis that transforms all outputs to a common intermediate representation
+  - Update the synthesis agent to render each content type appropriately—financial data as tables, news as prose
+  - Standardize all subagent outputs to prose summaries with inline citations
+  - Standardize all subagent outputs to JSON with fields for claim, evidence, source, and confidence
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-037
+  stem: Multi-Agent Research - Document Analysis Gaps in Strict Pipeline Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting “the retrieved sources discuss API authentication but lack details on token refresh patterns”—but under the current strict pipeline, this insight isn’t actionable since search has already completed. What’s the most effective architectural change?
+  options:
+  - Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.
+  - Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.
+  - Add a research planning agent before the search phase that decomposes topics into specific sub-questions.
+  - Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-038
+  stem: Multi-Agent Research - Synthesis Agent Cannot Complete Task After the web search agent and document analysis agent complete their tasks, the coordinator invokes the synthesis agent. However, the synthesis agent responds that it cannot complete the task because no research findings were provided. What is the most likely cause of this issue?
+  options:
+  - The subagents need to share a single API connection to enable automatic context sharing between invocations.
+  - The synthesis agent’s context window is not large enough to hold the combined outputs from both previous agents.
+  - The synthesis agent needs tools that can fetch results directly from the other agents’ conversation histories.
+  - The coordinator did not include the outputs from the previous agents in the synthesis agent’s prompt.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-039
+  stem: Multi-Agent Research - Source Attribution Lost During Summarization The synthesis agent receives summarized findings from the web search and document analysis agents, then passes a consolidated summary to the report generator. During testing, you discover the generated reports make factual claims without proper citations—the report generator cannot attribute statements to their original sources because that metadata was lost during the summarization steps. What’s the most effective approach to ensure proper source attribution in the final reports?
+  options:
+  - Skip summarization and pass full raw outputs from web search and document analysis directly to the report generator.
+  - Instruct the synthesis agent to embed source references inline within its summary text using a consistent citation format.
+  - Have each agent output structured data separating content summaries from source metadata (URLs, document names, page numbers).
+  - Have the report generator query the web search agent to re-locate sources for claims in the final report.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-040
+  stem: Multi-Agent Research - State Management After Pipeline Crash Your multi-agent research pipeline crashed after processing 12 of 28 documents. The web search agent had identified relevant sources, the document analyzer had partially completed extraction, and the synthesizer had begun pattern identification. You need to resume processing without repeating work or losing fidelity of prior findings. What state management approach best balances information fidelity with context efficiency when restoring agent state?
+  options:
+  - Have each agent maintain its own persistent state file and reload it independently at the start of each session.
+  - Persist the coordinator’s conversation log containing all task delegations and responses, providing this to agents when resuming.
+  - Index all agent outputs in a shared vector store. When resuming, each agent queries the store using semantic search to retrieve relevant prior findings.
+  - Have each agent persist a structured export to a known location. On resume, the coordinator loads the manifest and injects relevant state into agent prompts.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-041
+  stem: Multi-Agent Research - Inconsistent Uncertainty Handling Production reviews reveal inconsistent handling of uncertainty in final reports. Sometimes conflicting subagent findings are synthesized into a single confident statement (losing nuance), while other times reports over-hedge with excessive qualifications (becoming unhelpful). When the web search agent returns “industry analysts estimate $50B market size (methodology varies)” and the document analysis agent returns “peer-reviewed study estimates $35B (±$7B, 95% CI),” the coordinator either picks one arbitrarily or produces vague statements like “the market may be $35B-$50B depending on factors.” What systematic approach best addresses this?
+  options:
+  - Configure subagents to only report findings meeting a high-confidence threshold, filtering uncertain information before it reaches the coordinator.
+  - Instruct the synthesis agent to structure reports with explicit sections distinguishing well-established findings from contested ones, preserving original source characterizations and methodological context.
+  - Add a verification subagent that cross-references findings across sources, only passing claims to synthesis that are corroborated by at least two independent sources.
+  - Implement a confidence calibration layer that normalizes subagent uncertainty expressions to standardized probability scores (0.0-1.0), then weight-average findings by their calibrated confidence.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-042
+  stem: Multi-Agent Research - Providing Context to Synthesis Subagent After the web search and document analysis subagents complete their tasks, the coordinator needs to spawn the synthesis subagent to synthesize the findings. What is the correct approach for providing the synthesis subagent with the information it needs?
+  options:
+  - Include the complete findings from both subagents directly in the synthesis subagent’s prompt
+  - Spawn the subagent with only a brief task description, relying on automatic context inheritance from the coordinator
+  - Pass reference identifiers and configure the subagent with read access to a shared memory store where other subagents deposited their results
+  - Provide the subagent with tool definitions that allow it to request outputs from other subagents via callbacks
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-043
+  stem: Multi-Agent Research - Optimizing for Query Complexity In production, you observe that simple fact-checking queries (e.g., “What year was the Paris Climate Agreement signed?”) traverse all four subagents sequentially, consuming 40+ seconds and significant tokens per query. Complex comparative research benefits from the full pipeline. Your query distribution is diverse and evolving as users discover new applications. What’s the most effective approach to optimize for varying query complexity?
+  options:
+  - Have the coordinator analyze each query and dynamically decide which subagents to invoke based on its assessment of query requirements.
+  - Implement pattern-based routing that categorizes queries by structure (single-fact vs. comparative vs. analytical) and maps each category to a predefined subagent combination.
+  - Create a fast-path for factual questions that bypasses subagents entirely, routing all other queries through the complete pipeline to ensure research thoroughness.
+  - Train a query complexity classifier on labeled historical data to predict optimal subagent combinations, retraining periodically as query patterns evolve.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-044
+  stem: Multi-Agent Research - Context Passing Strategy After the web search agent finds 25 sources (120K tokens of raw content), the document analysis agent extracts key insights (15K tokens), and the synthesis agent produces a coherent narrative draft (3K tokens), the coordinator must pass context to the report generation agent for the final output with proper source citations. What context-passing strategy provides the best balance of completeness and efficiency?
+  options:
+  - Pass a condensed summary of all prior stages that preserves the main findings and attributes them to sources by name only.
+  - Pass only the synthesis draft and have a separate post-processing pipeline match claims to sources and insert citations after the report is generated.
+  - Pass the full accumulated context from all prior agents.
+  - Pass the synthesis draft along with a structured source index that maps key claims to their source URLs and relevant excerpts.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-045
+  stem: 'Multi-Agent Research - Temporal Data Interpretation When researching “renewable energy adoption,” the web search agent returns recent statistics (2024: 35% adoption) while the document analysis agent extracts data from internal reports (2021: 18% adoption). The synthesis agent incorrectly flags these as contradictory sources rather than recognizing the data shows growth over time. What change would best enable the synthesis agent to correctly interpret such temporal differences?'
+  options:
+  - Configure the web search agent to only return results from the past 6 months.
+  - Instruct the synthesis agent to always treat the most recent data as authoritative and place older findings in a separate historical appendix.
+  - Require subagents to include publication or data collection dates in their structured outputs.
+  - Add a conflict resolution agent that automatically discards older data when newer data exists for the same metric.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-046
+  stem: Multi-Agent - Coordinator Delegation Not Executing The coordinator agent has AgentDefinitions configured for all four specialized subagents, each with appropriate descriptions, prompts, and tool restrictions. During testing, you notice the coordinator correctly reasons about when to delegate—it generates messages like “I’ll ask the web search agent to find sources on this topic”—but no subagent execution ever occurs. The coordinator then proceeds as if the delegation happened and continues with incomplete information. Logs show no errors. What is the most likely cause?
+  options:
+  - The coordinator’s allowedTools configuration doesn’t include “Task”, so while it can reason about delegation, it cannot invoke the tool required to spawn subagents.
+  - The AgentDefinitions are configured correctly, but the coordinator’s system prompt doesn’t explicitly list the available subagent types, preventing the model from knowing they can be invoked.
+  - Subagent context isolation means task descriptions from the coordinator don’t automatically reach subagents; you need to configure explicit context forwarding in ClaudeAgentOptions.
+  - The coordinator’s max_tokens setting is too low, causing the Task tool invocation to be truncated before the subagent type parameter can be specified.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-047
+  stem: Multi-Agent - Running Subagents Concurrently Production monitoring shows the research phase takes longer than expected. Analysis reveals the coordinator invokes the web search subagent, waits for its response, then invokes the document analysis subagent and waits again. These tasks are independent—neither requires the other’s output. How should you modify the system to run these subagents concurrently?
+  options:
+  - Create an async orchestration layer outside the agent that spawns parallel threads, each running a separate coordinator-subagent pair, then aggregates results.
+  - Structure the coordinator to emit both Task tool calls (for web search and document analysis) in a single response message rather than across separate conversation turns.
+  - Add detailed instructions to the coordinator’s system prompt explaining the performance benefits of parallel execution and requesting it invoke both subagents at the same time.
+  - Switch both subagents to use a Haiku-tier model instead of Sonnet to reduce their individual execution time.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-048
+  stem: 'Automated Code Review - Missing Genuine Bugs Your automated code review is missing genuine bugs in pull requests. Investigation reveals that your review prompt includes the instruction: “Only flag critical issues that would definitely cause production failures. Ignore minor concerns and anything you’re uncertain about.” Developers confirm that some missed bugs are real logic errors the model investigated but chose not to report. The team requires that review output remain structured (each finding tagged with metadata) and actionable. Which prompt change both removes the cause of the suppressed findings and preserves structured, tagged output for downstream filtering?'
+  options:
+  - Enable extended thinking and instruct the model to reason step-by-step about each code change before producing its review.
+  - Remove all severity-related instructions from the prompt and let the model use its default judgment about what to report.
+  - Instruct the model to report all findings with a confidence level and severity tag, deferring filtering to a downstream step.
+  - Add a second review pass that re-reads the diff using the same prompt, looking for anything the first pass may have missed.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-049
+  stem: 'Automated Code Review - Reducing False Positives After deploying automated code review, developers report that approximately 35% of flagged findings are false positives falling into consistent patterns: style suggestions contradicting team conventions, security warnings for patterns safe in your deployment context, and performance suggestions that would degrade your specific use case. You want to reduce false positives while maintaining the ability to catch genuine issues. Which approach best enables the model to generalize its judgment to novel code patterns it hasn’t seen before?'
+  options:
+  - Add instructions to your system prompt to “be conservative,” “only flag definite issues,” and “consider that some patterns may be intentional.”
+  - Include few-shot examples in your prompt showing annotated code snippets that distinguish acceptable patterns from genuine issues in each category.
+  - Implement post-processing that uses keyword matching to filter out findings containing terms like “convention,” “context-dependent,” or “trade-off.”
+  - Create a comprehensive written specification of all patterns that should not be flagged, then include this full documentation in the system prompt.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-050
+  stem: Automated Code Review - Reducing Dismissals Your automated review generates many findings per PR, but developer feedback shows roughly half are dismissed as “not worth addressing.” Analysis reveals dismissed findings are often technically accurate but involve minor style preferences or patterns acceptable in your codebase. Before adding infrastructure complexity, what prompt design change would most effectively reduce dismissals while maintaining detection of genuine issues?
+  options:
+  - Implement a secondary classification model that filters Claude’s findings based on predicted developer acceptance
+  - Add instructions asking Claude to rate each finding’s confidence (1-10) and only include findings rated 8 or higher
+  - Append instructions to “only report findings you are highly confident are genuine problems”
+  - Add explicit criteria defining which issues to report (bugs, security) versus skip (minor style, local patterns)
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-051
+  stem: 'Claude Code Review - Reading Surrounding Files Your pipeline runs: claude -p \ --system-prompt "$PROMPT" \ < diff.txt The reviews complete and return feedback, but Claude only comments on the piped diff text—it never reads surrounding files in the checked-out repository to understand broader context, even when the diff modifies a function called by many other modules. Which change to the invocation will cause Claude to read related files in the repository while still applying your custom review instructions?'
+  options:
+  - Stop piping the diff via stdin and instead embed the diff contents inside the prompt string, so Claude Code treats the invocation as an agentic session rather than a stream-processing one.
+  - Keep --system-prompt and add --allowedTools "Read,Glob,Grep" so that the non-interactive -p mode permits file system tools that it otherwise disables.
+  - Replace --system-prompt with --append-system-prompt so your review instructions are added to Claude Code’s default prompt instead of overwriting the built-in guidance for using file-reading and code navigation tools.
+  - Remove --system-prompt entirely and place the review instructions in a CLAUDE.md file at the repo root, since --system-prompt is incompatible with tool use under -p.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-052
+  stem: API Cost Optimization - Message Batches API Your pipeline includes a release notes generation step that classifies and summarizes approximately 200 commits at the end of each weekly release cycle. Each commit is currently sent as a separate Messages API call using a Sonnet-tier Claude model. The release notes aren’t needed until the following morning (results have ~12 hours of acceptable latency). Your team needs to reduce per-token API cost for this step while keeping the same model and prompts (no change to model tier or output quality). Which approach satisfies all of these constraints?
+  options:
+  - Concatenate all 200 commit messages into a single Messages API request and have the model return all summaries in one response, since fewer requests always reduces total token cost.
+  - Submit the 200 requests to the Message Batches API with unique custom_ids and retrieve results once the batch ends, which applies a 50% discount to all input and output tokens.
+  - Switch the summarization calls from the Sonnet-tier model to a Haiku-tier model to take advantage of Haiku’s lower per-token rates.
+  - Issue the 200 Messages API requests in parallel using concurrent connections, since concurrency lowers the per-token price charged by the API.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-053
+  stem: Code Review Tool - Analyzing Dismissals You built an LLM-powered code review tool that analyzes pull requests and outputs structured findings. Each finding is a JSON object with file_path, line_number, issue_category (e.g., “security”, “style”), and description. Developers can click “dismiss” on any finding they consider unhelpful—currently 35% of findings get dismissed. You want to analyze these dismissals to understand what your system is getting wrong and improve your prompts accordingly. What change to your output structure would best support this analysis?
+  options:
+  - Expand the description field to include more detailed explanations of why each issue matters and how to fix it.
+  - Add a detected_pattern field recording the code construct (e.g., “single-letter loop variable”) that triggered each finding.
+  - Remove the issue_category field and track dismiss rates at the individual finding level only.
+  - Add a model_confidence field (0.0-1.0) and filter out findings below a threshold calibrated against historical dismiss rates.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-054
+  stem: 'Code Review Pipeline - Reducing Noise from Generated Code The automated review pipeline generates an average of 16 findings per PR. Developer feedback reveals three categories of unwanted noise: (1) style and formatting issues already enforced by your linter in CI, (2) findings on auto-generated template code under src/gen/, and (3) rendering helper patterns that are intentional project conventions but get flagged because they resemble common anti-patterns. Only about 4 findings per PR are genuine logic bugs. What is the most effective way to reduce this noise while preserving detection of real issues?'
+  options:
+  - Create a REVIEW.md at the repository root with skip rules for CI-enforced checks and generated files, and a verification requirement that rendering-related findings must cite a specific line demonstrating incorrect behavior.
+  - Configure separate GitHub Action workflow files for each code area—one for generated code with findings suppressed, one for rendering code with custom review instructions, and a general workflow for everything else.
+  - Add the prompt parameter to the GitHub Action configuration with instructions to suppress lint-duplicate findings, ignore generated template code, and apply stricter evidence requirements for rendering-related issues.
+  - Add detailed explanations to the project’s CLAUDE.md describing which patterns are intentional, that linting is handled separately by CI, and that the src/gen/ directory contains auto-generated template code.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-055
+  stem: Code Review - Branch-Level Coverage Gaps Your code review prompts include both implementation changes and the corresponding test file, but the LLM’s review comments fail to point out untested code paths. Analysis reveals the model correctly flags functions that have no tests at all, but fails to identify when conditional branches or error-handling paths within tested functions lack coverage. What’s the most effective way to improve detection of branch-level coverage gaps without overcomplicating the pipeline?
+  options:
+  - Include few-shot examples showing code with an uncovered branch paired with the review comment identifying the specific missing test case
+  - Restructure the prompt to interleave implementation and tests, presenting each function followed immediately by its test cases
+  - Implement a multi-pass pipeline where separate LLM calls first extract all conditional branches, then cross-reference each against test assertions in a second pass
+  - Add explicit instructions directing the model to enumerate each conditional branch and exception path, then verify each has a corresponding test assertion
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-056
+  stem: Claude Code Review - Capping Iterations and Cost During initial testing of the automated review pipeline, you notice that reviews on large PRs (50+ changed files) sometimes take over 20 minutes and cost $8-12 per run due to extensive agentic loops—Claude reads files, runs analysis tools, and iterates many times. Your team needs each invocation to abort once it reaches a fixed iteration count and a fixed dollar amount, enforced by Claude Code itself rather than the surrounding job runner. Which configuration change directly enforces both of those per-invocation caps?
+  options:
+  - Set --permission-mode compact to auto-deny any tool permission requests not in the explicitly allowed set.
+  - 'Set timeout-minutes: 5 on the GitHub Actions job step and monitor per-run costs via the Anthropic Console usage dashboard.'
+  - Add --max-turns 18 --max-budget-usd 2.00 to the claude -p invocation to cap iterations and spend.
+  - Switch the --model flag to a smaller, cheaper model so each iteration uses fewer tokens and lower per-call cost.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-057
+  stem: Code Review - Cross-File Bug Detection Your pipeline reviews every PR using a single API call with a static prompt containing the diff and full text of each changed file—unchanged files are not included. Reviews are posted asynchronously and don’t block PR creation. Developers report that reviews consistently miss bugs involving cross-file interactions—for example, a PR renames a function’s parameters but the review doesn’t flag callers in unchanged files that still use the old argument order. Evaluation shows cross-file bugs account for 35% of production incidents from reviewed PRs. What is the most effective change to your review design?
+  options:
+  - Use static analysis to build a dependency graph of changed code, then expand the prompt to include all files within two dependency hops of any changed file.
+  - Run parallel review passes per changed file with direct dependents included in each pass, then aggregate and deduplicate findings using a final summarization call.
+  - Redesign the review as a turn-limited agentic task where the model can read files and search the codebase via tools, following references to verify cross-file findings.
+  - Add chain-of-thought instructions asking the model to list all external references in the diff, then reason step-by-step about how each change might affect callers in other files.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-058
+  stem: Code Review - Truncated JSON Output Your automated review calls the Claude API for each PR, using tool_use with a report_findings tool that returns a JSON array of finding objects (each with file_path, line_number, severity, category, and description). During testing on a large PR touching 30+ files, the response hits the max_tokens limit and the output is truncated mid-JSON, causing your pipeline’s parser to fail. What is the most effective way to handle this?
+  options:
+  - Add retry logic that detects truncated JSON and re-sends the request with instructions to report only critical and high severity findings.
+  - Switch from tool_use to prompting Claude to return findings as a markdown list.
+  - Split the review into multiple API calls that each analyze a subset of the changed files, then merge the resulting findings arrays.
+  - Increase max_tokens to the model’s maximum and instruct Claude to keep finding descriptions under 50 words each.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-059
+  stem: 'Test Generation - Reducing Low-Value Tests Your test generation produces unit tests for new code, but reviews show 55% are low-value: trivial assertions that only verify functions don’t throw exceptions, tests duplicating existing coverage, or tests ignoring your team’s fixture conventions. How do you reduce the rate of low-value tests being generated in the first place?'
+  options:
+  - Implement a two-phase generation where a second Claude call scores each test against quality criteria, filtering out low-scoring tests before presenting results to developers.
+  - Document testing standards in CLAUDE.md including valuable test criteria, available fixtures with intended use cases, and examples distinguishing meaningful behavioral tests from trivial assertions.
+  - Add post-generation coverage analysis that automatically filters out any generated test that doesn’t increase line coverage beyond what existing tests provide.
+  - Restrict test generation to directories where historical quality metrics show higher acceptance rates, disabling it for areas where generated tests consistently require heavy editing.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-060
+  stem: Code Review - Improving Recall Without Increasing False Positives After deploying the automated review, you notice high precision but low recall—real bugs are slipping through undetected. Investigation reveals your review prompt instructs Claude to “only report high-confidence issues you are certain about” and “err on the side of not commenting.” Developers appreciate the low noise, but a race condition that caused a production outage was visible in a reviewed PR and went unreported. You need to substantially improve bug detection while keeping false positive rates manageable for your team. What is the most effective approach?
+  options:
+  - Add detailed few-shot examples demonstrating bug categories Claude should flag—race conditions, null dereferences, error handling gaps—while keeping the high-confidence filtering instruction to maintain current precision levels.
+  - Split the review into a finding stage where Claude’s goal is coverage—flagging every potential issue with confidence and severity metadata—and a separate stage that thresholds those findings.
+  - Expand the context window by including related test files, recent git history, and the module’s dependency graph alongside the diff, giving Claude richer signals to assess issue severity.
+  - Remove the conservative filtering instructions and prompt Claude to report all potential issues, then apply a programmatic filter to deduplicate and suppress categories that historically generate false positives.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-061
+  stem: Code Review - Recall Trade-off Between Categories Your automated reviewer uses a single prompt covering security issues, API design, and business logic correctness. Your evaluation suite shows strong recall for API design findings (82%) but poor recall for business logic edge cases in quiz scoring (34%). When you add few-shot examples of logic bugs to the prompt, logic recall improves to 41% but API design recall drops to 68%. How should you address this trade-off to improve detection across both categories?
+  options:
+  - Replace the few-shot examples with a detailed checklist of specific logic edge cases to verify, such as division-by-zero in score calculations and boundary conditions in grading thresholds.
+  - Provide the full repository as context instead of just the changed files and surrounding code, giving the model deeper visibility into business logic patterns.
+  - Upgrade to a more capable model tier, since its stronger reasoning will handle both concern types in a single prompt and eliminate the recall trade-off.
+  - Split the review into separate focused prompts—one for security and API design, another for business logic—each with dedicated examples, then consolidate findings before posting.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-062
+  stem: Structured Data Extraction - Context Window and Accuracy Your extraction system uses tool_use with a JSON schema containing 12 fields and detailed descriptions, totaling approximately 2,500 tokens for the complete tool definition. Processing documents under 150K tokens yields 98% accuracy. For documents between 175-190K tokens, accuracy drops to 71%, with information from the final third consistently missed. The model’s context window is 200K tokens. What is the most likely cause?
+  options:
+  - Tool definitions consume input context tokens. Combined with system prompts and document content, the total approaches the context limit, degrading end-of-document processing.
+  - The model distributes attention proportionally across input length, causing fields mentioned only once near the document’s end to receive insufficient processing focus.
+  - Very long documents exceed the model’s effective attention span regardless of context limits, causing accuracy degradation for content farther from the prompt instructions.
+  - Schemas exceeding 8-10 fields increase decision complexity during parameter generation, reducing extraction accuracy independent of document length.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-064
+  stem: Structured Data Extraction - Long Meeting Transcripts Evaluation shows 94% extraction accuracy on short meeting transcripts (<30 minutes) but only 68% on longer transcripts (>60 minutes) where discussions meander and key information is scattered throughout. Transcripts of both lengths fit within the model’s context window. What pattern most effectively improves accuracy on complex, lengthy documents?
+  options:
+  - Split lengthy transcripts into chunks, extract from each chunk separately, then merge and deduplicate the results.
+  - Add a pre-extraction step where the model summarizes key discussions and conclusions before performing structured extraction.
+  - Add few-shot examples demonstrating correct extraction from lengthy meetings with scattered information.
+  - Upgrade to a more capable model tier for the extraction task.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-065
+  stem: Structured Data Extraction - Reducing False Extractions Your system extracts event metadata (date, location, organizer, attendee_count) from news articles using a JSON schema with all nullable fields. During evaluation, you observe the model frequently generates plausible but incorrect values for fields not mentioned in the article—for example, outputting “500” for attendee_count when the source contains no attendance information. What’s the most effective way to reduce these false extractions?
+  options:
+  - Upgrade to a more capable model tier with improved instruction-following to reduce hallucination tendencies.
+  - Add prompt instructions to return null for any field where information is not directly stated in the source.
+  - Make all schema fields required (non-nullable) with strict validation rules to ensure the model only outputs verifiable data.
+  - Add a post-processing step using a second LLM call to verify each extracted value exists in the source document.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-067
+  stem: 'Structured Data Extraction - Hallucinated Values for Required Fields Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy your schema’s required fields. For example, a document mentioning only dimensions receives a fabricated “weight: 2.3 kg” in the extraction output. What schema design change most effectively addresses this hallucination behavior?'
+  options:
+  - Add a “confidence” field alongside each specification where the model self-reports its certainty, then filter out low-confidence extractions.
+  - Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
+  - Add explicit instructions to the prompt stating “only extract information explicitly stated in the document; use placeholder text for missing values.”
+  - Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-068
+  stem: Structured Data Extraction - Validation Before Automation Your system has been operating with 100% human review for 3 months. Analysis shows that extractions with model confidence ≥90% have 97% accuracy overall. To reduce reviewer workload, you plan to automate high-confidence extractions. Before deploying, what validation step is most critical?
+  options:
+  - Run a two-week pilot routing 25% of high-confidence extractions directly to downstream systems and monitor error reports.
+  - Compare accuracy at different confidence thresholds (85%, 90%, 95%) to find the optimal cutoff that maximizes automation while minimizing errors.
+  - Analyze accuracy by document type and field to verify high-confidence extractions perform consistently across all segments, not just in aggregate.
+  - Verify that 97% accuracy meets requirements for all downstream systems that consume the extracted data.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-070
+  stem: Structured Data Extraction - Invoice Line Items vs Grand Total Your extraction pipeline processes invoices and extracts line items, subtotals, tax amounts, and grand totals. During evaluation, you discover that in 16% of extractions, the sum of extracted line item amounts doesn’t match the extracted grand total—sometimes due to OCR errors in the source document, sometimes due to extraction mistakes by the model. Downstream accounting systems reject records with mismatched totals. What’s the most effective approach to improve extraction reliability?
+  options:
+  - Implement post-processing that automatically adjusts line item amounts proportionally when their sum doesn’t match the stated total.
+  - Add few-shot examples demonstrating invoices where extracted line items sum correctly to the stated total, encouraging the model to produce mathematically consistent extractions.
+  - Extract line items and totals independently, then use a separate validation model to reconcile discrepancies by determining which extracted values are most likely correct.
+  - Add a “calculated_total” field where the model sums extracted line items alongside a “stated_total” field. Flag records for human review when values differ.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-073
+  stem: Structured Data Extraction - Empty Required Fields After implementing tool use with strict schema definitions, JSON syntax errors are eliminated, but 5% of extractions still have valid JSON with empty arrays or null values for required fields like citations and methodology. Spot-checking reveals that source documents contain this information, but in varied formats—inline citations vs. bibliographies, methodology sections vs. details embedded in introductions. What’s the most effective way to address these failures?
+  options:
+  - Build a regex-based post-processing layer that scans source documents for citation patterns and methodology keywords, populating empty fields when the model fails to extract.
+  - Add few-shot examples demonstrating extractions from documents with varied structures—showing how to identify citations in different formats and locate methodology details across section types.
+  - Implement retry logic that re-sends requests when validation detects empty required fields.
+  - Modify your schema to make citations and methodology optional, and flag incomplete records for manual review rather than failing validation.
+  correct:
+  - B
+  explanation: ''

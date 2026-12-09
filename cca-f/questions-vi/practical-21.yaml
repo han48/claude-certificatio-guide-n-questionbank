@@ -1,0 +1,698 @@
+source: haytam-exam3
+questions:
+- id: haytam-e3-01
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Tool Design & MCP Integration
+  stem: Your knowledge management agent needs to find all documents mentioning "remote work policy" across the company's Confluence instance. Which approach is correct?
+  options:
+  - Use Grep to search local files for "remote work policy" — this will find all relevant documents.
+  - Use the Confluence MCP server's `search_pages` tool with appropriate query parameters — this searches the actual Confluence content repository.
+  - Use Glob to find all `.md` files in the local repository that might contain policy information.
+  - Ask employees to manually search Confluence and report findings to the agent.
+  correct:
+  - B
+  explanation: MCP server tools search the actual content repository. Grep (A) only searches local files. Glob (C) finds file patterns, not content. Manual search (D) defeats the agent's purpose.
+- id: haytam-e3-02
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Tool Design & MCP Integration
+  stem: The agent needs to update a deprecated policy link in 50+ internal documentation pages. The Edit tool fails on several files due to varying anchor text patterns. What's the best strategy?
+  options:
+  - Use Bash with `sed -i` to perform bulk find-and-replace across all files.
+  - Read each file, identify the exact context around the deprecated link, then use Edit with file-specific anchor text that includes surrounding unique content.
+  - Write a script that replaces all instances of the old URL with the new URL without reading file contents.
+  - Skip the files where Edit fails and manually update them later.
+  correct:
+  - B
+  explanation: Read each file for exact context, then use file-specific anchor text. `sed` (A) is fragile for code/docs. Blind replacement (C) risks errors. Skipping files (D) leaves work incomplete.
+- id: haytam-e3-03
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Tool Design & MCP Integration
+  stem: Your knowledge agent reads 100+ policy documents during initial setup, consuming most of the context window. When employees ask specific policy questions, the agent gives generic answers referencing "company policies" without citing specific documents. What's the better approach?
+  options:
+  - Increase the model's context window by upgrading to a higher-tier plan.
+  - 'Build a searchable index: use Grep to find relevant documents per query, then Read only those specific documents — avoid loading everything upfront.'
+  - Store all policy content in a database and have the agent query the database instead of reading files.
+  - Use `/compact` after every employee question to free up context space.
+  correct:
+  - B
+  explanation: 'Incremental investigation: Grep → find relevant docs → Read only those. Loading everything upfront floods context. Larger context (A) doesn''t fix the pattern. `/compact` (D) loses details.'
+- id: haytam-e3-04
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Tool Design & MCP Integration
+  stem: The agent needs to identify subject matter experts for "cloud infrastructure" topics. Your company has an MCP server with an `employee_directory` tool that returns skills and project history. However, the agent keeps suggesting employees based on job titles alone. What's the likely issue?
+  options:
+  - The MCP server isn't properly authenticated — check the `.mcp.json` credentials.
+  - The tool description doesn't emphasize using skills/project history over job titles. Enhance the description to guide proper field usage.
+  - Built-in tools always take priority over MCP tools for employee lookups.
+  - The agent needs to call `employee_directory` multiple times to get accurate results.
+  correct:
+  - B
+  explanation: Tool descriptions guide agent behavior. Enhance descriptions to emphasize skills/project history over job titles. Authentication (A) isn't the issue. Built-in tools don't take priority (C). Multiple calls (D) don't fix the selection issue.
+- id: haytam-e3-05
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Tool Design & MCP Integration
+  stem: Your team wants to expose the company's API documentation (200+ endpoints across 15 services) to the knowledge agent. Developers should be able to ask "How do I authenticate to the payments API?" without the agent making exploratory tool calls. What MCP concept applies?
+  options:
+  - Create 200 individual MCP tools — one per API endpoint.
+  - Expose API documentation as MCP resources — read-only content catalogs that give the agent visibility without requiring tool calls.
+  - Include all API documentation in the root CLAUDE.md file.
+  - Create a `discover_api` MCP tool that the agent calls before answering each API question.
+  correct:
+  - B
+  explanation: MCP resources expose read-only content catalogs without tool calls. 200 individual tools (A) is impractical. CLAUDE.md (C) would be enormous. Discovery tool (D) adds unnecessary calls.
+- id: haytam-e3-06
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Claude Code Configuration & Workflows
+  stem: A developer creates a personal `/find-expert` command that searches for colleagues based on their preferred criteria. Another team member wants different search criteria. How should this be managed?
+  options:
+  - Both developers put their commands in `.claude/commands/` with different names.
+  - Each developer creates their personal command in `~/.claude/commands/` — user-scoped commands that don't affect teammates.
+  - Create a single configurable command in `.claude/commands/` that accepts parameters for search criteria.
+  - The second developer must request the first developer to modify the existing command.
+  correct:
+  - B
+  explanation: Personal commands go in user-scoped `~/.claude/commands/`. Project-scoped (A) forces one preference on all. Configurable command (C) adds complexity. Modification requests (D) create dependency.
+- id: haytam-e3-07
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Agentic Architecture & Orchestration
+  stem: Your knowledge agent's agentic loop processes tool calls and checks for `TextBlock` in responses to determine if Claude is done. During complex multi-document queries, the agent sometimes stops before completing all searches. Why?
+  options:
+  - The temperature is too low, causing the model to generate text before finishing tool calls.
+  - Checking for `TextBlock` is an anti-pattern. Claude responses can contain both text AND tool calls. The correct signal is `stop_reason == "end_turn"`.
+  - The model's `max_tokens` is too low, truncating responses mid-execution.
+  - The system prompt needs to instruct the model to complete all tool calls before generating any text.
+  correct:
+  - B
+  explanation: Checking for `TextBlock` is an anti-pattern — responses can contain both text and tool calls. Correct signal is `stop_reason == "end_turn"`. Temperature (A), max_tokens (C), and prompts (D) don't address the fundamental issue.
+- id: haytam-e3-08
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Agentic Architecture & Orchestration
+  stem: 'Your knowledge agent has 22 tools: 6 built-in plus 16 MCP tools for Confluence, SharePoint, Slack, Jira, HR systems, and various databases. Tool selection is unreliable — the agent often picks wrong tools or makes unnecessary calls. How should you restructure?'
+  options:
+  - Keep all 22 tools but add comprehensive descriptions and 10+ few-shot examples for each tool.
+  - 'Create specialized subagents: a documentation agent (Read, Grep, Confluence MCP), a people agent (directory MCP, Slack MCP), and a policy agent (SharePoint MCP, HR MCP). A coordinator routes queries appropriately.'
+  - Remove all MCP tools and rely only on built-in tools for consistency.
+  - Prioritize built-in tools over MCP tools in the system prompt to reduce confusion.
+  correct:
+  - B
+  explanation: 22 tools degrades selection reliability. Create specialized subagents with scoped tool sets (4-5 per agent). Better descriptions (A) help but don't solve cognitive load. Removing tools (C) loses functionality. Priority prompts (D) are unreliable.
+- id: haytam-e3-09
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Context Management & Reliability
+  stem: After researching 30 policy documents for an employee query, the agent's context is 90% full. Subsequent questions in the same session get increasingly vague. What should you implement?
+  options:
+  - Start a new session for every employee question — this ensures fresh context.
+  - Have the agent maintain a scratchpad file with key findings (document IDs, relevant excerpts, citations). Re-read the scratchpad for follow-ups instead of re-discovering information.
+  - Use `/compact` immediately after each document is read to minimize context usage.
+  - Upgrade to a model with a larger context window for all knowledge queries.
+  correct:
+  - B
+  explanation: Scratchpad files persist findings across context boundaries. New sessions (A) lose all context. `/compact` (C) helps but doesn't prevent degradation. Larger context (D) delays but doesn't solve the issue.
+- id: haytam-e3-10
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Agentic Architecture & Orchestration
+  stem: You want to compare two knowledge organization approaches — one using topic-based categorization and one using department-based categorization — from the same document analysis baseline. What feature enables this?
+  options:
+  - Run the agent twice with different system prompts and compare outputs.
+  - Use `fork_session` to create independent branches from the shared document analysis, exploring each categorization approach in its own branch.
+  - Create two separate agents with different `AgentDefinition` configurations.
+  - Use `--resume` to return to the analysis point and try the second approach.
+  correct:
+  - B
+  explanation: '`fork_session` creates independent branches from a shared baseline. Running twice (A) lacks shared context. `--resume` (D) continues linearly. Different agents (C) don''t share analysis.'
+- id: haytam-e3-11
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Agentic Architecture & Orchestration
+  stem: "Your agent's agentic loop has this structure:\n\n```python\nfor i in range(15):\n    response = client.messages.create(...)\n    if response.stop_reason == \"end_turn\":\n        break\n    # ... process tool calls\n```\n\nWhat's the concern with this implementation?"
+  options:
+  - Nothing — this is the correct pattern with appropriate safety limits.
+  - The iteration cap (`range(15)`) could prematurely terminate legitimate explorations needing 16+ iterations. Use `stop_reason` as primary; if a safety limit is needed, make it generous (50+) and log warnings when hit.
+  - '`"end_turn"` is the wrong signal — it should check for `"complete"`.'
+  - The loop should check for tool calls in content blocks, not the `stop_reason`.
+  correct:
+  - B
+  explanation: The `range(15)` cap could terminate legitimate explorations needing 16+ iterations. Safety limits are valid as secondary safeguards but should be generous (50+) with warnings. `"complete"` (C) isn't valid. Content block checking (D) is an anti-pattern.
+- id: haytam-e3-12
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Agentic Architecture & Orchestration
+  stem: 'Your coordinator agent spawns a subagent to find "all security policies updated in the last 6 months." The subagent returns: "Based on typical enterprise practices, security policies are usually updated quarterly." The subagent didn''t actually search. Why?'
+  options:
+  - The subagent doesn't have access to the Grep and MCP search tools needed.
+  - The subagent inherited the coordinator's context but lacks instructions to use tools for investigation.
+  - The subagent's system prompt doesn't instruct it to use tools, AND `allowedTools` may not include search tools.
+  - Both A and C are likely factors. Ensure `allowedTools` includes search tools AND the prompt instructs investigation rather than guessing.
+  correct:
+  - D
+  explanation: 'Two issues: subagent needs the right tools AND proper instructions. Without search tools in `allowedTools`, it can''t search. Without investigation instructions, it defaults to guessing. Both contribute.'
+- id: haytam-e3-13
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Agentic Architecture & Orchestration
+  stem: An employee resumes a knowledge query session from yesterday using `--resume policy-research`. Since yesterday, 5 critical policy documents have been updated. The agent continues analyzing based on stale information. What's the solution?
+  options:
+  - Never use `--resume` for knowledge queries — always start fresh.
+  - After resuming, inform the agent about specific documents that changed so it can re-analyze those rather than re-exploring everything.
+  - Run Bash to check file modification dates and pipe results into the agent context.
+  - Use `/compact` after resuming to force the agent to re-read all documents.
+  correct:
+  - B
+  explanation: After resuming, inform the agent about specific document changes for targeted re-analysis. Never resuming (A) wastes prior work. File dates (C) help but need targeted guidance. `/compact` (D) doesn't trigger re-reading.
+- id: haytam-e3-14
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Tool Design & MCP Integration
+  stem: Your knowledge agent uses MCP resources to expose company documentation. However, sensitive HR policies should only be visible to HR team members. How should you handle access control?
+  options:
+  - Include all resources in MCP configuration — access control is handled by the underlying systems (Confluence, SharePoint permissions).
+  - Create separate MCP configurations per team — HR gets HR resources, Engineering gets engineering resources.
+  - Add authentication checks to each MCP resource definition to verify user roles before exposing content.
+  - Exclude sensitive resources from MCP entirely and handle them through a separate secure channel.
+  correct:
+  - A
+  explanation: Access control is handled by underlying systems (Confluence, SharePoint permissions). Separate configs (B) create maintenance overhead. Auth checks in resources (C) aren't standard MCP patterns. Excluding resources (D) loses functionality.
+- id: haytam-e3-15
+  scenario: You are building an enterprise knowledge management agent using the Claude Agent SDK. The agent helps employees find internal documentation, answer policy questions, locate subject matter experts, and summarize meeting notes. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for Confluence, SharePoint, and internal directory services.
+  domain: Context Management & Reliability
+  stem: Your knowledge agent successfully answers 85% of employee queries autonomously. For the remaining 15%, it should escalate to human experts. Currently, it escalates 40% of queries — many are straightforward questions it could answer. What's the fix?
+  options:
+  - Remove the escalation tool to force the agent to answer everything.
+  - 'Add explicit escalation criteria with few-shot examples to the system prompt: when to escalate (ambiguous queries, conflicting sources) vs. resolve autonomously (clear policy questions, documented procedures).'
+  - Implement a separate routing model that pre-classifies queries as "agent-handleable" or "needs human."
+  - Have the agent self-report confidence scores and only escalate below a threshold.
+  correct:
+  - B
+  explanation: Explicit escalation criteria with few-shot examples fix over-escalation. Removing the tool (A) removes a safety valve. Routing models (C) add complexity. Self-confidence (D) is poorly calibrated.
+- id: haytam-e3-16
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your recommendation prompt says: "Help customers find products they''ll love. Be helpful and thorough." The output varies wildly — sometimes detailed comparisons, sometimes single product suggestions. What''s the root cause?'
+  options:
+  - The model needs a higher temperature for consistent creative output.
+  - 'The instructions are too vague. Replace with explicit criteria: what information to gather (budget, use case, preferences), what comparisons to provide, what to recommend vs. skip.'
+  - The model's `max_tokens` varies between runs, limiting output length.
+  - Add `--deterministic` flag to the Claude Code CLI for consistent output.
+  correct:
+  - B
+  explanation: Vague instructions produce inconsistent output. Explicit criteria defining what to gather and how to recommend is the fix. Temperature (A) isn't the issue. `max_tokens` (C) doesn't vary. `--deterministic` (D) doesn't exist.
+- id: haytam-e3-17
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: Your agent frequently recommends out-of-stock items because it searches products before checking inventory. Customers get frustrated when their selected items are unavailable. What's the fix?
+  options:
+  - Add "Check inventory before recommending" to the prompt — this will ensure the agent remembers.
+  - 'Restructure the tool flow: use a `search_and_check_inventory` combined tool, or enforce inventory checks via `tool_choice` sequencing before any recommendations are presented.'
+  - Display inventory status prominently in the UI so customers can see availability themselves.
+  - Only recommend items that have been in stock for the past 30 days based on historical data.
+  correct:
+  - B
+  explanation: Restructure tool flow to enforce inventory checks before recommendations. Prompt instructions (A) are probabilistic. UI display (C) doesn't prevent the error. Historical data (D) doesn't reflect current stock.
+- id: haytam-e3-18
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: You need to define explicit discount eligibility rules for your shopping agent. Currently, the agent inconsistently applies discounts — sometimes stacking incompatible offers, sometimes missing valid combinations. How do you achieve consistent application?
+  options:
+  - Add "Apply all eligible discounts" to the prompt.
+  - 'Define explicit discount rules with concrete examples: which discounts stack (site-wide + category), which don''t (two percentage-off offers), priority order, and edge cases.'
+  - Add `discount_rules` to the output schema for validation.
+  - Use a separate pricing service to calculate discounts instead of having the agent determine them.
+  correct:
+  - B
+  explanation: Explicit discount rules with concrete examples for stacking, non-stacking, and priority. Vague instructions (A) don't fix inconsistency. Schema fields (C) don't improve classification. External service (D) removes agent capability.
+- id: haytam-e3-19
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: Your agent generates product comparison tables for customers. It sometimes includes products from different categories (comparing laptops to tablets) because the customer's query was ambiguous. How do you fix this?
+  options:
+  - Post-filter comparison tables to remove mismatched categories.
+  - When queries are ambiguous, have the agent ask clarifying questions before generating comparisons. Document this behavior in CLAUDE.md with examples of good clarification questions.
+  - Only allow comparisons within the same top-level category regardless of customer intent.
+  - Limit comparisons to a maximum of 3 products to reduce errors.
+  correct:
+  - B
+  explanation: Ask clarifying questions when queries are ambiguous. Document this in CLAUDE.md with examples. Post-filtering (A) is reactive. Category restrictions (C) limit helpfulness. Product limits (D) don't address the root cause.
+- id: haytam-e3-20
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: A customer asks about "wireless headphones under $200" across your catalog of 5,000+ audio products. Your agent searches the entire catalog and returns inconsistent results — some runs show 15 products, others show 8. What explains this?
+  options:
+  - The model's random seed varies between inference calls.
+  - The agent isn't using structured search parameters consistently. Ensure search queries use explicit filters (category, price range, features) rather than natural language that the MCP tool must interpret.
+  - The inventory data changes between runs, affecting result counts.
+  - The model only processes the first 100 products in the catalog due to token limits.
+  correct:
+  - B
+  explanation: Use explicit structured search parameters (category, price, features) rather than natural language that the MCP tool must interpret. Random seed (A) doesn't affect tool behavior. Inventory changes (C) don't explain run-to-run variance. Token limits (D) aren't the mechanism.
+- id: haytam-e3-21
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: Your shopping assistant posts product recommendations in chat. After a customer selects a product and you show additional accessories, the agent sometimes re-recommends the already-selected product alongside accessories. Customers complain about redundancy. What's the fix?
+  options:
+  - Delete previous recommendations from the chat history before showing new ones.
+  - Include the customer's selection history in context and instruct the agent to exclude already-selected items from new recommendations.
+  - Only show accessories after purchase completion, not during the shopping session.
+  - Use session storage to track selected items and filter them server-side.
+  correct:
+  - B
+  explanation: Include selection history in context and instruct exclusion of already-selected items. Deleting history (A) loses context. Post-purchase accessories (C) reduces sales opportunities. Server-side filtering (D) doesn't address agent behavior.
+- id: haytam-e3-22
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: You need your shopping agent to output product recommendations as structured JSON that can be rendered as rich product cards with images, prices, and "Add to Cart" buttons. What's the correct CLI invocation?
+  options:
+  - '`claude -p "Recommend products" --json`'
+  - '`claude -p "Recommend products" --output-format json --json-schema ''{"type":"object","properties":{"recommendations":{"type":"array","items":{"type":"object","properties":{"product_id":{"type":"string"},"name":{"type":"string"},"price":{"type":"number"},"image_url":{"type":"string"}}}}}}''`'
+  - '`claude "Recommend products" --output-format json`'
+  - '`claude -p "Recommend products" | jq ''.recommendations''`'
+  correct:
+  - B
+  explanation: '`claude -p "..." --output-format json --json-schema ''{...}''` is the correct CLI invocation. Other flag combinations (A, C, D) are incorrect.'
+- id: haytam-e3-23
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: Your agent recommends products based on customer preferences, but the recommendations feel generic ("popular items") rather than personalized. What improves quality?
+  options:
+  - Add "Be more personalized" to the prompt.
+  - 'Document personalization criteria in CLAUDE.md: how to weigh purchase history, browsing behavior, stated preferences, and demographic signals. Provide examples of generic vs. personalized recommendations.'
+  - Increase the model's temperature for more creative recommendations.
+  - Use a separate recommendation engine model and have the agent just format the output.
+  correct:
+  - B
+  explanation: Document personalization criteria in CLAUDE.md with examples of generic vs. personalized recommendations. Vague instructions (A) don't help. Temperature (C) doesn't improve quality. External engine (D) removes agent capability.
+- id: haytam-e3-24
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: Your shopping agent uses a `CLAUDE.md` with general product recommendation guidelines. But a specific category `electronics/premium-audio/` has different rules (requires age verification for certain products, special shipping restrictions). How should you configure this?
+  options:
+  - 'Add an exception note to the root CLAUDE.md: "In electronics/premium-audio/, age verification is required."'
+  - 'Create `.claude/rules/premium-audio.md` with `paths: ["electronics/premium-audio/**/*"]` containing category-specific rules, or create `electronics/premium-audio/CLAUDE.md` with local standards.'
+  - Instruct the agent to always ask about age verification for electronics.
+  - Exclude the `electronics/premium-audio/` category from AI-assisted shopping entirely.
+  correct:
+  - B
+  explanation: Path-specific rules in `.claude/rules/` or directory-level CLAUDE.md for category-specific requirements. Root exceptions (A) become messy. Always asking (C) creates friction. Excluding categories (D) loses business value.
+- id: haytam-e3-25
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: Your agent recommends products and then reviews its own recommendations for quality. It marks all recommendations as appropriate. An independent review reveals 4 of 15 recommendations don't match stated customer preferences. Why?
+  options:
+  - The model needs explicit instructions to be self-critical.
+  - The model retains reasoning context from the initial recommendation, biasing it toward confirming its own decisions. Use an independent Claude instance (separate session) for recommendation validation.
+  - The model's temperature should be higher for the self-review pass.
+  - The original recommendation prompt is too lenient, so the self-review inherits the same leniency.
+  correct:
+  - B
+  explanation: Self-review bias — the model retains reasoning context. Use an independent instance. Instructions (A) don't overcome retained context bias. Temperature (C) and prompt leniency (D) aren't the root cause.
+- id: haytam-e3-26
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your agent prompt includes: "When unsure about product suitability, mention your uncertainty to the customer." This results in customers losing confidence as the agent frequently expresses doubt. What''s the better approach?'
+  options:
+  - Add "Never express uncertainty" to the prompt.
+  - Replace uncertainty-based communication with confident recommendations based on explicit matching criteria. If confidence is genuinely low (insufficient customer info), ask clarifying questions instead of expressing doubt.
+  - Add a confidence score field and only show recommendations above 0.8 confidence.
+  - Have the agent run a second pass to verify its recommendations before showing them.
+  correct:
+  - B
+  explanation: Replace uncertainty communication with confident recommendations based on explicit criteria. If confidence is low, ask clarifying questions instead of expressing doubt. "Never express uncertainty" (A) is too absolute. Confidence scores (C) and second passes (D) add complexity.
+- id: haytam-e3-27
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: Your shopping pipeline needs to run the agent non-interactively for batch product catalog updates. Which statement about `-p` is correct?
+  options:
+  - '`-p` reads input from a file instead of stdin.'
+  - '`-p` (or `--print`) runs Claude Code in non-interactive mode: it processes the prompt, outputs the result to stdout, and exits without waiting for user input.'
+  - '`-p` enables parallel processing of multiple product updates.'
+  - '`-p` formats the output for printing to physical receipts.'
+  correct:
+  - B
+  explanation: '`-p` / `--print` = non-interactive mode. Processes prompt, outputs to stdout, exits. Other descriptions (A, C, D) are incorrect.'
+- id: haytam-e3-28
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Claude Code Configuration & Workflows
+  stem: You need the agent to both recommend products AND validate that recommendations comply with inventory and pricing rules. A colleague suggests using a single session for both to "share context." What's the issue?
+  options:
+  - A single session can't run two different prompts.
+  - There's no issue — shared context improves both tasks.
+  - Using the same session for recommendation and validation introduces self-review bias. Use separate, independent sessions for generation and validation.
+  - The combined context might exceed the model's token limit.
+  correct:
+  - C
+  explanation: Self-review bias affects both recommendation and validation in the same session. Use separate, independent sessions. Context sharing (B) is the problem, not a benefit. Token limits (D) aren't the primary concern.
+- id: haytam-e3-29
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Context Management & Reliability
+  stem: Your agent analyzes a large product catalog file (3,000 lines) and recommends items from the first 500 lines and last 500 lines, but rarely from the middle section. What explains this pattern?
+  options:
+  - The model's random seed varies between inference calls.
+  - The model's attention is non-uniform across long inputs — the "lost-in-the-middle" effect. Content near the middle gets less attention. Structure searches to ensure coverage across all catalog sections.
+  - The model's `max_tokens` ended before it could analyze the middle section.
+  - The model only processes the first and last portions of files exceeding a certain length.
+  correct:
+  - B
+  explanation: 'Lost-in-the-middle effect: content near the middle of long inputs gets less attention. Structure searches to ensure coverage across all catalog sections. Random seed (A), max_tokens (C), and length limits (D) aren''t the mechanism.'
+- id: haytam-e3-30
+  scenario: You are building an AI-powered shopping assistant using the Claude Agent SDK. The agent helps customers find products, compare features, check inventory, apply discounts, and process orders. It has MCP tools (`search_products`, `check_inventory`, `apply_discount`, `create_order`, `get_recommendations`). Your target is 75%+ conversion rate on assisted sessions.
+  domain: Prompt Engineering & Structured Output
+  stem: Your recommendation prompt includes 10 few-shot examples showing good product matches. Adding 5 more examples showing "near-miss" products (why they don't match customer criteria) reduced inappropriate recommendations by 35%. Why were these "non-match" examples so effective?
+  options:
+  - More examples always improve accuracy by giving the model more training data.
+  - Few-shot examples showing non-matches help the model distinguish suitable from unsuitable products, enabling generalization to new products rather than matching only pre-specified patterns.
+  - The non-match examples increased the model's context window, giving it more room for analysis.
+  - The examples reduced the model's temperature, making it more conservative.
+  correct:
+  - B
+  explanation: Few-shot examples showing non-matches help the model distinguish suitable from unsuitable products, enabling generalization. It's not about data volume (A), context size (C), or temperature (D).
+- id: haytam-e3-31
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Agentic Architecture & Orchestration
+  stem: Your agent loop appends each tool result to conversation messages and sends them back to Claude for the next iteration. A colleague suggests optimizing by only sending the latest tool result. What's wrong with this?
+  options:
+  - Nothing — sending only the latest result reduces token costs.
+  - The full conversation history must be sent in subsequent API requests so Claude can reason about accumulated context. Without prior results, the model loses track of what's been collected and may repeat questions.
+  - Only the system prompt and latest result are needed — the model's internal memory handles the rest.
+  - You can omit tool results but must keep assistant messages.
+  correct:
+  - B
+  explanation: Full conversation history must be sent so Claude reasons about accumulated context. Without prior results, the model repeats investigations. This is how the Messages API works — it's stateless.
+- id: haytam-e3-32
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Agentic Architecture & Orchestration
+  stem: Your agent correctly collects patient symptoms and books an appointment. But when the patient adds "also, can you check if my insurance covers this?" as a follow-up, the agent asks for all patient information again instead of using already-collected data. What's the issue?
+  options:
+  - The agent's system prompt doesn't instruct it to maintain session state across follow-up questions.
+  - The conversation history includes the collected data, but the prompt doesn't guide the agent to recognize that prior information applies to follow-up questions. Add instructions for maintaining collected state within a session.
+  - Each new patient question should trigger re-collection for accuracy purposes.
+  - The insurance verification tool cache has expired between the two requests.
+  correct:
+  - B
+  explanation: The conversation history contains the collected data, but the agent needs guidance to recognize that prior information applies to follow-ups. Add session state management instructions. Re-collection (C) is unnecessary friction.
+- id: haytam-e3-33
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Tool Design & MCP Integration
+  stem: 'Your coordinator agent handles complex cases by delegating insurance questions to an insurance subagent and scheduling to a scheduling subagent. The insurance subagent encounters a transient payer system error. It retries 3 times, then returns: `{"status": "error", "message": "Service unavailable"}`. The coordinator tells the patient: "I can''t verify your insurance." What should the subagent return instead?'
+  options:
+  - The raw error log with stack trace for debugging.
+  - 'Structured error context: `{"status": "partial_failure", "errorCategory": "transient", "attempted": "verify insurance for patient #12345", "retries": 3, "partial_results": ["insurance carrier identified: BlueCross"], "alternatives": ["retry in 10 minutes", "collect insurance card photo for manual verification"]}`.'
+  - 'A generic message: `{"status": "error", "isRetryable": true}`.'
+  - The subagent should keep retrying indefinitely until the payer system becomes available.
+  correct:
+  - B
+  explanation: Structured error context with category, partial results, retries attempted, and alternatives. Generic errors (C) prevent intelligent recovery. Stack traces (A) aren't useful for the coordinator. Infinite retries (D) cause hangs.
+- id: haytam-e3-34
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: A patient provides symptom information. The `collect_symptoms` tool returns 50+ fields including internal coding, provider notes, and audit trails. This accumulates across multiple symptom collections, filling the context. What's the fix?
+  options:
+  - Increase the model's max context window.
+  - 'Implement a `PostToolUse` hook that trims `collect_symptoms` results to only patient-relevant fields: symptom description, severity, duration, affecting body systems.'
+  - Instruct the model to ignore irrelevant fields in the prompt.
+  - Store full results in a database and give the model only a reference ID.
+  correct:
+  - B
+  explanation: '`PostToolUse` hook trims results to relevant fields. 50+ fields per collection rapidly fills context. Larger context (A) doesn''t fix the waste. Prompt instructions (C) are probabilistic. Database references (D) add complexity.'
+- id: haytam-e3-35
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: 'The agent tells a patient: "Your appointment is scheduled for 2:30 PM on March 20th." But the actual booking was for 3:30 PM. The agent transposed the time from a previous appointment lookup earlier in the session. What pattern prevents this?'
+  options:
+  - Double-check all times using a calendar tool before stating them.
+  - Extract appointment facts (times, dates, provider names, locations) into a persistent "visit details" block included in every prompt, separate from summarizable conversation history.
+  - Use lower temperature to reduce hallucination.
+  - Always re-call `book_appointment` immediately before stating any appointment details.
+  correct:
+  - B
+  explanation: Persistent visit details block prevents detail transposition. Exact times, dates, and provider info in a structured block included in every prompt, surviving any compression. Calendar tools (A) and re-bookings (D) are reactive.
+- id: haytam-e3-36
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Agentic Architecture & Orchestration
+  stem: 'Your intake agent needs to handle: "I need to schedule a follow-up for my knee surgery, and I also have questions about my lab results from last week." The system prompt says: "Handle one issue at a time." But the patient clearly has two distinct needs. What''s the right behavior?'
+  options:
+  - Follow the system prompt exactly — address only scheduling and ask the patient to submit lab questions separately.
+  - Decompose the request into two distinct items. Address them sequentially (scheduling first, then lab results) and synthesize a unified response confirming both are being handled.
+  - Decompose into two items and investigate both in parallel since they're independent.
+  - Escalate because multi-issue requests exceed the agent's scope.
+  correct:
+  - B
+  explanation: Decompose multi-issue requests into distinct items. Address sequentially and synthesize a unified response. Refusing the second issue (A) is poor service. Parallel investigation (C) is valid but sequential is better for independent items. Escalation (D) fails the satisfaction target.
+- id: haytam-e3-37
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Agentic Architecture & Orchestration
+  stem: Your agent uses hooks to enforce that only licensed clinicians can book certain appointment types. A patient requests a "specialist consultation" which requires clinician approval. The agent attempts to book it directly three times — each attempt is blocked by the hook. Is this a problem?
+  options:
+  - No — the agent is correctly attempting to fulfill the patient's request.
+  - Yes — after the first hook rejection, the agent should recognize the restriction and either escalate to a clinician or explain the approval requirement to the patient. Repeated failed attempts waste resources and frustrate patients.
+  - No — the hook should allow the booking after 3 attempts as a fallback.
+  - Yes — the agent should bypass the hook for patient-requested appointments.
+  correct:
+  - B
+  explanation: After the first hook rejection, the agent should recognize the restriction and either escalate or explain the requirement. Repeated failed attempts waste resources and frustrate patients.
+- id: haytam-e3-38
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: 'A patient says: "I''m worried this might be serious, but I trust you can help me figure out what to do." The agent should:'
+  options:
+  - Escalate immediately because the patient expressed worry about severity.
+  - Acknowledge the concern, collect appropriate symptom information per triage protocol, and route to appropriate care level — the patient indicated they want the AI to help with initial assessment.
+  - Use sentiment analysis to determine whether the worry level warrants immediate escalation.
+  - Transfer to a human agent because any expression of worry suggests the AI can't handle the situation.
+  correct:
+  - B
+  explanation: The patient expressed worry BUT indicated willingness to let the agent help. Acknowledge concern, collect symptom information per triage protocol, route appropriately. Sentiment escalation (A, C, D) is unreliable — the patient's words override sentiment signals.
+- id: haytam-e3-39
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Tool Design & MCP Integration
+  stem: Which `tool_choice` configuration should you use when the agent's first action in every intake conversation MUST be to collect patient ID for record lookup?
+  options:
+  - '`tool_choice: "auto"` — let the model decide based on the patient''s message.'
+  - '`tool_choice: "any"` — force the model to call a tool, but let it choose which one.'
+  - '`tool_choice: {"type": "tool", "name": "lookup_patient_record"}` — force the model to call the specific lookup tool.'
+  - '`tool_choice: "required"` — a special mode that requires a specific tool sequence.'
+  correct:
+  - C
+  explanation: 'Forced tool selection (`{"type": "tool", "name": "lookup_patient_record"}`) guarantees a specific tool is called. `"auto"` (A) lets the model skip it. `"any"` (B) lets the model choose any tool. `"required"` (D) doesn''t exist.'
+- id: haytam-e3-40
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Tool Design & MCP Integration
+  stem: 'Your `verify_insurance` tool returns different errors for different failure modes, but all use: `{"success": false, "error": "Verification failed"}`. This prevents distinguishing between invalid policy number (needs correction), coverage expired (needs renewal discussion), and system timeout (needs retry). How should the tool be improved?'
+  options:
+  - Add error codes (500, 400, 403) matching HTTP conventions.
+  - 'Return structured error metadata: `{"isError": true, "errorCategory": "validation|coverage|transient", "isRetryable": true|false, "message": "...", "patient_explanation": "..."}`.'
+  - 'Return different error messages for each failure type (but keep the same `success: false` format).'
+  - Log errors server-side and have the agent check an error log endpoint.
+  correct:
+  - B
+  explanation: Structured error metadata with `errorCategory`, `isRetryable`, and `patient_explanation` enables appropriate agent responses. HTTP codes (A) lack context. Same-format errors (C) don't fix distinguishability. Error logs (D) are async and slow.
+- id: haytam-e3-41
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: After deploying the agent, metrics show it escalates 55% of cases — far above the 25% target. Analysis reveals it escalates all symptom triage cases regardless of severity, even routine matters like prescription refills. What's the most effective fix?
+  options:
+  - Remove the `escalate_to_clinician` tool to force the agent to handle everything.
+  - 'Add explicit escalation criteria with few-shot examples to the system prompt: when to escalate (red flag symptoms, patient insistence, policy gaps) vs. handle autonomously (routine refills, appointment scheduling, insurance questions).'
+  - Implement a separate routing model that pre-classifies cases as "agent-handleable" or "needs clinician."
+  - Have the agent self-report a confidence score and only escalate below a threshold.
+  correct:
+  - B
+  explanation: Explicit escalation criteria with few-shot examples fix over-escalation. Removing the tool (A) removes a safety valve. Routing models (C) add complexity. Self-confidence (D) is poorly calibrated.
+- id: haytam-e3-42
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: Your agent receives tool results accumulating across a 25-turn intake conversation. By turn 18, the context window is 85% full with verbose insurance and symptom data. The agent's responses become unreliable. What's the best mitigation?
+  options:
+  - Set a hard limit of 12 turns per conversation.
+  - Use `/compact` at turn 12, but first extract critical visit facts (patient ID, appointment time, insurance status, chief complaint) into a persistent block that survives compression.
+  - Discard tool results older than 6 turns.
+  - Route long conversations to human staff after 15 turns.
+  correct:
+  - B
+  explanation: Extract critical facts before `/compact` so they survive compression. Hard turn limits (A) and discarding results (C) are too aggressive. Routing to humans (D) fails the satisfaction target.
+- id: haytam-e3-43
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: A patient provides their name as "Jordan Smith" and date of birth as "1985-06-15." The `lookup_patient_record` tool returns two matching records with identical name and DOB. How should the agent proceed?
+  options:
+  - Select the first record because it appears first in the results.
+  - Select the one with the most recent visit history.
+  - Ask the patient for an additional identifier — in this case, their phone number or medical record number — to disambiguate between the two accounts.
+  - Merge the two records and proceed with the combined information.
+  correct:
+  - C
+  explanation: Both name and DOB match two accounts — need additional identifiers (phone or MRN). First-result (A) and recency (B) are heuristics that may be wrong. Merging records (D) is a data integrity violation.
+- id: haytam-e3-44
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Context Management & Reliability
+  stem: 'A patient asks: "Can you prescribe medication for my migraine during this intake call?" Your policy states: "Prescriptions require a licensed clinician consultation. Intake agents can schedule these consultations but cannot prescribe." What should the agent do?'
+  options:
+  - 'Deny the request, citing the policy: "Prescriptions require a clinician consultation. I can schedule that for you."'
+  - Attempt to process the prescription since the patient's request seems reasonable and urgent.
+  - Escalate to a clinician because the policy is ambiguous about prescription authority.
+  - Ask the patient for their medication history to evaluate whether a prescription is appropriate.
+  correct:
+  - A
+  explanation: The policy explicitly states prescriptions require clinician consultation. This is NOT a policy gap — the policy directly addresses the request. Denial with offer to schedule is correct. Escalation (C) is for gaps, not clearly defined policies.
+- id: haytam-e3-45
+  scenario: You are building a patient intake assistant using the Claude Agent SDK. The agent handles appointment scheduling, symptom triage, insurance verification, and pre-visit questionnaires. It has MCP tools (`check_availability`, `book_appointment`, `verify_insurance`, `collect_symptoms`, `escalate_to_clinician`). Your target is 90%+ patient satisfaction with intake experience.
+  domain: Agentic Architecture & Orchestration
+  stem: Your coordinator agent needs to pass collected patient information to a scheduling subagent. Which approach correctly preserves the information?
+  options:
+  - 'Tell the scheduling subagent: "The patient has been verified. Schedule their appointment."'
+  - 'Include the complete verified patient data in the scheduling subagent''s Task prompt: `"Verified patient: ID P-5678, name Jordan Smith, DOB 1985-06-15, insurance verified. Schedule follow-up for Dr. Chen, preferred times: weekday afternoons."`'
+  - Store the patient data in a shared memory object that both agents can access.
+  - Have the scheduling subagent re-call `lookup_patient_record` to verify independently.
+  correct:
+  - B
+  explanation: Subagents have isolated context. Pass complete verified data in the Task prompt. Vague instructions (A) leave the subagent without critical data. Shared memory (C) doesn't exist in the SDK pattern. Re-verification (D) wastes a tool call.
+- id: haytam-e3-46
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction schema marks `filing_date` as `required` with type `"string"`. For filings that are undated (common in draft submissions), Claude fabricates a plausible date. You also notice Claude invents a `jurisdiction` value when the filing doesn't specify. What single schema design principle fixes both issues?
+  options:
+  - Add validation rules that check extracted dates against a reasonable range.
+  - Make fields that may be absent from source documents optional with nullable types (`["string", "null"]`) and remove them from `required`. This prevents the model from fabricating values to satisfy schema constraints.
+  - Add "Do not hallucinate" to the extraction prompt.
+  - Implement a post-extraction verification step that checks all dates against the document.
+  correct:
+  - B
+  explanation: Nullable optional fields prevent fabrication for both `filing_date` and `jurisdiction`. When information is absent, Claude returns `null`. Validation (A) catches but doesn't prevent. Prompt instructions (C) are probabilistic. Post-verification (D) is reactive.
+- id: haytam-e3-47
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your compliance extraction tool uses `tool_choice: "auto"`. The model processes 75% of documents correctly but returns conversational text for 25% without calling the extraction tool. Changing to `tool_choice: "any"` resolves this. However, you now have two extraction tools (`extract_transaction_data` and `extract_filing_data`) and the model sometimes picks the wrong one. What''s the best overall configuration?'
+  options:
+  - 'Keep `tool_choice: "any"` and improve both tool descriptions to make them clearly distinguishable.'
+  - 'Use `tool_choice: "auto"` with stronger prompt instructions.'
+  - Create a single combined `extract_compliance_data` tool that handles both document types.
+  - Use forced tool selection to always call `extract_transaction_data` first.
+  correct:
+  - A
+  explanation: '`tool_choice: "any"` guarantees a tool call. The wrong-tool problem is solved by improving descriptions. Better descriptions are the primary mechanism for tool selection. Combined tool (C) loses type-specific extraction logic. Forced selection (D) doesn''t handle varying document types.'
+- id: haytam-e3-48
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction pipeline processes transaction records. For the field `transaction_type`, some documents contain "wire transfer," some contain "WT," and some don't specify the type at all. How should you design the schema?
+  options:
+  - '`"transaction_type": {"type": "string"}` — accept any text and normalize later.'
+  - '`"transaction_type": {"type": ["string", "null"]}` (nullable) with format normalization rules in the prompt: "Normalize to standard codes (WT=wire transfer, ACH=automated clearing house). If not specified, return null."'
+  - '`"transaction_type_code": {"type": "string"}, "transaction_type_description": {"type": "string"}` — separate fields for code and description.'
+  - '`"transaction_type": {"type": "string", "enum": ["wire_transfer", "ach", "check", "other"]}` — categorize instead of extracting raw values.'
+  correct:
+  - B
+  explanation: 'Nullable field + format normalization rules handles all three cases: structured values, abbreviations, and absence (null). Plain string (A) pushes normalization downstream. Separate fields (C) add complexity. Enum (D) can''t handle unspecified types.'
+- id: haytam-e3-49
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: 'After extraction, Pydantic validation catches: `transaction_amount` is `"$2.5M"` but the schema expects a numeric field. You retry, providing the original document, the failed extraction, and the specific error. Claude corrects to `2500000.00`. After adding format normalization rules to the prompt ("Convert currency descriptions to numeric: ''$2.5M'' → 2500000"), the same error stops appearing. What does this demonstrate?'
+  options:
+  - Retries always fix format errors eventually.
+  - The most effective approach combines validation-retry for immediate correction AND prompt refinement to prevent the error category from recurring, reducing iterative resubmission costs.
+  - Format normalization rules alone are sufficient; retries are unnecessary.
+  - Pydantic validation should be replaced with Claude-based validation.
+  correct:
+  - B
+  explanation: Validation-retry for immediate correction + prompt refinement to prevent the error category from recurring. Both mechanisms together optimize quality and cost. Retries alone (A) fix individual cases but not the pattern. Rules alone (C) don't handle edge cases.
+- id: haytam-e3-50
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Context Management & Reliability
+  stem: Your extraction system processes both formal regulatory filings (structured, consistent formatting) and informal internal memos (emails, handwritten notes, varied layouts). Overall accuracy is 96%. Stakeholders are satisfied. However, your audit team reports frequent errors in informal memos causing compliance gaps. What happened?
+  options:
+  - The model needs additional training on informal documents.
+  - The 96% aggregate accuracy masks poor performance on informal memos. You need stratified accuracy analysis by document type — formal filings may be 99%+ while informal memos may be 75%.
+  - Informal memos shouldn't be processed by the extraction system.
+  - The downstream compliance system needs better error handling for malformed data.
+  correct:
+  - B
+  explanation: Aggregate accuracy masks per-type performance. 96% overall might be 99% formal + 75% informal. Stratified analysis by document type reveals hidden failures. Additional training (A) isn't applicable. Excluding documents (C) loses business value.
+- id: haytam-e3-51
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: 'Your self-correction pipeline extracts data, validates it, and retries on failure. For a loan agreement, the extraction includes `interest_rate: 5.5` but the agreement states "5.5% for the first 24 months, adjusting to prime + 2% thereafter." What additional schema field would capture this complexity?'
+  options:
+  - '`"rate_notes": {"type": "string"}` for free-text context.'
+  - 'Design a structured rate schedule: `"rate_schedule": {"type": "array", "items": {"type": "object", "properties": {"period": {"type": "string"}, "rate": {"type": "number"}, "rate_type": {"type": "string"}, "start_date": {"type": ["string", "null"]}, "end_date": {"type": ["string", "null"]}}}}`.'
+  - 'Add `"rate_is_variable": {"type": "boolean"}`.'
+  - 'Add `"rate_range": {"type": "object", "properties": {"min": {"type": "number"}, "max": {"type": "number"}}}`.'
+  correct:
+  - B
+  explanation: A structured rate schedule array captures multi-period variable rates. Single field (existing) loses the adjustment terms. Free-text notes (A) aren't structured. Boolean flag (C) indicates variability but doesn't capture amounts. Range (D) loses temporal information.
+- id: haytam-e3-52
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your batch job processes 2,000 compliance documents overnight using the Batches API. 1,900 succeed. Of the 100 failures, 60 are `context_limit_exceeded` (very long filings), 30 are extraction validation failures, and 10 are transient API errors. What's the correct recovery strategy?
+  options:
+  - Resubmit all 2,000 documents with a more concise prompt.
+  - 'Handle each failure category separately: chunk the 60 oversized documents, refine the prompt for the 30 validation failures (test on a sample first), and simply resubmit the 10 transient errors. Identify all by `custom_id`.'
+  - Resubmit only the 100 failures with the same prompt and hope for different results.
+  - Switch all 100 failures to synchronous processing.
+  correct:
+  - B
+  explanation: 'Handle each failure category differently: chunk oversized, refine prompt for validation errors (test on sample), resubmit transient errors. Use `custom_id` to identify each. Resubmitting all (A, C) is wasteful. Synchronous (D) doesn''t fix the underlying issues.'
+- id: haytam-e3-53
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Context Management & Reliability
+  stem: Your extraction system has been running for 4 months with 97% accuracy on high-confidence extractions routed to auto-approval. Your compliance team suggests stopping human review of high-confidence extractions entirely. What should you do first?
+  options:
+  - Agree — 97% over 4 months proves the system is reliable.
+  - Implement stratified random sampling of high-confidence extractions to continuously measure error rates and detect novel error patterns. Don't eliminate human review; reduce it while maintaining ongoing validation.
+  - Add a second Claude instance to review high-confidence extractions instead of humans.
+  - Increase the confidence threshold to 99.5% before auto-approving.
+  correct:
+  - B
+  explanation: Stratified random sampling for ongoing validation. Never eliminate human review entirely — reduce it while maintaining ongoing measurement. 4 months of 97% doesn't guarantee future performance. Novel patterns could emerge.
+- id: haytam-e3-54
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Context Management & Reliability
+  stem: 'A filing extraction produces: `regulatory_body: "SEC"` but a parallel extraction from an amendment to the same filing says: `regulatory_body: "FINRA"`. The amendment supersedes the original filing. How should your system handle this?'
+  options:
+  - Use the original filing's value since it's the primary document.
+  - Use the amendment's value since it was processed more recently.
+  - Preserve both values with source attribution, annotate the conflict, and include document dates so a reviewer can determine which takes precedence. Flag the extraction as needing human verification.
+  - 'Concatenate: `"regulatory_body": "SEC; FINRA"`.'
+  correct:
+  - C
+  explanation: Preserve both values with source attribution and dates. The amendment may supersede, but that's a compliance determination — the extraction system should preserve both and flag the conflict. Picking either (A, B) makes assumptions. Concatenation (D) is meaningless.
+- id: haytam-e3-55
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your extraction prompt produces clean output for standard filings but struggles with documents that have appendices referencing key terms. For example, a filing body says "per attached Exhibit A" but Exhibit A defines specific reporting requirements. The extraction misses the appendix data. What prompting technique fixes this?
+  options:
+  - Add "Check appendices" to the system prompt.
+  - Add 2-3 few-shot examples showing correct extraction from documents where critical data appears in appendices, exhibits, and footnotes — demonstrating that the model should search the entire document structure.
+  - Pre-process the document to inline all appendices into the body text.
+  - Create a separate "appendix extraction" pass.
+  correct:
+  - B
+  explanation: Few-shot examples showing extraction from appendices, exhibits, and footnotes. Demonstrates that critical data can appear anywhere in document structure. Simple instructions (A) are less effective than examples. Pre-processing (C) and separate passes (D) add complexity.
+- id: haytam-e3-56
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: You process both transaction records and regulatory filings. Your single extraction prompt handles both, but frequently places filing data into transaction fields and vice versa. Claude generates valid JSON that passes schema validation but with incorrect field mappings. What type of error is this?
+  options:
+  - Schema syntax error — fixable by making the schema more strict.
+  - Semantic validation error — `tool_use` with schemas eliminates syntax errors but NOT semantic errors like values in wrong fields. Implement a separate validation step for cross-field consistency.
+  - Prompt engineering error — the prompt needs more explicit field definitions.
+  - Both B and C — fix the semantic validation AND improve the prompt.
+  correct:
+  - D
+  explanation: Both semantic validation (cross-field consistency checks) AND better prompting (explicit field definitions with examples) address this. Schema syntax is correct — the error is semantic (wrong fields). Either B or C alone is partial.
+- id: haytam-e3-57
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Prompt Engineering & Structured Output
+  stem: Your team processes 8,000 documents weekly. A pre-deployment compliance check blocks releases until regulatory documents are extracted and validated. A monthly compliance audit extracts data from historical documents for regulatory review. Your manager proposes using the Batch API for both workflows. What's correct?
+  options:
+  - Use Batch API for both — the 50% savings applies to both workflows.
+  - Use synchronous API for the pre-deployment check (blocking releases) and Batch API for the monthly audit (latency-tolerant, cost-sensitive).
+  - Use Batch API for the pre-deployment check with aggressive polling for fast results.
+  - Use synchronous API for both to guarantee consistent processing.
+  correct:
+  - B
+  explanation: Blocking pre-deployment = synchronous (releases wait). Monthly audit = batch (latency-tolerant, cost-sensitive). Batch for blocking (A, C) risks 24h delays for releases. Synchronous for everything (D) wastes 50% on the audit.
+- id: haytam-e3-60
+  scenario: You are building a compliance monitoring system using Claude. The system extracts information from regulatory filings, transaction records, and audit reports. It validates output using JSON schemas, flags potential violations, and routes high-risk findings to human compliance officers.
+  domain: Context Management & Reliability
+  stem: Your synthesis report combines data from 20 extracted filings into a compliance portfolio summary. Sources are compressed into a paragraph summary during aggregation. A regulator asks "Where did the $15.3M figure come from?" and no one can trace it to specific filings. What architectural change prevents this?
+  options:
+  - Include all raw extraction data in the final report.
+  - 'Require the aggregation step to maintain claim-source mappings: each figure in the summary must be traceable to specific filings with filing IDs, page references, and extraction dates.'
+  - Add a disclaimer that figures are approximations.
+  - Store raw extractions in a separate database for manual lookup.
+  correct:
+  - B
+  explanation: Claim-source mappings maintain provenance through aggregation. Every figure must be traceable to specific filings. Raw data dumps (A) are unreadable. Disclaimers (C) are evasions. Separate databases (D) require manual lookup.
