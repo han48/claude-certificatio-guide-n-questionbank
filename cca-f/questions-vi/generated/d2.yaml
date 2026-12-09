@@ -1,0 +1,411 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 2
+questions:
+  - id: "g-d2-001"
+    stem: "Một agent liên tục gọi `search_customers` trong khi đáng lẽ phải gọi `create_customer`. Cả hai tool đều có mô tả một dòng là 'Customer tool'. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Đổi tên tool thành tên dài hơn để Claude dễ phân biệt hơn."
+      - "Chuyển gợi ý sử dụng cho từng tool vào giữa system prompt."
+      - "Viết mô tả đầy đủ với mục đích, tham số và một ranh giới nêu rõ tool còn lại."
+      - "Thêm vài ví dụ few-shot cho mỗi tool và giữ nguyên mô tả như cũ."
+    correct: [C]
+    explanation: "Claude chọn tool bằng cách đọc mô tả của chúng, đây là cơ chế định tuyến chính. Câu phát biểu ranh giới nói rõ tool này không làm gì và nên dùng tool nào thay thế."
+    why_not:
+      A: "Tên không phải cơ chế định tuyến; mô tả mới là."
+      B: "Các gợi ý chôn vùi trong system prompt không phải cơ chế định tuyến chính, và phần giữa context nhận được ít sự chú ý hơn."
+      D: "Ví dụ có thể giúp một chút, nhưng không thay thế được mô tả rõ ràng có thiết lập ranh giới."
+    source: "2.1 How tool selection actually works"
+
+  - id: "g-d2-002"
+    stem: "Một nhóm đang xem xét mô tả của một tool. Những yếu tố nào dưới đây được guide liệt kê là thành phần của một mô tả tốt?"
+    options:
+      - "Tóm tắt marketing về nhà cung cấp tool cùng giá cả và danh sách khách hàng của họ."
+      - "Chỉ lặp lại tên tool trong một câu dài hơn cho dễ đọc, đặt trước các tham số."
+      - "Kiểu dữ liệu và ràng buộc của tham số, cộng thêm mô tả hành vi lỗi của tool."
+      - "Danh sách mọi tool khác trong hệ thống, theo thứ tự bảng chữ cái kèm số phiên bản."
+    correct: [C]
+    explanation: "Guide liệt kê: một câu mục đích, tài liệu tham số, câu phát biểu ranh giới, một hoặc hai ví dụ, và hành vi lỗi như những gì được trả về khi không có kết quả khớp."
+    why_not:
+      A: "Thông tin về nhà cung cấp và giá cả không giúp Claude chọn hay sử dụng tool."
+      B: "Tên không phải cơ chế định tuyến, và việc lặp lại không bổ sung thông tin."
+      D: "Ranh giới chỉ nên nêu tên tool nào dùng thay thế, không phải mọi tool trong hệ thống."
+    source: "2.1 How tool selection actually works"
+
+  - id: "g-d2-003"
+    stem: "Một agent có 20 tool được nạp và bắt đầu định tuyến sai. Một đồng nghiệp đề xuất thêm một đoạn trong system prompt giải thích khi nào dùng từng tool. Guide gợi ý gì thay vào đó?"
+    options:
+      - "Giảm mỗi agent xuống khoảng 4-5 tool theo phạm vi bằng cách tách việc thành các subagent."
+      - "Giữ 20 tool và tăng temperature của model để cải thiện độ chính xác khi chọn."
+      - "Chuyển tên tất cả tool sang chữ in hoa để chúng nổi bật trong văn bản xung quanh."
+      - "Nạp thêm 10 tool nữa, vì nhiều lựa chọn hơn cho Claude nhiều cách thành công hơn."
+    correct: [A]
+    explanation: "Từ bốn đến năm tool là phạm vi đáng tin cậy, và khi khoảng 18 tool trở lên Claude bắt đầu định tuyến sai. Giải pháp là tách thành các subagent với bộ tool theo phạm vi."
+    why_not:
+      B: "Temperature không khắc phục được bộ tool quá lớn."
+      C: "Định dạng tên không liên quan vì mô tả mới là thứ điều khiển việc chọn."
+      D: "Nhiều tool hơn làm độ chính xác khi chọn tệ hơn."
+    source: "2.2 How many tools"
+
+  - id: "g-d2-004"
+    stem: "Trong một dịch vụ trích xuất, Claude đôi khi trả lời bằng văn bản thuần thay vì gọi tool `extract_data`. Nhóm cần nó luôn gọi đúng tool đó. Nên dùng `tool_choice` nào trên model hỗ trợ ép buộc?"
+    options:
+      - "`\"auto\"`, vì khi đó Claude tự quyết định có gọi tool hay không."
+      - "`\"any\"`, vì nó yêu cầu Claude gọi một tool nào đó, không nhất thiết là tool cụ thể."
+      - "`{\"type\": \"tool\", \"name\": \"extract_data\"}`, ép buộc đúng tool đó."
+      - "Không dùng `tool_choice`, thay vào đó dùng system prompt nói 'luôn gọi extract_data'."
+    correct: [C]
+    explanation: "Dạng chỉ định tên tool ép buộc Claude gọi đúng tool đó, phù hợp với việc trích xuất có cấu trúc qua schema."
+    why_not:
+      A: "`auto` cho phép Claude trả lời bằng văn bản, đây chính là vấn đề hiện tại."
+      B: "`any` ép buộc gọi một tool nào đó nhưng không chỉ định tool nào, nên có thể chọn tool khác."
+      D: "Chỉ dẫn trong prompt là xác suất, và guide coi đây là lựa chọn bẫy."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-005"
+    stem: "Một pipeline có nhiều tool, và Claude phải gọi một trong số chúng ở mỗi lượt, nhưng tool nào tùy thuộc vào đầu vào. `tool_choice` nào phù hợp?"
+    options:
+      - "`\"auto\"`, cho phép Claude bỏ qua tool và trả lời bằng văn bản."
+      - "`{\"type\": \"tool\", \"name\": \"extract_data\"}`, để luôn dùng một tool được chỉ định."
+      - "`\"any\"`, yêu cầu gọi một tool nào đó trong khi sự lựa chọn vẫn linh hoạt."
+      - "Không dùng tool, thay vào đó yêu cầu đầu ra dạng JSON trong system prompt."
+    correct: [C]
+    explanation: "`any` nghĩa là Claude phải gọi một tool nào đó, phù hợp với trường hợp bắt buộc dùng tool nhưng tool nào thì linh hoạt."
+    why_not:
+      A: "`auto` cho phép trả lời chỉ bằng văn bản."
+      B: "Ép buộc một tool cụ thể loại bỏ sự linh hoạt mà pipeline cần."
+      D: "JSON chỉ trong prompt là anti-pattern và không tạo ra lệnh gọi tool."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-006"
+    stem: "Một stakeholder hỏi làm thế nào để đảm bảo Claude luôn trả về JSON có cấu trúc hợp lệ. Câu trả lời nào phù hợp với guide?"
+    options:
+      - "Dùng cơ chế được ràng buộc bởi schema, như structured outputs hoặc tool được ép buộc có schema."
+      - "Đặt chỉ dẫn nghiêm ngặt trong system prompt, ví dụ 'luôn trả lời bằng JSON hợp lệ'."
+      - "Cung cấp ba ví dụ JSON hợp lệ và tin tưởng model sẽ sao chép định dạng."
+      - "Đặt giá trị `max_tokens` lớn hơn để JSON không bao giờ bị cắt ngắn giữa chừng."
+    correct: [A]
+    explanation: "Đảm bảo định dạng đến từ cơ chế, không phải chỉ dẫn. Structured outputs (`output_config.format` hoặc `strict: true`) hoặc tool có schema cho JSON hợp lệ theo schema thông qua constrained decoding."
+    why_not:
+      B: "Chỉ dẫn chỉ trong prompt là lựa chọn bẫy được nêu rõ."
+      C: "Ví dụ chỉ mang tính xác suất và không đảm bảo gì."
+      D: "Giới hạn lớn hơn chỉ tránh bị cắt ngắn; nó không ràng buộc schema."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-007"
+    stem: "Một nhóm dùng forced tool use để trích xuất, và model mới hơn trả về lỗi 400 khi `tool_choice` là `any` hoặc một tool cụ thể. Câu trả lời nào phù hợp với ghi chú API hiện tại của guide?"
+    options:
+      - "Dùng structured outputs, hoặc `auto` với strict tools, để giữ đảm bảo về định dạng."
+      - "Bỏ schema và quay lại yêu cầu JSON trong system prompt."
+      - "Thử lại cùng yêu cầu cho đến khi API ngừng trả về lỗi 400."
+      - "Chuyển sang model nhỏ hơn, vì forced tool use chỉ hoạt động trên model nhỏ."
+    correct: [A]
+    explanation: "Guide lưu ý rằng một số model mới nhất từ chối forced tool use và trỏ đến structured outputs hoặc `auto` cộng strict tools. Nguyên tắc không đổi: đảm bảo đến từ cơ chế."
+    why_not:
+      B: "Điều đó từ bỏ cơ chế, điều guide cảnh báo."
+      C: "Lỗi 400 là từ chối mang tính xác định, nên retry không thể sửa được."
+      D: "Guide không nói vậy; nó khuyến nghị các cơ chế khác thay thế."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-008"
+    stem: "Một lần trích xuất bắt buộc qua schema trả về JSON hoàn toàn hợp lệ, nhưng trường `total` chứa số tiền sai không có trong hóa đơn nguồn. Guide nói gì về lỗi này?"
+    options:
+      - "Đây là lỗi cú pháp, nên schema JSON chặt hơn sẽ loại bỏ nó ở lần chạy tiếp theo."
+      - "Đây là lỗi thoáng qua, nên nên thử lại lệnh gọi trích xuất mà không thay đổi gì."
+      - "Điều này không thể xảy ra, vì constrained decoding đảm bảo giá trị đúng cho mỗi trường."
+      - "Đây là lỗi ngữ nghĩa; schema không phát hiện được, nhưng đánh giá và kiểm tra thủ công thì được."
+    correct: [D]
+    explanation: "Ràng buộc schema loại bỏ lỗi cú pháp (JSON sai định dạng, thiếu trường, sai kiểu), nhưng giá trị sai hoặc ảo giác là lỗi ngữ nghĩa. Chỉ đánh giá và kiểm tra thủ công mới phát hiện được."
+    why_not:
+      A: "Đầu ra hợp lệ về cú pháp, nên schema chặt hơn không thể phát hiện giá trị sai."
+      B: "Retry không thay đổi gì không giải quyết giá trị sai và đây không phải lỗi thoáng qua."
+      C: "Constrained decoding đảm bảo cấu trúc, không phải tính đúng đắn."
+    source: "2.4 Syntax errors versus semantic errors"
+
+  - id: "g-d2-009"
+    stem: "Một lệnh gọi tool đến API billing hạ nguồn bị timeout. Tool nên phân loại lỗi này như thế nào?"
+    options:
+      - "Lỗi validation, với `isRetryable: false`."
+      - "Lỗi business-logic, với `isRetryable: false`."
+      - "Lỗi permission, với `isRetryable: false`."
+      - "Lỗi thoáng qua, với `isRetryable: true`."
+    correct: [D]
+    explanation: "Phân loại lỗi đánh dấu các lỗi thoáng qua như timeout, dịch vụ không khả dụng và rate limit là có thể retry."
+    why_not:
+      A: "Lỗi validation liên quan đến đầu vào không hợp lệ và không được khắc phục bằng cách chờ."
+      B: "Lỗi business-logic như số dư không đủ không phụ thuộc vào thời gian."
+      C: "Timeout không phải vấn đề ủy quyền."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-010"
+    stem: "Một tool `process_refund` trả về lỗi vì đơn hàng nằm ngoài cửa sổ chính sách. Nên đánh dấu nó như thế nào?"
+    options:
+      - "`isRetryable: true`, vì lệnh gọi có thể thành công ở lần thử tiếp theo."
+      - "`isRetryable: false`, là lỗi business-logic mà retry sẽ không thay đổi được."
+      - "`isRetryable: true`, vì mọi lỗi hoàn tiền cuối cùng sẽ tự xóa."
+      - "Là thành công với body rỗng, để agent không lo lắng về lỗi."
+    correct: [B]
+    explanation: "Vi phạm chính sách và số dư không đủ là lỗi business-logic và không thể retry, vì lặp lại lệnh gọi cho cùng kết quả."
+    why_not:
+      A: "Không có gì thay đổi giữa các lần thử, nên retry lãng phí lệnh gọi."
+      C: "Chỉ lỗi thoáng qua mới có thể retry."
+      D: "Trả về rỗng như thành công là anti-pattern được nêu rõ."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-011"
+    stem: "Một tool `lookup_order` trả về danh sách rỗng cả khi không có đơn hàng nào lẫn khi người gọi không có quyền. Agent thông báo cho khách hàng bị từ chối quyền rằng họ không có đơn hàng. Cách sửa đúng là gì?"
+    options:
+      - "Trả về một lỗi có cấu trúc riêng biệt cho trường hợp lỗi quyền, tách khỏi kết quả rỗng hợp lệ."
+      - "Để agent thử lại lệnh tra cứu ba lần trước khi thông báo gì cho khách hàng, dừng vài giây giữa các lần."
+      - "Chỉ dẫn agent trong system prompt cẩn thận khi danh sách rỗng và đặt câu hỏi tiếp theo."
+      - "Bỏ kiểm tra quyền để mọi người gọi luôn nhận được cùng kết quả."
+    correct: [A]
+    explanation: "Guide nói phải phân biệt lỗi truy cập với kết quả rỗng hợp lệ, vì chúng đòi hỏi hành vi khác nhau. Gộp chung hai loại sẽ làm hỏng suy luận ở các bước sau."
+    why_not:
+      B: "Lỗi quyền không phải lỗi thoáng qua, nên retry sẽ không thay đổi được."
+      C: "Prompt không thể khôi phục thông tin mà tool đã che giấu."
+      D: "Bỏ kiểm soát truy cập không an toàn và không giải quyết được sự nhầm lẫn."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-012"
+    stem: "Một tool trả về văn bản 'Đã xảy ra lỗi' cho mọi lỗi. Agent không thể quyết định có retry không, dùng tool khác không, hay thông báo cho người dùng. Cải tiến nào phù hợp với guide?"
+    options:
+      - "Trả về thông báo xin lỗi dài hơn giải thích vấn đề bằng ngôn ngữ thân thiện."
+      - "Trả về loại lỗi, những gì đã cố thực hiện, kết quả một phần và các lựa chọn thay thế được đề xuất."
+      - "Trả về mã HTTP status đơn thuần và để Claude tự suy ra ý nghĩa."
+      - "Không trả về gì, để agent tiếp tục với những gì đã có và không ghi log lỗi."
+    correct: [B]
+    explanation: "Guide nói trả về context lỗi có cấu trúc: loại lỗi, những gì đã cố thực hiện, kết quả một phần và các lựa chọn thay thế. Lỗi chung chung được liệt kê là anti-pattern."
+    why_not:
+      A: "Thông báo thân thiện vẫn không có cấu trúc và không hỗ trợ phục hồi."
+      C: "Mã đơn thuần thiếu context mà agent cần để chọn cách phục hồi."
+      D: "Lỗi im lặng ngăn chặn mọi phục hồi."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-013"
+    stem: "Một lệnh gọi tool thất bại vì `customer_id` được cung cấp không phải UUID hợp lệ. Phân loại và xử lý nào là đúng?"
+    options:
+      - "Lỗi thoáng qua; retry với cùng đầu vào sau vài giây, tối đa ba lần."
+      - "Lỗi validation với `isRetryable: false`; đầu vào cần được sửa."
+      - "Lỗi permission; yêu cầu người dùng cung cấp credentials mới rồi lặp lại cùng yêu cầu."
+      - "Lỗi not-found; thông báo cho người dùng khách hàng không tồn tại và dừng tra cứu."
+    correct: [B]
+    explanation: "Định dạng đầu vào không hợp lệ là lỗi validation và không thể retry nguyên trạng; người gọi phải sửa đầu vào."
+    why_not:
+      A: "Cùng đầu vào sẽ thất bại lại, nên chờ đợi không giúp được gì."
+      C: "Không có gì trong lỗi này liên quan đến ủy quyền."
+      D: "ID bị sai định dạng, nên không có lệnh tra cứu nào xảy ra để trả về not found."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-014"
+    stem: "Nhóm của bạn cần một server để hiển thị danh mục bài viết knowledge base mà Claude có thể duyệt nhưng không bao giờ sửa đổi. Đây là loại khả năng MCP nào?"
+    options:
+      - "Resource, vì nó cung cấp nội dung chỉ đọc là dữ liệu, không phải hành động."
+      - "Tool, vì Claude gọi nó với tham số và nhận kết quả lại."
+      - "Prompt, vì nó đóng gói kiến thức chuyên môn cho Claude tái sử dụng."
+      - "Hook, vì nó chạy lệnh shell khi bài viết được mở."
+    correct: [A]
+    explanation: "Resource là danh mục nội dung chỉ đọc Claude có thể duyệt: dữ liệu, không bao giờ là hành động. Tool là hành động, và prompt là các template tái sử dụng."
+    why_not:
+      B: "Tool là hành động, trong khi yêu cầu ở đây là duyệt chỉ đọc."
+      C: "Prompt là template, không phải danh mục nội dung."
+      D: "Hook là tính năng của Claude Code, không phải loại khả năng MCP."
+    source: "4.2 The three capability types"
+
+  - id: "g-d2-015"
+    stem: "Một nhóm muốn MCP server cung cấp template triage tái sử dụng với rubric mức độ nghiêm trọng được tích hợp sẵn. Nên dùng primitive nào?"
+    options:
+      - "Prompt, vì nó đóng gói prompt engineering chuyên biệt theo lĩnh vực tái sử dụng được."
+      - "Resource, vì rubric là văn bản tĩnh mà client có thể duyệt."
+      - "Tool, vì mọi thứ Claude có thể gọi nên được triển khai dưới dạng tool."
+      - "Resource template, vì rubric được truy cập qua URI."
+    correct: [A]
+    explanation: "MCP prompt là các template prompt tái sử dụng mà server cung cấp, đóng gói prompt engineering chuyên biệt theo lĩnh vực, chẳng hạn như prompt triage với rubric mức độ nghiêm trọng."
+    why_not:
+      B: "Resource là danh mục dữ liệu; nhu cầu ở đây là template hướng dẫn tái sử dụng."
+      C: "Tool là hành động Claude gọi, không phải hướng dẫn được đóng gói."
+      D: "Guide mô tả ba loại, và nhu cầu về template ánh xạ vào prompt."
+    source: "4.2 The three capability types"
+
+  - id: "g-d2-016"
+    stem: "Một MCP server cung cấp `create_issue`, một danh sách issue có thể duyệt và một template báo cáo lỗi. Cặp ghép primitive với mục nào là đúng?"
+    options:
+      - "`create_issue` là resource, danh sách issue là tool, template là prompt."
+      - "`create_issue` là prompt, danh sách issue là tool, template là resource."
+      - "Cả ba đều là tool, vì tool là primitive duy nhất Claude có thể sử dụng."
+      - "`create_issue` là tool, danh sách issue là resource, template là prompt."
+    correct: [D]
+    explanation: "Tool là hành động (`create_issue`), resource là dữ liệu chỉ đọc (danh sách issue), và prompt là template tái sử dụng."
+    why_not:
+      A: "Tạo issue là hành động, nên không thể là resource chỉ đọc."
+      B: "Điều này hoán đổi cả ba primitive."
+      C: "Bài thi mong bạn phân biệt ba loại khả năng."
+    source: "4.2 The three capability types"
+
+  - id: "g-d2-017"
+    stem: "Cả nhóm cần có cùng MCP server trong Claude Code, và cấu hình phải được chia sẻ qua version control. Nên đặt ở đâu?"
+    options:
+      - "`~/.claude.json`, vì nó áp dụng cho mọi project trên máy."
+      - "`CLAUDE.local.md`, vì nó chứa hướng dẫn cá nhân cho project này."
+      - "Shell profile của từng developer, thiết lập thủ công trên mỗi máy."
+      - "`.mcp.json` trong project, được commit và áp dụng cho cả nhóm."
+    correct: [D]
+    explanation: "`.mcp.json` có phạm vi project và được version control, là câu trả lời khi cả nhóm cần cùng server. `~/.claude.json` có phạm vi người dùng."
+    why_not:
+      A: "`~/.claude.json` là cá nhân và không được version control."
+      B: "`CLAUDE.local.md` dành cho hướng dẫn cá nhân và không cấu hình MCP server."
+      C: "Thiết lập thủ công từng máy không mở rộng được hay đảm bảo nhất quán."
+    source: "4.3 Configuration and scope"
+
+  - id: "g-d2-018"
+    stem: "Một developer muốn thử nghiệm một MCP server thực nghiệm cho riêng mình mà không ảnh hưởng đến đồng nghiệp. Vị trí nào phù hợp?"
+    options:
+      - "`.mcp.json`, commit vào repository cho mọi người."
+      - "`CLAUDE.md` gốc của project, chia sẻ với cả nhóm."
+      - "`~/.claude.json`, có phạm vi người dùng và không được version control."
+      - "Một hook trong project `settings.json` được commit."
+    correct: [C]
+    explanation: "`~/.claude.json` chứa sở thích và thử nghiệm cá nhân và không được version control."
+    why_not:
+      A: "Commit sẽ đẩy thử nghiệm lên cả nhóm."
+      B: "CLAUDE.md chứa hướng dẫn, không phải cấu hình MCP server."
+      D: "Hook là tự động hóa vòng đời và không phải cách đăng ký MCP server."
+    source: "4.3 Configuration and scope"
+
+  - id: "g-d2-019"
+    stem: "Một `.mcp.json` đã được commit hiện chứa một GitHub token dạng văn bản thô. Guide nói phải làm gì?"
+    options:
+      - "Giữ token nhưng đặt repository ở chế độ private để người ngoài không đọc được."
+      - "Mã hóa Base64 token trong file để không đọc được ngay tức thì, rồi commit giá trị đã mã hóa."
+      - "Dùng expansion `${GITHUB_TOKEN}` trong block `env` và giữ giá trị thực bên ngoài file."
+      - "Chuyển token lên đầu CLAUDE.md để Claude đọc trước, rồi commit file đó."
+    correct: [C]
+    explanation: "Secret phải được đưa vào qua expansion `${ENV_VAR}` và không bao giờ được commit dạng thô."
+    why_not:
+      A: "Repository private không làm cho secret thô được commit trở nên chấp nhận được."
+      B: "Mã hóa không phải bảo vệ và secret vẫn còn được commit."
+      D: "Guide nói không bao giờ đặt secret trong CLAUDE.md."
+    source: "4.3 Configuration and scope"
+
+  - id: "g-d2-020"
+    stem: "Một developer phải tìm mọi file định nghĩa hàm `parseConfig` trong một repository lớn, rồi thay đổi một trong số chúng. Trình tự hiệu quả là gì?"
+    options:
+      - "Đọc toàn bộ từng file để tìm, rồi dùng Write để thay thế file khớp."
+      - "Dùng Bash để chạy editor tương tác và tìm kiếm file bằng tay."
+      - "Glob cho `**/*.ts`, rồi dán tất cả file khớp vào cuộc hội thoại."
+      - "Grep tìm hàm, Read vùng liên quan, rồi Edit với text anchor duy nhất."
+    correct: [D]
+    explanation: "Guide khuyến nghị điều tra dần dần: Grep hoặc Glob để định vị, Read vùng liên quan, rồi Edit. Đọc toàn bộ file lớn khi có thể dùng tìm kiếm là anti-pattern."
+    why_not:
+      A: "Đọc tất cả lãng phí context, và Write dùng để tạo hoặc ghi đè."
+      B: "Editor tương tác không phải workflow tool tích hợp và không phù hợp cho agent."
+      C: "Dán tất cả kết quả khớp lãng phí context vào nội dung không liên quan."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-021"
+    stem: "Một developer muốn liệt kê tất cả file `*.test.ts` trong một project theo pattern đường dẫn. Tool tích hợp nào được thiết kế cho việc này?"
+    options:
+      - "Grep, vì nó tìm kiếm nội dung file bằng regex."
+      - "Glob, vì nó khớp đường dẫn file bằng các pattern như `**/*.ts`."
+      - "Read, vì nó hỗ trợ phạm vi dòng, hình ảnh và PDF."
+      - "Write, vì nó tạo hoặc ghi đè file theo đường dẫn."
+    correct: [B]
+    explanation: "Glob khớp đường dẫn file bằng các pattern như `**/*.ts`, trong khi Grep tìm kiếm nội dung file."
+    why_not:
+      A: "Grep khớp nội dung, không phải đường dẫn file."
+      C: "Read mở một file đã biết và không tìm kiếm đường dẫn."
+      D: "Write tạo hoặc ghi đè file, không phải mục tiêu ở đây."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-022"
+    stem: "Một lệnh gọi Edit thất bại vì văn bản mục tiêu xuất hiện ở nhiều chỗ trong file. Guide nói Edit cần gì?"
+    options:
+      - "Viết lại toàn bộ file, dùng Write thay cho Edit."
+      - "Một text anchor duy nhất, để khớp xác định chính xác một vị trí."
+      - "Số dòng tuyệt đối, vì Edit không bao giờ khớp nội dung văn bản."
+      - "Một lệnh `cd` trong Bash trước khi gọi, vì working directory được giữ nguyên."
+    correct: [B]
+    explanation: "Bảng tool tích hợp nói Edit thực hiện sửa đổi có mục tiêu và cần text anchor duy nhất để khớp."
+    why_not:
+      A: "Write dùng để tạo file mới hoặc ghi đè, còn Edit dùng cho thay đổi."
+      C: "Edit khớp văn bản, không phải số dòng."
+      D: "Working directory của Bash được đặt lại giữa các lệnh gọi, nên không tồn tại."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-023"
+    stem: "Một developer chạy `cd src` trong một lệnh gọi Bash rồi chạy `ls` trong lệnh gọi tiếp theo, kỳ vọng thấy nội dung của `src`. Họ thấy thư mục gốc của project. Tại sao?"
+    options:
+      - "`ls` luôn liệt kê thư mục gốc bất kể lệnh trước đó."
+      - "Working directory được đặt lại giữa các lệnh gọi Bash, nên `cd` không tồn tại."
+      - "Bash bị vô hiệu hóa cho việc thay đổi thư mục trong mọi cấu hình Claude Code."
+      - "Lệnh `cd` cần flag `--output-format json` để có hiệu lực."
+    correct: [B]
+    explanation: "Bảng tool tích hợp của guide lưu ý rằng working directory của Bash được đặt lại giữa các lệnh gọi."
+    why_not:
+      A: "`ls` liệt kê thư mục hiện tại, là thư mục đã được đặt lại ở đây."
+      C: "Bash có thể thay đổi thư mục trong một lệnh gọi duy nhất, và guide không mô tả việc chặn như vậy."
+      D: "Flag đầu ra không liên quan đến working directory."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-024"
+    stem: "Chọn HAI. Đang viết mô tả tool cho `search_customers`. Hai yếu tố nào thuộc về nó theo guide?"
+    options:
+      - "Tên các developer đã xây dựng tool và ngày phát hành."
+      - "Câu phát biểu ranh giới nói rõ tool này không làm gì và nên dùng tool nào thay thế."
+      - "Yêu cầu Claude luôn ưu tiên tool này hơn mọi tool khác."
+      - "Lịch sử dài về các phiên bản triển khai trước đây của tool."
+      - "Mô tả những gì được trả về khi không có bản ghi khớp và khi bị từ chối truy cập."
+    correct: [B, E]
+    explanation: "Mô tả tốt bao gồm mục đích, tài liệu tham số, câu phát biểu ranh giới, ví dụ và hành vi lỗi, giúp agent phân biệt không có kết quả với không được phép."
+    why_not:
+      A: "Thông tin về tác giả và ngày phát hành không ảnh hưởng đến việc định tuyến."
+      C: "Ép buộc ưu tiên phá vỡ việc định tuyến giữa các tool liền kề."
+      D: "Lịch sử phiên bản không liên quan đến việc chọn tool."
+    source: "2.1 How tool selection actually works"
+
+  - id: "g-d2-025"
+    stem: "Chọn HAI. Hai loại lỗi nào dưới đây nên được trả về với `isRetryable: false`?"
+    options:
+      - "Yêu cầu thất bại vì người gọi không được ủy quyền truy cập tài nguyên."
+      - "Yêu cầu hoàn tiền thất bại do số dư không đủ."
+      - "Phản hồi dịch vụ không khả dụng từ dependency đang khởi động lại."
+      - "Rate limit sẽ hết sau một thời gian ngắn chờ đợi."
+      - "Timeout từ dịch vụ nội bộ thường nhanh."
+    correct: [A, B]
+    explanation: "Theo phân loại, lỗi permission và business-logic không thể retry, trong khi các lỗi thoáng qua như timeout, không khả dụng và rate limit thì có thể retry."
+    why_not:
+      C: "Dịch vụ không khả dụng là thoáng qua và có thể retry."
+      D: "Rate limit là thoáng qua và có thể retry."
+      E: "Timeout là thoáng qua và có thể retry."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-026"
+    stem: "Chọn HAI. Hai mục nào là anti-pattern trong thiết kế tool và tích hợp MCP, theo guide?"
+    options:
+      - "Phân phạm vi mỗi subagent với 4-5 tool mà công việc của nó cần."
+      - "Viết câu phát biểu ranh giới trỏ đến tool liền kề."
+      - "Commit secret thô trong `.mcp.json` thay vì dùng expansion `${ENV_VAR}`."
+      - "Dùng cấu hình cấp project khi cả nhóm cần cùng server."
+      - "Trả về kết quả rỗng như thành công khi tool thất bại."
+    correct: [C, E]
+    explanation: "Guide liệt kê secret thô trong cấu hình được commit và trả về rỗng như thành công trong số các anti-pattern của domain này."
+    why_not:
+      A: "Phân phạm vi tool là thực hành được khuyến nghị."
+      B: "Câu phát biểu ranh giới là thành phần của mô tả tốt."
+      D: "Cấu hình cấp project là câu trả lời đúng cho server dùng chung cả nhóm."
+    source: "Domain 2: Tool Design & MCP Integration (18%)"
+
+  - id: "g-d2-027"
+    stem: "Chọn HAI. Hai phát biểu nào về loại khả năng MCP và phạm vi là đúng?"
+    options:
+      - "Resource là nội dung chỉ đọc, nên chúng mang dữ liệu và không bao giờ là hành động."
+      - "`~/.claude.json` được version control và chia sẻ qua repository."
+      - "Prompt là hành động mà Claude thực thi trên các hệ thống bên ngoài."
+      - "Tool là các hàm Claude có thể gọi, với tham số và kết quả."
+      - "`.mcp.json` là cá nhân của một người dùng và không bao giờ được commit vào repo."
+    correct: [A, D]
+    explanation: "Tool là hàm có thể gọi và resource là dữ liệu chỉ đọc. Prompt là template, `.mcp.json` có phạm vi project và được commit, còn `~/.claude.json` là cá nhân."
+    why_not:
+      B: "`~/.claude.json` là cấp người dùng và không được version control."
+      C: "Prompt là template tái sử dụng, không phải hành động."
+      E: "`.mcp.json` có phạm vi project và được version control."
+    source: "4.2 The three capability types"
