@@ -1,0 +1,275 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "Một supervisor agent tạo ra nhiều subagent, và các kỹ sư không thể biết lần gọi model hay lần gọi tool nào thuộc tác vụ nào. Cấu trúc tracing nào được hướng dẫn khuyến nghị?"
+    options:
+      - "Một bộ đếm tổng hợp cho mỗi subagent, đặt lại mỗi giờ và báo cáo lên dashboard."
+      - "Một trace cho mỗi lần gọi model, với các lần gọi tool được log riêng trong hệ thống khác."
+      - "Một trace cho mỗi tác vụ, một span cho mỗi lần gọi model và lần gọi tool, với liên kết cha-con xuyên suốt các subagent."
+      - "Một file log cho mỗi tiến trình, được gộp theo timestamp sau khi có sự cố."
+    correct: [C]
+    explanation: "Đối với các vòng lặp agent, hướng dẫn khuyến nghị một trace cho mỗi tác vụ, một span cho mỗi lần gọi model và lần gọi tool, và liên kết cha-con xuyên suốt các subagent."
+    why_not:
+      A: "Bộ đếm không có cấu trúc nhân quả theo từng lần gọi."
+      B: "Một trace cho mỗi lần gọi mất đi góc nhìn ở cấp độ tác vụ."
+      D: "Gộp theo timestamp không bảo toàn được phân cấp lần gọi."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-002"
+    stem: "Bộ phận tài chính muốn biết chi phí sử dụng tính năng tóm tắt của mỗi tenant theo từng tác vụ. Công cụ đo lường nào giúp nhóm kiểm soát được con số đó?"
+    options:
+      - "Đếm số yêu cầu theo tenant và giả định mỗi yêu cầu tốn chi phí như nhau."
+      - "Ghi lại các trường `usage` từ mỗi response, gắn nhãn theo model, tenant, và tính năng."
+      - "Đọc hóa đơn hàng tháng rồi chia đều cho số lượng tenant."
+      - "Ước tính token dựa trên độ dài prompt trước khi gửi mỗi yêu cầu."
+    correct: [B]
+    explanation: "Các chỉ số token và chi phí đến từ trường `usage` của mỗi response (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`), được gắn nhãn theo model, tenant, và tính năng."
+    why_not:
+      A: "Các yêu cầu rất khác nhau về lượng token dùng, nên giả định chi phí đều nhau là sai."
+      C: "Chia đều che giấu sự khác biệt giữa các tenant."
+      D: "Ước tính trước khi gọi không phản ánh mức sử dụng thực tế hay caching."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-003"
+    stem: "Tỷ lệ cache hit của một ứng dụng giảm từ 85% xuống gần bằng không ngay sau khi triển khai, trong khi lưu lượng yêu cầu không đổi. Hướng dẫn nói nguyên nhân thường gặp là gì?"
+    options:
+      - "Lưu lượng chuyển sang múi giờ khác."
+      - "Người dùng bắt đầu gửi tin nhắn ngắn hơn."
+      - "Bộ nhớ cache của API đã bị nhà cung cấp xóa."
+      - "Tiền tố được cache đã thay đổi trong lần triển khai."
+    correct: [D]
+    explanation: "Tỷ lệ cache hit giảm đột ngột sau khi triển khai thường có nghĩa là tiền tố được cache đã thay đổi."
+    why_not:
+      A: "Múi giờ không ảnh hưởng đến việc khớp tiền tố."
+      B: "Độ dài tin nhắn không thay đổi việc tiền tố ổn định có khớp hay không."
+      C: "Hướng dẫn gắn sự sụt giảm với thay đổi được triển khai, không phải hành động của nhà cung cấp."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-004"
+    stem: "Các kỹ sư trực ca tìm kiếm log văn bản tự do để tìm ra lý do một yêu cầu thất bại, và không thể lọc theo loại lỗi hay liên hệ bộ phận hỗ trợ Anthropic bằng mã tham chiếu. Hướng dẫn khuyến nghị cách tiếp cận logging nào?"
+    options:
+      - "Các sự kiện có cấu trúc với stop reason, loại lỗi, request ID, độ trễ, và số lần thử lại."
+      - "Chỉ log các yêu cầu thành công để giữ lượng log thấp."
+      - "Các tin nhắn văn bản tự do dài hơn với nhiều tính từ mô tả lỗi hơn."
+      - "Lưu toàn bộ nội dung yêu cầu cho mọi lần gọi vào một thư mục dùng chung."
+    correct: [A]
+    explanation: "Hướng dẫn khuyến nghị các sự kiện log có cấu trúc (stop reason, loại lỗi, request ID, độ trễ, số lần thử lại) thay vì văn bản tự do. Request ID giúp bộ phận hỗ trợ tìm được yêu cầu."
+    why_not:
+      B: "Các lần thất bại chính là những mục cần thiết để gỡ lỗi."
+      C: "Văn bản tự do nhiều hơn khó lọc hơn."
+      D: "Chụp đầy đủ theo mặc định mâu thuẫn với việc thu thập có ý thức về quyền riêng tư."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-005"
+    stem: "Một nhóm log đầy đủ mọi prompt và response theo mặc định để dễ gỡ lỗi. Nhóm bảo mật phản đối. Cách tiếp cận nào tuân theo hướng dẫn?"
+    options:
+      - "Chỉ log đầy đủ nội dung cho các khách hàng lớn nhất, và chỉ thu thập metadata cho phần còn lại."
+      - "Giữ toàn bộ nội dung và mã hóa volume log khi lưu trữ để đảm bảo an toàn."
+      - "Thu thập metadata theo mặc định, biên tập hoặc lấy mẫu nội dung, và hạn chế quyền đọc."
+      - "Dừng hoàn toàn việc logging và gỡ lỗi vấn đề từ báo cáo người dùng và ticket hỗ trợ."
+    correct: [C]
+    explanation: "Thu thập nội dung trong điều kiện ràng buộc quyền riêng tư có nghĩa là metadata theo mặc định, nội dung được biên tập hoặc lấy mẫu, và quyền truy cập bị hạn chế."
+    why_not:
+      A: "Quy mô khách hàng không phải là tiêu chí quyền riêng tư."
+      B: "Mã hóa khi lưu trữ không giải quyết vấn đề ai có thể đọc nội dung hay liệu nó có cần được lưu giữ không."
+      D: "Bỏ hoàn toàn logging loại bỏ khả năng quan sát mà hệ thống cần."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-006"
+    stem: "Một khách hàng có thỏa thuận không lưu giữ dữ liệu với nhà cung cấp. Log của ứng dụng riêng của nhóm vẫn lưu trữ toàn bộ hội thoại vô thời hạn. Hướng dẫn nói gì?"
+    options:
+      - "Các cam kết không lưu giữ dữ liệu áp dụng cho cả log của bạn lẫn ở phía nhà cung cấp."
+      - "Log được miễn trừ miễn là chúng không được chia sẻ với các bên ngoài."
+      - "Cam kết của khách hàng chỉ được thực hiện nếu log được lưu trữ cùng vùng địa lý."
+      - "Chính sách lưu giữ ở phía nhà cung cấp là điều duy nhất quan trọng cho thỏa thuận."
+    correct: [A]
+    explanation: "Hướng dẫn nói hãy tôn trọng các cam kết không lưu giữ dữ liệu trong log của bạn cũng như ở phía nhà cung cấp."
+    why_not:
+      B: "Hướng dẫn không có ngoại lệ cho việc lưu trữ nội bộ."
+      C: "Vùng địa lý không phải tiêu chí được đưa ra."
+      D: "Hướng dẫn mở rộng cam kết sang cả log của bạn."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-007"
+    stem: "Thời gian hoạt động và tỷ lệ lỗi của một trợ lý đều hoàn hảo, nhưng người dùng phàn nàn về các câu trả lời sai nhưng tự tin. Chỉ số nào sẽ phát hiện được điều này?"
+    options:
+      - "Khả năng sẵn sàng được đo mỗi phút bằng một ping tổng hợp."
+      - "Điểm chất lượng từ đánh giá trực tuyến được lấy mẫu."
+      - "Tổng số token mỗi ngày trên tất cả các tenant."
+      - "Số lần lỗi 429 mỗi giờ được báo cáo trên dashboard."
+    correct: [B]
+    explanation: "Điểm chất lượng từ đánh giá trực tuyến được lấy mẫu được mô tả là tín hiệu duy nhất có thể phát hiện các câu trả lời sai nhưng tự tin."
+    why_not:
+      A: "Ping cho thấy dịch vụ đang hoạt động, không phải câu trả lời có đúng không."
+      C: "Lượng token không nói lên điều gì về tính chính xác."
+      D: "Số lần bị giới hạn tốc độ phản ánh công suất, không phải chất lượng câu trả lời."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-008"
+    stem: "Qua đêm, tỷ lệ response kết thúc bằng `max_tokens` tăng gấp đôi và tỷ lệ từ chối tăng lên. Không có mã lỗi nào thay đổi. Các SLI này có thể báo hiệu điều gì?"
+    options:
+      - "Sự cố mạng vùng ảnh hưởng đến API."
+      - "API key hết hạn cho workspace bị ảnh hưởng."
+      - "Tỷ lệ cache hit giảm do prompt ngắn hơn."
+      - "Thay đổi trong prompt, model, hoặc ngân sách đầu ra."
+    correct: [D]
+    explanation: "Hướng dẫn lưu ý rằng các đột biến về tỷ lệ từ chối và tỷ lệ bị cắt ngắn báo hiệu thay đổi về prompt, model, hoặc ngân sách."
+    why_not:
+      A: "Sự cố mạng sẽ hiển thị dưới dạng lỗi kết nối hoặc lỗi 5xx."
+      B: "Key hết hạn sẽ gây ra lỗi xác thực."
+      C: "Tỷ lệ cache hit không phải tín hiệu cho từ chối và cắt ngắn."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-009"
+    stem: "Nhóm trực ca bị gọi cảnh báo mỗi khi một yêu cầu thất bại, và các kỹ sư đã bắt đầu bỏ qua cảnh báo. Hướng dẫn khuyến nghị cách tiếp cận cảnh báo nào?"
+    options:
+      - "Cảnh báo mỗi lần lỗi 429 riêng lẻ để đảm bảo phủ sóng đầy đủ."
+      - "Bỏ cảnh báo và xem xét dashboard mỗi thứ Hai."
+      - "Cảnh báo theo burn rate so với SLO thay vì theo từng sự cố đơn lẻ."
+      - "Chỉ cảnh báo khi tổng số lỗi trong ngày đạt một con số cao."
+    correct: [C]
+    explanation: "Đặt SLO trên các SLI đặc thù cho LLM và cảnh báo theo burn rate thay vì theo từng sự cố đơn lẻ."
+    why_not:
+      A: "Cảnh báo theo từng lỗi chính là kiểu cảnh báo theo sự cố gây ra mệt mỏi cảnh báo."
+      B: "Xem xét hàng tuần không phải là cảnh báo."
+      D: "Tổng số hàng ngày cảnh báo quá muộn để bảo vệ SLO."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-010"
+    stem: "Sau khi nhà cung cấp cập nhật model, tỷ lệ lỗi và độ trễ của một nhóm không đổi, nhưng số lần gọi tool trên mỗi tác vụ tăng 40% và câu trả lời dài hơn. Loại regression này được phát hiện tốt nhất như thế nào?"
+    options:
+      - "Theo dõi chỉ tỷ lệ HTTP 5xx của dịch vụ theo thời gian và cảnh báo khi có sự thay đổi."
+      - "Kiểm tra hàng ngày xem endpoint API có phản hồi một yêu cầu thử nghiệm đơn giản không."
+      - "Chờ người dùng mở ticket hỗ trợ về sự thay đổi trong hành vi."
+      - "Theo dõi các tín hiệu trôi dạt (độ dài, từ chối, lần gọi tool, chất lượng) theo phiên bản model."
+    correct: [D]
+    explanation: "Regression hành vi thường xuất hiện dưới dạng thay đổi về độ dài, tỷ lệ từ chối, số lần gọi tool, hoặc điểm chất lượng thay vì dưới dạng lỗi."
+    why_not:
+      A: "Regression này không tạo ra lỗi nào."
+      B: "Kiểm tra endpoint không thể phát hiện thay đổi hành vi."
+      C: "Ticket là tín hiệu chậm và không đầy đủ."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-011"
+    stem: "Lượng token của một tenant tăng mười lần qua đêm mà không có thay đổi nào trong gói dịch vụ của tenant đó. Nhóm nên đánh giá tín hiệu này như thế nào?"
+    options:
+      - "Chỉ là tín hiệu chất lượng model, vì đầu ra có thể đã tăng lên."
+      - "Vừa là tín hiệu chi phí vừa là tín hiệu bảo mật khả thi."
+      - "Chỉ là tín hiệu chi phí, vì bộ phận thanh toán xử lý phần còn lại."
+      - "Chỉ là tín hiệu độ trễ, vì các yêu cầu lớn hơn tốn nhiều thời gian hơn."
+    correct: [B]
+    explanation: "Hướng dẫn nói mức sử dụng bất thường, chẳng hạn như lượng token của một tenant tăng mười lần, vừa là tín hiệu chi phí vừa là tín hiệu bảo mật."
+    why_not:
+      A: "Lượng sử dụng không phải là chỉ số chất lượng."
+      C: "Nó cũng có thể chỉ ra hành vi lạm dụng hoặc thông tin xác thực bị xâm phạm."
+      D: "Mối lo ngại chính là chi phí và lạm dụng, không phải độ trễ."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-012"
+    stem: "Một nền tảng xử lý hàng nghìn trace mỗi phút, và lưu trữ tất cả chúng quá tốn kém. Cách tiếp cận lấy mẫu nào giữ các trace hữu ích nhất cho việc gỡ lỗi?"
+    options:
+      - "Lấy mẫu theo đuôi (tail-based sampling) giữ lại mọi trace lỗi và mọi trace chậm hoặc tốn kém, cộng thêm mẫu ngẫu nhiên từ phần còn lại."
+      - "Chỉ giữ các trace hoàn thành mà không có lỗi nào, để tiết kiệm dung lượng lưu trữ."
+      - "Chỉ giữ các trace từ giờ đầu tiên mỗi ngày, như một mẫu cố định."
+      - "Lấy mẫu đầu (head-based sampling) 1% trace được chọn ngẫu nhiên trước khi chạy, bất kể kết quả."
+    correct: [A]
+    explanation: "Hướng dẫn khuyến nghị lấy mẫu theo đuôi: giữ mọi trace lỗi và mọi trace chậm hoặc tốn kém, cộng thêm mẫu ngẫu nhiên từ phần còn lại."
+    why_not:
+      B: "Loại bỏ lỗi xóa đi chính những trace cần thiết nhất."
+      C: "Lấy mẫu theo thời gian trong ngày không mang tính đại diện."
+      D: "Lấy mẫu ngẫu nhiên từ đầu có thể loại bỏ hầu hết các trace thất bại hiếm gặp."
+    source: "3.3 Trace analysis at scale"
+
+  - id: "g-d3-013"
+    stem: "Một nhóm muốn so sánh hành vi trước và sau khi phát hành một prompt trên một đội lớn các trace. Hướng dẫn gợi ý cách tổng hợp nào?"
+    options:
+      - "Nhóm chỉ theo giờ trong ngày mà mỗi trace xảy ra."
+      - "Lấy trung bình tất cả các chỉ số trên toàn bộ đội thành một con số duy nhất."
+      - "Nhóm theo phiên bản model, phiên bản prompt, tool, tenant, và loại đầu vào."
+      - "Sắp xếp trace theo thứ tự bảng chữ cái dựa trên request ID."
+    correct: [C]
+    explanation: "Tổng hợp nhóm theo phiên bản model, phiên bản prompt, tool, tenant, và loại đầu vào để có thể phân lập sự khác biệt."
+    why_not:
+      A: "Thời gian trong ngày đơn thuần không thể tách biệt tác động của phiên bản."
+      B: "Một con số trung bình che giấu sự khác biệt giữa các nhóm."
+      D: "Request ID không mang ý nghĩa phân tích."
+    source: "3.3 Trace analysis at scale"
+
+  - id: "g-d3-014"
+    stem: "Khoảng 4% hội thoại thất bại, và các trace thất bại có vẻ không liên quan khi xem từng cái một. Cách tiếp cận nào tìm ra nguyên nhân hệ thống một cách hiệu quả?"
+    options:
+      - "Phân tích nhóm thất bại (failure-cohort analysis): tìm điểm chung giữa các trace thất bại và định lượng mức độ giải thích của nó."
+      - "Khởi động lại các dịch vụ đã xử lý các trace thất bại và kiểm tra lại sau."
+      - "Tăng gấp đôi thời gian lưu giữ log cho tất cả trace để có thể đọc được nhiều hơn."
+      - "Đọc từng trace thất bại đầy đủ, từng cái một, cho đến khi nhận ra một mẫu."
+    correct: [A]
+    explanation: "Một vấn đề hệ thống ẩn khuất trong bất kỳ trace đơn lẻ nào và hiển nhiên trong nhóm. Phân tích nhóm thất bại tìm thuộc tính chung và đo lường mức độ nó giải thích sự thất bại."
+    why_not:
+      B: "Khởi động lại không xác định được nguyên nhân."
+      C: "Lưu giữ nhiều hơn không tạo ra phân tích."
+      D: "Đọc từng trace một là anti-pattern được liệt kê ở quy mô này."
+    source: "3.3 Trace analysis at scale"
+
+  - id: "g-d3-015"
+    stem: "Một giám đốc kỹ thuật muốn báo cáo chi phí và mức sử dụng ở cấp độ tổ chức, cộng thêm telemetry Claude Code cho mỗi developer. Sự kết hợp nào được hướng dẫn mô tả?"
+    options:
+      - "Trường `usage` của Messages API, chỉ được thu thập trên máy tính xách tay của developer bởi từng developer."
+      - "Usage and Cost API, cộng thêm xuất khẩu OpenTelemetry của Claude Code được thực thi bởi managed settings."
+      - "Một bảng tính dùng chung nơi mỗi developer nhập mức sử dụng của mình mỗi tuần."
+      - "Xuất khẩu OpenTelemetry mà mỗi developer có thể tắt trong cài đặt người dùng riêng của họ."
+    correct: [B]
+    explanation: "Usage and Cost API báo cáo mức sử dụng và chi tiêu, và Claude Code có thể xuất khẩu các chỉ số và sự kiện OpenTelemetry mà một tổ chức có thể thực thi thông qua managed settings."
+    why_not:
+      A: "Thu thập chỉ cục bộ không cung cấp góc nhìn tổ chức."
+      C: "Nhập thủ công không đáng tin cậy và không phải telemetry."
+      D: "Telemetry mà người dùng có thể tắt không được thực thi."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-016"
+    stem: "Một nhóm đang thêm các chỉ số mức độ dịch vụ đặc thù cho LLM ngoài thời gian hoạt động. Chọn HAI chỉ số mà hướng dẫn liệt kê."
+    options:
+      - "Thời gian đến token đầu tiên và tổng độ trễ."
+      - "Tỷ lệ từ chối và tỷ lệ bị cắt ngắn."
+      - "Số lượng developer trực ca mỗi tuần."
+      - "Số dòng văn bản prompt trong repository."
+      - "Số lượng model trong danh mục của nhà cung cấp."
+    correct: [A, B]
+    explanation: "Danh sách SLI của hướng dẫn bao gồm độ trễ (thời gian đến token đầu tiên và tổng) và tỷ lệ từ chối và cắt ngắn, trong số các chỉ số khác."
+    why_not:
+      C: "Nhân sự không phải chỉ số dịch vụ."
+      D: "Kích thước prompt trong repository không đo lường hành vi trực tiếp."
+      E: "Kích thước danh mục không phải chỉ số chất lượng dịch vụ."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-017"
+    stem: "Một nhóm thiết kế công cụ đo lường cho vòng lặp agent xử lý dữ liệu khách hàng nhạy cảm. Chọn HAI thực hành phù hợp với cả khả năng gỡ lỗi và quyền riêng tư."
+    options:
+      - "Tắt toàn bộ logging trong production để tránh bất kỳ sự phơi lộ nào."
+      - "Phát ra các sự kiện có cấu trúc với request ID, stop reason, và độ trễ."
+      - "Lưu trữ đầy đủ prompt và response trong một bucket công khai để dễ truy cập."
+      - "Biên tập hoặc lấy mẫu nội dung, và hạn chế quyền đọc những gì được giữ lại."
+      - "Thu thập đầy đủ nội dung cho mọi yêu cầu và xóa sau một năm."
+    correct: [B, D]
+    explanation: "Các sự kiện có cấu trúc giữ metadata gỡ lỗi, và biên tập, lấy mẫu, và quyền truy cập bị hạn chế bảo vệ nội dung."
+    why_not:
+      A: "Không logging loại bỏ khả năng gỡ lỗi."
+      C: "Lưu trữ công khai dữ liệu nhạy cảm là điều trái ngược với thu thập có ý thức về quyền riêng tư."
+      E: "Thu thập đầy đủ theo mặc định là anti-pattern, ngay cả khi xóa sau đó."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-018"
+    stem: "Một nhóm xây dựng phân tích trace cho hàng nghìn trace mỗi phút. Chọn HAI thực hành mà hướng dẫn mô tả cho quy mô đó."
+    options:
+      - "Giữ lại mọi trace lỗi và mọi trace chậm hoặc tốn kém."
+      - "Đọc từng trace thủ công theo thứ tự đến."
+      - "Chỉ lấy mẫu các trace thành công để giảm lượng được lưu trữ."
+      - "Tắt tổng hợp để không mất chi tiết nào."
+      - "Nhóm trace theo phiên bản model, phiên bản prompt, tool, tenant, và loại đầu vào."
+    correct: [A, E]
+    explanation: "Lấy mẫu theo đuôi giữ lỗi và trace chậm hoặc tốn kém, và tổng hợp theo phiên bản, tool, tenant, và loại đầu vào là các thực hành ở quy mô lớn."
+    why_not:
+      B: "Đọc thủ công không thể mở rộng được."
+      C: "Chỉ lấy mẫu thành công loại bỏ các thất bại."
+      D: "Nếu không có tổng hợp, các vấn đề hệ thống vẫn ẩn khuất."
+    source: "3.3 Trace analysis at scale"
