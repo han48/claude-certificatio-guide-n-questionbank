@@ -1,0 +1,457 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 2
+questions:
+  - id: "g-d2-001"
+    stem: "Một batch job nhận phản hồi lỗi 429 `rate_limit_error` không thường xuyên. Client hiện tại ngay lập tức kết thúc job khi gặp bất kỳ lỗi nào. Cách xử lý nào phù hợp với loại lỗi này?"
+    options:
+      - "Backoff theo `retry-after`, xếp hàng công việc, và loại bỏ tải có độ ưu tiên thấp."
+      - "Sửa phần thân request, vì lỗi 429 nghĩa là request bị định dạng sai."
+      - "Gửi cùng request đó đến model khác mà không cần chờ."
+      - "Tăng `max_tokens` để response vừa trong giới hạn."
+    correct: [A]
+    explanation: "Lỗi 429 là tín hiệu về dung lượng. Cách xử lý trong hướng dẫn là backoff theo `retry-after`, xếp hàng, và loại bỏ tải có độ ưu tiên thấp."
+    why_not:
+      B: "Lỗi 400 `invalid_request_error` mới là trường hợp cần sửa request."
+      C: "Chuyển model ngay lập tức bỏ qua tín hiệu dung lượng và có thể gây ra khoảng cách tính năng."
+      D: "`max_tokens` liên quan đến việc cắt ngắn đầu ra, không phải giới hạn tốc độ."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-002"
+    stem: "Một service retry mọi lỗi đến năm lần. Log cho thấy các phản hồi lỗi 400 `invalid_request_error` lặp đi lặp lại với cùng một tool schema bị định dạng sai, mỗi cái được retry năm lần. Client nên làm gì với lỗi 400?"
+    options:
+      - "Retry với thời gian chờ dài hơn để server có thời gian chấp nhận."
+      - "Retry sau khi cắt bớt cửa sổ context đi một nửa."
+      - "Sửa request, và không bao giờ retry nó mà không thay đổi."
+      - "Mở circuit breaker cho tất cả lưu lượng trong mười phút."
+    correct: [C]
+    explanation: "Lỗi 400 `invalid_request_error` là lỗi của chính bạn. Retry mà không thay đổi sẽ thất bại giống hệt, nên request phải được sửa."
+    why_not:
+      A: "Thời gian chờ không thay đổi một request bị định dạng sai."
+      B: "Cắt bớt context dùng cho các lỗi dừng do cửa sổ context, không phải lỗi về hình dạng request."
+      D: "Circuit breaker dùng cho sự cố service kéo dài, không phải lỗi phía client."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-003"
+    stem: "Một support bot nhận HTTP 200 với `stop_reason` là `refusal`, và wrapper chung của nó retry cùng request đó ba lần, tạo ra cùng kết quả từ chối mỗi lần. Cách xử lý đúng là gì?"
+    options:
+      - "Retry với exponential backoff và jitter, lặp lại cho đến khi request cuối cùng thành công."
+      - "Coi đó là lỗi server 5xx và kích hoạt circuit breaker cho toàn bộ khu vực."
+      - "Tăng ngân sách đầu ra và gửi lại, vì từ chối gây ra bởi đầu ra bị cắt ngắn."
+      - "Chuyển đến đường dẫn xử lý an toàn: diễn đạt lại, định tuyến đến nơi khác, hoặc dùng model fallback được tài liệu hóa."
+    correct: [D]
+    explanation: "Từ chối là sự từ chối an toàn đến kèm HTTP 200. Hướng dẫn yêu cầu đường dẫn xử lý an toàn và không bao giờ retry mù quáng."
+    why_not:
+      A: "Backoff phù hợp với lỗi tạm thời; từ chối sẽ lặp lại."
+      B: "Từ chối không phải lỗi service, nên circuit breaker không áp dụng."
+      C: "Từ chối không gây ra bởi ngân sách đầu ra."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-004"
+    stem: "Sau khi thay đổi prompt, nhiều phản hồi kết thúc với `stop_reason: \"max_tokens\"` và wrapper retry mỗi cái mà không thay đổi, trả tiền cho cùng đầu ra bị cắt. Cái gì nên thay thế retry mù quáng?"
+    options:
+      - "Tăng ngân sách đầu ra hoặc tiếp tục response, vì retry sẽ tái tạo việc cắt ngắn."
+      - "Vô hiệu hóa caching cho các request này để đầu ra được tạo lại từ đầu."
+      - "Chuyển đổi lỗi thành lỗi 400 để đội trực được cảnh báo nhanh chóng."
+      - "Chờ khoảng thời gian `retry-after`, rồi gửi lại cùng request mà không thay đổi."
+    correct: [A]
+    explanation: "Dừng `max_tokens` là vấn đề ngân sách đầu ra. Tăng ngân sách hoặc tiếp tục sẽ giải quyết được, trong khi retry mà không thay đổi sẽ tái tạo việc cắt ngắn."
+    why_not:
+      B: "Caching không phải nguyên nhân gây cắt ngắn."
+      C: "Đổi nhãn lỗi không thay đổi request gây ra cắt ngắn."
+      D: "`retry-after` áp dụng cho lỗi dung lượng (429), không phải cắt ngắn."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-005"
+    stem: "Một document pipeline nhận `stop_reason: \"model_context_window_exceeded\"` cho một số đầu vào rất lớn. Nó nên làm gì?"
+    options:
+      - "Coi phản hồi là từ chối và diễn đạt lại câu hỏi."
+      - "Retry với backoff và jitter, vì model đang quá tải."
+      - "Cắt bớt, nén gọn, hoặc chia nhỏ đầu vào."
+      - "Tăng hạn ngạch requests-per-minute cho workspace."
+    correct: [C]
+    explanation: "Đây là lớp context: cách xử lý trong hướng dẫn là cắt bớt, nén gọn, hoặc chia nhỏ đầu vào."
+    why_not:
+      A: "Dừng này không phải sự từ chối an toàn."
+      B: "Lỗi quá tải là 529; đây là vấn đề về kích thước đầu vào."
+      D: "Hạn ngạch không thay đổi dung lượng đầu vào vừa trong cửa sổ."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-006"
+    stem: "Một khu vực đang trả về lỗi 529 `overloaded_error` trong vài phút. Mỗi client tiếp tục retry ngay lập tức, khiến mọi thứ trở nên tệ hơn. Chính sách nào phù hợp với hướng dẫn?"
+    options:
+      - "Retry ngay lập tức và không có độ trễ nào, để chiếm vị trí đầu tiên có sẵn."
+      - "Retry với exponential backoff và jitter, có giới hạn, và kích hoạt circuit breaker khi lỗi kéo dài."
+      - "Dừng retry vĩnh viễn và báo lỗi ngay lần đầu tiên thấy 529."
+      - "Rút ngắn prompt một chút sau mỗi lần retry cho đến khi lỗi quá tải dừng."
+    correct: [B]
+    explanation: "Lỗi service tạm thời (500 và 529) dùng exponential backoff với jitter, có giới hạn, cộng với circuit breaker khi lỗi kéo dài."
+    why_not:
+      A: "Retry ngay lập tức thêm tải và bỏ qua backoff."
+      C: "Lỗi tạm thời vẫn nên được retry trong giới hạn."
+      D: "Quá tải không liên quan đến độ dài prompt."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-007"
+    stem: "Một endpoint model bị suy giảm khiến mỗi request phải chờ trong thời gian timeout dài, và các cuộc gọi đang chờ chồng chất và làm cạn kiệt worker thread của service. Biện pháp kiểm soát nào giải quyết vấn đề này?"
+    options:
+      - "Thời gian timeout client dài hơn nhiều, để các cuộc gọi chậm đến endpoint có thể hoàn thành."
+      - "Cache prompt lớn hơn để endpoint bị suy giảm trả lời mỗi cuộc gọi nhanh hơn."
+      - "Số lần retry cao hơn trên mỗi request, để nhiều lần thử hơn tiếp cận endpoint."
+      - "Circuit breaker ngừng gọi dependency đang lỗi trong khoảng thời gian làm mát."
+    correct: [D]
+    explanation: "Circuit breaker ngừng gọi dependency đang lỗi trong khoảng thời gian làm mát, để model hoặc khu vực bị suy giảm không chồng chất timeout."
+    why_not:
+      A: "Timeout dài hơn giữ các thread lâu hơn nữa."
+      B: "Caching không sửa được endpoint không lành mạnh."
+      C: "Nhiều lần retry nhân thêm tải lên endpoint đang lỗi."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-008"
+    stem: "Một nhóm thêm fallback vào triển khai trên nền tảng cloud. Trong sự cố, fallback bắt đầu thất bại vì request dùng tính năng beta mà nền tảng không hỗ trợ. Nhóm nên đã làm gì?"
+    options:
+      - "Thêm fallback thứ hai trên cùng nền tảng."
+      - "Vô hiệu hóa tính năng beta trên đường dẫn chính để phù hợp với fallback."
+      - "Kiểm tra đường dẫn fallback với cùng các request, tôn trọng tính tương đương tính năng."
+      - "Tăng số lần retry trên nền tảng fallback."
+    correct: [C]
+    explanation: "Fallback có thể thiếu loại tool, beta, hoặc tham số mà request chính dùng, nên đường dẫn fallback phải được kiểm tra với các request thực tế."
+    why_not:
+      A: "Fallback thứ hai trên cùng nền tảng kế thừa cùng khoảng cách đó."
+      B: "Xóa tính năng khỏi đường dẫn chính thay đổi sản phẩm để phù hợp với fallback chưa được kiểm tra."
+      D: "Retry một request không được hỗ trợ sẽ thất bại liên tục."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-009"
+    stem: "Wrapper của một nhóm retry lỗi 429 và 5xx ba lần, và SDK bên dưới đã retry chúng hai lần theo mặc định. Trong sự cố, mỗi cuộc gọi thất bại được thử nhiều lần hơn nhóm mong đợi. Hướng dẫn nói gì về việc xếp lớp này?"
+    options:
+      - "SDK chỉ retry từ chối và phản hồi bị cắt ngắn, nên các wrapper phải tự xử lý 429 và lỗi 5xx."
+      - "SDK đã retry lỗi kết nối, 429, và lỗi 5xx với backoff; lớp của bạn quyết định chính sách ở trên đó."
+      - "SDK không bao giờ retry bất cứ điều gì, nên mọi lần retry phải được tự viết bởi ứng dụng."
+      - "SDK retry mọi mã trạng thái, kể cả 400, với backoff cho đến khi request thành công."
+    correct: [B]
+    explanation: "Các SDK chính thức đã retry lỗi kết nối, 429, và lỗi 5xx với exponential backoff (hai lần theo mặc định, có thể cấu hình). Lớp của bạn quyết định chính sách ở trên đó, nên các lần retry xếp lớp cần được tính đến."
+    why_not:
+      A: "Từ chối không nên được retry mù quáng, và SDK retry lỗi dung lượng và server."
+      C: "Hướng dẫn nêu rõ SDK có retry theo mặc định."
+      D: "Lỗi 400 không bao giờ được retry mà không thay đổi."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-010"
+    stem: "Một service báo cáo lỗi 429 trên giới hạn token đầu vào. Mỗi request mang một tiền tố 40.000 token giống hệt nhau giữa các cuộc gọi. Thay đổi nào giúp ích nhiều nhất?"
+    options:
+      - "Cache tiền tố lặp lại, vì đọc cache không được tính vào giới hạn token đầu vào trên hầu hết các model."
+      - "Thêm nhiều lần retry với độ trễ ngắn để mỗi request cuối cùng vượt qua giới hạn."
+      - "Gửi request vào giờ làm việc của múi giờ khác để phân tải."
+      - "Chuyển tiền tố lặp lại sang phía đầu ra của request để không được tính."
+    correct: [A]
+    explanation: "Trên hầu hết các model, giới hạn token đầu vào chỉ tính đầu vào không được cache, và đọc cache không được tính. Cache một tiền tố lặp lại lớn vừa tăng thông lượng hiệu quả vừa giảm chi phí."
+    why_not:
+      B: "Retry thêm áp lực lên giới hạn đang bị ràng buộc."
+      C: "Thời điểm gửi không giảm số token mỗi request tiêu thụ."
+      D: "Tiền tố là đầu vào; không có phép chuyển đổi như vậy."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-011"
+    stem: "Một service thấy lỗi 429 mặc dù lượng token của nó thấp hơn nhiều so với giới hạn token. Nó gửi hàng nghìn request nhỏ mỗi phút. Ràng buộc nào đang bị tắc nghẽn và đòn bẩy là gì?"
+    options:
+      - "Giới hạn chi tiêu; tăng ngân sách workspace."
+      - "Tốc độ request; gộp công việc thành ít cuộc gọi hơn, lớn hơn."
+      - "Token đầu ra mỗi phút; giảm `max_tokens`."
+      - "Token đầu vào mỗi phút; thêm nhiều điểm ngắt cache hơn."
+    correct: [B]
+    explanation: "Lỗi 429 với lượng token thấp cho thấy giới hạn tốc độ request đang bị tắc nghẽn. Đòn bẩy là ít cuộc gọi hơn, lớn hơn."
+    why_not:
+      A: "Giới hạn chi tiêu không phải thứ tạo ra lỗi 429 giới hạn tốc độ."
+      C: "Lượng token thấp, nên token đầu ra không phải ràng buộc."
+      D: "Áp lực token đầu vào sẽ hiển thị lượng token lớn."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-012"
+    stem: "Một job hàng đêm tóm tắt 200.000 tài liệu lưu trữ cạnh tranh với sản phẩm chat trực tiếp cho giới hạn tốc độ, và không ai chờ kết quả tóm tắt. Job nên được đặt ở đâu?"
+    options:
+      - "Một cache riêng lưu mỗi bản tóm tắt sau khi được tạo."
+      - "Một model nhỏ hơn trên endpoint trực tiếp vào buổi trưa."
+      - "Cùng endpoint trực tiếp, nhưng với header ưu tiên thấp hơn."
+      - "Message Batches API, không đồng bộ và rẻ hơn 50%."
+    correct: [D]
+    explanation: "Công việc hàng loạt mà không ai chờ đang ở làn sai khi cạnh tranh với lưu lượng trực tiếp. Message Batches API không đồng bộ và tốn ít hơn một nửa chi phí."
+    why_not:
+      A: "Cache đầu ra không giúp một lần chạy hàng loạt đơn lẻ đến đúng làn."
+      B: "Thay đổi model không loại bỏ sự cạnh tranh cho giới hạn trực tiếp."
+      C: "Hướng dẫn không mô tả header ưu tiên để chia sẻ giới hạn trực tiếp."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-013"
+    stem: "Việc nhập dữ liệu của một tenant làm tăng đột biến lượng request và cạn kiệt hạn ngạch mà mọi tenant dùng chung, khiến cuộc gọi của các tenant khác thất bại. Thiết kế nào giải quyết nguyên nhân?"
+    options:
+      - "Chuyển sang tier nhanh hơn cho tất cả tenant trong quá trình nhập, để mỗi cuộc gọi hoàn thành nhanh hơn."
+      - "Tăng số lần retry toàn cục, để client có thể vượt qua đột biến của tenant đang nhập."
+      - "Hạn ngạch, hàng đợi, và workspace riêng cho từng tenant để đột biến của một tenant không thể dùng dung lượng của mọi người."
+      - "Yêu cầu tenant đang nhập chia dữ liệu thành các file nhỏ hơn và nhập sau."
+    correct: [C]
+    explanation: "Cô lập là đòn bẩy khi đột biến của một tenant cạn kiệt hạn ngạch của mọi người: hạn ngạch, hàng đợi, và workspace riêng cho từng tenant."
+    why_not:
+      A: "Tier nhanh hơn không tạo ra sự cô lập giữa các tenant."
+      B: "Nhiều lần retry thêm tải trong đột biến."
+      D: "Yêu cầu tenant tự điều chỉnh hành vi di chuyển vấn đề mà không ngăn chặn nó."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-014"
+    stem: "Một ingestion service chấp nhận công việc nhanh hơn khả năng gọi model, nên các request thất bại ngẫu nhiên khi đạt giới hạn. Pattern production nào phù hợp?"
+    options:
+      - "Xếp hàng với backpressure: chấp nhận công việc theo tốc độ bạn có thể phục vụ và báo hiệu 'chậm lại' cho upstream."
+      - "Xóa hạn ngạch riêng của service để nó không bị giới hạn trong các đợt công việc đến."
+      - "Cache mỗi request thất bại và phát lại tất cả cùng lúc lúc nửa đêm mỗi ngày."
+      - "Nhân đôi mỗi request vài lần để tăng cơ hội thành công trước giới hạn."
+    correct: [A]
+    explanation: "Hướng dẫn đặt tên xếp hàng với backpressure: chấp nhận công việc theo tốc độ bạn có thể phục vụ, báo hiệu upstream thay vì thất bại ngẫu nhiên."
+    why_not:
+      B: "Hạn ngạch được đặt bởi nhà cung cấp và không thể đơn giản bị xóa bởi service."
+      C: "Phát lại lỗi muộn không báo hiệu upstream chậm lại."
+      D: "Nhân đôi request tăng tải trước giới hạn."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-015"
+    stem: "Một công ty chạy staging và production trên cùng một API workspace. Bài kiểm tra tải staging tiêu thụ hầu hết giới hạn tốc độ và giới hạn chi tiêu trong giờ cao điểm production. Cấu trúc nào được khuyến nghị?"
+    options:
+      - "Cho staging một model khác để token của nó được tính riêng so với giới hạn."
+      - "Chạy bài kiểm tra tải staging chỉ trong giờ thấp điểm production, theo thỏa thuận giữa các nhóm."
+      - "Workspace riêng biệt cho từng môi trường hoặc sản phẩm, để giới hạn và giới hạn chi tiêu áp dụng cho từng cái."
+      - "Gắn tag request staging trong log và xem lại phần dùng staging mỗi tuần."
+    correct: [C]
+    explanation: "Workspace riêng biệt cho từng môi trường hoặc sản phẩm cho phép giới hạn và giới hạn chi tiêu áp dụng cho từng cái."
+    why_not:
+      A: "Model khác không cho staging giới hạn riêng."
+      B: "Lên lịch dựa vào kỷ luật thay vì cô lập."
+      D: "Gắn tag xác định nguyên nhân sau thực tế nhưng không cô lập giới hạn."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-016"
+    stem: "Một nhóm để lộ remote MCP server cho nhiều khách hàng bên ngoài với một URL dùng chung và không có thông tin xác thực, vì nó chỉ 'chỉ đọc'. Thay đổi nào hướng dẫn yêu cầu?"
+    options:
+      - "Một URL dài hơn, khó đoán hơn cho server chỉ được chia sẻ với khách hàng."
+      - "Xem xét thủ công hàng tuần về những khách hàng nào xuất hiện trong log truy cập server."
+      - "Ghi chú trong system prompt yêu cầu các agent client không lạm dụng tool chỉ đọc của server."
+      - "Xác thực thực sự như OAuth hoặc scoped token, cộng với giám sát như bất kỳ service production nào."
+    correct: [D]
+    explanation: "Remote MCP server cần xác thực thực sự (OAuth hoặc scoped token), versioning, và giám sát như bất kỳ service production nào."
+    why_not:
+      A: "URL khó đoán không phải xác thực."
+      B: "Xem xét log thủ công phát hiện lạm dụng sau đó và không kiểm soát truy cập."
+      C: "Ghi chú trong prompt không phải ranh giới có thể thực thi."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-017"
+    stem: "Trường phản hồi của một MCP tool được đổi tên từ `customer_id` thành `account_id` trong một bản phát hành thông thường, và một số agent client bị hỏng. Thực hành nào đã bị thiếu?"
+    options:
+      - "Cache schema tool, để client tái sử dụng tên trường cũ."
+      - "Versioning của tool và schema, vì một trường được đổi tên là thay đổi phá vỡ cho mọi client."
+      - "Cửa sổ context lớn hơn cho các client, để chúng có thể giữ cả hai tên trường."
+      - "Nhiều tool hơn được đăng ký trên server, để client có thể chọn cái nào vẫn hoạt động."
+    correct: [B]
+    explanation: "Hướng dẫn coi trường được đổi tên là thay đổi phá vỡ cho mọi client và yêu cầu versioning tool và schema."
+    why_not:
+      A: "Caching không có tác dụng đối với tính tương thích."
+      C: "Kích thước cửa sổ không liên quan đến thay đổi schema."
+      D: "Thêm tool không bảo vệ client khỏi trường đã thay đổi."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-018"
+    stem: "Một nhóm muốn chuyển sang phiên bản model mới hơn vào tháng tới. Bước nào hướng dẫn đặt trước khi chuyển đổi?"
+    options:
+      - "Kiểm tra việc migration với regression suite để phát hiện thay đổi hành vi phá vỡ."
+      - "Hỏi người dùng họ thích model nào qua khảo sát trong ứng dụng."
+      - "Chạy luân phiên model cũ và mới trên mỗi request."
+      - "Chuyển tất cả lưu lượng vào ngày phát hành và theo dõi phàn nàn."
+    correct: [A]
+    explanation: "Việc migration phiên bản model được kiểm tra với regression suite để phát hiện thay đổi hành vi phá vỡ trước khi chuyển đổi."
+    why_not:
+      B: "Sở thích người dùng không phải kiểm tra regression."
+      C: "Chạy luân phiên trên mỗi request khiến lỗi khó quy kết và không phải rollout dần dần."
+      D: "Chuyển đổi trước rồi theo dõi phàn nàn bỏ qua kiểm tra trước phát hành."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-019"
+    stem: "Một cập nhật prompt được phát hành đến tất cả người dùng cùng lúc và làm giảm chất lượng câu trả lời cho một phân khúc khách hàng quan trọng. Phiên bản trước không được giữ lại. Thực hành phát hành nào đã hạn chế thiệt hại?"
+    options:
+      - "Postmortem được lên lịch vào cuối quý, sau khi dữ liệu được xem xét."
+      - "Rollout dần dần cho một phần nhỏ lưu lượng trước, với đường dẫn rollback nhanh."
+      - "Thông báo cho người dùng rằng prompt đã được cập nhật và có thể hoạt động khác đi."
+      - "Prompt dài hơn để bao phủ nhiều phân khúc khách hàng và trường hợp biên hơn."
+    correct: [B]
+    explanation: "Cập nhật prompt được versioning và phát hành như code: một phần nhỏ lưu lượng trước trong khi theo dõi chất lượng và chi phí, với rollback nhanh."
+    why_not:
+      A: "Postmortem muộn không hạn chế thiệt hại hiện tại."
+      C: "Thông báo cho người dùng biết thông tin nhưng không giảm bán kính nổ."
+      D: "Độ dài không phải biện pháp kiểm soát phát hành."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-020"
+    stem: "Một research assistant trả lời các câu hỏi nhiều bước mang tính khám phá trên một corpus thay đổi liên tục, và độ chính xác quan trọng hơn độ trễ. Cách tiếp cận retrieval nào phù hợp?"
+    options:
+      - "Tra cứu từ khóa cố định không có reranking."
+      - "Retrieval chỉ từ kiến thức training của model."
+      - "RAG pipeline với index được xây dựng lại một lần mỗi quý."
+      - "Tìm kiếm agentic với tool."
+    correct: [D]
+    explanation: "Tìm kiếm agentic với tool phù hợp với các câu hỏi nhiều bước mang tính khám phá, corpus thay đổi liên tục, và độ chính xác hơn độ trễ."
+    why_not:
+      A: "Tra cứu từ khóa đơn không hỗ trợ khám phá nhiều bước."
+      B: "Kiến thức training không được căn cứ trong corpus trực tiếp."
+      C: "Index cũ phù hợp với corpus ổn định, không phải corpus thay đổi liên tục."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-021"
+    stem: "Một bot help-center trả lời các câu hỏi tra cứu trên một tập bài viết rất lớn, ổn định và có ngân sách độ trễ chặt chẽ. Cách tiếp cận nào hướng dẫn ưa thích?"
+    options:
+      - "Một prompt chứa mọi bài viết đầy đủ."
+      - "Tìm kiếm agentic phát ra nhiều cuộc gọi tool tuần tự mỗi câu hỏi."
+      - "RAG pipeline gồm chunk, embed, index, và retrieve."
+      - "Model được fine-tune được đào tạo lại sau mỗi lần chỉnh sửa bài viết."
+    correct: [C]
+    explanation: "RAG pipeline được ưa thích cho corpus lớn, câu hỏi dạng tra cứu, và độ trễ chặt chẽ."
+    why_not:
+      A: "Corpus rất lớn sẽ không vừa trong một prompt."
+      B: "Nhiều cuộc gọi tuần tự mâu thuẫn với ngân sách độ trễ chặt chẽ."
+      D: "Đào tạo lại mỗi lần chỉnh sửa không phải cách tiếp cận hướng dẫn mô tả."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-022"
+    stem: "Một parts-lookup assistant phải xử lý các truy vấn kết hợp số bộ phận chính xác với mô tả ngôn ngữ tự nhiên, và nhiều kết quả là kết quả gần đúng. Thiết kế retrieval nào phù hợp nhất?"
+    options:
+      - "Tìm kiếm từ khóa kết hợp ngữ nghĩa, theo sau là re-ranking."
+      - "System prompt dài hơn liệt kê các số bộ phận phổ biến."
+      - "Chỉ tìm kiếm ngữ nghĩa, vì embedding nắm bắt tốt số bộ phận."
+      - "Chỉ tìm kiếm từ khóa, không có re-ranking các kết quả gần đúng."
+    correct: [A]
+    explanation: "Tìm kiếm từ khóa kết hợp ngữ nghĩa, rồi re-ranking, phù hợp với định danh chính xác kết hợp ngôn ngữ tự nhiên và nhiều kết quả gần đúng."
+    why_not:
+      B: "Danh sách tĩnh trong prompt không mở rộng được với catalog."
+      C: "Tìm kiếm chỉ ngữ nghĩa thường bỏ sót định danh chính xác."
+      D: "Tìm kiếm chỉ từ khóa bỏ sót ý định ngôn ngữ tự nhiên và để lại kết quả gần đúng không được xếp hạng."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-023"
+    stem: "Một hệ thống Q&A có căn cứ trả về câu trả lời sai. Trace cho thấy đoạn văn đúng đã được retrieval và xếp hạng đầu tiên, nhưng câu trả lời lại mâu thuẫn với nó. Giai đoạn nào đã thất bại?"
+    options:
+      - "Xây dựng truy vấn, vì truy vấn cho đoạn văn đó được xây dựng kém."
+      - "Tạo sinh hoặc grounding, vì đoạn văn đúng có mặt nhưng không được dùng."
+      - "Re-ranking, vì nó đã loại bỏ đoạn văn đúng khỏi các ứng viên."
+      - "Retrieval, vì các ứng viên đúng không được trả về cho model."
+    correct: [B]
+    explanation: "Câu trả lời sai khi đoạn văn đúng đã được retrieval là thất bại tạo sinh hoặc grounding, theo chuẩn đoán từng giai đoạn của hướng dẫn."
+    why_not:
+      A: "Đoạn văn được retrieval đúng, nên truy vấn đủ tốt."
+      C: "Đoạn văn được xếp hạng đầu tiên, nên re-ranking đã giữ nó lại."
+      D: "Các ứng viên đúng đã được trả về."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-024"
+    stem: "Một legal assistant đôi khi bịa ra câu trả lời khi tài liệu của nó không bao phủ câu hỏi. Thực hành grounding nào hướng dẫn khuyến nghị?"
+    options:
+      - "Xóa trích dẫn để câu trả lời ngắn gọn, và hướng dẫn model luôn nghe có vẻ tự tin."
+      - "Yêu cầu model tự đánh giá độ tin cậy và hiển thị con số đó cho người dùng bên cạnh mỗi câu trả lời."
+      - "Lấy thêm nhiều chunk hơn cho mọi câu hỏi, bất kể mức độ liên quan của từng chunk."
+      - "Trích dẫn nguồn, cho phép 'tài liệu không bao phủ điều này' là câu trả lời hợp lệ, và công khai các tín hiệu độ tin cậy dựa trên retrieval."
+    correct: [D]
+    explanation: "Hướng dẫn khuyến nghị trích dẫn nguồn, khai báo sự không chắc chắn là câu trả lời được phép, và công khai các tín hiệu như điểm retrieval và phạm vi trích dẫn thay vì tự đánh giá của model."
+    why_not:
+      A: "Xóa trích dẫn loại bỏ dấu vết đoạn văn mà grounding dựa vào."
+      B: "Độ tin cậy tự đánh giá là tín hiệu hướng dẫn khuyên nên tránh, thay vào đó nên dùng điểm retrieval và phạm vi trích dẫn."
+      C: "Chunk không liên quan thêm vào không làm hệ thống thừa nhận thiếu phạm vi bao phủ."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-025"
+    stem: "Một hệ thống retrieval trả về mười chunk gần đúng, và câu trả lời thường dùng sai chunk. Nhóm lên kế hoạch tăng số lượng chunk được lấy lên ba mươi. Tại sao điều này có thể thất bại?"
+    options:
+      - "Lấy thêm chunk thêm nhiễu cho vấn đề độ chính xác; re-ranking mới giải quyết được."
+      - "Chunk được lấy không bao giờ hiển thị với model, nên thêm nhiều cái không có tác dụng."
+      - "Lấy thêm chunk chỉ hoạt động khi corpus nhỏ và không có kết quả gần đúng."
+      - "Nhiều chunk hơn giảm chi phí context cho mỗi request, điều này cũng cải thiện độ chính xác."
+    correct: [A]
+    explanation: "Lấy thêm chunk cho vấn đề độ chính xác là anti-pattern được liệt kê. Re-ranking mới giữ lại các ứng viên tốt nhất."
+    why_not:
+      B: "Chunk được lấy là thứ model thấy."
+      C: "Kích thước corpus không phải lý do được nêu."
+      D: "Nhiều chunk hơn tăng chi phí context."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-026"
+    stem: "Một nhóm chia một đường dẫn retry catch-all thành xử lý theo từng lớp. Chọn HAI lớp lỗi mà retry không thay đổi không nên được dùng."
+    options:
+      - "Lỗi 429 `rate_limit_error` có giá trị `retry-after`."
+      - "Lỗi 400 `invalid_request_error` gây ra bởi trường bị định dạng sai."
+      - "Lỗi 500 `api_error` xuất hiện một lần."
+      - "Lỗi 529 `overloaded_error` kéo dài vài giây."
+      - "Phản hồi `stop_reason: \"refusal\"` với HTTP 200."
+    correct: [B, E]
+    explanation: "Lỗi 400 là lỗi của chính bạn và phải được sửa, còn từ chối cần đường dẫn xử lý an toàn. Không cái nào là ứng viên retry mù quáng. 429, 529, và 500 là các lớp dung lượng hoặc tạm thời với backoff."
+    why_not:
+      A: "Lỗi 429 được retry sau khi backoff."
+      C: "500 một lần là lỗi tạm thời xử lý với backoff."
+      D: "529 được retry với backoff và jitter."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-027"
+    stem: "Một service gặp lỗi 429 token đầu vào do các hướng dẫn lặp dài và context được retrieval lớn. Chọn HAI hành động giảm áp lực lên giới hạn đó."
+    options:
+      - "Tăng `max_tokens` trên mỗi request để có thêm chỗ."
+      - "Cache tiền tố lặp lại lớn, vì đọc cache không được tính vào giới hạn đầu vào trên hầu hết các model."
+      - "Cắt bớt context được gửi với mỗi request."
+      - "Retry mỗi lỗi 429 ngay lập tức mà không chờ."
+      - "Thêm nhiều worker đồng thời hơn để gửi request nhanh hơn."
+    correct: [B, C]
+    explanation: "Khi ràng buộc là token đầu vào với tiền tố lặp lại lớn, caching và cắt bớt context là các đòn bẩy."
+    why_not:
+      A: "`max_tokens` liên quan đến đầu ra, không phải giới hạn đầu vào."
+      D: "Retry ngay lập tức bỏ qua backoff và thêm tải."
+      E: "Nhiều worker gửi nhiều token hơn mỗi phút và làm tệ hơn lỗi 429."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-028"
+    stem: "Một nhóm lên kế hoạch phát hành prompt mới cho customer-facing assistant. Chọn HAI thực hành phù hợp với cách hướng dẫn nói cập nhật prompt nên được phát hành."
+    options:
+      - "Versioning prompt và gửi một phần nhỏ lưu lượng đến nó trước."
+      - "Chỉ phát hành vào thứ Sáu để lưu lượng cuối tuần kiểm tra nó."
+      - "Thay thế prompt production ngay chỗ và không giữ bản cũ."
+      - "Thông báo thay đổi cho người dùng và chờ ticket hỗ trợ."
+      - "Theo dõi chất lượng và chi phí trong quá trình rollout và giữ đường dẫn rollback nhanh."
+    correct: [A, E]
+    explanation: "Prompt được versioning và phát hành như code với rollout dần dần trong khi theo dõi chất lượng và chi phí, và với đường dẫn rollback nhanh."
+    why_not:
+      B: "Thời điểm phát hành vào cuối tuần không phải thực hành của hướng dẫn."
+      C: "Không có bản cũ thì không có rollback."
+      D: "Ticket là tín hiệu muộn và không đầy đủ so với rollout được giám sát."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-029"
+    stem: "Một công ty thêm model và khu vực fallback vào tích hợp Claude của mình. Chọn HAI bước giúp fallback sử dụng được trong sự cố."
+    options:
+      - "Giả định fallback hỗ trợ mọi tính năng mà request chính dùng."
+      - "Chỉ cấu hình fallback sau khi xảy ra sự cố đầu tiên."
+      - "Vô hiệu hóa circuit breaker để failover chỉ xảy ra sau khi tất cả lần retry thất bại."
+      - "Kiểm tra đường dẫn fallback bằng cùng request mà đường chính xử lý."
+      - "Duy trì tính tương đương cấu hình, với cùng cài đặt model, tool, và giới hạn ở mọi nơi request đến."
+    correct: [D, E]
+    explanation: "Fallback phải tôn trọng tính tương đương tính năng: kiểm tra chúng với cùng request, và duy trì tính tương đương cấu hình trên các nền tảng."
+    why_not:
+      A: "Giả định tính tương đương là bẫy fallback chưa được kiểm tra."
+      B: "Fallback được cấu hình trong sự cố là chưa được kiểm tra."
+      C: "Circuit breaker giúp tránh timeout chồng chất và tăng tốc failover."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-030"
+    stem: "Một tổ chức vận hành production MCP server được nhiều agent sử dụng. Chọn HAI thực hành hướng dẫn liệt kê để vận hành chúng an toàn."
+    options:
+      - "Bỏ qua giám sát, vì server chỉ trả về dữ liệu."
+      - "Chia sẻ một token quản trị viên cho tất cả client."
+      - "Xác thực bằng OAuth hoặc scoped token thay vì endpoint mở."
+      - "Versioning tool và schema để thay đổi không phá vỡ mọi client."
+      - "Đổi tên trường tự do, vì client tự động thích nghi."
+    correct: [C, D]
+    explanation: "Remote MCP server cần xác thực thực sự, versioning tool và schema, và giám sát như bất kỳ service production nào."
+    why_not:
+      A: "Hướng dẫn nói giám sát MCP server như bất kỳ service production nào."
+      B: "Token quản trị viên dùng chung không phải xác thực có phạm vi."
+      E: "Trường được đổi tên là thay đổi phá vỡ cho mọi client."
+    source: "2.3 Production MCP and change management"
