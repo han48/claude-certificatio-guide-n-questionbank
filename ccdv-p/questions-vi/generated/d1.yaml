@@ -1,0 +1,396 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "Một supervisor agent điều phối mười hai worker nghiên cứu và mỗi worker trả về toàn bộ bản ghi thô của mình. Sau vài vòng, supervisor mất dấu các phát hiện trước đó và chất lượng tổng hợp giảm xuống. Thay đổi tốt nhất là gì?"
+    options:
+      - "Chạy tuần tự mười hai worker để kết quả đến theo từng lô nhỏ hơn."
+      - "Hướng dẫn supervisor trong prompt bỏ qua các chi tiết worker mà nó cho là không quan trọng."
+      - "Yêu cầu mỗi worker trả về bản tóm tắt gọn của kết quả, và lưu đầu ra thô vào bộ nhớ."
+      - "Chuyển supervisor sang model có cửa sổ context lớn hơn để mọi bản ghi đều vừa."
+    correct: [C]
+    explanation: "Context của supervisor đang bị lấp đầy bởi đầu ra thô của worker. Hướng dẫn chỉ ra cần trả về các bản tóm tắt gọn để supervisor giữ được không gian cho việc lên kế hoạch và tổng hợp."
+    why_not:
+      A: "Điều phối tuần tự thay đổi thời điểm, không thay đổi lượng đầu ra thô đến với supervisor."
+      B: "Một chỉ dẫn trong prompt không loại bỏ token khỏi context; đầu ra thô vẫn còn đó."
+      D: "Cửa sổ lớn hơn chỉ dời vách giới hạn thay vì quản lý những gì lấp đầy context."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-002"
+    stem: "Một supervisor báo cáo 'không tìm thấy hợp đồng phù hợp' cho một khách hàng. Trace cho thấy một worker đã hết thời gian chờ và trả về kết quả rỗng mà supervisor chấp nhận như một câu trả lời bình thường. Thay đổi thiết kế nào giải quyết nguyên nhân gốc rễ?"
+    options:
+      - "Yêu cầu supervisor chạy mỗi worker hai lần và giữ câu trả lời nào dài hơn."
+      - "Thêm bước cuối cùng để supervisor diễn đạt lại câu trả lời cho nghe kém chắc chắn hơn."
+      - "Tăng thời gian chờ của worker để timeout xảy ra ít hơn trong quá trình vận hành bình thường."
+      - "Định nghĩa một hợp đồng bàn giao tường minh, trong đó worker báo cáo lỗi rõ ràng khác với kết quả rỗng."
+    correct: [D]
+    explanation: "Hướng dẫn chỉ ra worker âm thầm thất bại và supervisor xử lý kết quả rỗng như 'không tìm thấy gì'. Mỗi lần bàn giao cần một hợp đồng bao gồm những gì đầu vào, những gì trả về, và cách báo cáo lỗi."
+    why_not:
+      A: "Chạy hai lần tăng gấp đôi chi phí và vẫn không phân biệt được lỗi với kết quả rỗng."
+      B: "Diễn đạt lại bằng ngôn ngữ dè dặt hơn không khắc phục việc đọc sai kết quả của worker."
+      C: "Giảm timeout không đồng nghĩa với việc supervisor có thể phân biệt lỗi với kết quả rỗng."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-003"
+    stem: "Hai worker lập trình song song, cả hai được xem như độc lập, cùng ghi đè lên một file cấu hình và một cái xóa mất thay đổi của cái kia. Việc điều phối nên được sửa như thế nào?"
+    options:
+      - "Xem các tác vụ là phụ thuộc: giao quyền sở hữu file cho một worker hoặc chạy tuần tự."
+      - "Cấp cho mỗi worker cửa sổ context lớn hơn để nó nhớ nội dung file tốt hơn."
+      - "Thêm cơ chế retry để worker bị mất ghi đơn giản chạy lại cho đến khi thành công."
+      - "Cho phép cả hai worker tiếp tục ghi và để supervisor chọn file mới hơn."
+    correct: [A]
+    explanation: "Hướng dẫn liệt kê phụ thuộc ẩn giữa các tác vụ 'độc lập' và hai worker cùng chỉnh sửa cùng một tài nguyên là lỗi điển hình giữa các agent. Cách khắc phục là nhận ra phụ thuộc và chỉ định một chủ sở hữu duy nhất hoặc một thứ tự."
+    why_not:
+      B: "Cửa sổ lớn hơn không ngăn hai worker ghi vào cùng một tài nguyên."
+      C: "Retry có thể ghi đè lại thay đổi của worker kia và không loại bỏ tài nguyên dùng chung."
+      D: "Chọn file mới hơn loại bỏ công việc của một worker và chỉ là quy tắc hợp nhất mà không thực sự hợp nhất."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-004"
+    stem: "Một orchestrator phân tán công việc đến tám worker. Một worker hết thời gian chờ, và orchestrator phản ứng bằng cách chạy lại tất cả tám, nhân đôi chi phí cho yêu cầu đó. Thay vào đó nó nên làm gì?"
+    options:
+      - "Chờ vô thời hạn worker chậm để không bao giờ cần retry."
+      - "Chỉ retry subtask của worker bị lỗi, và báo cáo lỗi nếu vẫn không thành công."
+      - "Bỏ subtask của worker chậm và trình bày bảy kết quả còn lại như đã hoàn chỉnh."
+      - "Hủy toàn bộ yêu cầu và yêu cầu người dùng gửi lại sau."
+    correct: [B]
+    explanation: "Retry toàn bộ fan-out vì một worker hết thời gian chờ là lỗi điều phối được đặt tên. Chỉ retry lần bàn giao bị lỗi, và báo cáo lỗi qua hợp đồng nếu nó tiếp tục thất bại."
+    why_not:
+      A: "Chờ không giới hạn đổi một lỗi lấy một tình trạng treo vô thời hạn."
+      C: "Trình bày kết quả một phần như đã hoàn chỉnh lặp lại vấn đề âm thầm thất bại."
+      D: "Hủy bỏ làm mất bảy kết quả tốt và đẩy vấn đề lên người dùng."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-005"
+    stem: "Một workflow yêu cầu người dùng phê duyệt mỗi trong số mười bốn bước của nó. Người review đã bắt đầu phê duyệt mọi thứ mà không đọc, kể cả bước thực hiện hoàn tiền cho khách hàng. Thiết kế nào tốt hơn?"
+    options:
+      - "Giữ phê duyệt ở mọi bước nhưng rút ngắn văn bản hiển thị cho mỗi reviewer."
+      - "Xóa tất cả phê duyệt và dựa vào nhật ký kiểm toán để phát hiện lỗi sau đó."
+      - "Thêm reviewer thứ hai cho mỗi bước để mỗi lần phê duyệt được kiểm tra kép."
+      - "Yêu cầu phê duyệt chỉ trước bước quan trọng, không thể hoàn tác như bước hoàn tiền."
+    correct: [D]
+    explanation: "Hướng dẫn chỉ ra phê duyệt ở mọi bước dẫn đến mệt mỏi phê duyệt, và không phê duyệt ở bước không thể hoàn tác là lỗi ngược lại. Đặt cổng kiểm soát ở nơi hành động không thể hoàn tác."
+    why_not:
+      A: "Văn bản ngắn hơn không giảm số lượng phê duyệt, và sự mệt mỏi vẫn còn."
+      B: "Ghi nhật ký sau thực tế không ngăn được một khoản hoàn tiền không thể hoàn tác."
+      C: "Thêm reviewer ở mọi bước làm tăng sự mệt mỏi vốn gây ra tình trạng phê duyệt không đọc."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-006"
+    stem: "Một supervisor chuyển toàn bộ lịch sử cuộc hội thoại, bao gồm cả dữ liệu tài khoản khách hàng, đến một subagent chỉ cần định dạng một khoảng thời gian. Chi phí token cao và dữ liệu tài khoản xuất hiện trong nhật ký của subagent. Điều gì cần thay đổi?"
+    options:
+      - "Chỉ cung cấp cho subagent những đầu vào mà tác vụ của nó cần, và để nó trả về kết quả."
+      - "Gộp tác vụ của subagent vào supervisor để không có sự phân công nào diễn ra."
+      - "Tiếp tục chuyển toàn bộ lịch sử nhưng tắt ghi nhật ký cho subagent."
+      - "Nén lịch sử trước khi chuyển để subagent nhận ít token hơn."
+    correct: [A]
+    explanation: "Phân công với cô lập context có nghĩa là subagent chỉ nhận những gì tác vụ của nó cần. Chia sẻ quá nhiều tốn token và làm rò rỉ dữ liệu."
+    why_not:
+      B: "Loại bỏ việc phân công là một thiết kế lại từ bỏ sự cô lập thay vì áp dụng nó."
+      C: "Tắt nhật ký che giấu rò rỉ nhưng vẫn giữ việc chia sẻ quá nhiều và chi phí của nó."
+      D: "Nén vẫn chia sẻ dữ liệu mà subagent không cần."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-007"
+    stem: "Một agent onboarding chạy lâu gặp sự cố sau khi gửi email chào mừng. Khi khởi động lại từ checkpoint cuối, nó gửi lại cùng email đó. Thuộc tính nào đang thiếu?"
+    options:
+      - "Ngân sách đầu ra lớn hơn để agent có thể hoàn thành bước trước khi gặp sự cố."
+      - "Các bước idempotent, để bước được tiếp tục mà đã chạy không lặp lại tác dụng phụ của nó."
+      - "API key tồn tại lâu hơn để agent có thể kết nối lại sau sự cố."
+      - "Cửa sổ lớn hơn để agent nhớ rằng nó đã gửi email rồi."
+    correct: [B]
+    explanation: "Khả năng tiếp tục cần các bước idempotent: một bước được tiếp tục mà đã chạy không được thực hiện tác dụng phụ của nó lần thứ hai."
+    why_not:
+      A: "Ngân sách đầu ra không gây ra hay ngăn chặn email bị gửi lại sau khi khởi động lại."
+      C: "Thời gian tồn tại của thông tin xác thực không liên quan đến tác dụng phụ bị lặp lại."
+      D: "Bộ nhớ trong cửa sổ không tồn tại qua lần khởi động lại tiến trình; trạng thái bền vững mới có thể."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-008"
+    stem: "Một agent chạy lâu lưu trữ các thinking block thô trong checkpoint của nó. Sau khi nhóm nâng cấp lên phiên bản model mới, việc tiếp tục từ các checkpoint đó thất bại hoặc hoạt động bất thường. Thay vào đó các checkpoint nên chứa gì?"
+    options:
+      - "Chỉ tin nhắn người dùng cuối cùng, vì mọi thứ khác có thể tái tạo được."
+      - "Các thinking block giống nhau, được mã hóa lại theo định dạng mới hơn trước khi nâng cấp."
+      - "Trạng thái đã ghi lại và bản tóm tắt về những gì đã làm và những gì tiếp theo."
+      - "Bản sao phiên bản trọng số của model để có thể tải lại model cũ."
+    correct: [C]
+    explanation: "Thinking block gắn liền với model và cuộc hội thoại đã tạo ra chúng và không thể chuyển qua các phiên bản. Trạng thái đã ghi lại và các bản tóm tắt của bạn thì có thể."
+    why_not:
+      A: "Bỏ tất cả tiến trình có nghĩa là agent bắt đầu lại thay vì tiếp tục."
+      B: "Mã hóa lại không thay đổi việc thinking block bị ràng buộc với model đã tạo ra chúng."
+      D: "Ghim vào model cũ không phải điều checkpoint có thể làm và bỏ qua thay đổi phiên bản."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-009"
+    stem: "Một trợ lý lập trình đưa ra các quyết định kiến trúc qua nhiều session, nhưng mỗi session mới hành xử như thể không biết gì về chúng. Các quyết định chỉ có trong các bản ghi trước. Cách khắc phục đúng là gì?"
+    options:
+      - "Nâng mức độ nỗ lực để agent suy luận lại về các quyết định."
+      - "Yêu cầu người dùng nhắc lại các quyết định trước ở đầu mỗi session."
+      - "Nạp toàn bộ bản ghi trước vào context của session tiếp theo."
+      - "Ghi các quyết định bền vững vào bộ nhớ mà agent đọc khi khởi động."
+    correct: [D]
+    explanation: "Hướng dẫn chỉ ra các sự kiện và quyết định bền vững được lưu vào bộ nhớ được đọc khi khởi động, và bản ghi cuộc hội thoại không phải hệ thống bộ nhớ."
+    why_not:
+      A: "Nỗ lực suy luận không thể khôi phục thông tin không có trong context."
+      B: "Đẩy công việc lên người dùng không phải kiến trúc bộ nhớ."
+      C: "Phát lại bản ghi lấp đầy context bằng nội dung vô ích và không mở rộng được."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-010"
+    stem: "Dữ liệu chi phí và trace cho thấy một research agent đi theo cùng ba đường dẫn tool trong 96% yêu cầu, với chi phí và phương sai ở mức agent. Hướng dẫn gợi ý gì?"
+    options:
+      - "Chuyển lưu lượng đó sang workflow cố định và giữ agent cho các trường hợp hiếm gặp đa dạng."
+      - "Tăng ngân sách token của agent để nó có thể hoàn thành các đường dẫn đó nhanh hơn."
+      - "Thêm nhiều tool hơn để agent có thể khám phá các đường dẫn bổ sung trong mỗi yêu cầu."
+      - "Giữ nguyên thiết kế, vì agent luôn tốt hơn workflow."
+    correct: [A]
+    explanation: "Chuyển agent sang workflow khi dữ liệu chi phí và độ tin cậy cho thấy nó luôn đi theo cùng vài đường dẫn, với giá agent và phương sai agent."
+    why_not:
+      B: "Ngân sách lớn hơn không thay đổi việc các đường dẫn luôn giống nhau."
+      C: "Thêm tool mở rộng sự đa dạng mà dữ liệu cho thấy không được sử dụng."
+      D: "Hướng dẫn gắn quyết định với bằng chứng sản xuất, không phải sở thích cố định."
+    source: "1.3 Architecture selection at scale"
+
+  - id: "g-d1-011"
+    stem: "Một workflow hóa đơn theo đường cố định đạt điểm tốt trên tập kiểm thử, nhưng dữ liệu chất lượng sản xuất cho thấy nó thất bại trên nhiều bố cục đầu vào mà nó chưa được thiết kế cho. Bằng chứng chỉ ra điều gì?"
+    options:
+      - "Hạ ngưỡng chất lượng để các bố cục đó được tính là lỗi chấp nhận được."
+      - "Thêm nhiều nhánh được hard-code cho mỗi bố cục mới khi người dùng báo cáo."
+      - "Chuyển sang agent có thể thích nghi các bước của nó với sự đa dạng của đầu vào thực tế."
+      - "Thay model bằng model có cửa sổ context lớn hơn."
+    correct: [C]
+    explanation: "Chuyển workflow sang agent khi dữ liệu chất lượng cho thấy đường cố định không xử lý được sự đa dạng của đầu vào thực tế."
+    why_not:
+      A: "Hạ ngưỡng che giấu bằng chứng thay vì hành động theo nó."
+      B: "Nhánh vô tận là cách tiếp cận đường cố định mà dữ liệu chất lượng cho thấy đang thất bại."
+      D: "Kích thước cửa sổ không phải vấn đề; đường dẫn quá cứng nhắc."
+    source: "1.3 Architecture selection at scale"
+
+  - id: "g-d1-012"
+    stem: "Năm nhóm trong một công ty mỗi nhóm viết vòng lặp agent riêng với hành vi tracing, retry và phê duyệt khác nhau. Các sự cố khó so sánh giữa các nhóm. Hướng dẫn khuyến nghị quyết định nào ở cấp tổ chức?"
+    options:
+      - "Cho mỗi nhóm giữ thiết kế của mình, và so sánh các sự cố qua một bảng tính dùng chung."
+      - "Chuẩn hóa harness agent và các pattern tái sử dụng để các nhóm không giải quyết cùng vấn đề theo cách khác nhau."
+      - "Viết lại mọi agent thành một prompt duy nhất để không cần vòng lặp."
+      - "Yêu cầu mọi nhóm sử dụng model lớn nhất hiện có để giảm biến động."
+    correct: [B]
+    explanation: "Các quyết định ở cấp nhóm bao gồm chuẩn hóa harness agent (vòng lặp tùy chỉnh, Agent SDK, hoặc Managed Agents), framework nào, và các pattern tái sử dụng, để mỗi nhóm không giải quyết tracing, retry và phê duyệt theo cách riêng."
+    why_not:
+      A: "Bảng tính ghi lại sự không nhất quán mà không loại bỏ nó."
+      C: "Một prompt duy nhất không thể thay thế việc gọi tool, tracing và phê duyệt."
+      D: "Kích thước model không giải quyết hành vi harness khác nhau."
+    source: "1.3 Architecture selection at scale"
+
+  - id: "g-d1-013"
+    stem: "Một vòng lặp agent nặng tool đã chạy 80 lượt. Phần lớn context là các kết quả tìm kiếm và đọc file cũ mà agent không còn cần. Kỹ thuật nào phù hợp nhất?"
+    options:
+      - "Programmatic tool calling cho mọi lần tìm kiếm trong tương lai trong vòng lặp."
+      - "Context editing, xóa các kết quả tool cũ vượt ngưỡng."
+      - "Tin nhắn system giữa cuộc hội thoại nhắc lại các kết quả trước đó."
+      - "Compaction toàn bộ lịch sử thành một bản tóm tắt tường thuật duy nhất."
+    correct: [B]
+    explanation: "Context editing phù hợp với các vòng lặp nặng tool nơi các kết quả cũ là nội dung vô ích."
+    why_not:
+      A: "Programmatic tool calling giữ các kết quả trung gian tương lai ra khỏi context nhưng không xóa những gì đã có."
+      C: "Nhắc lại kết quả sẽ thêm nhiều token hơn, không loại bỏ chúng."
+      D: "Compaction phù hợp với các cuộc hội thoại dài mà chuỗi quyết định quan trọng; ở đây nội dung vô ích là đầu ra tool."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-014"
+    stem: "Một trợ lý lập kế hoạch duy trì cuộc hội thoại 4 tiếng trong đó người dùng và agent đưa ra nhiều quyết định có liên kết. Lịch sử sắp đạt giới hạn và các quyết định trước đó phải giữ được tính nhất quán. Kỹ thuật nào phù hợp?"
+    options:
+      - "Tool search với deferred loading cho các tin nhắn cũ hơn."
+      - "Programmatic tool calling để chuyển cuộc hội thoại vào code."
+      - "Compaction tóm tắt lịch sử trước đó trong khi giữ các quyết định."
+      - "Context editing xóa mọi tin nhắn cũ vượt ngưỡng."
+    correct: [C]
+    explanation: "Compaction tóm tắt lịch sử trước đó thành dạng ngắn hơn và phù hợp với các cuộc hội thoại dài mà chuỗi quyết định quan trọng."
+    why_not:
+      A: "Tool search là về việc giữ các danh mục tool lớn ra khỏi context."
+      B: "Programmatic tool calling dùng để giảm kết quả tool trung gian, không phải lịch sử cuộc hội thoại."
+      D: "Context editing xóa kết quả tool cũ hoặc thinking block; xóa tin nhắn sẽ làm mất chuỗi quyết định."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-015"
+    stem: "Một agent được kết nối với khoảng 300 tool, và các định nghĩa của chúng chiếm phần lớn context trước khi bất kỳ công việc nào bắt đầu. Kỹ thuật nào giải quyết vấn đề này?"
+    options:
+      - "Tool search với deferred loading, để các định nghĩa chỉ được tải khi tìm kiếm tìm thấy chúng."
+      - "Persistent memory lưu trữ danh sách tên tool giữa các session."
+      - "Compaction tóm tắt lại các định nghĩa tool sau mỗi lượt."
+      - "Context editing xóa các kết quả tool cũ tích cực hơn vượt ngưỡng thấp hơn."
+    correct: [A]
+    explanation: "Tool search với deferred loading giữ các danh mục lớn ra khỏi context cho đến khi cần, phù hợp với hàng chục đến hàng trăm tool."
+    why_not:
+      B: "Danh sách tên không cung cấp cho Claude các schema, và các định nghĩa vẫn cần được tải."
+      C: "Compaction tóm tắt lịch sử, và tóm tắt định nghĩa tool sẽ làm mất các schema mà Claude cần."
+      D: "Kết quả tool cũ không phải thứ lấp đầy context trong trường hợp này."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-016"
+    stem: "Một agent gọi một tool kiểm kê 200 lần để tính một tổng. Model không bao giờ cần đọc từng kết quả riêng lẻ, nhưng tất cả chúng đều đi qua context của nó. Kỹ thuật nào phù hợp?"
+    options:
+      - "Persistent memory lưu mỗi kết quả cho session tiếp theo."
+      - "Tin nhắn system giữa cuộc hội thoại tóm tắt mỗi kết quả."
+      - "Compaction áp dụng sau mỗi mười lần gọi tool."
+      - "Programmatic tool calling, để các kết quả trung gian không đi qua context."
+    correct: [D]
+    explanation: "Programmatic tool calling cho phép Claude gọi tool từ việc thực thi code, để các kết quả trung gian không chảy qua context. Phù hợp với nhiều lần gọi mà đầu ra trung gian model không cần đọc."
+    why_not:
+      A: "Lưu kết quả bền vững không ngăn chúng đi qua context."
+      B: "Viết tóm tắt vào cuộc hội thoại thêm token và dùng để thay đổi chỉ dẫn."
+      C: "Compaction xử lý lịch sử sau khi token đã được tiêu."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-017"
+    stem: "Một operator phải thay đổi một quy tắc hành vi cho session đang diễn ra trên model hỗ trợ điều này, mà không làm mất hiệu lực system prompt đã được cache. Cách tiếp cận nào phù hợp?"
+    options:
+      - "Chỉnh sửa văn bản system prompt để quy tắc mới xuất hiện ở đầu."
+      - "Lưu quy tắc vào persistent memory và chờ session tiếp theo."
+      - "Thêm tin nhắn system giữa cuộc hội thoại mang chỉ dẫn mới."
+      - "Bắt đầu session mới và phát lại toàn bộ cuộc hội thoại trước."
+    correct: [C]
+    explanation: "Tin nhắn system giữa cuộc hội thoại thêm chỉ dẫn của operator vào cuộc hội thoại thay vì chỉnh sửa system prompt đã cache, giữ cho cache còn hiệu lực."
+    why_not:
+      A: "Chỉnh sửa system prompt đã cache giữa session là anti-pattern được liệt kê vì nó làm mất hiệu lực cache."
+      B: "Bộ nhớ được đọc khi bắt đầu session và không thay đổi session hiện tại."
+      D: "Phát lại cuộc hội thoại tốn token và mất khả năng tái sử dụng cache."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-018"
+    stem: "Một agent đang chạm giới hạn context. Một đồng nghiệp đề xuất chỉ đơn giản chuyển sang model có cửa sổ lớn nhất. Tại sao hướng dẫn hoài nghi về điều này?"
+    options:
+      - "Cửa sổ lớn hơn chỉ có thể dùng với Message Batches API."
+      - "Cửa sổ lớn hơn chỉ dời vách giới hạn thay vì quản lý những gì đang lấp đầy context."
+      - "Cửa sổ lớn hơn không có sẵn trên bất kỳ model hiện tại nào."
+      - "Cửa sổ lớn hơn khiến agent ngừng gọi tool hoàn toàn."
+    correct: [B]
+    explanation: "Hướng dẫn gọi cửa sổ lớn hơn cho vấn đề context là bẫy: nó chỉ dời vách giới hạn thay vì quản lý những gì lấp đầy nó."
+    why_not:
+      A: "Không có hạn chế như vậy được mô tả trong hướng dẫn."
+      C: "Hướng dẫn không khẳng định cửa sổ lớn hơn không có sẵn."
+      D: "Kích thước cửa sổ không ảnh hưởng đến việc agent có gọi tool hay không."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-019"
+    stem: "Một agent review code học quy ước đặt tên và kiểm thử của từng nhóm, và kiến thức đó vẫn phải có sẵn một tuần sau trong một session khác. Kỹ thuật nào phù hợp?"
+    options:
+      - "Persistent memory mà agent ghi và đọc bên ngoài cửa sổ."
+      - "Compaction tóm tắt các quy ước vào prompt tiếp theo."
+      - "Context editing giữ các quy ước trong cửa sổ của mỗi session."
+      - "Tool search tải các quy ước khi một tool được yêu cầu."
+    correct: [A]
+    explanation: "Persistent memory phù hợp với kiến thức phải tồn tại qua session, vì agent ghi và đọc ghi chú bền vững bên ngoài cửa sổ."
+    why_not:
+      B: "Compaction rút ngắn một cuộc hội thoại duy nhất và không mang kiến thức đến session mới."
+      C: "Context editing hoạt động trong một session và xóa nội dung thay vì bảo tồn qua các session."
+      D: "Tool search là về việc tải định nghĩa tool, không phải lưu trữ kiến thức."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-020"
+    stem: "Hai worker nghiên cứu song song trả về số liệu doanh thu mâu thuẫn cho cùng một công ty. Supervisor không có quy tắc cho trường hợp này và trích dẫn kết quả của worker nào hoàn thành trước. Điều gì đang thiếu?"
+    options:
+      - "Model nhanh hơn cho các worker để xung đột xảy ra ít hơn."
+      - "Số lượng worker lớn hơn để supervisor có thể đếm số liệu nào phổ biến nhất."
+      - "Yêu cầu cả hai worker giảm nỗ lực để đồng ý với nhau nhiều hơn."
+      - "Quy tắc hợp nhất được định nghĩa cho các kết quả mâu thuẫn, chẳng hạn đối chiếu với nguồn."
+    correct: [D]
+    explanation: "Hướng dẫn cảnh báo về các kết quả mâu thuẫn từ phân tán song song mà không có quy tắc hợp nhất. Supervisor cần một cách được định nghĩa để đối chiếu chúng."
+    why_not:
+      A: "Tốc độ không giải quyết các số liệu không đồng ý."
+      B: "Bỏ phiếu giữa nhiều worker thêm chi phí và vẫn không có quy tắc có nguyên tắc."
+      C: "Nỗ lực thấp hơn không làm cho các sự kiện mâu thuẫn trở nên nhất quán."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-021"
+    stem: "Một subagent tóm tắt các ticket hỗ trợ chỉ được cung cấp ID ticket mà không có nội dung ticket. Nó tạo ra các bản tóm tắt giả mạo có vẻ hợp lý. Vấn đề thiết kế cơ bản là gì?"
+    options:
+      - "Over-sharing: việc phân công bao gồm quá nhiều context cho subagent."
+      - "Âm thầm thất bại: supervisor đọc sai kết quả worker rỗng."
+      - "Mệt mỏi phê duyệt: reviewer phê duyệt quá nhiều bước mà không đọc."
+      - "Under-sharing: việc phân công không bao gồm những gì subagent cần cho tác vụ của nó."
+    correct: [D]
+    explanation: "Phân công với cô lập context có thể thất bại do under-sharing, khi subagent phỏng đoán. Nó nên nhận các đầu vào mà tác vụ của nó cần."
+    why_not:
+      A: "Subagent nhận quá ít, không phải quá nhiều."
+      B: "Worker trả về nội dung được bịa đặt, không phải kết quả rỗng."
+      C: "Không có bước phê duyệt nào liên quan trong tình huống này."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-022"
+    stem: "Một agent di chuyển dữ liệu 60 bước bị lỗi ở bước 41 và, khi khởi động lại, bắt đầu lại từ bước 1, lặp lại khoảng hai giờ công việc. Thực hành nào đáng lẽ phải ngăn công việc bị lãng phí?"
+    options:
+      - "Nén bản ghi mỗi mười bước để giảm kích thước của nó."
+      - "Checkpoint sau mỗi bước hoàn thành, ghi lại những gì đã làm và những gì tiếp theo."
+      - "Chạy agent trên model có ngân sách đầu ra lớn hơn."
+      - "Chia việc di chuyển thành supervisor và sáu mươi worker riêng biệt."
+    correct: [B]
+    explanation: "Checkpoint sau mỗi bước hoàn thành cho phép lần khởi động lại tiếp tục thay vì bắt đầu lại."
+    why_not:
+      A: "Compaction thu nhỏ context nhưng không duy trì tiến trình bên ngoài tiến trình."
+      C: "Ngân sách đầu ra không ảnh hưởng đến việc tiến trình có tồn tại qua sự cố hay không."
+      D: "Nhiều worker thay đổi cấu trúc và vẫn cần trạng thái bền vững để tiếp tục."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-023"
+    stem: "Một nhóm đang làm cho agent chạy lâu an toàn để khởi động lại sau khi bị gián đoạn. Chọn HAI thực hành mà hướng dẫn hỗ trợ cho điều này."
+    options:
+      - "Ghi lại những gì đã làm và những gì tiếp theo sau mỗi bước hoàn thành."
+      - "Chạy lại toàn bộ tác vụ từ bước một sau bất kỳ gián đoạn nào để an toàn."
+      - "Làm cho các bước idempotent để bước được tiếp tục không lặp lại tác dụng phụ của nó."
+      - "Chuyển sang cửa sổ context lớn hơn để lần khởi động lại hiếm khi mất thông tin."
+      - "Giữ toàn bộ trạng thái trong bản ghi cuộc hội thoại để một nơi lưu trữ mọi thứ."
+    correct: [A, C]
+    explanation: "Checkpoint sau mỗi bước và các bước idempotent là hai điểm hỗ trợ cho việc tiếp tục được mô tả trong hướng dẫn."
+    why_not:
+      B: "Khởi động lại từ đầu chính là điều checkpoint nhằm tránh và nó lặp lại các tác dụng phụ."
+      D: "Cửa sổ lớn hơn không làm cho trạng thái bền vững qua lần khởi động lại."
+      E: "Bản ghi không phải hệ thống bộ nhớ, và nó không tồn tại qua tiến trình bởi chính nó."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-024"
+    stem: "Một research agent gần giới hạn context tích lũy cả kết quả tool cũ và các phát hiện phải tồn tại sau khi chạy xong. Chọn HAI kỹ thuật phù hợp với các nhu cầu này."
+    options:
+      - "Khởi động lại agent mỗi lần gọi tool để xóa context."
+      - "Dùng context editing để xóa kết quả tool cũ vượt ngưỡng."
+      - "Chuyển sang cửa sổ lớn hơn và để các kết quả cũ ở nguyên chỗ."
+      - "Ghi các phát hiện vào persistent memory nằm bên ngoài cửa sổ."
+      - "Chỉnh sửa system prompt đã cache mỗi lượt để mang theo các phát hiện mới nhất."
+    correct: [B, D]
+    explanation: "Context editing loại bỏ nội dung vô ích của kết quả tool cũ, và persistent memory giữ các phát hiện bền vững bên ngoài cửa sổ."
+    why_not:
+      A: "Khởi động lại mỗi lần gọi loại bỏ tiến trình mà agent cần."
+      C: "Cửa sổ lớn hơn để các kết quả cũ ở nguyên chỗ và chỉ dời vách giới hạn."
+      E: "Chỉnh sửa system prompt đã cache giữa session làm mất hiệu lực cache và là anti-pattern được liệt kê."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-025"
+    stem: "Một nhóm viết hợp đồng cho các lần bàn giao giữa supervisor và worker của nó. Chọn HAI mục mà hợp đồng nên chỉ định."
+    options:
+      - "Quy tắc supervisor viết lại câu trả lời của mỗi worker trước khi sử dụng."
+      - "Toàn bộ lịch sử cuộc hội thoại mà mỗi worker phải nhận."
+      - "Cách worker báo cáo lỗi, để supervisor có thể phân biệt với kết quả rỗng."
+      - "Model nào mỗi worker được phép chuyển sang trong runtime."
+      - "Những gì worker trả về, bao gồm định dạng kết quả dự kiến của nó."
+    correct: [C, E]
+    explanation: "Hướng dẫn chỉ ra cần thiết kế mỗi lần bàn giao với hợp đồng tường minh bao gồm những gì đầu vào, những gì trả về, và cách báo cáo lỗi."
+    why_not:
+      A: "Viết lại câu trả lời không phải yếu tố hợp đồng và không giải quyết vấn đề báo cáo lỗi."
+      B: "Chuyển toàn bộ lịch sử là việc over-sharing mà hướng dẫn cảnh báo."
+      D: "Chuyển đổi model trong runtime không phải phần của hợp đồng bàn giao được mô tả."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-026"
+    stem: "Một nhóm nền tảng xem xét dữ liệu sản xuất cho một agent. Chọn HAI phát hiện sẽ biện minh cho việc chuyển nó sang workflow cố định."
+    options:
+      - "Trace cho thấy nó đi theo cùng vài đường dẫn trên hầu hết mọi yêu cầu."
+      - "Cửa sổ context của agent lớn hơn so với yêu cầu tác vụ."
+      - "Điểm chất lượng cho thấy các đường dẫn cố định không thể đối phó với sự đa dạng của đầu vào thực tế."
+      - "Dữ liệu chi phí và độ tin cậy cho thấy giá agent và phương sai agent trên cùng các đường dẫn ít đó."
+      - "Người dùng yêu cầu agent sử dụng framework mới hơn."
+    correct: [A, D]
+    explanation: "Chuyển agent sang workflow được biện minh khi nó đi theo cùng vài đường dẫn mọi lúc và làm vậy ở giá agent và phương sai agent."
+    why_not:
+      B: "Kích thước cửa sổ không nói gì về việc các đường dẫn cố định có đủ hay không."
+      C: "Phát hiện đó chỉ theo hướng ngược lại, hướng về agent."
+      E: "Sở thích framework không phải bằng chứng sản xuất về sự đa dạng đường dẫn."
+    source: "1.3 Architecture selection at scale"
