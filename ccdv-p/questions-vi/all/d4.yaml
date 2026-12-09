@@ -1,0 +1,35 @@
+# Domain 4: Advanced Debugging and Incident Response. Source: preporato/claude-certification-guide (MIT)
+"domain": 4
+"questions":
+- "id": "d4-016"
+  "stem": "Người dùng báo cáo rằng agent viết lách đã xóa một bản nháp của họ mà không hỏi. Một kỹ sư phát lại cuộc hội thoại một lần, agent hoạt động đúng, và phiếu hỗ trợ được đóng với lý do \"không thể tái hiện\". Điều gì đáng lẽ phải xảy ra thay vào đó?"
+  "options":
+  - "Tăng mức độ cố gắng của agent cho mọi yêu cầu, vì việc xóa mà không hỏi cho thấy model đã vội lên kế hoạch"
+  - "Phát lại cùng đầu vào nhiều lần, đo tần suất lỗi xảy ra, và so sánh các lần chạy thất bại với các lần chạy thành công"
+  - "Thêm một dòng vào system prompt yêu cầu agent không bao giờ xóa bản nháp, rồi đóng phiếu với lý do đã giải quyết"
+  - "Yêu cầu người dùng quay màn hình vào lần tiếp theo lỗi xảy ra, để nhóm có bằng chứng về hành vi được báo cáo"
+  "correct":
+  - "B"
+  "explanation": "Lỗi không xác định cần nhiều lần chạy lại: lỗi xảy ra 1/20 lần sẽ trông bình thường khi phát lại một lần, và việc so sánh các trace thất bại với trace thành công cho thấy điểm chúng phân kỳ (B). Tăng cố gắng (A) và thêm dòng prompt (C) thay đổi hệ thống trước khi ai đó biết nguyên nhân, còn chờ đợi bản ghi video (D) để lại một lỗi phá hoại dữ liệu tồn tại."
+- "id": "d4-017"
+  "stem": "Một order agent thông báo cho khách hàng rằng đơn hàng của họ đã được vận chuyển, nhưng thực tế chưa. Trace cho thấy công cụ vận chuyển trả về `{\"status\": \"pending\"}`, và wrapper của công cụ đã chuyển mọi phản hồi HTTP 2xx thành chuỗi \"success\" trước khi truyền cho model. Lỗi bắt nguồn từ đâu?"
+  "options":
+  - "Từ đầu ra của model: model đọc sai kết quả công cụ, nên prompt phải yêu cầu nó đọc từng trường trạng thái"
+  - "Từ agent harness: wrapper đã loại bỏ trạng thái thực, nên nó phải truyền trực tiếp kết quả thực tế của công cụ"
+  - "Từ dữ liệu: hệ thống vận chuyển trả về trạng thái sai, nên nhóm vận chuyển phải sửa bản ghi của mình"
+  - "Từ việc lựa chọn model: một model có năng lực hơn sẽ nghi ngờ kết quả, nên agent nên chuyển sang model lớn hơn"
+  "correct":
+  - "B"
+  "explanation": "Model đã trả lời đúng dựa trên thông tin được cung cấp; wrapper trong harness đã thay thế \"pending\" bằng \"success\" (B). Chỉnh sửa prompt (A) hay thay đổi model (D) không thể khôi phục thông tin mà harness đã loại bỏ, và dữ liệu vận chuyển (C) là chính xác."
+- "id": "d4-018"
+  "stem": "Một bản cập nhật model đã thay đổi cách trợ lý trả lời các câu hỏi thanh toán y tế: trong hai ngày nó từ chối nhiều yêu cầu hợp lệ trước khi ai đó chú ý. Hai đầu ra nào từ buổi họp rút kinh nghiệm giúp giảm thiểu khả năng tái diễn nhiều nhất?"
+  "options":
+  - "Gửi lời nhắc nhở đến mọi nhóm yêu cầu họ theo dõi chặt chẽ các vấn đề sau các bản cập nhật trong tương lai"
+  - "Ghi lại tên kỹ sư đã phê duyệt bản cập nhật model, để quy trình phê duyệt có người chịu trách nhiệm rõ ràng"
+  - "Ghim trợ lý vào phiên bản model cũ vĩnh viễn, để hành vi của nó không bao giờ thay đổi nữa"
+  - "Thêm màn hình theo dõi tỷ lệ từ chối theo từng route, với cảnh báo khi nó thay đổi sau khi nâng phiên bản"
+  - "Thêm các cuộc hội thoại bị từ chối vào bộ kiểm thử hồi quy chạy trước mỗi lần di chuyển model"
+  "correct":
+  - "D"
+  - "E"
+  "explanation": "Vòng lặp học tập biến một sự cố thành dữ liệu kiểm thử: một trường hợp hồi quy phát hiện cùng lỗi đó trước lần di chuyển tiếp theo (E), và một màn hình phát hiện lỗi mới trong vài phút thay vì vài ngày (D). Ghi tên kỹ sư (B) là điều ngược lại với buổi rút kinh nghiệm không đổ lỗi, lời nhắc nhở (A) không thay đổi hệ thống, và ghim vĩnh viễn (C) chỉ hoãn việc di chuyển cho đến khi model cũ bị ngừng hỗ trợ."
