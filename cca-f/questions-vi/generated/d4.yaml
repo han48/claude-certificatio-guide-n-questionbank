@@ -1,0 +1,457 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "Một prompt review code nói 'hãy thận trọng và chỉ gắn cờ những vấn đề quan trọng', nhưng lập trình viên vẫn thấy nhiều false positive. Cách viết lại nào đúng theo hướng dẫn?"
+    options:
+      - "'Hãy rất thận trọng, và chỉ gắn cờ những vấn đề thực sự quan trọng với nhóm.'"
+      - "'Chỉ gắn cờ những vấn đề có mức độ nghiêm trọng cao và có tác động bảo mật trực tiếp, chẳng hạn như SQL injection.'"
+      - "'Hãy kỹ lưỡng, và gắn cờ mọi thứ trông có vẻ đáng ngờ trong bất kỳ file nào.'"
+      - "'Hãy dùng phán đoán tốt nhất của bạn về những vấn đề mà nhóm sẽ quan tâm.'"
+    correct: [B]
+    explanation: "Hướng dẫn hiệu quả nêu rõ tiêu chí, và người đọc output có thể xác minh liệu output có đáp ứng tiêu chí đó không. 'Hãy thận trọng' không giảm được false positive."
+    why_not:
+      A: "Câu này chỉ diễn đạt lại hướng dẫn mơ hồ với ngôn ngữ mạnh hơn nhưng không có tiêu chí có thể kiểm tra."
+      C: "'Hãy kỹ lưỡng' không cải thiện độ bao phủ và sẽ thêm nhiễu."
+      D: "Phán đoán tốt nhất là một hướng dẫn mơ hồ khác mà không có gì để xác minh."
+    source: "6.1 Tiêu chí rõ ràng hiệu quả hơn hướng dẫn mơ hồ"
+
+  - id: "g-d4-002"
+    stem: "Thứ tự sắp xếp các phần trong system prompt nào khớp với cấu trúc được hướng dẫn khuyến nghị?"
+    options:
+      - "Định dạng output, rồi ví dụ, rồi vai trò, rồi tiêu chí đặt ở cuối cùng."
+      - "Các phát biểu giới hạn trước, rồi vai trò, và tiêu chí bị bỏ qua hoàn toàn."
+      - "Vai trò, tiêu chí rõ ràng có đánh số, các phát biểu giới hạn, rồi định dạng output chính xác."
+      - "Tiêu chí trước, rồi mô tả vai trò, và định dạng output được mô tả cuối cùng."
+    correct: [C]
+    explanation: "Hướng dẫn đưa ra cấu trúc: vai trò trước, rồi tiêu chí rõ ràng có đánh số, rồi các phát biểu giới hạn như 'KHÔNG gợi ý thay đổi phong cách', rồi định dạng output chính xác."
+    why_not:
+      A: "Cách này đặt định dạng lên trước và tiêu chí xuống cuối."
+      B: "Tiêu chí là phần trọng tâm, nên không thể bỏ qua."
+      D: "Vai trò đứng đầu trong cấu trúc được khuyến nghị."
+    source: "6.1 Tiêu chí rõ ràng hiệu quả hơn hướng dẫn mơ hồ"
+
+  - id: "g-d4-003"
+    stem: "Một nhóm xây dựng bộ few-shot cho một classifier. Bộ nào được hướng dẫn mô tả là được thiết kế tốt?"
+    options:
+      - "Hai mươi ví dụ đều thể hiện cùng một danh mục phổ biến nhất và cùng định dạng."
+      - "Hai đến bốn ví dụ có mục tiêu, với một ví dụ về những gì KHÔNG nên gắn cờ và một edge case."
+      - "Một ví dụ duy nhất dài nhất có thể và bao gồm mọi danh mục trong một ví dụ đó."
+      - "Các ví dụ chỉ hiển thị các trường hợp dễ để Claude không bị nhầm lẫn bởi các trường hợp khó."
+    correct: [B]
+    explanation: "Dùng 2-4 ví dụ có mục tiêu minh họa lý luận phân loại và định dạng, bao gồm một ví dụ phủ định và một edge case khó."
+    why_not:
+      A: "Hai mươi ví dụ lặp lại thêm khối lượng mà không bao phủ trường hợp phủ định hay edge case."
+      C: "Một ví dụ dàn trải không minh họa được lý luận riêng biệt."
+      D: "Edge case và ví dụ phủ định là phần làm cho bộ ví dụ trở nên hữu ích."
+    source: "6.2 Ví dụ few-shot: những gì chúng có thể và không thể làm"
+
+  - id: "g-d4-004"
+    stem: "Một nhóm muốn Claude chạy tool validation trước bất kỳ write tool nào. Họ thêm một số ví dụ few-shot với đúng thứ tự, nhưng tuân thủ vẫn không hoàn hảo. Hướng dẫn nói gì về cách tiếp cận này?"
+    options:
+      - "Các ví dụ ổn, nhưng số lượng của chúng nên tăng lên trên mười."
+      - "Ví dụ few-shot hoạt động tốt hơn khi đặt ở giữa prompt."
+      - "Thứ tự được đảm bảo khi các ví dụ dùng đúng tên tool."
+      - "Ví dụ few-shot không thể áp đặt thứ tự; dùng hook, gate hoặc orchestration."
+    correct: [D]
+    explanation: "Ví dụ few-shot có thể dạy định dạng và lý luận nhưng không thể áp đặt thứ tự hay tuân thủ. Các yêu cầu tuân thủ cần được thực thi bằng lập trình."
+    why_not:
+      A: "Thêm nhiều ví dụ vẫn chỉ là xác suất."
+      B: "Phần giữa của context nhận được sự chú ý yếu nhất."
+      C: "Tên trùng khớp không làm cho thứ tự trở nên bắt buộc."
+    source: "6.2 Ví dụ few-shot: những gì chúng có thể và không thể làm"
+
+  - id: "g-d4-005"
+    stem: "Một prompt duy nhất yêu cầu Claude trích xuất các trường, xác thực chúng, làm phong phú thêm từ ngữ cảnh, và định dạng kết quả. Chất lượng không nhất quán và khó chẩn đoán lỗi. Cần thay đổi gì?"
+    options:
+      - "Nối chuỗi các prompt tập trung, để mỗi giai đoạn có hướng dẫn riêng."
+      - "Làm cho prompt dài hơn, với mọi quy tắc áp dụng cho từng công việc trong bốn công việc."
+      - "Tăng temperature để Claude khám phá nhiều cách thực hiện cả bốn công việc hơn."
+      - "Bỏ validation, vì model tự động làm điều đó khi tạo output."
+    correct: [A]
+    explanation: "Hướng dẫn chia công việc phức tạp thành các prompt được nối chuỗi, mỗi prompt làm một việc, với hướng dẫn và validation riêng. Một prompt khổng lồ ít đáng tin cậy hơn và khó debug hơn."
+    why_not:
+      B: "Một prompt đơn dài hơn làm vấn đề tệ hơn."
+      C: "Temperature không giải quyết cấu trúc hay khả năng debug."
+      D: "Hướng dẫn giao cho mỗi giai đoạn validation riêng của nó."
+    source: "6.3 Prompt chaining"
+
+  - id: "g-d4-006"
+    stem: "Một tác vụ lập kế hoạch migration phụ thuộc vào các ràng buộc chỉ tồn tại trong đầu kỹ sư và không thể suy ra từ repository. Pattern prompt nào phù hợp?"
+    options:
+      - "Pattern phỏng vấn, bảo Claude đặt một vài câu hỏi trước khi soạn thảo."
+      - "Một prompt suy đoán dài đoán trước mọi ràng buộc."
+      - "Một lượt tự chỉnh sửa yêu cầu Claude kiểm tra lại bản nháp đầu tiên."
+      - "Một bộ few-shot hiển thị các migration từ các dự án khác không liên quan."
+    correct: [A]
+    explanation: "Pattern phỏng vấn đảo ngược luồng: hướng dẫn model đặt câu hỏi. Nó hiệu quả hơn một prompt suy đoán dài đoán sai khi yêu cầu nằm trong đầu con người."
+    why_not:
+      B: "Hướng dẫn nói pattern phỏng vấn hiệu quả hơn cách này."
+      C: "Tự chỉnh sửa kiểm tra output theo tiêu chí và không thu thập yêu cầu còn thiếu."
+      D: "Ví dụ từ các dự án khác không cung cấp ràng buộc của dự án này."
+    source: "6.4 Pattern phỏng vấn và tự chỉnh sửa"
+
+  - id: "g-d4-007"
+    stem: "Một nhóm thêm 'hãy kiểm tra lại công việc của bạn' vào prompt trích xuất và không thấy cải thiện. Hướng dẫn nói thay đổi nào hiệu quả hơn?"
+    options:
+      - "Lặp lại câu đó ba lần và đặt ở đầu prompt."
+      - "Thêm một lượt riêng kiểm tra output theo các tiêu chí được nêu tên."
+      - "Yêu cầu Claude tự đánh giá độ tin cậy của từng trường theo thang điểm mười."
+      - "Tăng `max_tokens` để model có thể lý luận lâu hơn trong một lượt."
+    correct: [B]
+    explanation: "Một lượt tự chỉnh sửa riêng với các tiêu chí được nêu tên, chẳng hạn liệt kê các trường không được hỗ trợ bởi văn bản nguồn, bắt được lỗi thực sự, trong khi 'hãy kiểm tra lại công việc của bạn' gộp trong prompt gốc hầu như không làm được."
+    why_not:
+      A: "Lặp lại không cung cấp tiêu chí."
+      C: "Độ tin cậy tự báo cáo kém chính xác."
+      D: "Giới hạn lớn hơn không làm cho hướng dẫn mơ hồ trở nên cụ thể hơn."
+    source: "6.4 Pattern phỏng vấn và tự chỉnh sửa"
+
+  - id: "g-d4-008"
+    stem: "Một schema trích xuất có `revenue` là số bắt buộc, nhưng nhiều tài liệu nguồn không đề cập doanh thu, nên validation thất bại với chúng. Thay đổi schema nào phù hợp?"
+    options:
+      - "Giữ nó là bắt buộc, và retry mỗi tài liệu thất bại tối đa năm lần."
+      - "Điền giá trị thiếu bằng 0, để mọi tài liệu đều qua validation."
+      - "Làm `revenue` nullable, để dữ liệu vắng mặt có một giá trị hợp lệ."
+      - "Yêu cầu Claude ước tính giá trị từ các công ty tương tự trong dữ liệu huấn luyện."
+    correct: [C]
+    explanation: "Trường nullable xử lý dữ liệu có thể không tồn tại trong nguồn. Một trường bắt buộc không nullable cho dữ liệu đôi khi vắng mặt đảm bảo sẽ có validation failure mà không retry nào có thể sửa."
+    why_not:
+      A: "Retry không thể tạo ra thông tin mà tài liệu thiếu."
+      B: "Giá trị bằng 0 bịa ra một sự thật và che giấu khoảng trống."
+      D: "Ước tính tạo ra dữ liệu hallucinated."
+    source: "6.5 Thiết kế schema cho structured output"
+
+  - id: "g-d4-009"
+    stem: "Một trường `document_type` là enum các loại đã biết. Một số tài liệu thực sự mơ hồ, và một số là các loại mà enum không liệt kê. Quy tắc schema của hướng dẫn gợi ý gì?"
+    options:
+      - "Thêm `\"unclear\"` cho sự mơ hồ, và `\"other\"` cùng một chuỗi chi tiết cho các loại nằm ngoài enum."
+      - "Buộc Claude chọn loại gần nhất, để enum không bao giờ bị mở rộng."
+      - "Bỏ enum và chấp nhận bất kỳ chuỗi văn bản tự do nào cho mọi tài liệu, không có quy tắc validation."
+      - "Làm trường tùy chọn và bỏ qua khi loại không chắc chắn."
+    correct: [A]
+    explanation: "Dùng giá trị enum `\"unclear\"` cho các trường thực sự mơ hồ, và `\"other\"` với chuỗi chi tiết cho các danh mục nằm ngoài enum. Mọi trường đều cần đường dẫn thoát nhẹ nhàng 'tôi không biết'."
+    why_not:
+      B: "Buộc chọn tạo ra nhãn sai với độ tin cậy cao."
+      C: "Bỏ enum mất validation mà schema cung cấp."
+      D: "Im lặng bỏ trường mất thông tin về lý do tại sao nó thiếu."
+    source: "6.5 Thiết kế schema cho structured output"
+
+  - id: "g-d4-010"
+    stem: "Một tài liệu thất bại validation schema về định dạng ngày. Prompt retry nên chứa gì?"
+    options:
+      - "Chỉ những từ 'hãy thử lại', vì model biết điều gì đã sai."
+      - "Chỉ output thất bại, không tham chiếu đến tài liệu nguồn."
+      - "Một prompt mới bỏ qua lần thử đầu để tránh lặp lại lỗi."
+      - "Tài liệu gốc, output thất bại, và các lỗi validation cụ thể."
+    correct: [D]
+    explanation: "Retry mang theo ba thứ: tài liệu gốc, output thất bại, và các lỗi validation cụ thể, với hướng dẫn chỉ sửa những lỗi đó."
+    why_not:
+      A: "Một retry đơn giản không cung cấp thông tin về điều gì thất bại."
+      B: "Không có nguồn, model không thể xác minh sự chỉnh sửa."
+      C: "Bỏ lần thử mất bối cảnh lỗi mà việc sửa có mục tiêu cần."
+    source: "6.6 Validation và retry"
+
+  - id: "g-d4-011"
+    stem: "Lỗi nào trong số này mà vòng lặp validation-retry có thể sửa được?"
+    options:
+      - "Một con số `revenue` không xuất hiện ở bất kỳ đâu trong tài liệu nguồn."
+      - "Một ngày mà Claude viết là `03/04` trong khi schema yêu cầu định dạng ISO."
+      - "Một điều khoản hợp đồng thiếu từ một trang được scan bị trắng."
+      - "Tên khách hàng mà tài liệu không bao giờ đề cập trong bất kỳ văn bản nào."
+    correct: [B]
+    explanation: "Retry sửa các lỗi thực thi như ngày bị định dạng sai. Chúng không thể sửa các khoảng trống thông tin khi nguồn thiếu dữ liệu."
+    why_not:
+      A: "Đây là khoảng trống thông tin, và không retry nào có thể tạo ra nó."
+      C: "Một trang trắng không có điều khoản nào để trích xuất."
+      D: "Tên không tồn tại trong nguồn, nên retry không thể tìm thấy nó."
+    source: "6.6 Validation và retry"
+
+  - id: "g-d4-012"
+    stem: "Một kiểm toán tuân thủ hàng tuần xử lý 50.000 bản ghi, và không ai cần kết quả trước sáng hôm sau. Lựa chọn API nào phù hợp?"
+    options:
+      - "API real-time với streaming, để kết quả đến nhanh nhất có thể."
+      - "API real-time với vòng lặp chờ từng bản ghi trước khi tiếp tục."
+      - "Batch API, với `custom_id` cho mỗi request để tương quan kết quả."
+      - "API real-time, nhưng với model nhỏ hơn được chọn cho mọi bản ghi."
+    correct: [C]
+    explanation: "Batch rẻ hơn khoảng 50% và mất đến 24 giờ không có SLA, phù hợp với báo cáo qua đêm, kiểm toán hàng tuần và trích xuất hàng loạt. `custom_id` ánh xạ kết quả trở lại."
+    why_not:
+      A: "Streaming trả giá real-time cho độ trễ mà không ai sử dụng."
+      B: "Vòng lặp real-time tuần tự chậm hơn và tốn giá tiêu chuẩn."
+      D: "Model nhỏ hơn không nắm bắt được khoản tiết kiệm batch và có thể giảm chất lượng."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-013"
+    stem: "Một product manager đề xuất Batch API cho tính năng chat nơi người dùng chờ phản hồi, để tiết kiệm 50% chi phí. Vấn đề là gì?"
+    options:
+      - "Batch không có SLA về độ trễ và có thể mất đến 24 giờ."
+      - "Batch tốn hơn real-time, nên sẽ làm tăng hóa đơn."
+      - "Batch không thể trả về JSON, nên các phản hồi chat sẽ bị lỗi định dạng."
+      - "Batch chỉ hỗ trợ một request tại một thời điểm cho mỗi tài khoản."
+    correct: [A]
+    explanation: "Cái bẫy mọi lúc là đề xuất Batch cho bất cứ điều gì người dùng đang chờ. Không có SLA có nghĩa là có thể 24 giờ."
+    why_not:
+      B: "Batch rẻ hơn khoảng 50%, đó là sức hút."
+      C: "Định dạng không phải là vấn đề."
+      D: "Batch được thiết kế cho các request hàng loạt, được tương quan bởi `custom_id`."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-014"
+    stem: "Một nhóm muốn dùng Batch API cho một agent gọi tool nhiều lần và tiếp tục dựa trên kết quả trong một request. Hướng dẫn nói gì?"
+    options:
+      - "Nó hoạt động, miễn là vòng lặp có ít hơn năm lần lặp."
+      - "Nó không hoạt động, vì một batch request không thể chạy tool rồi tiếp tục."
+      - "Nó hoạt động, vì mỗi kết quả tool được trả về cùng batch request."
+      - "Nó chỉ hoạt động khi `custom_id` giống nhau cho tất cả các request."
+    correct: [B]
+    explanation: "Cột Batch trong bảng so sánh cho thấy 'Tool loops: Không: một request không thể chạy tool và tiếp tục giữa chừng', trong khi real-time hỗ trợ chúng."
+    why_not:
+      A: "Không có số lần lặp nào làm cho vòng lặp tool giữa request khả thi trong Batch."
+      C: "Kết quả không thể được đưa trở lại giữa request trong batch."
+      D: "`custom_id` dùng để tương quan kết quả, không phải để bật vòng lặp."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-015"
+    stem: "Một pipeline trả giá real-time để trích xuất các trường từ tài liệu lưu trữ qua đêm và không ai chờ. Hướng dẫn mô tả cái bẫy ngược là gì?"
+    options:
+      - "Dùng Batch cho tác vụ mà người dùng đang chờ câu trả lời."
+      - "Dùng `custom_id` cho các request trong batch, làm hỏng việc ánh xạ kết quả."
+      - "Dùng tool schema cho trích xuất, luôn chậm hơn prompt."
+      - "Trả giá real-time cho công việc hàng loạt qua đêm mà Batch sẽ giảm một nửa."
+    correct: [D]
+    explanation: "Hướng dẫn nói cái bẫy ngược cũng xuất hiện: trả giá real-time cho công việc hàng loạt qua đêm mà Batch sẽ giảm một nửa."
+    why_not:
+      A: "Đó là cái bẫy đầu tiên, mà tình huống này không phải ví dụ."
+      B: "`custom_id` là cách tương quan kết quả batch."
+      C: "Hướng dẫn khuyến nghị schema cho trích xuất."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-016"
+    stem: "Một nhóm muốn review không thiên lệch cho code được tạo ra. Thiết kế nào phù hợp với multi-instance review của hướng dẫn?"
+    options:
+      - "Session tạo ra review output của chính nó, để sử dụng lý luận mà nó đã có."
+      - "Một instance độc lập chỉ thấy artifact, không thấy cuộc hội thoại đã tạo ra nó."
+      - "Session tạo ra review output của nó hai lần, với hai giọng điệu khác nhau."
+      - "Instance thứ hai nhận toàn bộ cuộc hội thoại tạo ra để xem tất cả ngữ cảnh."
+    correct: [B]
+    explanation: "Tự review trong cùng ngữ cảnh bị thiên lệch vì model giữ lại lý luận đã tạo ra output. Các instance độc lập chỉ thấy artifact tránh được điều đó."
+    why_not:
+      A: "Lý luận được giữ lại chính là nguồn của sự thiên lệch."
+      C: "Giọng điệu khác không loại bỏ thiên lệch."
+      D: "Chia sẻ cuộc hội thoại tạo ra sẽ đưa thiên lệch trở lại."
+    source: "6.8 Multi-instance review"
+
+  - id: "g-d4-017"
+    stem: "Một pull request lớn chạm vào nhiều file. Hướng dẫn gợi ý cấu trúc các lượt review như thế nào?"
+    options:
+      - "Các lượt theo từng file cho vấn đề cục bộ, rồi một lượt xuyên file cho vấn đề hệ thống."
+      - "Một lượt lớn trên tất cả các file cùng lúc, để đảm bảo không bỏ sót gì."
+      - "Chỉ một lượt xuyên file, vì vấn đề cục bộ luôn hiển thị trong integration."
+      - "Chỉ các lượt theo từng file, vì vấn đề hệ thống hiển thị bên trong mỗi file."
+    correct: [A]
+    explanation: "Hướng dẫn tách các lượt theo từng file (vấn đề cục bộ) khỏi lượt integration xuyên file (vấn đề hệ thống), phù hợp với Ngân sách Chú ý: các lượt tập trung hiệu quả hơn xử lý mọi thứ cùng lúc."
+    why_not:
+      B: "Xử lý mọi thứ trong một lượt kém hơn so với các lượt tập trung có bước integration."
+      C: "Một lượt xuyên file đơn không dành sự chú ý tập trung cho từng file."
+      D: "Các lượt theo từng file không thể thấy vấn đề trải dài nhiều file."
+    source: "6.8 Multi-instance review"
+
+  - id: "g-d4-018"
+    stem: "Một prompt nói 'luôn phản hồi bằng JSON' vẫn thỉnh thoảng trả về văn xuôi xung quanh JSON, làm hỏng parser. Hướng dẫn nhận xét gì về cách tiếp cận này?"
+    options:
+      - "Hướng dẫn cần được viết hoa và đặt ở cuối prompt."
+      - "Parser nên được nới lỏng để chấp nhận cả văn xuôi lẫn JSON cùng nhau."
+      - "Model lớn hơn sẽ luôn tuân theo hướng dẫn định dạng mà không có lỗi."
+      - "Định dạng JSON chỉ bằng prompt là xác suất; dùng output được áp đặt bởi schema cộng với validation."
+    correct: [D]
+    explanation: "Định dạng JSON chỉ bằng prompt là một trong bảy anti-pattern được đặt tên. Cách sửa là output được áp đặt bởi schema (structured outputs hoặc tool định nghĩa bởi schema) cộng với validation các giá trị."
+    why_not:
+      A: "Nhấn mạnh vẫn là xác suất."
+      B: "Nới lỏng parser che giấu vấn đề và không đảm bảo schema."
+      C: "Không có tầng model nào làm cho hướng dẫn trở nên xác định."
+    source: "Bảy anti-pattern"
+
+  - id: "g-d4-019"
+    stem: "Một pipeline trích xuất chỉ thất bại với các tài liệu không có `invoice_date`. Một đồng nghiệp gợi ý dùng model có năng lực hơn để tìm ngày. Phản hồi tốt nhất là gì?"
+    options:
+      - "Không đồng ý: đây là khoảng trống thông tin, nên làm cho `invoice_date` nullable."
+      - "Đồng ý, vì model mạnh hơn có thể khôi phục dữ liệu mà nguồn thiếu."
+      - "Thêm năm ví dụ few-shot nữa hiển thị ngày được tìm thấy đúng cách."
+      - "Retry từng tài liệu thất bại mười lần với temperature cao hơn."
+    correct: [A]
+    explanation: "Khi nguồn thiếu giá trị, retry, ví dụ hay model mạnh hơn không thể tạo ra nó. Schema phải hấp thụ thực tế với một trường nullable."
+    why_not:
+      B: "Không model nào có thể trích xuất giá trị vắng mặt trong nguồn."
+      C: "Ví dụ không thể tạo ra dữ liệu vắng mặt."
+      D: "Nhiều retry với temperature cao hơn có nguy cơ tạo ra giá trị hallucinated."
+    source: "6.6 Validation và retry"
+
+  - id: "g-d4-020"
+    stem: "Một giai đoạn pipeline cần một tiêu chí mà người đọc output có thể xác minh. Tiêu chí nào trong số này là tốt?"
+    options:
+      - "'Kiểm tra SQL injection, XSS, CSRF và authentication bypass.'"
+      - "'Review code cẩn thận, và tập trung vào những vấn đề quan trọng.'"
+      - "'Hãy kỹ lưỡng trong phân tích toàn bộ pull request.'"
+      - "'Cố gắng không đề cập bất cứ điều gì mà lập trình viên sẽ thấy khó chịu.'"
+    correct: [A]
+    explanation: "Tiêu chí tốt theo hướng dẫn là người đọc output có thể xác minh liệu nó có được đáp ứng không. Một danh sách các lớp lỗ hổng được đặt tên vượt qua bài kiểm tra đó."
+    why_not:
+      B: "'Cẩn thận' và 'quan trọng' không thể xác minh được."
+      C: "'Hãy kỹ lưỡng' không cải thiện độ bao phủ."
+      D: "'Khó chịu' là chủ quan và không thể kiểm tra."
+    source: "6.1 Tiêu chí rõ ràng hiệu quả hơn hướng dẫn mơ hồ"
+
+  - id: "g-d4-021"
+    stem: "Một tác vụ ban đêm tóm tắt 40.000 bản transcript hỗ trợ, và chi phí quan trọng hơn tốc độ. Yêu cầu nào từ hướng dẫn làm Batch phù hợp ở đây?"
+    options:
+      - "Kết quả phải được hiển thị cho khách hàng ngay khi chúng được tạo ra."
+      - "Mỗi bản tóm tắt phải được tạo bởi một vòng lặp tool nhiều bước trong một request."
+      - "Không có người dùng nào chờ kết quả, nên không có yêu cầu về độ trễ."
+      - "Công việc không thể được chia thành các request độc lập với ID riêng."
+    correct: [C]
+    explanation: "Batch phù hợp với công việc qua đêm, hàng loạt không có lo ngại về SLA: rẻ hơn 50% và kết quả được khớp bởi `custom_id`."
+    why_not:
+      A: "Sự tức thì hướng đến khách hàng chỉ đến real-time."
+      B: "Vòng lặp tool không thể chạy giữa request trong Batch."
+      D: "Batch cần các request độc lập, đó là cách `custom_id` hoạt động."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-022"
+    stem: "Một prompt classifier bao gồm ba ví dụ, tất cả đều hiển thị các mục nên được gắn cờ. Giờ nó gắn cờ hầu hết mọi thứ. Lời khuyên few-shot của hướng dẫn gợi ý gì?"
+    options:
+      - "Xóa tất cả ví dụ và dựa vào ý tưởng của chính model về những gì liên quan."
+      - "Thêm 30 mục được gắn cờ nữa, để pattern được học mạnh hơn."
+      - "Thêm ít nhất một ví dụ về những gì KHÔNG nên gắn cờ, cộng với một edge case khó."
+      - "Di chuyển ba ví dụ xuống cuối, để chúng được đọc sau cùng."
+    correct: [C]
+    explanation: "Bộ few-shot nên bao gồm ít nhất một ví dụ về những gì KHÔNG nên gắn cờ và một edge case khó, để lý luận phân loại được minh họa theo cả hai hướng."
+    why_not:
+      A: "Hướng dẫn khuyến nghị 2-4 ví dụ có mục tiêu, nên bỏ chúng mất tín hiệu hữu ích."
+      B: "Nhiều ví dụ một chiều hơn tăng cường sự thiên lệch."
+      D: "Vị trí không sửa được ví dụ phủ định còn thiếu."
+    source: "6.2 Ví dụ few-shot: những gì chúng có thể và không thể làm"
+
+  - id: "g-d4-023"
+    stem: "Một nhóm yêu cầu Claude review JSON đã trích xuất so với schema và liệt kê bất kỳ trường nào không được hỗ trợ trực tiếp bởi văn bản nguồn, rồi xuất JSON đã chỉnh sửa. Pattern này là gì?"
+    options:
+      - "Pattern phỏng vấn, trong đó Claude hỏi con người về các ràng buộc."
+      - "Prompt chaining, trong đó giai đoạn duy nhất là trích xuất ban đầu."
+      - "Một lượt tự chỉnh sửa với các tiêu chí được nêu tên, chạy như một follow-up riêng."
+      - "Batch processing, trong đó mỗi trường trở thành một batch request riêng."
+    correct: [C]
+    explanation: "Ví dụ về tự chỉnh sửa như một lượt riêng của hướng dẫn dùng chính xác loại follow-up theo tiêu chí rõ ràng này."
+    why_not:
+      A: "Pattern phỏng vấn có Claude đặt câu hỏi trước khi soạn thảo."
+      B: "Chaining đặt tên nhiều giai đoạn, và đây là một lượt kiểm tra riêng biệt."
+      D: "Không có gì ở đây liên quan đến Batch API."
+    source: "6.4 Pattern phỏng vấn và tự chỉnh sửa"
+
+  - id: "g-d4-024"
+    stem: "Trong một workload Batch, làm thế nào để gắn mỗi kết quả trở lại với request nguồn của nó?"
+    options:
+      - "Theo thứ tự đến của kết quả, vì đó luôn là thứ tự gửi."
+      - "Theo `stop_reason` của mỗi response, chứa một token duy nhất."
+      - "Bằng cách yêu cầu Claude lặp lại input gốc ở đầu mỗi kết quả."
+      - "Bằng một `custom_id` mà bạn đặt cho mỗi request."
+    correct: [D]
+    explanation: "Cột Batch liệt kê `custom_id` cho mỗi request là cơ chế tương quan."
+    why_not:
+      A: "Hướng dẫn không hứa hẹn kết quả theo thứ tự gửi, và batch job không có đảm bảo như vậy."
+      B: "`stop_reason` nêu lý do tại sao generation kết thúc, không phải đó là request nào."
+      C: "Yêu cầu Claude echo input không đáng tin cậy và lãng phí token."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-025"
+    stem: "Một trường schema cho `sentiment` là enum bắt buộc gồm `positive`, `negative`, `neutral`. Một số review hỗn hợp hoặc không đọc được và Claude chọn giá trị tùy tiện. Thay đổi tốt nhất là gì?"
+    options:
+      - "Làm trường thành văn bản tự do để Claude có thể viết bất cứ điều gì nó muốn."
+      - "Xóa trường khỏi schema, và suy ra sentiment ở nơi khác."
+      - "Thêm một dòng vào system prompt bảo Claude không đoán khi không chắc chắn."
+      - "Thêm `\"unclear\"` vào enum, để sự mơ hồ có một giá trị hợp lệ."
+    correct: [D]
+    explanation: "Giá trị enum `\"unclear\"` cho các trường thực sự mơ hồ một đường thoát nhẹ nhàng, nên model không bị buộc phải đưa ra câu trả lời sai với độ tin cậy cao."
+    why_not:
+      A: "Văn bản tự do mất validation mà enum cung cấp."
+      B: "Xóa trường mất dữ liệu hữu ích khi hầu hết giá trị đều ổn."
+      C: "Một dòng prompt là xác suất, trong khi enum cung cấp đường thoát thực sự."
+    source: "6.5 Thiết kế schema cho structured output"
+
+  - id: "g-d4-026"
+    stem: "Chọn HAI. Hai phát biểu nào về ví dụ few-shot được hướng dẫn hỗ trợ?"
+    options:
+      - "Chúng có thể minh họa lý luận phân loại và định dạng output."
+      - "Chúng đảm bảo rằng tool được gọi theo thứ tự mà ví dụ hiển thị."
+      - "Hơn hai mươi ví dụ là bắt buộc cho bất kỳ prompt phân loại nào."
+      - "Một bộ nên bao gồm ví dụ về những gì không nên gắn cờ và một edge case."
+      - "Chúng thay thế nhu cầu về hook khi một quy tắc tuân thủ phải được duy trì."
+    correct: [A, D]
+    explanation: "Ví dụ few-shot dạy định dạng và lý luận, và bộ tốt bao gồm một trường hợp phủ định và một trường hợp khó. Chúng không thể áp đặt thứ tự hay tuân thủ."
+    why_not:
+      B: "Thứ tự là tuân thủ, mà ví dụ không thể áp đặt."
+      C: "Hướng dẫn khuyến nghị 2-4 ví dụ có mục tiêu."
+      E: "Tuân thủ cần thực thi lập trình như hook."
+    source: "6.2 Ví dụ few-shot: những gì chúng có thể và không thể làm"
+
+  - id: "g-d4-027"
+    stem: "Chọn HAI. Một vòng lặp validation-retry đang được thiết kế cho trích xuất. Hai phát biểu nào đúng?"
+    options:
+      - "Retry có thể tạo ra giá trị mà tài liệu nguồn không chứa."
+      - "Prompt retry bao gồm tài liệu, output thất bại và các lỗi cụ thể."
+      - "Retry nên bỏ output thất bại và bắt đầu từ prompt trống."
+      - "Retry thay thế nhu cầu về trường nullable trong schema."
+      - "Retry sửa các lỗi thực thi như ngày bị định dạng sai."
+    correct: [B, E]
+    explanation: "Retry mang tài liệu, output thất bại và các lỗi cụ thể, và sửa lỗi thực thi nhưng không bao giờ là khoảng trống thông tin."
+    why_not:
+      A: "Retry không thể tạo ra thông tin vắng mặt."
+      C: "Output thất bại và các lỗi của nó là phần mà retry cần."
+      D: "Trường nullable trong schema hấp thụ các khoảng trống thông tin mà retry không thể sửa."
+    source: "6.6 Validation và retry"
+
+  - id: "g-d4-028"
+    stem: "Chọn HAI. Hai workload nào trong số này thuộc về API real-time thay vì Batch?"
+    options:
+      - "Kiểm toán hàng tuần tất cả các bản ghi, được nhóm đọc vào sáng thứ Hai."
+      - "Trích xuất hàng loạt qua đêm trên các tài liệu lưu trữ."
+      - "Trợ lý chat hướng đến người dùng nơi một người chờ mỗi phản hồi."
+      - "Báo cáo hàng tháng theo lịch được đọc vào tuần sau."
+      - "Agent tương tác chạy các tool call trong vòng lặp cho đến khi hoàn thành."
+    correct: [C, E]
+    explanation: "Real-time phù hợp với công việc hướng đến người dùng và tương tác và hỗ trợ vòng lặp tool. Batch phù hợp với báo cáo qua đêm, kiểm toán hàng tuần và trích xuất hàng loạt."
+    why_not:
+      A: "Kiểm toán hàng tuần đọc sau là ví dụ điển hình của Batch."
+      B: "Trích xuất hàng loạt qua đêm là phù hợp với Batch."
+      D: "Báo cáo hàng tháng không có người đọc đang chờ là phù hợp với Batch."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-029"
+    stem: "Chọn HAI. Hai anti-pattern nào trong số này được liệt kê cho prompt engineering và structured output?"
+    options:
+      - "Dùng 'hãy thận trọng' hoặc 'hãy kỹ lưỡng' làm hướng dẫn thay cho tiêu chí."
+      - "Retry request nhiều lần để tạo ra dữ liệu vắng mặt."
+      - "Cho trường enum một tùy chọn `\"other\"` cộng với chuỗi chi tiết."
+      - "Dùng một lượt riêng để kiểm tra output theo các tiêu chí được nêu tên."
+      - "Dùng output được áp đặt bởi schema và validate các giá trị nó chứa."
+    correct: [A, B]
+    explanation: "Các anti-pattern Domain 4 bao gồm hướng dẫn mơ hồ làm hướng dẫn và retry để tạo ra dữ liệu vắng mặt."
+    why_not:
+      C: "`\"other\"` cộng với chi tiết là giá trị escape được khuyến nghị."
+      D: "Một lượt tự chỉnh sửa dựa trên tiêu chí được khuyến nghị."
+      E: "Đây là sự thay thế được khuyến nghị cho JSON chỉ bằng prompt."
+    source: "Domain 4: Prompt Engineering & Structured Output (20%)"
+
+  - id: "g-d4-030"
+    stem: "Chọn HAI. Hai phát biểu nào về review độc lập của công việc được tạo ra là đúng?"
+    options:
+      - "Tự review trong cùng ngữ cảnh là lựa chọn không thiên lệch, vì nó có đầy đủ ngữ cảnh."
+      - "Reviewer nên nhận toàn bộ cuộc hội thoại tạo ra, để công bằng."
+      - "Một reviewer trong session tạo ra có xu hướng xác nhận lý luận mà nó đã có."
+      - "Một instance reviewer riêng chỉ nên thấy artifact mà nó đang review."
+      - "Review không bao giờ nên được chia thành các lượt theo từng file và xuyên file."
+    correct: [C, D]
+    explanation: "Model giữ lại lý luận đã tạo ra output và bị thiên lệch hướng tới việc phê duyệt nó, nên review production dùng các instance độc lập chỉ thấy artifact."
+    why_not:
+      A: "Ngữ cảnh được giữ lại chính xác là nguồn của sự thiên lệch."
+      B: "Xem cuộc hội thoại sẽ đưa thiên lệch trở lại."
+      E: "Hướng dẫn tách các lượt theo từng file khỏi một lượt integration xuyên file."
+    source: "6.8 Multi-instance review"
