@@ -1,0 +1,623 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "Vòng lặp agent của một nhóm gọi `client.messages.create` liên tục. Một developer đề xuất kết thúc vòng lặp bất cứ khi nào văn bản trả lời chứa cụm từ 'task complete'. Phản đối tốt nhất là gì?"
+    options:
+      - "Phân tích ngôn ngữ tự nhiên rất mong manh; vòng lặp nên rẽ nhánh theo `stop_reason`, kết thúc khi gặp `end_turn`."
+      - "Cụm từ quá ngắn, nên phép kiểm tra phải tìm một câu dài hơn trước khi kết thúc vòng lặp."
+      - "Phép kiểm tra văn bản chạy quá chậm, nên nên dùng bộ đếm số lần gọi tool đã hoàn tất để quyết định dừng."
+      - "Claude không bao giờ viết các cụm từ hoàn thành, nên vòng lặp sẽ chỉ chạy cho đến khi chạm giới hạn token."
+    correct: [A]
+    explanation: "Hướng dẫn gọi việc phân tích văn xuôi để kết thúc là anti-pattern được kiểm tra nhiều nhất. `stop_reason` là hợp đồng: `end_turn` nghĩa là xong, `tool_use` nghĩa là chạy tool rồi tiếp tục."
+    why_not:
+      B: "Một cụm từ dài hơn vẫn là phân tích văn xuôi và cũng mong manh như vậy."
+      C: "Bộ đếm lần gọi tool là giới hạn tùy ý, không phải tín hiệu hoàn tất có ngữ nghĩa."
+      D: "Đây là khẳng định sai; vấn đề là sự mong manh, không phải việc Claude không bao giờ viết các cụm từ đó."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-002"
+    stem: "Một vòng lặp agent có `max_loops = 10` là quy tắc dừng duy nhất ngoài `end_turn`. Một người review nói nó bị dùng sai. Mô tả nào về vai trò đúng của giới hạn này khớp với hướng dẫn?"
+    options:
+      - "Đây là cơ chế kết thúc chính, với `stop_reason` chỉ dùng để ghi log."
+      - "Nó thay thế ngân sách token, vì số lần lặp theo dõi chi phí đủ sát."
+      - "Nó nên được xóa, vì bất kỳ giới hạn nào về số lần lặp đều có nguy cơ cắt bỏ công việc hợp lệ."
+      - "Đây là lưới an toàn, trong khi việc hoàn tất có ngữ nghĩa qua `stop_reason` vẫn là điểm dừng chính."
+    correct: [D]
+    explanation: "Hướng dẫn gọi một giới hạn số lần lặp tùy ý là lưới an toàn, không bao giờ là cơ chế kết thúc chính. Hoàn tất có ngữ nghĩa qua `stop_reason` là chính."
+    why_not:
+      A: "Điều này đảo ngược hướng dẫn: giới hạn là bộ đệm chặn sau, không phải cơ chế chính."
+      B: "Lịch sử tăng mỗi lần lặp, nên số lần lặp là thước đo kém cho chi phí; ngân sách dùng trường `usage`."
+      C: "Hướng dẫn coi một giới hạn là bộ chặn hợp lệ, nên không khuyến nghị xóa nó."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-003"
+    stem: "Một bộ tóm tắt theo lô lưu `response.content[0].text` làm câu trả lời cuối. Trong production, một số bản tóm tắt kết thúc giữa chừng và quá trình phân tích downstream thất bại. Phép kiểm tra nào bị thiếu?"
+    options:
+      - "Phép kiểm tra `usage.input_tokens` không vượt quá cửa sổ context trước mỗi lần gọi."
+      - "Một nhánh theo `stop_reason` để `max_tokens` được xử lý như việc bị cắt ngắn, không phải hoàn tất."
+      - "Phép kiểm tra khối content đầu tiên luôn là khối `tool_use` trước khi đọc text của nó."
+      - "Retry mỗi lần gọi ba lần rồi chọn response dài nhất tình cờ."
+    correct: [B]
+    explanation: "`max_tokens` nghĩa là giới hạn đầu ra đã cắt response. Coi nó như hoàn tất sẽ âm thầm làm hỏng quá trình xử lý downstream; hãy retry với giới hạn cao hơn, stream, hoặc tách nhỏ tác vụ."
+    why_not:
+      A: "Kích thước đầu vào không giải thích đầu ra bị cắt bởi giới hạn đầu ra."
+      C: "Câu trả lời dạng text không phải khối `tool_use`, nên phép kiểm tra này vô nghĩa với bộ tóm tắt."
+      D: "Chọn response dài nhất là tùy ý và không phát hiện hay xử lý việc bị cắt ngắn."
+    source: "1.4 Handling truncation and refusal"
+
+  - id: "g-d1-004"
+    stem: "Một bot hỗ trợ thỉnh thoảng crash khi truy cập `response.content[0].text`. Log cho thấy một số response đó có `stop_reason: \"refusal\"`. Thay đổi nào phù hợp với hướng dẫn?"
+    options:
+      - "Bọc lệnh truy cập trong try/except trả về chuỗi rỗng cho khách hàng khi có bất kỳ lỗi nào."
+      - "Xử lý `refusal` như nhánh riêng, coi nó là từ chối thay vì câu trả lời."
+      - "Giảm `max_tokens` để response ngắn hơn và ít có khả năng bị Claude từ chối hơn."
+      - "Thêm dòng system prompt bảo Claude không bao giờ từ chối yêu cầu từ khách hàng trong hỗ trợ."
+    correct: [B]
+    explanation: "Từ chối nghĩa là Claude đã không thực hiện yêu cầu. Code đọc khối đầu tiên vô điều kiện sẽ crash hoặc xử lý sai, nên hãy rẽ nhánh theo `stop_reason` và xử lý việc từ chối tường minh."
+    why_not:
+      A: "Nuốt lỗi hiển thị cho khách hàng một phản hồi trống và che giấu việc từ chối."
+      C: "Độ dài đầu ra không liên quan đến việc từ chối."
+      D: "Prompt không thể đảm bảo Claude không bao giờ từ chối; code phải xử lý trường hợp đó."
+    source: "1.4 Handling truncation and refusal"
+
+  - id: "g-d1-005"
+    stem: "Một research agent dùng tool tìm kiếm web phía server. Một response đến với `stop_reason: \"pause_turn\"`. Vòng lặp nên làm gì?"
+    options:
+      - "Coi nó như `end_turn` và hiển thị văn bản một phần cho người dùng như câu trả lời cuối."
+      - "Bỏ response và khởi động lại cuộc hội thoại từ tin nhắn gốc của người dùng."
+      - "Thêm tin nhắn user yêu cầu Claude tóm tắt những gì nó tìm được đến giờ và dừng lại."
+      - "Gửi response ngược lại như nguyên bản để Claude có thể tiếp tục vòng lặp tool phía server."
+    correct: [D]
+    explanation: "Hướng dẫn nói `pause_turn` đánh dấu một vòng lặp tool phía server đang tạm dừng; hãy gửi response ngược lại như nguyên bản để Claude tiếp tục."
+    why_not:
+      A: "Coi các giá trị chưa biết là hoàn tất chính là điều hướng dẫn cảnh báo."
+      B: "Khởi động lại bỏ đi công việc đã làm và không phải cách xử lý được tài liệu hóa."
+      C: "Chèn yêu cầu dừng không phải cách xử lý được tài liệu hóa; vòng lặp đang tạm dừng nên đơn giản tiếp tục."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-006"
+    stem: "Một developer nói model nhớ các câu hỏi trước trong một trợ lý chạy lâu dài, nên mỗi yêu cầu chỉ gửi tin nhắn người dùng mới nhất. Người dùng báo cáo trợ lý quên mất context. Nguyên nhân là gì?"
+    options:
+      - "Cửa sổ context của model thu hẹp dần trong suốt session khi có thêm lần gọi."
+      - "Prompt `system` quá dài, khiến model bỏ các lượt hội thoại trước đó."
+      - "API không lưu trạng thái, nên mỗi yêu cầu phải mang toàn bộ lịch sử model cần."
+      - "Giá trị `max_tokens` đang được áp dụng cho toàn bộ hội thoại thay vì mỗi lần trả lời."
+    correct: [C]
+    explanation: "Thực tế API quan trọng nhất trong hướng dẫn là tính không lưu trạng thái: lịch sử bạn gửi là bộ nhớ, bao gồm cả kết quả tool trước đó."
+    why_not:
+      A: "Cửa sổ không thu hẹp; code chỉ đơn giản ngừng gửi lịch sử."
+      B: "Prompt system dài không xóa các lượt; không có gì được nhớ trừ khi được gửi đi."
+      D: "`max_tokens` giới hạn một response duy nhất và không ảnh hưởng đến bộ nhớ."
+    source: "1.1 Requests, roles, and statelessness"
+
+  - id: "g-d1-007"
+    stem: "Một vòng lặp agent chạy lâu không được vượt quá 100.000 token tổng cộng. Thiết kế nào tuân theo hướng dẫn?"
+    options:
+      - "Yêu cầu Claude trong system prompt tự dừng khi nó tin rằng mình đã dùng quá nhiều token."
+      - "Chỉ đếm output token, vì input token được cache và không làm tăng chi phí của các lần gọi sau."
+      - "Cộng dồn `usage` mỗi response, thêm cảnh báo kết thúc gần 80%, và dừng vòng lặp theo lập trình ở 100%."
+      - "Giới hạn số lần lặp ở mười và giả định điều đó giữ tổng token dưới ngân sách."
+    correct: [C]
+    explanation: "Hướng dẫn thực thi ngân sách từ bên ngoài model: theo dõi tổng input cộng output token từ `usage`, chèn cảnh báo mềm khoảng 80%, và dừng cứng ở 100%."
+    why_not:
+      A: "Không bao giờ dựa vào Claude để tự kết thúc; ngân sách phải được thực thi bên ngoài model."
+      B: "Lịch sử tăng mỗi lần lặp, nên input token phải được đếm cùng với output token."
+      D: "Số lần lặp không đo lường token; các lần gọi sau tốn nhiều hơn khi lịch sử tăng lên."
+    source: "1.3 Token budgets"
+
+  - id: "g-d1-008"
+    stem: "Trong thiết kế ngân sách token, sự khác biệt giữa mốc 80% và mốc 100% là gì?"
+    options:
+      - "Ở 80%, một chỉ dẫn kết thúc được chèn vào; ở 100%, code dừng vòng lặp."
+      - "Ở 80%, vòng lặp dừng; ở 100%, Claude được lịch sự yêu cầu tóm tắt các phát hiện."
+      - "Ở 80%, model được chuyển sang Haiku; ở 100%, lịch sử hội thoại bị xóa."
+      - "Cả hai mốc đều chèn cùng lời nhắc nhở, và Claude tự quyết định khi nào dừng vòng lặp."
+    correct: [A]
+    explanation: "Hướng dẫn phân biệt cảnh báo mềm (chỉ dẫn kết thúc) với dừng cứng (dừng theo lập trình). Điểm dừng cứng không bao giờ phụ thuộc vào model."
+    why_not:
+      B: "Điều này đảo ngược hai cơ chế."
+      C: "Hướng dẫn không mô tả việc chuyển model hay xóa lịch sử ở các ngưỡng này."
+      D: "Điểm mấu chốt là điểm dừng cứng được thực thi bằng code, không phải theo lựa chọn của Claude."
+    source: "1.3 Token budgets"
+
+  - id: "g-d1-009"
+    stem: "Một coordinator tạo một document-analysis subagent và giả định nó biết lịch sử case của khách hàng mà coordinator đã đọc. Subagent tạo ra đầu ra chung chung. Nguyên nhân và cách khắc phục là gì?"
+    options:
+      - "Subagent có cửa sổ context cô lập; coordinator phải truyền các thông tin cần thiết trong prompt."
+      - "Subagent chia sẻ lịch sử của coordinator nhưng mất nó sau khi timeout; hãy tăng timeout của subagent."
+      - "Subagent đọc đầu ra của nhau trực tiếp; chạy sibling subagent trước để nó có thể truyền thông tin."
+      - "Subagent chỉ kế thừa context khi được cho nhiều hơn năm tool; hãy thêm nhiều tool hơn cho subagent."
+    correct: [A]
+    explanation: "Subagent trong hub-and-spoke chạy với cửa sổ context cô lập và không kế thừa lịch sử của coordinator. Bất cứ thứ gì chúng cần phải được truyền tường minh trong prompt."
+    why_not:
+      B: "Subagent không bao giờ kế thừa lịch sử ngay từ đầu, nên timeout không liên quan."
+      C: "Subagent không bao giờ nói chuyện trực tiếp với nhau; coordinator làm trung gian mọi giao tiếp."
+      D: "Số lượng tool không liên quan đến việc kế thừa context, và 4-5 tool là phạm vi được khuyến nghị."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-010"
+    stem: "Trong một hệ thống nghiên cứu multi-agent, một search subagent đã tìm được danh sách nguồn mà synthesis subagent cần. Dữ liệu đến synthesis subagent như thế nào?"
+    options:
+      - "Search subagent gọi trực tiếp synthesis subagent và chia sẻ cửa sổ context của nó."
+      - "Cả hai subagent ghi vào cùng lịch sử chat ẩn mà mỗi cái đọc khi khởi động."
+      - "Synthesis subagent suy ra các nguồn bằng cách chạy lại cùng tìm kiếm web từ đầu."
+      - "Coordinator nhận các phát hiện và đưa chúng tường minh vào prompt tổng hợp."
+    correct: [D]
+    explanation: "Trong hub-and-spoke, coordinator quản lý mọi giao tiếp. Subagent không bao giờ nói chuyện trực tiếp và không kế thừa gì, nên coordinator truyền kết quả tường minh."
+    why_not:
+      A: "Subagent không bao giờ giao tiếp trực tiếp với nhau."
+      B: "Không có lịch sử dùng chung; mỗi subagent có cửa sổ context cô lập."
+      C: "Làm lại công việc lãng phí token và không phải cách mô hình coordinator truyền dữ liệu."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-011"
+    stem: "Một coordinator có ba lần quét repository độc lập cần chạy. Mô hình thực thi tốt nhất là gì?"
+    options:
+      - "Chạy tuần tự để mỗi lần quét có thể đọc ghi chú của lần quét trước trong context của nó."
+      - "Phát ba lần gọi subagent trong một response để chúng chạy song song."
+      - "Gộp ba repository vào một prompt để một agent duy nhất quét tất cả."
+      - "Chạy một lần quét, chờ kết quả, và chỉ quyết định lần quét tiếp theo sau khi xem xong."
+    correct: [B]
+    explanation: "Hướng dẫn nói coordinator có thể phát nhiều lần gọi subagent trong một response để thực thi song song, và song song phù hợp với các bước độc lập như quét nhiều repository."
+    why_not:
+      A: "Tuần tự dành cho các bước mà đầu ra của bước này nuôi bước kia, không phải trường hợp ở đây."
+      C: "Một agent giữ tất cả là thiết kế phẳng, với bán kính nổ lớn hơn và tải context cao hơn."
+      D: "Chờ giữa các lần quét độc lập tăng độ trễ mà không có phụ thuộc nào để biện minh."
+    source: "3.3 Parallel, sequential, hybrid"
+
+  - id: "g-d1-012"
+    stem: "Một workflow phải phác thảo tài liệu, rồi soạn thảo các phần dựa trên đề cương đó. Mô hình thực thi và luồng dữ liệu nào là đúng?"
+    options:
+      - "Chạy phác thảo và soạn thảo song song; draft subagent kế thừa đề cương từ coordinator."
+      - "Chạy phác thảo trước, rồi soạn thảo, truyền đề cương tường minh trong prompt của draft subagent."
+      - "Chạy soạn thảo trước, rồi phác thảo, vì đề cương có thể tạo từ bản nháp đã hoàn thành."
+      - "Chạy cả hai trong một subagent và bảo nó bỏ qua mọi đầu ra trung gian để tiết kiệm token."
+    correct: [B]
+    explanation: "Bản nháp phụ thuộc vào đề cương, nên mô hình là tuần tự, và theo hướng dẫn, đề cương được truyền tường minh vì không có gì được kế thừa."
+    why_not:
+      A: "Song song phù hợp với các bước độc lập, và không có gì được kế thừa bởi subagent."
+      C: "Điều này đảo ngược sự phụ thuộc trong tác vụ."
+      D: "Kết hợp hai bước loại bỏ sự cô lập và không tuân theo lời khuyên trách nhiệm đơn lẻ của hướng dẫn."
+    source: "3.6 Orchestration in code"
+
+  - id: "g-d1-013"
+    stem: "Một pipeline chạy năm lần quét song song, gộp các phát hiện, rồi viết một báo cáo cuối. Thuật ngữ nào mô tả mô hình này?"
+    options:
+      - "Hybrid, với các lần quét song song, một bước gộp tuần tự, và báo cáo cuối."
+      - "Pipeline hoàn toàn tuần tự, vì báo cáo đến cuối cùng."
+      - "Pipeline hoàn toàn song song, vì năm lần quét chạy cùng lúc."
+      - "Thiết kế phẳng tất cả trong một, vì chỉ tạo ra một báo cáo duy nhất."
+    correct: [A]
+    explanation: "Hướng dẫn đưa ra hình dạng chính xác này như hybrid: các lần quét song song, rồi một bước gộp tuần tự, rồi báo cáo cuối."
+    why_not:
+      B: "Một phần công việc chạy song song, nên không phải hoàn toàn tuần tự."
+      C: "Bước gộp và báo cáo phụ thuộc vào các đầu ra trước đó và vì vậy chạy tuần tự."
+      D: "Phẳng nghĩa là một agent giữ tất cả, không phải trường hợp ở đây."
+    source: "3.3 Parallel, sequential, hybrid"
+
+  - id: "g-d1-014"
+    stem: "Một coordinator khởi tạo bốn subagent song song và một cái bị crash. Code của coordinator có `merged = merge_findings([r for r in results if r is not None])`. Nguyên tắc nào code này phản ánh?"
+    options:
+      - "Lỗi subagent nên lan truyền, để không bao giờ có báo cáo một phần nào được giao cho người dùng."
+      - "Subagent nên được retry mãi mãi cho đến khi mỗi cái trả về kết quả không rỗng."
+      - "Lỗi được cô lập; một subagent thất bại được chấp nhận để kết quả của các subagent khác được giữ lại."
+      - "Kết quả nên được thay bằng danh sách rỗng để bước gộp không bao giờ thấy `None`."
+    correct: [C]
+    explanation: "Hướng dẫn cho thấy một subagent thất bại trở thành `None` cần được chấp nhận, không phải exception phá hủy công việc của các subagent khác. Lỗi được cô lập ở một subagent."
+    why_not:
+      A: "Lỗi lan truyền được liệt kê là anti-pattern."
+      B: "Retry vô hạn mâu thuẫn với timeout theo subagent và ý tưởng circuit-breaker."
+      D: "Thay bằng danh sách rỗng là anti-pattern kết quả rỗng như thành công."
+    source: "3.6 Orchestration in code"
+
+  - id: "g-d1-015"
+    stem: "Một nhóm chia việc review một hàm 30 dòng duy nhất cho sáu subagent chuyên biệt. Độ trễ và chi phí token tăng mà chất lượng không tăng. Khái niệm nào trong hướng dẫn giải thích điều này?"
+    options:
+      - "Over-decomposition, nơi overhead được thêm vào mà không có lợi ích cô lập nào."
+      - "Under-decomposition, luôn lãng phí token trên các lần gọi model lặp lại."
+      - "Dynamic decomposition, luôn nên được thay thế bằng pipeline cố định."
+      - "Result normalization, không cần thiết khi subagent trả về JSON."
+    correct: [A]
+    explanation: "Hướng dẫn gọi over-decomposition là bẫy được kiểm tra: chia nhỏ công việc tầm thường ra nhiều subagent thêm overhead điều phối mà không có lợi ích cô lập nào."
+    why_not:
+      B: "Vấn đề là quá nhiều subagent cho công việc nhỏ, không phải quá ít."
+      C: "Hướng dẫn không nói dynamic decomposition phải được thay thế; vấn đề là quy mô công việc."
+      D: "Result normalization liên quan đến định dạng trả về chung và không giải thích chi phí thêm."
+    source: "3.4 Task decomposition"
+
+  - id: "g-d1-016"
+    stem: "Một coordinator điều tra một hệ thống legacy không quen thuộc và phải quyết định subtask nào cần chạy dựa trên những gì nó tìm thấy. Cách tiếp cận phân rã nào phù hợp, và chi phí đi kèm là gì?"
+    options:
+      - "Dynamic decomposition, phù hợp với công việc mở nhưng tốn nhiều token hơn và cần ngân sách."
+      - "Pipeline cố định, vì nó tốn ít token hơn ngay cả khi các giai đoạn chưa được biết."
+      - "Pipeline cố định, vì nó điều chỉnh các giai đoạn của mình trong runtime theo những gì agent khám phá."
+      - "Dynamic decomposition, rẻ hơn pipeline cố định và không cần ngân sách nào."
+    correct: [A]
+    explanation: "Các cuộc điều tra mở phù hợp với dynamic decomposition, nơi coordinator lên kế hoạch subtask trong runtime. Hướng dẫn lưu ý nó tốn nhiều token hơn và cần ngân sách chặt hơn."
+    why_not:
+      B: "Pipeline cố định phù hợp với workflow đã biết, không phải công việc theo hướng khám phá."
+      C: "Pipeline cố định được xác định trước và không thay đổi các giai đoạn trong runtime."
+      D: "Hướng dẫn nói dynamic decomposition tốn nhiều hơn, không phải ít hơn."
+    source: "3.4 Task decomposition"
+
+  - id: "g-d1-017"
+    stem: "Một workflow hàng đêm luôn chạy cùng các giai đoạn theo cùng thứ tự: trích xuất, validate, làm giàu, định dạng. Kiểu phân rã nào phù hợp nhất?"
+    options:
+      - "Dynamic decomposition, để coordinator có thể tái thiết kế các giai đoạn mỗi lần chạy, với kế hoạch mới mỗi đêm."
+      - "Một agent phẳng duy nhất giữ tất cả tool, để tránh mọi điều phối, nên các giai đoạn không bao giờ được định nghĩa."
+      - "Thứ tự ngẫu nhiên các giai đoạn, để không giai đoạn nào trở thành bottleneck."
+      - "Pipeline cố định, vì chuỗi đã biết trước và có thể dự đoán và kiểm tra được."
+    correct: [D]
+    explanation: "Pipeline cố định là lựa chọn đúng khi workflow đã biết trước, có thể dự đoán và kiểm tra được."
+    why_not:
+      A: "Lên kế hoạch lại trong runtime thêm chi phí và biến động không cần thiết."
+      B: "Agent phẳng với tất cả tool tăng lỗi lựa chọn và mở rộng bán kính nổ thất bại."
+      C: "Thứ tự giai đoạn quan trọng vì mỗi giai đoạn nuôi giai đoạn tiếp theo."
+    source: "3.4 Task decomposition"
+
+  - id: "g-d1-018"
+    stem: "Một agent chạy lâu crash ở bước 7 trong 12. Nhóm muốn tiếp tục rẻ và an toàn. Thiết kế nào được hướng dẫn khuyến nghị?"
+    options:
+      - "Khởi động lại từ bước 1 và dựa vào Claude bỏ qua công việc nó nhớ từ lần chạy trước."
+      - "Giữ toàn bộ state trong system prompt của lần gọi đầu tiên để nó tồn tại qua crash."
+      - "Lưu trữ state workflow, như manifest các bước đã hoàn thành, và tiếp tục từ đó khi khởi động lại."
+      - "Giảm temperature để agent theo cùng đường dẫn sau khi khởi động lại."
+    correct: [C]
+    explanation: "Hướng dẫn mô hình hóa workflow như các máy trạng thái mà state của chúng được lưu trữ, và các agent chạy lâu checkpoint vào file manifest liệt kê các bước đã hoàn thành và đang chờ."
+    why_not:
+      A: "API không lưu trạng thái, nên Claude không nhớ gì qua lần khởi động lại."
+      B: "Prompt bị mất trong crash không thể mang state; nó phải được lưu trữ bên ngoài."
+      D: "Temperature không khôi phục tiến độ."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-019"
+    stem: "Một developer muốn thử một refactor rủi ro từ một baseline phân tích dùng chung mà không ảnh hưởng đến session gốc. Cơ chế nào phù hợp?"
+    options:
+      - "`--resume`, vì nó tạo bản sao độc lập của session để thử nghiệm."
+      - "`/compact`, vì nó tạo nhánh riêng có thể bỏ đi sau."
+      - "`--resume` theo sau là xóa transcript khi thử nghiệm xong."
+      - "`fork_session`, tạo nhánh bản sao độc lập; thay đổi không bao giờ lan truyền ngược lại."
+    correct: [D]
+    explanation: "`fork_session` tạo nhánh bản sao độc lập từ baseline dùng chung, và thay đổi trong fork không lan truyền ngược lại. `--resume` tiếp tục cùng session."
+    why_not:
+      A: "`--resume` tiếp tục cùng session với lịch sử nguyên vẹn thay vì tạo nhánh."
+      B: "`/compact` tóm tắt lịch sử để lấy lại context và không tạo nhánh nào."
+      C: "Xóa transcript không phải cơ chế tạo nhánh và có tính phá hủy."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-020"
+    stem: "Một lập trình viên quay lại session debug hôm qua và muốn lịch sử đầy đủ nguyên vẹn để có thể tiếp tục cùng hướng công việc. Lựa chọn nào áp dụng?"
+    options:
+      - "`fork_session`, vì nó gộp sự tiếp tục ngược lại vào session gốc."
+      - "`--resume <session>`, tiếp tục session trước với lịch sử đầy đủ nguyên vẹn."
+      - "Bắt đầu session mới và dán bản tóm tắt ngắn từ trí nhớ vào prompt đầu tiên."
+      - "`/init`, vì nó tái tạo cuộc hội thoại trước từ codebase."
+    correct: [B]
+    explanation: "Hướng dẫn nêu rằng `--resume <session>` tiếp tục session trước với lịch sử đầy đủ nguyên vẹn."
+    why_not:
+      A: "Fork tạo nhánh độc lập và không bao giờ gộp ngược lại."
+      C: "Bản tóm tắt từ trí nhớ mất lịch sử nguyên vẹn mà developer muốn."
+      D: "`/init` tạo CLAUDE.md khởi đầu và không khôi phục hội thoại."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-021"
+    stem: "Một refund agent không được cấp hoàn tiền trên 500 đô la mà không có sự phê duyệt của con người. Quy tắc này nên được thực thi ở đâu?"
+    options:
+      - "Trong system prompt như một dòng nói luôn chuyển cấp các khoản hoàn tiền lớn cho con người."
+      - "Trong một ví dụ few-shot minh họa một khoản hoàn tiền 600 đô la được chuyển cấp đúng cho con người."
+      - "Trong một cổng lập trình kiểm tra số tiền trước khi tool hoàn tiền được phép chạy."
+      - "Trong mô tả của tool hoàn tiền, mà Claude đọc khi chọn tool."
+    correct: [C]
+    explanation: "Quy tắc vàng: thực thi theo lập trình tốt hơn hướng dẫn dựa trên prompt. Một cổng trong code là xác định và không thể bị bỏ qua khi quy tắc phải luôn được tuân thủ."
+    why_not:
+      A: "Chỉ dẫn trong prompt mang tính xác suất và có thể thất bại âm thầm."
+      B: "Các ví dụ few-shot minh họa hành vi nhưng không thực thi nó."
+      D: "Mô tả hướng dẫn việc chọn tool nhưng không thể thực thi một ngưỡng."
+    source: "The Golden Rule and five mental models"
+
+  - id: "g-d1-022"
+    stem: "Một nhóm muốn agent luôn gọi `get_customer` trước `process_refund`. Họ thêm ba ví dụ few-shot minh họa đúng thứ tự, nhưng thỉnh thoảng thứ tự vẫn sai. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Thực thi thứ tự bằng một cổng điều kiện tiên quyết lập trình chặn `process_refund` cho đến khi `get_customer` đã chạy."
+      - "Thêm mười ví dụ nữa, vì nhiều ví dụ hơn làm tăng khả năng thứ tự đúng được tuân theo, rồi chạy lại bộ đánh giá sau."
+      - "Đổi tên tool để `get_customer` xếp theo thứ tự chữ cái trước `process_refund`, và cập nhật mọi prompt cho phù hợp."
+      - "Chuyển các ví dụ vào giữa prompt, nơi model đọc cẩn thận hơn, và giữ nguyên phần còn lại của prompt."
+    correct: [A]
+    explanation: "Thứ tự là yêu cầu tuân thủ, và các ví dụ few-shot không thể thực thi nó. Câu trả lời của hướng dẫn là hook, cổng, hoặc điều phối."
+    why_not:
+      B: "Nhiều ví dụ hơn vẫn mang tính xác suất; đây là mô hình bẫy được đặt tên."
+      C: "Tên tool không phải cơ chế định tuyến và không kiểm soát thứ tự."
+      D: "Giữa context là nơi sự chú ý yếu nhất, nên điều này làm mọi thứ tệ hơn."
+    source: "6.2 Few-shot examples: what they can and cannot do"
+
+  - id: "g-d1-023"
+    stem: "Một coordinator cần bàn giao case cho một nhân viên hỗ trợ người. Hình dạng bàn giao nào được hướng dẫn khuyến nghị?"
+    options:
+      - "Toàn bộ transcript thô của mọi lần gọi tool, dán ra mà không có bản tóm tắt hay lý do đính kèm."
+      - "Một câu duy nhất như 'khách hàng không hài lòng, hãy giúp đỡ', để bàn giao ngắn gọn."
+      - "Một bản ghi có cấu trúc với lý do, bản tóm tắt, những gì đã thử, và câu hỏi còn vướng mắc."
+      - "Một đoạn văn xuôi mà nhân viên phải phân tích để nắm trạng thái của case."
+    correct: [C]
+    explanation: "Hướng dẫn nói bàn giao mang state chứ không phải văn xuôi: lý do bàn giao, bản tóm tắt hội thoại, những gì đã thử, câu hỏi còn vướng mắc, cảm xúc và mức độ khẩn cấp."
+    why_not:
+      A: "Transcript thô không có lý do hay câu hỏi còn vướng mắc rõ ràng cho nhân viên."
+      B: "Điều này bỏ sót state, các lần thử và lý do mà nhân viên cần."
+      D: "Văn xuôi buộc phải phân tích; hướng dẫn yêu cầu state có cấu trúc."
+    source: "3.6 Orchestration in code"
+
+  - id: "g-d1-024"
+    stem: "Một security-scanning subagent được cho prompt bao gồm kiểm tra dependency, code style và điều chỉnh hiệu suất. Nguyên tắc nào trong hướng dẫn bị vi phạm?"
+    options:
+      - "Single responsibility, cho mỗi subagent một công việc như security scanning."
+      - "Explicit contracts, yêu cầu mỗi subagent trả về văn xuôi thuần túy cho coordinator."
+      - "Timeouts, yêu cầu mỗi subagent bị giới hạn tối đa một lần gọi tool."
+      - "Isolation, yêu cầu mỗi subagent nhận toàn bộ lịch sử coordinator."
+    correct: [A]
+    explanation: "Các nguyên tắc thiết kế subagent bao gồm single responsibility mỗi subagent, như security scanning, phân tích dependency, hoặc chất lượng code, mỗi cái với tool của riêng mình."
+    why_not:
+      B: "Contract định nghĩa những gì vào và ra, và hướng dẫn yêu cầu định dạng chuẩn hóa thay vì văn xuôi."
+      C: "Timeout giới hạn thời gian coordinator chờ; chúng không giới hạn số lần gọi tool."
+      D: "Truyền toàn bộ lịch sử mâu thuẫn với nguyên tắc cô lập và được liệt kê là anti-pattern."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-025"
+    stem: "Một coordinator gộp kết quả từ nhiều subagent và cần phân tích tùy chỉnh cho định dạng đầu ra của từng cái. Nguyên tắc thiết kế nào sẽ loại bỏ gánh nặng này?"
+    options:
+      - "Để mỗi subagent chọn định dạng riêng để nó có thể tự do diễn đạt phát hiện."
+      - "Result normalization, nơi tất cả subagent trả về một định dạng chuẩn hóa."
+      - "Cho coordinator tất cả tool của subagent để nó có thể tự tái tạo mỗi kết quả."
+      - "Chạy subagent tuần tự để đầu ra của chúng đến theo thứ tự ổn định."
+    correct: [B]
+    explanation: "Hướng dẫn liệt kê result normalization: subagent trả về một định dạng chuẩn hóa để coordinator gộp mà không cần phân tích theo từng agent."
+    why_not:
+      A: "Định dạng tự do là thứ buộc phải phân tích theo từng agent."
+      C: "Nạp tất cả tool lên coordinator làm giảm độ chính xác lựa chọn tool."
+      D: "Thứ tự không khắc phục sự khác biệt về định dạng."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-026"
+    stem: "Một coordinator chờ một subagent bị treo trên yêu cầu web chậm, và toàn bộ báo cáo bị đình trệ. Thực hành nào trong hướng dẫn ngăn điều này?"
+    options:
+      - "Giá trị `max_tokens` lớn hơn cho các response của chính coordinator."
+      - "Một ví dụ few-shot minh họa subagent hoàn thành nhanh với câu trả lời ngắn."
+      - "Timeout theo subagent để coordinator không bao giờ chờ vô thời hạn."
+      - "Một dòng system prompt yêu cầu subagent trả lời trong thời gian hợp lý."
+    correct: [C]
+    explanation: "Hướng dẫn liệt kê timeout theo subagent để coordinator không bao giờ chờ vô thời hạn."
+    why_not:
+      A: "`max_tokens` giới hạn độ dài đầu ra và không ảnh hưởng đến yêu cầu bị treo."
+      B: "Các ví dụ không kiểm soát hành vi theo thời gian thực."
+      D: "Prompt không thể thực thi giới hạn thời gian; cần một cơ chế."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-027"
+    stem: "Một nhóm so sánh một agent phẳng duy nhất giữ mọi tool với thiết kế hub-and-spoke. Lợi thế nào của hub-and-spoke là đúng theo hướng dẫn?"
+    options:
+      - "Mỗi subagent giữ toàn bộ context dùng chung, giúp câu trả lời nhất quán hơn."
+      - "Subagent có thể nhắn tin trực tiếp cho nhau, loại bỏ bottleneck coordinator."
+      - "Đây là lựa chọn tốt nhất cho tác vụ đơn giản một miền vì không thêm overhead."
+      - "Lỗi được giới hạn ở một subagent, và mỗi agent chỉ có 4-5 tool có phạm vi."
+    correct: [D]
+    explanation: "Bảng so sánh cho hub-and-spoke bán kính nổ thất bại nhỏ (một subagent) và 4-5 tool có phạm vi mỗi agent, trong khi thiết kế phẳng nạp tất cả."
+    why_not:
+      A: "Mỗi subagent chỉ nhận những gì nó cần, không phải toàn bộ context."
+      B: "Subagent không bao giờ nói chuyện trực tiếp với nhau."
+      C: "Thiết kế phẳng phù hợp với tác vụ đơn giản một miền, trong khi hub-and-spoke phù hợp với công việc phức tạp đa miền."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-028"
+    stem: "Một nhóm có agent với 22 tool và thấy các lần gọi bị định tuyến sai thường xuyên. Hướng dẫn khuyến nghị gì?"
+    options:
+      - "Tăng cửa sổ context để tất cả 22 mô tả tool vừa vặn hơn."
+      - "Đổi tên tool với tên dài hơn để Claude có thể phân biệt chúng theo tên."
+      - "Thêm bảng system prompt liệt kê tool nào dùng cho loại yêu cầu nào."
+      - "Chia công việc thành các subagent mỗi cái có bộ tool có phạm vi khoảng 4-5 cái."
+    correct: [D]
+    explanation: "Độ chính xác lựa chọn giảm khi số lượng tool tăng, và từ khoảng 18+ tool Claude bắt đầu định tuyến sai. Cách khắc phục là chia thành các subagent với bộ tool có phạm vi."
+    why_not:
+      A: "Mô tả đã vừa; sự suy giảm đến từ số lượng lựa chọn, không phải kích thước cửa sổ."
+      B: "Mô tả, không phải tên, là cơ chế định tuyến."
+      C: "Bảng prompt vẫn để 22 tool nạp trên một agent."
+    source: "2.2 How many tools"
+
+  - id: "g-d1-029"
+    stem: "Một bộ định tuyến ticket đơn giản, khối lượng cao phải phân loại hàng triệu tin nhắn ngắn với độ trễ và chi phí thấp. Tầng model nào hướng dẫn gợi ý?"
+    options:
+      - "Claude Opus, vì model có khả năng nhất luôn là lựa chọn production an toàn nhất."
+      - "Claude Haiku, vì đây là tầng nhanh nhất và rẻ nhất cho tác vụ đơn giản khối lượng cao."
+      - "Claude Sonnet, vì đây là tầng làm việc cho mọi khối lượng công việc không có ngoại lệ."
+      - "Không có tầng model nào áp dụng, vì phân loại phải được thực hiện bằng code, không phải Claude."
+    correct: [B]
+    explanation: "Bảng lựa chọn model liệt kê Haiku cho tác vụ đơn giản, khối lượng cao, nhạy cảm độ trễ như phân loại và định tuyến."
+    why_not:
+      A: "Các model tầng cao là câu trả lời sai cho khối lượng công việc thông thường nơi kỷ luật chi phí quan trọng."
+      C: "Sonnet là mặc định cho khối lượng công việc tiêu chuẩn, nhưng loại này đơn giản và khối lượng cao, trỏ về Haiku."
+      D: "Hướng dẫn đặt tên phân loại và định tuyến là trường hợp dùng Haiku."
+    source: "1.5 Model selection"
+
+  - id: "g-d1-030"
+    stem: "Một nhóm xây dựng agent cho suy luận khó, nhiều bước, dài hạn trên một codebase lớn, nơi khả năng quan trọng hơn chi phí. Tầng nào hướng dẫn chỉ ra?"
+    options:
+      - "Claude Haiku, vì các tầng rẻ hơn đạt cùng chất lượng khi được cho thêm vòng lặp."
+      - "Claude Sonnet, vì nó luôn đúng bất kể tác vụ khó đến đâu."
+      - "Claude Opus, tầng có khả năng nhất cho suy luận khó nhất và công việc agent dài hạn."
+      - "Một tầng khác cho mỗi vòng lặp, được chọn ngẫu nhiên để phân tán chi phí."
+    correct: [C]
+    explanation: "Hướng dẫn nói khi câu hỏi mô tả suy luận nhiều bước thực sự khó, khả năng thắng, và Opus là tầng cho suy luận khó nhất và công việc agent dài hạn."
+    why_not:
+      A: "Haiku nhắm đến tác vụ đơn giản, khối lượng cao, không phải suy luận khó nhất."
+      B: "Sonnet là mặc định cho khối lượng công việc tiêu chuẩn, không phải cho những loại khó nhất nơi khả năng vượt chi phí."
+      D: "Lựa chọn tầng ngẫu nhiên không phải mô hình trong hướng dẫn."
+    source: "1.5 Model selection"
+
+  - id: "g-d1-031"
+    stem: "Một coordinator subagent trả về timeout tool sau khi quét 47 trong 120 file. Giá trị trả về nào hỗ trợ tốt nhất việc khôi phục trong chuỗi được điều phối?"
+    options:
+      - "Danh sách phát hiện rỗng, để coordinator coi lần quét là sạch và tiếp tục."
+      - "Tin nhắn chung nói 'scan failed', không có thêm chi tiết nào đính kèm."
+      - "Thất bại một phần có cấu trúc với công việc đã hoàn thành, timeout, và các phương án thay thế retry."
+      - "Exception hủy cuộc kiểm toán và loại bỏ phát hiện từ các lần quét song song."
+    correct: [C]
+    explanation: "Lỗi có cấu trúc trong hướng dẫn cho thấy loại thất bại, những gì đã thử, kết quả một phần (47 trong 120 file), và các phương án thay thế, để coordinator có thể quyết định cách khôi phục."
+    why_not:
+      A: "Kết quả rỗng được trình bày như thành công ngăn chặn việc khôi phục."
+      B: "Tin nhắn chung không cho coordinator gì để quyết định."
+      D: "Hủy bỏ làm mất các kết quả một phần có giá trị từ các lần quét thành công."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d1-032"
+    stem: "Máy trạng thái của vòng lặp agent hướng người dùng có các trạng thái như planning, executing, waiting_for_tool, escalating, complete và failed. Điều gì điều khiển các chuyển đổi, theo hướng dẫn?"
+    options:
+      - "Phát biểu của chính Claude về trạng thái nào nó tin rằng mình đang ở, được báo cáo ở cuối mỗi lượt."
+      - "Bộ hẹn giờ chuyển máy sang trạng thái tiếp theo sau khoảng thời gian cố định, bất kể tool trả về gì."
+      - "Người dùng, người phải gõ tên trạng thái tiếp theo sau mỗi bước, trước khi workflow có thể tiếp tục."
+      - "Các giá trị `stop_reason`, kết quả tool, và kết quả validation, với các guard lập trình."
+    correct: [D]
+    explanation: "Các chuyển đổi được điều khiển bởi các giá trị `stop_reason`, kết quả tool và kết quả validation, và các guard là điều kiện tiên quyết lập trình."
+    why_not:
+      A: "Báo cáo tự thân mang tính xác suất; hướng dẫn dùng tín hiệu lập trình."
+      B: "Bộ hẹn giờ cố định bỏ qua những gì thực sự xảy ra trong vòng lặp."
+      C: "Máy trạng thái là tự động và không được điều khiển bởi việc người dùng gõ."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-033"
+    stem: "Một agent đã xử lý xong lần gọi tool và phải tiếp tục vòng lặp. Chuỗi tin nhắn nào trong vòng lặp canonical của hướng dẫn được thêm vào?"
+    options:
+      - "Chỉ tin nhắn `user` với đầu ra tool, bỏ qua nội dung của chính assistant."
+      - "Tin nhắn `assistant` với `response.content`, rồi tin nhắn `user` với kết quả tool."
+      - "Hai tin nhắn `assistant` liên tiếp, cái đầu với lần gọi và cái sau với kết quả của nó."
+      - "System prompt mới nhúng đầu ra tool vào thay cho các tin nhắn trước đó."
+    correct: [B]
+    explanation: "Vòng lặp canonical thêm nội dung của assistant, rồi lượt `user` với kết quả tool, để mảng `messages` giữ các role xen kẽ và mang toàn bộ lịch sử."
+    why_not:
+      A: "Bỏ lượt assistant mất yêu cầu `tool_use` mà kết quả thuộc về."
+      C: "API kỳ vọng các lượt `user` và `assistant` xen kẽ nhau."
+      D: "Thay thế lịch sử bằng system prompt loại bỏ hội thoại mà model cần."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-034"
+    stem: "Một coordinator chạy mười phân tích tài liệu và cửa sổ context của nó chứa đầy phát hiện thô, làm suy giảm các câu trả lời sau. Cách tiếp cận nào phù hợp nhất?"
+    options:
+      - "Nạp cả mười tài liệu vào một context để model có thể so sánh chúng tự do."
+      - "Chuyển sang mười context subagent tập trung, mỗi cái trả về bản tóm tắt cho coordinator."
+      - "Yêu cầu người dùng khởi động lại session sau mỗi tài liệu để xóa cửa sổ."
+      - "Tăng giới hạn cửa sổ context để tất cả mười phân tích thô vừa cạnh nhau."
+    correct: [B]
+    explanation: "Quy tắc chuyển tải subagent của hướng dẫn: mười file để phân tích nghĩa là mười context subagent tập trung trả về bản tóm tắt, không bao giờ là một context giữ cả mười."
+    why_not:
+      A: "Một context giữ tất cả là mô hình đang được cảnh báo."
+      C: "Khởi động lại mất state và không phải biện pháp được mô tả."
+      D: "Cửa sổ lớn hơn là bẫy được đánh dấu; nó không khắc phục vấn đề về sự chú ý."
+    source: "7.2 Keeping context lean"
+
+  - id: "g-d1-035"
+    stem: "Một planner agent phải đảm bảo mọi kế hoạch đều được một bước tuân thủ review trước khi thực thi. Mental model nào trong hướng dẫn áp dụng, và điều gì nên được xây dựng?"
+    options:
+      - "Determinism Test, nên review phải là cổng lập trình không thể bị bỏ qua."
+      - "Isolation Principle, nên bước review nên nhận nhiều context nhất có thể."
+      - "Calibration Check, nên Claude nên đánh giá độ tin cậy của chính mình trong mỗi kế hoạch."
+      - "Attention Budget, nên chỉ dẫn review nên được đặt ở giữa."
+    correct: [A]
+    explanation: "Determinism Test hỏi liệu giải pháp có thể thất bại âm thầm không; nếu có, nó cần thực thi lập trình, như cổng trước khi thực thi."
+    why_not:
+      B: "Isolation liên quan đến việc cho subagent context tối thiểu cần thiết, không phải về việc thực thi một bước."
+      C: "Tự tin cậy được hiệu chỉnh kém, nên là công cụ sai."
+      D: "Giữa context là nơi sự chú ý yếu nhất."
+    source: "The Golden Rule and five mental models"
+
+  - id: "g-d1-036"
+    stem: "Chọn HAI. Vòng lặp agent đột ngột kết thúc sau response có khối text ngắn theo sau bởi khối `tool_use`. Hai phát biểu nào về thiết kế vòng lặp đúng được hỗ trợ bởi hướng dẫn?"
+    options:
+      - "Text trong response nghĩa là Claude đã xong, nên vòng lặp nên kết thúc khi có text nào."
+      - "Một response có thể chứa cả text lẫn `tool_use`, nên code phải kiểm tra `stop_reason`."
+      - "Vòng lặp nên kết thúc ở response đầu tiên, vì các lần gọi sau chỉ lặp lại công việc trước."
+      - "Vòng lặp nên phân tích text để tìm từ 'done' trước khi quyết định làm gì tiếp theo."
+      - "Khi gặp `tool_use`, vòng lặp chạy tool, thêm kết quả vào `messages`, và tiếp tục."
+    correct: [B, E]
+    explanation: "Vòng lặp của hướng dẫn rẽ nhánh theo `stop_reason`: `tool_use` nghĩa là chạy tool, thêm kết quả, và tiếp tục; `end_turn` kết thúc. Content có thể trộn lẫn các loại khối."
+    why_not:
+      A: "Text không có nghĩa là hoàn tất; đó chính xác là lỗi trong tình huống."
+      C: "Vòng lặp tiếp tục miễn là Claude yêu cầu tool."
+      D: "Phân tích văn xuôi là anti-pattern được đặt tên."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-037"
+    stem: "Chọn HAI. Một coordinator ủy quyền cho các subagent trong thiết kế hub-and-spoke. Hai quy tắc nào đúng theo hướng dẫn?"
+    options:
+      - "Subagent kế thừa toàn bộ lịch sử của coordinator để không phải truyền dữ liệu nào."
+      - "Subagent nhắn tin trực tiếp cho nhau để tránh phải định tuyến qua coordinator."
+      - "Một subagent crash làm sập coordinator và tất cả các subagent khác."
+      - "Subagent chạy với cửa sổ context cô lập, nên dữ liệu cần thiết đưa vào prompt."
+      - "Coordinator quản lý mọi giao tiếp; subagent không bao giờ nói chuyện với nhau."
+    correct: [D, E]
+    explanation: "Các quy tắc hub-and-spoke trong hướng dẫn: coordinator làm trung gian mọi giao tiếp, và subagent có context cô lập nhận dữ liệu tường minh. Lỗi được cô lập."
+    why_not:
+      A: "Subagent không kế thừa lịch sử."
+      B: "Nhắn tin trực tiếp giữa subagent với nhau bị loại trừ."
+      C: "Lỗi được cô lập ở một subagent duy nhất."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-038"
+    stem: "Chọn HAI. Hai hành vi nào là anti-pattern để kết thúc hoặc kiểm soát vòng lặp agent?"
+    options:
+      - "Quyết định dừng bằng cách kiểm tra xem văn bản trả lời có nói công việc đã xong hay không."
+      - "Kết thúc vòng lặp khi gặp `end_turn` và tiếp tục khi gặp `tool_use`."
+      - "Dùng giới hạn số lần lặp như lưới an toàn trên `stop_reason`."
+      - "Dùng `max_loops` như cách chính để vòng lặp kết thúc, thay vì hoàn tất có ngữ nghĩa."
+      - "Thực thi điểm dừng cứng token từ code bên ngoài model."
+    correct: [A, D]
+    explanation: "Hướng dẫn gọi phân tích văn xuôi và giới hạn số lần lặp chính là anti-pattern. `stop_reason` là hợp đồng, với giới hạn chỉ hoạt động như bộ chặn."
+    why_not:
+      B: "Đây là thiết kế đúng canonical."
+      C: "Giới hạn như bộ chặn là hợp lệ."
+      E: "Điểm dừng cứng lập trình là cơ chế được khuyến nghị."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-039"
+    stem: "Chọn HAI. Các subagent của hệ thống nghiên cứu phải mở rộng và khôi phục tốt. Hai lựa chọn thiết kế nào tuân theo hướng dẫn?"
+    options:
+      - "Cho mỗi subagent bộ tool có phạm vi khoảng 4-5 cái phù hợp với công việc đơn lẻ của nó."
+      - "Đặt timeout theo subagent và giữ kết quả một phần khi một trong số chúng thất bại."
+      - "Cho mỗi subagent tất cả tool có sẵn để tối đa hóa sự linh hoạt trong runtime."
+      - "Để coordinator chờ mỗi subagent miễn là nó cần để hoàn thành."
+      - "Để subagent chia sẻ bộ nhớ chung mà tất cả có thể đọc và ghi."
+    correct: [A, B]
+    explanation: "Hướng dẫn khuyên tool có phạm vi, timeout để coordinator không bao giờ chờ vô thời hạn, và giữ kết quả một phần để lỗi không lan truyền."
+    why_not:
+      C: "Tất cả tool trên một agent làm giảm độ chính xác lựa chọn, là anti-pattern."
+      D: "Coordinator không bao giờ nên chờ vô thời hạn."
+      E: "Subagent có context cô lập và chỉ giao tiếp qua coordinator."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-040"
+    stem: "Chọn HAI. Hai phát biểu nào về cơ chế session là đúng theo hướng dẫn?"
+    options:
+      - "`fork_session` tạo nhánh bản sao mà thay đổi của nó sau đó gộp ngược lại bản gốc."
+      - "`--resume` luôn bắt đầu với lịch sử rỗng để giữ context nhỏ."
+      - "`--resume <session>` tiếp tục session trước với lịch sử đầy đủ nguyên vẹn."
+      - "`fork_session` tạo nhánh bản sao độc lập từ baseline dùng chung."
+      - "`/compact` tạo nhánh song song giữ toàn bộ lịch sử của session."
+    correct: [C, D]
+    explanation: "`--resume` tiếp tục cùng session với lịch sử nguyên vẹn, và `fork_session` tạo nhánh độc lập mà thay đổi của nó không bao giờ lan truyền ngược lại."
+    why_not:
+      A: "Thay đổi trong fork không bao giờ lan truyền ngược lại bản gốc."
+      B: "Resume giữ lịch sử thay vì xóa nó."
+      E: "`/compact` tóm tắt lịch sử để lấy lại context; nó không tạo nhánh."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-041"
+    stem: "Chọn HAI. Một support agent phải chuyển cấp trong một số tình huống nhất định. Hai tình huống nào là trigger chuyển cấp hợp lệ theo hướng dẫn?"
+    options:
+      - "Khách hàng có vẻ bực bội nhưng yêu cầu rõ ràng nằm trong policy."
+      - "Độ tin cậy tự báo cáo của Claude cho câu trả lời của nó thấp hơn ngưỡng đã chọn."
+      - "Khách hàng yêu cầu rõ ràng được nói chuyện với nhân viên hỗ trợ người."
+      - "Tác vụ phức tạp nhưng hoàn toàn nằm trong policy rõ ràng và được tài liệu hóa."
+      - "Policy mơ hồ và không có quy tắc rõ ràng nào áp dụng cho yêu cầu."
+    correct: [C, E]
+    explanation: "Hướng dẫn liệt kê yêu cầu rõ ràng từ người và sự mơ hồ về policy là trigger. Cảm xúc, điểm độ tin cậy tự báo cáo và sự phức tạp trong policy rõ ràng không phải trigger."
+    why_not:
+      A: "Cảm xúc đơn thuần không phải trigger."
+      B: "Điểm độ tin cậy được hiệu chỉnh kém."
+      D: "Sự phức tạp là công việc của agent; sự mơ hồ là việc của con người."
+    source: "8.1 Escalation and human-in-the-loop"
