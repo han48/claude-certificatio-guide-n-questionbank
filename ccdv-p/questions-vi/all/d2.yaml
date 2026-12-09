@@ -1,0 +1,67 @@
+# Domain 2: Production Integration, Reliability, and Knowledge Grounding. Source: preporato/claude-certification-guide (MIT)
+"domain": 2
+"questions":
+- "id": "d2-006"
+  "stem": "Một dịch vụ gọi trực tiếp Claude API và chuyển dự phòng sang một nền tảng cloud khi gặp sự cố. Trong sự cố tuần trước, mọi yêu cầu được chuyển dự phòng đều trả về lỗi 400, vì các yêu cầu dùng một tính năng mà nền tảng dự phòng không hỗ trợ. Nhóm nên làm gì?"
+  "options":
+  - "Lưu danh sách tính năng theo từng nền tảng, điều chỉnh yêu cầu khi chuyển dự phòng, và kiểm thử đường dự phòng bằng các yêu cầu thực tế"
+  - "Chuyển dự phòng sang nền tảng cloud sớm hơn, sau một lỗi duy nhất, để đường dự phòng nhận traffic sớm hơn trong sự cố"
+  - "Tăng số lần retry trên endpoint chính để ít yêu cầu hơn cần dùng đường dự phòng trong lúc sự cố"
+  - "Gửi mỗi yêu cầu tới cả hai endpoint cùng lúc và dùng response nào đến trước"
+  "correct":
+  - "A"
+  "explanation": "Các đường dự phòng phải tôn trọng sự khác biệt tính năng theo từng nền tảng, và một đường dự phòng chưa từng được kiểm thử với yêu cầu thực tế sẽ thất bại đúng lúc cần dùng đến (A). Chuyển dự phòng sớm hơn (B) đẩy nhiều traffic hơn vào đường đang từ chối yêu cầu, nhiều retry hơn (C) chất thêm tải lên endpoint đang gặp sự cố, còn gửi yêu cầu trùng lặp (D) nhân đôi chi phí và vẫn gặp lỗi 400 ở một phía."
+- "id": "d2-007"
+  "stem": "Một dịch vụ tóm tắt đang gặp lỗi 429. Dashboard cho thấy số yêu cầu ở mức 30% giới hạn requests-per-minute và số token đầu vào ở mức 98% giới hạn input-tokens-per-minute. Mỗi yêu cầu gửi lại cùng một tài liệu chính sách 40.000 token mà không có caching. Thay đổi nào giải quyết đúng ràng buộc đang gây tắc nghẽn?"
+  "options":
+  - "Thêm nhiều lần retry có backoff để các yêu cầu bị từ chối với lỗi 429 cuối cùng vẫn hoàn thành"
+  - "Yêu cầu tăng giới hạn requests-per-minute vì dịch vụ đang tạo ra lỗi 429"
+  - "Cache tài liệu chính sách như một prefix ổn định vì cache read không tính vào giới hạn input-token"
+  - "Tách mỗi yêu cầu thành hai yêu cầu nhỏ hơn để mỗi cái gửi ít token đầu vào hơn trước"
+  "correct":
+  - "C"
+  "explanation": "Ràng buộc đang gây tắc nghẽn là token đầu vào (số yêu cầu chỉ ở 30% giới hạn của chúng), và tài liệu được gửi lặp lại chiếm phần lớn trong đó; trên hầu hết các model, cache read không tính vào giới hạn input-token, nên caching làm tăng thông lượng và giảm chi phí (C). Tăng requests-per-minute (B) nâng một giới hạn mà dịch vụ chưa đến gần, tách nhỏ (D) vẫn gửi cùng số token trong nhiều yêu cầu hơn, còn retry (A) thêm tải mà không thay đổi lượng token."
+- "id": "d2-008"
+  "stem": "Trong một đợt quá tải theo vùng, các lần gọi Claude API trả về lỗi 529 và timeout. Các worker thread của ứng dụng bị dồn lại vì chờ các lần gọi đó, và toàn bộ trang web chậm lại, kể cả những trang không dùng Claude. HAI thay đổi nào giúp kiềm chế sự cố?"
+  "options":
+  - "Nhiều retry hơn trên mỗi yêu cầu để mỗi lần gọi có cơ hội thành công hơn trong lúc sự cố"
+  - "Một circuit breaker dừng gọi API trong một khoảng thời gian làm nguội sau khi liên tục thất bại"
+  - "Nhiều worker thread hơn trên mỗi server để các lần gọi đang chờ không làm thiếu tài nguyên các trang khác"
+  - "Một response thoái hóa cho các tính năng có Claude, chẳng hạn câu trả lời đã cache hoặc thông báo thử lại sau"
+  - "Timeout dài hơn trên mỗi lần gọi Claude API để nhiều yêu cầu chậm hơn có thời gian hoàn thành"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Circuit breaker ngăn một dependency đang lỗi tiêu tốn tài nguyên (B), và xử lý thoái hóa giữ tính năng khả dụng khi circuit breaker mở (D). Timeout dài hơn (E) và nhiều retry hơn (A) giữ thread lâu hơn đúng trong lúc sự cố đang làm thiếu tài nguyên, còn nhiều thread hơn (C) chỉ trì hoãn sự dồn ứ thay vì ngăn nó."
+- "id": "d2-009"
+  "stem": "Nhóm sở hữu một MCP server dùng chung từ xa đổi tên trường `customer_id` của một tool thành `account_id` trong một lần triển khai thông thường. Các agent của ba nhóm khác bắt đầu thất bại trong lần chạy tiếp theo. Thực hành nào có thể ngăn được sự cố này?"
+  "options":
+  - "Yêu cầu ba nhóm tiêu thụ cập nhật prompt của họ bất cứ khi nào nhóm server thông báo thay đổi trên kênh chat"
+  - "Cho các agent tiêu thụ retry vài lần khi lần gọi tool thất bại, vì một lần triển khai có thể tạm thời thay đổi hành vi server"
+  - "Ghim mọi agent tiêu thụ ở mức effort thấp hơn để nó làm đúng theo mô tả tool thay vì tự ý điều chỉnh đầu vào"
+  - "Đánh phiên bản schema tool, duy trì phiên bản cũ qua một khoảng thời gian ngừng hỗ trợ, và chạy contract test của các consumer"
+  "correct":
+  - "D"
+  "explanation": "Đổi tên trường là thay đổi phá vỡ tương thích với mọi client, nên MCP trong production cần đánh phiên bản schema, khoảng thời gian ngừng hỗ trợ, và contract test phát hiện sự cố trước khi phát hành (D). Thông báo (A) phụ thuộc vào việc mọi nhóm kịp để ý, retry (B) lặp lại lần gọi không thể thành công, còn effort (C) không liên quan đến schema mà agent không còn khớp nữa."
+- "id": "d2-010"
+  "stem": "Một trợ lý hỗ trợ xử lý hai triệu cuộc hội thoại mỗi ngày. Nhóm có system prompt mới đạt điểm tốt hơn khi đánh giá offline và muốn phát hành. HAI thực hành nào giúp việc phát hành an toàn?"
+  "options":
+  - "Phát hành cùng lúc với lần nâng cấp model tháng này để nhóm chỉ cần lên kế hoạch, kiểm thử và chạy một lần phát hành duy nhất"
+  - "Kiểm tra trên năm cuộc hội thoại được chọn trước sẵn, vì điểm offline đã cao hơn rồi"
+  - "Chuyển một phần nhỏ traffic sang prompt mới trước và so sánh chất lượng cùng chi phí với phiên bản hiện tại"
+  - "Phát hành cho toàn bộ traffic cùng lúc vào giờ yên tĩnh nhất trong đêm khi ít người dùng nhất"
+  - "Duy trì khả năng triển khai phiên bản prompt trước, để một bước duy nhất có thể rollback nếu chỉ số đi xấu"
+  "correct":
+  - "C"
+  - "E"
+  "explanation": "Triển khai dần dần có so sánh trực tiếp (C) và rollback một bước (E) giúp một vấn đề mà bộ kiểm thử offline bỏ sót chỉ ảnh hưởng đến một phần nhỏ người dùng trong thời gian ngắn. Giờ yên tĩnh (D) vẫn phơi lộ tất cả mọi người cùng lúc, năm ví dụ (B) không chứng minh được nhiều, và gộp cùng nâng cấp model (A) khiến không thể xác định thay đổi nào gây ra vấn đề."
+- "id": "d2-011"
+  "stem": "Một trợ lý chính sách đưa ra câu trả lời sai trong khoảng 6% các câu hỏi. Trong các trường hợp thất bại, năm đoạn văn bản được truy xuất hàng đầu chứa đúng nội dung chính sách trong 90% trường hợp, nhưng câu trả lời lại mâu thuẫn với nó. Vấn đề nằm ở đâu và cách khắc phục là gì?"
+  "options":
+  - "Sinh đầu ra: yêu cầu câu trả lời trích dẫn hoặc tham chiếu các đoạn văn bản, cho phép trả lời \"không tìm thấy\", và đo độ bám sát nguồn"
+  - "Embedding: nhúng lại toàn bộ corpus với model mới hơn để các đoạn khớp câu hỏi tốt hơn"
+  - "Truy xuất: tăng số đoạn được truy xuất từ năm lên hai mươi để có thêm ngữ cảnh"
+  - "Phân đoạn: chia tài liệu thành các đoạn nhỏ hơn nhiều để mỗi đoạn được truy xuất chính xác hơn"
+  "correct":
+  - "A"
+  "explanation": "Chẩn đoán theo giai đoạn: đoạn văn đúng đã được truy xuất, tức truy xuất đã hoạt động và vấn đề nằm ở cách câu trả lời sử dụng đoạn đó, là điều các thực hành bám sát nguồn và chỉ số đo độ bám sát giải quyết (A). Nhiều đoạn hơn (C), embedding mới (B), và đoạn nhỏ hơn (D) đều thay đổi giai đoạn truy xuất vốn đã tìm được đúng nội dung."
