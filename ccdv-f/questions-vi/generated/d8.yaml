@@ -1,0 +1,229 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 8
+questions:
+  - id: "g-d8-001"
+    stem: "Một agent liên tục truyền tên khách hàng vào `get_order_status`, trong khi tool này yêu cầu mã đơn hàng như ORD-48213. Nhóm nên thay đổi điều gì trước tiên?"
+    options:
+      - "Thêm một tool thứ hai, `get_order_by_name`, để xử lý cả hai loại đầu vào."
+      - "Giảm giới hạn số lần lặp để agent có ít cơ hội truyền sai giá trị hơn."
+      - "Chuyển lên tier model cao hơn để agent đoán đúng đầu vào."
+      - "Viết lại mô tả: định nghĩa `order_id`, kèm ví dụ và cảnh báo."
+    correct: [D]
+    explanation: "Khi model chọn sai tool hoặc truyền sai giá trị, cách khắc phục đầu tiên là mô tả: tool làm gì, khi nào dùng, mỗi tham số có nghĩa gì, kèm ví dụ về giá trị hợp lệ."
+    why_not:
+      A: "Thêm tool thay vì sửa mô tả là bẫy 'thêm tool'."
+      B: "Giới hạn số lần lặp hạn chế số lượt và không cải thiện chất lượng đối số."
+      C: "Tier cao hơn tốn năng lực vào một vấn đề đặc tả."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-002"
+    stem: "Các đối số của một tool phải khớp chính xác với input schema, nếu không hệ thống đơn hàng sẽ từ chối. Cài đặt nào của tool thực thi điều này?"
+    options:
+      - "`defer_loading: true`, chỉ tải schema khi cần."
+      - "`tool_choice: none`, buộc model bỏ qua các trường tùy chọn."
+      - "`strict: true`, với các tham số có kiểu dữ liệu và các trường bắt buộc."
+      - "`cache_control`, lưu schema giữa các lần gọi để giảm chi phí đầu vào."
+    correct: [C]
+    explanation: "Đặt `strict: true` khi các đối số phải khớp chính xác. Schema tốt có tham số được định kiểu, trường bắt buộc, và enum khi giá trị là cố định."
+    why_not:
+      A: "`defer_loading` giữ định nghĩa ngoài context cho các bộ tool lớn."
+      B: "`tool_choice: none` cấm hoàn toàn việc dùng tool."
+      D: "`cache_control` liên quan đến bộ nhớ đệm prompt, không phải xác thực đối số."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-003"
+    stem: "Một tool `lookup_customer` trả về bản ghi 200 trường, trong khi model chỉ cần năm trường. Context nhanh chóng bị lấp đầy và câu trả lời trở nên tệ hơn. Tool nên làm gì?"
+    options:
+      - "Trả về toàn bộ bản ghi và yêu cầu model bỏ qua các trường dư thừa."
+      - "Chỉ trả về mã trạng thái để model không bao giờ thấy dữ liệu khách hàng."
+      - "Trả về các trường tối thiểu, cắt bớt kết quả lớn, và ghi rõ những gì đã bị lược bỏ."
+      - "Trả về bản ghi dưới dạng chuỗi dài để model tự do tìm kiếm."
+    correct: [C]
+    explanation: "Định hình response nghĩa là chỉ trả về kết quả tối thiểu và liên quan (năm trường, không phải 200 trường), phân trang hoặc cắt bớt kết quả lớn, và ghi rõ những gì đã bị lược bỏ."
+    why_not:
+      A: "Các trường dư thừa vẫn tiêu tốn context và làm phân tán model."
+      B: "Chỉ có mã trạng thái không cho model đủ thông tin để làm việc."
+      D: "Chuỗi dài không nhỏ hơn và khó sử dụng hơn."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-004"
+    stem: "Một tool `fetch_invoice` thất bại khi mã hóa đơn sai định dạng, và harness không trả về gì, khiến agent bỏ cuộc. Tool nên trả về gì?"
+    options:
+      - "Lỗi có cấu trúc: `is_error: true`, nội dung lỗi, và định dạng được yêu cầu."
+      - "Một `tool_result` rỗng đánh dấu lần gọi là thành công để giữ vòng lặp tiếp tục."
+      - "Một thông báo chung chung như 'có lỗi xảy ra, vui lòng thử lại sau'."
+      - "Stack trace từ máy chủ để model có thể debug code."
+    correct: [A]
+    explanation: "Trả về lỗi có cấu trúc và có thể hành động (`is_error: true`, nội dung lỗi, định dạng được yêu cầu) để model có thể phục hồi thay vì bỏ cuộc."
+    why_not:
+      B: "Thông báo thành công rỗng che giấu lỗi."
+      C: "Thông báo mơ hồ không cho model thông tin để hành động."
+      D: "Chi tiết nội bộ thô không có tính hành động và làm lộ chi tiết triển khai."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-005"
+    stem: "Một agent có một tool gửi hoàn tiền thanh toán. Hướng dẫn yêu cầu thiết kế nào?"
+    options:
+      - "Một bước xác nhận trước khi chạy, vì tool có tác dụng phụ."
+      - "Để model tự quyết định khi nào gọi, vì mô tả đã rõ ràng."
+      - "Đánh dấu `strict: true`, yêu cầu người dùng phê duyệt mỗi lần."
+      - "Chuyển thành server-side tool để chạy mà không cần vòng lặp."
+    correct: [A]
+    explanation: "Các tool có tác dụng phụ (thanh toán, email, xóa) cần một bước xác nhận trước khi chạy."
+    why_not:
+      B: "Mô tả rõ ràng không thể thay thế phê duyệt cho hành động có hậu quả."
+      C: "`strict` thực thi hình dạng đối số và không yêu cầu phê duyệt."
+      D: "Server-side tool là các tool do Anthropic lưu trữ như tìm kiếm web, không phải cách bỏ qua phê duyệt."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-006"
+    stem: "Một agent có 120 tool với nhiều định nghĩa chồng chéo và việc chọn tool rất kém. Hãy chọn HAI thay đổi mà hướng dẫn ủng hộ."
+    options:
+      - "Dùng tool search bằng cách đánh dấu tool `defer_loading`, giữ định nghĩa ngoài context cho đến khi cần."
+      - "Thêm mười tool nữa để xử lý các trường hợp cụ thể mà agent làm sai."
+      - "Cho tất cả tool cùng một mô tả để model xem chúng là ngang nhau."
+      - "Chuyển tất cả mô tả tool vào system prompt dưới dạng văn bản thuần túy."
+      - "Tập hợp một vài tool có phạm vi rõ ràng và không chồng chéo."
+    correct: [A, E]
+    explanation: "Một vài tool có phạm vi rõ ràng và không chồng chéo tốt hơn nhiều tool tương tự, và với bộ tool rất lớn, tool search (`defer_loading`) giữ định nghĩa ngoài context cho đến khi cần."
+    why_not:
+      B: "Thêm tool chồng chéo làm tình trạng tệ hơn."
+      C: "Mô tả giống nhau khiến việc lựa chọn trở nên bất khả thi."
+      D: "Mô tả dạng văn bản trong prompt loại bỏ schema và tăng thêm context."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-007"
+    stem: "Một nhóm dùng tool tìm kiếm web phía server và hỏi liệu họ có phải viết vòng lặp để thực thi tìm kiếm và trả về kết quả không. Điều gì là đúng?"
+    options:
+      - "Có, mọi tool đều cần cùng vòng lặp phía client mà ứng dụng của bạn chạy."
+      - "Không: server-side tool chạy trên hạ tầng của Anthropic, nên không cần vòng lặp."
+      - "Có, nhưng chỉ khi tool được gọi nhiều hơn một lần mỗi response."
+      - "Không, nhưng bạn vẫn phải trả về `tool_result` cho mỗi lần gọi phía server."
+    correct: [B]
+    explanation: "Client-side tool thực thi trong ứng dụng của bạn. Server-side tool (tìm kiếm web, web fetch, thực thi code) chạy trên hạ tầng của Anthropic mà không cần vòng lặp từ phía bạn."
+    why_not:
+      A: "Vòng lặp phía client chỉ áp dụng cho client-side tool."
+      C: "Số lần gọi không thay đổi nơi tool thực thi."
+      D: "Bạn không cần trả về kết quả gì cho server-side tool."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-008"
+    stem: "Một vòng lặp client-side tool chạy một tool rồi thất bại ở lần gọi tiếp theo. Hãy chọn HAI chi tiết mà hướng dẫn nói phải đúng."
+    options:
+      - "`tool_result` phải được gửi trong system prompt."
+      - "Mỗi `tool_result` phải mang `tool_use_id` liên kết nó với lần gọi tương ứng."
+      - "Chỉ nên trả về kết quả đầu tiên trong số nhiều lần gọi song song."
+      - "Toàn bộ lượt assistant phải được thêm vào trước kết quả."
+      - "Các lần gọi thất bại phải bị loại bỏ để không gây nhầm lẫn cho model."
+    correct: [B, D]
+    explanation: "Các chi tiết cần kiểm tra: `tool_use_id` liên kết mỗi kết quả với lần gọi tương ứng, toàn bộ lượt assistant được thêm vào trước kết quả, tất cả kết quả song song trong một user message, và lỗi được trả về dưới dạng kết quả thay vì bị loại bỏ."
+    why_not:
+      A: "Kết quả đặt trong user message, không phải trong system prompt."
+      C: "Tất cả kết quả song song phải được trả về trong một user message."
+      E: "Lỗi được trả về dưới dạng kết quả, không bị loại bỏ."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-009"
+    stem: "Claude yêu cầu ba tool song song trong một response. Ứng dụng nên trả về kết quả như thế nào?"
+    options:
+      - "Ba user message riêng biệt, mỗi message một kết quả, theo thứ tự."
+      - "Một user message duy nhất chứa cả ba khối `tool_result`."
+      - "Một assistant message chứa ba kết quả dưới dạng văn bản."
+      - "Chỉ kết quả gần nhất, vì các kết quả trước đó đã lỗi thời."
+    correct: [B]
+    explanation: "Tất cả kết quả song song được trả về trong một user message duy nhất, mỗi kết quả được liên kết bởi `tool_use_id` tương ứng."
+    why_not:
+      A: "Tách kết quả ra nhiều user message làm sai cấu trúc mong đợi."
+      C: "Kết quả được gửi trong user message, không phải assistant message."
+      D: "Mỗi lần gọi đều cần kết quả của nó."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-010"
+    stem: "Một yêu cầu ép buộc một tool với `tool_choice` được đặt thành tên tool cụ thể, và model mới nhất từ chối. Lần gọi bị ép buộc đó chỉ để lấy JSON về. Nhóm nên dùng gì?"
+    options:
+      - "`tool_choice: none`, vẫn buộc model trả về JSON."
+      - "Lần gọi bị ép buộc thứ hai dùng `any`, vẫn được các model mới nhất chấp nhận."
+      - "Structured outputs, hoặc `auto` với chỉ dẫn rõ ràng và tool `strict`."
+      - "Lượt assistant được điền trước bắt đầu object JSON trong response."
+    correct: [C]
+    explanation: "Ép buộc lần gọi (`any`, hoặc tên tool cụ thể) bị các model mới nhất từ chối. Dùng `auto` với chỉ dẫn rõ ràng, tool `strict`, hoặc structured outputs khi lần gọi bị ép buộc chỉ để lấy JSON."
+    why_not:
+      A: "`none` cấm hoàn toàn việc dùng tool."
+      B: "`any` cũng là lần gọi bị ép buộc và bị từ chối."
+      D: "Prefill đã bị loại bỏ trên các model hiện tại và trả về lỗi 400."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-011"
+    stem: "Một developer đang mô tả những gì một MCP server có thể cung cấp. Mô tả nào là chính xác?"
+    options:
+      - "Subagent, hook và plugin mà server cài vào client."
+      - "Các model client huấn luyện, dataset người dùng mua, và key mà server xoay vòng."
+      - "Chỉ có tool, vì resource và prompt thuộc về Messages API."
+      - "Tool mà model gọi, resource mà app đọc, và prompt mà người dùng chọn."
+    correct: [D]
+    explanation: "Một MCP server cung cấp ba loại khả năng: tool (hành động model gọi), resource (dữ liệu ứng dụng đọc vào), và prompt (mẫu người dùng chọn)."
+    why_not:
+      A: "Đó là các cơ chế mở rộng của Claude Code, không phải khả năng MCP."
+      B: "Không có cái nào trong số đó là khả năng MCP."
+      C: "Resource và prompt là các primitive của MCP."
+    source: "Chapter 8.2 MCP servers"
+
+  - id: "g-d8-012"
+    stem: "Một nhóm xây dựng MCP server dùng chung mà hàng chục kỹ sư và nhiều ứng dụng sẽ kết nối qua mạng. Transport và cài đặt bảo mật nào phù hợp?"
+    options:
+      - "stdio, với server được mỗi client khởi động cục bộ và không có xác thực."
+      - "stdio, với một secret dùng chung được viết vào prompt của mỗi client."
+      - "HTTP, với xác thực thực sự như OAuth hoặc scoped token."
+      - "HTTP không có xác thực, vì mạng là nội bộ của nhóm."
+    correct: [C]
+    explanation: "HTTP phù hợp với server từ xa dùng chung cho nhiều client, và khi đó cần xác thực thực sự (OAuth, scoped token) thay vì tin tưởng mặc định. stdio dành cho tiến trình cục bộ do client khởi động."
+    why_not:
+      A: "stdio dành cho tiến trình cục bộ, không phải server dùng chung qua mạng."
+      B: "Secret không bao giờ được đặt trong prompt."
+      D: "Tin tưởng mặc định là pattern mà hướng dẫn cảnh báo."
+    source: "Chapter 8.2 MCP servers"
+
+  - id: "g-d8-013"
+    stem: "Một nhóm muốn MCP server của dự án có sẵn cho mọi developer, nhưng server cần token. Hướng dẫn nói nên cấu hình ở đâu?"
+    options:
+      - "Trong một tài liệu dùng chung với token được viết bên cạnh URL của server."
+      - "Trong cài đặt cá nhân của từng developer, với token được sao chép thủ công."
+      - "Trong system prompt của ứng dụng, cùng với token."
+      - "Cấu hình dự án được commit, với secret trong biến môi trường."
+    correct: [D]
+    explanation: "Cấu hình team server trong cấu hình dự án được commit, với secret lấy từ biến môi trường."
+    why_not:
+      A: "Viết token trong tài liệu làm lộ chúng."
+      B: "Cấu hình cá nhân cho nhu cầu của nhóm không tiếp cận ai một cách đáng tin cậy, và phân tán secret thủ công."
+      C: "Secret không bao giờ được đặt trong prompt."
+    source: "Chapter 8.2 MCP servers"
+
+  - id: "g-d8-014"
+    stem: "Câu trả lời của Claude về tiêu chuẩn code nội bộ của một công ty không nhất quán. Model có đúng tool, nhưng thiếu các tiêu chuẩn và quy trình cần tuân theo. Cơ chế nào phù hợp nhất?"
+    options:
+      - "Một tool tùy chỉnh tự thực hiện việc kiểm tra tiêu chuẩn."
+      - "Một skill: hướng dẫn và file được đóng gói, tải theo yêu cầu."
+      - "Một MCP server do nhóm khác duy trì chỉ cho ứng dụng đó."
+      - "Một tool tích hợp sẵn như tìm kiếm web để tìm tiêu chuẩn."
+    correct: [B]
+    explanation: "Skill thay đổi những gì model biết, tool thay đổi những gì nó có thể làm. Skill phù hợp khi model cần kiến thức và quy trình thay vì một hành động mới."
+    why_not:
+      A: "Khoảng trống là kiến thức, không phải thiếu hành động."
+      C: "MCP phù hợp với khả năng được tái sử dụng trên nhiều client, và ở đây không có yêu cầu đó."
+      D: "Tìm kiếm web là khả năng chung và không lưu trữ được tiêu chuẩn nội bộ."
+    source: "Chapter 8.3 Choosing a capability mechanism"
+
+  - id: "g-d8-015"
+    stem: "Một nhóm có một lookup nội bộ chỉ dùng cho một ứng dụng duy nhất. Một đồng nghiệp đề xuất bọc nó trong MCP server. Phản hồi tốt nhất là gì?"
+    options:
+      - "Đồng ý, vì mọi khả năng đều nên đi qua MCP để nhất quán."
+      - "Không đồng ý: tích hợp một lần, một ứng dụng thì nên dùng custom tool trực tiếp."
+      - "Không đồng ý: dùng skill, vì skill thực hiện hành động trên hệ thống bên ngoài."
+      - "Đồng ý, vì MCP server loại bỏ nhu cầu viết mô tả tool."
+    correct: [B]
+    explanation: "Đưa tất cả qua MCP là bẫy. Bọc tích hợp một lần, một ứng dụng trong MCP thêm một server cần vận hành mà không có lợi ích gì; MCP là câu trả lời khi tình huống đề cập đến việc tái sử dụng trên nhiều nơi."
+    why_not:
+      A: "Nhất quán không phải lý do để thêm server cần vận hành."
+      C: "Skill thay đổi những gì model biết thay vì những gì nó có thể làm."
+      D: "Mô tả tool vẫn cần thiết với MCP tool."
+    source: "Chapter 8.3 Choosing a capability mechanism"
