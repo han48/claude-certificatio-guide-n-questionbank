@@ -1,0 +1,184 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 7
+questions:
+  - id: "g-d7-001"
+    stem: "Một nhóm đã xây dựng workflow review code gồm Skills, hooks và một subagent hoạt động tốt. Tổ chức muốn các nhóm khác cài đặt một lần và nhận cập nhật theo phiên bản. Nên đóng gói như thế nào?"
+    options:
+      - "Dưới dạng plugin có manifest, xuất bản trên marketplace nội bộ."
+      - "Dưới dạng tài liệu trên wiki để từng nhóm tự sao chép thủ công."
+      - "Dưới dạng file cấu hình cá nhân để mỗi developer tự đồng bộ."
+      - "Dưới dạng prompt dán vào cửa sổ chat của từng nhóm mỗi ngày."
+    correct: [A]
+    explanation: "Một workflow đã được kiểm chứng trên một nhóm sẽ được phổ biến dưới dạng plugin: một gói gồm Skills, hooks, subagent, lệnh và cấu hình MCP với manifest, xuất bản trên marketplace nội bộ để cài đặt một lần và nhận cập nhật theo phiên bản."
+    why_not:
+      B: "Sao chép thủ công mất khả năng quản lý phiên bản và cập nhật."
+      C: "Các tiêu chuẩn nhóm trong cấu hình cá nhân là anti-pattern được liệt kê."
+      D: "Prompt được dán không thể mang theo hooks, subagent hay cập nhật."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-002"
+    stem: "Một nhóm bảo mật cần đảm bảo rằng không có session Claude Code nào của developer có thể chạy lệnh `rm -rf`, kể cả trong các CI chạy không giám sát. Cơ chế nào thực thi điều này?"
+    options:
+      - "Một dòng trong managed CLAUDE.md yêu cầu Claude không chạy các lệnh phá hủy."
+      - "Managed settings với `permissions.deny`, không thể bị người dùng ghi đè."
+      - "Một yêu cầu trong README của mỗi repository để tránh các lệnh phá hủy."
+      - "Quy ước nhóm là reviewer kiểm tra sau các lệnh phá hủy."
+    correct: [B]
+    explanation: "Kịch bản doanh nghiệp hỏi cách ngăn chặn một hành động ở khắp nơi muốn managed settings (`permissions.deny`). Hướng dẫn định hình những gì model làm; settings được client thực thi bất kể điều gì."
+    why_not:
+      A: "Managed CLAUDE.md chuẩn hóa hành vi nhưng là một chỉ dẫn, không phải cơ chế thực thi."
+      C: "README cũng chỉ là chỉ dẫn."
+      D: "Review sau thực tế phát hiện nhưng không ngăn chặn."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-003"
+    stem: "Bộ phận IT muốn Claude Code của mọi developer tuân theo các tiêu chuẩn code của tổ chức, chẳng hạn như quy tắc đặt tên và yêu cầu kiểm thử. Mục tiêu là chuẩn hóa hành vi, không phải chặn hành động. Hướng dẫn này nên được đặt ở đâu?"
+    options:
+      - "Trong cấu hình cá nhân cấp người dùng của từng developer."
+      - "Trong `permissions.deny`, liệt kê từng tiêu chuẩn code như một hành động bị từ chối."
+      - "Trong managed CLAUDE.md, triển khai đến vị trí managed của nền tảng."
+      - "Trong settings đã commit của chỉ một nhóm pilot repository."
+    correct: [C]
+    explanation: "Managed CLAUDE.md mang các hướng dẫn toàn tổ chức như tiêu chuẩn code. Câu hỏi về cách chuẩn hóa hành vi muốn managed CLAUDE.md."
+    why_not:
+      A: "Cấu hình cá nhân không được triển khai tập trung và để tiêu chuẩn tùy vào may rủi."
+      B: "Quy tắc từ chối chặn hành động; chúng không dạy các quy ước."
+      D: "Settings của một repository nhóm không tiếp cận toàn bộ tổ chức."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-004"
+    stem: "Một nhóm IT trên máy trạm Windows sẽ triển khai managed CLAUDE.md toàn tổ chức. Claude Code đọc nó từ đâu?"
+    options:
+      - "`/Library/Application Support/ClaudeCode/CLAUDE.md`"
+      - "`/etc/claude-code/CLAUDE.md`"
+      - "`~/.claude/CLAUDE.md` trong thư mục home của từng người dùng"
+      - "`C:\\Program Files\\ClaudeCode\\CLAUDE.md`"
+    correct: [D]
+    explanation: "Trên Windows, managed CLAUDE.md nằm tại `C:\\Program Files\\ClaudeCode\\CLAUDE.md`."
+    why_not:
+      A: "Đó là vị trí trên macOS."
+      B: "Đó là vị trí trên Linux / WSL."
+      C: "File trong thư mục home là cấu hình cá nhân, không phải triển khai managed."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-005"
+    stem: "Một nhóm chạy Claude Code trong một automation job bị khóa chặt. Bất cứ điều gì chưa được phê duyệt trước đều nên bị từ chối, và không có gì nên nhắc một người không có mặt. Permission mode nào phù hợp?"
+    options:
+      - "`dontAsk`, từ chối mọi thứ chưa được phê duyệt trước."
+      - "`bypassPermissions`, bỏ qua các lời nhắc để chạy nhanh hơn."
+      - "`acceptEdits`, chấp nhận chỉnh sửa file mà không có lời nhắc."
+      - "`default`, hỏi trước khi chỉnh sửa và chạy lệnh."
+    correct: [A]
+    explanation: "`dontAsk` từ chối mọi thứ chưa được phê duyệt trước, hữu ích cho automation bị khóa chặt."
+    why_not:
+      B: "`bypassPermissions` bỏ qua lời nhắc và chỉ dành cho các môi trường cô lập."
+      C: "`acceptEdits` phê duyệt chỉnh sửa và không từ chối những gì chưa được liệt kê."
+      D: "`default` hỏi một người không có mặt trong các lần chạy không giám sát."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-006"
+    stem: "Một developer muốn Claude Code khám phá một repository lớn không quen thuộc và đề xuất kế hoạch tái cấu trúc, mà không chỉnh sửa bất kỳ file nào. Permission mode nào phù hợp?"
+    options:
+      - "`auto`, nơi một bộ phân loại xem xét các hành động thay vì nhắc."
+      - "`plan`, khám phá và lên kế hoạch mà không chỉnh sửa."
+      - "`acceptEdits`, chấp nhận chỉnh sửa file khi chúng được đề xuất."
+      - "`bypassPermissions`, bỏ qua tất cả lời nhắc."
+    correct: [B]
+    explanation: "Chế độ `plan` khám phá và lên kế hoạch mà không chỉnh sửa."
+    why_not:
+      A: "`auto` để một bộ phân loại phê duyệt các hành động, có thể bao gồm chỉnh sửa."
+      C: "`acceptEdits` cho phép chỉnh sửa file, điều developer muốn tránh."
+      D: "`bypassPermissions` bỏ qua lời nhắc và dành cho môi trường cô lập."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-007"
+    stem: "Một kỹ sư pipeline đề xuất chạy Claude Code với `bypassPermissions` trên các CI runner dùng chung chứa credentials production, để tránh các job bị treo. Đánh giá đúng là gì?"
+    options:
+      - "Ổn, vì các CI job không giám sát và các lời nhắc chỉ chặn chúng và làm chậm release train."
+      - "Ổn, miễn là prompt yêu cầu model cẩn thận với credentials."
+      - "Sai: `bypassPermissions` chỉ phù hợp với môi trường cô lập; hãy dùng quyền hạn hẹp."
+      - "Sai, vì các CI job hoàn toàn không thể dùng Claude Code ở chế độ headless."
+    correct: [C]
+    explanation: "`bypassPermissions` chỉ dành cho các môi trường cô lập. Vận hành headless và CI chạy với cấu hình đã commit của repository và quyền hạn hẹp nhất mà job cần."
+    why_not:
+      A: "Các lần chạy không giám sát chính xác là nơi quyền hạn hẹp quan trọng."
+      B: "Chỉ dẫn trong prompt không thay thế giới hạn quyền."
+      D: "Dùng headless (`claude -p`) trong pipeline được hỗ trợ."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-008"
+    stem: "Một engineering lead muốn một bước định dạng bắt buộc chạy sau mỗi lần chỉnh sửa file và các lệnh shell nguy hiểm bị chặn, bất kể model quyết định gì. Thành phần cấu hình nào làm điều này?"
+    options:
+      - "Phần hướng dẫn dài hơn trong CLAUDE.md về định dạng và danh sách các lệnh cấm cho model."
+      - "Định nghĩa subagent với prompt và context riêng."
+      - "Danh sách marketplace plugin cho nhóm."
+      - "Hooks, thực thi các bước bắt buộc và chặn các lệnh nguy hiểm một cách xác định."
+    correct: [D]
+    explanation: "Hooks thực thi các bước bắt buộc và chặn các lệnh nguy hiểm một cách xác định."
+    why_not:
+      A: "CLAUDE.md là chỉ dẫn mà model có thể không tuân theo."
+      B: "Subagent giao cho tác vụ được ủy quyền prompt và tool riêng nhưng không thực thi các bước."
+      C: "Marketplace phân phối plugin và không thực thi hành vi."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-009"
+    stem: "Một công ty cho phép Claude viết code, và chính sách của họ nói rằng mọi thay đổi được merge phải có người chịu trách nhiệm. Quy trình nào bảo toàn quyền sở hữu của con người?"
+    options:
+      - "Một reviewer là người được đặt tên phê duyệt và chịu trách nhiệm cho mỗi thay đổi, có kiểm thử hỗ trợ."
+      - "Cùng session Claude đã viết thay đổi sẽ review nó trước khi merge."
+      - "Các thay đổi có kiểm thử pass được merge mà không cần phê duyệt của con người."
+      - "Một nhóm luân phiên sở hữu tất cả thay đổi AI mà không có cá nhân được đặt tên và danh sách phân công chung."
+    correct: [A]
+    explanation: "Biện pháp kiểm soát bảo toàn quyền sở hữu của con người là một reviewer được đặt tên phê duyệt và chịu trách nhiệm cho mỗi thay đổi, có kiểm thử và các yêu cầu review thông thường hỗ trợ."
+    why_not:
+      B: "AI review code của chính nó là lỗ hổng được liệt kê."
+      C: "Bỏ qua review vì kiểm thử pass là lỗ hổng được liệt kê."
+      D: "Nếu không có người được đặt tên, không ai có thể giải thích thay đổi sau khi merge."
+    source: "8.3 Accountability for AI-generated code"
+
+  - id: "g-d7-010"
+    stem: "Một nhóm chuyển các hạn chế tool được thực thi từ ghi chú README sang file `.claude/settings.json` đã commit. Một kiểm toán viên hỏi liệu điều này có ngăn developer nới lỏng chúng cục bộ trong toàn công ty không. Câu trả lời chính xác là gì?"
+    options:
+      - "Có, settings project đã commit không bao giờ có thể bị ghi đè bởi bất kỳ ai làm việc trên repository."
+      - "Không: chỉ managed settings, do IT triển khai, mới không thể bị người dùng ghi đè."
+      - "Có, vì model đọc file và luôn tuân theo nội dung của nó."
+      - "Không, vì chỉ có pull request mới có thể thay đổi những gì session của người dùng được phép."
+    correct: [B]
+    explanation: "Cấu hình project (`.claude/settings.json` đã commit, CLAUDE.md, Rules files) mang các quy ước của từng nhóm. Managed settings, do IT triển khai, là thứ người dùng không thể ghi đè và thực thi những gì phải giữ nguyên ở khắp nơi."
+    why_not:
+      A: "Chỉ managed settings được mô tả là không thể ghi đè."
+      C: "Chỉ dẫn định hình hành vi model, nhưng thực thi đến từ settings."
+      D: "Hướng dẫn gắn thực thi không thể ghi đè với managed settings."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-011"
+    stem: "Một nhóm lên kế hoạch triển khai phát triển có hỗ trợ AI. Chọn HAI thực hành bảo toàn trách nhiệm giải trình của con người."
+    options:
+      - "Có một người được đặt tên phê duyệt và chịu trách nhiệm cho từng thay đổi do AI viết."
+      - "Merge code do AI viết khi kiểm thử pass, không có bước phê duyệt của con người."
+      - "Yêu cầu cùng session AI đã viết code review thay đổi."
+      - "Đảm bảo ai đó có thể giải thích mọi thay đổi sau khi đã được merge."
+      - "Dựa vào AI để ghi lại ai đã review thay đổi."
+    correct: [A, D]
+    explanation: "Phê duyệt của con người được đặt tên có kiểm thử hỗ trợ, và khả năng mọi người giải thích từng thay đổi sau khi merge, bảo toàn quyền sở hữu. Các lỗ hổng bao gồm merge mà không có phê duyệt của con người, cùng session review chính nó, và không ai có thể giải thích thay đổi."
+    why_not:
+      B: "Bỏ qua review vì kiểm thử pass là lỗ hổng được liệt kê."
+      C: "AI review đầu ra của chính nó là lỗ hổng được liệt kê."
+      E: "Ghi lại review không thay thế người được đặt tên chịu trách nhiệm cho thay đổi."
+    source: "8.3 Accountability for AI-generated code"
+
+  - id: "g-d7-012"
+    stem: "Một nhóm nền tảng chuẩn bị triển khai doanh nghiệp cho workflow Claude Code đã được kiểm chứng. Chọn HAI quyết định phù hợp với sự phân chia giữa kiểm soát trung tâm và nhóm trong hướng dẫn."
+    options:
+      - "Đặt các hooks bắt buộc và tool bị từ chối vào managed settings để chúng có hiệu lực trong các lần chạy không giám sát."
+      - "Để tool bị từ chối cho file settings cá nhân của từng developer."
+      - "Dựa vào managed CLAUDE.md để ngăn việc dùng các lệnh nguy hiểm."
+      - "Giữ các quy ước của từng nhóm trong `.claude/settings.json`, CLAUDE.md và Rules files đã commit."
+      - "Thay thế marketplace plugin bằng thư mục dùng chung chứa các file được sao chép."
+    correct: [A, D]
+    explanation: "Managed settings thực thi những gì phải giữ nguyên ở khắp nơi, đặc biệt cho các lần chạy không giám sát (tool bị từ chối, hooks bắt buộc, marketplace được phép, sandboxing). Cấu hình project mang các quy ước của từng nhóm."
+    why_not:
+      B: "Tiêu chuẩn nhóm trong cấu hình cá nhân là anti-pattern được liệt kê."
+      C: "Ngăn chặn bằng chỉ dẫn thay vì settings là anti-pattern được liệt kê."
+      E: "Marketplace cung cấp cài đặt một lần và cập nhật theo phiên bản mà các bản sao không có."
+    source: "8.1 Packaging and distributing a proven workflow"
