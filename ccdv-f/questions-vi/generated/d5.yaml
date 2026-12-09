@@ -1,0 +1,275 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "Sau khi chuyển sang model mới hơn, mọi request có `temperature` và `top_p` đều trả về lỗi 400. Nguyên nhân là gì, và nhóm nên làm gì?"
+    options:
+      - "Các giá trị hơi vượt ngoài phạm vi, nên giảm cả hai đi 0.1 sẽ khắc phục lỗi."
+      - "Model mới nhất từ chối `temperature`, `top_p`, `top_k`; hãy xóa chúng đi."
+      - "Lỗi 400 là tạm thời, nên các lần gọi nên được thử lại với exponential backoff."
+      - "Tham số sampling giờ yêu cầu một beta header mà nhóm quên gửi."
+    correct: [B]
+    explanation: "Model mới nhất từ chối `temperature`, `top_p`, và `top_k` với lỗi 400, và từ API version 2026-10-21 mọi model đều như vậy. Hãy thiết kế test cho variation thay thế."
+    why_not:
+      A: "Các tham số bị từ chối hoàn toàn, không phải vì giá trị của chúng."
+      C: "Lỗi 400 là lỗi request mà retry không thể khắc phục."
+      D: "Hướng dẫn mô tả việc từ chối bởi model, không phải yêu cầu header."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-002"
+    stem: "Một request đến model gần đây đặt `thinking: {\"type\": \"enabled\", \"budget_tokens\": 8000}` và bị từ chối. Nhóm nên dùng dạng nào?"
+    options:
+      - "Giữ ngân sách cố định nhưng hạ xuống dưới 4.000 token, vì giá trị đó được chấp nhận."
+      - "Đặt `thinking: {\"type\": \"adaptive\"}` và kiểm soát độ sâu bằng effort."
+      - "Chuyển ngân sách vào `max_tokens` và xóa trường `thinking`."
+      - "Thêm `temperature` 1 vào request để thinking được phép."
+    correct: [B]
+    explanation: "Các model hiện tại suy nghĩ theo kiểu adaptive, được bật bằng `thinking: {\"type\": \"adaptive\"}`. Dạng `budget_tokens` cố định thuộc về model cũ hơn và bị model mới nhất từ chối."
+    why_not:
+      A: "Dạng cố định bị từ chối bất kể con số là bao nhiêu."
+      C: "`max_tokens` là giới hạn đầu ra, không phải công cụ kiểm soát thinking."
+      D: "Tham số sampling bị model mới nhất từ chối."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-003"
+    stem: "Một route khối lượng lớn phân loại tin nhắn ngắn. Các response chính xác nhưng tốn nhiều chi phí cho reasoning hơn mức tác vụ cần. Cài đặt nào là công cụ kiểm soát chính?"
+    options:
+      - "Đặt `top_k` ở con số nhỏ để ít ứng viên hơn được xem xét."
+      - "Bật fast mode, cái này giảm chi phí mỗi token được tạo ra."
+      - "Tăng `max_tokens` để model không có lý do để rút ngắn reasoning của nó."
+      - "Đặt `output_config.effort` thành `low` cho các route đơn giản, khối lượng lớn."
+    correct: [D]
+    explanation: "Effort (`output_config.effort`) là công cụ kiểm soát chính cho mức độ model reasoning và chi phí bỏ ra. Effort thấp phù hợp với các route đơn giản và khối lượng lớn."
+    why_not:
+      A: "Model mới nhất từ chối `top_k`, và nó không kiểm soát reasoning."
+      B: "Fast mode tăng tốc độ đầu ra với giá premium, không phải chi phí thấp hơn."
+      C: "Giới hạn lớn hơn không giảm chi phí reasoning."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-004"
+    stem: "Một đường dẫn quan trọng về độ trễ trên model được hỗ trợ cần token đầu ra nhanh hơn, và nhóm chấp nhận trả nhiều hơn mỗi token. Tùy chọn nào phù hợp?"
+    options:
+      - "Chuyển sang Message Batches API, cái này trả về đầu ra sớm hơn."
+      - "Chuyển route sang `effort: max`, cái này tăng tốc token đầu ra."
+      - "Tắt adaptive thinking trên mọi model, điều đó đảm bảo tốc độ tạo nhanh hơn."
+      - "Dùng fast mode: cùng model ở tốc độ đầu ra cao hơn với giá premium."
+    correct: [D]
+    explanation: "Fast mode phục vụ cùng model ở tốc độ đầu ra cao hơn với giá premium, trên các model được hỗ trợ, cho các đường dẫn quan trọng về độ trễ."
+    why_not:
+      A: "Batch là bất đồng bộ và tốn ít chi phí hơn, và không dành cho các đường dẫn quan trọng về độ trễ."
+      B: "Effort cao hơn tăng reasoning và chi phí thay vì tốc độ."
+      C: "Không phải mọi model đều cho phép tắt thinking, và hướng dẫn gắn tốc độ với fast mode."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-005"
+    stem: "Một bộ phân loại định tuyến 2 triệu tin nhắn hỗ trợ ngắn mỗi ngày vào sáu danh mục cố định, và nó đạt mục tiêu độ chính xác ở tier thấp nhất. Tier nào nó nên ở lại?"
+    options:
+      - "Haiku class, vì các tác vụ có giới hạn khối lượng lớn thuộc về đây."
+      - "Opus class, vì model lớn hơn luôn đạt điểm cao hơn ở mọi thứ."
+      - "Sonnet class, vì đó là tier duy nhất được phép trong production."
+      - "Opus class, miễn là caching được bật để bù chi phí thêm."
+    correct: [A]
+    explanation: "Tác vụ có giới hạn khối lượng lớn thuộc Haiku class. Việc nâng cấp cần bằng chứng đánh giá, không phải cảm giác dư dả."
+    why_not:
+      B: "Flagship ở khắp mọi nơi là một cái bẫy được đặt tên."
+      C: "Sonnet là mặc định phổ biến, nhưng khối lượng công việc được đo lường biện minh cho tier thấp hơn."
+      D: "Caching giảm chi phí đầu vào lặp lại, nhưng nó không biện minh cho một tier mà tác vụ không cần."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-006"
+    stem: "Một nhóm đang xây dựng trợ lý giọng nói phải trả lời trong vòng 800 ms, và một model có năng lực hơn bỏ lỡ ngưỡng này. Nhóm nên chọn tier như thế nào?"
+    options:
+      - "Chọn tier có năng lực nhất và chấp nhận trả lời chậm hơn, vì chất lượng luôn thắng."
+      - "Bỏ qua ngưỡng cho đến cuối, rồi thêm caching để tăng tốc trả lời."
+      - "Chọn tier rẻ nhất cho mọi request, dù kết quả đánh giá cho thấy gì."
+      - "Coi ngưỡng độ trễ là ràng buộc bắt buộc và tôn trọng nó trước tiên."
+    correct: [D]
+    explanation: "Hãy tôn trọng ràng buộc bắt buộc mà tình huống đặt ra (ngưỡng độ trễ, ngân sách) trước khi tối ưu hóa bất cứ điều gì khác."
+    why_not:
+      A: "Ngưỡng là ràng buộc cứng và không thể đánh đổi."
+      B: "Các ràng buộc đến trước, và caching không đảm bảo đạt được mục tiêu độ trễ."
+      C: "Chi phí đơn thuần không phải ràng buộc; bằng chứng đánh giá vẫn phải hỗ trợ tier."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-007"
+    stem: "Lưu lượng là hỗn hợp: hầu hết các request dễ và một phần nhỏ khó. Chạy tất cả trên tier cao nhất rất tốn kém. Cách tiếp cận nào hướng dẫn mô tả ở quy mô lớn?"
+    options:
+      - "Gửi tất cả đến tier thấp nhất và chấp nhận lỗi trên phần khó."
+      - "Giữ một model cho tất cả, vì routing thêm quá nhiều phức tạp."
+      - "Gửi ngẫu nhiên nửa lưu lượng đến mỗi tier và so sánh hóa đơn."
+      - "Cho tier nhanh triage các request và chỉ escalate phần khó."
+    correct: [D]
+    explanation: "Ở quy mô lớn, routing vượt trội hơn một model: tier nhanh triage và chỉ escalate phần khó, được hỗ trợ bởi eval."
+    why_not:
+      A: "Bỏ qua phần khó hi sinh chất lượng mà không có bằng chứng."
+      B: "Một model là mẫu flagship-ở-khắp-nơi hoặc rẻ-nhất-ở-khắp-nơi."
+      C: "Phân chia ngẫu nhiên bỏ qua request nào thực sự khó."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-008"
+    stem: "Một nhà cung cấp thông báo model mới và nhóm muốn áp dụng nó một cách an toàn. Chọn HAI bước lập kế hoạch phát hành từ hướng dẫn."
+    options:
+      - "Chuyển alias vào ngày đầu tiên và theo dõi dashboard để xem có khiếu nại không."
+      - "Xóa regression suite, vì model mới đã được nhà cung cấp kiểm thử."
+      - "Chạy regression suite trên model mới trước khi chuyển."
+      - "Ghim model ID và theo dõi lịch deprecation để biết khi nào cần retire."
+      - "Tăng `temperature` để model mới khớp với phong cách của model cũ."
+    correct: [C, D]
+    explanation: "Lập kế hoạch cho thay đổi model: ghim model ID, duy trì regression suite, chạy nó trên model mới trước khi chuyển, và theo dõi lịch deprecation."
+    why_not:
+      A: "Thay đổi model là một bản phát hành cần được kiểm thử trước khi triển khai."
+      B: "Regression suite là thứ phát hiện sự khác biệt về hành vi."
+      E: "Model mới nhất từ chối `temperature`, và nó không phải công cụ tương thích."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-009"
+    stem: "Một nhóm dự định cache một prefix 10.000 token với cache mặc định 5 phút. Writes và reads được tính giá như thế nào so với tỷ lệ input cơ bản?"
+    options:
+      - "Writes tính theo tỷ lệ cơ bản, và reads tính gấp đôi tỷ lệ cơ bản cho prefix."
+      - "Writes tính 1,25x tỷ lệ cơ bản; reads tính một phần mười hoặc ít hơn."
+      - "Writes và reads đều tính nửa tỷ lệ cơ bản, như với batch."
+      - "Writes tính 2x tỷ lệ cơ bản, và reads luôn miễn phí."
+    correct: [B]
+    explanation: "Cache reads tính bằng một phần mười tỷ lệ input cơ bản hoặc ít hơn, tùy theo model. Writes tính 1,25x cho cache mặc định 5 phút và 2x cho cache 1 giờ."
+    why_not:
+      A: "Reads rẻ hơn tỷ lệ cơ bản, không phải đắt hơn."
+      C: "Con số một nửa thuộc về Message Batches API."
+      D: "2x áp dụng cho cache 1 giờ, và reads được giảm giá thay vì miễn phí."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-010"
+    stem: "Cache reads bằng không. Prompt bắt đầu bằng timestamp, và các định nghĩa tool được serialized theo thứ tự khác nhau trong mỗi lần gọi. Chọn HAI thay đổi để khôi phục cache hit."
+    options:
+      - "Di chuyển nội dung biến động như timestamp ra sau stable prefix."
+      - "Thêm nhiều breakpoint hơn để một phần nào đó được cache dù có timestamp."
+      - "Đặt breakpoint sau câu hỏi per-request để bao phủ mọi thứ."
+      - "Rút ngắn system prompt xuống dưới độ dài có thể cache tối thiểu."
+      - "Giữ các định nghĩa tool theo thứ tự ổn định với serialization xác định."
+    correct: [A, E]
+    explanation: "Caching là so khớp prefix, nên nội dung biến động sớm sẽ làm vô hiệu mọi thứ sau nó. Giữ các phần ổn định trước và định nghĩa tool xác định."
+    why_not:
+      B: "Nhiều breakpoint hơn không thể cứu một prefix thay đổi từ vị trí đầu tiên."
+      C: "Breakpoint sau câu hỏi per-request làm mọi prefix trở nên duy nhất."
+      D: "Prefix dưới độ dài tối thiểu sẽ không bao giờ được cache một cách lặng lẽ."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-011"
+    stem: "Một request đặt `cache_control` trên khối cuối cùng của tin nhắn user, chứa câu hỏi của khách hàng. Cache reads luôn bằng không. Vấn đề là gì?"
+    options:
+      - "Các tool được liệt kê trước system prompt, đó là thứ tự sai."
+      - "Request chỉ dùng một breakpoint, nhưng cần ít nhất bốn."
+      - "System prompt quá ổn định, nên cache không thấy gì mới để lưu trữ."
+      - "Breakpoint đặt sau nội dung per-request, nên mọi prefix đều là duy nhất."
+    correct: [D]
+    explanation: "Breakpoint được đặt sau câu hỏi per-request làm mọi prefix trở nên duy nhất, một cái bẫy cache điển hình. Hãy đặt nó ở cuối stable prefix."
+    why_not:
+      A: "Request render tools, rồi system, rồi messages, đó là thứ tự mong đợi."
+      B: "Cho phép đến bốn breakpoint; không bắt buộc phải có nhiều hơn một."
+      C: "Tính ổn định chính là thứ làm cho một prefix có thể được cache."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-012"
+    stem: "Một prompt có các quy tắc không bao giờ thay đổi và một tài liệu chính sách per-customer thay đổi vài lần mỗi ngày, theo sau là câu hỏi của người dùng. Breakpoint nên được đặt ở đâu?"
+    options:
+      - "Một breakpoint, sau câu hỏi của người dùng ở cuối request."
+      - "Cả hai breakpoint trước các quy tắc, để không có gì khác được cache."
+      - "Một breakpoint sau các quy tắc và một breakpoint thứ hai sau tài liệu chính sách."
+      - "Không có breakpoint nào, vì automatic caching không có sẵn cho tài liệu."
+    correct: [C]
+    explanation: "Layered breakpoint đặt một breakpoint theo mỗi nhịp thay đổi: các quy tắc không bao giờ thay đổi trước, tài liệu thay đổi vài lần mỗi ngày thứ hai, và câu hỏi biến động sau cả hai."
+    why_not:
+      A: "Breakpoint sau câu hỏi làm mọi prefix trở nên duy nhất."
+      B: "Breakpoint trước các quy tắc sẽ không cache được gì hữu ích."
+      D: "Tài liệu có thể được cache thông qua breakpoint được đặt theo nhịp thay đổi."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-013"
+    stem: "Trong một cuộc trò chuyện dài, mỗi lượt thêm một tin nhắn, và nhóm muốn mỗi lượt đọc tất cả các lượt trước đó từ cache. Cách tiếp cận nào thực hiện điều này?"
+    options:
+      - "Một breakpoint cố định ở cuối system prompt."
+      - "Xóa mọi breakpoint và dựa vào bộ đếm thời gian 1 giờ."
+      - "Sắp xếp lại các định nghĩa tool trong mỗi lần gọi để làm mới entry."
+      - "Một rolling breakpoint di chuyển về phía trước theo tin nhắn cuối cùng."
+    correct: [D]
+    explanation: "Một rolling breakpoint di chuyển về phía trước theo tin nhắn cuối cùng trong một cuộc trò chuyện đang phát triển, nên mỗi lượt đọc mọi thứ trước nó từ cache. Top-level automatic caching thực hiện điều này cho bạn."
+    why_not:
+      A: "Breakpoint cố định chỉ cache system prompt, không phải lịch sử đang phát triển."
+      B: "Không có breakpoint, prefix không được đánh dấu để cache."
+      C: "Sắp xếp lại tool là cái bẫy cache điển hình."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-014"
+    stem: "Một nhóm tin rằng caching đang hoạt động, nhưng chi phí không giảm. Hướng dẫn nói kiểm tra gì?"
+    options:
+      - "`usage.cache_read_input_tokens`: caching phải được xác minh, không phải giả định."
+      - "Giá trị của `max_tokens`, vì giới hạn cao chặn cache."
+      - "Số lượng tool, vì nhiều hơn mười tool vô hiệu hóa caching."
+      - "`stop_reason` của mỗi response, cái cho thấy cache hit có xảy ra hay không."
+    correct: [A]
+    explanation: "Xác minh bằng `usage.cache_read_input_tokens`, không bao giờ giả định. Cũng nhớ rằng prefix dưới mức tối thiểu phụ thuộc theo model sẽ không bao giờ được cache một cách lặng lẽ."
+    why_not:
+      B: "`max_tokens` không ảnh hưởng đến input prefix."
+      C: "Hướng dẫn không đưa ra giới hạn số lượng tool cho caching."
+      D: "`stop_reason` cho biết tại sao quá trình tạo kết thúc, không phải cache có được hit hay không."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-015"
+    stem: "Dữ liệu usage cho thấy nguyên nhân chi phí là system prompt 6.000 token, cộng với định nghĩa tool, được gửi không thay đổi trong mọi request. Công cụ nào phù hợp?"
+    options:
+      - "Effort thấp hơn, vì đầu vào lặp lại chủ yếu là chi phí reasoning."
+      - "Message Batches, vì nội dung không bao giờ thay đổi."
+      - "Caching, với breakpoint được đặt theo nhịp thay đổi."
+      - "Chuyển mọi request sang tier cao nhất để giảm retry."
+    correct: [C]
+    explanation: "Đầu vào lặp lại như cùng system prompt, tool, và tài liệu yêu cầu caching, với breakpoint được đặt theo nhịp thay đổi."
+    why_not:
+      A: "Effort ảnh hưởng đến reasoning và đầu ra, không phải đầu vào lặp lại."
+      B: "Batch phù hợp với công việc hàng loạt mà không ai chờ và không giải quyết đầu vào lặp lại trên traffic tương tác."
+      D: "Tier cao hơn tăng chi phí và không giải quyết prefix lặp lại."
+    source: "Chapter 5.4 Diagnosing cost"
+
+  - id: "g-d5-016"
+    stem: "Chi phí cao, và một quản lý đề xuất chuyển thẳng sang tier rẻ hơn. Chọn HAI công cụ mà hướng dẫn nói nên thử trước vì chúng không thay đổi hành vi."
+    options:
+      - "Chuyển tất cả lưu lượng sang tier thấp nhất ngay lập tức."
+      - "Prompt caching cho đầu vào lặp lại."
+      - "Cắt `max_tokens` trên mọi lần gọi cho đến khi chi phí giảm."
+      - "Bỏ regression suite để tiết kiệm chi phí đánh giá."
+      - "Message Batches cho công việc không ai đang chờ."
+    correct: [B, E]
+    explanation: "Việc hạ cấp tier đến cuối cùng, và chỉ với bằng chứng đánh giá, vì nó thay đổi hành vi trong khi caching và batching thì không."
+    why_not:
+      A: "Hạ cấp tier thay đổi hành vi và cần bằng chứng đánh giá trước."
+      C: "Cắt giới hạn làm cắt ngắn đầu ra và thay đổi kết quả."
+      D: "Xóa regression suite che giấu các thay đổi hành vi."
+    source: "Chapter 5.4 Diagnosing cost"
+
+  - id: "g-d5-017"
+    stem: "Một nhóm muốn biết prompt lớn sẽ dùng bao nhiêu token trước khi gửi nó. Hướng dẫn khuyến nghị gì?"
+    options:
+      - "Ước tính bằng cách chia số ký tự cho bốn, rồi thêm biên độ."
+      - "Dùng token counting endpoint thay vì ước tính."
+      - "Gửi request và đọc usage sau đó, rồi điều chỉnh."
+      - "Đếm các từ và nhân với cửa sổ context của model."
+    correct: [B]
+    explanation: "Hãy đo prompt bằng token counting endpoint thay vì ước tính."
+    why_not:
+      A: "Hướng dẫn yêu cầu đo lường và cảnh báo chống lại việc ước tính."
+      C: "Gửi request trước sẽ phát sinh chi phí mà bạn muốn dự đoán trước."
+      D: "Phép tính đó không có cơ sở trong cách token được đếm."
+    source: "Chapter 5.4 Diagnosing cost"
+
+  - id: "g-d5-018"
+    stem: "Một nhóm dự định làm cho các test của họ có tính xác định bằng cách đặt `temperature` thành 0 trên mọi lần gọi. Vấn đề với kế hoạch này là gì?"
+    options:
+      - "Temperature 0 làm model từ chối thường xuyên hơn các cài đặt khác."
+      - "Temperature 0 chỉ hợp lệ trên batch request và thất bại trên các lần gọi realtime."
+      - "Đầu ra vẫn không xác định, và model mới nhất từ chối tham số này anyway."
+      - "Temperature 0 tăng gấp đôi chi phí token của mỗi lần gọi dùng nó."
+    correct: [C]
+    explanation: "Sampling làm đầu ra không xác định, và trên các model mới nhất bạn không thể điều chỉnh điều đó đi. Chúng từ chối `temperature`, và từ API version 2026-10-21 mọi model đều như vậy. Temperature 0 như kế hoạch tính xác định là anti-pattern được đặt tên."
+    why_not:
+      A: "Hướng dẫn không tạo liên kết giữa temperature và từ chối."
+      B: "Không có ràng buộc như vậy giữa batch và realtime."
+      D: "Temperature không ảnh hưởng đến giá cả."
+    source: "Chapter 5.1 Generation mechanics"
