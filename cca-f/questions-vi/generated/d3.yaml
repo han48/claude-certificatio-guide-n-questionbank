@@ -1,0 +1,456 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "Một lead viết tiêu chuẩn code của team vào `~/.claude/CLAUDE.md`. Các thành viên mới cho biết Claude bỏ qua những tiêu chuẩn đó trong session của họ. Nguyên nhân là gì?"
+    options:
+      - "Claude chỉ tải 50 dòng đầu tiên của bất kỳ file CLAUDE.md nào."
+      - "Cấu hình cấp người dùng là cá nhân và không bao giờ được đưa vào repo."
+      - "File cần có danh sách `paths:` trong frontmatter để được tải."
+      - "Các tiêu chuẩn trong CLAUDE.md chỉ áp dụng sau khi chạy `/compact` một lần."
+    correct: [B]
+    explanation: "`~/.claude/CLAUDE.md` là cấp người dùng, không được quản lý phiên bản, và chỉ tải cho người dùng đó. Tiêu chuẩn của team phải nằm trong file cấp dự án đã được commit."
+    why_not:
+      A: "Guide không mô tả giới hạn số dòng như vậy."
+      C: "Frontmatter `paths:` thuộc về các file trong `.claude/rules/` và không cần thiết cho CLAUDE.md."
+      D: "CLAUDE.md được tải lúc khởi động; `/compact` không phải điều kiện tiên quyết."
+    source: "5.1 Cấu trúc phân cấp CLAUDE.md"
+
+  - id: "g-d3-002"
+    stem: "Những chỉ dẫn phải áp dụng cho mọi developer trên một repository nên được đặt ở đâu?"
+    options:
+      - "`~/.claude/CLAUDE.md`, được tải cho mỗi người dùng Claude trên máy đó."
+      - "`PROJECT_ROOT/CLAUDE.md` hoặc `.claude/CLAUDE.md`, được commit vào version control."
+      - "Một ghi chú trong chat cá nhân của mỗi developer, lặp lại ở đầu mỗi session."
+      - "`CLAUDE.local.md`, chứa chỉ dẫn cá nhân chỉ cho dự án này."
+    correct: [B]
+    explanation: "File cấp dự án được quản lý phiên bản và tải cho mọi người, do đó là nơi phù hợp cho các chỉ dẫn của team."
+    why_not:
+      A: "File người dùng chỉ áp dụng cho chủ sở hữu của nó."
+      C: "Chỉ dẫn trong chat không được lưu bền hoặc truyền đến đồng nghiệp."
+      D: "`CLAUDE.local.md` là cá nhân và phải có trong `.gitignore`."
+    source: "5.1 Cấu trúc phân cấp CLAUDE.md"
+
+  - id: "g-d3-003"
+    stem: "Một monorepo có thư mục `payments/` với các quy ước riêng chỉ cần xem xét khi Claude làm việc ở đó. Cách đặt file nào phù hợp?"
+    options:
+      - "Một `payments/CLAUDE.md`, chỉ được tải khi làm việc trong thư mục đó."
+      - "`~/.claude/CLAUDE.md` cấp người dùng, với một heading cho các quy tắc payments."
+      - "Một hook trong `~/.claude/settings.json` in ra các quy ước mỗi khi khởi động."
+      - "CLAUDE.md ở thư mục gốc, liệt kê mọi quy tắc cho mọi thư mục cùng nhau."
+    correct: [A]
+    explanation: "Một CLAUDE.md trong thư mục con được quản lý phiên bản và chỉ được tải khi làm việc trong thư mục đó."
+    why_not:
+      B: "File cấp người dùng là cá nhân và không truyền đến đồng nghiệp."
+      C: "Một hook cá nhân không được chia sẻ và không phải cơ chế phù hợp cho quy ước."
+      D: "Cách này tải mọi thứ mọi lúc và làm phình context với các quy tắc hầu hết không liên quan."
+    source: "5.1 Cấu trúc phân cấp CLAUDE.md"
+
+  - id: "g-d3-004"
+    stem: "Một quy ước API-layer, 'validate input bằng zod', chỉ áp dụng khi Claude chỉnh sửa các file dưới `src/api/`. Guide chỉ đến cơ chế nào?"
+    options:
+      - "Một rule file trong `.claude/rules/` với glob `paths:` như `src/api/**/*.ts`."
+      - "Một dòng trong CLAUDE.md gốc ghi 'khi trong src/api, dùng zod'."
+      - "Một hook `PostToolUse` viết lại mọi file để dùng zod sau mỗi lần chỉnh sửa."
+      - "Một skill với `context: fork` chạy trên mọi lần chỉnh sửa trong repo."
+    correct: [A]
+    explanation: "Các file `.claude/rules/` với danh sách frontmatter `paths:` chỉ được tải khi Claude chỉnh sửa các file khớp với glob."
+    why_not:
+      B: "Cách này luôn tải và phụ thuộc vào model để áp dụng điều kiện."
+      C: "Một hook viết lại mọi file không thu hẹp phạm vi hướng dẫn và quá thô bạo."
+      D: "Một skill chạy khi được gọi và không phải quy tắc theo phạm vi đường dẫn."
+    source: "5.2 Quy tắc theo đường dẫn cụ thể"
+
+  - id: "g-d3-005"
+    stem: "Một skill thực hiện security review chi tiết làm đầy cuộc hội thoại chính với output. Cài đặt frontmatter nào cô lập nó?"
+    options:
+      - "`allowed-tools: [Read, Grep, Glob]`, cô lập output trong một cửa sổ mới."
+      - "`argument-hint: \"file path\"`, ẩn toàn bộ output khỏi session chính."
+      - "`name: \"review-security\"`, vì các skill được đặt tên chạy trong context riêng."
+      - "`context: fork`, chạy skill trong một subagent cô lập."
+    correct: [D]
+    explanation: "`context: fork` cô lập skill trong một subagent để output chi tiết không làm ô nhiễm cuộc hội thoại chính."
+    why_not:
+      A: "`allowed-tools` áp dụng least privilege và không cô lập context."
+      B: "`argument-hint` chỉ hướng dẫn người dùng về argument cần truyền."
+      C: "Tên không thay đổi context thực thi."
+    source: "5.3 Skill và lệnh slash"
+
+  - id: "g-d3-006"
+    stem: "Một review skill chỉ nên đọc code và không bao giờ sửa đổi nó. Trường frontmatter nào thực thi least privilege?"
+    options:
+      - "`description`, viết dưới dạng câu như 'review chỉ đọc' trong frontmatter của skill."
+      - "`context: fork`, vì các skill được fork không thể gọi bất kỳ write tool nào, dù frontmatter nói gì."
+      - "`argument-hint`, liệt kê các file mà skill được phép đọc, hiển thị cho người dùng khi gọi."
+      - "`allowed-tools: [Read, Grep, Glob]`, giới hạn các tool mà skill sử dụng."
+    correct: [D]
+    explanation: "`allowed-tools` áp dụng least privilege bằng cách giới hạn skill chỉ sử dụng các tool được liệt kê."
+    why_not:
+      A: "Một description là hướng dẫn và không thực thi bất cứ điều gì."
+      B: "`context: fork` cô lập output nhưng không hạn chế tool."
+      C: "`argument-hint` ghi lại một argument và không hạn chế tool."
+    source: "5.3 Skill và lệnh slash"
+
+  - id: "g-d3-007"
+    stem: "Một team yêu cầu rằng việc format phải chạy sau mỗi lần chỉnh sửa file, không có ngoại lệ. Lựa chọn nào đáp ứng yêu cầu?"
+    options:
+      - "Một dòng trong CLAUDE.md ghi 'luôn chạy formatter sau khi chỉnh sửa file'."
+      - "Một few-shot example trong system prompt cho thấy formatter đang được chạy."
+      - "Một lời nhắc trong pull request template cho reviewer kiểm tra formatting."
+      - "Một hook `PostToolUse` với matcher cho `Edit|Write` chạy formatter."
+    correct: [D]
+    explanation: "Một hook là cơ chế mà model không thể bỏ qua. `PostToolUse` kích hoạt sau khi một tool hoàn tất và phù hợp cho linter và formatter."
+    why_not:
+      A: "CLAUDE.md là hướng dẫn model có thể tuân theo, không phải đảm bảo."
+      B: "Few-shot example mang tính xác suất."
+      C: "Lời nhắc cho reviewer không làm Claude chạy formatter."
+    source: "5.4 Hook"
+
+  - id: "g-d3-008"
+    stem: "Một team muốn chặn `rm -rf` không bao giờ chạy trong các session Claude Code. Thiết kế hook nào phù hợp?"
+    options:
+      - "Một hook `PreToolUse` trên `Bash` thoát với code 2 hoặc trả về quyết định deny."
+      - "Một hook `PostToolUse` trên `Bash` cảnh báo sau khi lệnh đã chạy xong."
+      - "Một hook `Stop` xem xét session khi Claude sắp hoàn tất."
+      - "Một hook `SessionStart` báo Claude không dùng các lệnh phá hủy."
+    correct: [A]
+    explanation: "`PreToolUse` kích hoạt trước khi một tool thực thi và là nơi để chặn các thao tác nguy hiểm. Exit 2, hoặc `permissionDecision` JSON là deny, sẽ chặn hành động."
+    why_not:
+      B: "`PostToolUse` chạy sau khi lệnh đã thực thi xong."
+      C: "`Stop` kích hoạt khi Claude sắp hoàn tất, quá muộn để ngăn việc xóa."
+      D: "Một thông điệp lúc khởi động là chỉ dẫn, không phải thực thi."
+    source: "5.4 Hook"
+
+  - id: "g-d3-009"
+    stem: "Một hook script cho `PreToolUse` hoàn thành với `exit 2` và ghi lý do vào stderr. Hiệu ứng là gì?"
+    options:
+      - "Hành động được cho phép, và text stderr được lưu vào log session."
+      - "Hành động bị chặn, và text stderr giải thích lý do."
+      - "Hook được đánh dấu là thất bại, nhưng tool vẫn chạy như kế hoạch."
+      - "Session kết thúc, và Claude phải khởi động lại trước khi tiếp tục."
+    correct: [B]
+    explanation: "Theo guide, exit 0 cho phép, và exit 2 chặn hành động, với text stderr hoặc `permissionDecision` JSON giải thích lý do."
+    why_not:
+      A: "Cho phép là exit 0."
+      C: "Exit 2 chặn hành động, nên tool không chạy."
+      D: "Guide không mô tả việc kết thúc session; chỉ hành động bị chặn."
+    source: "5.4 Hook"
+
+  - id: "g-d3-010"
+    stem: "Một team yêu cầu 'luôn chạy test trước khi commit'. Claude Code không có sự kiện commit riêng. Yêu cầu được triển khai như thế nào?"
+    options:
+      - "Một hook `Stop` quét session đã hoàn tất tìm lệnh commit."
+      - "Một hook `PreCompact` chạy test mỗi khi lịch sử được nén."
+      - "Một hook `PreToolUse` khớp `Bash` với điều kiện `if` trên `git commit`."
+      - "Một hook `UserPromptSubmit` từ chối mọi prompt chứa từ commit."
+    correct: [C]
+    explanation: "Guide cho biết không có sự kiện commit, nên đây là hook `PreToolUse` khớp `Bash` với điều kiện `if` trên `git commit`."
+    why_not:
+      A: "`Stop` chạy khi Claude hoàn tất, có thể là sau khi commit đã xảy ra."
+      B: "`PreCompact` liên quan đến việc nén lịch sử và không liên quan đến commit."
+      D: "Lọc text prompt không ngăn Claude quyết định chạy lệnh commit."
+    source: "5.4 Hook"
+
+  - id: "g-d3-011"
+    stem: "Trong định nghĩa hook của `settings.json`, `matcher` và `if` làm gì?"
+    options:
+      - "`matcher` lọc theo tên tool, và `if` thu hẹp đến các lần gọi cụ thể."
+      - "`matcher` chọn sự kiện vòng đời, và `if` chọn exit code."
+      - "`matcher` chọn người dùng bị ảnh hưởng, và `if` đặt timeout."
+      - "`matcher` đặt tên script để chạy, và `if` chọn đường dẫn file."
+    correct: [A]
+    explanation: "matcher lọc theo tên tool (chính xác, phân cách bằng `|`, hoặc regex), và trường `if` thu hẹp đến các lần gọi cụ thể như `Bash(rm *)`."
+    why_not:
+      B: "Sự kiện là key cấp cao nhất, và exit code đến từ script."
+      C: "Không trường nào liên quan đến người dùng hoặc timeout."
+      D: "Script được đặt tên trong trường `command` của handler."
+    source: "5.4 Hook"
+
+  - id: "g-d3-012"
+    stem: "Một developer muốn một hook xác minh, ngay trước khi Claude hoàn tất, rằng các bước bắt buộc đã thực sự chạy. Sự kiện nào được thiết kế cho điều này?"
+    options:
+      - "`Stop`, kích hoạt khi Claude sắp hoàn tất."
+      - "`SessionStart`, kích hoạt khi session bắt đầu."
+      - "`PostToolUse`, kích hoạt sau khi mỗi tool hoàn tất."
+      - "`UserPromptSubmit`, kích hoạt khi người dùng submit một prompt."
+    correct: [A]
+    explanation: "`Stop` kích hoạt khi Claude sắp hoàn tất và phù hợp để xác minh rằng các bước bắt buộc đã chạy."
+    why_not:
+      B: "`SessionStart` dùng cho thiết lập và logging."
+      C: "`PostToolUse` chạy sau mỗi tool đơn lẻ, không phải ở cuối."
+      D: "`UserPromptSubmit` chèn context hoặc lọc input khi có prompt."
+    source: "5.4 Hook"
+
+  - id: "g-d3-013"
+    stem: "Một developer muốn lưu trạng thái quan trọng trước khi Claude Code tóm tắt một cuộc hội thoại dài. Sự kiện hook nào phù hợp?"
+    options:
+      - "`SessionEnd`, kích hoạt sau khi session kết thúc."
+      - "`PreCompact`, kích hoạt trước khi nén lịch sử."
+      - "`SubagentStop`, kích hoạt khi một subagent hoàn tất."
+      - "`PreToolUse`, kích hoạt trước khi một tool được thực thi."
+    correct: [B]
+    explanation: "`PreCompact` kích hoạt trước khi nén lịch sử và được dùng để bảo toàn trạng thái quan trọng."
+    why_not:
+      A: "`SessionEnd` đến sau toàn bộ session, không phải trước khi nén."
+      C: "`SubagentStop` xác thực output của subagent."
+      D: "`PreToolUse` kiểm soát các lệnh gọi tool."
+    source: "5.4 Hook"
+
+  - id: "g-d3-014"
+    stem: "Một hook thực thi việc test trước commit được lưu trong `~/.claude/settings.json`. Các thành viên vẫn commit code chưa được test. Tại sao?"
+    options:
+      - "Hook chỉ chạy cho các developer đã hoàn tất lệnh `/init` trong mỗi repository và trên mỗi máy."
+      - "Hook không thể chặn `git commit`, vì commit không phải lệnh Bash, nên matcher không bao giờ kích hoạt."
+      - "Hook phải được sao chép vào CLAUDE.md trước khi có hiệu lực với bất kỳ ai."
+      - "Hook trong user settings là cá nhân; hook phải nằm trong `settings.json` của dự án đã commit."
+    correct: [D]
+    explanation: "Hook trong `settings.json` của dự án đã commit truyền đến toàn team, trong khi hook trong `~/.claude/settings.json` là cá nhân."
+    why_not:
+      A: "Guide không ràng buộc yêu cầu như vậy với `/init`."
+      B: "Một hook `PreToolUse` trên `Bash` với điều kiện `if` trên `git commit` có thể chặn được."
+      C: "Hook là cấu hình, và CLAUDE.md chứa chỉ dẫn."
+    source: "5.4 Hook"
+
+  - id: "g-d3-015"
+    stem: "Một yêu cầu ghi Claude phải LUÔN chạy security check trước khi chỉnh sửa các file trong `auth/`. Cách tiếp cận nào được Quy tắc Vàng ưu tiên?"
+    options:
+      - "Dùng hook `PreToolUse` chặn các chỉnh sửa trong `auth/` đằng sau bước kiểm tra."
+      - "Viết yêu cầu nổi bật ở đầu CLAUDE.md gốc."
+      - "Thêm ba ví dụ trong file rules cho thấy bước kiểm tra đang được chạy."
+      - "Yêu cầu trong mỗi prompt rằng Claude nhớ thực hiện security check trước."
+    correct: [A]
+    explanation: "Khi câu hỏi hỏi cách đảm bảo một hành vi, câu trả lời là hook. Chỉ dẫn trong CLAUDE.md là hướng dẫn, trong khi hook là cơ chế mà model không thể bỏ qua."
+    why_not:
+      B: "Đây là hướng dẫn Claude có thể tuân theo, nhưng không đảm bảo."
+      C: "Các ví dụ mang tính xác suất."
+      D: "Dựa vào prompt mỗi lần không phải thực thi."
+    source: "5.4 Hook"
+
+  - id: "g-d3-016"
+    stem: "Một CLAUDE.md import các file khác bằng `@docs/git-instructions.md`. Một developer kỳ vọng điều này giảm việc sử dụng context. Guide nói gì?"
+    options:
+      - "Import là lazy và chỉ tải khi Claude mở file được import."
+      - "Import bị bỏ qua hoàn toàn trừ khi file được đặt ở thư mục gốc dự án."
+      - "Import tải lúc khởi động, nên chúng tổ chức nội dung mà không tiết kiệm context."
+      - "Import được nén tự động xuống còn một phần tư kích thước ban đầu."
+    correct: [C]
+    explanation: "Các file được import tải lúc khởi động, nên import tổ chức nội dung mà không tiết kiệm context."
+    why_not:
+      A: "Chúng tải lúc khởi động chứ không phải lazy."
+      B: "Import được giải quyết tương đối với file import, và việc đặt ở thư mục gốc không bắt buộc."
+      D: "Guide không mô tả việc nén import."
+    source: "5.5 Import, file local và lệnh session"
+
+  - id: "g-d3-017"
+    stem: "Import `@path` có thể lồng sâu bao nhiêu trong một CLAUDE.md, và chúng bị bỏ qua ở đâu?"
+    options:
+      - "Chỉ một hop, và chúng bị bỏ qua trong các heading của file."
+      - "Độ sâu không giới hạn, và chúng bị bỏ qua chỉ trong các file vượt quá 1.000 dòng."
+      - "Tối đa bốn hop, và chúng bị bỏ qua bên trong backtick và code block."
+      - "Tối đa mười hop, và chúng bị bỏ qua trong bất kỳ file có hậu tố .local."
+    correct: [C]
+    explanation: "Import được giải quyết tương đối với file import, đệ quy tối đa bốn hop, và bị bỏ qua bên trong backtick và code block."
+    why_not:
+      A: "Giới hạn là bốn hop, và heading không phải ngoại lệ."
+      B: "Độ sâu có giới hạn và không có quy tắc theo số dòng."
+      D: "Độ sâu là bốn, và không có quy tắc .local nào."
+    source: "5.5 Import, file local và lệnh session"
+
+  - id: "g-d3-018"
+    stem: "Một developer có sandbox URL và dữ liệu test ưa thích đúng với họ nhưng sai với team, và riêng cho một dự án. Chúng nên đặt ở đâu?"
+    options:
+      - "CLAUDE.md dự án đã commit, để mọi người đều biết các giá trị đó."
+      - "`~/.claude/CLAUDE.md`, áp dụng cho mọi dự án họ mở."
+      - "Một hook `PreToolUse` export các giá trị trước mỗi lệnh chạy."
+      - "`CLAUDE.local.md`, tải cùng file dự án và được liệt kê trong `.gitignore`."
+    correct: [D]
+    explanation: "`CLAUDE.local.md` chứa các chỉ dẫn cá nhân theo dự án và phải có trong `.gitignore`: cá nhân-dự án-này."
+    why_not:
+      A: "Các giá trị đó sai với team."
+      B: "Đó là cá nhân-ở-mọi-nơi, trong khi các giá trị riêng cho một dự án."
+      C: "Hook là công cụ sai để chứa các chỉ dẫn cá nhân."
+    source: "5.5 Import, file local và lệnh session"
+
+  - id: "g-d3-019"
+    stem: "Sau `/compact`, một quy tắc mà developer đã gõ trong chat bị quên, nhưng các quy tắc trong CLAUDE.md gốc của dự án vẫn áp dụng. Tại sao?"
+    options:
+      - "CLAUDE.md gốc được đọc lại từ đĩa và chèn lại, trong khi các chỉ dẫn chỉ trong chat bị mất."
+      - "Compaction xóa các message chat từng cái một ngẫu nhiên, nhưng không bao giờ động vào file."
+      - "Các chỉ dẫn trong chat được lưu tự động vào `CLAUDE.local.md` trước khi compaction."
+      - "Claude hỏi lại người dùng mỗi chỉ dẫn sau khi compaction hoàn tất, để người dùng lặp lại quy tắc mỗi lần."
+    correct: [A]
+    explanation: "Compaction tóm tắt lịch sử. CLAUDE.md gốc dự án tồn tại vì được đọc lại từ đĩa, trong khi các chỉ dẫn chỉ trong cuộc hội thoại không tồn tại. Các quy tắc lâu dài phải nằm trong file."
+    why_not:
+      B: "Compaction tóm tắt chứ không xóa ngẫu nhiên."
+      C: "Không có cơ chế lưu tự động như vậy."
+      D: "Guide không mô tả việc hỏi lại."
+    source: "5.5 Import, file local và lệnh session"
+
+  - id: "g-d3-020"
+    stem: "Claude Code có vẻ bỏ qua một quy tắc trong file CLAUDE.md. Bước debug đầu tiên mà guide khuyến nghị là gì?"
+    options:
+      - "Chạy `/init` lại để nó tái tạo toàn bộ file từ codebase."
+      - "Chạy `/context` để xem các file thực sự đã tải vào session hiện tại."
+      - "Chạy `/memory` và xóa mọi file memory để bắt đầu từ trạng thái sạch."
+      - "Thêm quy tắc vào system prompt của mỗi lệnh gọi API."
+    correct: [B]
+    explanation: "`/context` cho thấy các file thực sự đã tải vào session hiện tại, là bước debug đầu tiên khi Claude bỏ qua một chỉ dẫn."
+    why_not:
+      A: "`/init` tạo file khởi đầu và có thể ghi đè công việc."
+      C: "`/memory` mở các file memory để chỉnh sửa, và xóa chúng là phá hủy và không giúp chẩn đoán."
+      D: "Cách này không chẩn đoán xem file đã được tải chưa."
+    source: "5.5 Import, file local và lệnh session"
+
+  - id: "g-d3-021"
+    stem: "Một developer cần tái cấu trúc xác thực trên 25 file, và có nhiều hướng kiến trúc hợp lệ. Guide gợi ý chế độ làm việc nào?"
+    options:
+      - "Direct execution, vì con đường nhanh nhất là bắt đầu chỉnh sửa ngay."
+      - "Direct execution, nhưng với nhấn mạnh thêm trong prompt về việc cẩn thận."
+      - "Plan Mode, vì nó phù hợp với các thay đổi đa file, kiến trúc, cắt ngang."
+      - "Không cái nào, vì Claude Code chỉ xử lý công việc một file."
+    correct: [C]
+    explanation: "Plan Mode phù hợp với các thay đổi đa file được phối hợp, nhiều hướng kiến trúc hợp lệ, và các refactor cắt ngang."
+    why_not:
+      A: "Direct execution phù hợp với các thay đổi một file rõ ràng."
+      B: "Nhấn mạnh trong prompt không thay thế được việc lập kế hoạch cho thay đổi lớn."
+      D: "Claude Code xử lý được các thay đổi đa file, và Plan Mode tồn tại cho chúng."
+    source: "5.6 Plan Mode so với direct execution"
+
+  - id: "g-d3-022"
+    stem: "Một stack trace chỉ vào null dereference trên một dòng của một file. Cách tiếp cận nào tốt nhất?"
+    options:
+      - "Plan Mode, với architecture review toàn bộ repository trước."
+      - "Plan Mode, với các subagent song song mỗi cái kiểm tra một thư mục riêng."
+      - "Direct execution, vì stack trace rõ ràng trên một file là sửa một file."
+      - "Một CLAUDE.md mới ghi lại null check trước khi chỉnh sửa."
+    correct: [C]
+    explanation: "Direct execution phù hợp với các sửa một file với stack trace rõ ràng chỉ vào lỗi."
+    why_not:
+      A: "Review toàn bộ repository là quá mức cho một sửa một file rõ ràng."
+      B: "Kiểm tra bằng subagent thêm overhead mà không có lợi ích."
+      D: "Ghi lại bước kiểm tra không sửa được lỗi."
+    source: "5.6 Plan Mode so với direct execution"
+
+  - id: "g-d3-023"
+    stem: "Một CI job chạy `claude \"Review this PR\"` và treo cho đến khi timeout. Cách sửa thiết yếu là gì?"
+    options:
+      - "Thêm `--output-format json` để run tạo output dạng machine-readable."
+      - "Thêm `--allowedTools` để mọi tool chạy mà không cần prompt."
+      - "Thêm `--resume` để job tiếp tục từ session trước."
+      - "Thêm `-p` (`--print`) để Claude chạy non-interactively."
+    correct: [D]
+    explanation: "`-p` / `--print` là chế độ non-interactive; không có nó pipeline treo chờ input. Đây là flag CI thiết yếu."
+    why_not:
+      A: "Flag format thay đổi hình dạng output nhưng không ngăn treo chờ input."
+      B: "Flag đó phê duyệt trước các tool nhưng không làm cho lần gọi trở thành non-interactive."
+      C: "`--resume` tiếp tục một session và không giải quyết vấn đề treo."
+    source: "5.8 CI/CD và headless mode"
+
+  - id: "g-d3-024"
+    stem: "Một CI step phải giới hạn một review run chỉ với các tool tích hợp Read, Grep và Glob. Flag nào guide cung cấp cho điều này?"
+    options:
+      - "`--allowedTools`, vì nó giới hạn run chính xác với các tool được liệt kê."
+      - "`--output-format json`, vì chế độ JSON vô hiệu hóa tất cả write tool."
+      - "`--tools \"Read,Grep,Glob\"`, giới hạn run với các tool tích hợp đó."
+      - "`--resume`, vì nó khôi phục bộ tool chỉ đọc từ session trước."
+    correct: [C]
+    explanation: "`--tools` giới hạn run với các tool tích hợp đó. `--allowedTools` là flag khác phê duyệt trước các tool để chúng chạy mà không cần prompt phân quyền."
+    why_not:
+      A: "`--allowedTools` phê duyệt trước chứ không hạn chế."
+      B: "Định dạng output chỉ điều khiển hình dạng output."
+      D: "`--resume` tiếp tục một session và không hạn chế các tool của run."
+    source: "5.8 CI/CD và headless mode"
+
+  - id: "g-d3-025"
+    stem: "Một CI review chạy trên mỗi lần push vào pull request, và các developer phàn nàn rằng nó lặp lại các nhận xét họ đã giải quyết. Guide gợi ý gì?"
+    options:
+      - "Tắt review trên mỗi lần push trừ lần đầu tiên cho pull request đó."
+      - "Đưa các phát hiện trước vào prompt để các review lặp lại chỉ báo cáo vấn đề mới."
+      - "Yêu cầu reviewer thận trọng hơn và báo cáo ít nhận xét hơn mỗi lần."
+      - "Chạy review trong cùng session đã tạo ra code đang được review."
+    correct: [B]
+    explanation: "Guide cho biết đưa các phát hiện trước vào prompt để các review lặp lại chỉ báo cáo vấn đề mới."
+    why_not:
+      A: "Cách đó mất coverage của các thay đổi sau."
+      C: "Hướng dẫn mơ hồ như 'thận trọng hơn' không giảm được việc lặp lại."
+      D: "Review trong cùng session có xu hướng chấp thuận code mà nó đã tạo ra."
+    source: "5.8 CI/CD và headless mode"
+
+  - id: "g-d3-026"
+    stem: "Một pipeline dùng một Claude session để viết code rồi yêu cầu chính session đó review lại. Các review hầu như luôn approve. Thay đổi tốt nhất là gì?"
+    options:
+      - "Yêu cầu cùng session review nghiêm khắc hơn và tìm ít nhất năm vấn đề."
+      - "Chạy review trong một session độc lập chỉ thấy artifact."
+      - "Tăng `max_tokens` để review có nhiều không gian hơn để tìm vấn đề."
+      - "Xóa bước review vì code được tạo ra thường đã đúng."
+    correct: [B]
+    explanation: "Một model review code mà nó vừa viết vẫn giữ nguyên suy luận đã tạo ra nó và có xu hướng approve. Các session review độc lập khắc phục điều này."
+    why_not:
+      A: "Cùng session giữ nguyên xu hướng, và ép quota tạo ra nhiễu."
+      C: "Độ dài output không phải nguyên nhân của xu hướng."
+      D: "Xóa review từ bỏ kiểm soát chất lượng mà guide khuyến nghị."
+    source: "5.8 CI/CD và headless mode"
+
+  - id: "g-d3-027"
+    stem: "Chọn HAI. Hai cách đặt nào làm cho yêu cầu 'chạy test trước mỗi lần commit' có tính ràng buộc với mọi người trong team?"
+    options:
+      - "`.claude/CLAUDE.md` đã commit của dự án, để hướng dẫn truyền đến team."
+      - "Một hook `PreToolUse` trên `Bash` cho `git commit` trong `settings.json` đã commit của dự án."
+      - "`~/.claude/CLAUDE.md` của mỗi developer, tự gõ trên mỗi laptop."
+      - "Một `CLAUDE.local.md` cá nhân mà mỗi developer giữ ngoài version control."
+      - "Một hook trong `~/.claude/settings.json` của mỗi developer, cài đặt thủ công."
+    correct: [A, B]
+    explanation: "Cách đặt cấp dự án, được quản lý phiên bản truyền đến team (CLAUDE.md), và một hook đã commit biến hướng dẫn thành thực thi."
+    why_not:
+      C: "File cấp người dùng là cá nhân và không nhất quán trên toàn team."
+      D: "`CLAUDE.local.md` là cá nhân và bị git-ignore theo thiết kế."
+      E: "Hook cá nhân không truyền đến đồng nghiệp trừ khi mỗi người cài đặt chúng."
+    source: "5.4 Hook"
+
+  - id: "g-d3-028"
+    stem: "Chọn HAI. Hai phát biểu nào sau đây đúng về cấu trúc phân cấp CLAUDE.md?"
+    options:
+      - "Một CLAUDE.md trong thư mục con tải cho mọi tác vụ trong toàn bộ repository."
+      - "`~/.claude/CLAUDE.md` là cá nhân và không được quản lý phiên bản."
+      - "`CLAUDE.local.md` được thiết kế để commit để đồng nghiệp có thể thấy."
+      - "Một secret key an toàn khi lưu trong CLAUDE.md nếu repository là private."
+      - "CLAUDE.md cấp dự án được quản lý phiên bản và tải cho mọi người."
+    correct: [B, E]
+    explanation: "Cấp người dùng là cá nhân và không được quản lý phiên bản, trong khi cấp dự án được commit và luôn tải. Các file thư mục chỉ tải trong thư mục đó, và guide cho biết không bao giờ đặt secret trong CLAUDE.md."
+    why_not:
+      A: "File thư mục con chỉ tải khi làm việc trong thư mục đó."
+      C: "`CLAUDE.local.md` phải có trong `.gitignore`."
+      D: "Guide cho biết không bao giờ đặt secret trong đó."
+    source: "5.1 Cấu trúc phân cấp CLAUDE.md"
+
+  - id: "g-d3-029"
+    stem: "Chọn HAI. Hai cặp nào giữa sự kiện hook và cách dùng là đúng theo guide?"
+    options:
+      - "`SessionEnd` chặn các lệnh Bash nguy hiểm trước khi chúng chạy."
+      - "`PreToolUse` chạy formatter sau khi một file được chỉnh sửa."
+      - "`PostToolUse` chạy linter, formatter hoặc xác thực output sau khi một tool hoàn tất."
+      - "`SubagentStop` chặn prompt của người dùng trước khi Claude đọc."
+      - "`UserPromptSubmit` có thể chèn context hoặc lọc input khi có prompt được submit."
+    correct: [C, E]
+    explanation: "`PostToolUse` phù hợp cho linter và formatter, và `UserPromptSubmit` phù hợp để chèn context hoặc lọc input."
+    why_not:
+      A: "Chặn các lệnh nguy hiểm là việc của `PreToolUse`."
+      B: "Formatter thuộc về sau khi chỉnh sửa, trong `PostToolUse`."
+      D: "`SubagentStop` xác thực output của subagent khi nó hoàn tất."
+    source: "5.4 Hook"
+
+  - id: "g-d3-030"
+    stem: "Chọn HAI. Một CI job cần một headless review không thể treo và bị giới hạn với các tool chỉ đọc. Hai flag hoặc cài đặt nào phục vụ mục tiêu đó?"
+    options:
+      - "`-p` / `--print`, để run non-interactive."
+      - "`--resume`, để job yêu cầu xác nhận trước mỗi tool."
+      - "`--allowedTools` liệt kê Write và Bash, để job chạy mà không cần prompt."
+      - "`--tools \"Read,Grep,Glob\"`, giới hạn run với các tool tích hợp chỉ đọc."
+      - "`/init`, để tạo báo cáo review dạng JSON cho pipeline."
+    correct: [A, D]
+    explanation: "`-p` làm run non-interactive, và `--tools` giới hạn với các tool tích hợp được liệt kê, đảm bảo least privilege trong tự động hóa."
+    why_not:
+      B: "`--resume` tiếp tục một session và không thêm xác nhận."
+      C: "Cách đó phê duyệt trước các tool có khả năng ghi, ngược lại với chỉ đọc."
+      E: "`/init` tạo CLAUDE.md khởi đầu và không liên quan đến JSON output."
+    source: "5.8 CI/CD và headless mode"
