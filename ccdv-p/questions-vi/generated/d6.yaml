@@ -1,0 +1,184 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 6
+questions:
+  - id: "g-d6-001"
+    stem: "Bộ phận tài chính yêu cầu dự báo chi phí quý tới cho một tính năng dựa trên Claude. Phương pháp nào được hướng dẫn mô tả?"
+    options:
+      - "Lấy hóa đơn tháng trước và cộng thêm một tỷ lệ phần trăm cố định."
+      - "Nhân số token đo được mỗi tác vụ với khối lượng dự kiến, chia theo route và tenant."
+      - "Đếm số kỹ sư trong nhóm rồi nhân theo đầu người."
+      - "Dùng giá niêm yết của nhà cung cấp theo từng request bất kể lượng token sử dụng."
+    correct: [B]
+    explanation: "Chi phí được mô hình hóa và dự báo từ số token mỗi tác vụ nhân với khối lượng, chia theo route và tenant. Cùng phép đo đó cũng dẫn dắt việc lập kế hoạch năng lực."
+    why_not:
+      A: "Một tỷ lệ phần trăm cố định bỏ qua sự thay đổi về cấu trúc tác vụ và khối lượng."
+      C: "Đầu người không phản ánh chi phí token."
+      D: "Chi phí phụ thuộc vào số token đã dùng, không phải giá theo từng request."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-002"
+    stem: "Một nhóm lên kế hoạch chuỗi cascade gồm ba model để cắt giảm chi phí. Chưa ai kiểm tra xem một model đơn lẻ có năng lực cao hơn ở mức effort thấp hơn đạt được gì. Hướng dẫn khuyến nghị điều gì?"
+    options:
+      - "Đo tùy chọn đơn giản hơn trước: một model có năng lực cao hơn ở effort thấp hơn có thể sánh ngang model cũ."
+      - "Mua thêm quota từ nhà cung cấp để chi phí không còn là mối lo."
+      - "Xây cascade ba model trước, rồi mới đo xem có cần thiết không."
+      - "Chuyển hết traffic đến model rẻ nhất có sẵn mà không đo chất lượng trước."
+    correct: [A]
+    explanation: "Trước khi xây cascade, hãy đo tùy chọn đơn giản hơn: một model có năng lực cao hơn ở effort thấp hơn có thể sánh ngang model cũ ở effort cao."
+    why_not:
+      B: "Quota lớn hơn nới rộng giới hạn nhưng không giảm chi phí."
+      C: "Xây trước là anti-pattern được liệt kê của việc tạo cascade trước khi đo lường."
+      D: "Chuyển hướng mà không đo lường bỏ qua sự đánh đổi về chất lượng."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-003"
+    stem: "Một system prompt dài và phần lớn ổn định, nhưng một timestamp được chèn vào đầu với mỗi request, và `cache_read_input_tokens` luôn bằng không. Thực hành caching nào được hướng dẫn chỉ ra?"
+    options:
+      - "Đặt nội dung ổn định lên trước, và đặt breakpoint theo tần suất thay đổi của nội dung."
+      - "Thêm hơn bốn cache breakpoint vào prompt để bắt mọi biến thể."
+      - "Tăng số lần retry mỗi request cho đến khi cache được đánh."
+      - "Chuyển toàn bộ prompt vào một user message duy nhất ở cuối request."
+    correct: [A]
+    explanation: "Chiến lược caching đặt nội dung ổn định lên trước với breakpoint theo chu kỳ thay đổi, tối đa 4 breakpoint mỗi request. Một giá trị thay đổi ở đầu làm vỡ prefix, thể hiện qua `cache_read_input_tokens` bằng không."
+    why_not:
+      B: "Hướng dẫn giới hạn 4 breakpoint mỗi request."
+      C: "Retry không tạo ra cache hit."
+      D: "Di chuyển nội dung không làm ổn định prefix."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-004"
+    stem: "Một nhóm băn khoăn liệu cache write 5 phút có đáng không. Dựa trên định giá trong hướng dẫn, phát biểu nào đúng?"
+    options:
+      - "Cache write và read đều có giá bằng một nửa giá input cơ bản mỗi token."
+      - "Cache write có giá một phần mười giá input còn read có giá gấp đôi so với đó."
+      - "Cache write miễn phí còn read có giá bằng giá input cơ bản đầy đủ."
+      - "Cache write có giá 1,25x (5 phút) hoặc 2x (1 giờ) so với giá input, còn read có giá một phần mười hoặc thấp hơn."
+    correct: [D]
+    explanation: "Cache write có giá 1,25x cho cache 5 phút hoặc 2x cho cache 1 giờ, trong khi read có giá bằng một phần mười giá input hoặc thấp hơn."
+    why_not:
+      A: "Hướng dẫn không đưa ra mức giá bằng một nửa cố định."
+      B: "Chi phí write và read bị đảo ngược."
+      C: "Write có phụ phí còn read mới là mặt rẻ."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-005"
+    stem: "Một cascade gửi request dễ đến model nhỏ và leo thang request khó lên model lớn. Các prefix được cache có vẻ tiết kiệm ít hơn nhiều so với trước khi có cascade. Tại sao?"
+    options:
+      - "Cache read tốn nhiều hơn trên model lớn so với cache write trên model nhỏ."
+      - "Cache được phạm vi theo model, nên cascade qua nhiều model mất đi khả năng tái sử dụng giữa chúng."
+      - "Leo thang lên model lớn luôn xóa cache của tenant đó."
+      - "Cache không thể dùng trên model nhỏ, nên khoản tiết kiệm chưa bao giờ tồn tại."
+    correct: [B]
+    explanation: "Cache được phạm vi theo model, nên cascade qua nhiều model mất đi khả năng tái sử dụng giữa chúng."
+    why_not:
+      A: "Read là mặt rẻ bất kể model nào."
+      C: "Leo thang không xóa cache; các model đơn giản không chia sẻ cache với nhau."
+      D: "Hướng dẫn không loại trừ model nhỏ khỏi việc caching."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-006"
+    stem: "Một job chạy đêm phân loại lại 500.000 ticket hỗ trợ và không ai chờ kết quả. Lựa chọn nào giảm giá của khối lượng công việc này?"
+    options:
+      - "Chạy qua kết nối streaming để giảm lượng được tính phí mỗi request."
+      - "Chạy vào giờ cao điểm để model phản hồi nhanh hơn mỗi request."
+      - "Chạy qua Message Batches API, giúp giảm một nửa giá cho công việc không ai chờ."
+      - "Tăng effort mỗi request để ít request hơn cần phải retry lại sau."
+    correct: [C]
+    explanation: "Message Batches API giảm một nửa giá cho mọi thứ không ai chờ."
+    why_not:
+      A: "Streaming thay đổi độ trễ cảm nhận, không phải giá của công việc không có người chờ."
+      B: "Thời điểm không thay đổi giá."
+      D: "Effort cao hơn tăng chi phí mà không có lý do được nêu."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-007"
+    stem: "Một vòng lặp agent tự động chạy suốt cuối tuần vì một tool liên tục trả về lỗi có thể retry. Hóa đơn vượt xa kế hoạch. Biện pháp kiểm soát nào được hướng dẫn hỗ trợ?"
+    options:
+      - "Giới hạn chi tiêu theo tenant trong gateway, không giới hạn cho từng lần chạy riêng lẻ."
+      - "Cache lớn hơn cho mỗi phản hồi tool để tool được gọi ít hơn."
+      - "Ngân sách token hoặc dollar cho từng lần chạy tự động, và giới hạn chi tiêu theo tenant hoặc theo workspace."
+      - "Rà soát hóa đơn thủ công vào ngày đầu tiên mỗi tháng."
+    correct: [C]
+    explanation: "Hướng dẫn yêu cầu ngân sách theo tenant được thực thi trong gateway và giới hạn token hoặc dollar cho từng lần chạy tự động. Ngân sách không giới hạn cho các lần chạy tự động là anti-pattern được liệt kê."
+    why_not:
+      A: "Giới hạn theo tenant đơn thuần không ngăn được một lần chạy duy nhất bị lặp vòng."
+      B: "Caching không ngăn được vòng lặp mất kiểm soát."
+      D: "Rà soát hàng tháng phát hiện vấn đề sau khi tiền đã tiêu."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-008"
+    stem: "Một pipeline xử lý tài liệu về đêm chạy chậm về tổng thể, và trace cho thấy mỗi tài liệu cần tám lần gọi tool độc lập được thực hiện tuần tự. Đòn bẩy nào khớp với profile độ trễ này?"
+    options:
+      - "Chạy các lần gọi tool độc lập song song."
+      - "Giảm số lượng cache breakpoint."
+      - "Streaming đầu ra của mỗi tài liệu."
+      - "Chuyển pipeline sang model có cửa sổ context dài hơn."
+    correct: [A]
+    explanation: "Tổng thời gian chậm với nhiều lần gọi tool tuần tự chỉ ra vấn đề song song hóa. Thực thi tool song song cắt giảm tổng thời gian của các lượt nặng về tool."
+    why_not:
+      B: "Breakpoint ảnh hưởng đến khả năng tái sử dụng cache, không phải thời gian tool tuần tự."
+      C: "Streaming cải thiện độ trễ cảm nhận nhưng không thay đổi tổng thời gian."
+      D: "Độ dài cửa sổ không rút ngắn các lần gọi tool tuần tự."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-009"
+    stem: "Một nhóm muốn pipeline ETL theo lô hoàn thành sớm hơn và đề xuất bật streaming. Pipeline chỉ sử dụng kết quả cuối cùng hoàn chỉnh. Điều gì sai với đề xuất này?"
+    options:
+      - "Streaming làm giảm tỷ lệ cache hit cho các prefix lặp lại trong pipeline."
+      - "Streaming giúp time to first token nhưng không giúp tổng thời gian, thứ mà pipeline cần."
+      - "Streaming tăng giá theo token của đầu ra được tạo ra."
+      - "Streaming không thể dùng cùng với Messages API cho bất kỳ khối lượng công việc nào."
+    correct: [B]
+    explanation: "Streaming cải thiện độ trễ cảm nhận, không phải tổng thời gian. Dùng streaming để khắc phục độ trễ tổng thể của pipeline là anti-pattern được liệt kê."
+    why_not:
+      A: "Streaming không ảnh hưởng đến caching."
+      C: "Hướng dẫn không nói streaming tốn nhiều hơn."
+      D: "Streaming được hỗ trợ; chỉ là không phù hợp với nhu cầu này."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-010"
+    stem: "Một trợ lý chat với system prompt dài ổn định 30.000 token hiển thị time to first token chậm trên mọi request. Đòn bẩy nào phù hợp với profile này?"
+    options:
+      - "Mức effort cao hơn để tạo ra câu trả lời tốt hơn."
+      - "Xử lý theo lô các request chat."
+      - "Thực thi tool song song."
+      - "Cache checkpoint trên prefix dài ổn định."
+    correct: [D]
+    explanation: "Time to first token chậm trên prompt dài chỉ ra vấn đề caching. Cache checkpoint trên các prefix dài ổn định cải thiện TTFT và giảm chi phí."
+    why_not:
+      A: "Effort cao hơn thường tăng thêm độ trễ."
+      B: "Batch là bất đồng bộ và khiến người dùng chờ lâu hơn."
+      C: "Tool song song giúp tổng thời gian nặng về tool và ở đây không có lần gọi tool nào."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-011"
+    stem: "Người dùng của một sản phẩm chat phải chờ 9 giây trước khi thấy bất kỳ chữ nào. Chọn HAI thay đổi phù hợp với hướng dẫn về độ trễ trong trường hợp này."
+    options:
+      - "Tăng effort trên mọi route để cải thiện chiều sâu câu trả lời."
+      - "Streaming phản hồi để người dùng thấy chữ sớm hơn."
+      - "Chuyển route chat sang Message Batches API."
+      - "Thêm cache checkpoint trên prefix dài ổn định để cải thiện TTFT."
+      - "Thêm retry mỗi request để ẩn đi các phản hồi chậm."
+    correct: [B, D]
+    explanation: "Streaming cải thiện độ trễ cảm nhận, và cache checkpoint trên prefix dài ổn định cải thiện time to first token và giảm chi phí."
+    why_not:
+      A: "Effort cao hơn thường kéo dài thời gian phản hồi."
+      C: "Batch là bất đồng bộ, không phù hợp với người dùng đang chờ."
+      E: "Retry tăng tải và không giảm độ trễ cảm nhận."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-012"
+    stem: "Một nhóm phân tích muốn giảm chi tiêu của toàn hệ thống. Chọn HAI đòn bẩy từ hướng dẫn."
+    options:
+      - "Đặt nội dung thay đổi thường xuyên lên đầu prompt."
+      - "Xóa ngân sách theo tenant để đơn giản hóa việc lập hóa đơn."
+      - "Định tuyến theo loại tác vụ dựa trên đo lường, để model rẻ hơn xử lý những gì nó đảm đương được."
+      - "Chuyển traffic chat trực tiếp sang Message Batches API."
+      - "Cache nội dung ổn định và theo dõi `cache_read_input_tokens` cùng tỷ lệ cache hit."
+    correct: [C, E]
+    explanation: "Định tuyến theo đo lường và cascade, cùng với caching kết hợp chẩn đoán qua `cache_read_input_tokens` và tỷ lệ cache hit, là các đòn bẩy chi phí trong hướng dẫn."
+    why_not:
+      A: "Nội dung ổn định phải được đặt lên trước để caching hoạt động."
+      B: "Ngân sách theo tenant là biện pháp kiểm soát mà hướng dẫn khuyến nghị."
+      D: "Batch phù hợp với công việc không ai chờ, không phải chat trực tiếp."
+    source: "6.1 Cost architecture"
