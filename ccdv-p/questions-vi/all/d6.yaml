@@ -1,0 +1,23 @@
+# Domain 6: Cost and Latency Optimization at Scale. Source: preporato/claude-certification-guide (MIT)
+"domain": 6
+"questions":
+- "id": "d6-023"
+  "stem": "Để giảm chi phí, một nhóm dự định xây dựng một cascade ba model với một router phân luồng các yêu cầu dễ sang model rẻ nhất. Họ có bộ đánh giá và dữ liệu chi phí theo từng yêu cầu, nhưng chưa đo lường cấu hình đơn giản hơn nào. Họ nên làm gì trước tiên?"
+  "options":
+  - "Xây dựng router và cascade ngay bây giờ, vì cascade qua ba model luôn rẻ hơn gửi mọi thứ đến một model"
+  - "Chuyển toàn bộ lưu lượng sang model nhỏ nhất ngay lập tức và theo dõi phản hồi phàn nàn của người dùng để tìm các yêu cầu cần model lớn hơn"
+  - "Đánh giá các cấu hình đơn giản hơn trước, chẳng hạn như một tier rẻ hơn đứng một mình hoặc mức effort thấp hơn, rồi so sánh chi phí trên mỗi câu trả lời đúng"
+  - "Gửi toàn bộ yêu cầu qua Message Batches API, vì mức giảm 50% vượt trội mọi khoản tiết kiệm mà routing có thể mang lại"
+  "correct":
+  - "C"
+  "explanation": "Hãy đo lường các lựa chọn đơn giản nhất trước khi xây dựng thêm cơ chế: một model duy nhất ở mức effort thấp hơn hoặc một tier rẻ hơn có thể đạt ngưỡng chất lượng với chi phí thấp hơn, và cache không dùng chung giữa các model trong cascade (C). Xây dựng trước (A) giả định trước kết quả, hạ cấp mù quáng (B) dùng khách hàng làm bộ đánh giá, và batch (D) chỉ phù hợp với công việc không có người chờ."
+- "id": "d6-024"
+  "stem": "Một trợ lý giọng nói đã streaming các phản hồi, nhưng thời gian đến token đầu tiên vẫn khoảng bốn giây. Mỗi yêu cầu gửi 30.000 token gồm các hướng dẫn ổn định và danh mục sản phẩm, tiếp theo là một lượt hội thoại ngắn của người dùng, và không thực hiện lệnh gọi tool nào. Thay đổi nào giảm thời gian đến token đầu tiên nhiều nhất?"
+  "options":
+  - "Chạy song song các lệnh gọi tool của trợ lý để phản hồi bắt đầu trong khi tool đang chạy"
+  - "Tăng `max_tokens` để model có nhiều không gian hơn và bắt đầu tạo câu trả lời nhanh hơn"
+  - "Đặt cache breakpoint sau các hướng dẫn ổn định và danh mục để prefix đó được đọc từ cache"
+  - "Stream phản hồi theo các đoạn nhỏ hơn để các từ đầu tiên đến loa của người dùng sớm hơn"
+  "correct":
+  - "C"
+  "explanation": "Với streaming đã bật và không có tool nào, thời gian đến token đầu tiên bị chi phối bởi việc xử lý prompt dài; đọc prefix ổn định từ cache giảm cả thời gian chờ lẫn chi phí (C). Streaming đã được bật rồi (D), `max_tokens` (B) giới hạn độ dài đầu ra chứ không tăng tốc điểm khởi đầu, và không có lệnh gọi tool nào để chạy song song (A)."
