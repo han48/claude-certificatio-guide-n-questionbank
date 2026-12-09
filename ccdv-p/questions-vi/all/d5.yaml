@@ -1,0 +1,43 @@
+# Domain 5: Evaluation Engineering and Quality Assurance. Source: preporato/claude-certification-guide (MIT)
+"domain": 5
+"questions":
+- "id": "d5-019"
+  "stem": "Một nhóm sao chép mười ví dụ từ bộ golden set vào prompt production dưới dạng các ví dụ few-shot. Lần chạy đánh giá tiếp theo cho điểm cao hơn lần trước 12 điểm. Nhóm nên kết luận điều gì?"
+  "options":
+  - "Nên sao chép thêm nhiều ví dụ từ golden set vào prompt để tiếp tục nâng điểm số"
+  - "Ngưỡng đạt cần được tăng thêm 12 điểm để phản ánh mức chất lượng cao hơn được thể hiện"
+  - "Bộ kiểm thử đã bị nhiễm: hãy xóa phần trùng lặp và chấm điểm trên các trường hợp mà prompt chưa từng thấy"
+  - "Prompt đã cải thiện đáng kể, và điểm số mới là baseline cho lần phát hành tiếp theo"
+  "correct":
+  - "C"
+  "explanation": "Khi các trường hợp kiểm thử bị rò rỉ vào prompt, bộ đánh giá sẽ thưởng điểm cho việc ghi nhớ chính câu trả lời của nó, do đó mức tăng đột biến là do nhiễm bẩn (C). Coi đó là kết quả cải thiện thực sự (D), nâng ngưỡng dựa trên đó (B), hay rò rỉ thêm trường hợp (A) đều xây dựng trên một phép đo sai."
+- "id": "d5-020"
+  "stem": "Một prompt thử nghiệm nâng điểm đánh giá trung bình từ 86 lên 88, nhưng điểm số trên các ticket tiếng Nhật, chiếm 8% lưu lượng, giảm từ 84 xuống 71. Tiêu chí phát hành quy định không có phân khúc nào được phép sụt giảm quá 3 điểm. Cổng kiểm soát phải làm gì?"
+  "options":
+  - "Thông qua phát hành và mở ticket để cải thiện phân khúc tiếng Nhật trong phiên bản sau"
+  - "Thông qua phát hành, vì điểm trung bình trên toàn bộ ticket đã tăng hai điểm"
+  - "Chặn phát hành, vì phân khúc tiếng Nhật sụt giảm vượt xa giới hạn 3 điểm"
+  - "Loại bỏ phân khúc tiếng Nhật khỏi bộ đánh giá, vì nó chỉ chiếm 8% lưu lượng"
+  "correct":
+  - "C"
+  "explanation": "Tiêu chí phát hành theo phân khúc tồn tại vì điểm trung bình che giấu sự sụt giảm ở các nhóm nhỏ hơn; mức giảm 13 điểm vi phạm quy tắc, nên cổng chặn lại (C). Thông qua dựa trên điểm trung bình (B) hay kèm theo ticket theo dõi (A) đều bỏ qua quy tắc, và loại bỏ phân khúc (D) xóa đi phạm vi phủ chính là thứ đã phát hiện vấn đề."
+- "id": "d5-021"
+  "stem": "Một LLM judge chấm điểm các câu trả lời hỗ trợ là đạt hoặc không đạt. Nó đồng ý với người đánh giá con người 85% số trường hợp, nhưng 85% trong số đó là kết quả đạt, và judge gần như đánh dấu mọi thứ là đạt. Nhóm nên làm gì trước khi tin tưởng judge này?"
+  "options":
+  - "Chuyển sang model judge lớn hơn, vì model mạnh hơn sẽ đồng ý với người đánh giá con người nhiều hơn"
+  - "Đo mức độ đồng ý đã hiệu chỉnh theo cơ hội, chẳng hạn hệ số Cohen's kappa, và mức độ đồng ý trên lớp không đạt"
+  - "Chấp nhận judge như hiện tại, vì mức đồng ý 85% với người đánh giá con người nhìn chung là mức độ tin cậy cao"
+  - "Chấm điểm một tập hợp câu trả lời lớn hơn nhiều, vì mức đồng ý 85% trên nhiều mục hơn sẽ cho ước lượng đáng tin cậy hơn"
+  "correct":
+  - "B"
+  "explanation": "Một judge luôn nói đạt sẽ khớp 85% nhãn chỉ bằng cơ hội thuần túy; một chỉ số được hiệu chỉnh theo cơ hội và mức đồng ý trên lớp không đạt mới cho thấy liệu nó có thể phát hiện thất bại hay không, và cần hiệu chuẩn trên các trường hợp thất bại (B). Mức đồng ý thô (C) che giấu vấn đề, model lớn hơn (A) có thể hữu ích sau nhưng không xác lập việc hiệu chuẩn, và nhiều mục hơn (D) chỉ ước lượng chính xác hơn một con số đang gây hiểu lầm."
+- "id": "d5-022"
+  "stem": "Một dịch vụ trích xuất trích rút 12 trường dữ liệu từ mỗi hóa đơn. Nhóm dự định đo chất lượng trực tuyến bằng thang điểm hữu ích 1-5 của LLM judge trên một mẫu phản hồi thực tế. Chỉ số nào phù hợp hơn với tác vụ này?"
+  "options":
+  - "Điểm hữu ích trung bình, nhưng dùng hai judge thay vì chỉ một"
+  - "Độ dài phản hồi trung bình, so sánh theo tuần để phát hiện độ trôi dạt chất lượng"
+  - "Tỷ lệ người dùng tài chính nhấn nút thích trên mỗi hóa đơn đã trích xuất"
+  - "Độ chính xác cấp trường so với các giá trị được con người xác minh trên một mẫu hóa đơn thực tế"
+  "correct":
+  - "D"
+  "explanation": "Hãy chọn chỉ số phù hợp với loại tác vụ: trích xuất có các giá trị đúng và sai cho từng trường, do đó độ chính xác cấp trường so với dữ liệu đã xác minh là phép đo trực tiếp (D). Tỷ lệ nhấn thích (C) thưa thớt và thiên lệch, judge hữu ích thứ hai (A) vẫn đo sai thứ, và độ dài (B) không nói lên điều gì về việc các trường có chính xác hay không."
