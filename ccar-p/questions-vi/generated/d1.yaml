@@ -1,0 +1,411 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "Một công ty bảo hiểm tự động hóa quy trình xử lý khiếu nại. Một bước từ chối các khiếu nại trên 50.000 đô la, và một điều phối viên được đặt tên phải chịu trách nhiệm trước cơ quan quản lý về mỗi lần từ chối. Bước này nên được phân công như thế nào?"
+    options:
+      - "Claude soạn khuyến nghị kèm lý do, và điều phối viên được đặt tên đưa ra quyết định cuối."
+      - "Claude quyết định và ghi lại lý luận của mình, và các điều phối viên kiểm tra mẫu hàng quý rồi thông báo cho trưởng nhóm về mỗi lần từ chối."
+      - "Claude quyết định khi độ tự tin tự báo cáo cao và chuyển cấp các trường hợp còn lại."
+      - "Điều phối viên xử lý bước này một mình, và Claude bị loại khỏi quy trình xử lý khiếu nại hoàn toàn."
+    correct: [A]
+    explanation: "Bước này có rủi ro cao, khó hoàn tác, và gắn với một người chịu trách nhiệm được đặt tên, nên nó được chia sẻ: Claude soạn thảo, người quyết định. Hướng dẫn nói câu trả lời được đề cao hiếm khi là 'Claude làm tất cả' hoặc 'Claude không làm gì cả'."
+    why_not:
+      B: "Kiểm tra sau thực tế để lại điều phối viên chịu trách nhiệm cho các quyết định họ chưa bao giờ đưa ra."
+      C: "Độ tự tin tự báo cáo không phải là điều kiện kích hoạt hợp lệ cho một bước không thể hoàn tác hoặc cần chịu trách nhiệm."
+      D: "Loại trừ Claude hoàn toàn bỏ đi giá trị soạn thảo cho một bước phù hợp với công việc chia sẻ."
+    source: "1.1 Delegating between Claude and people"
+
+  - id: "g-d1-002"
+    stem: "Một nhóm marketing muốn tạo mô tả sản phẩm từ các thuộc tính danh mục và hướng dẫn thương hiệu được tải từ kho tài liệu. Mỗi mô tả được tạo ra bằng một lần gọi, và khối lượng cao. Mẫu thiết kế nào phù hợp?"
+    options:
+      - "Hệ thống multi-agent với subagent viết nội dung, biên tập, và kiểm tra tuân thủ thương hiệu."
+      - "Một LLM được tăng cường: một lần gọi model được bổ sung bằng việc truy xuất hướng dẫn thương hiệu."
+      - "Vòng lặp agentic tự quyết định trường danh mục nào cần tra cứu."
+      - "Workflow cố định với một lần gọi model cho mỗi câu trong mô tả."
+    correct: [B]
+    explanation: "Khi một lần gọi có phạm vi rõ ràng giải quyết được tác vụ, LLM được tăng cường có chi phí và độ trễ thấp nhất. Nguyên tắc chủ đạo là bắt đầu với mẫu đơn giản nhất đáp ứng yêu cầu."
+    why_not:
+      A: "Phân rã multi-agent cần các subtask độc lập; một mô tả duy nhất không có điều đó."
+      C: "Tự chủ không có lý do thêm chi phí và biến động độ trễ vào một đường dẫn có thể viết ra trước."
+      D: "Workflow nhiều bước nhân số lần gọi cho một tác vụ mà một lần gọi đã đáp ứng."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-003"
+    stem: "Một nhóm nền tảng muốn có trợ lý điều tra các sự cố sản xuất gián đoạn. Các log, dịch vụ và runbook liên quan khác nhau mỗi lần, và đường điều tra không thể liệt kê trước. Mẫu thiết kế nào phù hợp nhất?"
+    options:
+      - "Workflow với các bước cố định: lấy log, tóm tắt, đề xuất nguyên nhân, rồi chuyển kết quả cho kỹ sư xác nhận."
+      - "Lần gọi LLM được tăng cường với log tuần trước đặt vào cửa sổ context."
+      - "Vòng lặp agentic tự chọn tool và bước của mình, chấp nhận biến động chi phí và độ trễ."
+      - "Thiết kế chỉ dùng Skills, không có vòng lặp, để các quy trình tải khi tác vụ khớp."
+    correct: [C]
+    explanation: "Khám phá mở mà đường đi không thể liệt kê trước chỉ đến mẫu agentic. Biến động chi phí và độ trễ của vòng lặp là sự đánh đổi được chấp nhận."
+    why_not:
+      A: "Chuỗi cố định giả định các bước đã biết trước, điều mà tình huống này loại trừ."
+      B: "Một lần gọi không thể khám phá các dịch vụ và log khác nhau trong mỗi sự cố."
+      D: "Skills đóng gói các quy trình có thể tái sử dụng lên trên một mẫu; chúng không cung cấp vòng lặp khám phá."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-004"
+    stem: "Bốn nhóm sản phẩm mỗi nhóm duy trì một bản sao hơi khác nhau của cùng một quy trình xem xét hợp đồng. Bộ phận tuân thủ muốn một định nghĩa được quản trị, có phiên bản và tái sử dụng trên Claude Code và API. Mẫu thiết kế nào giải quyết điều này?"
+    options:
+      - "LLM được tăng cường với quy trình được dán vào system prompt của mỗi nhóm."
+      - "Phân cấp multi-agent trong đó một orchestrator giữ quy trình cho tất cả các nhóm."
+      - "Vòng lặp agentic tự khám phá lại quy trình từ các hợp đồng mẫu trong mỗi lần chạy."
+      - "Thiết kế dựa trên Skills đóng gói quy trình và tải nó khi tác vụ khớp."
+    correct: [D]
+    explanation: "Yêu cầu tái sử dụng và quản trị trên các nhóm và bề mặt chỉ đến Skills: các quy trình được đóng gói, quản trị và tạo phiên bản ở một nơi."
+    why_not:
+      A: "Các bản sao dán vào chính là sự trôi dạt mà nhóm tuân thủ muốn loại bỏ."
+      B: "Orchestrator là công cụ phân rã, không phải cách tạo phiên bản và chia sẻ quy trình trên các bề mặt."
+      C: "Khám phá lại trong mỗi lần chạy tạo ra các quy trình không nhất quán và không có định nghĩa được quản trị duy nhất."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-005"
+    stem: "Kiểm toán viên yêu cầu rằng thứ tự các bước xử lý cho mỗi hồ sơ cho vay phải được quyết định bởi code của công ty, không phải bởi model. Mẫu thiết kế nào đặt ranh giới phân công ở đó?"
+    options:
+      - "Workflow, vì nó giữ các quyết định tuần tự trong code của developer."
+      - "Vòng lặp agentic, vì model ghi lại từng quyết định nó đưa ra."
+      - "Orchestrator với các worker song song mỗi cái tự chọn bước tiếp theo của mình."
+      - "Lần gọi được tăng cường để model sắp xếp lại các bước bên trong một prompt dài."
+    correct: [A]
+    explanation: "Workflow chạy các lần gọi model theo chuỗi do developer định nghĩa, nên việc tuần tự nằm trong code. Agent giao những quyết định đó cho model."
+    why_not:
+      B: "Ghi lại các lựa chọn của model vẫn để model, không phải code, quyết định chuỗi."
+      C: "Các worker tự chọn bước tiếp theo chuyển việc tuần tự sang model."
+      D: "Sắp xếp lại bên trong prompt là việc tuần tự do model kiểm soát mà không có ranh giới có thể kiểm tra được."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-006"
+    stem: "Trợ lý tri thức dùng một chỉ mục truy xuất chung cho mọi phòng ban. Lưu lượng dự kiến tăng gấp mười lần trong quý tới. Thành phần nào kiến trúc sư nên dự kiến sẽ thất bại đầu tiên trước yêu cầu khả năng mở rộng?"
+    options:
+      - "Bộ lọc đầu ra, vì nó chạy một lần mỗi phản hồi sau khi tạo và thêm độ trễ ngắn vào mỗi câu trả lời."
+      - "Chỉ mục truy xuất chung duy nhất, vì mọi truy vấn đều phụ thuộc vào nó dưới tải."
+      - "System prompt, vì nó là cùng một văn bản cho mọi yêu cầu."
+      - "Vòng lặp phản hồi, vì tín hiệu người dùng đến với tốc độ thấp hơn truy vấn."
+    correct: [B]
+    explanation: "Đánh giá đầu cuối hỏi thành phần nào thất bại đầu tiên trong điều kiện đã nêu. Ở đây tải đã nêu rơi vào chỉ mục truy xuất chung duy nhất."
+    why_not:
+      A: "Bộ lọc theo phản hồi mở rộng theo khối lượng phản hồi và không phải nút thắt cổ chai chung."
+      C: "Prompt tĩnh không tốn thêm chi phí ở khối lượng cao hơn."
+      D: "Tốc độ tín hiệu thấp hơn không làm hỏng hệ thống; nó không nằm trên đường dẫn yêu cầu."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-007"
+    stem: "Một agent đọc email khách hàng và có thể cập nhật hồ sơ thanh toán qua tool có quyền ghi. Doanh nghiệp sắp mở hộp thư đến cho người gửi không xác định. Thành phần nào là mắt xích yếu nhất trước yêu cầu kiểm soát truy cập?"
+    options:
+      - "Chỉ mục truy xuất lưu trữ tài liệu sản phẩm mà agent trích dẫn."
+      - "Pipeline ghi log lưu trữ từng cuộc hội thoại để xem xét sau."
+      - "Tool có quyền ghi, vì đầu vào sắp trở thành không đáng tin cậy."
+      - "Tầng model, vì model lớn hơn mặc định chống lại email thù địch."
+    correct: [C]
+    explanation: "Khi đầu vào trở nên không đáng tin cậy, thành phần có quyền ghi mang rủi ro cao nhất. Hãy tìm mắt xích yếu nhất trước yêu cầu đã nêu, không phải thành phần ấn tượng nhất."
+    why_not:
+      A: "Tài liệu chỉ đọc không cho phép đầu vào thù địch thay đổi bất cứ điều gì."
+      B: "Ghi log ghi lại sự kiện nhưng không thể bị người gửi dùng để thay đổi dữ liệu thanh toán."
+      D: "Không có tầng model nào làm cho đầu vào không đáng tin cậy trở nên an toàn; quyền ghi là rủi ro."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-008"
+    stem: "Một nhóm đề xuất năm agent hợp tác để trích xuất tổng tiền từ hóa đơn được quét. Tác vụ hẹp, một miền, và không có subtask độc lập. Kiến trúc sư nên khuyến nghị điều gì?"
+    options:
+      - "Giữ năm agent, và thêm orchestrator retry bất kỳ agent nào thất bại."
+      - "Chia công việc theo miền dữ liệu để mỗi agent xử lý một vùng hóa đơn."
+      - "Chạy năm agent song song và gộp câu trả lời của chúng trong một bước tổng hợp, với mỗi agent làm việc từ bản sao hóa đơn của riêng mình."
+      - "Dùng một agent, vì phân rã chỉ hợp lý khi có subtask độc lập thực sự."
+    correct: [D]
+    explanation: "Chỉ dùng multi-agent khi phân rã là thực sự cần thiết. Tác vụ hẹp một miền thuộc về một agent."
+    why_not:
+      A: "Orchestrator thêm nhiều cơ chế hơn vào một phân rã không nên tồn tại."
+      B: "Phân chia theo vùng chỉ hợp lệ khi công việc thực sự có thể chia; tác vụ này không thể chia được."
+      C: "Phân tán song song cần subtask độc lập, và tổng hợp thêm vấn đề gộp."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-009"
+    stem: "Trong một hệ thống phân tích thị trường, hai subagent đều lấy dữ liệu giá trong khi không ai kiểm tra giới hạn quy định. Các báo cáo chứa công việc trùng lặp và một phần bị thiếu. Phân rã đã thất bại ở điểm nào?"
+    options:
+      - "Ở ranh giới tác vụ, vì trách nhiệm chồng chéo và thiếu một cái."
+      - "Ở luồng kiểm soát, vì không có thành phần nào sở hữu việc retry hoặc timeout."
+      - "Ở tổng hợp kết quả, vì orchestrator gộp các báo cáo mâu thuẫn mà không có quy tắc."
+      - "Ở lựa chọn model, vì các subagent chạy trên các tầng khác nhau."
+    correct: [A]
+    explanation: "Trách nhiệm chồng chéo hoặc thiếu là thất bại ở ranh giới tác vụ, một trong ba nơi mà hướng dẫn nói các phân rã thất bại."
+    why_not:
+      B: "Thất bại luồng kiểm soát liên quan đến ai sở hữu retry và timeout, điều mà tình huống không đề cập."
+      C: "Thất bại tổng hợp liên quan đến việc gộp các báo cáo mâu thuẫn; ở đây vấn đề là ai làm tác vụ nào."
+      D: "Tình huống không cung cấp thông tin về tầng và mô tả vấn đề trách nhiệm."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-010"
+    stem: "Kiến trúc sư so sánh hai cách phân rã của một pipeline nghiên cứu. Cái nào đạt điểm cao hơn về khả năng quan sát và khôi phục lỗi?"
+    options:
+      - "Một cái mà một subagent duy nhất thực hiện tìm kiếm, phân tích và viết trong một lượt dài."
+      - "Một cái mà mỗi khả năng là một subagent riêng biệt, để cái nào thất bại có thể retry một mình."
+      - "Một cái mà các subagent chia sẻ scratchpad và bất kỳ cái nào có thể ghi đè kết quả của cái khác."
+      - "Một cái mà orchestrator ẩn lỗi subagent và trả về một câu trả lời gộp duy nhất."
+    correct: [B]
+    explanation: "Phân rã nên cho phép thấy subagent nào thất bại và retry một subtask mà không cần chạy lại phần còn lại. Các khả năng riêng biệt với ranh giới rõ ràng làm được điều đó."
+    why_not:
+      A: "Một lượt dài không có cách nhìn giai đoạn nào thất bại và không có retry từng phần."
+      C: "Ghi đè trạng thái chung làm mờ subagent nào tạo ra gì và ngăn retry cô lập."
+      D: "Ẩn lỗi loại bỏ khả năng hiển thị mà kiến trúc sư đang đánh giá."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-011"
+    stem: "Một bước tổng hợp nhận báo cáo doanh thu khu vực nói doanh thu tăng và báo cáo tài chính nói giảm. Orchestrator ghép cả hai vào bản tóm tắt cuối. Lỗi là gì?"
+    options:
+      - "Các subagent được phân rã theo khả năng thay vì theo khu vực."
+      - "Orchestrator không có người chịu trách nhiệm retry hoặc timeout của các subagent và không có đường leo thang."
+      - "Orchestrator gộp các báo cáo mâu thuẫn mà không có quy tắc giải quyết."
+      - "Bản tóm tắt cuối nên được viết tuần tự, không phải song song."
+    correct: [C]
+    explanation: "Tổng hợp kết quả thất bại khi orchestrator gộp các báo cáo mâu thuẫn mà không có quy tắc. Quy tắc có thể chỉ định nguồn tin cậy hoặc gắn cờ mâu thuẫn để xem xét."
+    why_not:
+      A: "Cả hai kiểu phân rã đều có thể tạo ra mâu thuẫn; thứ còn thiếu là quy tắc giải quyết."
+      B: "Retry và timeout là vấn đề luồng kiểm soát mà tình huống không mô tả."
+      D: "Thứ tự không phải nguyên nhân; gộp tuần tự hai báo cáo mâu thuẫn vẫn sẽ mâu thuẫn."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-012"
+    stem: "Hai kiến trúc cho trợ lý xử lý trả hàng đều đạt thanh chất lượng. Doanh nghiệp đặt giới hạn 0,03 đô la mỗi giao dịch. Phương án 1 tốn 0,05 đô la và xử lý nhiều trường hợp ngoại lệ hơn. Phương án 2 tốn 0,025 đô la. Kiến trúc sư nên quyết định thế nào?"
+    options:
+      - "Phương án 1, vì xử lý nhiều trường hợp ngoại lệ hơn luôn là kết quả kỹ thuật tốt hơn."
+      - "Phương án 1, vì giới hạn chi phí có thể xem xét lại sau khi ra mắt nếu nó chứng tỏ là chật hẹp."
+      - "Phương án nào dùng model mới hơn, vì model mới hơn vượt qua giới hạn chi phí."
+      - "Phương án 2, vì nó tối đa hóa kết quả đã nêu trong giới hạn chi phí đã nêu."
+    correct: [D]
+    explanation: "Khi hai câu trả lời đều hợp lệ về mặt kỹ thuật, cái tối đa hóa kết quả đã nêu trong giới hạn chi phí hoặc SLA đã nêu thắng. Phương án 1 vượt giới hạn."
+    why_not:
+      A: "Lợi ích kỹ thuật không ghi đè ràng buộc đã nêu."
+      B: "Giả định ràng buộc sẽ được nới lỏng sau bỏ qua những gì tình huống nói hôm nay."
+      C: "Mức độ mới của model không phải trụ cột giá trị và không ghi đè giới hạn chi phí."
+    source: "1.4 Value-based decisions"
+
+  - id: "g-d1-013"
+    stem: "Chủ sản phẩm nhận được ba đề xuất tính năng cạnh tranh cho trợ lý Claude: nhập liệu bằng giọng nói, gắn thẻ ticket tự động, và chủ đề trực quan mới. Nhà tài trợ yêu cầu xếp hạng. Cơ sở nào kiến trúc sư nên dùng?"
+    options:
+      - "Giá trị kinh doanh đo được, chẳng hạn thời gian tiết kiệm mỗi người hoặc tỷ lệ tự động hóa."
+      - "Đề xuất dùng khả năng Claude mới nhất, để thể hiện tiến bộ kỹ thuật."
+      - "Đề xuất mà nhóm kỹ thuật thấy thú vị nhất để xây dựng."
+      - "Đề xuất có ít phụ thuộc nhất, bất kể nó mang lại gì."
+    correct: [A]
+    explanation: "Xếp hạng các đề xuất cạnh tranh theo giá trị kinh doanh đo được (hiệu quả, năng suất, chi phí, SLA), không phải lợi ích kỹ thuật."
+    why_not:
+      B: "Dùng khả năng mới nhất là lợi ích kỹ thuật, không phải giá trị."
+      C: "Hứng thú kỹ thuật là tiêu chí mà hướng dẫn nói rõ ràng là không dùng."
+      D: "Ít phụ thuộc hơn có thể giảm nỗ lực nhưng không nói gì về giá trị mà doanh nghiệp đặt tên."
+    source: "1.4 Value-based decisions"
+
+  - id: "g-d1-014"
+    stem: "Quy tắc tuân thủ của ngân hàng yêu cầu tất cả đầu vào model phải nằm trong ranh giới tài khoản AWS hiện có của họ. Lựa chọn nào đáp ứng ràng buộc bắt buộc?"
+    options:
+      - "API Anthropic trực tiếp với tính năng zero data retention được bật cho tài khoản."
+      - "Amazon Bedrock, chấp nhận rằng một số tính năng có thể đến trễ hơn hoặc không có."
+      - "API trực tiếp đằng sau proxy công ty có chức năng biên tập tên khách hàng."
+      - "Claude Managed Agents, vì Anthropic lưu trữ vòng lặp và sandbox cho bạn."
+    correct: [B]
+    explanation: "Nghĩa vụ lưu trú là bắt buộc: nếu đầu vào phải nằm trong ranh giới đám mây, bề mặt đám mây thắng. Kiến trúc sư chấp nhận tính năng có thể chậm hơn và sở hữu runtime agent và trạng thái phiên."
+    why_not:
+      A: "Zero data retention quản lý thời gian lưu giữ dữ liệu, không phải nơi xử lý."
+      C: "Biên tập tên vẫn gửi xử lý ra ngoài ranh giới tài khoản."
+      D: "Managed Agents chạy trên nền tảng Anthropic, không phải bên trong tài khoản đám mây của khách hàng."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-015"
+    stem: "Nhà cung cấp tuyên bố rằng bật zero data retention (ZDR) đáp ứng yêu cầu của khách hàng rằng dữ liệu cá nhân EU chỉ được xử lý trong EU. Kiến trúc sư nên phản hồi thế nào?"
+    options:
+      - "Chấp nhận, vì không có dữ liệu được lưu giữ nghĩa là không còn gì ngoài EU."
+      - "Chấp nhận chỉ khi nhà cung cấp cũng cung cấp BAA bao gồm dữ liệu."
+      - "Từ chối: ZDR giới hạn thời gian lưu giữ và không đặt nơi xử lý."
+      - "Từ chối, vì ZDR chỉ có trên bề mặt đám mây và không có trên API trực tiếp."
+    correct: [C]
+    explanation: "ZDR quản lý thời gian lưu giữ dữ liệu, không phải nơi xử lý, nên nó không bao giờ đáp ứng nghĩa vụ lưu trú một mình. Đây là bẫy ZDR-như-lưu-trú."
+    why_not:
+      A: "Xử lý vẫn xảy ra ở đâu đó; không lưu giữ không di chuyển nó vào EU."
+      B: "BAA là thỏa thuận nhà cung cấp HIPAA và không liên quan đến vị trí xử lý EU."
+      D: "Lý do được đưa ra là bịa đặt; vấn đề thực sự là lưu giữ và vị trí là nghĩa vụ riêng biệt."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-016"
+    stem: "Một startup không có nghĩa vụ lưu trú. Họ muốn triển khai agent nhanh và không muốn lưu trữ vòng lặp agent hoặc trạng thái phiên. Runtime nào phù hợp?"
+    options:
+      - "Vòng lặp Messages API do chính kỹ sư của startup viết và vận hành trên một máy chủ trong trung tâm dữ liệu của họ."
+      - "Dịch vụ Agent SDK tự lưu trữ chạy trên máy chủ của startup."
+      - "Claude Code headless chạy trong hạ tầng CI của startup."
+      - "Claude Managed Agents, nơi Anthropic lưu trữ vòng lặp và sandbox theo phiên."
+    correct: [D]
+    explanation: "Managed Agents cung cấp tốc độ và không có trạng thái phiên cần sở hữu, với vòng lặp và sandbox theo phiên được Anthropic lưu trữ."
+    why_not:
+      A: "Vòng lặp Messages API cho toàn quyền kiểm soát nhưng nghĩa là nhóm sở hữu vòng lặp và trạng thái phiên."
+      B: "Tự lưu trữ buộc nhóm phải sở hữu hạ tầng và trạng thái, điều họ muốn tránh."
+      C: "Claude Code headless cũng chạy trên hạ tầng của chính nhóm."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-017"
+    stem: "Một công ty y tế phải giữ đầu vào model trong ranh giới Google Cloud của họ và muốn có harness agent với các tool tích hợp sẵn. Claude Managed Agents không có trên bề mặt đó. Thiết kế nào hợp lý?"
+    options:
+      - "Chạy agent SDK tự lưu trữ trên hạ tầng của chính họ, dùng bề mặt Vertex AI."
+      - "Vẫn dùng Claude Managed Agents và dựa vào ZDR để đáp ứng nghĩa vụ lưu trú."
+      - "Chuyển sang API trực tiếp cho agent và chỉ giữ tài liệu trong Google Cloud."
+      - "Từ bỏ agent và dùng các lần gọi được tăng cường đơn, vì runtime không có sẵn."
+    correct: [A]
+    explanation: "Lựa chọn bề mặt ràng buộc lựa chọn runtime. Với nghĩa vụ lưu trú, bề mặt đám mây thắng, nên nhóm tự lưu trữ harness agent và sở hữu vòng lặp và trạng thái phiên."
+    why_not:
+      B: "Managed Agents không có ở đó, và ZDR không đáp ứng lưu trú dù sao."
+      C: "Gửi prompt đến API trực tiếp vi phạm nghĩa vụ rằng đầu vào phải nằm trong ranh giới đám mây."
+      D: "Agent SDK tự lưu trữ cung cấp harness có khả năng trong ranh giới, nên từ bỏ agent là không cần thiết."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-018"
+    stem: "Đề xuất của tư vấn nói thiết kế đáp ứng đầy đủ các yêu cầu lưu trú, độ trễ, chi phí và tính năng, không có sự đánh đổi nào. Kiến trúc sư nên xử lý tuyên bố đó như thế nào?"
+    options:
+      - "Là lựa chọn mạnh nhất, vì nó đáp ứng mọi yêu cầu đã nêu cùng lúc."
+      - "Với sự nghi ngờ, vì các ràng buộc thực sự mâu thuẫn và câu trả lời không có đánh đổi thường là sai."
+      - "Là chấp nhận được một khi tư vấn thêm tầng Haiku-class để giảm chi phí."
+      - "Là chấp nhận được nếu đề xuất thêm zero data retention cho mục lưu trú và ghi lại quyết định trong ghi chú kiến trúc."
+    correct: [B]
+    explanation: "Bẫy không có đánh đổi: các ràng buộc thực sự mâu thuẫn, nên lựa chọn không có cái nào thường là sai. Thiết kế đáng tin cậy đặt tên chi phí nó chấp nhận."
+    why_not:
+      A: "Đáp ứng mọi thứ mà không từ bỏ gì chính là điều hướng dẫn gắn cờ là đáng nghi."
+      C: "Thêm tầng rẻ hơn thay đổi một ràng buộc và vẫn ẩn các đánh đổi của các ràng buộc khác."
+      D: "ZDR không giải quyết lưu trú, nên nó không làm cho tuyên bố trở nên đáng tin cậy."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-019"
+    stem: "Một đánh giá phát hiện thiết kế phân loại tài liệu có các giai đoạn đầu vào, xử lý và đầu ra nhưng không có cách nào để kết quả sản xuất thay đổi thiết kế. Phần nào đang thiếu?"
+    options:
+      - "Chỉ mục truy xuất lớn hơn lưu trữ nhiều tài liệu hơn cho giai đoạn xử lý để giai đoạn xử lý có thể tìm kiếm rộng hơn."
+      - "Giai đoạn đầu ra thứ hai gửi mỗi kết quả đến một kênh bổ sung."
+      - "Vòng lặp phản hồi trong đó kết quả đánh giá, tín hiệu người dùng và giám sát chảy trở lại thiết kế."
+      - "Giai đoạn xử lý song song chạy cùng tài liệu qua hai model."
+    correct: [C]
+    explanation: "Một kiến trúc hoàn chỉnh có đầu vào, xử lý, đầu ra và vòng lặp phản hồi. 'Kiến trúc không có vòng lặp phản hồi' là anti-pattern được liệt kê."
+    why_not:
+      A: "Lưu trữ nhiều hơn không cho phép kết quả sản xuất thay đổi thiết kế."
+      B: "Kênh đầu ra khác thêm phân phối, không phải học hỏi từ kết quả."
+      D: "Xử lý trùng lặp thêm chi phí mà không đóng vòng lặp."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-020"
+    stem: "Một công ty phải tóm tắt báo cáo quý cho 12 khu vực độc lập. Mỗi bản tóm tắt khu vực không cần thông tin từ các khu vực khác, và một tổng quan kết hợp theo sau. Cấu trúc nào phù hợp?"
+    options:
+      - "Chuỗi tuần tự trong đó mỗi bản tóm tắt khu vực nuôi tiếp theo."
+      - "Một agent duy nhất làm việc qua tất cả mười hai khu vực trong một phiên dài."
+      - "Workflow cố định với người tổng hợp tổng quan từ mười hai đầu ra."
+      - "Phân tán song song theo miền dữ liệu, gộp trong một bước tổng hợp."
+    correct: [D]
+    explanation: "Các subtask độc lập được phân rã theo miền dữ liệu hợp lý hóa một orchestrator với các worker song song, gộp trong một bước tổng hợp. Chuyển giao tuần tự dành cho các đầu ra nối tiếp nhau."
+    why_not:
+      A: "Chuỗi phù hợp với đầu ra phụ thuộc; các khu vực này độc lập, nên tuần tự lãng phí thời gian."
+      B: "Một phiên dài mất đi tính song song và khả năng retry theo khu vực mà sự độc lập cho phép."
+      C: "Tổng hợp thủ công từ bỏ bước tổng hợp mà kiến trúc nên sở hữu."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-021"
+    stem: "Bộ phận hỗ trợ thêm Claude để đề xuất nhãn danh mục nội bộ cho các ticket đến. Nhân viên có thể thay đổi nhãn chỉ bằng một cú nhấp, và nhãn không ảnh hưởng đến khách hàng. Bước này nên được phân công như thế nào?"
+    options:
+      - "Cho Claude, vì bước này có thể hoàn tác và rủi ro thấp."
+      - "Cho người, vì bất kỳ phân loại nào cũng cần chủ sở hữu chịu trách nhiệm."
+      - "Cho Claude với sự phê duyệt của quản lý bắt buộc trước khi mỗi nhãn được áp dụng."
+      - "Cho người trong năm đầu tiên, cho đến khi độ chính xác được xem xét thủ công."
+    correct: [A]
+    explanation: "Các bước có thể hoàn tác, rủi ro thấp được giao cho Claude. Hoàn tác dễ dàng và không ảnh hưởng đến khách hàng nghĩa là không cần cổng kiểm soát."
+    why_not:
+      B: "Không có gì trong bước này yêu cầu người được đặt tên phải chịu trách nhiệm về kết quả."
+      C: "Đặt cổng cho bước có thể hoàn tác rủi ro thấp phá hủy lợi ích hiệu quả."
+      D: "Giai đoạn chỉ dùng người cố định bỏ qua rằng khả năng hoàn tác đã giới hạn rủi ro."
+    source: "1.1 Delegating between Claude and people"
+
+  - id: "g-d1-022"
+    stem: "Một nhóm đề xuất workflow bốn lần gọi model để trả lời câu hỏi FAQ. Kiểm thử cho thấy một lần gọi đơn với văn bản chính sách liên quan trong context đã đáp ứng mục tiêu độ chính xác và độ trễ. Kiến trúc sư nên làm gì?"
+    options:
+      - "Giữ workflow bốn lần gọi vì tính có thể dự đoán, vì chi phí của nó là lo ngại nhỏ."
+      - "Chuyển sang lần gọi được tăng cường đơn, vì cả câu trả lời workflow và agentic đều sai ở đây."
+      - "Chuyển workflow thành vòng lặp agentic để linh hoạt hơn cho FAQ bất thường và câu hỏi chính sách hiếm gặp."
+      - "Thêm router chọn giữa bốn lần gọi để giảm chi phí trung bình."
+    correct: [B]
+    explanation: "Khi lần gọi được tăng cường đáp ứng tình huống, cả câu trả lời workflow và agentic đều sai. Bắt đầu với mẫu đơn giản nhất đáp ứng yêu cầu."
+    why_not:
+      A: "Không có yêu cầu dự đoán hay kiểm tra nào được nêu, nên các lần gọi thêm chỉ tăng chi phí và độ trễ."
+      C: "Agent là bước nặng hơn theo hướng sai."
+      D: "Router thêm thành phần vào thiết kế cần giảm bớt."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-023"
+    stem: "Kiến trúc sư chọn thiết kế agentic cho tác vụ nghiên cứu khám phá và bên liên quan hỏi thiết kế tốn bao nhiêu. Câu trả lời nào chính xác?"
+    options:
+      - "Chi phí và độ trễ giống như workflow cố định vì các tool giống nhau."
+      - "Agent rẻ hơn vì nó tránh công việc xác định các bước trước."
+      - "Chi phí và độ trễ thay đổi từ lần chạy này sang lần khác, được chấp nhận để đổi lấy khám phá mở."
+      - "Không có chi phí, vì agent dừng ngay khi tác vụ hoàn thành, nên ngân sách không cần theo dõi sau khi ra mắt."
+    correct: [C]
+    explanation: "Mẫu agentic phù hợp khi đường đi không thể liệt kê, chấp nhận biến động chi phí và độ trễ của nó."
+    why_not:
+      A: "Vòng lặp mở không chạy số lần gọi cố định, nên hồ sơ của nó khác với workflow."
+      B: "Bỏ qua việc xác định bước không giảm chi phí mỗi lần chạy; vòng lặp có thể thực hiện nhiều lần gọi."
+      D: "Tự chủ luôn có chi phí, và tuyên bố không có chi phí lặp lại bẫy không có đánh đổi."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-024"
+    stem: "Công ty bảo hiểm được quản lý phải giữ tất cả đầu vào model trong ranh giới Azure của họ và chọn Microsoft Foundry làm bề mặt. Chọn HAI hậu quả kiến trúc sư phải chấp nhận."
+    options:
+      - "Thiết kế đáp ứng nghĩa vụ mà không có đánh đổi, nên không cần ghi chép gì."
+      - "Một số model hoặc tính năng mới hơn có thể đến trễ hơn hoặc không có trên bề mặt đó."
+      - "Zero data retention phải được bật thêm, vì đó là điều đảm bảo lưu trú."
+      - "Claude Managed Agents trở nên có sẵn ở đó với cùng sandbox theo phiên."
+      - "Nhóm sở hữu runtime agent và trạng thái phiên, vì lưu trữ là việc của họ."
+    correct: [B, E]
+    explanation: "Nghĩa vụ lưu trú làm cho bề mặt đám mây trở thành bắt buộc. Kiến trúc sư chấp nhận tính năng có thể chậm hơn và nhóm sở hữu runtime agent và trạng thái phiên."
+    why_not:
+      A: "Tuyên bố không có đánh đổi là bẫy không có đánh đổi."
+      C: "ZDR quản lý lưu giữ, không phải vị trí xử lý, nên nó không phải điều đảm bảo lưu trú."
+      D: "Managed Agents có sẵn trên nền tảng Anthropic chứ không phải trên mọi bề mặt đám mây."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-025"
+    stem: "Người đánh giá đánh giá đề xuất chia trợ lý mua sắm thành nhiều subagent. Chọn HAI kiểm tra phù hợp với đánh giá phân rã của hướng dẫn."
+    options:
+      - "Liệu có các subtask độc lập tồn tại có thể chạy song song không."
+      - "Liệu mỗi subagent có dùng tầng model khác nhau để đa dạng không."
+      - "Liệu orchestrator có hiển thị cho người dùng mọi tin nhắn trung gian không."
+      - "Liệu số lượng subagent có khớp với số lượng phòng ban của công ty không."
+      - "Liệu bạn có thể biết subagent nào thất bại và retry một subtask một mình không."
+    correct: [A, E]
+    explanation: "Multi-agent được hợp lý hóa bởi các subtask độc lập thực sự. Phân rã được đánh giá theo khả năng quan sát và khôi phục lỗi: thấy subagent nào thất bại và retry nó mà không cần chạy lại phần còn lại."
+    why_not:
+      B: "Đa dạng tầng không phải tiêu chí phân rã; tầng theo sau ràng buộc."
+      C: "Hiển thị tin nhắn cho người dùng là sở thích thiết kế, không liên quan đến chất lượng phân rã."
+      D: "Khớp sơ đồ tổ chức không phải tiêu chí; phân rã theo khả năng hoặc miền dữ liệu."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-026"
+    stem: "Trợ lý fintech thực hiện chuyển khoản điện tử của khách hàng. Chọn HAI sự thật hợp lý hóa việc giữ bước chuyển khoản với người hoặc đằng sau cổng thay vì để Claude tự làm."
+    options:
+      - "Chuyển khoản xảy ra thường xuyên, nên khối lượng làm cho tự động hóa hấp dẫn."
+      - "Claude báo cáo độ tự tin cao về thông tin người nhận nó trích xuất."
+      - "Chuyển khoản điện tử khó hoàn tác và chi phí sai sót rơi vào khách hàng."
+      - "Bước chuyển khoản mất nhiều thời gian hơn các bước phân loại trong workflow."
+      - "Một cán bộ được đặt tên phải chịu trách nhiệm trước cơ quan quản lý về mỗi quyết định chuyển khoản."
+    correct: [C, E]
+    explanation: "Phân công được hợp lý hóa theo khả năng hoàn tác, rủi ro và trách nhiệm. Thanh toán khó hoàn tác và người chịu trách nhiệm được đặt tên đều giữ bước với người hoặc đằng sau cổng."
+    why_not:
+      A: "Tần suất là lý do để tự động hóa, không phải lý do để đặt cổng."
+      B: "Độ tự tin tự báo cáo không bao giờ là điều kiện kích hoạt cổng cho bước không thể hoàn tác."
+      D: "Thời gian không phải một trong các tiêu chí phân công."
+    source: "1.1 Delegating between Claude and people"
+
+  - id: "g-d1-027"
+    stem: "Một ngân hàng có quy trình xem xét tài liệu đã được chứng minh và cần nó được tái sử dụng bởi nhiều nhóm trên nhiều bề mặt. Chọn HAI lý do để thêm tầng Skills-based lên trên mẫu đã chọn."
+    options:
+      - "Cùng một know-how phải được tái sử dụng trên các nhóm và bề mặt."
+      - "Skills loại bỏ nhu cầu đánh giá đầu ra của workflow."
+      - "Quy trình nên được quản trị và tạo phiên bản ở một nơi."
+      - "Skills đảm bảo rằng không cần truy xuất nào cho việc xem xét."
+      - "Tác vụ một lần, một nhóm không có nhu cầu tái sử dụng, đó là khi Skills không thêm gì."
+    correct: [A, C]
+    explanation: "Đóng gói dựa trên Skills phù hợp khi know-how phải được tái sử dụng trên các nhóm và bề mặt và được quản trị và tạo phiên bản ở một nơi."
+    why_not:
+      B: "Skills đóng gói quy trình; đánh giá vẫn còn cần thiết."
+      D: "Skills không ảnh hưởng đến việc có cần truy xuất hay không."
+      E: "Tác vụ một lần, một nhóm không có nhu cầu tái sử dụng, đó là khi Skills không thêm gì."
+    source: "1.2 The architecture patterns"
