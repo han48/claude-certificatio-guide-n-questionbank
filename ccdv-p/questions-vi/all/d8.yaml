@@ -1,0 +1,33 @@
+# Domain 8: Agent Fleet Operations for Software Delivery. Source: preporato/claude-certification-guide (MIT)
+"domain": 8
+"questions":
+- "id": "d8-028"
+  "stem": "Một nhóm chạy năm agent Claude Code trong cùng một bản checkout của repository, mỗi agent sửa một module bị lỗi khác nhau. Các agent ghi đè chỉnh sửa của nhau, và bộ kiểm tra của một agent bị thất bại vì những thay đổi chưa hoàn thành của agent khác. Làm thế nào để khắc phục điều này?"
+  "options":
+  - "Cấp cho mỗi agent git worktree và branch riêng, đồng thời lên kế hoạch thứ tự merge các branch"
+  - "Chuyển các agent sang máy lớn hơn để bộ kiểm tra chạy xong nhanh hơn và ít bị chồng lấp hơn"
+  - "Thêm quy tắc CLAUDE.md yêu cầu mỗi agent không can thiệp vào các file thuộc module của agent khác"
+  - "Chạy năm agent lần lượt trong cùng một checkout để mỗi lúc chỉ có một agent thực hiện chỉnh sửa"
+  "correct":
+  - "A"
+  "explanation": "Các agent lập trình song song cần các working tree riêng biệt, với chiến lược merge và xử lý xung đột được quyết định trước (A). Chạy tuần tự (D) có thể hoạt động nhưng mất đi lợi thế song song; quy tắc CLAUDE.md (C) không ngăn được các bộ kiểm tra dùng chung bị xung đột; và phần cứng nhanh hơn (B) thu hẹp cửa sổ chồng lấp nhưng không loại bỏ trạng thái dùng chung."
+- "id": "d8-029"
+  "stem": "Một nhóm bảo mật yêu cầu Claude Code của mỗi developer chỉ kết nối đến các MCP server được phê duyệt và gửi dữ liệu telemetry sử dụng, mà không có cách nào để developer cá nhân tắt hai chức năng này. Những kiểm soát này nên được đặt ở đâu?"
+  "options":
+  - "Trong chính sách bằng văn bản trên wiki kỹ thuật mà mỗi developer ký khi cài đặt Claude Code lần đầu"
+  - "Trong file cài đặt dự án dùng chung của mỗi repository, được commit vào version control và xem xét trong mỗi pull request"
+  - "Trong cài đặt được quản lý bởi IT, có độ ưu tiên cao hơn cài đặt người dùng, dự án và cục bộ, không thể bị ghi đè"
+  - "Trong cài đặt người dùng của mỗi developer, được nhóm bảo mật cấu hình lúc onboarding trên mỗi laptop"
+  "correct":
+  - "C"
+  "explanation": "Chính sách toàn tổ chức phải được đặt trong managed settings, vì chúng có độ ưu tiên cao hơn mọi phạm vi cài đặt khác (C). Cài đặt dự án (B) chỉ áp dụng cho một repository duy nhất và có thể bị developer chỉnh sửa; chính sách trên wiki (A) không được thực thi tự động; còn cài đặt người dùng (D) là do chính developer kiểm soát."
+- "id": "d8-030"
+  "stem": "Một CI job chạy hàng đêm thực thi `claude -p` với các flag và cấu hình MCP được định nghĩa trong pipeline. Kết quả thay đổi giữa các lần chạy, và log cho thấy đôi khi nó tải hooks, plugin và một file CLAUDE.md còn lại trong thư mục home của runner. Pipeline nên làm gì?"
+  "options":
+  - "Chạy với `--continue` để mỗi job đêm tiếp tục từ session và context của đêm hôm trước"
+  - "Xóa thư mục home của runner trước mỗi job và hy vọng không còn cấu hình nào tồn tại trên máy"
+  - "Chạy với chế độ `bypassPermissions` để các hook cục bộ không còn có thể chặn các lần gọi tool của job"
+  - "Chạy với `--bare` để bỏ qua cấu hình được phát hiện cục bộ, và truyền tường minh mọi thứ mà job cần"
+  "correct":
+  - "D"
+  "explanation": "Các lần chạy theo script chỉ nên tải cấu hình mà pipeline chủ định, và `--bare` bỏ qua các hooks, plugin, MCP server và file CLAUDE.md được phát hiện cục bộ (D). Tiếp tục session hôm qua (A) thêm vào nhiều trạng thái không kiểm soát hơn; bỏ qua quyền (C) loại bỏ các kiểm tra an toàn mà không khắc phục sai lệch cấu hình; còn xóa thư mục home (B) là cách khắc phục một phần và dễ bị hỏng."
