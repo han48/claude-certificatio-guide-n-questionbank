@@ -1,0 +1,229 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "Một agent trả về tổng sai trong một báo cáo. Các kỹ sư tranh luận về việc nên sửa prompt, tool hay dữ liệu. Theo hướng dẫn, họ nên làm gì trước tiên?"
+    options:
+      - "Thêm nhiều ví dụ vào prompt cho đến khi tổng trong báo cáo cuối cùng khớp."
+      - "Thay tool bằng phiên bản mới hơn và xem liệu tổng có cải thiện không."
+      - "Viết lại prompt trước, vì model là nguồn lỗi có khả năng nhất."
+      - "Xác định nguồn gốc lỗi: đầu ra của model, harness agent, một tool, hay dữ liệu."
+    correct: [D]
+    explanation: "Chẩn đoán lỗi phức tạp bắt đầu bằng cách xác định nguồn gốc trong số đầu ra model, harness (vòng lặp, hook, state), một tool, hoặc dữ liệu."
+    why_not:
+      A: "Thêm ví dụ là thay đổi prompt, có thể không giải quyết lỗi dữ liệu hay harness."
+      B: "Thay tool là phỏng đoán khi chưa có bằng chứng về nguồn gốc."
+      C: "Giả định model là nguồn lỗi bỏ qua ba nguồn gốc còn lại."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-002"
+    stem: "Một session agent 15 lượt kết thúc với một hành động sai ở lượt 15. Đọc riêng lượt 15 không thấy gì bất thường. Hướng dẫn khuyến nghị kỹ thuật nào cho các lỗi đa lượt?"
+    options:
+      - "Chạy lại riêng lượt 15 với temperature khác."
+      - "Rút ngắn giới hạn session xuống mười lượt."
+      - "Tìm lượt đầu tiên mà trace phân kỳ so với một lần chạy tốt."
+      - "Yêu cầu model giải thích hành động cuối trong một lượt tiếp theo."
+    correct: [C]
+    explanation: "Trong các lỗi đa lượt, lỗi hiển thị thường xảy ra nhiều lượt sau nguyên nhân thực, nên hãy tìm lượt đầu tiên mà trace phân kỳ so với một lần chạy tốt."
+    why_not:
+      A: "Chạy lại lượt cuối bỏ qua nguyên nhân ở lượt trước."
+      B: "Giới hạn lượt che giấu vấn đề mà không chẩn đoán nó."
+      D: "Giải thích hậu hoc không phải bằng chứng về nơi trace phân kỳ."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-003"
+    stem: "Một hệ thống multi-agent tạo ra câu trả lời cuối sai. Log của supervisor cho thấy worker đã trả về dữ liệu đúng, nhưng câu trả lời cuối lại mâu thuẫn với nó. Hướng dẫn chỉ bạn kiểm tra gì?"
+    options:
+      - "Kích thước cửa sổ context của supervisor và mức độ đầy của nó tại thời điểm đó."
+      - "Từng điểm bàn giao: worker có lỗi, hay supervisor đọc sai kết quả của nó?"
+      - "Phiên bản model của worker, vì nó đã tạo ra dữ liệu trước tiên."
+      - "Độ trễ mạng giữa các agent và thời gian mỗi tin nhắn mất."
+    correct: [B]
+    explanation: "Đối với lỗi multi-agent, hướng dẫn chỉ cần kiểm tra từng điểm bàn giao, xác định xem worker có lỗi hay supervisor đọc sai kết quả của nó."
+    why_not:
+      A: "Kích thước cửa sổ không được chỉ ra bởi bằng chứng."
+      C: "Đầu ra của worker đã đúng."
+      D: "Độ trễ không giải thích một kết quả bị mâu thuẫn."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-004"
+    stem: "Một agent dùng tool thất bại khoảng một lần trong hai mươi lần chạy với một đầu vào nhất định. Một kỹ sư đã chạy ba lần, tất cả đều thành công. Hướng dẫn gợi ý cần bao nhiêu lần chạy để thậm chí thấy lỗi 1 trong 20?"
+    options:
+      - "Hai mươi lần chạy hoặc hơn với cùng đầu vào."
+      - "Ba lần chạy, vì vậy là đủ để xác nhận nó vượt qua."
+      - "Hai lần chạy, vì điều đó chứng minh nó không có hệ thống."
+      - "Năm lần chạy, vì điều đó cho đa số đồng thuận."
+    correct: [A]
+    explanation: "Lỗi không xác định cần được tái hiện với nhiều lần chạy cùng đầu vào; lỗi 1 trong 20 cần 20+ lần chạy để thấy."
+    why_not:
+      B: "Ba lần vượt qua không cho thấy lỗi đã biến mất."
+      C: "Hai lần chạy không nói gì về lỗi hiếm."
+      D: "Năm lần chạy có thể dễ dàng bỏ sót lỗi 5%."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-005"
+    stem: "Một developer kiểm tra bản sửa lỗi nghi ngờ một lần, thấy bug không xác định không xuất hiện, và tuyên bố đã giải quyết. Đây là bẫy nào trong hướng dẫn?"
+    options:
+      - "Cửa sổ lớn hơn."
+      - "Fallback chưa được kiểm tra."
+      - "Kết luận một lần chạy."
+      - "Ranh giới prompt."
+    correct: [C]
+    explanation: "Kết luận từ một lần chạy của lỗi không xác định là bẫy kết luận-một-lần-chạy; các lỗi như vậy cần nhiều lần chạy."
+    why_not:
+      A: "Cửa sổ-lớn-hơn liên quan đến việc quản lý context bằng cách mở rộng nó."
+      B: "Fallback-chưa-được-kiểm-tra liên quan đến thiếu tính tương đương tính năng."
+      D: "Prompt-là-ranh-giới liên quan đến việc dựa vào cảnh báo prompt cho bảo mật."
+    source: "The ten trap answers"
+
+  - id: "g-d4-006"
+    stem: "Một tính năng tóm tắt bắt đầu trả về `stop_reason: \"refusal\"` cho một số tài liệu. Một đồng nghiệp đề xuất tăng mức effort và thử lại. Hướng dẫn gợi ý kiểm tra gì trước?"
+    options:
+      - "Gói billing của tenant và mức giới hạn chi tiêu, vì chúng có thể hạn chế đầu ra."
+      - "Thời điểm trong ngày các yêu cầu được gửi và lưu lượng vào thời điểm đó."
+      - "Số lượng tool đã đăng ký cho agent và độ dài mô tả của chúng."
+      - "Danh mục `stop_details` và những gì trong đầu vào kích hoạt việc từ chối."
+    correct: [D]
+    explanation: "Từ chối là một lớp lỗi riêng, có danh mục trong `stop_details`. Hãy tìm những gì trong đầu vào kích hoạt chúng trước khi thay đổi bất cứ điều gì khác."
+    why_not:
+      A: "Gói billing không gây ra từ chối."
+      B: "Thời gian yêu cầu không giải thích việc từ chối dựa trên nội dung."
+      C: "Số lượng tool không liên quan đến việc từ chối."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-007"
+    stem: "Một agent dùng tool phía server trả về response với `stop_reason: \"pause_turn\"`. Cách xử lý đúng là gì?"
+    options:
+      - "Gửi lại response đó như nguyên bản để lượt tiếp tục."
+      - "Ném exception và đánh dấu tác vụ là thất bại."
+      - "Chuyển sang model dự phòng ngay lập tức."
+      - "Loại bỏ response và bắt đầu lại yêu cầu từ đầu."
+    correct: [A]
+    explanation: "Vòng lặp tool phía server tạm dừng không phải lỗi. Hãy gửi lại response như nguyên bản và lượt sẽ tiếp tục."
+    why_not:
+      B: "Coi `pause_turn` là lỗi là anti-pattern được đặt tên."
+      C: "Không có gì thất bại để biện minh cho việc chuyển sang dự phòng."
+      D: "Khởi động lại lãng phí tiến độ đã thực hiện."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-008"
+    stem: "Một vòng lặp agent crash không liên tục, và log cho thấy nó ném lỗi bất cứ khi nào response kết thúc bằng `pause_turn`. Nó không bao giờ ném lỗi với `end_turn`. Khiếm khuyết có thể là gì?"
+    options:
+      - "Định nghĩa tool quá dài cho context."
+      - "API đang giới hạn tốc độ vòng lặp với status bất thường."
+      - "Harness coi tạm dừng là lỗi thay vì tiếp tục lượt."
+      - "Model đang trả về response không hợp lệ cho các tác vụ dài."
+    correct: [C]
+    explanation: "`pause_turn` không phải lỗi, nên harness ném lỗi khi gặp nó đang xử lý sai một trạng thái bình thường. Lượt nên tiếp tục sau khi response được gửi lại."
+    why_not:
+      A: "Độ dài tool không giải thích lỗi chỉ xảy ra với một stop reason."
+      B: "Giới hạn tốc độ sẽ đến dưới dạng 429, không phải stop `pause_turn`."
+      D: "Các response hợp lệ; harness đọc sai một stop reason."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-009"
+    stem: "Chất lượng hỗ trợ giảm 25 phút sau một đợt release. Khi sự cố bắt đầu, triage cần xác lập điều gì?"
+    options:
+      - "Kỹ sư nào đã ship thay đổi, để họ có thể được nêu tên trong postmortem."
+      - "Liệu nhà cung cấp model có nên được thay thế bằng nhà cung cấp khác vĩnh viễn không."
+      - "Những thay đổi kiến trúc dài hạn có thể ngăn chặn sự cố hoàn toàn."
+      - "Phạm vi (models, tenant, tính năng), mức độ nghiêm trọng, và thay đổi đứng trước nó."
+    correct: [D]
+    explanation: "Triage bao gồm phạm vi (models, tenant, tính năng nào), mức độ nghiêm trọng, và thay đổi đứng trước nó."
+    why_not:
+      A: "Postmortem không quy trách nhiệm."
+      B: "Quyết định về nhà cung cấp là quá sớm trong triage."
+      C: "Công việc kiến trúc thuộc giai đoạn học hỏi."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-010"
+    stem: "Một đợt release prompt xấu rõ ràng có tương quan với regression chất lượng, nhưng cơ chế chính xác chưa được biết. Một phiên bản prompt trước đó tồn tại. Hướng dẫn chỉ cần làm gì?"
+    options:
+      - "Chờ một ngày dữ liệu đầy đủ trước khi quyết định."
+      - "Roll back prompt, khôi phục dịch vụ trước khi tìm nguyên nhân gốc rễ."
+      - "Thêm một bản vá prompt mới lên trên phiên bản hiện tại."
+      - "Tiếp tục điều tra trong production cho đến khi hiểu được cơ chế."
+    correct: [B]
+    explanation: "Trong sự cố, hãy giảm thiểu trước: roll back prompt hoặc phiên bản model và khôi phục dịch vụ trước khi tìm nguyên nhân gốc rễ."
+    why_not:
+      A: "Chờ để người dùng tiếp tục dùng phiên bản đã biết là xấu."
+      C: "Sửa tiếp trong khi có sẵn rollback là anti-pattern được liệt kê."
+      D: "Debug trong production kéo dài thời gian ngừng hoạt động."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-011"
+    stem: "Trong sự cố, nhóm đã giảm thiểu vấn đề. Bước tiếp theo trong chuỗi của hướng dẫn là gì, trước postmortem?"
+    options:
+      - "Thông báo trạng thái cho người dùng và các bên liên quan, với phạm vi trung thực."
+      - "Đóng sự cố mà không thông báo thêm."
+      - "Thăng cấp người ứng phó sự cố lên tier trực ca mới."
+      - "Xóa các trace bị ảnh hưởng để bảo vệ quyền riêng tư khách hàng."
+    correct: [A]
+    explanation: "Chuỗi xử lý sự cố là: triage, giảm thiểu, thông báo, và học hỏi. Thông báo cung cấp trạng thái cho người dùng và các bên liên quan với phạm vi trung thực."
+    why_not:
+      B: "Bỏ qua thông báo bỏ sót một bước bắt buộc."
+      C: "Thay đổi vai trò không phải một phần của chuỗi phản ứng."
+      D: "Xóa trace sẽ loại bỏ bằng chứng cần thiết cho việc học hỏi."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-012"
+    stem: "Postmortem của một nhóm quy lỗi cho một chỉ dẫn không rõ ràng và kết thúc với ghi chú 'cẩn thận hơn với prompt'. Tại sao hướng dẫn coi điều này là không đủ?"
+    options:
+      - "Postmortem chỉ cần thiết cho sự cố kéo dài hơn một ngày."
+      - "Nó không có đầu ra cụ thể như một eval case regression và coverage giám sát."
+      - "Postmortem không bao giờ được đề cập đến prompt."
+      - "Postmortem không được phép không quy trách nhiệm."
+    correct: [B]
+    explanation: "Đầu ra của postmortem không quy trách nhiệm phải cụ thể: một eval case regression, coverage giám sát có thể phát hiện sớm hơn, và sửa chữa quy trình. Nếu không, nó có khả năng tái diễn mà không ai hay."
+    why_not:
+      A: "Hướng dẫn không đặt ngưỡng thời gian."
+      C: "Prompt có thể và nên được thảo luận khi liên quan."
+      D: "Postmortem được cho là không quy trách nhiệm."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-013"
+    stem: "Một sự cố do bug bộ lọc retrieval. Bản sửa đã được deploy và ticket đã đóng. Sáu tuần sau, cùng bug quay lại sau một lần refactor, và không ai chú ý trong nhiều ngày. Đầu ra nào của learning loop bị thiếu?"
+    options:
+      - "Chuyển sang model lớn hơn cho bước retrieval của pipeline."
+      - "Đội trực ca lớn hơn trong những tuần có merge refactor."
+      - "Quy tắc yêu cầu code retrieval phải có ba lần phê duyệt riêng biệt."
+      - "Một eval case regression cho lỗi và một monitor phát hiện sớm hơn."
+    correct: [D]
+    explanation: "Sự cố không được chuyển thành eval case và monitor có khả năng tái diễn mà không ai hay."
+    why_not:
+      A: "Kích thước model không liên quan đến bug bộ lọc."
+      B: "Nhân sự không phát hiện regression tái diễn."
+      C: "Phê duyệt thêm không cung cấp khả năng phát hiện."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-014"
+    stem: "Sau một sự cố, một nhóm liệt kê các đầu ra của postmortem không quy trách nhiệm. Chọn HAI đầu ra mà hướng dẫn gọi là cụ thể."
+    options:
+      - "Cảnh báo bằng văn bản cho kỹ sư đã ship thay đổi."
+      - "Thay thế nhà cung cấp model."
+      - "Một eval case regression mới cho lỗi."
+      - "Dừng mọi release trong quý tiếp theo."
+      - "Coverage giám sát có thể phát hiện sớm hơn."
+    correct: [C, E]
+    explanation: "Hướng dẫn gọi một eval case regression, coverage giám sát, và sửa chữa quy trình đã để nó ship là các đầu ra postmortem."
+    why_not:
+      A: "Postmortem không quy trách nhiệm."
+      B: "Thay nhà cung cấp không được liệt kê và không phải hệ quả từ sự cố."
+      D: "Freeze toàn bộ không phải đầu ra được đặt tên và không tăng coverage."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-015"
+    stem: "Regression chất lượng xuất hiện ngay sau một đợt release prompt, và có sẵn rollback. Chọn HAI hành động phù hợp với những bước đầu tiên của chuỗi phản ứng trong hướng dẫn."
+    options:
+      - "Ship một chỉnh sửa prompt thứ hai lên trên cái đầu để sửa tiếp."
+      - "Triage phạm vi, mức độ nghiêm trọng, và thay đổi đứng trước regression."
+      - "Roll back phiên bản prompt để khôi phục dịch vụ."
+      - "Dành những giờ đầu để trace nguyên nhân gốc rễ chính xác trong production."
+      - "Giữ sự cố cho đến cuộc họp review hàng tuần."
+    correct: [B, C]
+    explanation: "Triage và giảm thiểu bằng rollback đến trước. Khôi phục dịch vụ trước khi tìm nguyên nhân gốc rễ."
+    why_not:
+      A: "Sửa tiếp khi có sẵn rollback là anti-pattern được liệt kê."
+      D: "Tìm nguyên nhân gốc rễ trước làm chậm việc khôi phục dịch vụ."
+      E: "Chờ cuộc họp hàng tuần để người dùng bị ảnh hưởng tiếp."
+    source: "4.2 Incident response and learning loops"
