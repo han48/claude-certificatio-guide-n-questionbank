@@ -1,0 +1,229 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 8
+questions:
+  - id: "g-d8-001"
+    stem: "An agent keeps passing a customer's name to `get_order_status`, which expects an order ID such as ORD-48213. What should the team change first?"
+    options:
+      - "Add a second tool, `get_order_by_name`, so that both inputs are covered."
+      - "Lower the iteration cap, so the agent has fewer chances to pass wrong values."
+      - "Move to a higher model tier so that the agent guesses the right input."
+      - "Rewrite the description: define `order_id`, with an example and a warning."
+    correct: [D]
+    explanation: "When the model picks the wrong tool or passes the wrong value, the first fix is the description: what the tool does, when to use it, what each parameter means, with an example of a valid value."
+    why_not:
+      A: "Adding tools instead of fixing descriptions is the more-tools trap."
+      B: "A cap limits turns and does nothing for argument quality."
+      C: "A higher tier spends capability on a specification problem."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-002"
+    stem: "A tool's arguments must exactly match the input schema, or an order system rejects them. Which tool setting enforces this?"
+    options:
+      - "`defer_loading: true`, which loads the schema only when needed."
+      - "`tool_choice: none`, which makes the model skip optional fields."
+      - "`strict: true`, with typed parameters and required fields."
+      - "`cache_control`, which stores the schema between calls to cut input costs."
+    correct: [C]
+    explanation: "Set `strict: true` when arguments must match exactly. A good schema has typed parameters, required fields, and enums where values are fixed."
+    why_not:
+      A: "`defer_loading` keeps definitions out of context for large tool sets."
+      B: "`tool_choice: none` forbids tools altogether."
+      D: "`cache_control` is about prompt caching, not argument validation."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-003"
+    stem: "A `lookup_customer` tool returns a 200-field record, though the model needs five fields. Context fills quickly and answers get worse. What should the tool do?"
+    options:
+      - "Return the whole record, and ask the model to ignore the extra fields."
+      - "Return only a status code, so that the model never sees any customer data."
+      - "Return minimal fields, truncate large results, and say what was cut."
+      - "Return the record as a long string, so the model can search it freely."
+    correct: [C]
+    explanation: "Response shaping means returning the minimal, relevant result (the five fields, not the 200-field record), paginating or truncating large results, and saying what was left out."
+    why_not:
+      A: "Extra fields still consume context and distract the model."
+      B: "A bare status code gives the model nothing to work with."
+      D: "A long string is no smaller and is harder to use."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-004"
+    stem: "A `fetch_invoice` tool fails when the invoice ID has the wrong format, and the harness returns nothing, so the agent gives up. What should the tool return?"
+    options:
+      - "A structured error: `is_error: true`, what was wrong, and the format expected."
+      - "An empty `tool_result` that marks the call as successful, to keep the loop going."
+      - "A generic message such as 'something went wrong, please try again later'."
+      - "A stack trace from the server, so the model can debug the code."
+    correct: [A]
+    explanation: "Return a structured, actionable error (`is_error: true`, what was wrong, what format is expected) so the model can recover instead of giving up."
+    why_not:
+      B: "An empty success hides the failure."
+      C: "A vague message gives the model nothing to act on."
+      D: "Raw internals are not actionable and leak implementation details."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-005"
+    stem: "An agent has a tool that sends payment refunds. Which design does the guide call for?"
+    options:
+      - "A confirmation step before it runs, since it has side effects."
+      - "Let the model decide when to call it, since the description is clear."
+      - "Mark it as `strict: true`, which asks the user for approval each time."
+      - "Move it to a server-side tool, so that it runs without a loop."
+    correct: [A]
+    explanation: "Tools with side effects (payments, emails, deletes) get a confirmation step before they run."
+    why_not:
+      B: "A clear description does not substitute for approval of a consequential action."
+      C: "`strict` enforces argument shape and does not request approval."
+      D: "Server-side tools are Anthropic-hosted ones such as web search, not a way to skip approval."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-006"
+    stem: "An agent has 120 tools with many overlapping definitions, and tool selection is poor. Select TWO changes that the guide supports."
+    options:
+      - "Use tool search by marking tools `defer_loading`, so definitions stay out of context until needed."
+      - "Add ten more tools that handle the specific cases the agent gets wrong."
+      - "Give every tool the same description, so the model sees them as equal."
+      - "Move all the tool descriptions into the system prompt as free text."
+      - "Assemble a few well-scoped tools with no overlap."
+    correct: [A, E]
+    explanation: "A few well-scoped tools with no overlap beat many similar ones, and for very large tool sets, tool search (`defer_loading`) keeps definitions out of context until needed."
+    why_not:
+      B: "More overlapping tools worsen the problem."
+      C: "Identical descriptions make selection impossible."
+      D: "Free-text descriptions in the prompt drop the schema and add to context."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-007"
+    stem: "A team uses the web search server-side tool and asks whether they must write a loop that executes the search and returns the result. What is true?"
+    options:
+      - "Yes, every tool needs the same client-side loop that your application runs."
+      - "No: server-side tools run on Anthropic's infrastructure, so no loop."
+      - "Yes, but only when the tool is called more than once per response."
+      - "No, but you must still return a `tool_result` for each server-side call."
+    correct: [B]
+    explanation: "Client-side tools execute in your application. Server-side tools (web search, web fetch, code execution) run on Anthropic's infrastructure with no loop on your side."
+    why_not:
+      A: "The client-side loop applies only to client-side tools."
+      C: "The number of calls does not change where the tool executes."
+      D: "No result needs returning by you for server-side tools."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-008"
+    stem: "A client-side tool loop runs a tool and then fails on the follow-up call. Select TWO details that the guide says must be correct."
+    options:
+      - "The `tool_result` must be sent in the system prompt."
+      - "Each `tool_result` must carry the `tool_use_id` linking it to its call."
+      - "Only the first result of several parallel calls should be returned."
+      - "The full assistant turn must be appended before the results."
+      - "Failed calls must be dropped so that they don't confuse the model."
+    correct: [B, D]
+    explanation: "The details questions probe: the `tool_use_id` linking each result to its call, the full assistant turn appended before the results, all parallel results in one user message, and errors returned as results rather than dropped."
+    why_not:
+      A: "Results go in a user message and not in the system prompt."
+      C: "All parallel results go back in one user message."
+      E: "Errors are returned as results, not dropped."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-009"
+    stem: "Claude requests three tools in parallel in one response. How should the application return the results?"
+    options:
+      - "Three separate user messages, one result in each, in order."
+      - "A single user message containing all three `tool_result` blocks."
+      - "One assistant message containing the three results as text."
+      - "Only the most recent result, since earlier ones are now outdated."
+    correct: [B]
+    explanation: "All parallel results are returned in one user message, each linked by its `tool_use_id`."
+    why_not:
+      A: "Splitting results across user messages breaks the expected shape."
+      C: "Results are sent in a user message, not an assistant message."
+      D: "Every call needs its result."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-010"
+    stem: "A request forces a tool with `tool_choice` set to a named tool, and the newest model rejects it. The forced call existed to get JSON back. What should the team use?"
+    options:
+      - "`tool_choice: none`, which still makes the model return JSON."
+      - "A second forced call using `any`, which the newest models still accept."
+      - "Structured outputs, or `auto` with a clear instruction and `strict` tools."
+      - "A prefilled assistant turn that begins the JSON object in the response."
+    correct: [C]
+    explanation: "Forcing a call (`any`, or a named `tool`) is rejected by the newest models. Use `auto` with a clear instruction, `strict` tools, or structured outputs when the forced call only existed to get JSON."
+    why_not:
+      A: "`none` forbids tools entirely."
+      B: "`any` is also a forced call and is rejected."
+      D: "Prefill is gone on current models and returns a 400."
+    source: "Chapter 8.1 Designing a tool"
+
+  - id: "g-d8-011"
+    stem: "A developer is describing what an MCP server can expose. Which description is accurate?"
+    options:
+      - "Subagents, hooks, and plugins that the server installs into the client."
+      - "Models the client trains, datasets the user buys, and keys the server rotates."
+      - "Tools only, because resources and prompts belong to the Messages API."
+      - "Tools the model calls, resources the app reads, and prompts the user picks."
+    correct: [D]
+    explanation: "An MCP server exposes three kinds of capability: tools (actions the model invokes), resources (data the application reads in), and prompts (templates the user picks)."
+    why_not:
+      A: "Those are Claude Code extension mechanisms, not MCP capabilities."
+      B: "None of those are MCP capabilities."
+      C: "Resources and prompts are MCP primitives."
+    source: "Chapter 8.2 MCP servers"
+
+  - id: "g-d8-012"
+    stem: "A team builds a shared MCP server that dozens of engineers and several applications will connect to over the network. Which transport and security setup fits?"
+    options:
+      - "stdio, with the server launched locally by every client and no authentication."
+      - "stdio, with a shared secret written into the prompt of every client."
+      - "HTTP, with real authentication such as OAuth or scoped tokens."
+      - "HTTP with no authentication, because the network is internal to the team."
+    correct: [C]
+    explanation: "HTTP suits a remote server shared by many clients, and then needs real authentication (OAuth, scoped tokens) rather than trust by default. stdio is for a local process launched by the client."
+    why_not:
+      A: "stdio is for a local process, not for a server shared over a network."
+      B: "Secrets never belong in prompts."
+      D: "Trust by default is the pattern the guide warns against."
+    source: "Chapter 8.2 MCP servers"
+
+  - id: "g-d8-013"
+    stem: "A team wants its project's MCP server to be available to every developer, but the server needs a token. Where does the guide say to configure it?"
+    options:
+      - "In a shared document with the token written next to the server URL."
+      - "In each developer's personal settings, with the token copied in by hand."
+      - "In the system prompt of the application, together with the token."
+      - "Committed project config, with the secret in an environment variable."
+    correct: [D]
+    explanation: "Configure team servers in committed project configuration with secrets from environment variables."
+    why_not:
+      A: "Writing tokens in documents leaks them."
+      B: "Personal config for team needs reaches nobody reliably, and it spreads secrets by hand."
+      C: "Secrets never belong in prompts."
+    source: "Chapter 8.2 MCP servers"
+
+  - id: "g-d8-014"
+    stem: "Claude's answers about a company's internal coding standards are inconsistent. The model has the right tools, but lacks the standards and the procedure to follow. Which mechanism fits best?"
+    options:
+      - "A custom tool that performs the standards check by itself."
+      - "A skill: packaged instructions and files, loaded on demand."
+      - "An MCP server maintained by a separate team for the one app."
+      - "A built-in tool such as web search for finding the standards."
+    correct: [B]
+    explanation: "Skills change what the model knows, tools change what it can do. A skill fits when the model needs know-how and procedure rather than a new action."
+    why_not:
+      A: "The gap is know-how, not a missing action."
+      C: "MCP fits capabilities reused across many clients, and nothing here calls for it."
+      D: "Web search is a generic capability and wouldn't hold internal standards."
+    source: "Chapter 8.3 Choosing a capability mechanism"
+
+  - id: "g-d8-015"
+    stem: "A team has one internal lookup that only a single application will ever use. A colleague suggests wrapping it in an MCP server. What is the best response?"
+    options:
+      - "Agree, because every capability should go through MCP for consistency."
+      - "Disagree: a one-off, single-app integration wants a direct custom tool."
+      - "Disagree: use a skill, because skills perform actions on external systems."
+      - "Agree, since an MCP server removes the need for a tool description."
+    correct: [B]
+    explanation: "Everything-through-MCP is a trap. Wrapping a one-off, single-app integration in MCP adds a server to run without any benefit; MCP is the answer when the scenario mentions reuse across surfaces."
+    why_not:
+      A: "Consistency is not a reason to add a server to operate."
+      C: "Skills change what the model knows rather than what it can do."
+      D: "Tool descriptions are still needed with MCP tools."
+    source: "Chapter 8.3 Choosing a capability mechanism"

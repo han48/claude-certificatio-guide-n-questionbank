@@ -1,0 +1,396 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "A supervisor agent dispatches twelve research workers and each returns its full raw transcript. After a few rounds the supervisor loses track of earlier findings and its synthesis quality drops. What is the best change?"
+    options:
+      - "Run the twelve workers one after another so that results arrive in smaller batches."
+      - "Tell the supervisor in its prompt to disregard worker detail that it considers unimportant."
+      - "Have each worker return a compact summary of its result, and keep the raw output in storage."
+      - "Move the supervisor to a model with a larger context window so every transcript fits."
+    correct: [C]
+    explanation: "The supervisor's context is filling with raw worker output. The guide says to return compact summaries so the supervisor keeps room for planning and synthesis."
+    why_not:
+      A: "Sequential dispatch changes timing, not how much raw output reaches the supervisor."
+      B: "A prompt instruction does not remove tokens from the context; the raw output is still there."
+      D: "A bigger window moves the cliff instead of managing what fills the context."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-002"
+    stem: "A supervisor reports 'no matching contracts found' for a customer. A trace shows one of its workers timed out and returned an empty result that the supervisor accepted as a normal answer. Which design change addresses the cause?"
+    options:
+      - "Ask the supervisor to run every worker twice and keep whichever answer is longer."
+      - "Add a final step where the supervisor rephrases its answer to sound less certain."
+      - "Increase the worker timeout so that timeouts become rarer during normal operation."
+      - "Define an explicit hand-off contract in which a worker reports failure distinctly from an empty result."
+    correct: [D]
+    explanation: "The guide names the worker that fails silently and the supervisor that treats its empty result as 'nothing found'. Each hand-off needs a contract covering what goes in, what comes back, and how failure is reported."
+    why_not:
+      A: "Running twice doubles cost and still leaves failure and emptiness indistinguishable."
+      B: "Hedged wording does not fix the underlying misreading of the worker's result."
+      C: "Fewer timeouts is not the same as the supervisor being able to tell a failure from an empty result."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-003"
+    stem: "Two parallel coding workers, both treated as independent, each rewrite the same configuration file and one overwrites the other's change. How should the orchestration be corrected?"
+    options:
+      - "Treat the tasks as dependent: give one worker ownership of the file or run them in order."
+      - "Give each worker a larger context window so it remembers the file contents better."
+      - "Add a retry so the worker that lost the write simply runs again until it succeeds."
+      - "Allow both workers to keep writing and let the supervisor choose the newer file."
+    correct: [A]
+    explanation: "The guide lists hidden dependencies between 'independent' tasks and two workers editing the same resource as typical inter-agent failures. The fix is to recognize the dependency and give a single owner or an order."
+    why_not:
+      B: "A larger window does not stop two workers from writing to the same resource."
+      C: "A retry can overwrite the other worker's change again and does not remove the shared resource."
+      D: "Picking the newer file discards one worker's work and amounts to a merge rule with no merging."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-004"
+    stem: "An orchestrator fans out to eight workers. One worker times out, and the orchestrator responds by rerunning all eight, which doubles cost for that request. What should it do instead?"
+    options:
+      - "Wait indefinitely for the slow worker so that no retry is ever necessary."
+      - "Retry only the failed worker's subtask, and report the failure if it still does not succeed."
+      - "Drop the slow worker's subtask and present the other seven results as complete."
+      - "Cancel the whole request and ask the user to resubmit it later."
+    correct: [B]
+    explanation: "Retrying a whole fan-out because one worker timed out is a named inter-agent failure. The failed hand-off is retried alone, and its failure is reported through the contract if it persists."
+    why_not:
+      A: "Unbounded waiting trades one failure for a hang with no limit."
+      C: "Presenting partial results as complete repeats the silent-failure problem."
+      D: "Cancelling throws away seven good results and pushes the problem onto the user."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-005"
+    stem: "A workflow asks a person to approve each of its fourteen steps. Reviewers have started approving everything without reading, including the step that issues customer refunds. What is the better design?"
+    options:
+      - "Keep approvals on every step but shorten the text shown to each reviewer."
+      - "Remove all approvals and rely on the audit log to catch mistakes afterwards."
+      - "Add a second reviewer to every step so that each approval is double checked."
+      - "Require approval only before the consequential, irreversible step such as the refund."
+    correct: [D]
+    explanation: "The guide flags approvals on every step as reviewer fatigue, and no approval on the irreversible step as the opposite failure. Place the gate where the action cannot be undone."
+    why_not:
+      A: "Shorter text leaves the volume of approvals, and the fatigue, unchanged."
+      B: "Logging after the fact does not stop an irreversible refund."
+      C: "More reviewers on every step increases the fatigue that caused the rubber-stamping."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-006"
+    stem: "A supervisor passes its complete conversation history, including customer account data, to a subagent that only needs to format a date range. Token cost is high and the account data appears in the subagent's logs. What should change?"
+    options:
+      - "Give the subagent only the inputs its task needs, and let it return a result."
+      - "Merge the subagent's task into the supervisor so no delegation takes place."
+      - "Keep passing the full history but turn off logging for the subagent."
+      - "Compress the history before passing it so that the subagent receives fewer tokens."
+    correct: [A]
+    explanation: "Delegation with context isolation means a subagent gets only what its task needs. Over-sharing costs tokens and leaks data."
+    why_not:
+      B: "Removing delegation is a redesign that gives up isolation instead of applying it."
+      C: "Disabling logs hides the leak but keeps the over-sharing and its cost."
+      D: "Compressing still shares data the subagent has no need for."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-007"
+    stem: "A long-running onboarding agent crashes after sending a welcome email. When it restarts from its last checkpoint, it sends the same email again. Which property is missing?"
+    options:
+      - "A larger output budget so the agent can finish the step before crashing."
+      - "Idempotent steps, so a resumed step that already ran does not repeat its side effect."
+      - "A longer-lived API key so the agent can reconnect after the crash."
+      - "A bigger window so the agent remembers that it already sent the email."
+    correct: [B]
+    explanation: "Resumability needs idempotent steps: a resumed step that already ran must not run its side effect twice."
+    why_not:
+      A: "Output budget does not cause or prevent a repeated email after restart."
+      C: "Credential lifetime has nothing to do with duplicated side effects."
+      D: "Memory in the window does not survive a process restart; durable state does."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-008"
+    stem: "A long-running agent stores its raw thinking blocks in its checkpoints. After the team upgrades to a new model version, resuming from those checkpoints fails or behaves oddly. What should the checkpoints contain instead?"
+    options:
+      - "Only the last user message, since everything else can be regenerated."
+      - "The same thinking blocks, re-encoded in a newer format before the upgrade."
+      - "Recorded state and summaries of what was done and what comes next."
+      - "A copy of the model's weights version so the old model can be reloaded."
+    correct: [C]
+    explanation: "Thinking blocks are tied to the model and conversation that produced them and do not carry across versions. Your recorded state and summaries do."
+    why_not:
+      A: "Dropping all progress means the agent starts over instead of resuming."
+      B: "Re-encoding does not change that thinking blocks are bound to the producing model."
+      D: "Pinning to an old model is not something a checkpoint can do and ignores the version change."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-009"
+    stem: "A coding assistant makes architectural decisions across several sessions, but each new session behaves as if it knows nothing about them. The decisions are only in earlier transcripts. What is the right fix?"
+    options:
+      - "Raise the effort level so that the agent reasons its way back to the decisions."
+      - "Ask users to restate prior decisions at the start of each session."
+      - "Load every previous transcript into the next session's context in full."
+      - "Write durable decisions to a memory store that the agent reads when it starts."
+    correct: [D]
+    explanation: "The guide says durable facts and decisions go into a memory store read at start, and that the transcript is not a memory system."
+    why_not:
+      A: "Reasoning effort cannot recover information that is not in the context."
+      B: "Pushing the work onto users is not a memory architecture."
+      C: "Replaying transcripts fills the context with dead weight and does not scale."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-010"
+    stem: "Cost and trace data show a research agent follows the same three tool paths on 96% of requests, with agent-level cost and variance on each. What does the guide suggest?"
+    options:
+      - "Move that traffic toward a fixed workflow and keep the agent for the rare varied cases."
+      - "Raise the agent's token budget so it can finish those paths more quickly."
+      - "Add more tools so the agent can explore additional paths on each request."
+      - "Leave the design unchanged, because agents are always preferable to workflows."
+    correct: [A]
+    explanation: "Move an agent toward a workflow when cost and reliability data show it takes the same few paths every time, at agent prices and agent variance."
+    why_not:
+      B: "A larger budget does not change that the paths are always the same."
+      C: "More tools widen variety the data shows is not being used."
+      D: "The guide ties the decision to production evidence, not to a fixed preference."
+    source: "1.3 Architecture selection at scale"
+
+  - id: "g-d1-011"
+    stem: "A fixed-path invoice workflow scores well on its test set, but production quality data shows it fails on many input layouts it was never designed for. What does the evidence point toward?"
+    options:
+      - "Lowering the quality threshold so that the layouts count as acceptable failures."
+      - "Adding more hard-coded branches for each new layout as users report them."
+      - "Moving toward an agent that can adapt its steps to the variety of real inputs."
+      - "Replacing the model with one that has a larger context window."
+    correct: [C]
+    explanation: "Move a workflow toward an agent when quality data shows the fixed path cannot handle the variety of real inputs."
+    why_not:
+      A: "Lowering the bar hides the evidence instead of acting on it."
+      B: "Endless branches is the fixed-path approach that the quality data shows is failing."
+      D: "Window size is not the problem; the path is too rigid."
+    source: "1.3 Architecture selection at scale"
+
+  - id: "g-d1-012"
+    stem: "Five teams in one company each wrote their own agent loop with different tracing, retry, and approval behavior. Incidents are hard to compare across teams. Which decision does the guide recommend at the organization level?"
+    options:
+      - "Let each team keep its design, and compare incidents through a shared spreadsheet."
+      - "Standardize the agent harness and reusable patterns so teams stop solving the same problems differently."
+      - "Rewrite every agent as a single prompt so that no loop is needed."
+      - "Require every team to use the largest available model to reduce variation."
+    correct: [B]
+    explanation: "Team-level decisions include standardizing the agent harness (custom loop, Agent SDK, or Managed Agents), any framework, and reusable patterns, so that each team does not solve tracing, retries, and approvals differently."
+    why_not:
+      A: "A spreadsheet documents the inconsistency without removing it."
+      C: "A single prompt cannot replace tool use, tracing, and approvals."
+      D: "Model size does not address differing harness behavior."
+    source: "1.3 Architecture selection at scale"
+
+  - id: "g-d1-013"
+    stem: "A tool-heavy agent loop has run for 80 turns. Most of the context is old search and file-read results that the agent no longer needs. Which technique fits best?"
+    options:
+      - "Programmatic tool calling for every future search in the loop."
+      - "Context editing, which clears old tool results past a threshold."
+      - "Mid-conversation system messages that restate the earlier results."
+      - "Compaction of the whole history into a single narrative summary."
+    correct: [B]
+    explanation: "Context editing fits tool-heavy loops where old results are dead weight."
+    why_not:
+      A: "Programmatic tool calling keeps future intermediate results out of context but does not clear what is already there."
+      C: "Restating results would add more tokens, not remove them."
+      D: "Compaction suits long conversations where the thread of decisions matters; here the dead weight is tool output."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-014"
+    stem: "A planning assistant holds a 4-hour conversation in which the user and agent made many linked decisions. The history is near the limit and the earlier decisions must stay coherent. Which technique fits?"
+    options:
+      - "Tool search with deferred loading for the older messages."
+      - "Programmatic tool calling to move the conversation into code."
+      - "Compaction that summarizes earlier history while keeping the decisions."
+      - "Context editing that clears every old message past a threshold."
+    correct: [C]
+    explanation: "Compaction summarizes earlier history into a shorter form and fits long conversations where the thread of decisions matters."
+    why_not:
+      A: "Tool search is about keeping large tool catalogs out of context."
+      B: "Programmatic tool calling is for reducing intermediate tool results, not for conversation history."
+      D: "Context editing clears old tool results or thinking blocks; deleting messages would lose the decision thread."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-015"
+    stem: "An agent is connected to about 300 tools, and their definitions take most of the context before any work begins. Which technique addresses this?"
+    options:
+      - "Tool search with deferred loading, so definitions load only when a search finds them."
+      - "Persistent memory that stores a list of the tool names between sessions."
+      - "Compaction that summarizes the tool definitions again after every turn."
+      - "Context editing that clears old tool results more aggressively past a lower threshold."
+    correct: [A]
+    explanation: "Tool search with deferred loading keeps large catalogs out of context until needed, which fits dozens to hundreds of tools."
+    why_not:
+      B: "A list of names does not give Claude the schemas, and the definitions would still be loaded."
+      C: "Compaction summarizes history, and summarizing tool definitions would lose the schemas Claude needs."
+      D: "Old tool results are not what fills the context in this case."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-016"
+    stem: "An agent calls an inventory tool 200 times to compute one total. The model never needs to read the individual results, yet they all pass through its context. Which technique fits?"
+    options:
+      - "Persistent memory that stores each result for the next session."
+      - "Mid-conversation system messages that summarize each result."
+      - "Compaction applied after every tenth tool call."
+      - "Programmatic tool calling, so intermediate results stay out of the context."
+    correct: [D]
+    explanation: "Programmatic tool calling lets Claude call tools from code execution, so intermediate results do not flow through the context. It fits many calls whose intermediate output the model does not need to read."
+    why_not:
+      A: "Storing results durably does not stop them from passing through the context."
+      B: "Writing summaries into the conversation adds tokens and is meant for changing instructions."
+      C: "Compaction handles history after the tokens were already spent."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-017"
+    stem: "An operator must change one behavior rule for an ongoing session on a model that supports it, without invalidating the cached system prompt. Which approach fits?"
+    options:
+      - "Edit the system prompt text so the new rule appears at the top."
+      - "Store the rule in persistent memory and wait for the next session."
+      - "Append a mid-conversation system message carrying the new instruction."
+      - "Start a new session and replay the whole earlier conversation."
+    correct: [C]
+    explanation: "Mid-conversation system messages append an operator instruction to the conversation instead of editing the cached system prompt, so the cache stays valid."
+    why_not:
+      A: "Editing the cached system prompt mid-session is a listed anti-pattern because it invalidates the cache."
+      B: "Memory is read at the start of a session and does not change the current one."
+      D: "Replaying the conversation costs tokens and loses cache reuse."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-018"
+    stem: "An agent is hitting its context limit. A colleague suggests simply moving to the model with the largest window. Why is the guide skeptical of this?"
+    options:
+      - "A larger window can only be used with the Message Batches API."
+      - "A larger window moves the cliff instead of managing what is filling the context."
+      - "Larger windows are not available on any current model."
+      - "Larger windows make the agent stop calling tools altogether."
+    correct: [B]
+    explanation: "The guide calls a bigger window for a context problem a trap: it moves the cliff instead of managing what fills it."
+    why_not:
+      A: "No such restriction is described in the guide."
+      C: "The guide does not claim larger windows are unavailable."
+      D: "Window size has no effect on whether the agent calls tools."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-019"
+    stem: "A code-review agent learns each team's naming and testing conventions, and that knowledge should still be available a week later in a different session. Which technique fits?"
+    options:
+      - "Persistent memory that the agent writes and reads outside the window."
+      - "Compaction that summarizes the conventions into the next prompt."
+      - "Context editing that keeps the conventions inside each session's window."
+      - "Tool search that loads the conventions when a tool is requested."
+    correct: [A]
+    explanation: "Persistent memory fits knowledge that must outlive a session, since the agent writes and reads durable notes outside the window."
+    why_not:
+      B: "Compaction shortens a single conversation and does not carry knowledge to a new session."
+      C: "Context editing works inside a session and clears content rather than preserving it across sessions."
+      D: "Tool search is about loading tool definitions, not storing knowledge."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-020"
+    stem: "Two parallel research workers return conflicting revenue figures for the same company. The supervisor has no rule for this and quotes whichever worker finished first. What is missing?"
+    options:
+      - "A faster model for the workers so that conflicts become less frequent."
+      - "A larger number of workers so the supervisor can count which figure is most common."
+      - "A request that both workers lower their effort to agree more often."
+      - "A defined merge rule for conflicting results, such as reconciling against sources."
+    correct: [D]
+    explanation: "The guide warns about conflicting results from parallel dispatch with no merge rule. The supervisor needs a defined way to reconcile them."
+    why_not:
+      A: "Speed does not resolve disagreeing figures."
+      B: "Voting among more workers adds cost and still has no principled rule."
+      C: "Lower effort does not make conflicting facts consistent."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-021"
+    stem: "A subagent that summarizes support tickets is given only the ticket ID and no ticket text. It fabricates plausible summaries. What is the underlying design issue?"
+    options:
+      - "Over-sharing: the delegation included too much context for the subagent."
+      - "Silent failure: the supervisor misread an empty worker result."
+      - "Approval fatigue: the reviewer approved too many steps without reading."
+      - "Under-sharing: the delegation did not include what the subagent needed for its task."
+    correct: [D]
+    explanation: "Delegation with context isolation can fail by under-sharing, where the subagent guesses. It should receive the inputs its task needs."
+    why_not:
+      A: "The subagent received too little, not too much."
+      B: "The worker returned fabricated content, not an empty result."
+      C: "No approval step is involved in this scenario."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-022"
+    stem: "A 60-step data migration agent fails at step 41 and, on restart, begins again from step 1, repeating about two hours of work. Which practice would have prevented the wasted work?"
+    options:
+      - "Compacting the transcript every ten steps to reduce its size."
+      - "Checkpointing after each completed step, recording what was done and what comes next."
+      - "Running the agent on a model with a larger output budget."
+      - "Splitting the migration across a supervisor and sixty separate workers."
+    correct: [B]
+    explanation: "Checkpointing after each completed step lets a restart resume instead of starting over."
+    why_not:
+      A: "Compaction shrinks context but does not persist progress outside the process."
+      C: "Output budget does not affect whether progress survives a crash."
+      D: "More workers change structure and still need durable state to resume."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-023"
+    stem: "A team is making a long-running agent safe to restart after interruption. Select TWO practices that the guide supports for this."
+    options:
+      - "Record what was done and what comes next after each completed step."
+      - "Rerun the full task from step one after any interruption to be safe."
+      - "Make steps idempotent so a resumed step does not repeat its side effect."
+      - "Move to a larger context window so that a restart rarely loses information."
+      - "Keep all state inside the conversation transcript so one store holds everything."
+    correct: [A, C]
+    explanation: "Checkpointing after each step and idempotent steps are the two supports for resumption described in the guide."
+    why_not:
+      B: "Restarting from scratch is what checkpointing is meant to avoid and it repeats side effects."
+      D: "A bigger window does not make state durable across restarts."
+      E: "The transcript is not a memory system, and it does not outlive the process by itself."
+    source: "1.2 Durable execution and state"
+
+  - id: "g-d1-024"
+    stem: "A research agent near its context ceiling accumulates both stale tool results and findings that must persist after the run. Select TWO techniques that suit these needs."
+    options:
+      - "Restart the agent on every tool call to clear the context."
+      - "Use context editing to clear old tool results past a threshold."
+      - "Switch to a larger window and leave the stale results in place."
+      - "Write findings to persistent memory that sits outside the window."
+      - "Edit the cached system prompt each turn to carry the latest findings."
+    correct: [B, D]
+    explanation: "Context editing removes the dead weight of old tool results, and persistent memory keeps durable findings outside the window."
+    why_not:
+      A: "Restarting on every call discards the progress the agent needs."
+      C: "A bigger window leaves the stale results in place and only moves the cliff."
+      E: "Editing the cached system prompt mid-session invalidates the cache and is a listed anti-pattern."
+    source: "1.4 Context and memory architecture"
+
+  - id: "g-d1-025"
+    stem: "A team writes the contract for hand-offs between a supervisor and its workers. Select TWO items that the contract should specify."
+    options:
+      - "A rule that the supervisor rewrites each worker's answer before use."
+      - "The full conversation history that every worker must receive."
+      - "How a worker reports failure, so the supervisor can tell it from an empty result."
+      - "Which model each worker is allowed to be switched to at runtime."
+      - "What comes back from the worker, including its expected result format."
+    correct: [C, E]
+    explanation: "The guide says to design each hand-off with an explicit contract covering what goes in, what comes back, and how failure is reported."
+    why_not:
+      A: "Rewriting answers is not a contract element and does not address failure reporting."
+      B: "Passing the full history is the over-sharing the guide warns about."
+      D: "Runtime model switching is not part of the hand-off contract described."
+    source: "1.1 Multi-agent orchestration in production"
+
+  - id: "g-d1-026"
+    stem: "A platform team reviews production data for an agent. Select TWO findings that would justify moving it toward a fixed workflow."
+    options:
+      - "Traces show it takes the same few paths on almost every request."
+      - "The agent's context window is larger than its tasks require."
+      - "Quality scores show the fixed paths cannot cope with the variety of real inputs."
+      - "Cost and reliability data show agent prices and agent variance on those same few paths."
+      - "Users have asked for the agent to use a newer framework."
+    correct: [A, D]
+    explanation: "Moving an agent toward a workflow is justified when it takes the same few paths every time and does so at agent prices and variance."
+    why_not:
+      B: "Window size says nothing about whether fixed paths would suffice."
+      C: "That finding points the other way, toward an agent."
+      E: "A framework preference is not production evidence about path variety."
+    source: "1.3 Architecture selection at scale"

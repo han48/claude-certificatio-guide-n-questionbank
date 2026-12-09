@@ -1,0 +1,217 @@
+# Domain 1: Solution Design and Architecture. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 1
+"questions":
+- "id": "d1-001"
+  "stem": "A support team wants answers to product questions grounded in a 300-page manual. Questions are single-turn, and the manual is updated monthly. What is the simplest sufficient architecture?"
+  "options":
+  - "Retrieval over the manual feeding one model call that cites the passages it used"
+  - "An autonomous agent that browses the manual page by page until it finds the answer"
+  - "A model fine-tuned on the manual every month, so the answers always reflect the latest version"
+  - "A multi-agent research system with a planner and three specialist agents for the manual"
+  "correct":
+  - "A"
+  "explanation": "One well-scoped, grounded call meets the requirement, so retrieval plus a single call is the simplest sufficient pattern (A). D and B add autonomy the task doesn't need, with the cost and latency to match. Monthly fine-tuning (C) is heavy, slower to update than re-indexing, and gives no citations."
+- "id": "d1-002"
+  "stem": "Which architecture proposal for an invoice-processing assistant is complete?"
+  "options":
+  - "Email intake and OCR; extraction with the most capable model at high effort; posting straight into the ERP system"
+  - "Email intake and OCR; a multi-agent extraction team with a reviewer agent; posting to the ERP; a launch announcement"
+  - "Intake and OCR; extraction with schema validation; ERP posting with an exceptions queue; evals and corrections fed back"
+  - "Extraction with schema validation; posting to the ERP with an exceptions queue; a dashboard of monthly invoice volume"
+  "correct":
+  - "C"
+  "explanation": "A complete architecture has input, processing, output and a feedback loop that turns evals, user corrections and monitoring into design changes (C). A has no feedback loop. D has no input stage, and a volume dashboard measures activity without feeding quality back. B adds complexity and still has no feedback loop."
+- "id": "d1-003"
+  "stem": "Two designs meet the accuracy target. Design 1 uses the top tier: p95 latency 6 seconds, $0.09 per request. Design 2 routes between the fast and balanced tiers: p95 latency 2 seconds, $0.02 per request. The client's stated constraint is a 3-second p95 SLA at 2 million requests a month. Which design, and why?"
+  "options":
+  - "Design 2, because it meets the latency SLA and the cost pillar at the same accuracy"
+  - "Postpone the decision until a newer model is released, since prices keep falling"
+  - "Run both designs in production indefinitely and let the traffic decide over time"
+  - "Design 1, because the top tier leaves quality headroom for harder requests later on"
+  "correct":
+  - "A"
+  "explanation": "When both options meet accuracy, the stated business constraint decides, and only Design 2 meets the 3-second SLA, at about $40,000 a month against $180,000 (A). D breaks the SLA. C doubles cost and complexity for no reason. B ignores a decision the data already supports."
+- "id": "d1-004"
+  "stem": "A due-diligence system must analyze each target company's financials, legal filings and press coverage. The three analyses are independent, and each needs different tools and sources. Which design fits?"
+  "options":
+  - "One agent doing the three analyses in sequence, finishing each before it starts the next"
+  - "Three separate systems, one per analysis, each delivering its own report to the client"
+  - "One agent holding all the tools for all three analyses, so a single context sees everything"
+  - "An orchestrator with three scoped subagents running in parallel, then a synthesis step"
+  "correct":
+  - "D"
+  "explanation": "Independent subtasks with different tool needs are what justifies decomposition: each subagent gets a narrow toolset and its own context, and the orchestrator merges the results (D). C is capability bloat. A gives up parallelism and mixes three contexts. B skips the synthesis the client actually needs."
+- "id": "d1-005"
+  "stem": "A global retailer's policy assistant covers 14 regions. Each region's policies differ and are owned by different teams. Answers mix rules from different regions. What is the best design change?"
+  "options":
+  - "Fourteen regional agents that negotiate with each other on every question until they agree"
+  - "Ask users to mention their region in each question, and change nothing else in the system"
+  - "Put all 14 regions' policies in every request, so that the model always has the complete set to work from"
+  - "Tag documents with their region and filter retrieval by the user's region before semantic search"
+  "correct":
+  - "D"
+  "explanation": "The data has a clean partition, so filtering on region metadata keeps other regions' rules out of the context (D). A adds coordination machinery to a retrieval problem. C is context stuffing. B leaves the mixed retrieval in place."
+- "id": "enk-001"
+  "stem": "A logistics company must process 25,000 bills of lading every night. Each document needs the same 14 fields extracted, checked against a carrier master table, and any mismatch sent to a clerk. The team proposes an autonomous agent with tools. Which architecture best fits?"
+  "options":
+  - "An autonomous agent that decides, per document, which extraction and validation steps to run and when to stop."
+  - "A workflow: extraction with structured output, deterministic validation against the master table, mismatches routed to the clerk queue, run through the Message Batches API."
+  - "A multi-agent system with one specialized subagent per field and an orchestrator that merges the 14 results."
+  - "One call to the most capable model with the night's documents concatenated into a single long-context request."
+  "correct":
+  - "B"
+  "explanation": "The steps are known in advance and identical for every document, so a workflow with predefined code paths fits. Deterministic validation belongs in code, and the Batch API suits non-urgent volume at 50% of the cost."
+  "why_not":
+    "A": "Over-engineering. An agent adds latency, tokens, and unpredictability to a fixed sequence."
+    "C": "Over-engineering. Fourteen subagents multiply tokens and coordination for a single extraction step."
+    "D": "Lossy shortcut. 25,000 documents will not fit one context, and attention degrades long before the limit."
+- "id": "enk-002"
+  "stem": "A research orchestrator spawns six subagents, one per market segment. The user told the orchestrator early on to exclude companies under $10M revenue and to report in a fixed table format. Subagent reports ignore both instructions. What is the most likely cause and fix?"
+  "options":
+  - "The subagents run on a smaller model. Upgrade every subagent to the orchestrator's model."
+  - "The subagents hit their output limit. Raise max_tokens for each subagent call."
+  - "Subagents do not inherit the orchestrator's conversation. Pass the exclusion rule and the output format explicitly in each subagent's task."
+  - "Add a seventh subagent that filters out small companies and reformats the other reports afterward."
+  "correct":
+  - "C"
+  "explanation": "Each subagent starts with only the context it is given. Constraints the user stated to the orchestrator must be written into every delegated task."
+  "why_not":
+    "A": "Bigger model. No model can follow an instruction it never received."
+    "B": "Wrong trigger. Truncation would cut reports short; it would not drop specific rules."
+    "D": "Watch, don't remove. A cleanup agent compensates for the missing context at extra cost instead of fixing it."
+- "id": "enk-003"
+  "stem": "For which task is an orchestrator-workers multi-agent design LEAST appropriate?"
+  "options":
+  - "Refactoring a module where every change depends on shared type definitions that other changes also edit."
+  - "Surveying the public documentation of 30 independent vendors against the same criteria."
+  - "Due diligence across eight unrelated data rooms, each summarized against a checklist."
+  - "A breadth-first literature search across many sources whose total text exceeds one context window."
+  "correct":
+  - "A"
+  "explanation": "Tightly coupled work where every worker needs the same evolving context loses more to coordination than it gains from parallelism. A single agent fits better."
+  "why_not":
+    "B": "Good fit: independent, parallel, breadth-first work."
+    "C": "Good fit: independent partitions with a shared checklist."
+    "D": "Good fit: the information exceeds one context window and splits cleanly."
+- "id": "enk-004"
+  "stem": "A wealth-management firm wants advisors to ask: 'What is client X's current allocation, and how does it compare with their stated risk profile?' Which division of work is best?"
+  "options":
+  - "Upload monthly statements to a long chat and let Claude compute current allocations from what it remembers."
+  - "Fine-tune a model on all historical client statements so it knows each client's holdings."
+  - "Load every client's portfolio into the system prompt each morning so Claude always has it."
+  - "The portfolio system computes the current allocation through a tool call. Claude retrieves the risk profile and explains the comparison. The advisor owns any recommendation."
+  "correct":
+  - "D"
+  "explanation": "Exact, live figures belong to the system of record. Claude owns the language-shaped comparison. Humans own the consequential recommendation."
+  "why_not":
+    "A": "Lossy shortcut. Statements go stale, and Claude should not own arithmetic on exact figures."
+    "B": "Over-engineering. Fine-tuning does not keep live holdings current and is the wrong tool for facts."
+    "C": "Lossy shortcut. A daily snapshot is stale for live state and wastes context on every client."
+- "id": "enk-005"
+  "stem": "A contract-review assistant launched three months ago. Quality has plateaued, and the team cannot say which failure types are most common. Reviewers fix outputs by hand in the document editor. What is the architecture missing?"
+  "options":
+  - "A model with a larger context window so whole contract families fit in one request."
+  - "A feedback loop that captures reviewer corrections and overrides, labels them, adds them to the eval set, and drives prompt and retrieval changes."
+  - "A second model that re-reviews every output before the human reviewer sees it."
+  - "A longer, more detailed system prompt that lists every clause type the team has seen."
+  "correct":
+  - "B"
+  "explanation": "Without a loop from output back into evaluation, the team cannot measure failures or improve. Reviewer edits are free labeled data."
+  "why_not":
+    "A": "Bigger model. Nothing points to context size as the cause."
+    "C": "Over-engineering. It adds cost without telling anyone what fails."
+    "D": "Prompt guesswork without measurement. It may help or hurt, and nobody would know."
+- "id": "enk-006"
+  "stem": "A claims director says 'we want AI.' Discovery shows handlers spend 40% of their time summarizing medical records, and 30% of claims miss the 5-business-day decision SLA. Which value framing should anchor the design?"
+  "options":
+  - "Transformation, measured by the number of AI features shipped to the claims team this year."
+  - "Cost, measured by keeping monthly model token spend under a fixed budget."
+  - "Efficiency and performance SLA, measured by handler time per claim and the share of claims decided within 5 days."
+  - "Productivity, measured by the number of prompts each handler runs per day."
+  "correct":
+  - "C"
+  "explanation": "The pain is handler time and a missed SLA, so the pillars are efficiency and SLA performance, with metrics the director already reports."
+  "why_not":
+    "A": "Feature count is an output, not business value."
+    "B": "Token spend is a cost input. It says nothing about the claims problem."
+    "D": "Prompt volume measures activity, not outcomes."
+- "id": "enk-007"
+  "stem": "A single prompt reviews a 120-file pull request. Feedback on each file is shallow, and cross-file interface bugs are missed. Which decomposition is best?"
+  "options":
+  - "Per-file local analysis passes, then a separate cross-file integration pass focused on interfaces and data flow."
+  - "A model with a larger context window so all 120 files and their history fit in one review call."
+  - "Add 'be thorough and check cross-file issues' to the prompt and run the same review twice."
+  - "Review only the 20 largest files, since most bugs concentrate in big changes."
+  "correct":
+  - "A"
+  "explanation": "Splitting into focused local passes plus an integration pass avoids diluting attention across 120 files and targets cross-file issues directly."
+  "why_not":
+    "B": "Bigger model. More room does not fix attention spread across one giant prompt."
+    "C": "Prompt emphasis does not change how attention is spent."
+    "D": "Lossy shortcut. Small files can carry the breaking change."
+- "id": "enk-008"
+  "stem": "Which TWO signals justify an agent instead of a workflow?"
+  "options":
+  - "The steps are identical for every input."
+  - "The response must arrive in under one second."
+  - "The number and order of steps depend on what is discovered along the way."
+  - "The environment returns ground truth at each step (tool results, test runs) the model can use to course-correct."
+  - "Auditors require a fixed, documented sequence of steps."
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "Agents fit open-ended problems where the path can't be predicted and the environment provides feedback at each step."
+  "why_not":
+    "A": "Identical steps describe a workflow."
+    "B": "Agent loops add latency, so a tight latency budget argues against them."
+    "E": "A fixed audited sequence is a predefined code path, which is a workflow."
+- "id": "enk-009"
+  "stem": "Campaign copy must be translated into nine languages to a detailed brand style guide with a scoring rubric. Quality matters more than speed. Which pattern fits best?"
+  "options":
+  - "Routing, sending each language to a different model tier based on how common the language is."
+  - "Evaluator-optimizer, with languages processed in parallel: one call translates, another scores against the rubric and requests revisions."
+  - "An autonomous agent that researches each market and decides how to translate the copy."
+  - "One zero-shot call per language to the most capable model, shipped without review."
+  "correct":
+  - "B"
+  "explanation": "Clear evaluation criteria plus measurable gains from iteration is the textbook case for evaluator-optimizer. Independent languages parallelize."
+  "why_not":
+    "A": "Routing addresses varied input types, not quality refinement against a rubric."
+    "C": "Over-engineering. The steps are known."
+    "D": "Bigger model. It skips the rubric check that quality depends on."
+- "id": "enk-010"
+  "stem": "Contact-center agents want suggested answers during live calls, built from a product knowledge base and the caller's current order status, within 2 seconds. Which design fits?"
+  "options":
+  - "One augmented-LLM call: retrieval over the knowledge base plus an order-status tool, a fast model, a cached system prompt, and streaming."
+  - "A multi-agent research system that investigates each question across all internal sources before answering."
+  - "A nightly batch job that pre-generates answers to the most likely questions for every open order."
+  - "Retrieval over a nightly export of order data combined with the knowledge base in one index."
+  "correct":
+  - "A"
+  "explanation": "Augmenting a live interaction calls for the simplest pattern: one call with retrieval and a live tool, tuned for latency."
+  "why_not":
+    "B": "Over-engineering. Multi-agent latency and cost break a 2-second budget."
+    "C": "Pre-generated answers can't reflect the live call or current status."
+    "D": "Retrieval is doing a job live state should own. Order status changes during the day."
+- "id": "ameyamg-q01"
+  "stem": "A commercial insurer receives broker submissions as unstructured emails. The intake process is fixed and well understood: extract the applicant and coverage details from the email, classify the submission into a risk category, then draft an underwriting summary for the assigned underwriter. Each stage consumes the output of the previous one, and the stages never change. Which architectural pattern is BEST suited to this process?"
+  "options":
+  - "A prompt-chaining workflow in which each stage's output is passed as input to the next stage"
+  - "An autonomous agent that is given the email and a set of tools and decides its own sequence of actions"
+  - "A parallelization workflow that runs all three stages concurrently and aggregates the results"
+  - "An evaluator-optimizer loop that regenerates the underwriting summary until a quality rubric passes"
+  "correct":
+  - "A"
+  "explanation": "The task decomposes into known, sequential stages with clear handoffs (extract, classify, draft), which is exactly the shape prompt chaining is built for, and keeping the control flow in code makes each step loggable and testable. An agent pays for autonomy the process does not need, since the path is fully enumerable in advance. Parallelization requires independent sub-tasks, but each stage here depends on the previous stage's output, so the stages cannot run concurrently. An evaluator-optimizer loop addresses unreliable single-pass quality on a verifiable output, which is not the problem described."
+- "id": "ameyamg-q02"
+  "stem": "An insurance platform team is debating whether a new claims-research capability should be built as an autonomous agent rather than a workflow. Which TWO conditions must BOTH be true before the agentic pattern is the justified choice? (Select TWO.)"
+  "options":
+  - "The team wants the lowest possible token cost per request"
+  - "The sequence of steps genuinely cannot be enumerated in advance"
+  - "The system must meet a strict sub-second latency target"
+  - "The cost of an occasional unexpected output is acceptable and recoverable"
+  - "The work involves reading a very large number of documents"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "An agent is justified only when two conditions hold together: the path through the work cannot be written down ahead of time, and the consequences of a surprising output are tolerable and recoverable. If either fails, a workflow is the safer, cheaper, more observable choice. Minimizing token cost and strict latency targets actually argue against agents, whose iterative multi-turn runs are typically the most expensive and the least time-bounded. A large document count by itself suggests parallelization across independent units, not autonomy."

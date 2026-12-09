@@ -1,0 +1,229 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "An agent returns a wrong total in a report. Engineers argue about whether to edit the prompt, the tool, or the data. What should they do first, according to the guide?"
+    options:
+      - "Add more examples to the prompt until the reported totals finally match."
+      - "Replace the tool with a newer version and see whether the totals improve."
+      - "Rewrite the prompt first, since the model is the most likely source of the error."
+      - "Isolate where the failure originates: model output, agent harness, a tool, or the data."
+    correct: [D]
+    explanation: "Complex failure diagnosis starts by isolating the origin among model output, the harness (loop, hooks, state), a tool, or the data."
+    why_not:
+      A: "Examples are a prompt change that may not address a data or harness fault."
+      B: "Swapping the tool is a guess without evidence of origin."
+      C: "Assuming the model is the source skips the other three origins."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-002"
+    stem: "A 15-turn agent session ends with a wrong action at turn 15. Reading only turn 15 shows nothing odd. Which technique does the guide recommend for multi-turn failures?"
+    options:
+      - "Re-run turn 15 alone with a different temperature."
+      - "Shorten the session limit to ten turns."
+      - "Find the first turn where the trace diverges from a good run."
+      - "Ask the model to explain its final action in a follow-up."
+    correct: [C]
+    explanation: "In multi-turn failures the visible failure is often several turns after the cause, so you look for the first turn at which the trace diverges from a good run."
+    why_not:
+      A: "Rerunning the last turn ignores the earlier cause."
+      B: "A turn limit hides the problem without diagnosing it."
+      D: "A post-hoc explanation is not evidence of where the trace diverged."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-003"
+    stem: "A multi-agent system produces a wrong final answer. The supervisor's log shows a worker returned correct data, yet the final answer contradicts it. What does the guide tell you to check?"
+    options:
+      - "The size of the supervisor's context window and how full it was at that point."
+      - "Each hand-off: did the worker fail, or did the supervisor misread its result?"
+      - "The worker's model version, because it produced the data in the first place."
+      - "The network latency between the agents and the time each message took."
+    correct: [B]
+    explanation: "For multi-agent failures the guide says to check each hand-off, determining whether the worker failed or the supervisor misread its result."
+    why_not:
+      A: "Window size is not indicated by the evidence."
+      C: "The worker's output was already correct."
+      D: "Latency does not explain a contradicted result."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-004"
+    stem: "A tool-using agent fails roughly one run in twenty on a given input. An engineer has run it three times, all successfully. How many runs does the guide suggest are needed to even see a 1-in-20 failure?"
+    options:
+      - "Twenty or more runs of the same input."
+      - "Three runs, since that is already enough to confirm it passes."
+      - "Two runs, because that proves it is not systematic."
+      - "Five runs, because that gives majority agreement."
+    correct: [A]
+    explanation: "Non-deterministic failures should be reproduced with several runs of the same input; a 1-in-20 failure needs 20+ runs to see."
+    why_not:
+      B: "Three passes do not show the failure is gone."
+      C: "Two runs says nothing about a rare failure."
+      D: "Five runs can easily miss a 5% failure."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-005"
+    stem: "A developer tests a suspected fix once, sees the intermittent bug fail to appear, and declares it resolved. Which trap from the guide is this?"
+    options:
+      - "The bigger window."
+      - "The untested fallback."
+      - "The one-run conclusion."
+      - "The prompt boundary."
+    correct: [C]
+    explanation: "Concluding from one run of a non-deterministic failure is the one-run-conclusion trap; such failures need repeated runs."
+    why_not:
+      A: "Bigger-window is about managing context by enlarging it."
+      B: "Untested-fallback concerns missing feature parity."
+      D: "Prompt-as-boundary is about relying on a prompt warning for security."
+    source: "The ten trap answers"
+
+  - id: "g-d4-006"
+    stem: "A summarization feature starts returning `stop_reason: \"refusal\"` for some documents. A teammate proposes raising the effort level and retrying. What does the guide suggest checking first?"
+    options:
+      - "The tenant's billing plan and spend cap, since they could limit output."
+      - "The time of day at which the requests are sent, and the traffic at that time."
+      - "The number of tools registered for the agent and how long their descriptions are."
+      - "The `stop_details` category and what in the input triggers the refusal."
+    correct: [D]
+    explanation: "Refusals are a failure class of their own, with a category in `stop_details`. Look for what in the input triggers them before changing anything else."
+    why_not:
+      A: "Billing plans do not cause refusals."
+      B: "Request time does not explain a content-based decline."
+      C: "The number of tools is unrelated to the decline."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-007"
+    stem: "An agent using a server-side tool returns a response with `stop_reason: \"pause_turn\"`. What is the correct handling?"
+    options:
+      - "Send the response back as it is so the turn continues."
+      - "Raise an exception and mark the task as failed."
+      - "Switch to a fallback model immediately."
+      - "Discard the response and start the request over."
+    correct: [A]
+    explanation: "A paused server-tool loop is not an error. Send the response back as it is and the turn continues."
+    why_not:
+      B: "Treating `pause_turn` as an error is a named anti-pattern."
+      C: "Nothing has failed that would justify a fallback."
+      D: "Restarting wastes the progress already made."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-008"
+    stem: "An agent loop crashes intermittently, and logs show it throws whenever a response ends with `pause_turn`. It never throws for `end_turn`. What is the likely defect?"
+    options:
+      - "The tool definitions are too long for the context."
+      - "The API is rate limiting the loop with an unusual status."
+      - "The harness treats a pause as a failure instead of resuming the turn."
+      - "The model is returning malformed responses for long tasks."
+    correct: [C]
+    explanation: "A `pause_turn` is not an error, so a harness that raises on it is wrongly handling a normal state. The turn should continue after the response is sent back."
+    why_not:
+      A: "Tool length does not explain failures keyed to one stop reason."
+      B: "A rate limit would arrive as a 429, not as a `pause_turn` stop."
+      D: "The responses are valid; the harness misreads one stop reason."
+    source: "4.1 Complex failure diagnosis"
+
+  - id: "g-d4-009"
+    stem: "Support quality dropped 25 minutes after a release. As an incident begins, what should triage establish?"
+    options:
+      - "Which engineer shipped the change, so that they can be named in the postmortem."
+      - "Whether the model vendor should be replaced with a different provider for good."
+      - "The long-term architecture changes that would have prevented the incident altogether."
+      - "The scope (models, tenants, features), the severity, and the change that preceded it."
+    correct: [D]
+    explanation: "Triage covers scope (which models, tenants, features), severity, and the change that preceded it."
+    why_not:
+      A: "Postmortems are blameless."
+      B: "A vendor decision is premature during triage."
+      C: "Architecture work belongs to the learning phase."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-010"
+    stem: "A bad prompt release is clearly correlated with a quality regression, but its exact mechanism is unknown. A previous prompt version exists. What does the guide say to do?"
+    options:
+      - "Wait for a full day of data before deciding."
+      - "Roll back the prompt, restoring service before root-causing."
+      - "Add a new prompt patch on top of the current version."
+      - "Keep investigating in production until the mechanism is understood."
+    correct: [B]
+    explanation: "During an incident, mitigate first: roll back the prompt or model version and restore service before root-causing."
+    why_not:
+      A: "Waiting leaves users on a known-bad version."
+      C: "Fixing forward during an outage when a rollback exists is a listed anti-pattern."
+      D: "Debugging in production prolongs the outage."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-011"
+    stem: "During an outage the team has mitigated the problem. Which step in the guide's sequence comes next, before the postmortem?"
+    options:
+      - "Communicate status to users and stakeholders, with honest scope."
+      - "Close the incident without further notice."
+      - "Promote the incident's responder to a new on-call tier."
+      - "Delete the affected traces to protect customer privacy."
+    correct: [A]
+    explanation: "The incident sequence is triage, mitigate, communicate, and learn. Communication gives users and stakeholders status with honest scope."
+    why_not:
+      B: "Skipping communication omits a required step."
+      C: "Role changes are not part of the response sequence."
+      D: "Deleting traces would remove the evidence needed for learning."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-012"
+    stem: "A team's postmortem blames an unclear instruction and ends with a note to 'be more careful with prompts'. Why does the guide consider this insufficient?"
+    options:
+      - "Postmortems are only needed for outages lasting more than a day."
+      - "It has no concrete outputs such as a regression eval case and monitoring coverage."
+      - "Postmortems should never mention prompts."
+      - "A postmortem is not allowed to be blameless."
+    correct: [B]
+    explanation: "A blameless postmortem's outputs are concrete: a regression eval case, monitoring coverage that would have caught it sooner, and process fixes. Otherwise it is likely to recur unnoticed."
+    why_not:
+      A: "The guide does not set a duration threshold."
+      C: "Prompts can and should be discussed where relevant."
+      D: "Postmortems are supposed to be blameless."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-013"
+    stem: "An incident was caused by a retrieval filter bug. The fix was deployed and the ticket closed. Six weeks later the same bug returns after a refactor, and nobody notices for days. Which learning-loop output was missing?"
+    options:
+      - "A switch to a larger model for the retrieval step of the pipeline."
+      - "A larger on-call rotation during the weeks in which refactors are merged."
+      - "A rule that refactors in the retrieval code require three separate approvals."
+      - "A regression eval case for the failure and a monitor that would catch it sooner."
+    correct: [D]
+    explanation: "An incident that does not become an eval case and a monitor is likely to recur unnoticed."
+    why_not:
+      A: "Model size is unrelated to a filter bug."
+      B: "Staffing does not detect a recurring regression."
+      C: "Extra approvals do not provide detection."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-014"
+    stem: "After an outage, a team lists the outputs of its blameless postmortem. Select TWO that the guide names as concrete outputs."
+    options:
+      - "A written warning to the engineer who shipped the change."
+      - "A replacement of the model vendor."
+      - "A new regression eval case for the failure."
+      - "A pause on all releases for the next quarter."
+      - "Monitoring coverage that would have caught it sooner."
+    correct: [C, E]
+    explanation: "The guide names a regression eval case, monitoring coverage, and fixes to the process that let it ship as the postmortem outputs."
+    why_not:
+      A: "Postmortems are blameless."
+      B: "Vendor replacement is not listed and does not follow from the incident."
+      D: "A blanket freeze is not a named output and does not add coverage."
+    source: "4.2 Incident response and learning loops"
+
+  - id: "g-d4-015"
+    stem: "A quality regression appears right after a prompt release, and a rollback is available. Select TWO actions that fit the first moves of the guide's response sequence."
+    options:
+      - "Ship a second prompt edit on top of the first to fix forward."
+      - "Triage the scope, severity, and the change that preceded the regression."
+      - "Roll back the prompt version to restore service."
+      - "Spend the first hours tracing the precise root cause in production."
+      - "Hold the incident until the weekly review meeting."
+    correct: [B, C]
+    explanation: "Triage and mitigation by rollback come first. Restore service before root-causing."
+    why_not:
+      A: "Fixing forward when a rollback exists is a listed anti-pattern."
+      D: "Root-causing first delays service restoration."
+      E: "Waiting for a weekly meeting leaves users affected."
+    source: "4.2 Incident response and learning loops"

@@ -1,0 +1,35 @@
+# Domain 4: Advanced Debugging and Incident Response. Source: preporato/claude-certification-guide (MIT)
+"domain": 4
+"questions":
+- "id": "d4-016"
+  "stem": "A user reports that the writing agent deleted one of their drafts without asking. An engineer replays the conversation once, the agent behaves correctly, and the ticket is closed as \"cannot reproduce\". What should have happened instead?"
+  "options":
+  - "Raise the agent's effort level for every request, since a deletion without asking suggests the model rushed its plan"
+  - "Replay the same input many times, measure how often the failure occurs, and compare failing runs with passing ones"
+  - "Add a line to the system prompt telling the agent never to delete drafts, and then close the ticket as resolved"
+  - "Ask the user to record their screen the next time it happens, so the team has proof of the behavior they reported"
+  "correct":
+  - "B"
+  "explanation": "Non-deterministic failures need repeated runs: a 1-in-20 failure looks fine on one replay, and comparing failing and passing traces shows where they diverge (B). More effort (A) and a prompt line (C) change the system before anyone knows the cause, and waiting for a recording (D) leaves a destructive bug live."
+- "id": "d4-017"
+  "stem": "An order agent told a customer that their order had shipped, but it hadn't. The trace shows the shipping tool returned `{\"status\": \"pending\"}`, and the tool wrapper turned every HTTP 2xx response into the string \"success\" before passing it to the model. Where does the failure originate?"
+  "options":
+  - "In the model output: the model misread the tool result, so the prompt should tell it to read each status field"
+  - "In the agent harness: the wrapper discards the real status, so it should pass the tool's actual result through"
+  - "In the data: the shipping system returned a status that was wrong, so the shipping team should fix its records"
+  - "In the model choice: a more capable model would have doubted the result, so the agent should move to a larger one"
+  "correct":
+  - "B"
+  "explanation": "The model answered correctly from what it was given; the wrapper in the harness replaced \"pending\" with \"success\" (B). Prompting the model (A) or changing models (D) can't recover information the harness threw away, and the shipping data (C) was accurate."
+- "id": "d4-018"
+  "stem": "A model update changed how the assistant answers medical-billing questions: for two days it refused many legitimate requests before anyone noticed. Which TWO postmortem outputs most reduce the chance of a repeat?"
+  "options":
+  - "Send a reminder to every team asking them to watch closely for problems after future updates"
+  - "Record which engineer approved the model update, so that the approval process has a clear owner"
+  - "Pin the assistant to the old model version permanently, so that its behavior never changes again"
+  - "Add a refusal-rate monitor per route, with an alert when it shifts after a version change"
+  - "Add the refused conversations to the regression suite that runs before every model migration"
+  "correct":
+  - "D"
+  - "E"
+  "explanation": "Learning loops turn an incident into coverage: a regression case catches the same failure before the next migration (E), and a monitor catches a new one within minutes instead of days (D). Naming an engineer (B) is the opposite of a blameless postmortem, reminders (A) don't change the system, and permanent pinning (C) only postpones the migration until the old model is retired."

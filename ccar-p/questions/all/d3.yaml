@@ -1,0 +1,255 @@
+# Domain 3: Integration. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 3
+"questions":
+- "id": "d3-010"
+  "stem": "A procurement agent must get quotes from a supplier's own AI agent, which runs on the supplier's systems with its own tools, policies and reasoning. Which integration mechanism fits?"
+  "options":
+  - "Agent-to-agent delegation over a defined protocol, with request and response contracts and auth"
+  - "A shared system prompt that both companies edit, so the two agents follow the same instructions"
+  - "A direct API call to Claude with the supplier's price list pasted into the prompt for each quote"
+  - "An MCP server that gives your agent direct access to the supplier's database of current prices"
+  "correct":
+  - "A"
+  "explanation": "Two autonomous systems with separate owners, tools and policies call for delegation between agents, with contracts and isolation so either side can fail independently (A). D bypasses the supplier's agent and policies and assumes access you won't get. C works only if you already have current prices, which is what you're asking for. B merges two organizations' control into one prompt."
+- "id": "d3-011"
+  "stem": "One internal app sends support tickets to Claude for tagging. One team owns it, and no reuse is planned. A platform engineer proposes building an MCP server first. What is the right assessment?"
+  "options":
+  - "Use a direct API integration now, and revisit MCP if other surfaces later need the capability"
+  - "Build the MCP server now, since every integration should go through MCP as a matter of standard"
+  - "Fine-tune a tagging model instead, so the app no longer needs to call Claude at all"
+  - "Use agent-to-agent delegation between the ticketing app and a dedicated tagging agent"
+  "correct":
+  - "A"
+  "explanation": "MCP pays off when one capability serves many clients or surfaces, and one app with one owner is the direct-API case (A). B adds maintenance for a benefit that doesn't exist yet. D adds autonomous-system machinery to a single call. C skips a simpler option that works."
+- "id": "d3-012"
+  "stem": "Which TWO observations are signs of capability bloat in a production agent? (Select TWO)"
+  "options":
+  - "Tool descriptions state when not to use each tool"
+  - "The reporting agent uses read-only credentials for the databases it queries"
+  - "It exposes 45 tools, and invocation logs show only 9 ever used"
+  - "Two tools have overlapping descriptions, and both plausibly handle 'find a customer'"
+  - "Each subagent's tools are scoped to the single responsibility it has in the system"
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "Unused tools that ship with every request (C) and overlapping tools that blur selection (D) are classic signs of bloat. Scoped toolsets (E), read-only credentials for a read-only job (B) and boundary statements in descriptions (A) are the cure."
+- "id": "d3-013"
+  "stem": "An agent connects to six MCP servers exposing 300 tools, and every request front-loads all of their definitions. Tool selection is poor and costs are high. What is the best fix?"
+  "options":
+  - "Move to a model with a larger context window, so that all 300 definitions fit comfortably"
+  - "Shorten every tool description to a single line, so the definitions take up fewer tokens"
+  - "Add more examples to the system prompt showing which tool to pick for each of the common kinds of request"
+  - "Load tool definitions on demand, such as with tool search, and give each agent only the servers it needs"
+  "correct":
+  - "D"
+  "explanation": "Loading tools as the agent narrows in cuts tokens and improves selection accuracy, and scoping servers per responsibility removes tools that never belonged (D). A bigger window (A) holds the same noise. One-line descriptions (B) make selection worse. Examples (C) add tokens without reducing the tool count."
+- "id": "d3-014"
+  "stem": "A company assistant answers questions over the document store using a service account that can read every folder, including HR and legal. A contractor asked about salaries and got an answer. What is the root fix?"
+  "options":
+  - "Add a system-prompt rule, 'Never discuss salaries', and repeat it at the start of each turn"
+  - "Run retrieval and tools with the calling user's identity and permissions, and log each access"
+  - "Remove the HR documents from the index, so that the assistant can no longer retrieve them"
+  - "Filter out any response that contains the word 'salary' before it reaches the contractor's screen"
+  "correct":
+  - "B"
+  "explanation": "The shared over-privileged account erased per-user authorization and made every access unattributable, so the fix is acting as the caller (B). A is a probabilistic patch, C breaks legitimate HR use, and D is easy to get around and blocks legitimate answers."
+- "id": "d3-015"
+  "stem": "Engineers search an internal knowledge base with exact error codes such as 'E-4031.' Semantic search returns conceptually similar documents about other errors. What is the best fix?"
+  "options":
+  - "A larger embedding model, which captures the meaning of each individual error code more precisely"
+  - "Retrieve more chunks per query, so that the right document is more likely to be included"
+  - "Hybrid search: keyword matching for exact identifiers plus semantic search, then re-ranking"
+  - "Fine-tune the generation model on the error codes, so that it recognizes each one on sight"
+  "correct":
+  - "C"
+  "explanation": "Exact identifiers such as error codes and SKUs need keyword matching, which hybrid search adds alongside semantic retrieval (C). Better embeddings (A) still treat codes as fuzzy meaning. More chunks (B) add noise. The generation model (D) can't fix documents that were never retrieved."
+- "id": "enk-019"
+  "stem": "An internal agent connects to seven MCP servers exposing 52 tools. It picks the wrong tool 18% of the time, and tool definitions use about 30,000 tokens per request. What is the best change?"
+  "options":
+  - "Move to a more capable model that handles large tool catalogs better."
+  - "Add 'choose tools carefully and read every description' to the system prompt."
+  - "Scope each agent's tools to its task (route to sub-agents with small tool sets) and load rarely used tools on demand through tool search."
+  - "Log every wrong tool selection and review the logs weekly with the team."
+  "correct":
+  - "C"
+  "explanation": "Capability bloat hurts selection accuracy and burns context. Fewer, task-scoped tools plus on-demand discovery fix both."
+  "why_not":
+    "A": "Bigger model. The catalog itself is the problem."
+    "B": "Prompt emphasis does not shrink the catalog or the token cost."
+    "D": "Watch, don't remove. It measures the problem without fixing it."
+- "id": "enk-020"
+  "stem": "A CRM MCP server authenticates with one service account. The agent passes a user_email argument, taken from what the user typed in chat, to decide whose records to return. What is the core gap and fix?"
+  "options":
+  - "Authorization rests on model-supplied identity. Authenticate users through SSO, call the CRM with a per-user delegated token bound to the session, and authorize server-side."
+  - "Add to the system prompt that the agent must only access records belonging to the current user."
+  - "Encrypt the user_email argument in transit between the agent and the MCP server."
+  - "Log every CRM call with the user_email value for a monthly access review."
+  "correct":
+  - "A"
+  "explanation": "Identity must come from authentication, not from text the model can be talked into changing. The downstream system enforces access per user."
+  "why_not":
+    "B": "Prompt as policy. A prompt injection or a lie in chat bypasses it."
+    "C": "Transport encryption is irrelevant. The value itself is untrusted."
+    "D": "Watch, don't remove. The breach still happens."
+- "id": "enk-021"
+  "stem": "Reviewing a remote MCP server design, which TWO findings are security gaps?"
+  "options":
+  - "The server forwards whatever token the client sends straight to the downstream API (token passthrough)."
+  - "The server checks that each token was issued for it before using it."
+  - "The server holds read-write admin credentials although it only exposes read-only tools."
+  - "The server uses OAuth with PKCE to authorize users."
+  - "Tool responses include only the fields each task needs."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Token passthrough breaks audience validation and enables confused-deputy attacks. Over-privileged credentials violate least privilege."
+  "why_not":
+    "B": "Audience validation is a required control."
+    "D": "OAuth with PKCE is the recommended authorization flow."
+    "E": "Data minimization is good practice."
+- "id": "enk-022"
+  "stem": "A customer chat has a full-response p95 latency of 9 s against a 4 s SLA. Accuracy is 94% against a 90% target. It uses a large model at high effort and sends the top 20 retrieved chunks. Which approach best resolves this?"
+  "options":
+  - "Move the chat to the Message Batches API to cut cost and free capacity."
+  - "Evaluate a faster model or lower effort, and reranked top-5 chunks, on the eval set. Adopt the configuration that meets 4 s with at least 90% accuracy."
+  - "Remove retrieval so the model answers from its own knowledge more quickly."
+  - "Turn on streaming and report the SLA as met based on time to first token."
+  "correct":
+  - "B"
+  "explanation": "There is accuracy headroom to trade for latency. Candidate configurations are compared on the eval set and the decision is justified with numbers."
+  "why_not":
+    "A": "Batch is asynchronous. It makes chat slower."
+    "C": "Lossy shortcut. Accuracy would collapse below target."
+    "D": "Streaming improves perceived latency only. The SLA is on the full response."
+- "id": "enk-023"
+  "stem": "A multi-agent system in production gives occasional wrong answers that the team cannot reproduce. Logs capture only the final answer. Which monitoring strategy fits?"
+  "options":
+  - "Keep final-answer logs for two years instead of 30 days so more examples accumulate."
+  - "Upgrade every agent to a more capable model to reduce the error rate."
+  - "Add a feedback button and investigate only conversations users report."
+  - "Distributed tracing with one request ID across orchestrator and subagents, capturing prompt versions, retrieved context, tool calls and results, tokens, and latency, with PII redacted and sampled traces scored by an LLM judge."
+  "correct":
+  - "D"
+  "explanation": "Agent failures happen in intermediate steps. End-to-end traces make them reproducible and measurable at scale."
+  "why_not":
+    "A": "More of the same logs still hide the steps that failed."
+    "B": "Bigger model without a diagnosis."
+    "C": "Users report a fraction of failures, and the traces still won't exist."
+- "id": "enk-024"
+  "stem": "A RAG system over equipment manuals uses fixed 500-token chunks. Tables and multi-step procedures are split mid-step, and answers skip steps. What is the best fix?"
+  "options":
+  - "Raise top-k from 5 to 50 so all pieces of a procedure are likely retrieved."
+  - "Use a larger model that can infer the missing steps from partial chunks."
+  - "Chunk on section and heading boundaries, keep tables and procedures intact, and store the heading path as metadata and chunk context."
+  - "Shrink chunks to 100 tokens so retrieval is more precise."
+  "correct":
+  - "C"
+  "explanation": "Structure-aware chunking keeps semantic units together, and heading context improves retrieval and grounding."
+  "why_not":
+    "A": "Lossy shortcut in reverse: it floods context with noise and cost without restoring order."
+    "B": "Bigger model. It would guess missing steps, which is hallucination."
+    "D": "Smaller chunks fragment procedures further."
+- "id": "enk-025"
+  "stem": "Technicians search with part numbers such as 'XR-7741-B' and error codes. Embedding-only retrieval returns similar but wrong parts. Which change fits the query pattern?"
+  "options":
+  - "Add keyword (BM25) retrieval in a hybrid setup with exact-match filters on identifiers, then rerank."
+  - "Switch to a larger embedding model so identifiers are encoded more precisely."
+  - "Increase chunk size so each chunk covers more part numbers."
+  - "Instruct the model to double-check that part numbers match before answering."
+  "correct":
+  - "A"
+  "explanation": "Exact identifiers are a lexical match problem. Hybrid retrieval with keyword search and filters finds them; embeddings capture meaning, not exact strings."
+  "why_not":
+    "B": "Bigger model. Semantic similarity still blurs near-identical codes."
+    "C": "Larger chunks dilute relevance."
+    "D": "Prompt as policy. The model can't verify what retrieval never returned."
+- "id": "enk-026"
+  "stem": "Managers ask questions like 'What were Q3 sales by region for product line X?' The data lives in a sales data warehouse. Which retrieval strategy fits?"
+  "options":
+  - "Embed every warehouse row in a vector database and retrieve the top-k most similar rows."
+  - "Give Claude a read-only, parameterized query tool (or validated text-to-SQL) against the warehouse."
+  - "Export the full warehouse into the context window on each request."
+  - "Summarize the warehouse nightly into narrative documents and retrieve those with RAG."
+  "correct":
+  - "B"
+  "explanation": "Structured, aggregatable data calls for a query engine. Similarity search can't sum or group rows correctly."
+  "why_not":
+    "A": "Vector similarity can't compute aggregates."
+    "C": "Lossy and impossible at warehouse scale."
+    "D": "Pre-summaries go stale and can't answer arbitrary slices."
+- "id": "enk-027"
+  "stem": "A fixed back-end pipeline calls one internal pricing service at a known step. No other client needs it. The team wants to wrap the service as an MCP server first. What do you recommend?"
+  "options":
+  - "Build the MCP server now so other teams can reuse it later."
+  - "Use an agent-to-agent protocol so the pricing service can negotiate with the pipeline."
+  - "Call the pricing API directly from the pipeline code."
+  - "Package the pricing logic as an Agent Skill that Claude loads when needed."
+  "correct":
+  - "C"
+  "explanation": "A deterministic call at a known step in code is a plain API integration. MCP pays off when many clients or models need to discover the capability."
+  "why_not":
+    "A": "Over-engineering for a speculative future need."
+    "B": "A2A is for independent agents, not a deterministic service call."
+    "D": "Moves a deterministic step into model judgment for no benefit."
+- "id": "enk-028"
+  "stem": "A company wants its data platform usable from Claude Desktop, Claude Code, and three custom agents built by different teams. Which integration fits?"
+  "options":
+  - "Each team writes its own tool definitions and API wrapper inside its own app."
+  - "An agent-to-agent protocol between every client and a new data-platform agent."
+  - "Nightly CSV exports that each team uploads to its tool of choice."
+  - "One remote MCP server with OAuth that exposes the platform's tools and resources to every MCP client."
+  "correct":
+  - "D"
+  "explanation": "MCP standardizes one integration for many clients. Build it once and every MCP-capable host reuses it with consistent auth."
+  "why_not":
+    "A": "Duplicated integrations drift and multiply security review."
+    "B": "Over-engineering. No independent agent needs to negotiate here."
+    "C": "Stale data and no access control."
+- "id": "enk-029"
+  "stem": "A supplier's inventory agent and a retailer's procurement agent, built by different companies on different stacks, must negotiate stock reservations. Each owns its tools, state, and policies. Which mechanism fits?"
+  "options":
+  - "An agent-to-agent protocol with a defined task contract between the two agents."
+  - "Expose the supplier's inventory database to the retailer's agent through an MCP server."
+  - "Merge both agents into one multi-agent system run by the retailer."
+  - "Exchange emails between the companies and have Claude parse them on each side."
+  "correct":
+  - "A"
+  "explanation": "Independent agents across organizational boundaries need a peer protocol that keeps each side's tools and policies private."
+  "why_not":
+    "B": "Hands another company direct data access and bypasses the supplier's own policies."
+    "C": "Neither company will hand over its agent, data, and policies."
+    "D": "Unstructured and unreliable for transactional commitments."
+- "id": "enk-030"
+  "stem": "An agent can call any of 400 internal API endpoints. Loading every schema costs about 150,000 tokens per request, and most tasks touch three or four endpoints. Which strategy fits?"
+  "options":
+  - "Load all 400 schemas on every request and rely on prompt caching to absorb the cost."
+  - "Progressive discovery: let the agent search or list endpoints and load only the schemas a task needs."
+  - "Permanently cut the catalog to the 20 most-used endpoints."
+  - "Switch to the model with the largest context window so all schemas fit comfortably."
+  "correct":
+  - "B"
+  "explanation": "A large catalog with sparse use per task favors progressive discovery. Context stays small and selection stays accurate."
+  "why_not":
+    "A": "Monolithic context. Caching helps cost, but attention and selection still suffer."
+    "C": "Lossy shortcut. Real tasks need the long tail."
+    "D": "Bigger model. It does not fix selection across 400 tools."
+- "id": "ameyamg-q05"
+  "stem": "A law firm chunks contracts into fixed 500-token segments with no overlap for a clause-analysis assistant. Attorneys notice that answers about indemnification obligations are frequently based on clauses that are cut off mid-sentence at chunk boundaries. What should the team do FIRST?"
+  "options":
+  - "Increase the retrieval top-k so more fragments of each clause are returned together"
+  - "Use clause-aware boundaries, with measured overlap or parent-context retrieval where needed, and validate that complete clauses are available for answering"
+  - "Replace the embedding model with one trained specifically on legal text"
+  - "Instruct the generation model to disregard incomplete sentences in the retrieved context"
+  "correct":
+  - "B"
+  "explanation": "Repair the representation before tuning retrieval: preserve clause boundaries where they fit and provide sufficient overlap or parent context for longer clauses. Overlap reduces boundary loss but must be validated against actual clause lengths; an arbitrary fixed overlap cannot guarantee every clause is intact. More top-k fragments need not be adjacent, changing embeddings does not restore missing text, and ignoring partial clauses discards relevant evidence."
+- "id": "ameyamg-q06"
+  "stem": "A law firm wants Claude-based applications to access its document management, matter management, and conflict-check systems. Several internal teams will build their own assistants on different surfaces, and the firm wants the integrations built once and maintained separately from each team's orchestration code. Which integration mechanism is BEST?"
+  "options":
+  - "Build MCP servers for each internal system so any MCP-compatible client can reuse them through a standard protocol"
+  - "Have each team implement its own direct tool-use functions against each system's REST API"
+  - "Wrap each system in a command-line utility that agents invoke through a shell"
+  - "Stand up a single gateway agent that the other teams' applications query in natural language"
+  "correct":
+  - "A"
+  "explanation": "MCP is a standard protocol for connecting models to tools and data sources, and its core payoff is exactly this situation: integrations built once, kept separate from orchestration, and reused across multiple MCP-compatible clients. Per-team direct tool definitions duplicate the integration work and drift apart over time. CLI wrappers presume every consuming application runs agents with shell execution, which is not a sound assumption for a shared multi-team service layer. A natural-language gateway agent inserts an unnecessary reasoning layer, with its own failure modes, in front of what are deterministic system calls."

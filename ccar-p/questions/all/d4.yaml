@@ -1,0 +1,220 @@
+# Domain 4: Evaluation, Testing, and Optimization. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 4
+"questions":
+- "id": "d4-016"
+  "stem": "A contract-extraction service has three complaints: wrong values, slow responses at peak hours, and a rising monthly bill. Which THREE metrics should the monitoring plan track? (Select THREE)"
+  "options":
+  - "Average response length"
+  - "p95 and p99 latency"
+  - "Field-level accuracy against a labeled dataset"
+  - "Number of prompt revisions per month"
+  - "Cost per document and tokens per task"
+  "correct":
+  - "B"
+  - "C"
+  - "E"
+  "explanation": "Each complaint maps to a metric: wrong values to accuracy (C), slowness to tail latency (B), and the bill to cost per unit of work (E). Prompt revision counts (D) and response length (A) measure activity, and neither shows whether the complaints are fixed."
+- "id": "d4-017"
+  "stem": "A team tuned its prompt against the same 200 examples it uses to report accuracy. Testing shows 98%, and production shows 84%. What went wrong, and what is the fix?"
+  "options":
+  - "The model is too small for the variety in production, so the system should move up a tier"
+  - "Production traffic is lower quality than the test examples, so it should be filtered before the model sees it"
+  - "The eval set leaked into tuning; tune on a development set and report on a held-out set like production"
+  - "200 examples is too few to be reliable, so the team should add 20 more of the same kind"
+  "correct":
+  - "C"
+  "explanation": "Tuning against the test set overfits to it, so the score stops predicting production (C). B blames the data the system has to handle. A changes the model without fixing the measurement. D keeps the same leak with a slightly bigger set."
+- "id": "d4-018"
+  "stem": "A team wants to ship a new prompt, new retrieval settings and a tier change together, because 'it felt better in 15 spot checks.' What is the correct approach?"
+  "options":
+  - "Ask the stakeholders which version they prefer after a short demo of both versions"
+  - "Run 15 more spot checks with a different reviewer to confirm the first impression"
+  - "Test one variable at a time, with a metric and sample size set in advance, and ship on a significant result"
+  - "Ship all three changes together, since the spot checks were positive and it saves a release"
+  "correct":
+  - "C"
+  "explanation": "A clean experiment changes one variable and decides on a metric chosen in advance (C). With three changes at once (D), a win or a loss can't be attributed to anything. Preference (A) and more spot checks (B) are still the feels-better method."
+- "id": "d4-019"
+  "stem": "Traces show the correct policy passages are retrieved, yet answers still state the wrong refund window. Where is the failure, and what is the first fix?"
+  "options":
+  - "Generation: answer only from the retrieved passages, cite them, and evaluate faithfulness"
+  - "Too few passages: raise the number retrieved per question so the model has more to go on"
+  - "Retrieval: re-chunk and re-embed the whole corpus, so the passages match questions more closely"
+  - "The index is stale, so it should be rebuilt from the latest version of every policy document"
+  "correct":
+  - "A"
+  "explanation": "When the right documents arrive and the answer is still wrong, the failure sits in generation and grounding (A). C and D fix retrieval, which the traces show is working. B adds noise to a context that already contains the answer."
+- "id": "d4-020"
+  "stem": "Answers about leave policies leave out exceptions. Traces show the retrieved chunks contain the rule sentence, while the exception sits in the next paragraph, which isn't retrieved. What is the best fix?"
+  "options":
+  - "Re-chunk along the document's structure, with some overlap, so rules and exceptions stay together"
+  - "Move to a more capable model, which is better at inferring exceptions from the rule sentence"
+  - "Tell the model in the system prompt to remember that most policies have exceptions"
+  - "Retrieve 30 chunks instead of 5, so the paragraph with the exception is more likely to be included"
+  "correct":
+  - "A"
+  "explanation": "Chunks smaller than the unit of meaning split rules from their qualifiers, so structure-aware chunking fixes the retrieval unit (A). More chunks (D) might catch the exception along with plenty of noise. No model (B) can use a paragraph it never receives, and an instruction (C) can't supply the missing text."
+- "id": "enk-031"
+  "stem": "Which success criterion for a document-summarization feature is best?"
+  "options":
+  - "Summaries should be good, accurate, and helpful for the business."
+  - "Users should be satisfied with the summaries most of the time."
+  - "At least 90% of summaries score 4 or higher on a faithfulness rubric validated against human graders, zero unsupported claims on a 200-case held-out set, p95 under 5 s, under $0.01 per summary."
+  - "Summaries should use the most capable model available."
+  "correct":
+  - "C"
+  "explanation": "Criteria must be specific and measurable across accuracy, safety, latency, and cost."
+  "why_not":
+    "A": "Not measurable."
+    "B": "Vague and lagging. It can't gate a release."
+    "D": "A design choice, not a success criterion."
+- "id": "enk-032"
+  "stem": "A system classifies support tickets and drafts replies. Which TWO evaluation practices are sound?"
+  "options":
+  - "Code-based exact-match grading for the category labels."
+  - "The same prompt and model under test grade their own replies as the only judge."
+  - "An LLM judge with a detailed rubric for reply accuracy and tone, validated against a human-graded sample."
+  - "Testing only on 20 hand-picked tickets that the current prompt already handles well."
+  - "Tuning prompts against the full dataset, including the held-out set."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Mixed methods: code grading where outputs are checkable, a validated LLM judge where they are nuanced."
+  "why_not":
+    "B": "Self-grading shares the system's blind spots."
+    "D": "Cherry-picked cases hide failures."
+    "E": "Tuning on the held-out set leaks it and inflates scores."
+- "id": "enk-033"
+  "stem": "A new prompt variant scores 2.1 points higher on an LLM-judge metric across 60 conversations. Cost and latency are unchanged. The PM wants a global rollout today. What is best?"
+  "options":
+  - "Treat the result as inconclusive, estimate the sample size needed to detect a 2-point effect, run to that size with guardrail metrics, then decide."
+  - "Roll out now; any measured improvement is worth shipping."
+  - "Roll back; a 2-point difference is always noise for LLM outputs."
+  - "Change three more prompt elements in the next test to find a bigger effect faster."
+  "correct":
+  - "A"
+  "explanation": "Sixty noisy samples can't support the claim. Size the test, watch guardrails, and don't overclaim."
+  "why_not":
+    "B": "Overclaims a result that may be noise."
+    "C": "Overclaims in the other direction. The effect may be real."
+    "D": "Several simultaneous changes make the result unattributable."
+- "id": "enk-034"
+  "stem": "After moving to a newer model version, a JSON extraction pipeline still returns valid JSON, but string fields now include extra commentary. Prompts and retrieval are unchanged. What is the most likely cause and first fix?"
+  "options":
+  - "The retrieval index went stale. Rebuild it and re-embed the corpus."
+  - "Temperature is too low. Raise it to restore the old behavior."
+  - "The context window shrank. Trim the input documents."
+  - "The prompt was tuned to the old model's behavior. Re-run evals and tighten output constraints for the new model, for example a strict schema with structured outputs."
+  "correct":
+  - "D"
+  "explanation": "The only change is the model. Newer models follow instructions differently, so re-evaluate and adapt the prompt and output constraints."
+  "why_not":
+    "A": "Wrong trigger. Retrieval didn't change."
+    "B": "Wrong trigger. Temperature doesn't add commentary."
+    "C": "Wrong trigger. Context windows don't shrink."
+- "id": "enk-035"
+  "stem": "A policy Q&A bot sometimes invents clauses when the knowledge base lacks an answer. For those questions, retrieval returns only low-relevance chunks. What combination works best?"
+  "options":
+  - "Move to a more capable model that knows more policy language."
+  - "Permit 'I don't know' when sources lack the answer, require citations to retrieved passages, and reject answers with claims the retrieved text doesn't support."
+  - "Set temperature to 0 and ship."
+  - "Add few-shot examples of confident, complete answers so the model stops hedging."
+  "correct":
+  - "B"
+  "explanation": "Grounding plus an explicit way out plus a support check targets fabrication when retrieval comes up empty."
+  "why_not":
+    "A": "Bigger model. It invents more fluent clauses."
+    "C": "Deterministic sampling still fabricates, just consistently."
+    "D": "Teaches confidence, which worsens fabrication."
+- "id": "enk-036"
+  "stem": "After switching to a smaller model for cost, overall accuracy drops 2 points. All of the drop comes from multi-clause legal questions, 8% of traffic. Other categories are unchanged. What is best?"
+  "options":
+  - "Revert all traffic to the large model."
+  - "Keep the small model for everything and accept the 2-point loss."
+  - "Route the multi-clause category to the larger model and keep the small model for the rest, verified on the eval set."
+  - "Add 'think harder on legal questions' to the prompt for all traffic."
+  "correct":
+  - "C"
+  "explanation": "This is a model mismatch on one category. Routing keeps most of the savings and restores accuracy where it matters."
+  "why_not":
+    "A": "Gives up the savings on the 92% that works."
+    "B": "Accepts a known, fixable failure."
+    "D": "Unmeasured prompt tweak instead of a targeted, testable fix."
+- "id": "enk-037"
+  "stem": "Every night, 50,000 product descriptions are generated with the same 6,000-token instructions. Nothing is user-facing until morning. What is the best cost optimization?"
+  "options":
+  - "Submit the jobs through the Message Batches API and cache the shared instructions."
+  - "Use the real-time API with streaming so each description returns faster."
+  - "Use the most capable model at high effort to avoid regeneration."
+  - "Cut the instructions to 1,000 tokens to reduce input cost."
+  "correct":
+  - "A"
+  "explanation": "Non-urgent volume suits the Batch API's 50% discount, and caching cuts the repeated instruction cost further."
+  "why_not":
+    "B": "Streaming helps perceived latency, which nobody needs overnight."
+    "C": "Raises cost with no stated quality problem."
+    "D": "Lossy shortcut. The instructions drive quality."
+- "id": "enk-038"
+  "stem": "Which metric should guide cost optimization for an agent that resolves support tickets?"
+  "options":
+  - "Cost per input token across all requests."
+  - "Total monthly tokens consumed by the agent."
+  - "Average response length in tokens."
+  - "Cost per successfully resolved ticket, including retries and human rework."
+  "correct":
+  - "D"
+  "explanation": "The business pays per outcome. A cheaper configuration that fails more can cost more after retries and escalations."
+  "why_not":
+    "A": "Per-token price ignores how many tokens and attempts a resolution takes."
+    "B": "Volume rises with success. It isn't efficiency."
+    "C": "Length is a proxy that says nothing about resolution."
+- "id": "enk-039"
+  "stem": "Which TWO conditions should trigger alerts for a production Claude system?"
+  "options":
+  - "Any single user complaint about tone."
+  - "A sustained drop in sampled LLM-judge scores against the baseline."
+  - "Any request that uses more than 1,000 tokens."
+  - "Refusal rate or schema-failure rate rising above a set threshold."
+  - "The model name appearing in application logs."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Alert on sustained drift in quality and safety signals measured against thresholds."
+  "why_not":
+    "A": "A single complaint is noise for paging. Track it as a trend."
+    "C": "Normal usage. It would page constantly."
+    "E": "Expected and harmless."
+- "id": "enk-040"
+  "stem": "Input costs doubled week over week with flat traffic. Usage logs show cache_read_input_tokens fell to near zero right after a deploy that added the current timestamp at the start of the system prompt. What is the fix?"
+  "options":
+  - "Switch to a cheaper model to offset the higher input cost."
+  - "Move the workload to the Message Batches API."
+  - "Move the timestamp after the static content so the cached prefix is identical across requests."
+  - "Raise the organization's rate limits."
+  "correct":
+  - "C"
+  "explanation": "Caching matches exact prefixes. A changing value at the top invalidates the cache on every request."
+  "why_not":
+    "A": "Treats the symptom and may cost quality."
+    "B": "Asynchronous. Changes the product, not the cause."
+    "D": "Unrelated to cost."
+- "id": "ameyamg-q07"
+  "stem": "An insurance company built an LLM judge to score whether claim summaries faithfully reflect the source documents. Before using the judge's scores as a release gate, what should the team do FIRST?"
+  "options":
+  - "Grow the eval dataset to several thousand items so the judge's scores are statistically stable"
+  - "Set the judge model's temperature to zero so its scores become repeatable"
+  - "Run the judge on outputs already labeled by human reviewers and confirm its agreement with those labels is high enough"
+  - "Publish the judge's scores to the team dashboard so trends become visible early"
+  "correct":
+  - "C"
+  "explanation": "A judge must be calibrated before it is trusted: run it against outputs humans have already labeled and confirm agreement is high enough, because an uncalibrated judge produces confident scores that may not reflect quality, which is worse than no automated grade since it appears trustworthy. Enlarging the dataset just produces more scores of unknown validity. Temperature adjustments make a miscalibrated judge consistently wrong rather than correct. Dashboarding the scores publicizes an unvalidated signal without testing it."
+- "id": "ameyamg-q08"
+  "stem": "An insurer's claim-intake extractor scores 99% on its golden dataset, which consists entirely of cleanly typed claim forms. In production, errors are frequent on handwritten sections, forms with missing fields, and non-standard layouts. Which change to the eval design is BEST?"
+  "options":
+  - "Raise the passing threshold above 99% to force higher quality"
+  - "Switch the grader from code-based matching to an LLM-as-judge"
+  - "Add labeled edge-case categories, such as handwritten, incomplete, and non-standard forms, to the golden dataset so the score reflects production inputs"
+  - "Trim the dataset to the hardest 10% of examples so failures surface faster"
+  "correct":
+  - "C"
+  "explanation": "The 99% score is an artifact of an unrepresentative dataset: clean-only inputs cannot predict performance on the handwritten, incomplete, and non-standard forms production actually sends, so adding labeled edge-case categories makes the score reflect the true distribution and lets regressions be tracked per category. Raising the threshold just measures the wrong population more strictly. Switching to an LLM judge changes the grader when the problem is the data, and field extraction remains deterministic to grade. Keeping only the hardest 10% skews the other way and loses evidence about performance on typical traffic."

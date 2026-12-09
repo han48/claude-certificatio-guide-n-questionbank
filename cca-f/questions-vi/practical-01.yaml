@@ -1,0 +1,842 @@
+"source": "practical.apkg"
+"questions":
+- "id": "p-001"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Một agent phân tích tài liệu phát hiện hai nguồn đáng tin cậy chứa số liệu thống kê mâu thuẫn trực tiếp về một chỉ số quan trọng: một báo cáo của chính phủ cho biết mức tăng trưởng 40%, trong khi một phân tích của ngành cho biết 12%. Cả hai nguồn đều có vẻ đáng tin cậy, và sự chênh lệch này có thể ảnh hưởng đáng kể đến kết luận nghiên cứu. Agent phân tích tài liệu nên xử lý tình huống này như thế nào để hiệu quả nhất?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Áp dụng các quy tắc đánh giá độ tin cậy để chọn con số có khả năng đúng nhất, hoàn tất phân tích với giá trị đó và thêm chú thích cuối trang đề cập đến sự chênh lệch."
+  - "Đưa cả hai con số vào kết quả phân tích mà không đánh dấu là mâu thuẫn, để agent tổng hợp tự quyết định dùng số nào dựa trên bối cảnh rộng hơn."
+  - "Dừng phân tích và leo thang ngay lập tức lên coordinator, yêu cầu nó quyết định nguồn nào đáng tin cậy hơn trước khi tiếp tục."
+  - "Hoàn tất phân tích với cả hai con số, chú thích rõ ràng sự mâu thuẫn kèm nguồn trích dẫn, và để coordinator quyết định cách đối chiếu dữ liệu trước khi chuyển sang bước tổng hợp."
+  "correct":
+  - "D"
+  "explanation": "Cách tiếp cận này giữ được sự phân tách trách nhiệm: agent phân tích hoàn thành công việc cốt lõi mà không bị chặn, giữ lại cả hai giá trị mâu thuẫn cùng nguồn gốc rõ ràng, và chuyển việc đối chiếu đúng cho coordinator, nơi có bối cảnh rộng hơn."
+- "id": "p-002"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Các agent tìm kiếm web và phân tích tài liệu đã hoàn thành nhiệm vụ và trả kết quả về cho coordinator. Bước tiếp theo để tạo một báo cáo nghiên cứu tích hợp là gì?"
+  "question": "Bước tiếp theo nào phù hợp nhất?"
+  "options":
+  - "Mỗi agent gửi kết quả trực tiếp cho agent viết báo cáo, bỏ qua coordinator."
+  - "Agent phân tích tài liệu yêu cầu kết quả tìm kiếm web và tự hợp nhất chúng bên trong."
+  - "Coordinator chuyển cả hai tập kết quả cho agent tổng hợp để tích hợp thống nhất."
+  - "Coordinator nối các đầu ra thô của hai agent và trả về làm kết quả cuối cùng."
+  "correct":
+  - "C"
+  "explanation": "Trong kiến trúc coordinator–subagent, coordinator chuyển cả hai tập kết quả cho agent tổng hợp để tích hợp tập trung, giữ được khả năng kiểm soát và đảm bảo việc hợp nhất có chất lượng cao."
+- "id": "p-003"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Một subagent phân tích tài liệu thường xuyên thất bại khi xử lý file PDF: một số có phần bị hỏng gây ra exception khi parse, số khác được bảo vệ bằng mật khẩu, và đôi khi thư viện parse bị treo với file lớn. Hiện tại, bất kỳ exception nào cũng kết thúc ngay subagent và trả lỗi về cho coordinator, nơi phải quyết định thử lại, bỏ qua hay làm thất bại toàn bộ tác vụ. Điều này khiến coordinator phải tham gia quá nhiều vào việc xử lý lỗi thông thường. Cải tiến kiến trúc nào hiệu quả nhất?"
+  "question": "Cải tiến nào hiệu quả nhất?"
+  "options":
+  - "Tạo một agent xử lý lỗi chuyên biệt, giám sát mọi lỗi qua một hàng đợi dùng chung và quyết định hành động khôi phục, gửi lệnh khởi động lại trực tiếp cho các subagent."
+  - "Cấu hình subagent luôn trả về kết quả một phần với trạng thái thành công, nhúng chi tiết lỗi vào metadata; coordinator coi mọi phản hồi là thành công."
+  - "Để coordinator kiểm tra mọi tài liệu trước khi gửi cho subagent, từ chối những tài liệu có thể gây lỗi."
+  - "Triển khai khôi phục cục bộ trong subagent cho các lỗi tạm thời và chỉ leo thang lên coordinator những lỗi nó không giải quyết được, kèm các bước đã thử và kết quả một phần."
+  "correct":
+  - "D"
+  "explanation": "Xử lý lỗi ở tầng thấp nhất có khả năng giải quyết nó. Khôi phục cục bộ giảm tải cho coordinator, đồng thời vẫn leo thang các vấn đề thực sự không thể khôi phục kèm đầy đủ ngữ cảnh và tiến độ một phần."
+- "id": "p-004"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Sau khi chạy hệ thống với chủ đề “Tác động của AI đối với các ngành sáng tạo”, bạn thấy mọi subagent đều hoàn thành thành công: agent tìm kiếm web tìm được các bài viết liên quan, agent phân tích tài liệu tóm tắt chính xác, và agent tổng hợp tạo ra văn bản mạch lạc. Tuy nhiên, báo cáo cuối cùng chỉ đề cập đến nghệ thuật thị giác và hoàn toàn bỏ sót âm nhạc, văn học và điện ảnh. Trong log của coordinator, bạn thấy nó chia chủ đề thành ba subtask: “AI trong nghệ thuật số”, “AI trong thiết kế đồ họa” và “AI trong nhiếp ảnh”. Nguyên nhân gốc rễ có khả năng nhất là gì?"
+  "question": "Nguyên nhân gốc rễ có khả năng nhất là gì?"
+  "options":
+  - "Agent tổng hợp thiếu hướng dẫn để phát hiện các khoảng trống về phạm vi bao phủ."
+  - "Agent phân tích tài liệu lọc bỏ các nguồn phi thị giác do tiêu chí liên quan quá chặt."
+  - "Việc phân rã tác vụ của coordinator quá hẹp, giao cho các subagent công việc không bao phủ mọi lĩnh vực liên quan."
+  - "Các truy vấn của agent tìm kiếm web chưa đủ và cần được mở rộng để bao phủ nhiều lĩnh vực hơn."
+  "correct":
+  - "C"
+  "explanation": "Coordinator chỉ phân rã một chủ đề rộng thành các subtask về nghệ thuật thị giác, hoàn toàn bỏ sót âm nhạc, văn học và điện ảnh. Vì các subagent đã thực hiện đúng nhiệm vụ được giao, việc phân rã quá hẹp rõ ràng là nguyên nhân gốc rễ."
+- "id": "p-005"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Subagent tìm kiếm web chỉ trả về kết quả cho 3 trong 5 danh mục nguồn được yêu cầu (trang của đối thủ và báo cáo ngành thành công, nhưng kho lưu trữ tin tức và nguồn cấp mạng xã hội bị timeout). Subagent phân tích tài liệu xử lý thành công mọi tài liệu được cung cấp. Subagent tổng hợp phải tạo bản tóm tắt từ các đầu vào upstream có chất lượng không đồng đều. Chiến lược lan truyền lỗi nào hiệu quả nhất?"
+  "question": "Chiến lược lan truyền lỗi nào hiệu quả nhất?"
+  "options":
+  - "Tiếp tục tổng hợp chỉ với các nguồn thành công và tạo đầu ra mà không đề cập dữ liệu nào không khả dụng."
+  - "Subagent tổng hợp trả lỗi về cho coordinator, kích hoạt thử lại toàn bộ hoặc làm thất bại tác vụ do dữ liệu không đầy đủ."
+  - "Subagent tổng hợp yêu cầu coordinator thử lại các nguồn bị timeout với thời gian chờ dài hơn trước khi bắt đầu tổng hợp."
+  - "Cấu trúc đầu ra tổng hợp với các chú thích về độ bao phủ, chỉ rõ kết luận nào được hỗ trợ tốt và nơi nào có khoảng trống do các nguồn không khả dụng."
+  "correct":
+  - "D"
+  "explanation": "Chú thích độ bao phủ triển khai graceful degradation một cách minh bạch, giữ lại giá trị từ phần việc đã hoàn thành đồng thời lan truyền mức độ không chắc chắn để đưa ra quyết định có cơ sở về độ tin cậy."
+- "id": "p-006"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Subagent phân tích tài liệu gặp một file PDF bị hỏng mà nó không thể parse. Khi thiết kế cơ chế xử lý lỗi của hệ thống, cách hiệu quả nhất để xử lý lỗi này là gì?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Trả về một lỗi kèm ngữ cảnh cho coordinator agent, để nó quyết định cách tiếp tục."
+  - "Âm thầm bỏ qua tài liệu bị hỏng và tiếp tục xử lý các file còn lại để tránh làm gián đoạn quy trình."
+  - "Tự động thử parse lại tài liệu ba lần với exponential backoff trước khi báo lỗi."
+  - "Ném một exception làm dừng toàn bộ quy trình nghiên cứu."
+  "correct":
+  - "A"
+  "explanation": "Trả về lỗi kèm ngữ cảnh cho coordinator là cách hiệu quả nhất vì nó cho phép coordinator đưa ra quyết định có cơ sở—bỏ qua file, thử phương pháp parse khác, hoặc thông báo cho người dùng—đồng thời vẫn giữ được khả năng quan sát lỗi."
+- "id": "p-007"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Log production cho thấy một mẫu lặp lại: các yêu cầu như “phân tích báo cáo quý đã tải lên” được định tuyến đến agent tìm kiếm web 45% thời gian thay vì agent phân tích tài liệu. Khi xem lại định nghĩa tool, bạn thấy agent tìm kiếm web có tool `analyze_content` được mô tả là “phân tích nội dung và trích xuất thông tin chính”, trong khi agent phân tích tài liệu có tool `analyze_document` được mô tả là “phân tích tài liệu và trích xuất thông tin chính”. Bạn nên sửa vấn đề định tuyến sai như thế nào?"
+  "question": "Bạn nên sửa vấn đề định tuyến sai như thế nào?"
+  "options":
+  - "Thêm một bộ phân loại tiền định tuyến để phát hiện người dùng đang nhắc đến file đã tải lên hay nội dung web trước khi coordinator quyết định ủy quyền."
+  - "Đổi tên tool tìm kiếm web thành `extract_web_results` và cập nhật mô tả thành “xử lý và trả về thông tin lấy từ tìm kiếm web và URL.”"
+  - "Thêm các ví dụ few-shot vào prompt của coordinator để chỉ ra cách định tuyến đúng: “Người dùng tải lên báo cáo quý → agent phân tích tài liệu” và “Người dùng hỏi về một trang web → agent tìm kiếm web.”"
+  - "Mở rộng mô tả tool phân tích tài liệu với các ví dụ sử dụng như “Dùng cho PDF, tài liệu Word và bảng tính đã tải lên”, giữ nguyên tool tìm kiếm web."
+  "correct":
+  - "B"
+  "explanation": "Đổi tên tool tìm kiếm web thành `extract_web_results` và cập nhật mô tả để nhắc rõ đến tìm kiếm web và URL loại bỏ trực tiếp nguyên nhân gốc rễ bằng cách xóa sự trùng lặp ngữ nghĩa giữa tên và mô tả của hai tool. Điều này làm mục đích của mỗi tool rõ ràng, giúp coordinator phân biệt đáng tin cậy giữa phân tích tài liệu và tìm kiếm web."
+- "id": "p-008"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Một đồng nghiệp đề xuất rằng agent phân tích tài liệu nên gửi kết quả trực tiếp cho agent tổng hợp, bỏ qua coordinator. Ưu điểm chính của việc giữ coordinator làm trung tâm cho mọi giao tiếp giữa các subagent là gì?"
+  "question": "Ưu điểm chính của việc giữ coordinator làm trung tâm là gì?"
+  "options":
+  - "Coordinator có thể quan sát mọi tương tác, xử lý lỗi một cách thống nhất và quyết định thông tin nào mỗi subagent nên nhận."
+  - "Coordinator gom nhiều yêu cầu gửi tới subagent thành batch, giảm tổng số lệnh gọi API và độ trễ tổng thể."
+  - "Định tuyến qua coordinator cho phép logic thử lại tự động mà các lệnh gọi trực tiếp giữa các agent không hỗ trợ được."
+  - "Các subagent dùng bộ nhớ cô lập, và giao tiếp trực tiếp sẽ cần serialization phức tạp mà chỉ coordinator mới thực hiện được."
+  "correct":
+  - "A"
+  "explanation": "Mẫu coordinator mang lại khả năng quan sát tập trung mọi tương tác, xử lý lỗi thống nhất trên toàn hệ thống, và kiểm soát chi tiết thông tin mỗi subagent nhận được—đây là những ưu điểm chính của topology giao tiếp hình sao."
+- "id": "p-009"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Subagent tìm kiếm web bị timeout khi nghiên cứu một chủ đề phức tạp. Bạn cần thiết kế cách thông tin về lỗi này được trả về cho coordinator. Cách lan truyền lỗi nào giúp khôi phục thông minh tốt nhất?"
+  "question": "Cách lan truyền lỗi nào giúp khôi phục thông minh tốt nhất?"
+  "options":
+  - "Trả về ngữ cảnh lỗi có cấu trúc cho coordinator, gồm loại lỗi, truy vấn đã thực thi, mọi kết quả một phần và các hướng tiếp cận thay thế tiềm năng."
+  - "Bắt timeout bên trong subagent và trả về tập kết quả rỗng được đánh dấu là thành công."
+  - "Triển khai tự động thử lại với exponential backoff bên trong subagent, chỉ trả về trạng thái chung chung “tìm kiếm không khả dụng” sau khi hết số lần thử."
+  - "Lan truyền exception timeout trực tiếp tới bộ xử lý cấp cao nhất, chấm dứt toàn bộ quy trình nghiên cứu."
+  "correct":
+  - "A"
+  "explanation": "Trả về ngữ cảnh lỗi có cấu trúc—gồm loại lỗi, truy vấn đã thực thi, kết quả một phần và các hướng thay thế—cung cấp cho coordinator mọi thứ cần để đưa ra quyết định khôi phục thông minh (ví dụ: thử lại với truy vấn đã chỉnh sửa hoặc tiếp tục với kết quả một phần). Cách này giữ tối đa ngữ cảnh cho việc ra quyết định có cơ sở ở cấp điều phối."
+- "id": "p-010"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Trong thiết kế hệ thống, bạn cho agent phân tích tài liệu quyền truy cập một tool đa dụng `fetch_url` để nó tải tài liệu theo URL. Log production cho thấy agent này hiện thường xuyên tải các trang kết quả của công cụ tìm kiếm để thực hiện tìm kiếm web ad hoc—hành vi lẽ ra phải được định tuyến qua agent tìm kiếm web—gây ra kết quả không nhất quán. Cách sửa nào hiệu quả nhất?"
+  "question": "Cách sửa nào hiệu quả nhất?"
+  "options":
+  - "Thay `fetch_url` bằng tool `load_document` có kiểm tra rằng URL trỏ đến các định dạng tài liệu."
+  - "Xóa `fetch_url` khỏi agent phân tích tài liệu và định tuyến mọi việc tải URL qua coordinator tới agent tìm kiếm web."
+  - "Triển khai bộ lọc chặn các lệnh gọi `fetch_url` tới các domain công cụ tìm kiếm đã biết nhưng cho phép các URL khác."
+  - "Thêm hướng dẫn vào prompt của agent phân tích tài liệu rằng `fetch_url` chỉ nên dùng để tải URL tài liệu, không dùng để tìm kiếm."
+  "correct":
+  - "A"
+  "explanation": "Thay một tool đa dụng bằng tool chuyên cho tài liệu, có kiểm tra URL theo định dạng tài liệu, sửa nguyên nhân gốc rễ bằng cách giới hạn năng lực ở tầng giao diện. Cách này tuân theo nguyên tắc least privilege, khiến hành vi tìm kiếm không mong muốn trở nên bất khả thi thay vì chỉ bị khuyến cáo không nên làm."
+- "id": "p-011"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Khi nghiên cứu một chủ đề rộng, bạn thấy agent tìm kiếm web và agent phân tích tài liệu điều tra cùng các chủ đề con, dẫn đến trùng lặp đáng kể trong đầu ra. Lượng token sử dụng gần như tăng gấp đôi mà phạm vi hay chiều sâu nghiên cứu không tăng tương ứng. Cách hiệu quả nhất để giải quyết là gì?"
+  "question": "Cách hiệu quả nhất để giải quyết là gì?"
+  "options":
+  - "Cho phép cả hai agent chạy song song đến khi xong, sau đó để coordinator loại bỏ trùng lặp giữa các kết quả chồng chéo trước khi chuyển cho agent tổng hợp."
+  - "Coordinator phân chia rõ ràng không gian nghiên cứu trước khi ủy quyền, giao cho mỗi agent các chủ đề con hoặc loại nguồn riêng biệt."
+  - "Triển khai cơ chế shared-state trong đó các agent ghi lại lĩnh vực đang tập trung để các agent khác có thể tránh trùng lặp một cách động trong lúc thực thi."
+  - "Chuyển sang thực thi tuần tự, trong đó phân tích tài liệu chỉ chạy sau khi tìm kiếm web hoàn tất, dùng kết quả tìm kiếm web làm ngữ cảnh để tránh trùng lặp."
+  "correct":
+  - "B"
+  "explanation": "Để coordinator phân chia rõ ràng không gian nghiên cứu trước khi ủy quyền là hiệu quả nhất vì nó giải quyết nguyên nhân gốc rễ—ranh giới tác vụ không rõ ràng—trước khi bất kỳ công việc nào bắt đầu. Cách này giữ được tính song song đồng thời ngăn nỗ lực trùng lặp và lãng phí token."
+- "id": "p-012"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Trong quá trình nghiên cứu, subagent tìm kiếm web truy vấn ba danh mục nguồn với kết quả khác nhau: cơ sở dữ liệu học thuật trả về 15 bài báo liên quan, báo cáo ngành trả về “0 kết quả”, và cơ sở dữ liệu bằng sáng chế trả về “Connection timeout”. Khi thiết kế cách lan truyền lỗi tới coordinator, cách tiếp cận nào cho phép đưa ra quyết định khôi phục tốt nhất?"
+  "question": "Cách tiếp cận nào cho phép đưa ra quyết định khôi phục tốt nhất?"
+  "options":
+  - "Tổng hợp kết quả thành một chỉ số phần trăm thành công duy nhất (ví dụ: “bao phủ 67% nguồn”) với log chi tiết có sẵn khi cần."
+  - "Báo cáo cả “timeout” và “0 kết quả” là các lỗi cần coordinator can thiệp."
+  - "Thử lại các lỗi tạm thời bên trong và chỉ báo cáo các lỗi dai dẳng."
+  - "Phân biệt lỗi truy cập (timeout) cần quyết định thử lại với kết quả rỗng hợp lệ (“0 kết quả”) đại diện cho truy vấn thành công."
+  "correct":
+  - "D"
+  "explanation": "Timeout (lỗi truy cập) và “0 kết quả” (kết quả rỗng hợp lệ) là các kết quả khác nhau về ngữ nghĩa và cần phản hồi khác nhau. Việc phân biệt chúng cho phép coordinator thử lại cơ sở dữ liệu bằng sáng chế đồng thời chấp nhận “0 kết quả” của báo cáo ngành là một phát hiện hợp lệ, có thông tin."
+- "id": "p-013"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Giám sát production cho thấy chất lượng tổng hợp không nhất quán. Khi kết quả tổng hợp khoảng 75K token, agent tổng hợp luôn trích dẫn thông tin từ 15K token đầu (tiêu đề/đoạn trích tìm kiếm web) và 10K token cuối (kết luận phân tích tài liệu), nhưng thường bỏ sót các phát hiện quan trọng trong 50K token ở giữa—ngay cả khi chúng trả lời trực tiếp câu hỏi nghiên cứu. Bạn nên tái cấu trúc đầu vào tổng hợp như thế nào?"
+  "question": "Bạn nên tái cấu trúc đầu vào tổng hợp như thế nào?"
+  "options":
+  - "Tóm tắt mọi đầu ra của subagent xuống dưới 20K token trước khi tổng hợp để giữ nội dung trong phạm vi xử lý đáng tin cậy của model."
+  - "Truyền kết quả subagent theo luồng tới agent tổng hợp một cách tăng dần, xử lý xong hoàn toàn kết quả tìm kiếm web trước, rồi mới thêm kết quả phân tích tài liệu."
+  - "Đặt bản tóm tắt các phát hiện chính ở đầu đầu vào tổng hợp và tổ chức các kết quả chi tiết với tiêu đề phần rõ ràng để dễ điều hướng hơn."
+  - "Triển khai cơ chế xoay vòng, luân phiên kết quả của subagent nào xuất hiện trước giữa các tác vụ nghiên cứu để đảm bảo cả hai nguồn có vị trí đầu bằng nhau theo thời gian."
+  "correct":
+  - "C"
+  "explanation": "Đặt bản tóm tắt các phát hiện chính ở đầu tận dụng hiệu ứng primacy để thông tin quan trọng nằm ở vị trí được xử lý đáng tin cậy nhất. Thêm các tiêu đề phần rõ ràng xuyên suốt giúp model điều hướng và chú ý đến nội dung ở giữa đầu vào, trực tiếp giảm thiểu hiện tượng “lost in the middle”."
+- "id": "p-014"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Khi kiểm thử, tổng đầu ra kết hợp của agent tìm kiếm web (85K token gồm nội dung trang) và agent phân tích tài liệu (70K token gồm chuỗi suy luận) là 155K token, nhưng agent tổng hợp hoạt động tốt nhất với đầu vào dưới 50K token. Giải pháp nào hiệu quả nhất?"
+  "question": "Giải pháp nào hiệu quả nhất?"
+  "options":
+  - "Sửa các agent upstream để trả về dữ liệu có cấu trúc (sự kiện chính, trích dẫn, điểm liên quan) thay vì nội dung và suy luận dài dòng."
+  - "Thêm một agent tóm tắt trung gian để cô đọng các phát hiện trước khi chuyển cho bước tổng hợp."
+  - "Để agent tổng hợp xử lý các phát hiện theo từng batch tuần tự, duy trì trạng thái giữa các lần gọi."
+  - "Lưu các phát hiện vào vector database và cung cấp cho agent tổng hợp các tool tìm kiếm để truy vấn trong quá trình làm việc."
+  "correct":
+  - "A"
+  "explanation": "Sửa các agent upstream để trả về dữ liệu có cấu trúc giải quyết nguyên nhân gốc rễ bằng cách giảm lượng token ngay từ nguồn mà vẫn giữ thông tin thiết yếu. Cách này tránh truyền nội dung trang cồng kềnh và vết suy luận làm phình token mà không cải thiện bước tổng hợp."
+- "id": "p-015"
+  "scenario": "Hệ thống nghiên cứu Multi-agent"
+  "tags":
+  - "multi-agent-research-system"
+  "stem": "Khi kiểm thử, bạn thấy agent tổng hợp thường cần xác minh các tuyên bố cụ thể trong lúc hợp nhất kết quả. Hiện tại, khi cần xác minh, agent tổng hợp trả quyền điều khiển về coordinator, nơi gọi agent tìm kiếm web rồi gọi lại agent tổng hợp cùng kết quả. Điều này thêm 2–3 vòng lặp mỗi tác vụ và tăng độ trễ 40%. Đánh giá của bạn cho thấy 85% các lần xác minh này là kiểm tra sự kiện đơn giản (ngày tháng, tên, số liệu) và 15% cần nghiên cứu sâu hơn. Cách tiếp cận nào giảm overhead hiệu quả nhất mà vẫn giữ độ tin cậy của hệ thống?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Cho agent tổng hợp quyền truy cập mọi tool tìm kiếm web để nó xử lý trực tiếp mọi nhu cầu xác minh mà không cần vòng lặp qua coordinator."
+  - "Để agent tổng hợp tích lũy mọi nhu cầu xác minh và trả về dưới dạng batch cho coordinator ở cuối, sau đó coordinator gửi tất cả cho agent tìm kiếm web một lần."
+  - "Để agent tìm kiếm web chủ động cache thêm ngữ cảnh xung quanh mỗi nguồn trong lúc nghiên cứu ban đầu, đề phòng agent tổng hợp cần xác minh."
+  - "Cho agent tổng hợp một tool `verify_fact` có phạm vi giới hạn cho các kiểm tra đơn giản, đồng thời định tuyến các xác minh phức tạp qua coordinator tới agent tìm kiếm web."
+  "correct":
+  - "D"
+  "explanation": "Một tool xác minh sự kiện có phạm vi giới hạn cho phép agent tổng hợp tự xử lý 85% các kiểm tra đơn giản, loại bỏ phần lớn vòng lặp, đồng thời giữ đường ủy quyền qua coordinator cho 15% xác minh phức tạp. Cách này áp dụng least privilege trong khi giảm đáng kể độ trễ."
+- "id": "p-016"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Pipeline CI của bạn chạy Claude Code CLI (ở chế độ `--print`) dùng CLAUDE.md để cung cấp ngữ cảnh dự án cho việc review code, và các developer nhìn chung thấy các review có chất lượng. Tuy nhiên, họ báo cáo rằng việc tích hợp các phát hiện vào quy trình rất khó—Claude xuất ra các đoạn văn tường thuật phải sao chép thủ công vào comment của PR. Nhóm muốn tự động đăng từng phát hiện thành một inline PR comment riêng tại đúng vị trí trong code, điều này đòi hỏi dữ liệu có cấu trúc gồm đường dẫn file, số dòng, mức độ nghiêm trọng và đề xuất sửa. Cách tiếp cận nào hiệu quả nhất?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Thêm mục “Output Format for Review” vào CLAUDE.md với các ví dụ về phát hiện có cấu trúc để Claude học định dạng mong đợi từ ngữ cảnh dự án."
+  - "Dùng các flag CLI `--output-format json` và `--json-schema` để buộc các phát hiện có cấu trúc, sau đó parse đầu ra để đăng inline comment qua GitHub API."
+  - "Đưa hướng dẫn định dạng rõ ràng vào prompt review yêu cầu mỗi phát hiện tuân theo một template có thể parse như `[FILE:path] [LINE:n] [SEVERITY:level] ...`."
+  - "Giữ định dạng review dạng tường thuật nhưng thêm bước tóm tắt dùng Claude để tạo bản tóm tắt JSON có cấu trúc của các phát hiện."
+  "correct":
+  - "B"
+  "explanation": "Dùng `--output-format json` cùng `--json-schema` buộc đầu ra có cấu trúc ở tầng CLI, đảm bảo JSON đúng định dạng với các trường cần thiết (đường dẫn file, số dòng, mức độ nghiêm trọng, đề xuất sửa) có thể được parse đáng tin cậy và đăng thành inline PR comment qua GitHub API. Cách này tận dụng các khả năng tích hợp sẵn của CLI được thiết kế riêng cho đầu ra có cấu trúc."
+- "id": "p-017"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Nhóm bạn dùng Claude Code để tạo các gợi ý code, nhưng bạn nhận thấy một mẫu lặp lại: các vấn đề không hiển nhiên—tối ưu hiệu năng làm hỏng edge case, dọn dẹp code vô tình thay đổi hành vi—chỉ được phát hiện khi một thành viên khác review PR. Quá trình suy luận của Claude khi sinh code cho thấy nó đã cân nhắc các trường hợp này nhưng kết luận cách tiếp cận của mình là đúng. Cách tiếp cận nào giải quyết trực tiếp nguyên nhân gốc rễ của hạn chế tự kiểm tra này?"
+  "question": "Cách tiếp cận nào giải quyết trực tiếp nguyên nhân gốc rễ?"
+  "options":
+  - "Chạy một instance Claude Code độc lập thứ hai để review các thay đổi mà không có quyền truy cập vào suy luận của bên sinh code."
+  - "Bật chế độ extended thinking cho giai đoạn sinh code để cho phép cân nhắc kỹ hơn trước khi đưa ra gợi ý."
+  - "Thêm hướng dẫn tự review rõ ràng vào prompt sinh code, yêu cầu Claude phê bình các gợi ý của chính nó trước khi hoàn tất đầu ra."
+  - "Đưa các file test đầy đủ và tài liệu vào ngữ cảnh prompt để Claude hiểu rõ hơn hành vi mong đợi khi sinh code."
+  "correct":
+  - "A"
+  "explanation": "Một instance Claude Code độc lập thứ hai không có quyền truy cập vào suy luận của bên sinh code giải quyết trực tiếp nguyên nhân gốc rễ bằng cách tránh confirmation bias. Góc nhìn “con mắt mới” này giống với peer review của con người, nơi một reviewer khác phát hiện các vấn đề mà tác giả đã tự biện minh."
+- "id": "p-018"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Thành phần review code của bạn mang tính lặp: Claude phân tích file thay đổi, sau đó có thể yêu cầu các file liên quan (import, base class, test) qua các lệnh gọi tool để hiểu ngữ cảnh trước khi đưa ra phản hồi cuối cùng. Ứng dụng của bạn định nghĩa một tool cho phép Claude yêu cầu nội dung file; Claude gọi tool, nhận kết quả và tiếp tục phân tích. Bạn đang cân nhắc batch processing để giảm chi phí API. Hạn chế kỹ thuật chính khi cân nhắc batch processing cho quy trình này là gì?"
+  "question": "Hạn chế kỹ thuật chính là gì?"
+  "options":
+  - "Batch processing không có correlation ID để ánh xạ đầu ra trở lại các yêu cầu đầu vào."
+  - "Mô hình bất đồng bộ không thể thực thi tool giữa chừng request và trả kết quả để Claude tiếp tục phân tích."
+  - "Batch API không hỗ trợ định nghĩa tool trong tham số request."
+  - "Độ trễ batch processing lên đến 24 giờ quá chậm cho phản hồi pull request, dù quy trình vẫn hoạt động được."
+  "correct":
+  - "B"
+  "explanation": "Mô hình Batch API bất đồng bộ kiểu “fire-and-forget” không có cơ chế chặn một lệnh gọi tool giữa chừng request, thực thi tool và trả kết quả để Claude tiếp tục phân tích. Điều này về cơ bản không tương thích với các quy trình gọi tool lặp đòi hỏi nhiều vòng request/response của tool trong một tương tác logic duy nhất."
+- "id": "p-019"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Hệ thống CI/CD của bạn chạy ba phân tích dựa trên Claude: (1) kiểm tra style nhanh trên mọi PR, chặn merge cho đến khi hoàn tất, (2) kiểm toán bảo mật toàn diện hằng tuần cho toàn bộ codebase, và (3) sinh test case hằng đêm cho các module vừa thay đổi. Message Batches API tiết kiệm 50% nhưng xử lý có thể mất đến 24 giờ. Bạn muốn tối ưu chi phí API mà vẫn giữ trải nghiệm developer chấp nhận được. Tổ hợp nào ghép đúng từng tác vụ với cách tiếp cận API?"
+  "question": "Tổ hợp nào đúng?"
+  "options":
+  - "Dùng Message Batches API cho cả ba tác vụ để tối đa hóa mức tiết kiệm 50%, cấu hình pipeline poll để chờ batch hoàn tất."
+  - "Dùng lệnh gọi đồng bộ cho kiểm tra style của PR; dùng Message Batches API cho kiểm toán bảo mật hằng tuần và sinh test hằng đêm."
+  - "Dùng lệnh gọi đồng bộ cho cả ba tác vụ để thời gian phản hồi nhất quán, dựa vào prompt caching để giảm chi phí trên các khối lượng công việc."
+  - "Dùng lệnh gọi đồng bộ cho kiểm tra style của PR và sinh test hằng đêm; chỉ dùng Message Batches API cho kiểm toán bảo mật hằng tuần."
+  "correct":
+  - "B"
+  "explanation": "Kiểm tra style của PR chặn developer và cần phản hồi ngay qua lệnh gọi đồng bộ, trong khi kiểm toán bảo mật hằng tuần và sinh test hằng đêm là các tác vụ theo lịch với deadline linh hoạt, có thể chịu được cửa sổ batch lên đến 24 giờ—tận dụng được mức tiết kiệm 50% cho cả hai."
+- "id": "p-020"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Các review tự động của bạn tìm ra vấn đề thật, nhưng developer báo cáo phản hồi không thể hành động được. Các phát hiện chứa những cụm như “logic định tuyến ticket phức tạp” hoặc “có khả năng null pointer” mà không nói rõ cần thay đổi chính xác điều gì. Khi bạn thêm hướng dẫn chi tiết như “luôn kèm gợi ý sửa cụ thể”, model vẫn cho đầu ra không nhất quán—lúc chi tiết, lúc mơ hồ. Kỹ thuật prompting nào tạo ra phản hồi có thể hành động một cách nhất quán đáng tin cậy nhất?"
+  "question": "Kỹ thuật prompting nào đáng tin cậy nhất?"
+  "options":
+  - "Tiếp tục tinh chỉnh hướng dẫn với các yêu cầu rõ ràng hơn cho từng phần của định dạng phản hồi (vị trí, vấn đề, mức độ nghiêm trọng, đề xuất sửa)."
+  - "Mở rộng context window để bao gồm nhiều codebase xung quanh hơn, giúp model có đủ thông tin đề xuất các bản sửa cụ thể."
+  - "Triển khai cách tiếp cận hai lượt, trong đó một prompt xác định vấn đề và prompt thứ hai tạo bản sửa, cho phép chuyên biệt hóa."
+  - "Thêm 3–4 ví dụ few-shot thể hiện chính xác định dạng yêu cầu: vấn đề được xác định, vị trí trong code, gợi ý sửa cụ thể."
+  "correct":
+  - "D"
+  "explanation": "Ví dụ few-shot là kỹ thuật hiệu quả nhất để đạt định dạng đầu ra nhất quán khi chỉ riêng hướng dẫn cho kết quả thay đổi. Cung cấp 3–4 ví dụ thể hiện đúng cấu trúc mong muốn (vấn đề, vị trí, bản sửa cụ thể) cho model một mẫu cụ thể để làm theo, đáng tin cậy hơn các hướng dẫn trừu tượng."
+- "id": "p-021"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Pipeline CI của bạn có hai chế độ review code dựa trên Claude: một pre-merge-commit hook chặn merge PR cho đến khi hoàn tất, và một “phân tích sâu” chạy qua đêm, poll để chờ batch hoàn tất và đăng các gợi ý chi tiết lên PR. Bạn muốn giảm chi phí API bằng Message Batches API, tiết kiệm 50% nhưng cần polling và có thể mất đến 24 giờ. Chế độ nào nên dùng batch processing?"
+  "question": "Chế độ nào nên dùng batch processing?"
+  "options":
+  - "Chỉ pre-merge-commit hook."
+  - "Chỉ phân tích sâu."
+  - "Cả hai chế độ."
+  - "Không chế độ nào."
+  "correct":
+  - "B"
+  "explanation": "Phân tích sâu là ứng viên lý tưởng cho batch processing vì nó vốn đã chạy qua đêm, chấp nhận độ trễ và dùng mô hình polling trước khi công bố kết quả—khớp với kiến trúc bất đồng bộ dựa trên polling của Message Batches API đồng thời tận dụng mức tiết kiệm 50%."
+- "id": "p-022"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Review tự động của bạn phân tích comment và docstring. Prompt hiện tại yêu cầu Claude “kiểm tra rằng comment chính xác và cập nhật”. Các phát hiện thường đánh dấu những mẫu chấp nhận được (marker TODO, mô tả đơn giản) trong khi bỏ sót các comment mô tả hành vi mà code không còn thực hiện. Thay đổi nào giải quyết nguyên nhân gốc rễ của phân tích không nhất quán này?"
+  "question": "Thay đổi nào giải quyết nguyên nhân gốc rễ?"
+  "options":
+  - "Đưa dữ liệu `git blame` vào để Claude có thể xác định các comment có trước các thay đổi code gần đây."
+  - "Thêm các ví dụ few-shot về comment gây hiểu nhầm để giúp model nhận ra các mẫu tương tự trong codebase."
+  - "Lọc các mẫu comment TODO, FIXME và mô tả trước khi phân tích để giảm nhiễu."
+  - "Chỉ định tiêu chí rõ ràng: chỉ đánh dấu comment khi hành vi mà chúng tuyên bố mâu thuẫn với hành vi thực tế của code."
+  "correct":
+  - "D"
+  "explanation": "Tiêu chí rõ ràng—chỉ đánh dấu comment khi hành vi được tuyên bố mâu thuẫn với hành vi thực tế của code—giải quyết trực tiếp nguyên nhân gốc rễ bằng cách thay một hướng dẫn mơ hồ bằng định nghĩa chính xác về điều gì cấu thành vấn đề. Điều này giảm false positive trên các mẫu chấp nhận được và giảm việc bỏ sót các comment thực sự gây hiểu nhầm."
+- "id": "p-023"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Hệ thống review code tự động của bạn cho mức độ nghiêm trọng không nhất quán—các vấn đề tương tự như rủi ro null pointer được đánh giá “critical” ở một số PR nhưng chỉ “medium” ở những PR khác. Khảo sát developer cho thấy sự mất lòng tin ngày càng tăng—nhiều người bắt đầu bỏ qua các phát hiện mà không đọc vì “một nửa là sai”. Các danh mục có tỷ lệ false positive cao làm xói mòn lòng tin vào các danh mục chính xác. Cách tiếp cận nào khôi phục lòng tin của developer tốt nhất đồng thời cải thiện hệ thống?"
+  "question": "Cách tiếp cận nào khôi phục lòng tin của developer tốt nhất?"
+  "options":
+  - "Tạm thời tắt các danh mục có false positive cao (style, đặt tên, tài liệu) và chỉ giữ các danh mục có độ chính xác cao trong khi cải thiện prompt."
+  - "Giữ mọi danh mục bật nhưng hiển thị điểm tin cậy cùng mỗi phát hiện để developer tự quyết định điều tra cái nào."
+  - "Giữ mọi danh mục bật và thêm các ví dụ few-shot để cải thiện độ chính xác cho từng danh mục trong vài tuần tới."
+  - "Áp dụng việc giảm độ nghiêm ngặt đồng đều trên mọi danh mục để hạ tỷ lệ false positive tổng thể."
+  "correct":
+  - "A"
+  "explanation": "Tạm thời tắt các danh mục có false positive cao lập tức chặn sự xói mòn lòng tin bằng cách loại bỏ các phát hiện gây nhiễu khiến developer bỏ qua tất cả, đồng thời giữ giá trị từ các danh mục có độ chính xác cao như bảo mật và tính đúng đắn. Nó cũng tạo khoảng trống để cải thiện prompt cho các danh mục có vấn đề trước khi bật lại."
+- "id": "p-024"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Review tự động của bạn tạo các gợi ý test case cho mỗi PR. Khi review một PR thêm tính năng theo dõi hoàn thành khóa học, Claude gợi ý 10 test case, nhưng phản hồi của developer cho thấy 6 trong số đó trùng với các kịch bản đã được bộ test hiện có bao phủ. Thay đổi nào giảm hiệu quả nhất các gợi ý trùng lặp?"
+  "question": "Thay đổi nào hiệu quả nhất?"
+  "options":
+  - "Đưa file test hiện có vào ngữ cảnh để Claude xác định các kịch bản nào đã được bao phủ."
+  - "Giảm số gợi ý yêu cầu từ 10 xuống 5, giả định Claude ưu tiên các trường hợp giá trị nhất trước."
+  - "Thêm hướng dẫn yêu cầu Claude chỉ tập trung vào edge case và điều kiện lỗi thay vì các đường thành công."
+  - "Triển khai hậu xử lý lọc các gợi ý có mô tả khớp với tên test hiện có qua việc trùng từ khóa."
+  "correct":
+  - "A"
+  "explanation": "Đưa file test hiện có vào giải quyết nguyên nhân gốc rễ của sự trùng lặp: Claude chỉ có thể tránh gợi ý các kịch bản đã được bao phủ nếu nó biết những test nào đã tồn tại. Điều này cung cấp cho Claude thông tin cần thiết để đề xuất các test thực sự mới, có giá trị."
+- "id": "p-025"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Sau khi một review tự động ban đầu xác định 12 phát hiện, một developer đẩy các commit mới để xử lý các vấn đề. Chạy lại review cho ra 8 phát hiện, nhưng developer báo cáo rằng 5 trong số đó trùng với các comment trước đó trên code đã được sửa trong các commit mới. Cách hiệu quả nhất để loại bỏ phản hồi dư thừa này mà vẫn đảm bảo sự kỹ lưỡng là gì?"
+  "question": "Cách hiệu quả nhất để loại bỏ phản hồi dư thừa là gì?"
+  "options":
+  - "Chỉ chạy review khi PR được tạo và ở trạng thái pre-merge cuối cùng, bỏ qua các commit trung gian."
+  - "Thêm bộ lọc hậu xử lý loại bỏ các phát hiện khớp với phát hiện trước đó theo đường dẫn file và mô tả vấn đề trước khi đăng comment."
+  - "Giới hạn phạm vi review vào các file thay đổi trong lần push gần nhất, loại trừ các file từ những commit trước."
+  - "Đưa các phát hiện review trước đó vào ngữ cảnh và hướng dẫn Claude chỉ báo cáo các vấn đề mới hoặc chưa được giải quyết."
+  "correct":
+  - "D"
+  "explanation": "Đưa các phát hiện review trước đó vào ngữ cảnh cho phép Claude phân biệt vấn đề mới với những vấn đề đã được xử lý trong các commit gần đây. Cách này giữ được sự kỹ lưỡng của review đồng thời dùng khả năng suy luận của Claude để tránh phản hồi dư thừa trên code đã sửa."
+- "id": "p-026"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Script pipeline của bạn chạy `claude \"Analyze this pull request for security issues\"`, nhưng job bị treo vô hạn. Log cho thấy Claude Code đang chờ đầu vào tương tác. Cách đúng để chạy Claude Code trong một pipeline tự động là gì?"
+  "question": "Cách tiếp cận đúng là gì?"
+  "options":
+  - "Thêm flag `--batch`: `claude --batch \"Analyze this pull request for security issues\"`."
+  - "Thêm flag `-p`: `claude -p \"Analyze this pull request for security issues\"`."
+  - "Chuyển hướng stdin từ `/dev/null`: `claude \"Analyze this pull request for security issues\" < /dev/null`."
+  - "Đặt biến môi trường `CLAUDE_HEADLESS=true` trước khi chạy lệnh."
+  "correct":
+  - "B"
+  "explanation": "Flag `-p` (hoặc `--print`) là cách được ghi trong tài liệu để chạy Claude Code ở chế độ không tương tác. Nó xử lý prompt, in kết quả ra stdout và thoát mà không chờ đầu vào của người dùng—lý tưởng cho pipeline CI/CD."
+- "id": "p-027"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Một pull request thay đổi 14 file trong một module theo dõi tồn kho. Một lượt review duy nhất phân tích tất cả file cùng lúc cho kết quả không nhất quán: phản hồi chi tiết ở một số file nhưng nhận xét nông ở những file khác, bỏ sót các bug hiển nhiên, và phản hồi mâu thuẫn (một mẫu code bị đánh dấu ở một file nhưng code giống hệt lại được chấp nhận ở file khác trong cùng PR). Bạn nên tái cấu trúc review như thế nào?"
+  "question": "Bạn nên tái cấu trúc review như thế nào?"
+  "options":
+  - "Chạy ba lượt review độc lập toàn bộ PR và chỉ đánh dấu các vấn đề xuất hiện trong ít nhất hai trong ba lần chạy."
+  - "Chia thành các lượt tập trung: review từng file riêng lẻ cho các vấn đề cục bộ, sau đó chạy một lượt riêng hướng đến tích hợp để xem xét luồng dữ liệu giữa các file."
+  - "Yêu cầu developer chia các PR lớn thành các lần gửi nhỏ hơn gồm 3–4 file trước khi chạy review tự động."
+  - "Chuyển sang model lớn hơn với context window lớn hơn để nó có thể chú ý đủ đến cả 14 file trong một lượt."
+  "correct":
+  - "B"
+  "explanation": "Các lượt tập trung theo từng file giải quyết nguyên nhân gốc rễ—sự loãng sự chú ý (attention dilution)—bằng cách đảm bảo độ sâu nhất quán và phát hiện đáng tin cậy các vấn đề cục bộ. Một lượt riêng hướng đến tích hợp sau đó bao phủ các mối quan tâm xuyên file như tương tác phụ thuộc và luồng dữ liệu."
+- "id": "p-028"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Review code tự động của bạn trung bình có 15 phát hiện mỗi pull request, và developer báo cáo tỷ lệ false positive là 40%. Điểm nghẽn là thời gian điều tra: developer phải bấm vào từng phát hiện để đọc lý do của Claude trước khi quyết định sửa hay bỏ qua. CLAUDE.md của bạn đã có các quy tắc toàn diện về các mẫu chấp nhận được, và các bên liên quan đã bác bỏ mọi cách tiếp cận lọc các phát hiện trước khi developer nhìn thấy. Thay đổi nào giải quyết tốt nhất thời gian điều tra?"
+  "question": "Thay đổi nào giải quyết tốt nhất thời gian điều tra?"
+  "options":
+  - "Yêu cầu Claude đưa lý do và ước lượng độ tin cậy trực tiếp vào từng phát hiện."
+  - "Thêm một bộ hậu xử lý phân tích các mẫu phát hiện và tự động ẩn những phát hiện khớp với dấu hiệu false positive trong lịch sử."
+  - "Phân loại các phát hiện thành “vấn đề chặn” và “gợi ý”, với yêu cầu review khác nhau theo từng mức."
+  - "Cấu hình Claude chỉ hiển thị các phát hiện có độ tin cậy cao, lọc các cảnh báo không chắc chắn trước khi developer nhìn thấy."
+  "correct":
+  - "A"
+  "explanation": "Đưa lý do và độ tin cậy trực tiếp vào từng phát hiện giảm thời gian điều tra bằng cách cho developer phân loại nhanh mà không cần mở từng phát hiện. Cách này thỏa ràng buộc “không lọc” vì mọi phát hiện vẫn hiển thị trong khi đẩy nhanh việc ra quyết định của developer."
+- "id": "p-029"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Phân tích review code tự động của bạn cho thấy sự khác biệt lớn về tỷ lệ false positive theo danh mục phát hiện: các phát hiện bảo mật/tính đúng đắn có 8% false positive, hiệu năng 18%, style/đặt tên 52%, và tài liệu 48%. Khảo sát developer cho thấy sự mất lòng tin ngày càng tăng—nhiều người bắt đầu bỏ qua các phát hiện mà không đọc vì “một nửa là sai”. Các danh mục có false positive cao làm xói mòn lòng tin vào các danh mục chính xác. Cách tiếp cận nào khôi phục lòng tin của developer tốt nhất đồng thời cải thiện hệ thống?"
+  "question": "Cách tiếp cận nào khôi phục lòng tin của developer tốt nhất?"
+  "options":
+  - "Tạm thời tắt các danh mục có false positive cao (style, đặt tên, tài liệu) và chỉ giữ các danh mục có độ chính xác cao trong khi cải thiện prompt."
+  - "Giữ mọi danh mục bật nhưng hiển thị điểm tin cậy cùng mỗi phát hiện để developer tự quyết định điều tra cái nào."
+  - "Giữ mọi danh mục bật và thêm các ví dụ few-shot để cải thiện độ chính xác cho từng danh mục trong vài tuần tới."
+  - "Áp dụng việc giảm độ nghiêm ngặt đồng đều trên mọi danh mục để hạ tỷ lệ false positive tổng thể."
+  "correct":
+  - "A"
+  "explanation": "Tạm thời tắt các danh mục có false positive cao lập tức chặn sự xói mòn lòng tin bằng cách loại bỏ các phát hiện gây nhiễu khiến developer bỏ qua tất cả, đồng thời giữ giá trị từ các danh mục có độ chính xác cao như bảo mật và tính đúng đắn. Nó cũng tạo khoảng trống để cải thiện prompt cho các danh mục có vấn đề trước khi bật lại."
+- "id": "p-030"
+  "scenario": "Claude Code cho Continuous Integration"
+  "tags":
+  - "claude-code-for-continuous-integration"
+  "stem": "Nhóm bạn muốn giảm chi phí API cho phân tích tự động. Hiện tại, các lệnh gọi Claude đồng bộ phục vụ hai quy trình: (1) kiểm tra pre-merge chặn, phải hoàn tất trước khi developer có thể merge, và (2) báo cáo nợ kỹ thuật được tạo qua đêm để xem xét vào sáng hôm sau. Quản lý của bạn đề xuất chuyển cả hai sang Message Batches API để tiết kiệm 50%. Bạn nên đánh giá đề xuất này như thế nào?"
+  "question": "Bạn nên đánh giá đề xuất này như thế nào?"
+  "options":
+  - "Chuyển cả hai sang batch processing với phương án dự phòng là lệnh gọi đồng bộ nếu batch mất quá lâu."
+  - "Chuyển cả hai quy trình sang batch processing với polling trạng thái để xác nhận hoàn tất."
+  - "Chỉ dùng batch processing cho báo cáo nợ kỹ thuật; giữ lệnh gọi đồng bộ cho kiểm tra pre-merge."
+  - "Giữ lệnh gọi đồng bộ cho cả hai quy trình để tránh các vấn đề về thứ tự kết quả batch."
+  "correct":
+  - "C"
+  "explanation": "Xử lý bằng Message Batches API có thể mất đến 24 giờ mà không có SLA về độ trễ, điều này chấp nhận được với báo cáo nợ kỹ thuật qua đêm nhưng không chấp nhận được với kiểm tra pre-merge chặn nơi developer phải chờ. Cách này ghép mỗi quy trình với API phù hợp dựa trên yêu cầu độ trễ."
+- "id": "p-031"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn yêu cầu Claude Code triển khai một hàm chuyển đổi các phản hồi API sang định dạng chuẩn hóa nội bộ. Sau hai lần lặp, cấu trúc đầu ra vẫn không khớp mong đợi—một số trường lồng khác đi và timestamp được định dạng sai. Bạn đã mô tả yêu cầu bằng văn xuôi, nhưng Claude diễn giải khác nhau mỗi lần."
+  "question": "Cách tiếp cận nào hiệu quả nhất cho lần lặp tiếp theo?"
+  "options":
+  - "Viết một JSON schema mô tả cấu trúc đầu ra mong đợi và kiểm tra đầu ra của Claude với nó sau mỗi lần lặp."
+  - "Cung cấp 2–3 ví dụ input-output cụ thể thể hiện phép chuyển đổi mong đợi cho các phản hồi API tiêu biểu."
+  - "Viết lại yêu cầu với độ chính xác kỹ thuật cao hơn, chỉ rõ ánh xạ trường, quy tắc lồng và chuỗi định dạng timestamp chính xác."
+  - "Yêu cầu Claude giải thích hiểu biết hiện tại của nó về các yêu cầu để xác định chỗ các cách diễn giải khác nhau."
+  "correct":
+  - "B"
+  "explanation": "Các ví dụ input-output cụ thể loại bỏ sự mơ hồ vốn có của mô tả bằng văn xuôi bằng cách cho Claude thấy chính xác kết quả chuyển đổi mong đợi. Điều này giải quyết trực tiếp nguyên nhân gốc rễ—hiểu sai yêu cầu dạng văn bản—bằng cách cung cấp các mẫu rõ ràng cho việc lồng trường và định dạng timestamp."
+- "id": "p-032"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn cần thêm Slack làm kênh thông báo mới. Codebase hiện có các mẫu rõ ràng, đã được thiết lập cho các kênh email, SMS và push. Tuy nhiên, API của Slack cung cấp các cách tích hợp khác nhau về cơ bản—incoming webhook (đơn giản, một chiều), bot token (hỗ trợ xác nhận gửi và kiểm soát bằng chương trình), hoặc Slack App (sự kiện hai chiều, cần workspace phê duyệt). Nhiệm vụ của bạn ghi “thêm hỗ trợ Slack” mà không chỉ định phương thức tích hợp hay yêu cầu các tính năng nâng cao như theo dõi gửi."
+  "question": "Bạn nên tiếp cận nhiệm vụ này như thế nào?"
+  "options":
+  - "Bắt đầu ở chế độ direct execution dùng incoming webhook để khớp với mẫu thông báo một chiều hiện có."
+  - "Chuyển sang planning mode để khám phá các lựa chọn tích hợp và tác động kiến trúc, rồi trình bày khuyến nghị trước khi triển khai."
+  - "Bắt đầu ở chế độ direct execution bằng cách dựng khung một class kênh Slack theo các mẫu hiện có, hoãn quyết định phương thức tích hợp."
+  - "Bắt đầu ở chế độ direct execution dùng cách tiếp cận bot-token để đảm bảo có thể xác nhận gửi."
+  "correct":
+  - "B"
+  "explanation": "Tích hợp Slack có nhiều cách tiếp cận hợp lệ với tác động kiến trúc khác nhau đáng kể, và yêu cầu còn mơ hồ. Planning mode cho phép bạn đánh giá đánh đổi giữa webhook, bot token và Slack App và thống nhất cách tiếp cận trước khi triển khai."
+- "id": "p-033"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "File CLAUDE.md của bạn đã phình lên hơn 400 dòng chứa chuẩn coding, quy ước kiểm thử, checklist review PR chi tiết, hướng dẫn deploy và quy trình database migration. Bạn muốn Claude luôn tuân theo chuẩn coding và quy ước kiểm thử, nhưng chỉ áp dụng hướng dẫn review PR, deploy và migration khi thực hiện các tác vụ đó."
+  "question": "Cách tái cấu trúc nào hiệu quả nhất?"
+  "options":
+  - "Chuyển toàn bộ hướng dẫn vào các file Skills riêng, tổ chức theo loại quy trình, chỉ để lại mô tả dự án ngắn trong CLAUDE.md."
+  - "Giữ mọi thứ trong CLAUDE.md nhưng dùng cú pháp `@import` để tổ chức thành các file được bảo trì riêng theo danh mục."
+  - "Tách CLAUDE.md thành các file dưới `.claude/rules/` với glob pattern gắn theo đường dẫn để mỗi quy tắc chỉ được nạp cho các loại file liên quan."
+  - "Giữ các chuẩn chung trong CLAUDE.md và tạo Skills cho hướng dẫn theo quy trình (review PR, deploy, migration) với từ khóa kích hoạt."
+  "correct":
+  - "D"
+  "explanation": "Nội dung CLAUDE.md được nạp trong mọi phiên, đảm bảo chuẩn coding và quy ước kiểm thử luôn được áp dụng, trong khi Skills được gọi theo yêu cầu khi Claude phát hiện từ khóa kích hoạt—lý tưởng cho hướng dẫn theo quy trình như review PR, deploy và migration."
+- "id": "p-034"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn được giao tái cấu trúc ứng dụng monolithic của nhóm thành microservices. Việc này tác động đến thay đổi trên hàng chục file và đòi hỏi quyết định về ranh giới service và phụ thuộc giữa các module."
+  "question": "Bạn nên chọn cách tiếp cận nào?"
+  "options":
+  - "Chuyển sang planning mode để khám phá codebase, hiểu các phụ thuộc và thiết kế cách triển khai trước khi thực hiện thay đổi."
+  - "Bắt đầu ở chế độ direct execution và chỉ chuyển sang planning sau khi gặp độ phức tạp bất ngờ trong lúc triển khai."
+  - "Bắt đầu ở chế độ direct execution và thực hiện các thay đổi tăng dần, để quá trình triển khai tự bộc lộ các ranh giới service tự nhiên."
+  - "Dùng direct execution với hướng dẫn chi tiết từ trước chỉ định cấu trúc của từng service."
+  "correct":
+  - "A"
+  "explanation": "Planning mode là chiến lược đúng cho việc tái cấu trúc kiến trúc phức tạp như tách monolith: nó cho phép khám phá an toàn và đưa ra quyết định có cơ sở về ranh giới trước khi cam kết các thay đổi có thể tốn kém trên nhiều file."
+- "id": "p-035"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Nhóm bạn tạo một skill `/analyze-codebase` thực hiện phân tích code sâu—quét phụ thuộc, đếm độ bao phủ test và các chỉ số chất lượng code. Sau khi chạy lệnh, các thành viên báo cáo Claude trở nên kém phản hồi trong phiên và mất ngữ cảnh của nhiệm vụ ban đầu."
+  "question": "Bạn sửa việc này hiệu quả nhất như thế nào mà vẫn giữ đầy đủ khả năng phân tích?"
+  "options":
+  - "Thêm `context: fork` trong frontmatter của skill để chạy phân tích trong ngữ cảnh subagent cô lập."
+  - "Thêm `model: haiku` trong frontmatter để dùng model nhanh hơn, rẻ hơn cho phân tích."
+  - "Tách skill thành ba skill nhỏ hơn, mỗi skill tạo ra ít đầu ra hơn."
+  - "Thêm hướng dẫn vào skill để nén mọi kết quả thành bản tóm tắt ngắn trước khi hiển thị."
+  "correct":
+  - "A"
+  "explanation": "`context: fork` chạy phân tích trong ngữ cảnh subagent cô lập để đầu ra lớn không làm ô nhiễm context window của phiên chính và Claude không mất dấu nhiệm vụ ban đầu. Nó giữ đầy đủ khả năng phân tích đồng thời giữ phiên chính phản hồi tốt."
+- "id": "p-036"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Nhóm bạn dùng một skill `/commit` trong `.claude/skills/commit/SKILL.md`. Một developer muốn tùy chỉnh nó cho quy trình cá nhân (định dạng commit message khác, thêm các kiểm tra) mà không ảnh hưởng đồng đội."
+  "question": "Bạn khuyến nghị gì?"
+  "options":
+  - "Tạo một phiên bản cá nhân dưới `~/.claude/skills/` với tên khác, ví dụ `/my-commit`."
+  - "Thêm logic có điều kiện dựa trên username trong frontmatter của skill dự án."
+  - "Tạo một phiên bản cá nhân tại `~/.claude/skills/commit/SKILL.md` với cùng tên."
+  - "Đặt `override: true` trong frontmatter của skill cá nhân để ưu tiên nó hơn phiên bản dự án."
+  "correct":
+  - "C"
+  "explanation": "Việc phân giải skill dựa trên vị trí: enterprise ghi đè personal, và personal ghi đè project. Do đó một skill cá nhân tại `~/.claude/skills/commit/SKILL.md` che khuất `.claude/skills/commit/SKILL.md` của nhóm chỉ cho developer đó — không có gì trong repository thay đổi, nên đồng đội vẫn chạy phiên bản của dự án và `/commit` hoạt động như cũ với mọi người khác. A hoạt động về mặt cơ học nhưng là khuyến nghị yếu hơn: `/commit` của dự án vẫn hoạt động cùng với `/my-commit`, và hai skill có trường `description` gần giống nhau khiến việc Claude tự động chọn skill trở nên khó đoán, đồng thời phá vỡ thói quen và tài liệu của nhóm vốn bảo chạy `/commit`. B sai vì frontmatter của skill không có cơ chế điều kiện hoặc username, và nó đòi hỏi sửa file dự án dùng chung mà kịch bản đã loại trừ. D sai vì không có trường `override` — mức ưu tiên đến từ vị trí, không phải từ khai báo."
+- "id": "p-037"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Nhóm bạn đã dùng Claude Code nhiều tháng. Gần đây, ba developer báo cáo Claude tuân theo hướng dẫn “luôn bao gồm xử lý lỗi toàn diện”, nhưng developer thứ tư vừa gia nhập nói Claude không tuân theo. Cả bốn làm việc trong cùng repo và có code mới nhất."
+  "question": "Nguyên nhân có khả năng nhất và cách sửa là gì?"
+  "options":
+  - "Hướng dẫn nằm trong các file `~/.claude/CLAUDE.md` cấp người dùng của các developer ban đầu, không nằm trong `.claude/CLAUDE.md` của dự án. Chuyển chỉ dẫn vào file cấp dự án để mọi thành viên đều nhận được."
+  - "`~/.claude/CLAUDE.md` của developer mới chứa các chỉ dẫn mâu thuẫn ghi đè cài đặt dự án; họ nên xóa phần mâu thuẫn."
+  - "Claude Code học sở thích theo từng người dùng theo thời gian; developer mới phải lặp lại yêu cầu cho đến khi Claude “nhớ”."
+  - "Claude Code cache CLAUDE.md sau lần đọc đầu; các developer ban đầu dùng bản cache. Mọi người nên xóa cache của Claude Code."
+  "correct":
+  - "A"
+  "explanation": "Nếu hướng dẫn chỉ được thêm vào cấu hình cấp người dùng của các developer ban đầu mà không vào `.claude/CLAUDE.md` cấp dự án, thành viên mới sẽ không nhận được. Chuyển nó vào cấu hình cấp dự án đảm bảo mọi thành viên hiện tại và tương lai tự động nhận được hướng dẫn."
+- "id": "p-038"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn nhận thấy việc đưa 2–3 ví dụ triển khai endpoint đầy đủ làm ngữ cảnh cải thiện đáng kể tính nhất quán khi sinh các API endpoint mới. Tuy nhiên, ngữ cảnh này chỉ hữu ích khi tạo endpoint mới—không phải khi debug, review code hay các công việc khác trong thư mục API."
+  "question": "Cách cấu hình nào hiệu quả nhất?"
+  "options":
+  - "Thêm các ví dụ endpoint và tài liệu về mẫu vào CLAUDE.md của dự án để luôn có sẵn."
+  - "Tham chiếu thủ công các ví dụ endpoint trong mọi yêu cầu sinh code bằng cách sao chép code vào prompt."
+  - "Cấu hình các quy tắc theo đường dẫn trong `.claude/rules/api/` chứa các ví dụ endpoint và kích hoạt khi làm việc trong thư mục API."
+  - "Tạo một skill tham chiếu các ví dụ endpoint và chứa hướng dẫn làm theo mẫu, được gọi theo yêu cầu qua slash command."
+  "correct":
+  - "D"
+  "explanation": "Một skill được gọi theo yêu cầu chỉ nạp ngữ cảnh ví dụ khi sinh endpoint mới, không nạp trong các tác vụ không liên quan như debug hay review. Điều này giữ ngữ cảnh chính gọn gàng đồng thời duy trì chất lượng sinh code cao khi cần."
+- "id": "p-039"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Nhóm bạn tạo một skill `/migration` sinh các file database migration. Nó nhận tên migration qua `$ARGUMENTS`. Trên production bạn quan sát ba vấn đề: (1) developer thường chạy skill mà không có đối số, tạo ra file đặt tên kém, (2) skill đôi khi dùng chi tiết schema database từ các cuộc hội thoại trước không liên quan, và (3) một developer vô tình chạy dọn dẹp test có tính phá hủy khi skill có quyền truy cập tool rộng."
+  "question": "Cách cấu hình nào giải quyết cả ba vấn đề?"
+  "options":
+  - "Dùng tham số vị trí `$1` và `$2` thay vì `$ARGUMENTS` để buộc đầu vào cụ thể, đưa tham chiếu file schema rõ ràng qua cú pháp `@` để kiểm soát ngữ cảnh, và thêm cảnh báo về các thao tác phá hủy trong description của frontmatter."
+  - "Thêm `argument-hint` trong frontmatter để yêu cầu các tham số bắt buộc, dùng `context: fork` để cô lập thực thi, và giới hạn `allowed-tools` ở các thao tác ghi file."
+  - "Tách thành các skill `/migration-create` và `/migration-apply`, thêm hướng dẫn kiểm tra để hỏi tên migration nếu thiếu, và dùng phạm vi `allowed-tools` khác nhau cho từng skill."
+  - "Thêm hướng dẫn kiểm tra trong SKILL.md của skill để đảm bảo `$ARGUMENTS` là tên hợp lệ, thêm prompt để bỏ qua ngữ cảnh hội thoại trước, và liệt kê các thao tác bị cấm cần tránh."
+  "correct":
+  - "B"
+  "explanation": "Cách này dùng ba tính năng cấu hình riêng biệt để giải quyết từng vấn đề: `argument-hint` cải thiện việc nhập đối số và giảm đối số bị thiếu, `context: fork` ngăn rò rỉ ngữ cảnh từ các cuộc hội thoại trước, và `allowed-tools` ràng buộc skill vào các thao tác ghi file an toàn, ngăn các hành động phá hủy."
+- "id": "p-040"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Codebase của bạn có các khu vực với quy ước coding khác nhau: React component dùng phong cách functional với hook, API handler dùng async/await với cách xử lý lỗi cụ thể, và database model theo repository pattern. Các file test nằm rải rác trong codebase cạnh code được kiểm thử (ví dụ `Button.test.tsx` cạnh `Button.tsx`), và bạn muốn mọi test tuân theo cùng quy ước bất kể vị trí."
+  "question": "Cách nào được hỗ trợ nhiều nhất để đảm bảo Claude tự động áp dụng đúng quy ước khi sinh code?"
+  "options":
+  - "Đặt mọi quy ước trong CLAUDE.md gốc dưới các tiêu đề cho từng khu vực và dựa vào Claude để suy ra phần nào áp dụng."
+  - "Tạo các skill trong `.claude/skills/` cho từng loại code, nhúng quy ước vào mỗi SKILL.md."
+  - "Đặt một file CLAUDE.md riêng trong mỗi thư mục con chứa quy ước cho khu vực đó."
+  - "Tạo các file quy tắc dưới `.claude/rules/` với YAML frontmatter chỉ định glob pattern để áp dụng quy ước có điều kiện dựa trên đường dẫn file."
+  "correct":
+  - "D"
+  "explanation": "Các file `.claude/rules/` với YAML frontmatter và glob pattern (ví dụ `**/*.test.tsx`, `src/api/**/*.ts`) cho phép áp dụng quy ước theo đường dẫn một cách xác định, bất kể cấu trúc thư mục. Đây là cách được hỗ trợ nhiều nhất cho các mẫu xuyên suốt như file test phân tán."
+- "id": "p-041"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn muốn tạo một slash command tùy chỉnh `/review` chạy checklist review code chuẩn của nhóm. Nó phải có sẵn cho mọi developer khi họ clone hoặc cập nhật repository."
+  "question": "Bạn nên tạo file lệnh ở đâu?"
+  "options":
+  - "Trong `~/.claude/commands/` ở thư mục home của từng developer."
+  - "Trong repository dự án dưới `.claude/commands/`."
+  - "Trong `.claude/config.json` dưới dạng một mảng các lệnh."
+  - "Trong CLAUDE.md gốc của dự án."
+  "correct":
+  - "B"
+  "explanation": "Đặt các slash command tùy chỉnh dưới `.claude/commands/` trong repository dự án đảm bảo chúng được quản lý phiên bản và tự động có sẵn cho mọi developer clone hoặc cập nhật repo. Đây là vị trí dành cho các lệnh tùy chỉnh cấp dự án trong Claude Code."
+- "id": "p-042"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "CLAUDE.md của nhóm bạn đã vượt quá 500 dòng, trộn lẫn quy ước TypeScript, hướng dẫn kiểm thử, mẫu API và quy trình deploy. Developer thấy khó tìm và cập nhật đúng phần."
+  "question": "Claude Code hỗ trợ cách tiếp cận nào để tổ chức các chỉ dẫn cấp dự án thành các module theo chủ đề tập trung?"
+  "options":
+  - "Định nghĩa một file `.claude/config.yaml` ánh xạ các pattern file tới các phần cụ thể bên trong CLAUDE.md."
+  - "Tạo các file Markdown riêng trong `.claude/rules/`, mỗi file bao phủ một chủ đề (ví dụ `testing.md`, `api-conventions.md`)."
+  - "Tách chỉ dẫn thành các file README.md trong các thư mục con liên quan mà Claude tự động nạp làm chỉ dẫn."
+  - "Tạo nhiều file tên CLAUDE.md ở các cấp khác nhau của cây thư mục, mỗi file ghi đè chỉ dẫn của cấp cha."
+  "correct":
+  - "B"
+  "explanation": "Claude Code hỗ trợ thư mục `.claude/rules/` nơi bạn có thể tạo các file Markdown riêng cho hướng dẫn theo chủ đề (ví dụ `testing.md`, `api-conventions.md`), cho phép các nhóm tổ chức bộ chỉ dẫn lớn thành các module tập trung, dễ bảo trì."
+- "id": "p-043"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn tạo một skill tùy chỉnh `/explore-alternatives` mà nhóm dùng để brainstorm và đánh giá các cách triển khai trước khi chọn một. Developer báo cáo rằng sau khi chạy skill, các phản hồi tiếp theo của Claude bị ảnh hưởng bởi cuộc thảo luận về các phương án—đôi khi nhắc đến các cách tiếp cận đã bị loại hoặc giữ lại ngữ cảnh khám phá gây cản trở việc triển khai thực tế."
+  "question": "Bạn nên cấu hình skill này hiệu quả nhất như thế nào?"
+  "options":
+  - "Dùng tiền tố `!` trong skill để chạy logic khám phá như một bash subprocess."
+  - "Thêm `context: fork` trong frontmatter của skill."
+  - "Tách thành hai skill—`/explore-start` và `/explore-end`—để đánh dấu ranh giới khi nào ngữ cảnh khám phá nên bị loại bỏ."
+  - "Tạo skill trong `~/.claude/skills/` thay vì `.claude/skills/`."
+  "correct":
+  - "B"
+  "explanation": "`context: fork` chạy skill trong ngữ cảnh subagent cô lập để các cuộc thảo luận khám phá không làm ô nhiễm lịch sử hội thoại chính. Điều này ngăn các cách tiếp cận bị loại và ngữ cảnh brainstorm ảnh hưởng đến công việc triển khai tiếp theo."
+- "id": "p-044"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Nhóm bạn muốn thêm một GitHub MCP server để tìm kiếm PR và kiểm tra trạng thái CI qua Claude Code. Mỗi người trong sáu developer có GitHub access token cá nhân riêng. Bạn muốn công cụ nhất quán trong toàn nhóm mà không commit thông tin xác thực vào version control."
+  "question": "Cách cấu hình nào hiệu quả nhất?"
+  "options":
+  - "Để mỗi developer tự thêm server ở phạm vi user qua `claude mcp add --scope user`."
+  - "Tạo một MCP server wrapper đọc token từ file `.env` và proxy các lệnh gọi GitHub API, sau đó thêm wrapper vào `.mcp.json` của dự án."
+  - "Thêm server vào `.mcp.json` của dự án dùng thay thế biến môi trường (`${GITHUB_TOKEN}`) cho xác thực và ghi chú biến môi trường bắt buộc trong README của dự án."
+  - "Cấu hình server ở phạm vi dự án với token giữ chỗ, rồi bảo developer ghi đè nó trong cấu hình cục bộ."
+  "correct":
+  - "C"
+  "explanation": "Một `.mcp.json` của dự án với thay thế biến môi trường là cách làm chuẩn: nó cung cấp một nguồn sự thật duy nhất được quản lý phiên bản cho cấu hình MCP, đồng thời để mỗi developer cung cấp thông tin xác thực qua biến môi trường. Việc ghi chú biến giúp onboarding dễ dàng mà không commit secret."
+- "id": "p-045"
+  "scenario": "Sinh code với Claude Code"
+  "tags":
+  - "code-generation-with-claude-code"
+  "stem": "Bạn đang thêm các wrapper xử lý lỗi quanh các lệnh gọi API bên ngoài trong một codebase 120 file. Công việc có ba giai đoạn: (1) khám phá mọi vị trí gọi và các mẫu, (2) cùng thiết kế cách xử lý lỗi, và (3) triển khai các wrapper một cách nhất quán. Ở Giai đoạn 1, Claude tạo ra đầu ra lớn liệt kê hàng trăm vị trí gọi kèm ngữ cảnh, nhanh chóng lấp đầy context window trước khi khám phá xong."
+  "question": "Cách tiếp cận nào hiệu quả nhất để hoàn thành nhiệm vụ mà vẫn giữ tính nhất quán khi triển khai?"
+  "options":
+  - "Dùng một Explore subagent cho Giai đoạn 1 để cô lập đầu ra khám phá dài dòng và trả về bản tóm tắt, rồi tiếp tục Giai đoạn 2–3 trong cuộc hội thoại chính."
+  - "Thực hiện mọi giai đoạn trong cuộc hội thoại chính, định kỳ dùng `/compact` để giảm mức sử dụng context khi đi qua các file."
+  - "Chuyển sang headless mode với `--continue`, truyền các bản tóm tắt ngữ cảnh rõ ràng giữa các lệnh gọi batch để duy trì tính liên tục."
+  - "Định nghĩa mẫu xử lý lỗi trong CLAUDE.md, rồi xử lý các file theo batch qua nhiều phiên, dựa vào file bộ nhớ dùng chung để đảm bảo nhất quán."
+  "correct":
+  - "A"
+  "explanation": "Một Explore subagent cô lập đầu ra khám phá dài dòng trong một ngữ cảnh riêng và chỉ trả về bản tóm tắt ngắn gọn cho cuộc hội thoại chính. Điều này giữ context window chính cho các giai đoạn thiết kế cộng tác và triển khai nhất quán, nơi ngữ cảnh được giữ lại có giá trị nhất."
+- "id": "p-046"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Trong khi kiểm thử, bạn nhận thấy agent thường gọi `get_customer` khi người dùng hỏi về trạng thái đơn hàng, dù `lookup_order` sẽ phù hợp hơn. Bạn nên kiểm tra điều gì trước tiên để giải quyết vấn đề này?"
+  "question": "Bạn nên kiểm tra điều gì trước tiên?"
+  "options":
+  - "Triển khai một bộ phân loại tiền xử lý để phát hiện các yêu cầu liên quan đến đơn hàng và định tuyến trực tiếp đến `lookup_order`."
+  - "Giảm số tool có sẵn cho agent để đơn giản hóa lựa chọn."
+  - "Thêm các ví dụ few-shot vào system prompt bao phủ mọi mẫu yêu cầu về đơn hàng có thể có để cải thiện việc chọn tool."
+  - "Kiểm tra mô tả tool để đảm bảo chúng phân biệt rõ mục đích của từng tool."
+  "correct":
+  - "D"
+  "explanation": "Mô tả tool là đầu vào chính mà model dùng để quyết định gọi tool nào. Khi một agent liên tục chọn sai tool, bước chẩn đoán đầu tiên là xác minh rằng mô tả tool phân tách rõ mục đích và ranh giới sử dụng của từng tool."
+- "id": "p-047"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Agent của bạn xử lý các yêu cầu một vấn đề với độ chính xác 94% (ví dụ “Tôi cần hoàn tiền cho đơn hàng #1234”). Nhưng khi khách hàng nêu nhiều vấn đề trong một tin nhắn (ví dụ “Tôi cần hoàn tiền cho đơn hàng #1234 và cũng muốn cập nhật địa chỉ giao hàng cho đơn hàng #5678”), độ chính xác chọn tool giảm xuống 58%. Agent thường chỉ giải quyết một vấn đề hoặc trộn lẫn tham số giữa các yêu cầu. Cách tiếp cận nào cải thiện hiệu quả nhất độ tin cậy cho các yêu cầu nhiều vấn đề?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Triển khai một lớp tiền xử lý dùng lệnh gọi model riêng để phân rã các tin nhắn nhiều vấn đề thành các yêu cầu riêng biệt, xử lý từng yêu cầu độc lập và hợp nhất kết quả."
+  - "Gộp các tool liên quan thành ít tool đa dụng hơn."
+  - "Thêm các ví dụ few-shot vào prompt minh họa suy luận đúng và trình tự gọi tool cho các yêu cầu nhiều vấn đề."
+  - "Triển khai kiểm tra phản hồi phát hiện câu trả lời chưa đầy đủ và tự động nhắc lại agent để giải quyết các vấn đề bị bỏ sót."
+  "correct":
+  - "C"
+  "explanation": "Các ví dụ few-shot minh họa suy luận đúng và trình tự gọi tool cho các yêu cầu nhiều vấn đề là hiệu quả nhất vì agent vốn đã làm tốt với từng vấn đề đơn lẻ—điều nó cần là hướng dẫn về mẫu phân rã và định tuyến nhiều vấn đề và giữ các tham số tách biệt."
+- "id": "p-048"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy với các yêu cầu đơn giản như “hoàn tiền cho đơn hàng #1234”, agent giải quyết vấn đề trong 3–4 lệnh gọi tool với tỷ lệ thành công 91%. Nhưng với các yêu cầu phức tạp như “Tôi bị tính tiền hai lần, giảm giá của tôi không được áp dụng, và tôi muốn hủy”, agent trung bình 12+ lệnh gọi tool với tỷ lệ thành công chỉ 54%—thường điều tra các vấn đề tuần tự và lấy dữ liệu khách hàng dư thừa cho từng vấn đề. Thay đổi nào cải thiện hiệu quả nhất việc xử lý các yêu cầu phức tạp?"
+  "question": "Thay đổi nào hiệu quả nhất?"
+  "options":
+  - "Thêm các điểm kiểm tra xác minh rõ ràng giữa các giai đoạn, yêu cầu agent ghi lại tiến độ sau khi giải quyết từng vấn đề trước khi chuyển sang vấn đề tiếp theo."
+  - "Giảm số tool bằng cách gộp `get_customer`, `lookup_order` và các tool liên quan đến thanh toán thành một tool `investigate_issue` duy nhất."
+  - "Phân rã yêu cầu thành các vấn đề riêng biệt, sau đó điều tra từng vấn đề song song dùng ngữ cảnh khách hàng dùng chung trước khi tổng hợp một giải pháp cuối cùng."
+  - "Thêm các ví dụ few-shot vào system prompt minh họa các chuỗi gọi tool lý tưởng cho nhiều tình huống thanh toán đa khía cạnh."
+  "correct":
+  - "C"
+  "explanation": "Phân rã thành các vấn đề riêng biệt và điều tra song song với ngữ cảnh khách hàng dùng chung sửa cả hai vấn đề chính: loại bỏ việc truy xuất dữ liệu dư thừa bằng cách tái sử dụng ngữ cảnh chung giữa các vấn đề và giảm tổng số vòng lặp gọi tool bằng cách song song hóa việc điều tra trước khi tổng hợp một giải pháp duy nhất."
+- "id": "p-049"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Agent của bạn đạt 55% first-contact resolution, thấp hơn nhiều so với mục tiêu 80%. Log cho thấy nó leo thang các ca đơn giản (thay thế tiêu chuẩn cho hàng hỏng có ảnh chứng minh) trong khi cố tự xử lý các tình huống phức tạp cần ngoại lệ chính sách. Cách hiệu quả nhất để cải thiện việc hiệu chỉnh leo thang là gì?"
+  "question": "Cách hiệu quả nhất để cải thiện việc hiệu chỉnh leo thang là gì?"
+  "options":
+  - "Yêu cầu agent tự đánh giá độ tin cậy trên thang 1–10 trước mỗi phản hồi và tự động chuyển cho con người khi độ tin cậy xuống dưới một ngưỡng."
+  - "Triển khai một model phân loại riêng được huấn luyện trên các ticket lịch sử để dự đoán yêu cầu nào cần leo thang trước khi agent chính bắt đầu xử lý."
+  - "Thêm tiêu chí leo thang rõ ràng vào system prompt cùng các ví dụ few-shot cho thấy khi nào nên leo thang so với tự giải quyết."
+  - "Triển khai phân tích cảm xúc để xác định mức độ bực bội của khách hàng và tự động leo thang khi vượt ngưỡng cảm xúc tiêu cực."
+  "correct":
+  - "C"
+  "explanation": "Tiêu chí leo thang rõ ràng cùng ví dụ few-shot giải quyết trực tiếp nguyên nhân gốc rễ—ranh giới quyết định không rõ giữa ca đơn giản và phức tạp. Đây là can thiệp đầu tiên cân xứng và hiệu quả nhất, dạy agent khi nào leo thang và khi nào tự giải quyết mà không cần hạ tầng bổ sung."
+- "id": "p-050"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Sau khi gọi `get_customer` và `lookup_order`, agent có mọi dữ liệu hệ thống sẵn có nhưng vẫn còn sự không chắc chắn. Tình huống nào là lý do chính đáng nhất để gọi `escalate_to_human`?"
+  "question": "Tình huống nào chính đáng nhất để leo thang?"
+  "options":
+  - "Một khách hàng muốn hủy đơn hàng đã giao hôm qua và sẽ đến vào ngày mai. Agent nên leo thang vì khách hàng có thể đổi ý sau khi nhận được gói hàng."
+  - "Một khách hàng khẳng định họ không nhận được đơn hàng, nhưng theo dõi cho thấy đơn đã được giao và ký nhận tại địa chỉ của họ ba ngày trước. Agent nên leo thang vì đưa ra bằng chứng mâu thuẫn có thể làm hại quan hệ với khách hàng."
+  - "Một khách hàng yêu cầu khớp giá với đối thủ. Chính sách của bạn cho phép điều chỉnh giá khi giá giảm trên chính trang của bạn trong vòng 14 ngày, nhưng không nói gì về giá đối thủ. Agent nên leo thang để diễn giải chính sách."
+  - "Một tin nhắn của khách hàng chứa cả câu hỏi về thanh toán và việc trả hàng. Agent nên leo thang để con người phối hợp cả hai vấn đề trong một lần tương tác."
+  "correct":
+  - "C"
+  "explanation": "Đây là một khoảng trống chính sách thực sự: quy định của công ty bao phủ việc giảm giá trên chính trang của bạn nhưng không đề cập khớp giá đối thủ. Agent không được tự bịa chính sách và nên leo thang để con người đánh giá cách diễn giải hoặc mở rộng các quy tắc hiện có."
+- "id": "p-051"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy trong 12% trường hợp agent của bạn bỏ qua `get_customer` và gọi `lookup_order` trực tiếp chỉ dùng tên do khách hàng cung cấp, đôi khi dẫn đến nhận diện nhầm tài khoản và hoàn tiền sai. Thay đổi nào sửa hiệu quả nhất vấn đề độ tin cậy này?"
+  "question": "Thay đổi nào hiệu quả nhất?"
+  "options":
+  - "Thêm các ví dụ few-shot cho thấy agent luôn gọi `get_customer` trước, ngay cả khi khách hàng tự nguyện cung cấp chi tiết đơn hàng."
+  - "Triển khai một bộ phân loại định tuyến phân tích từng yêu cầu và chỉ bật một tập con các tool phù hợp với loại yêu cầu đó."
+  - "Thêm một điều kiện tiên quyết lập trình chặn `lookup_order` và `process_refund` cho đến khi `get_customer` trả về mã định danh khách hàng đã xác minh."
+  - "Tăng cường system prompt nêu rằng việc xác minh khách hàng qua `get_customer` là bắt buộc trước mọi thao tác với đơn hàng."
+  "correct":
+  - "C"
+  "explanation": "Điều kiện tiên quyết lập trình cung cấp đảm bảo xác định rằng trình tự bắt buộc được tuân thủ. Đây là cách hiệu quả nhất vì nó loại bỏ khả năng bỏ qua xác minh, bất kể hành vi của LLM."
+- "id": "p-052"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Chỉ số production cho thấy khi giải quyết các tranh chấp thanh toán phức tạp hoặc trả hàng nhiều đơn, điểm hài lòng của khách hàng thấp hơn 15% so với các ca đơn giản—ngay cả khi giải pháp đúng về mặt kỹ thuật. Phân tích nguyên nhân gốc cho thấy agent đưa ra giải pháp chính xác nhưng giải thích lý do không nhất quán: đôi khi bỏ sót chi tiết chính sách liên quan, đôi khi thiếu thông tin về mốc thời gian hoặc các bước tiếp theo. Các khoảng trống ngữ cảnh cụ thể thay đổi theo từng ca. Bạn muốn cải thiện chất lượng giải pháp mà không thêm giám sát của con người. Cách tiếp cận nào hiệu quả nhất?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Thêm một giai đoạn tự phê bình, trong đó agent đánh giá bản nháp phản hồi về độ đầy đủ—đảm bảo nó giải quyết vấn đề của khách hàng, bao gồm ngữ cảnh liên quan và dự đoán các câu hỏi tiếp theo."
+  - "Thêm một giai đoạn xác nhận, trong đó agent hỏi “Điều này đã giải quyết hoàn toàn vấn đề của bạn chưa?” trước khi đóng, cho phép khách hàng yêu cầu thêm thông tin nếu cần."
+  - "Nâng cấp model từ Haiku lên Sonnet cho các ca phức tạp, định tuyến dựa trên một chỉ số độ phức tạp đã định nghĩa."
+  - "Triển khai các ví dụ few-shot trong system prompt cho thấy các giải thích đầy đủ cho năm loại ca phức tạp phổ biến, minh họa cách đưa vào ngữ cảnh chính sách, mốc thời gian và các bước tiếp theo."
+  "correct":
+  - "A"
+  "explanation": "Một giai đoạn tự phê bình (mẫu evaluator-optimizer) giải quyết trực tiếp tính không nhất quán về độ đầy đủ của lời giải thích bằng cách buộc agent đánh giá bản nháp của chính nó theo các tiêu chí cụ thể—như ngữ cảnh chính sách, mốc thời gian và các bước tiếp theo—trước khi trình bày. Cách này bắt được các khoảng trống riêng của từng ca mà không cần giám sát của con người."
+- "id": "p-053"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Chỉ số production cho thấy agent của bạn trung bình 4+ vòng lặp API cho mỗi lần giải quyết. Phân tích cho thấy Claude thường yêu cầu `get_customer` và `lookup_order` ở các lượt tuần tự riêng biệt ngay cả khi cả hai đều cần ngay từ đầu. Cách hiệu quả nhất để giảm số vòng lặp là gì?"
+  "question": "Cách hiệu quả nhất để giảm số vòng lặp là gì?"
+  "options":
+  - "Triển khai speculative execution tự động gọi song song các tool có khả năng cần cùng với bất kỳ tool nào được yêu cầu và trả về mọi kết quả bất kể điều gì đã được yêu cầu."
+  - "Tăng `max_tokens` để Claude có nhiều chỗ hơn để lập kế hoạch và tự nhiên kết hợp các yêu cầu tool."
+  - "Tạo các tool tổ hợp như `get_customer_with_orders` gói các tổ hợp tra cứu phổ biến vào các lệnh gọi đơn."
+  - "Hướng dẫn Claude trong prompt gộp các yêu cầu tool vào một lượt và trả về mọi kết quả cùng nhau trước lệnh gọi API tiếp theo."
+  "correct":
+  - "D"
+  "explanation": "Nhắc Claude gộp các yêu cầu tool liên quan vào một lượt tận dụng khả năng sẵn có của nó trong việc yêu cầu nhiều tool cùng lúc. Cách này sửa trực tiếp mẫu gọi tuần tự với thay đổi kiến trúc tối thiểu."
+- "id": "p-054"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy một mẫu lặp lại: khách hàng nhắc đến các khoản cụ thể (ví dụ “khoản giảm giá 15% tôi đã nói”), nhưng agent trả lời với giá trị sai. Điều tra cho thấy các chi tiết này được đề cập từ hơn 20 lượt trước và bị cô đọng thành các tóm tắt mơ hồ như “giá khuyến mãi đã được thảo luận”. Cách sửa nào hiệu quả nhất?"
+  "question": "Cách sửa nào hiệu quả nhất?"
+  "options":
+  - "Tăng ngưỡng tóm tắt từ 70% lên 85% để các cuộc hội thoại có nhiều chỗ hơn trước khi kích hoạt tóm tắt."
+  - "Lưu toàn bộ lịch sử hội thoại trong kho lưu trữ ngoài và triển khai truy xuất khi agent phát hiện các tham chiếu như “như tôi đã nói”."
+  - "Trích xuất các sự kiện giao dịch (số tiền, ngày, số đơn hàng) vào một khối “case facts” bền vững được đưa vào mọi prompt bên ngoài lịch sử đã tóm tắt."
+  - "Sửa prompt tóm tắt để giữ nguyên văn mọi con số, tỷ lệ phần trăm, ngày tháng và kỳ vọng do khách hàng nêu."
+  "correct":
+  - "C"
+  "explanation": "Việc tóm tắt vốn dĩ làm mất các chi tiết chính xác. Trích xuất các sự kiện giao dịch vào một khối “case facts” có cấu trúc bên ngoài lịch sử đã tóm tắt giữ lại thông tin quan trọng để nó luôn có sẵn đáng tin cậy trong mọi prompt bất kể đã tóm tắt bao nhiêu lượt."
+- "id": "p-055"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Tool `get_customer` của bạn trả về mọi kết quả khớp khi tìm theo tên. Hiện tại, khi có nhiều kết quả, Claude chọn khách hàng có đơn hàng gần nhất, nhưng dữ liệu production cho thấy cách này chọn sai tài khoản 15% số lần với các kết quả khớp mơ hồ. Bạn nên giải quyết việc này như thế nào?"
+  "question": "Bạn nên giải quyết việc này như thế nào?"
+  "options":
+  - "Triển khai hệ thống chấm điểm tin cậy hành động tự chủ khi trên 85% tin cậy và yêu cầu làm rõ khi dưới ngưỡng."
+  - "Hướng dẫn Claude yêu cầu thêm một định danh (email, điện thoại hoặc số đơn hàng) khi `get_customer` trả về nhiều kết quả khớp trước khi thực hiện bất kỳ hành động nào dành riêng cho khách hàng."
+  - "Sửa `get_customer` để chỉ trả về một kết quả khớp có khả năng nhất dựa trên thuật toán xếp hạng, loại bỏ sự mơ hồ."
+  - "Thêm các ví dụ few-shot vào prompt minh họa suy luận đúng và trình tự gọi tool cho các kết quả khớp mơ hồ."
+  "correct":
+  - "B"
+  "explanation": "Yêu cầu người dùng cung cấp thêm một định danh là cách đáng tin cậy nhất để giải quyết sự mơ hồ vì người dùng biết chắc danh tính của mình. Thêm một lượt hội thoại là cái giá nhỏ để loại bỏ tỷ lệ lỗi 15% do chọn sai tài khoản."
+- "id": "p-056"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy một mẫu nhất quán: khi khách hàng đưa từ “account” vào tin nhắn (ví dụ “I want to check my account for an order I made yesterday”), agent gọi `get_customer` trước 78% số lần. Khi khách hàng diễn đạt các yêu cầu tương tự mà không có “account” (ví dụ “I want to check an order I made yesterday”), nó gọi `lookup_order` trước 93% số lần. Mô tả tool rõ ràng và không mơ hồ. Nguyên nhân gốc rễ có khả năng nhất của sự chênh lệch này là gì?"
+  "question": "Nguyên nhân gốc rễ có khả năng nhất là gì?"
+  "options":
+  - "System prompt chứa các chỉ dẫn nhạy với từ khóa điều hướng hành vi dựa trên các thuật ngữ như “account”, tạo ra các mẫu chọn tool ngoài ý muốn."
+  - "Quá trình huấn luyện cơ bản của model tạo ra các liên kết giữa thuật ngữ “account” và các thao tác liên quan đến khách hàng, ghi đè mô tả tool."
+  - "Model cần thêm dữ liệu huấn luyện về các tin nhắn đa khái niệm và nên được fine-tune trên các ví dụ chứa cả thuật ngữ account và order."
+  - "Mô tả tool cần thêm các ví dụ phủ định chỉ rõ khi nào KHÔNG dùng từng tool để ngăn sự nhầm lẫn do từ khóa gây ra."
+  "correct":
+  - "A"
+  "explanation": "Mẫu có hệ thống do từ khóa chi phối (78% so với 93%) cho thấy mạnh mẽ rằng có logic định tuyến tường minh trong system prompt phản ứng với từ “account” và điều hướng agent đến các tool liên quan đến khách hàng. Vì mô tả tool đã rõ ràng, sự chênh lệch chỉ ra các chỉ dẫn ở cấp prompt tạo ra sự điều hướng hành vi ngoài ý muốn."
+- "id": "p-057"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy agent thường gọi `get_customer` khi người dùng hỏi về đơn hàng (ví dụ “check my order #12345”) thay vì gọi `lookup_order`. Cả hai tool đều có mô tả tối thiểu (“Gets customer information” / “Gets order details”) và chấp nhận các định dạng định danh trông giống nhau. Bước đầu tiên hiệu quả nhất để cải thiện độ tin cậy chọn tool là gì?"
+  "question": "Bước đầu tiên hiệu quả nhất là gì?"
+  "options":
+  - "Triển khai một lớp định tuyến phân tích đầu vào người dùng trước mỗi lượt và chọn trước tool đúng dựa trên từ khóa và mẫu ID được phát hiện."
+  - "Gộp cả hai tool thành một `lookup_entity` duy nhất chấp nhận mọi định danh và tự quyết định bên trong sẽ truy vấn backend nào."
+  - "Thêm các ví dụ few-shot vào system prompt minh họa các mẫu chọn tool đúng, với 5–8 ví dụ định tuyến các truy vấn liên quan đến đơn hàng đến `lookup_order`."
+  - "Mở rộng mô tả của mỗi tool để bao gồm định dạng đầu vào, truy vấn ví dụ, edge case và ranh giới giải thích khi nào dùng nó so với các tool tương tự."
+  "correct":
+  - "D"
+  "explanation": "Mở rộng mô tả tool với định dạng đầu vào, truy vấn ví dụ, edge case và ranh giới rõ ràng sửa trực tiếp nguyên nhân gốc rễ—mô tả tối thiểu không cho LLM đủ thông tin để phân biệt các tool tương tự. Đây là bước đầu tiên ít công sức, tác động cao, cải thiện cơ chế chính mà LLM dùng để chọn tool."
+- "id": "p-058"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Bạn đang triển khai agent loop cho agent hỗ trợ. Sau mỗi lệnh gọi Claude API, bạn phải quyết định tiếp tục vòng lặp (chạy các tool được yêu cầu và gọi lại Claude) hay dừng (trình bày câu trả lời cuối cho khách hàng). Điều gì quyết định việc này?"
+  "question": "Điều gì quyết định việc này?"
+  "options":
+  - "Kiểm tra trường `stop_reason` trong phản hồi của Claude—tiếp tục nếu là `tool_use` và dừng nếu là `end_turn`."
+  - "Parse văn bản của Claude tìm các cụm như “Tôi xong rồi” hoặc “Tôi có thể giúp gì khác không?”—các tín hiệu ngôn ngữ tự nhiên cho biết tác vụ đã hoàn thành."
+  - "Đặt số lần lặp tối đa (ví dụ 10 lệnh gọi) và dừng khi đạt đến, bất kể Claude có cho biết cần làm thêm việc hay không."
+  - "Kiểm tra xem phản hồi có chứa nội dung văn bản của assistant hay không—nếu Claude tạo văn bản giải thích, vòng lặp nên kết thúc."
+  "correct":
+  - "A"
+  "explanation": "`stop_reason` là tín hiệu có cấu trúc tường minh của Claude để điều khiển vòng lặp: `tool_use` cho biết Claude muốn chạy một tool và nhận kết quả trả lại, trong khi `end_turn` cho biết Claude đã hoàn tất phản hồi và vòng lặp nên kết thúc."
+- "id": "p-059"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy agent hiểu sai đầu ra từ các MCP tool của bạn: Unix timestamp từ `get_customer`, ngày ISO 8601 từ `lookup_order` và các mã trạng thái dạng số (1=pending, 2=shipped). Một số tool là MCP server của bên thứ ba mà bạn không thể sửa. Cách chuẩn hóa định dạng dữ liệu nào dễ bảo trì nhất?"
+  "question": "Cách tiếp cận nào dễ bảo trì nhất?"
+  "options":
+  - "Dùng một PostToolUse hook để chặn đầu ra tool và áp dụng các phép biến đổi định dạng trước khi agent xử lý."
+  - "Sửa các tool bạn kiểm soát để trả về định dạng dễ đọc cho con người và tạo wrapper cho các tool của bên thứ ba."
+  - "Tạo một tool `normalize_data` mà agent gọi sau mỗi lần truy xuất dữ liệu để biến đổi các giá trị."
+  - "Thêm tài liệu định dạng chi tiết vào system prompt giải thích quy ước dữ liệu của từng tool."
+  "correct":
+  - "A"
+  "explanation": "Một PostToolUse hook cung cấp điểm tập trung, xác định để chặn và chuẩn hóa mọi đầu ra tool—bao gồm dữ liệu từ MCP server của bên thứ ba—trước khi agent xử lý. Nó dễ bảo trì hơn vì các phép biến đổi nằm trong code và áp dụng đồng nhất, thay vì dựa vào diễn giải của LLM."
+- "id": "p-060"
+  "scenario": "Agent hỗ trợ khách hàng"
+  "tags":
+  - "customer-support-agent"
+  "stem": "Log production cho thấy agent đôi khi chọn `get_customer` khi `lookup_order` sẽ phù hợp hơn, đặc biệt với các truy vấn mơ hồ như “I need help with my recent purchase.” Bạn quyết định thêm các ví dụ few-shot vào system prompt để cải thiện việc chọn tool. Cách tiếp cận nào giải quyết hiệu quả nhất vấn đề?"
+  "question": "Cách tiếp cận nào hiệu quả nhất?"
+  "options":
+  - "Thêm hướng dẫn rõ ràng “dùng khi” và “không dùng khi” trong mô tả của mỗi tool bao phủ các trường hợp mơ hồ."
+  - "Thêm các ví dụ được nhóm theo tool—toàn bộ kịch bản `get_customer` cùng nhau, rồi toàn bộ kịch bản `lookup_order`."
+  - "Thêm 4–6 ví dụ nhắm vào các kịch bản mơ hồ, mỗi ví dụ kèm lý do vì sao chọn một tool thay vì các phương án thay thế hợp lý."
+  - "Thêm 10–15 ví dụ về các yêu cầu rõ ràng, không mơ hồ minh họa việc chọn tool đúng cho các kịch bản điển hình của từng tool."
+  "correct":
+  - "C"
+  "explanation": "Nhắm các ví dụ few-shot vào những kịch bản mơ hồ cụ thể nơi xảy ra lỗi, kèm lý do rõ ràng vì sao một tool được ưu tiên hơn các phương án khác, dạy model quy trình ra quyết định so sánh cần cho các edge case. Cách này hiệu quả hơn các ví dụ chung chung hoặc các quy tắc khai báo."

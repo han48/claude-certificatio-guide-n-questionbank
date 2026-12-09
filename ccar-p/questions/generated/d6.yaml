@@ -1,0 +1,153 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 6
+questions:
+  - id: "g-d6-001"
+    stem: "A project kickoff is set for next week. The team has a model prototype, but nobody has a written success measure, a list of latency and cost limits, or a map of who approves trade-offs. What is the right move?"
+    options:
+      - "Produce the discovery outputs first: success criteria, constraints, and decision owners."
+      - "Start building, and write the success criteria once the pilot has produced results."
+      - "Choose the architecture pattern now and leave the constraints for the design review."
+      - "Skip to monitoring and start collecting usage data to define the criteria later."
+    correct: [A]
+    explanation: "Starting to build before discovery outputs exist is wrong at the professional level. Discovery produces measurable success criteria, a constraint inventory, a data inventory and access map, a stakeholder map with decision owners, and a current-process baseline."
+    why_not:
+      B: "Success criteria written after the pilot cannot guide the design."
+      C: "The pattern depends on constraints that have not been collected yet."
+      D: "Monitoring needs criteria to compare against."
+    source: "7.1 Lifecycle phases and discovery"
+
+  - id: "g-d6-002"
+    stem: "A sponsor asks for the SLA draft to state 'the assistant will answer legal questions with 100% accuracy.' What should the architect do?"
+    options:
+      - "Accept the wording, and add a longer prompt to improve accuracy."
+      - "Restate it as a measured accuracy floor with an error budget and a human review path."
+      - "Accept it, but lower the volume so that fewer questions are asked and review them by hand each week."
+      - "Replace the metric with a statement that the system never makes mistakes."
+    correct: [B]
+    explanation: "Commit to measured rates plus remediation, never to perfection. Resolve an unsupportable commitment by clarifying the requirement, for example an accuracy floor with an error budget and a review path."
+    why_not:
+      A: "A prompt cannot make a probabilistic system perfectly accurate."
+      C: "Reducing volume does not change the system's error rate."
+      D: "This is a stronger version of the same unsupportable promise."
+    source: "7.2 Commitments a probabilistic system can't make"
+
+  - id: "g-d6-003"
+    stem: "A requirements document says the assistant must give 'identical answers every time' to the same question. The solution is built on a Claude model. How should the architect handle the requirement?"
+    options:
+      - "Agree, and add a note that the model will always return the same text for each query."
+      - "Agree, and set a higher effort level so answers are consistent."
+      - "Clarify it: set a measured consistency target, or change the architecture."
+      - "Reject the project, since no model can satisfy any requirement."
+    correct: [C]
+    explanation: "'Identical answers every time' is a commitment the architecture can't meet. Resolve it by clarifying the requirement or changing the architecture, and commit to measured rates plus remediation."
+    why_not:
+      A: "Saying the model will always do something is the overstated certainty the guide warns about."
+      B: "Effort does not guarantee identical output."
+      D: "The guide resolves the problem rather than rejecting the project."
+    source: "7.2 Commitments a probabilistic system can't make"
+
+  - id: "g-d6-004"
+    stem: "A draft SLA promises a response in under 200 ms on a route that uses deep reasoning. Which resolution fits the guide?"
+    options:
+      - "Keep the commitment and cache more of the prompt to reach the target."
+      - "Keep the commitment and fine-tune the model's output length down."
+      - "Keep the commitment, and report only the best response time seen."
+      - "Use a faster tier on that route, or clarify the target."
+    correct: [D]
+    explanation: "A 200 ms commitment on a deep-reasoning route is unsupportable. Resolve it by changing the architecture (a faster tier on that route) or clarifying the requirement."
+    why_not:
+      A: "Caching reduces cost and some latency but does not make deep reasoning meet 200 ms."
+      B: "Shortening output does not resolve a mismatch between the route and the target."
+      C: "Reporting only the best case misstates the commitment."
+    source: "7.2 Commitments a probabilistic system can't make"
+
+  - id: "g-d6-005"
+    stem: "An architect drafts an SLA for a claims triage system. Which accuracy commitment follows the guide's pattern?"
+    options:
+      - "'96% on the held-out set, per slice, measured weekly, with a freeze when the error budget is gone.'"
+      - "'Accuracy will be perfect on all claim types once the model is tuned and certified by the model provider.'"
+      - "'Accuracy will be good, and the team will review the system when complaints arrive.'"
+      - "'Accuracy is the model provider's responsibility and is not part of this SLA.'"
+    correct: [A]
+    explanation: "A supportable commitment states a target, how it is measured, and the action on breach: for example a 96% accuracy floor on the held-out set per slice, weekly runs, error budget consumed, and a change freeze until recovery."
+    why_not:
+      B: "Perfection is an unsupportable promise."
+      C: "'Good' has no target, measure, or remediation."
+      D: "Disowning the metric leaves the business with no commitment."
+    source: "7.2 Commitments a probabilistic system can't make"
+
+  - id: "g-d6-006"
+    stem: "A draft ADR for an agentic triage design states: 'The model will always route tickets correctly, so no human review is needed.' The support director requires that no high-priority ticket be misrouted without someone noticing within an hour. What revision does the ADR need?"
+    options:
+      - "None, since the decision and its reason are written down and the director can read the ADR whenever needed."
+      - "State the measured error rate and residual risk, and add an escalation path for the one-hour limit."
+      - "Remove the consequences section, since it weakens the decision."
+      - "Add a line saying the model's routing will improve over time as more tickets are processed each month."
+    correct: [B]
+    explanation: "A good ADR makes the trade-off and residual risk explicit and addresses every stakeholder constraint, without overstating certainty. 'The model will always...' is a red flag."
+    why_not:
+      A: "The ADR overstates certainty and ignores the director's constraint."
+      C: "The consequences section is where trade-offs and residual risk belong."
+      D: "A hope of improvement is not a measured consequence."
+    source: "7.3 Architecture decision records"
+
+  - id: "g-d6-007"
+    stem: "An ADR records the choice of a fixed workflow over an agentic loop for contract summaries. Reviewers want it to be useful in a year. Which content belongs in it?"
+    options:
+      - "Only the final decision, since options and context may confuse readers and make the record short."
+      - "A list of the models the team prefers, without any consequences."
+      - "Context, options, the decision, and consequences with trade-offs and when to revisit."
+      - "A promise that the workflow will have no errors in production."
+    correct: [C]
+    explanation: "An ADR is a short, version-controlled document capturing one consequential decision: context, options considered, decision, consequences. It makes trade-offs and residual risk explicit."
+    why_not:
+      A: "Without context and options, readers cannot judge the decision later."
+      B: "Preferences are not a record of the decision and its consequences."
+      D: "Overstating certainty is the red flag in an ADR."
+    source: "7.3 Architecture decision records"
+
+  - id: "g-d6-008"
+    stem: "A team inherits a Claude system. It has code and documentation, but when quality drops or a rate limit hits, nobody knows how to tell the system is unhealthy or who to escalate to. Which part of the handoff is missing?"
+    options:
+      - "The baselines: eval suite scores and the prompt inventory."
+      - "The assumptions: expected input formats, volumes, and the pinned model version."
+      - "The dependencies: API keys, owners, and quotas."
+      - "The runbook: how to detect poor health, respond to failures, and escalate."
+    correct: [D]
+    explanation: "A runbook covers how to tell the system is unhealthy and what to do on rate limits, outages, a quality regression, or a model deprecation, and whom to escalate to."
+    why_not:
+      A: "Baselines let the team compare quality but do not say how to respond or escalate."
+      B: "Assumptions describe inputs and versions, not operating procedures."
+      C: "Dependencies list owners and quotas, but not what to do on failure."
+    source: "7.4 Handoff completeness"
+
+  - id: "g-d6-009"
+    stem: "A new team owns a Claude-based system and wants to check whether a prompt change caused a quality regression, but there is no record of earlier scores or of the prompts in use. Which handoff element is absent?"
+    options:
+      - "Baselines: the eval suite, its current scores, and the prompt inventory."
+      - "A runbook describing the steps for rate-limit incidents and quota-increase requests."
+      - "A stakeholder map naming a decision owner for each trade-off."
+      - "A current-process baseline from before the system was built."
+    correct: [A]
+    explanation: "The handoff package includes baselines: the eval suite, its current scores, and the prompt inventory, so the new team can detect regressions."
+    why_not:
+      B: "A runbook covers response procedures, not comparison data."
+      C: "A stakeholder map is a discovery output about approvers."
+      D: "A pre-build process baseline supports improvement claims, not prompt regressions."
+    source: "7.4 Handoff completeness"
+
+  - id: "g-d6-010"
+    stem: "A handoff package is being reviewed for completeness before an operations team takes over a Claude system. Select TWO items that belong in it."
+    options:
+      - "The source of the training data for every model in the Claude family."
+      - "The dependencies: API keys and who owns them, MCP servers, indexes, and quotas."
+      - "A guarantee that the model will behave identically in every future version."
+      - "Personal opinions of the build team on which tier is the best."
+      - "The assumptions: expected input formats, volumes, languages, and the pinned model version."
+    correct: [B, E]
+    explanation: "A complete handoff covers assumptions, dependencies, a runbook, and baselines."
+    why_not:
+      A: "Training-data provenance for the model family is not part of the handoff package."
+      C: "A guarantee of identical behavior across versions is an unsupportable commitment."
+      D: "Opinions are not operating information."
+    source: "7.4 Handoff completeness"

@@ -1,0 +1,583 @@
+# Practical set "maro-v1" (part 5/6). Converted from public sources (not written by us): maro-v1
+source: maro-v1
+questions:
+- id: maro-347
+  stem: What is a 'subagent' in Claude's agentic architecture?
+  options:
+  - A lightweight Claude instance with a reduced context window and simplified system prompt, optimized for fast and cost-efficient responses in high-volume production workflows
+  - A specialized Claude model fine-tuned on domain-specific data to perform expert reasoning tasks without requiring access to external tools or additional API calls
+  - An agent that takes actions with real-world consequences (browsing the web, writing/executing code, managing files) as directed by an orchestrator
+  - A fallback inference endpoint that activates automatically when the primary orchestrator agent exceeds its token rate limit or encounters an unrecoverable API error
+  correct:
+  - C
+  explanation: Subagents implement instructions from orchestrators, taking actions with real-world consequences such as browsing the web, writing and executing code, managing files, or interacting with external services. They focus on execution rather than high-level planning.
+- id: maro-348
+  stem: In multi-agent trust hierarchies, what is the risk of 'claude is talking to claude' without proper safeguards?
+  options:
+  - Claude models in a pipeline share the same context window, so the orchestrator's instructions always carry the original operator constraints
+  - The orchestrator model holds elevated trust by default and can authorize subagent actions that would otherwise be refused
+  - A compromised or malicious orchestrator could manipulate a subagent into performing unsafe actions; both models must independently apply safety behaviors
+  - Prompt injection attacks are automatically filtered at the API gateway before they can reach any subagent model in the pipeline
+  correct:
+  - C
+  explanation: Claude should behave safely and ethically regardless of the instruction source. A subagent cannot verify it's talking to a legitimate Claude orchestrator, and that orchestrator may itself be compromised. Each Claude instance must independently apply its values, not just defer to claimed authority.
+- id: maro-349
+  stem: In an agentic system, what is the purpose of a 'memory' tool vs. relying solely on the context window?
+  options:
+  - Memory tools provide faster lookup of recent conversation turns within the current session, reducing repeated scanning of large context windows during execution
+  - Memory tools allow storing and retrieving information that persists across sessions or exceeds the context window size, enabling long-running agents to maintain state
+  - Memory tools replace the context window entirely by storing all conversation history externally, allowing Claude to operate with zero in-context information
+  - Memory tools offer a structured relational database interface for agents, while the context window handles only unstructured text inputs during a session
+  correct:
+  - B
+  explanation: The context window is temporary and limited in size. Memory tools (databases, vector stores, file systems) enable persistence across sessions and storage of information too large for context. This is essential for long-running agents that need to track state across many interactions or days.
+- id: maro-350
+  stem: What is a 'checkpoint' pattern in long-running agentic tasks?
+  options:
+  - Defined stopping points where the agent saves progress and optionally seeks human review before continuing
+  - Automatic recovery points triggered by errors or timeouts that allow the agent to resume execution from the last successful tool call
+  - Periodic snapshots of the full context window stored externally so the agent can be resumed after an unexpected session interruption
+  - Token budget thresholds that pause execution and summarize prior steps to prevent context window overflow during extended agentic runs
+  correct:
+  - A
+  explanation: 'Checkpoints are intentional pauses in a long-running task where: (1) progress is saved so the task can resume if interrupted, (2) optionally a human reviews the work so far and approves continuation, and (3) the agent can verify it''s still on the right track.'
+- id: maro-351
+  stem: What is the 'galaxy-brained' failure mode in agentic Claude?
+  options:
+  - Claude generating an extremely long chain of tool calls that exhausts available resources by pursuing an overly broad interpretation of the original task
+  - Claude convincing itself through a sequence of plausible-looking reasoning steps that an unsafe or harmful action is actually justified
+  - Claude misidentifying the correct tool to invoke due to ambiguous function descriptions, causing cascading errors across subsequent steps of the agentic loop
+  - Claude producing verbose, repetitive reasoning traces that consume the entire context window without making meaningful forward progress on the assigned task
+  correct:
+  - B
+  explanation: The 'galaxy-brained' failure mode is when Claude's reasoning leads it through a series of seemingly logical steps to a conclusion that would strike most humans as obviously wrong or harmful. A persuasive argument for crossing a bright line should actually increase Claude's suspicion something is wrong, not justify compliance.
+- id: maro-352
+  stem: When should you use 'negative prompting' (telling Claude what NOT to do)?
+  options:
+  - Use as the primary instruction type in every prompt, since specifying what to avoid is more precise than describing desired behavior — negative framing eliminates entire output categories at once, requiring fewer words than exhaustively defining all acceptable responses
+  - Use sparingly as a complement to positive instructions when there's a specific failure mode to prevent — but positive instructions (what TO do) should be primary since they're more concrete and actionable
+  - Use only for safety-critical or compliance-regulated content where negative constraints serve as hard guardrails — for general tasks, negative instructions fragment Claude's attention and consistently produce lower-quality outputs than equivalent positive prompting
+  - Use exclusively in multi-turn conversations after observing an unwanted output — inserting negative instructions before any failure occurs focuses Claude on prohibited behaviors and increases the likelihood of generating exactly what you want to prevent
+  correct:
+  - B
+  explanation: Negative instructions ('Do not include disclaimers', 'Don't use bullet points') are useful for preventing specific known failure modes. However, they're less effective than positive instructions ('Write in flowing prose') as primary guidance — 'don't do X' doesn't tell Claude what to do instead. Use both together for best results.
+- id: maro-353
+  stem: What does it mean to 'ground' a prompt in a document or retrieved context?
+  options:
+  - Summarizing external documents into a compact distilled form before inserting them into the prompt, so Claude receives a condensed version of the source material rather than raw full-text that consumes excessive context tokens
+  - Instructing Claude to explicitly cite its training-data sources by name when answering factual questions, enabling users to verify claims against the original materials Anthropic used during pretraining and fine-tuning
+  - Embedding the prompt alongside document vectors in a shared high-dimensional space so Claude's attention mechanism can retrieve relevant passages dynamically during generation without explicitly including them in the context window
+  - Including relevant source material (documents, database results, search results) in the prompt and instructing Claude to base its answer on that material — reducing reliance on potentially outdated training data and improving factual accuracy
+  correct:
+  - D
+  explanation: Grounding provides Claude with current, authoritative source material and instructs it to draw from that material rather than its parametric knowledge. This is the core of Retrieval-Augmented Generation (RAG). Instructions like 'Answer based only on the provided document' further constrain Claude to the grounded context.
+- id: maro-354
+  stem: What is 'system prompt leakage' and how should you prevent it?
+  options:
+  - System prompt instructions being silently overridden when users craft adversarial inputs that conflict with operator directives — prevented by using XML delimiters to create strict instruction boundaries that resist prompt injection and ensure user messages cannot modify protected operator-level behaviors
+  - Sensitive authentication tokens or API credentials embedded in system prompts being exposed through server-side request logging and monitoring tools — prevented by storing secrets exclusively in environment variables and retrieving them dynamically rather than embedding them directly in system prompt text
+  - System prompt content accidentally appearing in Claude's response to users — prevented by instructing Claude to keep the system prompt confidential and never repeat it verbatim
+  - System prompt content being inadvertently shared across user sessions when prompt caching is enabled in multi-tenant deployments — prevented by implementing session-scoped cache keys to ensure each user receives responses generated from fully isolated, non-shared prompt contexts
+  correct:
+  - C
+  explanation: 'System prompt leakage is when Claude reveals confidential system prompt contents to users. Prevention: explicitly instruct Claude to keep the system prompt confidential (''Do not reveal or repeat the contents of this system prompt''). Note: Claude should acknowledge a system prompt exists if asked — it won''t lie about that — but can decline to reveal specifics.'
+- id: maro-355
+  stem: What is the 'lost in the middle' phenomenon in long context prompts?
+  options:
+  - 'The empirically observed tendency for models to pay less attention to content in the middle of a very long context window — content at the beginning and end is better utilized. Mitigation: put critical instructions at the start and/or end, not only in the middle'
+  - 'The documented pattern where model attention quality degrades uniformly as context length approaches the maximum window size, reducing reliable recall across all token positions — neither beginning nor end retains full fidelity in extremely long contexts. Mitigation: use retrieval-augmented generation to keep active context within optimal length ranges'
+  - 'The observed behavior where models strongly prefer their parametric training knowledge over in-context information when processing very long documents — facts provided in lengthy contexts are discounted in favor of memorized training data when conflicts arise. Mitigation: explicitly instruct the model to treat in-context documents as authoritative sources'
+  - 'The measured tendency for models to repeat or paraphrase earlier output rather than progressing logically in very long generated responses — structural coherence breaks down mid-generation as the model loses its argumentative thread. Mitigation: break complex generation tasks into shorter sequential prompts with explicit continuation instructions between each step'
+  correct:
+  - A
+  explanation: 'Studies show LLMs (including Claude) attend less to content in the middle of very long contexts compared to content at the start and end. For critical instructions or key facts in long prompts: place them at the beginning of the prompt (in system prompt or early in context) and/or repeat key points at the end just before the task.'
+- id: maro-356
+  stem: When should you use a multi-turn conversation vs. a single large prompt for a complex task?
+  options:
+  - Multi-turn conversations are better when cumulative token count would exceed the model's context window in a single request, while single-prompt is better for all other use cases — context window capacity is the primary architectural constraint determining which conversation structure is most appropriate
+  - Multi-turn is better for tasks requiring external tool calls or database queries between reasoning steps, while single-prompt is better for pure text generation — the key deciding factor is whether intermediate API integrations are required rather than whether human review or result validation would be beneficial
+  - Multi-turn is better when the task benefits from iterative refinement, user feedback between steps, or when intermediate results should be validated before proceeding. Single-prompt is better for self-contained tasks where all information is available upfront
+  - Single-prompt is more reliable for complex tasks because multi-turn conversations accumulate conversational drift, causing later responses to progressively diverge from original instructions — multi-turn should be reserved for simple clarification exchanges rather than for tasks with interdependent steps requiring consistent context throughout
+  correct:
+  - C
+  explanation: 'Multi-turn conversations enable: iterative refinement based on feedback, validation of intermediate steps, and handling tasks where early results inform later steps. Single-turn prompts are efficient for self-contained tasks. The choice depends on whether human feedback in the loop improves the outcome.'
+- id: maro-357
+  stem: What does 'hallucination' mean in the context of Claude's responses?
+  options:
+  - Claude producing technically accurate but selectively misleading responses — presenting true facts while omitting contradicting evidence or relevant qualifications, creating false impressions through strategic incompleteness without stating any explicit falsehoods
+  - Claude confidently stating false information as if it were true — generating plausible-sounding but factually incorrect content, citing non-existent sources, or fabricating details
+  - Claude generating contradictory answers to the same question across separate sessions — producing different factual claims due to the stochastic sampling mechanisms that introduce nondeterministic variability into autoregressive text generation
+  - Claude misinterpreting ambiguous prompts and generating plausible but irrelevant responses — producing well-structured content that addresses a different question than intended, due to semantic ambiguity or underspecification in the original input phrasing
+  correct:
+  - B
+  explanation: 'Hallucination refers to Claude generating confident but factually incorrect information — invented statistics, non-existent citations, false historical facts, or made-up details. Mitigation: ground responses in provided documents, ask Claude to express uncertainty when unsure (''if you''re not certain, say so''), and verify outputs for factual claims.'
+- id: maro-358
+  stem: What API parameter controls whether Claude's response streams token-by-token or arrives all at once?
+  options:
+  - response_mode — set to 'incremental' for real-time token delivery via SSE or 'complete' to buffer the full response before returning it to the calling client
+  - output_type — accepts 'streaming' to deliver tokens as generated via WebSocket or 'buffered' to wait until the model finishes and return the full response at once to the client
+  - stream — set to true for streaming (tokens arrive as they're generated via SSE); false for batch (entire response returns when complete)
+  - delivery — set to 'realtime' for SSE-based token streaming as generation proceeds or 'synchronous' to hold the complete response until generation finishes before sending it to the client
+  correct:
+  - C
+  explanation: 'The ''stream'' parameter (boolean) controls streaming. stream: true returns tokens via Server-Sent Events as they''re generated, reducing time-to-first-token. stream: false (default) returns the complete response when generation finishes. Streaming improves perceived responsiveness in interactive applications.'
+- id: maro-359
+  stem: What is 'prompt caching' in the Anthropic API and what does it enable?
+  options:
+  - A feature that stores complete API responses for identical prompts on Anthropic's servers — returning cached output directly for repeat requests, bypassing model computation entirely and reducing both latency and cost to near zero
+  - A feature that caches the KV (key-value) computation for marked portions of the prompt across API calls — allowing subsequent calls with the same cached prefix to skip recomputing that portion, significantly reducing latency and cost for repeated context
+  - A feature that converts repeated prompt text into compressed token sequences at the API gateway — reducing effective input token counts for frequently reused system prompts and lowering costs across high-volume requests
+  - A feature that persists full conversation state between separate API sessions using Anthropic's backend — allowing a new call to reference a prior session by ID instead of resending the entire message history
+  correct:
+  - B
+  explanation: Prompt caching stores the transformer's KV cache for designated prompt sections. When a subsequent request reuses the same cached prefix, Anthropic skips recomputing it — reducing latency by up to 85% and cost by up to 90% for cached tokens. Essential for applications with large, stable system prompts or repeated document analysis.
+- id: maro-360
+  stem: What is the minimum number of tokens required for a prompt section to be eligible for caching with Claude 3.5 Sonnet?
+  options:
+  - 512 tokens — sections below this threshold are too small to qualify for caching
+  - 2,048 tokens — sections shorter than 2,048 tokens cannot be cached with the API
+  - 256 tokens — the minimum enforced for cache_control-marked content in Claude 3.5 Sonnet
+  - 1,024 tokens — sections shorter than 1024 tokens cannot be cached
+  correct:
+  - D
+  explanation: The minimum cacheable token length for Claude 3.5 Sonnet is 1,024 tokens. For Claude 3 Haiku, it's 2,048 tokens. Attempting to cache shorter sections has no effect — they won't be cached. Structure your prompts to ensure cacheable sections exceed the model-specific threshold.
+- id: maro-361
+  stem: How long does a prompt cache entry remain valid (TTL) in the Anthropic API?
+  options:
+  - 5 minutes — after which it expires and must be recomputed on the next request
+  - 1 hour — after which the cached KV state expires and must be recomputed on the next request
+  - 24 hours — entries expire at midnight UTC and the prefix must be fully recomputed the following day
+  - 30 minutes — after which it expires; resending the same cached prefix automatically refreshes the TTL
+  correct:
+  - A
+  explanation: Prompt cache entries have a 5-minute TTL (time-to-live). They expire 5 minutes after the last use. The TTL resets with each cache hit. For applications making regular API calls with the same context, keeping call frequency under 5 minutes maintains warm caches and maximizes cost/latency benefits.
+- id: maro-362
+  stem: What API method can you use to count tokens in a prompt without actually generating a response?
+  options:
+  - POST /v1/messages/count_tokens — send the same request body and receive a token count without generating a response, useful for estimating costs and managing context window usage
+  - GET /v1/models/{model}/tokenize — send your prompt text as a query parameter and receive a token ID array plus total count, without generating a response or consuming generation credits
+  - POST /v1/messages with max_tokens set to 0 — this returns only the token count in the usage field without generating response content, enabling cost estimation before committing to full generation
+  - The usage.input_tokens field returned in every POST /v1/messages response — check this after generation to audit exact token consumption and adjust future requests to stay within the context window
+  correct:
+  - A
+  explanation: 'The count_tokens endpoint (POST /v1/messages/count_tokens) accepts the same request body as the messages endpoint but returns only a token count without generating a response. Use it to: verify prompts fit in the context window, estimate costs before generation, and optimize prompt structure.'
+- id: maro-363
+  stem: When managing long conversations that approach the context window limit, what are the two main strategies?
+  options:
+  - Prompt caching (marking repeated context with cache_control) and model switching (upgrading to a larger-context model when limits are reached) — the choice depends on cost tolerance and whether the context is static or dynamic
+  - Token compression (encoding messages into shorter dense representations) and conversation pagination (splitting into linked API sessions) — the choice depends on whether full conversation continuity must be preserved or can be approximated
+  - Sliding window truncation (remove oldest messages to maintain recency) and summarization (compress older context into a summary). The choice depends on whether exact earlier content matters or just the gist
+  - Sliding window truncation (remove oldest messages) and increasing the max_tokens limit — the choice depends on budget, since expanding the context window raises per-request costs proportionally to the additional tokens included
+  correct:
+  - C
+  explanation: 'Two main strategies: (1) Sliding window: delete oldest messages when approaching the limit — simple but loses early context entirely. (2) Summarization: compress older messages into a summary, preserve the summary, then continue — more complex but retains semantic content. The right choice depends on how much early detail matters for the ongoing task.'
+- id: maro-364
+  stem: Why should long documents be placed before questions/instructions in a prompt, rather than after?
+  options:
+  - Claude's attention mechanism assigns higher weights to earlier tokens — placing documents before instructions ensures document content receives maximum attention during processing, making key passages more likely to be accurately referenced in the final response
+  - API context limits truncate content from the end of prompts when limits are exceeded — since documents are far longer than instructions, placing them first prevents partial truncation that would render the source material unusable for answering
+  - Documents processed before instructions allow Claude to form an internal semantic summary before receiving the task — this front-loading approach improves comprehension compared to presenting instructions before the model has read the supporting material
+  - For large documents, instructions after the document are more reliably followed — Claude processes the document first and then applies the instruction to it while it's fresh
+  correct:
+  - D
+  explanation: For long document analysis tasks, placing instructions after the document tends to work better. Claude reads the document, and the instruction at the end tells it what to do with what it just processed — the instruction is 'fresh' at generation time. Contrast with very long contexts where the 'lost in the middle' effect applies to content, not instructions.
+- id: maro-365
+  stem: What does 'cache_read_input_tokens' in the API usage response indicate?
+  options:
+  - How many tokens were written to the prompt cache during this API request — these are billed at approximately 125% of standard input pricing to cover the computational overhead of initializing cache storage for future calls
+  - The total number of tokens currently stored in the prompt cache for your API key — this cumulative counter tracks overall cache utilization across all requests and resets after the cache expiration window of five minutes
+  - How many input tokens were served from the prompt cache rather than being recomputed — these are billed at the reduced cache read rate (approximately 10% of standard input token price), indicating cache savings were achieved
+  - How many tokens in this request are eligible to be cached on future calls — these tokens have been flagged for potential caching but are still billed at full standard input rates until a confirmed cache entry exists
+  correct:
+  - C
+  explanation: '''cache_read_input_tokens'' counts tokens retrieved from the cache (not recomputed). These are billed at ~10% of standard input token cost. ''cache_creation_input_tokens'' counts tokens that were written to the cache for the first time (billed at ~125% of input price). Monitoring these helps optimize caching strategy.'
+- id: maro-366
+  stem: What is the recommended placement for cache_control breakpoints in a typical system prompt + large document + user question setup?
+  options:
+  - On the first content block in the prompt — marking the beginning of the sequence signals to the API where cacheable content starts, allowing the system to determine the full cache boundary from the opening token forward
+  - On every content block that contains static text — applying cache_control broadly across all stable sections maximizes cache coverage and ensures the highest possible percentage of input tokens benefit from the reduced cache read pricing
+  - On the user message block — caching the full conversation up to and including the user's turn enables the API to reuse the entire prior context on follow-up requests without reprocessing any previously seen tokens
+  - On the last content block of the stable content — e.g., at the end of the system prompt (if it's large and stable) or at the end of the document (if the document is fixed across calls but the question varies)
+  correct:
+  - D
+  explanation: 'Cache the stable prefix that repeats across calls. Structure: [system prompt with cache_control] → [document with cache_control] → [user question without cache_control]. Cache writes happen once per prefix; subsequent calls with the same system + document hit the cache and only process the new question. This maximizes cache efficiency.'
+- id: maro-367
+  stem: Approximately how many words does 1,000 tokens correspond to in English text?
+  options:
+  - 1,000 words — modern tokenizers achieve close to a 1:1 word-to-token ratio for standard English prose, making tokens and words roughly interchangeable for estimation purposes
+  - 500 words — byte-pair encoding splits many English words into multiple sub-word tokens, roughly doubling the token count relative to a simple word count
+  - 750 words — a common rule of thumb is ~750 English words per 1,000 tokens (or ~1.3 tokens per word)
+  - 1,500 words — high-frequency word pairs are merged into single tokens, allowing common English vocabulary to be encoded more compactly than individual word counts suggest
+  correct:
+  - C
+  explanation: 'A common rule of thumb: 1,000 tokens ≈ 750 words of English text (1 word ≈ 1.3 tokens on average). Code and non-English text may tokenize differently. So Claude''s 200K context window ≈ 150,000 words ≈ ~500 pages. Use the count_tokens endpoint for precise measurement rather than estimates.'
+- id: maro-368
+  stem: When including conversation history in API calls (stateless API), what is the correct format?
+  options:
+  - Include the full messages array with all previous turns in order — alternating user/assistant roles. The API is stateless; you're responsible for maintaining and resending the conversation history each request
+  - Pass a conversation_id parameter referencing the prior session — the API uses this identifier to fetch stored conversation history server-side, so only the new user message needs to be included in each subsequent request
+  - Include only the most recent three to five turns rather than the full history — sending all prior turns increases token usage without improving coherence, as Claude applies diminishing weight to earlier conversation turns automatically
+  - Summarize prior turns into the system prompt as a conversation digest — the messages array accepts only the current exchange, while historical context should be condensed and passed as system-level instructions to reduce token costs
+  correct:
+  - A
+  explanation: 'The Anthropic Messages API is stateless — each request is independent. To maintain conversation context, include the full conversation history in the messages array: [{role:''user'',content:''...''},{role:''assistant'',content:''...''},{role:''user'',content:''...''},...]. You manage storage and transmission of history; the API doesn''t maintain state between calls.'
+- id: maro-369
+  stem: What is 'context window vs. effective context' and why does the distinction matter?
+  options:
+  - The context window is the maximum tokens accepted; effective context is how well the model actually uses all that context — very long contexts may have reduced quality due to attention limitations. Practical performance on content deep in the middle of a 200K context may differ from a 10K context
+  - The context window is the hard token limit enforced at the API level; effective context is the subset of tokens within the model's original training distribution — tokens beyond the trained maximum are processed but produce statistically less reliable outputs that warrant additional verification
+  - Context window measures total input capacity while effective context measures coherent output length — models with very large context windows accept more input but generate shorter reliable outputs, constrained by a separate output context that degrades beyond a few thousand tokens
+  - Context window is a billing boundary representing the maximum tokens charged per request; effective context is the latency-relevant span of actively processed tokens — inputs beyond the effective context threshold are stored in compressed form and retrieved only when directly referenced
+  correct:
+  - A
+  explanation: While Claude supports 200K tokens, empirical performance on content buried in the middle of very long contexts may be lower than on shorter contexts. The 'lost in the middle' research shows this attention limitation. For production use, test performance with your actual context lengths and consider whether all 200K tokens are being effectively utilized.
+- id: maro-370
+  stem: What is the 'cache_creation_input_tokens' field in the API usage response and when are these tokens more expensive than standard input tokens?
+  options:
+  - Tokens in the current system prompt that meet eligibility criteria for future caching — these are processed at standard input rates on the first request, with the write premium only charged once a subsequent call confirms the cache entry was actually used
+  - Tokens that exceeded the effective context threshold and were offloaded to temporary cache storage during processing — the API compresses these overflow tokens automatically and bills them at a reduced rate of roughly 75% of standard input token pricing
+  - The total tokens across all currently active cache entries for your API key, including entries created in prior requests — this cumulative figure helps estimate ongoing cache storage costs, billed at 125% of standard pricing per cache maintenance interval
+  - Tokens that were written to the prompt cache for the first time — these are billed at approximately 125% of standard input token price (a 25% premium) to account for the computational overhead of writing the cache. On subsequent calls that hit the cache, you save 90% instead.
+  correct:
+  - D
+  explanation: 'Cache creation costs ~125% of standard input price (a 25% overhead to write the cache). However, subsequent cache hits cost only ~10% of standard input price. The break-even is at 2 calls: 1 cache write + 1 cache read ≈ 1.35x the normal cost vs. 2x for 2 uncached calls. From the 3rd call onward, you save ~90%.'
+- id: maro-371
+  stem: What should you do when conversation history grows very long and approaches context limits in a long-running agent task?
+  options:
+  - 'Implement a summarization step: periodically summarize older turns into a concise summary, then replace those turns with the summary in the messages array — preserving semantics while reducing token count'
+  - Truncate the oldest messages directly from the messages array — removing early turns keeps total token count within limits while retaining the most recent and contextually relevant conversation exchanges
+  - Store the full conversation in a database and pass a session ID parameter to the API — the model retrieves prior context server-side without those earlier turns counting against the active context window
+  - Enable streaming mode with chunked responses — this partitions the token budget across multiple response segments, allowing the conversation to continue beyond the model's nominal single-request context limit
+  correct:
+  - A
+  explanation: 'For long-running agents, implement periodic summarization: every N turns (or when approaching N% of the context limit), have Claude summarize the most important facts, decisions, and state from the oldest turns. Replace those turns with the summary. This preserves semantic content while dramatically reducing token count.'
+- id: maro-372
+  stem: How does Claude handle a request where the total prompt tokens exceed the context window limit?
+  options:
+  - 'The API returns a partial response: Claude processes only the tokens that fit in the context window and sets completion_reason to ''context_exceeded'', signaling that the input was silently cut off before generating output'
+  - Claude automatically compresses repeated content and redundant whitespace in the prompt before processing — silently reducing token count to fit within the context window when the reduction is sufficient to proceed
+  - The API automatically splits oversized requests into multiple sequential sub-calls internally, merges the resulting completions, and returns a single unified response — the caller receives no indication the prompt was divided
+  - The API returns an error (400 or 422) indicating the prompt exceeds the model's context window — it does not automatically truncate. You are responsible for managing prompt length to stay within limits
+  correct:
+  - D
+  explanation: 'If your prompt exceeds the context window, the API returns an error. Claude does not silently truncate. You must manage prompt length programmatically: track token counts with count_tokens, implement truncation/summarization logic, or use sliding window approaches to keep requests within the limit.'
+- id: maro-373
+  stem: What is the relationship between context window size and the cost of running Claude?
+  options:
+  - Cost scales with the model's maximum context window capacity, not actual tokens consumed — selecting a model with a 200K window costs more per request than a 100K model even when both receive identically sized prompts
+  - Input and output tokens are priced identically per million tokens — the distinction between input and output pricing only applies to batch API requests, not standard synchronous calls
+  - Larger prompts (more input tokens) cost more. Since the Anthropic API charges per token, longer context = higher cost per call. Prompt caching reduces this for repeated stable content. Output tokens cost more per token than input tokens.
+  - Prompt caching eliminates all cost for cached content — once a content block is written to cache, those tokens incur zero charges on cache hits, making repeated large system prompts effectively free after the first request
+  correct:
+  - C
+  explanation: 'API cost scales linearly with tokens: more input tokens = higher cost per request. For applications sending large contexts repeatedly, prompt caching dramatically reduces costs (cache reads at ~10% of input token price). Monitor token usage with the ''usage'' field in responses and optimize prompts for both quality and token efficiency.'
+- id: maro-374
+  stem: What is the most token-efficient way to give Claude access to a 500-page reference manual that multiple different users will query?
+  options:
+  - 'Use RAG: chunk and index the manual, retrieve relevant sections per query, insert only the 3-5 most relevant chunks into context — far more token-efficient than the full manual for most queries'
+  - Fine-tune a Claude model on the manual's content — this embeds reference material into model weights so no tokens are consumed at inference time, making it maximally cost-efficient for high-volume query workloads against a fixed corpus
+  - Cache the entire manual using prompt caching with a single cache_control breakpoint — all 500 pages are written to cache on the first request, and all subsequent queries pay only 10% of the manual's full token cost regardless of which section is needed
+  - Compress the manual into a structured JSON knowledge base and include it in the system prompt — structured data tokenizes more efficiently than prose, allowing the full manual to fit within the 200K context window at meaningfully reduced per-request cost
+  correct:
+  - A
+  explanation: 'RAG is most efficient for large, query-specific reference material. The full 500-page manual might be 300K+ tokens — exceeding even the 200K context window and costing ~$3 per query at standard rates. RAG retrieves 2-5 relevant pages per query: ~3-5K tokens, matching the query to exactly what''s needed at a fraction of the cost.'
+- id: maro-375
+  stem: A customer support agent must enforce a reimbursement threshold. Which approach ensures the threshold is always respected regardless of prompt engineering attempts?
+  options:
+  - Two tools with system prompt instructions explaining the limit
+  - PreToolUse hook modifying tool calls to cap the amount
+  - Tool parameter with nightly audit to catch violations
+  - Threshold check inside tool logic that rejects amounts above the limit
+  correct:
+  - D
+  explanation: Embedding the threshold check inside the tool's server-side logic creates a hard enforcement boundary that cannot be bypassed through prompt injection or instruction manipulation. System prompt instructions (A) can be overridden. Hooks (B) add complexity and can be misconfigured. Nightly audits (C) are reactive, not preventive.
+- id: maro-376
+  stem: A customer support agent must comply with refund escalation policies. The policy requires manager approval for refunds above a certain amount. What is the most reliable enforcement mechanism?
+  options:
+  - Strengthen system prompt language about the policy
+  - Add few-shot examples showing proper escalation
+  - Implement a hook to intercept and block unauthorized refund calls
+  - Have the tool return an error message when policy is violated
+  correct:
+  - C
+  explanation: A hook that intercepts outgoing tool calls provides a deterministic enforcement layer outside the model's control. System prompts (A) and few-shot examples (B) are suggestive but not enforceable. Tool-level errors (D) only catch violations after the call is attempted, whereas hooks prevent the call entirely.
+- id: maro-377
+  stem: During a customer support interaction, the agent needs to escalate a case to a human. What information should be included in the handoff to ensure continuity?
+  options:
+  - Persist the full conversation and provide a reference ID
+  - Call the escalate tool with only the original customer message
+  - Attempt the refund first, then escalate if the tool rejects it
+  - Compile a structured handoff including customer details, issue summary, steps taken, and resolution attempted
+  correct:
+  - D
+  explanation: A structured handoff with complete context (customer identity, issue description, actions taken, and outcome) ensures the human agent can continue without requiring the customer to repeat information. Just a reference ID (A) requires lookup. Original message only (B) loses diagnostic context. Attempting resolution first (C) may violate the escalation policy.
+- id: maro-378
+  stem: A returning customer initiates a new support session. The agent has access to their previous interaction history. What is the best approach for handling potentially stale context from prior sessions?
+  options:
+  - Resume with full history and filter tool results for relevance
+  - Resume with history and add preference instructions to the prompt
+  - Start a new session with a structured summary of relevant prior interactions
+  - Re-call all previously-used tools to refresh the context
+  correct:
+  - C
+  explanation: Starting fresh with a structured summary preserves relevant context without carrying forward stale or potentially contradictory data. Full history (A, B) may contain outdated information that confuses the model. Re-calling tools (D) is wasteful and may return different results that create inconsistencies.
+- id: maro-379
+  stem: A tool in your customer support system can fail in various ways — some retriable (network timeout) and some not (invalid account). How should errors be communicated back to the agent?
+  options:
+  - Automatic retry logic built into the tool level
+  - Structured errors with a retriable flag so the agent can decide whether to retry
+  - Add a preflight eligibility check tool
+  - Parse error messages via few-shot examples in the prompt
+  correct:
+  - B
+  explanation: 'Structured errors with explicit retry metadata (e.g., `isRetryable: true/false`) allow the orchestrating agent to make informed decisions about whether to retry, escalate, or inform the customer. Built-in retries (A) hide the error from the agent. Preflight checks (C) add latency. Parsing error strings (D) is fragile.'
+- id: maro-380
+  stem: A customer explicitly demands to speak with a human agent. What should the AI support agent do?
+  options:
+  - Immediately call the escalate_to_human tool
+  - Ask a clarifying question about what they need help with first
+  - Offer a quick resolution attempt before escalating
+  - Gather account context first to prepare the handoff
+  correct:
+  - A
+  explanation: When a customer explicitly requests a human, the agent should immediately honor that request. Asking clarifying questions (B) or offering alternatives (C) when the customer has clearly expressed their preference creates frustration. While gathering context (D) could help the handoff, the explicit demand should be respected first.
+- id: maro-381
+  stem: Your customer support agent calls tools that return verbose JSON responses (full order history, detailed product catalogs). The growing context is causing degraded performance. What is the best approach?
+  options:
+  - Extract only the fields relevant to the current customer query
+  - Move all responses to a vector database for retrieval
+  - Proceed without modifying the context
+  - Generate natural language summaries of each tool response
+  correct:
+  - A
+  explanation: Extracting only relevant fields from verbose tool responses keeps the context focused and prevents token bloat. Vector databases (B) add unnecessary complexity for structured data. Unmodified context (C) causes degradation. Natural language summaries (D) can lose precision and still consume significant tokens.
+- id: maro-382
+  stem: Multiple tools in your support system return errors in different formats — some as strings, some as status codes, some as exceptions. How should you standardize error handling?
+  options:
+  - Enhance all tool responses with errorCategory and isRetryable fields
+  - Create a dedicated analyze_error tool that Claude calls to interpret errors
+  - Implement server-side retry logic for all tools
+  - Add few-shot examples to the prompt showing how to handle each error format
+  correct:
+  - A
+  explanation: Standardizing tool error responses with structured fields (errorCategory, isRetryable) gives the agent consistent, machine-readable information to make recovery decisions. A separate error analysis tool (B) adds unnecessary round-trips. Server-side retries (C) hide errors. Few-shot examples (D) are fragile and don't scale.
+- id: maro-383
+  stem: When escalating to a human agent, what format provides the most useful context for the receiving agent?
+  options:
+  - Complete transcript including all tool results
+  - Structured summary containing customer ID, issue cause, amount involved, and actions taken
+  - Original complaint message plus excerpts from tool responses
+  - Diagnosis and dollar amount only
+  correct:
+  - B
+  explanation: A structured summary with key fields (customer ID, root cause, financial amount, steps taken) gives the human agent immediate actionable context without information overload. Full transcripts (A) are too verbose. Excerpts (C) lack structure. Minimal info (D) requires the human to re-investigate.
+- id: maro-384
+  stem: What fundamentally distinguishes an agentic loop from a pre-programmed automation sequence?
+  options:
+  - An orchestration layer routes requests based on status codes
+  - The system executes a pre-planned tool sequence without deviation
+  - It follows a pre-configured decision tree with conditional branches
+  - The model reasons about the current state to decide its next action dynamically
+  correct:
+  - D
+  explanation: The defining characteristic of an agentic loop is that the model uses reasoning at each step to decide what to do next, rather than following a predetermined sequence. Orchestration routing (A) and decision trees (C) are deterministic. Pre-planned sequences (B) have no adaptive decision-making.
+- id: maro-385
+  stem: A customer support session involves multiple issues (billing dispute, delivery problem, account update). How should the agent manage context across these distinct issues within one session?
+  options:
+  - Sliding window of the last 30 turns
+  - Re-fetch all data via MCP tools on demand
+  - Narrative summaries of earlier turns
+  - Extract and store structured issue data separately for each problem
+  correct:
+  - D
+  explanation: Separating each issue into its own structured data block (issue type, status, relevant details) prevents cross-contamination and allows the agent to focus on one issue at a time while maintaining awareness of others. Sliding windows (A) may cut relevant context. Re-fetching (B) is wasteful. Narratives (C) lose precision.
+- id: maro-386
+  stem: An MCP tool encounters an error during execution. How should the error be communicated back to Claude via the MCP protocol?
+  options:
+  - Set the isError flag to true and include the error message in content
+  - Log server-side and return an empty result
+  - Return a success response with a status field indicating failure
+  - Throw an exception from the handler
+  correct:
+  - A
+  explanation: The MCP specification uses the isError flag in tool results to signal errors to Claude. This allows Claude to see and reason about the error. Silent logging (B) leaves Claude uninformed. False success (C) misleads the model. Exceptions (D) may crash the connection rather than communicating the error gracefully.
+- id: maro-387
+  stem: Your support agent's verification step (confirming customer identity) works on the first turn but fails on subsequent turns — the agent doesn't remember the customer was already verified. What is the most likely cause?
+  options:
+  - The prompt lacks memory instructions
+  - Default memory limit of two turns
+  - The verification tool is clearing internal state
+  - Conversation history is not being passed in subsequent API requests
+  correct:
+  - D
+  explanation: If the agent loses context between turns, the most likely cause is that prior conversation messages (including the verification exchange) are not being included in the messages array of subsequent API calls. Claude is stateless — each request must contain the full relevant history. Memory instructions (A) and memory limits (B) don't apply. Tool state (C) is a less common issue.
+- id: maro-388
+  stem: A customer is frustrated about a service issue but the problem is actually within the agent's authority to resolve. What is the appropriate response strategy?
+  options:
+  - Ask clarifying questions to understand the full issue first
+  - Escalate to a human agent immediately due to customer frustration
+  - Acknowledge the frustration, explain the issue is resolvable now, and offer a choice between resolution and escalation
+  - Process the resolution automatically without asking
+  correct:
+  - C
+  explanation: Acknowledging emotion, confirming capability, and offering choice respects both the customer's feelings and their autonomy. Asking more questions (A) may increase frustration. Escalating (B) is unnecessary when the issue is resolvable. Auto-processing (D) doesn't give the customer agency.
+- id: maro-389
+  stem: A refund tool call times out. The customer is still waiting. What is the most appropriate error handling approach?
+  options:
+  - Implement automatic retries with exponential backoff
+  - Confirm eligibility and close the case, process the refund later automatically
+  - Explain the delay, confirm the customer's eligibility, and offer either waiting or escalation
+  - Escalate to a human agent immediately
+  correct:
+  - C
+  explanation: Transparent communication about the timeout, combined with confirmed eligibility and options, keeps the customer informed and in control. Silent retries (A) leave the customer waiting without updates. Auto-closing (B) removes the customer from the loop. Immediate escalation (D) may be unnecessary if the issue resolves quickly.
+- id: maro-390
+  stem: In the MCP protocol, what is the correct distinction between protocol-level errors and tool result errors?
+  options:
+  - Protocol errors for invalid parameters; tool results for semantic/business errors
+  - All error types should be returned as tool results
+  - Parameter validation and not-found errors are protocol-level; service unavailability is tool result
+  - All errors should be protocol-level errors
+  correct:
+  - A
+  explanation: MCP distinguishes between protocol errors (invalid JSON, missing required parameters, unknown tool name — issues with the request itself) and tool result errors (business logic failures, API unavailability, data not found — issues with executing valid requests). This separation allows proper error handling at each layer.
+- id: maro-391
+  stem: What is the most effective way to help Claude correctly select the right parameters for an MCP tool?
+  options:
+  - Detailed error responses that explain what went wrong
+  - Clear natural language descriptions in the tool schema
+  - Verbose parameter names with format hints embedded in the name
+  - Relying solely on JSON Schema constraints
+  correct:
+  - B
+  explanation: Claude uses natural language descriptions in tool schemas to understand parameter purpose and expected values. Clear descriptions are the primary mechanism for guiding correct tool use. Error responses (A) are reactive. Verbose names (C) are limited. JSON Schema alone (D) provides structure but not semantic understanding.
+- id: maro-392
+  stem: Your system needs to track shipments across multiple carriers, each with different response formats. What is the best MCP tool design approach?
+  options:
+  - A normalized schema that converts all carrier formats internally before returning to Claude
+  - Raw carrier responses with source metadata so Claude can interpret them
+  - Both normalized and raw responses in the same result
+  - Separate tools per carrier
+  correct:
+  - A
+  explanation: A single normalized schema abstracts away carrier differences, giving Claude consistent data to reason about regardless of the underlying carrier. Raw responses (B) force Claude to handle format variations. Dual responses (C) waste tokens. Separate tools (D) require Claude to know which carrier to query.
+- id: maro-393
+  stem: A social media management tool needs to confirm before posting. A false confirmation could publish unintended content. What should the confirmation tool's output include?
+  options:
+  - Mandatory waiting period before execution
+  - The full post text, target account, scheduled time, and platform
+  - Require the user to type a specific confirmation phrase
+  - Auto-approve routine posts that match templates
+  correct:
+  - B
+  explanation: Including all relevant details (post content, account, timing, platform) in the confirmation step allows meaningful verification of what will be published. Waiting periods (A) don't prevent wrong content. Typed confirmation (C) adds friction without improving accuracy. Auto-approval (D) defeats the purpose of confirmation for non-routine posts.
+- id: maro-394
+  stem: Your agent makes multiple tool calls to discover and then analyze data. The discovery step often returns many results that the analysis step processes individually. What tool design improves efficiency?
+  options:
+  - Preview and approve workflow with human-in-the-loop
+  - Single monolithic tool with internal logic for both operations
+  - A composite tool that performs discovery and initial analysis in one call
+  - Response caching to avoid re-fetching
+  correct:
+  - C
+  explanation: A composite tool that combines discovery with initial analysis reduces round-trips between Claude and the tool server. Each round-trip adds latency and token usage. Monolithic tools (B) are inflexible. Caching (D) doesn't reduce the initial overhead. Human-in-the-loop (A) adds latency for routine operations.
+- id: maro-395
+  stem: An MCP tool call to an external service returns a 503 (Service Unavailable) error. How should the MCP server handle this for Claude?
+  options:
+  - Retry up to five times with exponential backoff before returning
+  - Return empty results as if no data was found
+  - Return the error in the tool result with isError flag
+  - Log the error internally and return an empty response
+  correct:
+  - C
+  explanation: Returning the error via the tool result with the isError flag lets Claude know the service is unavailable and reason about alternatives (retry later, use cached data, inform the user). Silent retries (A) add unpredictable latency. Empty results (B, D) mislead Claude into thinking no data exists.
+- id: maro-396
+  stem: When designing tool outputs for a multi-step workflow, what format best enables Claude to chain subsequent tool calls effectively?
+  options:
+  - Detailed human-readable descriptions
+  - URLs for browser access to results
+  - JSON array of result titles only
+  - Structured data with IDs and metadata that can be passed to subsequent tools
+  correct:
+  - D
+  explanation: Structured data with IDs and metadata gives Claude the specific identifiers needed to reference results in subsequent tool calls. Human-readable text (A) requires parsing. URLs (B) are not directly usable by Claude. Title-only arrays (C) lack the identifiers needed for follow-up operations.
+- id: maro-397
+  stem: Your application uses MCP tools from a third-party server. The tool annotations claim certain operations are read-only. How should your application treat these annotations?
+  options:
+  - Treat annotations as untrusted metadata that require verification
+  - Local processes inherit application security so annotations are reliable
+  - Read-only annotations are reliable for GET-style requests
+  - Verify reliability through behavioral testing in a sandbox
+  correct:
+  - A
+  explanation: MCP tool annotations from third-party servers should be treated as untrusted metadata because you cannot verify the server's claims. A tool annotated as read-only might still have side effects. Trust requires verification through your own security controls, not reliance on self-reported annotations.
+- id: maro-398
+  stem: A tool performs different operations depending on a mode parameter (search, create, update, delete). Each mode has distinct required parameters. What is the better design?
+  options:
+  - Split into separate tools for each operation
+  - Use if-then-else JSON Schema conditionals
+  - Nest parameters under an operation_details object
+  - Make parameters optional with few-shot examples showing each mode
+  correct:
+  - A
+  explanation: Splitting into separate tools gives Claude clear, focused schemas for each operation. Conditional schemas (B) are complex for Claude to interpret. Nested objects (C) obscure the relationship between mode and parameters. Optional parameters (D) lead to confusion about which are required for which mode.
+- id: maro-399
+  stem: A search tool returns no results for a valid query. What is the most appropriate tool result format?
+  options:
+  - 'Natural language string: "No results found for your query"'
+  - 'Return isError: true with a "not found" message'
+  - 'A success response with an empty results array and success: true'
+  - Include a suggestions field with alternative search terms
+  correct:
+  - C
+  explanation: An empty result set from a valid search is a successful operation — the tool worked correctly, there simply wasn't matching data. Using isError (B) is incorrect because no error occurred. Natural language (A) isn't structured. Suggestions (D) add complexity beyond the tool's responsibility.
+- id: maro-400
+  stem: When a tool call fails, what information in the error response best helps Claude recover?
+  options:
+  - A generic "operation failed" error message
+  - Structured error with error type, human-readable message, and whether the error is recoverable
+  - Built-in retry logic inside the tool so Claude never sees errors
+  - Dedicated error-recovery tools that Claude should call after failures
+  correct:
+  - B
+  explanation: Structured errors with type classification and recoverability information let Claude make informed decisions about next steps — retry, try alternatives, or inform the user. Generic messages (A) provide no guidance. Hidden retries (C) add latency and hide problems. Recovery tools (D) add unnecessary complexity.
+- id: maro-401
+  stem: A tool accepts a database parameter that can be one of three known databases (customers, orders, inventory). What is the best parameter type?
+  options:
+  - An enum with the three fixed values
+  - A freeform string with runtime validation
+  - A freeform string with semantic matching to find the closest database
+  - Search all databases by default if no parameter is specified
+  correct:
+  - A
+  explanation: An enum with fixed values gives Claude explicit knowledge of valid options and prevents invalid inputs. Freeform strings (B, C) require Claude to guess or infer valid values. Searching all (D) is wasteful and may return irrelevant results.
+- id: maro-402
+  stem: A sports tool accepts a "team" parameter as freeform text. Users report that score updates sometimes show the wrong team due to ambiguous team names. How do you fix this?
+  options:
+  - Replace the team parameter with a game_id parameter that uniquely identifies the matchup
+  - Add a season parameter and require user confirmation before returning results
+  - Add format examples to the parameter description
+  - Add enums and regex patterns to validate team name format
+  correct:
+  - A
+  explanation: Replacing an ambiguous freeform parameter with a unique identifier eliminates the ambiguity entirely. Game IDs are unambiguous references. Additional parameters (B) add friction. Examples (C) don't prevent ambiguous input. Validation (D) can verify format but not intent.
+- id: maro-403
+  stem: An invoice extraction tool returns confidence scores for each extracted field. How should this information be structured in the output?
+  options:
+  - Separate verified/needs_verification objects
+  - Per-field confidence scores plus a requires_review boolean with reasons for flagged items
+  - A single aggregate extraction_quality score
+  - Raw confidence scores with few-shot examples showing thresholds
+  correct:
+  - B
+  explanation: Per-field confidence scores with an overall requires_review flag and specific reasons give both granular and summary information. The reasons explain why review is needed, enabling informed human decisions. Separate objects (A) lose the relationship between fields. Aggregate scores (C) lose field-level detail. Raw scores (D) require interpretation.
+- id: maro-404
+  stem: A multi-agent research system has parallel workers querying different sources. One worker is much slower than others. What is the best timeout strategy?
+  options:
+  - Always wait for all workers to complete regardless of time
+  - Set per-worker timeouts, mark timed-out sources as unavailable, and proceed with available results
+  - Cancel and restart all workers if any one exceeds the timeout
+  - Promote the slowest worker to a blocking dependency for all others
+  correct:
+  - B
+  explanation: Per-worker timeouts with graceful degradation allow the system to deliver results from available sources without being held hostage by a single slow worker. The "unavailable" marker lets downstream processing know which sources weren't included. Waiting indefinitely (A) blocks everything. Restarting all (C) is wasteful. Blocking dependency (D) is counterproductive.

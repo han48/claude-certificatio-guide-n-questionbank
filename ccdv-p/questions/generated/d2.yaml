@@ -1,0 +1,457 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 2
+questions:
+  - id: "g-d2-001"
+    stem: "A batch job gets intermittent 429 `rate_limit_error` responses. Its client currently fails the job immediately on any error. Which handling matches this failure class?"
+    options:
+      - "Back off honoring `retry-after`, queue the work, and shed low-priority load."
+      - "Fix the request body, since a 429 means the request was malformed."
+      - "Send the same request to a different model without waiting."
+      - "Raise `max_tokens` so that the response fits within the limit."
+    correct: [A]
+    explanation: "A 429 is a capacity signal. The guide's handling is to back off honoring `retry-after`, queue, and shed low-priority load."
+    why_not:
+      B: "A 400 `invalid_request_error` is the case that calls for fixing the request."
+      C: "Switching models immediately ignores the capacity signal and may hit feature-parity gaps."
+      D: "`max_tokens` concerns output truncation, not rate limits."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-002"
+    stem: "A service retries every failure up to five times. Logs show repeated 400 `invalid_request_error` responses to the same malformed tool schema, each retried five times. What should the client do with a 400?"
+    options:
+      - "Retry with a longer delay so the server has time to accept it."
+      - "Retry after trimming the context window by half."
+      - "Fix the request, and never retry it unchanged."
+      - "Open the circuit breaker for all traffic for ten minutes."
+    correct: [C]
+    explanation: "A 400 `invalid_request_error` is your own bug. Retrying it unchanged will fail identically, so the request must be fixed."
+    why_not:
+      A: "Delay does not change a malformed request."
+      B: "Trimming context is for context-window stops, not request-shape errors."
+      D: "A circuit breaker is for sustained service failure, not for a client-side bug."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-003"
+    stem: "A support bot receives an HTTP 200 whose `stop_reason` is `refusal`, and its generic wrapper retries the identical request three times, producing the same refusal each time. What is the correct handling?"
+    options:
+      - "Retry with exponential backoff and jitter, repeating until the request finally succeeds."
+      - "Treat it as a 5xx server error and trip the circuit breaker for the whole region."
+      - "Raise the output budget and resend, because refusals are caused by truncated output."
+      - "Route to a safety-handling path: rephrase, route elsewhere, or use a documented fallback model."
+    correct: [D]
+    explanation: "A refusal is a safety decline that arrives with HTTP 200. The guide calls for a safety-handling path and never a blind retry."
+    why_not:
+      A: "Backoff suits transient errors; a refusal will repeat."
+      B: "A refusal is not a service error, so a breaker does not apply."
+      C: "A refusal is not caused by the output budget."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-004"
+    stem: "After a prompt change, many responses end with `stop_reason: \"max_tokens\"` and the wrapper retries each one unchanged, paying for the same cut-off output. What should replace the blind retry?"
+    options:
+      - "Raise the output budget or continue the response, because a retry reproduces the truncation."
+      - "Disable caching for these requests so that the output is regenerated from scratch."
+      - "Convert the failure into a 400 error so that the on-call team is alerted quickly."
+      - "Wait for the `retry-after` period, then send the same request again unchanged."
+    correct: [A]
+    explanation: "A `max_tokens` stop is an output-budget issue. Raising the budget or continuing addresses it, while an unchanged retry reproduces the truncation."
+    why_not:
+      B: "Caching is not the cause of truncation."
+      C: "Relabelling the error does not change the request that truncates."
+      D: "`retry-after` applies to capacity (429) errors, not to truncation."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-005"
+    stem: "A document pipeline receives `stop_reason: \"model_context_window_exceeded\"` for a few very large inputs. What should it do?"
+    options:
+      - "Treat the response as a refusal and rephrase the question."
+      - "Retry with backoff and jitter, since the model is overloaded."
+      - "Trim, compact, or split the input."
+      - "Increase the requests-per-minute quota for the workspace."
+    correct: [C]
+    explanation: "This is the context class: the guide's handling is to trim, compact, or split the input."
+    why_not:
+      A: "The stop is not a safety decline."
+      B: "Overload errors are 529; this is an input-size problem."
+      D: "Quota does not change how much input fits in the window."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-006"
+    stem: "A region is returning 529 `overloaded_error` for several minutes. Each client keeps retrying immediately, which makes things worse. Which policy matches the guide?"
+    options:
+      - "Retry immediately and without any delay, so that the first available slot is taken."
+      - "Retry with exponential backoff and jitter, capped, and circuit-break on sustained failure."
+      - "Stop retrying permanently and surface an error the first time a 529 is seen."
+      - "Shorten the prompt a little on each retry until the overload error stops."
+    correct: [B]
+    explanation: "Transient service errors (500 and 529) get exponential backoff with jitter, capped, plus a circuit breaker when the failure is sustained."
+    why_not:
+      A: "Immediate retries add load and ignore backoff."
+      C: "A transient error should still be retried within limits."
+      D: "Overload is unrelated to prompt length."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-007"
+    stem: "A degraded model endpoint makes every request wait for a long timeout, and the pending calls pile up and exhaust the service's worker threads. What control addresses this?"
+    options:
+      - "A much longer client timeout, so that slow calls to the endpoint can finish eventually."
+      - "A larger prompt cache so that the degraded endpoint answers each call faster."
+      - "A higher retry count on every request, so more attempts reach the endpoint."
+      - "A circuit breaker that stops calling the failing dependency for a cooling-off period."
+    correct: [D]
+    explanation: "Circuit breakers stop calling a failing dependency for a cooling-off period, so a degraded model or region does not pile up timeouts."
+    why_not:
+      A: "Longer timeouts hold the threads even longer."
+      B: "Caching does not fix an unhealthy endpoint."
+      C: "More retries multiply the load on a failing endpoint."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-008"
+    stem: "A team adds a fallback to a cloud-platform deployment. In an outage the fallback starts failing because the request uses a beta feature that the platform does not support. What should the team have done?"
+    options:
+      - "Add a second fallback to the same platform."
+      - "Disable the beta feature on the primary path to match the fallback."
+      - "Test the fallback path with the same requests, respecting feature parity."
+      - "Increase the retry count on the fallback platform."
+    correct: [C]
+    explanation: "A fallback may lack a tool type, beta, or parameter the primary request uses, so the fallback path has to be tested with real requests."
+    why_not:
+      A: "A second fallback on the same platform inherits the same gap."
+      B: "Removing a feature from the primary path changes the product to fit an untested fallback."
+      D: "Retrying an unsupported request will fail repeatedly."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-009"
+    stem: "A team's wrapper retries 429 and 5xx errors three times, and the SDK underneath already retries them twice by default. Under an incident, each failing call is attempted many more times than the team expected. What does the guide say about the layering?"
+    options:
+      - "The SDKs retry only refusals and truncated responses, so wrappers must handle 429s and 5xx errors themselves."
+      - "The SDKs already retry connection errors, 429s, and 5xx errors with backoff; your layer decides policy above that."
+      - "The SDKs never retry anything, so every retry must be written by the application itself."
+      - "The SDKs retry every status code, including 400, with backoff until the request succeeds."
+    correct: [B]
+    explanation: "The official SDKs already retry connection errors, 429s, and 5xx errors with exponential backoff (twice by default, configurable). Your layer decides policy above that, so stacked retries need to be accounted for."
+    why_not:
+      A: "Refusals should not be retried blindly, and the SDK retries capacity and server errors."
+      C: "The guide states the SDKs do retry by default."
+      D: "400 errors are never retried unchanged."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-010"
+    stem: "A service reports 429s on input-token limits. Each request carries a 40,000-token prefix that is identical across calls. Which change helps most?"
+    options:
+      - "Cache the repeated prefix, since cache reads do not count toward input-token limits on most models."
+      - "Add more retries with short delays so that each request eventually passes the limit."
+      - "Send the requests during a different time zone's business hours to spread the load."
+      - "Move the repeated prefix to the output side of the request so it is not counted."
+    correct: [A]
+    explanation: "On most models, input-token limits count only uncached input, and cache reads do not count. Caching a large repeated prefix raises effective throughput as well as cutting cost."
+    why_not:
+      B: "Retries add pressure on a limit that is already binding."
+      C: "Timing does not reduce the tokens each request consumes."
+      D: "Prefixes are input; there is no such conversion."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-011"
+    stem: "A service sees 429s even though its token volume is far below its token limits. It sends thousands of tiny requests per minute. What is the binding constraint and the lever?"
+    options:
+      - "Spend cap; raise the workspace budget."
+      - "Request rate; batch work into fewer, larger calls."
+      - "Output tokens per minute; reduce `max_tokens`."
+      - "Input tokens per minute; add more cache breakpoints."
+    correct: [B]
+    explanation: "429s with low token volume point to the request-rate limit. The lever is fewer, larger calls."
+    why_not:
+      A: "A spend cap is not what produces rate-limit 429s."
+      C: "Token volume is low, so output tokens are not the constraint."
+      D: "Input-token pressure would show large token volume."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-012"
+    stem: "A nightly job that summarizes 200,000 archived documents competes with the live chat product for rate limits, and nobody waits on the summaries. Where should the job go?"
+    options:
+      - "A separate cache that stores each summary after it is generated."
+      - "A smaller model on the live endpoint at midday."
+      - "The same live endpoint, but with a lower priority header."
+      - "The Message Batches API, which is asynchronous and 50% cheaper."
+    correct: [D]
+    explanation: "Bulk work nobody waits on is in the wrong lane when it competes with live traffic. The Message Batches API is asynchronous and costs half as much."
+    why_not:
+      A: "Caching outputs does not help a one-off bulk run reach the right lane."
+      B: "Changing the model does not remove the competition for live limits."
+      C: "The guide does not describe a priority header for sharing live limits."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-013"
+    stem: "One tenant's data import spikes request volume and exhausts the quota that every tenant shares, so other tenants' calls fail. Which design addresses the cause?"
+    options:
+      - "A switch to a faster tier for all tenants during imports, so each call finishes sooner."
+      - "A global increase of the retry count, so clients can ride out the importing tenant's spike."
+      - "Per-tenant quotas, queues, and workspaces so one tenant's spike cannot use everyone's capacity."
+      - "A request that the importing tenant splits its data into smaller files and imports them later."
+    correct: [C]
+    explanation: "Isolation is the lever when one tenant's spike exhausts everyone's quota: per-tenant quotas, queues, and workspaces."
+    why_not:
+      A: "A faster tier does not create isolation between tenants."
+      B: "More retries add load during the spike."
+      D: "Asking a tenant to behave moves the problem without preventing it."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-014"
+    stem: "An ingestion service accepts work faster than it can call the model, so requests fail at random once limits are hit. Which production pattern fits?"
+    options:
+      - "Queueing with backpressure: accept work at the rate you can serve and signal 'slow down' upstream."
+      - "Remove the service's own quota so that it stops hitting limits during bursts of incoming work."
+      - "Cache every failing request and replay all of them together at midnight each day."
+      - "Duplicate each request several times to improve its chance of success against the limits."
+    correct: [A]
+    explanation: "The guide names queueing with backpressure: accept work at the rate you can serve, signalling upstream instead of failing randomly."
+    why_not:
+      B: "Quotas are set by the provider and cannot simply be removed by the service."
+      C: "Replaying failures late does not signal upstream to slow down."
+      D: "Duplicating requests increases load against the limit."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-015"
+    stem: "A company runs staging and production against the same API workspace. A staging load test consumes most of the rate limit and the spend cap during a production peak. What is the recommended structure?"
+    options:
+      - "Give staging a different model so that its tokens count separately against the limits."
+      - "Run the staging load tests only during production off-peak hours, by agreement between teams."
+      - "Separate workspaces per environment or product, so limits and spend caps apply to each."
+      - "Tag staging requests in the logs and review the staging share of usage each week."
+    correct: [C]
+    explanation: "Separate workspaces per environment or product let limits and spend caps apply to each."
+    why_not:
+      A: "A different model does not give staging its own caps."
+      B: "Scheduling relies on discipline instead of isolation."
+      D: "Tagging identifies the cause after the fact but does not isolate limits."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-016"
+    stem: "A team exposes a remote MCP server to several external customers with a single shared URL and no credentials, because it is only 'read-only'. Which change does the guide call for?"
+    options:
+      - "A much longer, harder-to-guess URL for the server that is shared only with customers."
+      - "A weekly manual review of which customers appear in the server's access logs."
+      - "A system prompt note telling client agents not to misuse the server's read-only tools."
+      - "Real authentication such as OAuth or scoped tokens, plus monitoring like any production service."
+    correct: [D]
+    explanation: "Remote MCP servers need real authentication (OAuth or scoped tokens), versioning, and monitoring like any production service."
+    why_not:
+      A: "An obscure URL is not authentication."
+      B: "Manual log review detects misuse afterwards and does not control access."
+      C: "A prompt note is not an enforceable boundary."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-017"
+    stem: "An MCP tool's response field is renamed from `customer_id` to `account_id` in a routine release, and several client agents break. What practice was missing?"
+    options:
+      - "Prompt caching of the tool schema, so that clients reuse the old field name."
+      - "Versioning of tools and schemas, since a renamed field is a breaking change for every client."
+      - "A larger context window for the clients, so they can hold both field names."
+      - "More tools registered on the server, so that clients can pick whichever still works."
+    correct: [B]
+    explanation: "The guide treats a renamed field as a breaking change for every client and calls for versioned tools and schemas."
+    why_not:
+      A: "Caching has no effect on compatibility."
+      C: "Window size is unrelated to a schema change."
+      D: "Adding tools does not protect clients from a changed field."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-018"
+    stem: "A team wants to move to a newer model version next month. Which step does the guide place before cutover?"
+    options:
+      - "Test the migration against breaking behavior changes with the regression suite."
+      - "Ask users which model they prefer through an in-app poll."
+      - "Run the old and new models alternately on each request."
+      - "Switch all traffic on the release date and monitor for complaints."
+    correct: [A]
+    explanation: "Model version migrations are tested against breaking behavior changes with the regression suite before cutover."
+    why_not:
+      B: "User preference is not a regression check."
+      C: "Alternating on each request makes failures hard to attribute and is not progressive rollout."
+      D: "Cutting over first and watching complaints skips pre-release testing."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-019"
+    stem: "A prompt update goes live to all users at once and degrades answers for a key customer segment. The previous version was not kept. Which release practice would have limited the damage?"
+    options:
+      - "A postmortem scheduled for the end of the quarter, once the data has been reviewed."
+      - "Progressive rollout to a small traffic share first, with a fast rollback path."
+      - "A notice to users that the prompt has been updated and may behave differently."
+      - "A longer prompt so that it covers more customer segments and edge cases."
+    correct: [B]
+    explanation: "Prompt updates are versioned and released like code: a small share of traffic first while watching quality and cost, with a fast rollback."
+    why_not:
+      A: "A late postmortem does not limit present damage."
+      C: "A notice informs users but does not reduce the blast radius."
+      D: "Length is not a release control."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-020"
+    stem: "A research assistant answers exploratory, multi-hop questions over a corpus that changes constantly, and correctness matters more than latency. Which retrieval approach fits?"
+    options:
+      - "A fixed keyword lookup with no reranking."
+      - "Retrieval from the model's training knowledge alone."
+      - "A RAG pipeline with an index rebuilt once a quarter."
+      - "Agentic search with tools."
+    correct: [D]
+    explanation: "Agentic search with tools fits exploratory, multi-hop questions, constantly changing corpora, and correctness over latency."
+    why_not:
+      A: "A single keyword lookup does not support multi-hop exploration."
+      B: "Training knowledge is not grounded in the live corpus."
+      C: "A stale index suits a stable corpus, not a constantly changing one."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-021"
+    stem: "A help-center bot answers lookup-style questions over a very large, stable article set and has a tight latency budget. Which approach does the guide prefer?"
+    options:
+      - "A prompt that contains every article in full."
+      - "Agentic search that issues many sequential tool calls per question."
+      - "A RAG pipeline of chunk, embed, index, and retrieve."
+      - "A fine-tuned model that is retrained after every article edit."
+    correct: [C]
+    explanation: "A RAG pipeline is preferred for large corpora, lookup-style questions, and tight latency."
+    why_not:
+      A: "A very large corpus will not fit in a prompt."
+      B: "Many sequential calls conflict with a tight latency budget."
+      D: "Retraining on each edit is not an approach the guide describes."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-022"
+    stem: "A parts-lookup assistant must handle queries mixing exact part numbers with natural-language descriptions, and many results are near matches. Which retrieval design fits best?"
+    options:
+      - "Hybrid keyword and semantic search, followed by re-ranking."
+      - "A longer system prompt that lists popular part numbers."
+      - "Semantic search only, because embeddings capture part numbers well."
+      - "Keyword search only, with no re-ranking of near matches."
+    correct: [A]
+    explanation: "Hybrid keyword plus semantic search, then re-ranking, fits exact identifiers mixed with natural language and many near-matches."
+    why_not:
+      B: "A static list in the prompt does not scale to the catalog."
+      C: "Semantic-only search tends to miss exact identifiers."
+      D: "Keyword-only search misses natural-language intent and leaves near matches unranked."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-023"
+    stem: "A grounded Q&A system returns a wrong answer. The trace shows the correct passage was retrieved and ranked first, yet the answer contradicts it. Which stage failed?"
+    options:
+      - "Query construction, because the query for the passage was badly built."
+      - "Generation or grounding, because the right passage was present but not used."
+      - "Re-ranking, because it dropped the correct passage from the candidates."
+      - "Retrieval, because the right candidates were not returned to the model."
+    correct: [B]
+    explanation: "A wrong answer with the right passage retrieved is a generation or grounding failure, according to the guide's stage-by-stage diagnosis."
+    why_not:
+      A: "The retrieved passage is correct, so the query was good enough."
+      C: "The passage was ranked first, so re-ranking kept it."
+      D: "The right candidates were returned."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-024"
+    stem: "A legal assistant sometimes invents answers when its documents do not cover a question. Which grounding practices does the guide recommend?"
+    options:
+      - "Remove citations to keep answers short, and instruct the model to always sound confident."
+      - "Ask the model to rate its own confidence and show that number to users beside each answer."
+      - "Retrieve many more chunks for every question, regardless of how relevant each chunk is."
+      - "Cite sources, allow 'the documents don't cover this' as an answer, and expose retrieval-based confidence signals."
+    correct: [D]
+    explanation: "The guide recommends citing sources, declaring uncertainty as an allowed answer, and exposing signals such as retrieval scores and citation coverage rather than the model's self-assessment."
+    why_not:
+      A: "Removing citations removes the passage trace that grounding relies on."
+      B: "Self-assessed confidence is the signal the guide says to avoid in favor of retrieval scores and citation coverage."
+      C: "Extra irrelevant chunks do not make the system admit missing coverage."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-025"
+    stem: "A retrieval system returns ten near-matching chunks, and the answer often uses a wrong one. The team plans to raise the retrieved count to thirty. Why is this likely to fail?"
+    options:
+      - "Retrieving more chunks adds noise for a precision problem; re-ranking addresses it."
+      - "Retrieved chunks are never visible to the model, so adding more has no effect on it."
+      - "Retrieving more chunks only works when the corpus is small and has no near matches."
+      - "More chunks reduce the context cost for each request, which improves precision as well."
+    correct: [A]
+    explanation: "More retrieved chunks for a precision problem is a listed anti-pattern. Re-ranking keeps the best candidates instead."
+    why_not:
+      B: "Retrieved chunks are what the model sees."
+      C: "Corpus size is not the stated reason."
+      D: "More chunks increase context cost."
+    source: "2.4 Retrieval and grounding at scale"
+
+  - id: "g-d2-026"
+    stem: "A team splits one catch-all retry path into per-class handling. Select TWO failure classes for which an unchanged retry should not be used."
+    options:
+      - "A 429 `rate_limit_error` that includes a `retry-after` value."
+      - "A 400 `invalid_request_error` caused by a malformed field."
+      - "A 500 `api_error` that appears once."
+      - "A 529 `overloaded_error` lasting a few seconds."
+      - "A `stop_reason: \"refusal\"` response with HTTP 200."
+    correct: [B, E]
+    explanation: "A 400 is your own bug and must be fixed, and a refusal needs a safety-handling path. Neither is a blind retry candidate. 429, 529, and 500 are capacity or transient classes with backoff."
+    why_not:
+      A: "429s are retried after backing off."
+      C: "A one-off 500 is a transient error handled with backoff."
+      D: "529s are retried with backoff and jitter."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-027"
+    stem: "A service hits input-token 429s because of long repeated instructions and large retrieved context. Select TWO actions that reduce pressure on that limit."
+    options:
+      - "Increase `max_tokens` on each request to leave more room."
+      - "Cache the large repeated prefix, since cache reads do not count toward input limits on most models."
+      - "Trim the context that is sent with each request."
+      - "Retry each 429 immediately without waiting."
+      - "Add more concurrent workers to send requests faster."
+    correct: [B, C]
+    explanation: "When the binding constraint is input tokens with large repeated prefixes, caching and trimming context are the levers."
+    why_not:
+      A: "`max_tokens` relates to output, not input limits."
+      D: "Immediate retries ignore backoff and add load."
+      E: "More workers send more tokens per minute and worsen the 429s."
+    source: "2.2 Scale and throughput"
+
+  - id: "g-d2-028"
+    stem: "A team plans to ship a new prompt to a customer-facing assistant. Select TWO practices that match how the guide says prompt updates should be released."
+    options:
+      - "Version the prompt and send a small share of traffic to it first."
+      - "Release only on Fridays so the weekend traffic tests it."
+      - "Replace the production prompt in place and keep no earlier copy."
+      - "Announce the change to users and wait for support tickets."
+      - "Watch quality and cost during rollout and keep a fast rollback path."
+    correct: [A, E]
+    explanation: "Prompts are versioned and released like code with progressive rollout while watching quality and cost, and with a fast rollback path."
+    why_not:
+      B: "Timing a release to a weekend is not a guide practice."
+      C: "Without an earlier copy there is no rollback."
+      D: "Tickets are a late and incomplete signal compared with monitored rollout."
+    source: "2.3 Production MCP and change management"
+
+  - id: "g-d2-029"
+    stem: "A company adds a fallback model and region to its Claude integration. Select TWO steps that keep the fallback usable during an outage."
+    options:
+      - "Assume the fallback supports every feature the primary request uses."
+      - "Configure the fallback only after the first outage occurs."
+      - "Disable circuit breakers so failover happens only after all retries fail."
+      - "Test the fallback path using the same requests that the primary handles."
+      - "Keep configuration parity, with the same model settings, tools, and limits wherever the request goes."
+    correct: [D, E]
+    explanation: "Fallbacks have to respect feature parity: test them with the same requests, and keep configuration parity across platforms."
+    why_not:
+      A: "Assuming parity is the untested-fallback trap."
+      B: "A fallback configured during an outage is untested."
+      C: "Circuit breakers help avoid piled-up timeouts and speed up failover."
+    source: "2.1 Reliability engineering: branch on the failure class"
+
+  - id: "g-d2-030"
+    stem: "An organization runs production MCP servers used by many agents. Select TWO practices that the guide lists for operating them safely."
+    options:
+      - "Skip monitoring, since the server only returns data."
+      - "Share one administrator token across all clients."
+      - "Authenticate with OAuth or scoped tokens instead of an open endpoint."
+      - "Version tools and schemas so a change does not break every client."
+      - "Rename fields freely, since clients adapt automatically."
+    correct: [C, D]
+    explanation: "Remote MCP servers need real authentication, versioning of tools and schemas, and monitoring like any production service."
+    why_not:
+      A: "The guide says to monitor MCP servers like any production service."
+      B: "A shared administrator token is not scoped authentication."
+      E: "A renamed field is a breaking change for every client."
+    source: "2.3 Production MCP and change management"

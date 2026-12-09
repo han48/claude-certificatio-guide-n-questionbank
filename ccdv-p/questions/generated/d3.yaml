@@ -1,0 +1,275 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "A supervisor agent spawns several subagents, and engineers cannot tell which model call or tool call belongs to which task. Which tracing structure does the guide recommend?"
+    options:
+      - "One aggregate counter per subagent, reset every hour and reported to a dashboard."
+      - "One trace per model call, with the tool calls logged separately in another system."
+      - "One trace per task, a span per model call and tool call, with parent-child links across subagents."
+      - "One log file per process, merged by timestamp after the fact when something breaks."
+    correct: [C]
+    explanation: "For agent loops the guide recommends one trace per task, a span per model call and per tool call, and parent-child links across subagents."
+    why_not:
+      A: "Counters have no per-call causal structure."
+      B: "A trace per call loses the task-level view."
+      D: "Timestamp merging does not preserve the call hierarchy."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-002"
+    stem: "Finance wants to know what each tenant's use of a summarization feature costs per task. What instrumentation makes that a sum the team controls?"
+    options:
+      - "Counting requests per tenant and assuming each costs the same."
+      - "Recording `usage` fields from every response, tagged with model, tenant, and feature."
+      - "Reading the monthly invoice and dividing by the number of tenants."
+      - "Estimating tokens from prompt length before each request is sent."
+    correct: [B]
+    explanation: "Token and cost metrics come from every response's `usage` (`input_tokens`, `output_tokens`, `cache_creation_input_tokens`, `cache_read_input_tokens`), tagged with model, tenant, and feature."
+    why_not:
+      A: "Requests differ widely in token use, so an equal cost assumption is wrong."
+      C: "An even split hides per-tenant differences."
+      D: "Estimates before the call do not reflect actual usage or caching."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-003"
+    stem: "The cache hit rate for an application falls from 85% to near zero right after a deploy, while request volume stays flat. What does the guide say is the usual cause?"
+    options:
+      - "Traffic shifted to a different time zone."
+      - "Users started sending shorter messages."
+      - "The API's cache storage was cleared by the provider."
+      - "The cached prefix changed in the deploy."
+    correct: [D]
+    explanation: "A sudden drop in cache hit rate after a deploy usually means the cached prefix changed."
+    why_not:
+      A: "Time zones do not affect prefix matching."
+      B: "Message length does not change whether the stable prefix matches."
+      C: "The guide ties the drop to the deployed change, not to provider action."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-004"
+    stem: "On-call engineers search free-text logs to find why a request failed, and cannot filter by error type or contact Anthropic support with a reference. Which logging approach does the guide recommend?"
+    options:
+      - "Structured events with stop reason, error type, request ID, latency, and retries."
+      - "Logging only successful requests to keep the volume low."
+      - "Longer free-text messages with more adjectives about the error."
+      - "Saving full request bodies for every call in a shared folder."
+    correct: [A]
+    explanation: "The guide recommends structured log events (stop reason, error type, request ID, latency, retries) rather than free text. The request ID helps support find a request."
+    why_not:
+      B: "Failures are the entries needed for debugging."
+      C: "More free text is harder to filter."
+      D: "Full bodies by default conflict with privacy-aware capture."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-005"
+    stem: "A team logs every prompt and response in full by default to make debugging easy. The security team objects. Which approach follows the guide?"
+    options:
+      - "Log full content only for the largest customers, and capture metadata for the rest."
+      - "Keep full capture of all content and encrypt the log volume at rest for safety."
+      - "Capture metadata by default, redact or sample content, and restrict who can read it."
+      - "Stop logging altogether and debug problems from user reports and support tickets."
+    correct: [C]
+    explanation: "Content capture under privacy constraints means metadata by default, redacted or sampled content, and restricted access."
+    why_not:
+      A: "Customer size is not a privacy criterion."
+      B: "Encryption at rest does not address who can read content or whether it needs to be kept."
+      D: "Dropping all logging removes the observability the system needs."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-006"
+    stem: "A customer has a zero-data-retention agreement with the provider. The team's own application logs still store full conversations indefinitely. What does the guide say?"
+    options:
+      - "Zero-data-retention commitments apply in your own logs as well as at the provider."
+      - "Logs are exempt as long as they are not shared with outside parties."
+      - "The customer's commitment is honored only if logs are stored in the same region."
+      - "Provider-side retention is the only one that matters for the agreement."
+    correct: [A]
+    explanation: "The guide says to honor zero-data-retention commitments in your own logs as well as at the provider."
+    why_not:
+      B: "The guide does not provide an exemption for internal storage."
+      C: "Region is not the criterion given."
+      D: "The guide extends the commitment to your own logs."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-007"
+    stem: "An assistant's uptime and error rate are perfect, yet users complain about confident wrong answers. Which indicator would have caught this?"
+    options:
+      - "Availability measured every minute by a synthetic ping."
+      - "A quality score from sampled online evaluation."
+      - "Total token count per day across all tenants."
+      - "A 429 count per hour reported in the dashboard."
+    correct: [B]
+    explanation: "Quality score from sampled online evaluation is described as the only signal that catches confident wrong answers."
+    why_not:
+      A: "A ping shows the service is up, not whether answers are right."
+      C: "Token volume says nothing about correctness."
+      D: "Rate-limit counts reflect capacity, not answer quality."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-008"
+    stem: "Overnight, the share of responses ending with `max_tokens` doubles and the refusal rate rises. No error codes changed. What do these SLIs most likely signal?"
+    options:
+      - "A regional network outage affecting the API."
+      - "An expired API key for the affected workspace."
+      - "A drop in cache hit rate caused by shorter prompts."
+      - "A change in the prompt, the model, or the output budget."
+    correct: [D]
+    explanation: "The guide notes that spikes in refusal rate and truncation rate signal a prompt, model, or budget change."
+    why_not:
+      A: "A network outage would show up as connection or 5xx errors."
+      B: "An expired key would cause authentication errors."
+      C: "Cache hit rate is not the signal for refusals and truncations."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-009"
+    stem: "An on-call team gets paged every time one request fails, and engineers have started ignoring alerts. Which alerting approach does the guide recommend?"
+    options:
+      - "Alert on every individual 429 to guarantee full coverage."
+      - "Remove alerts and review a dashboard each Monday."
+      - "Alert on burn rate against an SLO rather than on single blips."
+      - "Alert only when the daily total of errors reaches a high number."
+    correct: [C]
+    explanation: "Set SLOs on LLM-specific SLIs and alert on burn rate rather than single blips."
+    why_not:
+      A: "Per-error paging is the blip alerting that causes fatigue."
+      B: "Weekly review is not alerting."
+      D: "Daily totals alert too late to protect an SLO."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-010"
+    stem: "After a provider model update, a team's error rate and latency stay unchanged, but its tool-call count per task rises by 40% and answers get longer. How is this class of regression best detected?"
+    options:
+      - "By watching only the HTTP 5xx rate of the service over time and alerting on it."
+      - "By checking every day that the API endpoint responds to a simple test request."
+      - "By waiting for users to open support tickets about the change in behavior."
+      - "By tracking drift signals (length, refusals, tool calls, quality) by model version."
+    correct: [D]
+    explanation: "A behavioral regression often shows up as a shift in length, refusal rate, tool-call count, or quality score rather than as errors."
+    why_not:
+      A: "The regression produces no errors."
+      B: "An endpoint check cannot show behavioral change."
+      C: "Tickets are a slow and incomplete signal."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-011"
+    stem: "One tenant's token use jumps tenfold overnight with no change in its plan. How should the team treat this signal?"
+    options:
+      - "As a model-quality signal only, because outputs may have grown."
+      - "As both a cost signal and a possible security signal."
+      - "As a cost signal only, because billing handles the rest."
+      - "As a latency signal only, because larger requests take longer."
+    correct: [B]
+    explanation: "The guide says anomalous usage, such as a tenant's token use jumping tenfold, is both a cost and a security signal."
+    why_not:
+      A: "Usage volume is not a quality metric."
+      C: "It may also indicate abuse or a compromised credential."
+      D: "The primary concern is cost and misuse, not latency."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-012"
+    stem: "A platform handles thousands of traces a minute, and storing all of them is too costly. Which sampling approach keeps the traces most useful for debugging?"
+    options:
+      - "Tail-based sampling that keeps every error and every slow or expensive trace, plus a random sample of the rest."
+      - "Keeping only the traces that completed without any error, to save storage space."
+      - "Keeping only the traces from the first hour of each day, as a fixed sample."
+      - "Head-based sampling of 1% of traces chosen at random before they run, whatever they do."
+    correct: [A]
+    explanation: "The guide recommends tail-based sampling: keep every error and every slow or expensive trace, plus a random sample of the rest."
+    why_not:
+      B: "Discarding errors removes the traces most needed."
+      C: "Time-of-day sampling is not representative."
+      D: "Random sampling up front can drop most of the rare failing traces."
+    source: "3.3 Trace analysis at scale"
+
+  - id: "g-d3-013"
+    stem: "A team wants to compare behavior before and after a prompt release across a large fleet of traces. What aggregation does the guide suggest?"
+    options:
+      - "Group only by the hour of day at which each trace occurred."
+      - "Average all metrics across the whole fleet into a single number."
+      - "Group by model version, prompt version, tool, tenant, and input type."
+      - "Sort traces alphabetically by their request ID."
+    correct: [C]
+    explanation: "Aggregation groups by model version, prompt version, tool, tenant, and input type so differences can be isolated."
+    why_not:
+      A: "Time of day alone cannot separate version effects."
+      B: "One average hides cohort differences."
+      D: "Request IDs carry no analytic meaning."
+    source: "3.3 Trace analysis at scale"
+
+  - id: "g-d3-014"
+    stem: "About 4% of conversations fail, and failing traces seem unrelated one by one. What approach finds the systemic cause efficiently?"
+    options:
+      - "Failure-cohort analysis: find what the failing traces share and quantify how much it explains."
+      - "Restarting the services that handled the failing traces and checking again later."
+      - "Doubling the log retention period for all traces so that more of them can be read."
+      - "Reading each failing trace in full, one at a time, until a pattern emerges."
+    correct: [A]
+    explanation: "A systemic issue is invisible in any single trace and obvious in the cohort. Failure-cohort analysis finds the shared attribute and measures how much of the failure it explains."
+    why_not:
+      B: "Restarts do not identify a cause."
+      C: "More retention does not produce analysis."
+      D: "Reading traces one by one is the listed anti-pattern at this scale."
+    source: "3.3 Trace analysis at scale"
+
+  - id: "g-d3-015"
+    stem: "An engineering director wants organization-level cost and usage reporting, plus Claude Code telemetry for every developer. Which pairing does the guide describe?"
+    options:
+      - "The Messages API `usage` field, collected only on developers' laptops by each developer."
+      - "The Usage and Cost API, plus Claude Code OpenTelemetry export enforced by managed settings."
+      - "A shared spreadsheet where each developer enters their own usage every week."
+      - "An OpenTelemetry export that each developer may switch off in their own user settings."
+    correct: [B]
+    explanation: "The Usage and Cost API reports usage and spend, and Claude Code can export OpenTelemetry metrics and events, which an organization can enforce through managed settings."
+    why_not:
+      A: "Local-only collection gives no organization view."
+      C: "Manual entry is unreliable and not telemetry."
+      D: "Telemetry that users can disable is not enforced."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-016"
+    stem: "A team is adding LLM-specific service level indicators beyond uptime. Select TWO that the guide lists."
+    options:
+      - "Time to first token and total latency."
+      - "Refusal rate and truncation rate."
+      - "Number of developers on call per week."
+      - "Lines of prompt text in the repository."
+      - "Count of models in the vendor catalog."
+    correct: [A, B]
+    explanation: "The guide's SLI list includes latency (time to first token and total) and refusal and truncation rates, among others."
+    why_not:
+      C: "Staffing is not a service indicator."
+      D: "Prompt size in the repository does not measure live behavior."
+      E: "Catalog size is not an indicator of service quality."
+    source: "3.2 SLIs, SLOs, and alerting"
+
+  - id: "g-d3-017"
+    stem: "A team designs instrumentation for an agent loop that handles sensitive customer data. Select TWO practices that fit both debuggability and privacy."
+    options:
+      - "Disable all logging in production to avoid any exposure."
+      - "Emit structured events with request ID, stop reason, and latency."
+      - "Store complete prompts and responses in a public bucket for easy access."
+      - "Redact or sample content, and restrict who can read what is kept."
+      - "Capture full content for every request and delete it after a year."
+    correct: [B, D]
+    explanation: "Structured events keep the debugging metadata, and redaction, sampling, and restricted access protect content."
+    why_not:
+      A: "No logging removes debuggability."
+      C: "Public storage of sensitive content is the opposite of privacy-aware capture."
+      E: "Full capture by default is the anti-pattern, even with later deletion."
+    source: "3.1 Telemetry and instrumentation"
+
+  - id: "g-d3-018"
+    stem: "A team builds trace analysis for thousands of traces per minute. Select TWO practices that the guide describes for working at that scale."
+    options:
+      - "Keep every error and every slow or expensive trace."
+      - "Read each trace manually in order of arrival."
+      - "Sample only successful traces to reduce the volume stored."
+      - "Disable aggregation so that no detail is lost."
+      - "Group traces by model version, prompt version, tool, tenant, and input type."
+    correct: [A, E]
+    explanation: "Tail-based sampling that keeps errors and slow or expensive traces, and aggregation by version, tool, tenant, and input type, are the scale practices."
+    why_not:
+      B: "Manual reading does not scale."
+      C: "Sampling only successes drops the failures."
+      D: "Without aggregation, systemic issues stay hidden."
+    source: "3.3 Trace analysis at scale"

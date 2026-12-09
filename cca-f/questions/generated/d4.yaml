@@ -1,0 +1,457 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "A code-review prompt says 'be conservative and only flag important issues', yet developers still see many false positives. Which rewrite follows the guide?"
+    options:
+      - "'Be very conservative, and flag only the issues that are really important to the team.'"
+      - "'Flag only high-severity issues with direct security impact, such as SQL injection.'"
+      - "'Be thorough, and flag everything that looks suspicious in any file.'"
+      - "'Use your best judgment about which issues the team would care about.'"
+    correct: [B]
+    explanation: "Working instructions name the criteria, and a reader can verify whether the output met them. 'Be conservative' does not reduce false positives."
+    why_not:
+      A: "It restates the vague instruction with stronger wording but no testable criteria."
+      C: "'Be thorough' does not improve coverage and would add noise."
+      D: "Best judgment is another vague instruction with nothing to verify."
+    source: "6.1 Explicit criteria beat vague guidance"
+
+  - id: "g-d4-002"
+    stem: "Which ordering of a system prompt's parts matches the guide's recommended shape?"
+    options:
+      - "Output format, then examples, then the role, then criteria placed at the very end."
+      - "Boundary statements first, then the role, and the criteria left out entirely."
+      - "Role, numbered explicit criteria, boundary statements, then the exact output format."
+      - "Criteria first, then the role description, and the output format described last."
+    correct: [C]
+    explanation: "The guide gives the shape: role first, then numbered explicit criteria, then boundary statements such as 'Do NOT suggest style changes', then the exact output format."
+    why_not:
+      A: "This puts the format first and the criteria last."
+      B: "The criteria are central, so they should not be omitted."
+      D: "The role comes first in the recommended shape."
+    source: "6.1 Explicit criteria beat vague guidance"
+
+  - id: "g-d4-003"
+    stem: "A team builds a few-shot set for a classifier. Which set does the guide describe as well designed?"
+    options:
+      - "Twenty examples that all show the same most common category and format."
+      - "Two to four targeted examples, with one of what NOT to flag and one edge case."
+      - "A single example that is as long as possible and covers every category together in one."
+      - "Examples that only show easy cases so that Claude is not confused by hard ones."
+    correct: [B]
+    explanation: "Use 2-4 targeted examples demonstrating classification reasoning and format, including a negative example and a tricky edge case."
+    why_not:
+      A: "Twenty repetitive examples add bulk without covering negatives or edge cases."
+      C: "A single sprawling example does not demonstrate distinct reasoning."
+      D: "The edge case and the negative example are part of what makes the set useful."
+    source: "6.2 Few-shot examples: what they can and cannot do"
+
+  - id: "g-d4-004"
+    stem: "A team wants Claude to run a validation tool before any write tool. They add several few-shot examples with the right order, but compliance is still imperfect. What does the guide say about this approach?"
+    options:
+      - "The examples are fine, but the number of them should be raised above ten."
+      - "Few-shot examples work better when placed in the middle of the prompt."
+      - "Ordering is guaranteed whenever the examples use the exact same tool names."
+      - "Few-shot examples cannot enforce ordering; use hooks, gates, or orchestration."
+    correct: [D]
+    explanation: "Few-shot examples can teach format and reasoning but cannot enforce ordering or compliance. Compliance requirements get programmatic enforcement."
+    why_not:
+      A: "More examples remain probabilistic."
+      B: "The middle of the context gets the weakest attention."
+      C: "Matching names do not make order binding."
+    source: "6.2 Few-shot examples: what they can and cannot do"
+
+  - id: "g-d4-005"
+    stem: "A single prompt asks Claude to extract fields, validate them, enrich them from context, and format the result. Quality is inconsistent and failures are hard to diagnose. What should change?"
+    options:
+      - "Chain focused prompts, so each stage gets its own instructions."
+      - "Make the prompt longer, with every rule that applies to each of the four jobs."
+      - "Increase the temperature so that Claude explores more ways of doing all four jobs."
+      - "Remove validation, since the model does it silently when it produces the output."
+    correct: [A]
+    explanation: "The guide splits complex work into chained prompts doing one job each, with its own instructions and validation. One giant prompt is less reliable and harder to debug."
+    why_not:
+      B: "A longer single prompt makes the problem worse."
+      C: "Temperature does not address structure or debuggability."
+      D: "The guide gives each stage its own validation."
+    source: "6.3 Prompt chaining"
+
+  - id: "g-d4-006"
+    stem: "A migration-planning task depends on constraints that exist only in the engineer's head and cannot be inferred from the repository. Which prompt pattern fits?"
+    options:
+      - "The interview pattern, telling Claude to ask a few questions before drafting."
+      - "A long speculative prompt that guesses at every constraint in advance."
+      - "A self-correction pass that asks Claude to double-check its first draft."
+      - "A few-shot set that shows migrations from other, unrelated projects."
+    correct: [A]
+    explanation: "The interview pattern inverts the flow: instruct the model to ask. It beats a long speculative prompt that guesses wrong when requirements live in a human's head."
+    why_not:
+      B: "The guide says the interview pattern beats this."
+      C: "Self-correction checks output against criteria and does not collect missing requirements."
+      D: "Examples from other projects do not supply this project's constraints."
+    source: "6.4 The interview pattern and self-correction"
+
+  - id: "g-d4-007"
+    stem: "A team adds 'double-check your work' to the extraction prompt and sees no improvement. Which change does the guide say works better?"
+    options:
+      - "Repeat the sentence three times and put it at the very top of the prompt."
+      - "Add a separate pass that checks the output against named criteria."
+      - "Ask Claude to rate its own confidence in each field on a ten-point scale."
+      - "Increase `max_tokens` so that the model can reason for longer in one pass."
+    correct: [B]
+    explanation: "A separate self-correction pass with named criteria, such as listing fields not supported by the source text, catches real errors, while 'double-check your work' folded into the original prompt mostly does not."
+    why_not:
+      A: "Repetition does not supply criteria."
+      C: "Self-reported confidence is poorly calibrated."
+      D: "A larger cap does not make a vague instruction specific."
+    source: "6.4 The interview pattern and self-correction"
+
+  - id: "g-d4-008"
+    stem: "An extraction schema has `revenue` as a required number, but many source documents do not state revenue, so validation fails on them. Which schema change fits?"
+    options:
+      - "Keep it required, and retry each failing document up to five times."
+      - "Fill missing values with 0, so that every document passes validation."
+      - "Make `revenue` nullable, so that absent data has a legitimate value."
+      - "Ask Claude to estimate the value from similar companies in its training data."
+    correct: [C]
+    explanation: "Nullable fields handle data that may not exist in the source. A required non-nullable field for sometimes-absent data guarantees validation failures no retry can fix."
+    why_not:
+      A: "Retries cannot create information that the document lacks."
+      B: "A zero invents a fact and hides the gap."
+      D: "Estimating produces hallucinated data."
+    source: "6.5 Schema design for structured output"
+
+  - id: "g-d4-009"
+    stem: "A `document_type` field is an enum of known types. Some documents are genuinely ambiguous, and others are types that the enum does not list. What do the guide's schema rules suggest?"
+    options:
+      - "Add `\"unclear\"` for ambiguity, and `\"other\"` plus a detail string for unlisted types."
+      - "Force Claude to pick the closest type, so that the enum is never extended."
+      - "Remove the enum and accept any free-text string for every document, with no validation rules at all."
+      - "Make the field optional and leave it out whenever the type is uncertain."
+    correct: [A]
+    explanation: "Use `\"unclear\"` enum values for genuinely ambiguous fields, and `\"other\"` with a detail string for categories outside the enum. Every field needs a graceful 'I don't know' path."
+    why_not:
+      B: "Forcing a pick produces confident wrong labels."
+      C: "Dropping the enum loses the validation the schema provides."
+      D: "Silently omitting a field loses information about why it is missing."
+    source: "6.5 Schema design for structured output"
+
+  - id: "g-d4-010"
+    stem: "A document fails schema validation on a date format. What should the retry prompt contain?"
+    options:
+      - "Only the words 'try again', since the model knows what went wrong."
+      - "Only the failed output, with no reference to the source document."
+      - "A fresh prompt that discards the first attempt, to avoid repeating its mistake."
+      - "The original document, the failed output, and the specific validation errors."
+    correct: [D]
+    explanation: "The retry carries three things: the original document, the failed output, and the specific validation errors, with an instruction to fix only those errors."
+    why_not:
+      A: "A bare retry gives no information on what failed."
+      B: "Without the source, the model cannot verify the correction."
+      C: "Discarding the attempt loses the error context that targeted fixing needs."
+    source: "6.6 Validation and retry"
+
+  - id: "g-d4-011"
+    stem: "Which of these failures can a validation-retry loop fix?"
+    options:
+      - "A `revenue` figure that is not present anywhere in the source document."
+      - "A date that Claude wrote as `03/04` where the schema requires ISO format."
+      - "A contract clause that is missing from a scanned page that is blank."
+      - "A customer name that the document never mentions in any of its text."
+    correct: [B]
+    explanation: "Retries fix execution errors such as a misformatted date. They cannot fix information gaps where the source lacks the data."
+    why_not:
+      A: "This is an information gap, and no retry can produce it."
+      C: "A blank page carries no clause to extract."
+      D: "The name does not exist in the source, so retries cannot find it."
+    source: "6.6 Validation and retry"
+
+  - id: "g-d4-012"
+    stem: "A weekly compliance audit processes 50,000 records, and no one needs results before the next morning. Which API choice fits?"
+    options:
+      - "The real-time API with streaming, so that results arrive as quickly as possible."
+      - "The real-time API with a loop that waits on each record before continuing."
+      - "The Batch API, with a `custom_id` per request to correlate results."
+      - "The real-time API, but with a smaller model chosen for every record."
+    correct: [C]
+    explanation: "Batch is about 50% cheaper and takes up to 24 hours with no SLA, which fits overnight reports, weekly audits, and bulk extraction. `custom_id` maps results back."
+    why_not:
+      A: "Streaming pays real-time prices for latency that nobody uses."
+      B: "A sequential real-time loop is slower and costs the standard price."
+      D: "A smaller model does not capture the batch saving and may reduce quality."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-013"
+    stem: "A product manager proposes the Batch API for a chat feature where users wait for replies, to save 50% on cost. What is the problem?"
+    options:
+      - "Batch has no latency SLA and can take up to 24 hours."
+      - "Batch costs more than real-time, so it would increase the bill."
+      - "Batch cannot return JSON, so the chat replies would be malformed."
+      - "Batch supports only a single request at a time for each account."
+    correct: [A]
+    explanation: "The all-time trap is proposing Batch for anything a user is waiting on. No SLA means possibly 24 hours."
+    why_not:
+      B: "Batch is about 50% cheaper, which is the temptation."
+      C: "Format is not the issue."
+      D: "Batch is designed for bulk requests, correlated by `custom_id`."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-014"
+    stem: "A team wants to use the Batch API for an agent that calls tools repeatedly and continues based on the results within one request. What does the guide say?"
+    options:
+      - "It works, provided that the loop has fewer than five iterations in total."
+      - "It does not work, since a batch request cannot run tools and then continue."
+      - "It works, because each tool result is returned to the same batch request."
+      - "It works only when the `custom_id` is the same for all of the requests."
+    correct: [B]
+    explanation: "The Batch column of the comparison table shows 'Tool loops: No: a request can't run tools and continue mid-request', while real-time supports them."
+    why_not:
+      A: "No iteration count makes a mid-request tool loop possible in Batch."
+      C: "Results cannot be fed back mid-request in a batch."
+      D: "`custom_id` is for correlating results, not for enabling loops."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-015"
+    stem: "A pipeline pays real-time prices to extract fields from archived documents overnight and nobody is waiting. What is the reverse trap that the guide describes?"
+    options:
+      - "Using Batch for a task that a user is waiting on for the answer."
+      - "Using `custom_id` for requests in a batch, which breaks result mapping."
+      - "Using a tool schema for extraction, which is always slower than a prompt."
+      - "Paying real-time prices for overnight bulk work that Batch would halve."
+    correct: [D]
+    explanation: "The guide says the reverse trap also appears: paying real-time prices for overnight bulk work that Batch would halve."
+    why_not:
+      A: "That is the first trap, which this scenario is not an example of."
+      B: "`custom_id` is the way to correlate batch results."
+      C: "The guide recommends schemas for extraction."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-016"
+    stem: "A team wants unbiased review of generated code. Which design fits the guide's multi-instance review?"
+    options:
+      - "The generating session reviews its own output, to use the reasoning it already holds."
+      - "An independent instance sees only the artifact, not the conversation that produced it."
+      - "The generating session reviews its output twice, in two different tones of voice."
+      - "A second instance receives the entire generation conversation to see all context."
+    correct: [B]
+    explanation: "Self-review in the same context is biased because the model retains the reasoning that produced the output. Independent instances that see only the artifact avoid that."
+    why_not:
+      A: "The retained reasoning is the source of the bias."
+      C: "A different tone does not remove the bias."
+      D: "Sharing the generating conversation reintroduces it."
+    source: "6.8 Multi-instance review"
+
+  - id: "g-d4-017"
+    stem: "A large pull request touches many files. How does the guide suggest structuring the review passes?"
+    options:
+      - "Per-file passes for local issues, then a cross-file pass for systemic ones."
+      - "One huge pass over all files at once, to be sure that nothing is missed."
+      - "Only a cross-file pass, because local issues always show up in integration."
+      - "Only per-file passes, because systemic issues are visible inside each file."
+    correct: [A]
+    explanation: "The guide splits per-file passes (local issues) from a cross-file integration pass (systemic issues), in line with the Attention Budget: focused passes beat processing everything at once."
+    why_not:
+      B: "Processing everything in one pass loses to focused passes with an integration step."
+      C: "A cross-file pass alone does not give each file focused attention."
+      D: "Per-file passes cannot see issues that span files."
+    source: "6.8 Multi-instance review"
+
+  - id: "g-d4-018"
+    stem: "A prompt says 'always respond in JSON' and still occasionally returns prose around the JSON, breaking the parser. What is the guide's verdict on the approach?"
+    options:
+      - "The instruction needs to be capitalized and placed at the end of the prompt."
+      - "The parser should be loosened so that it accepts both prose and JSON together."
+      - "A larger model will always follow formatting instructions without a single failure."
+      - "Prompt-only JSON formatting is probabilistic; use schema-enforced output plus validation."
+    correct: [D]
+    explanation: "Prompt-only JSON formatting is one of the seven named anti-patterns. The fix is schema-enforced output (structured outputs or a schema-defined tool) plus validation of the values."
+    why_not:
+      A: "Emphasis stays probabilistic."
+      B: "Loosening the parser hides the problem and does not guarantee a schema."
+      C: "No model tier makes instructions deterministic."
+    source: "The seven anti-patterns"
+
+  - id: "g-d4-019"
+    stem: "An extraction pipeline fails only on documents that have no `invoice_date`. A teammate suggests a more capable model to find the date. What is the best response?"
+    options:
+      - "Disagree: it is an information gap, so make `invoice_date` nullable."
+      - "Agree, because a stronger model can recover data that the source lacks."
+      - "Add five more few-shot examples that show dates being found correctly."
+      - "Retry each of the failing documents ten times with a higher temperature."
+    correct: [A]
+    explanation: "When the source lacks the value, retries, examples, or stronger models cannot create it. The schema must absorb reality with a nullable field."
+    why_not:
+      B: "No model can extract a value that is absent from the source."
+      C: "Examples cannot create absent data."
+      D: "More retries at higher temperature risk fabricated values."
+    source: "6.6 Validation and retry"
+
+  - id: "g-d4-020"
+    stem: "A pipeline stage needs a criterion that a reader of the output can verify. Which of these is a good criterion?"
+    options:
+      - "'Check for SQL injection, XSS, CSRF, and authentication bypass.'"
+      - "'Review the code carefully, and focus on the issues that matter.'"
+      - "'Be thorough in your analysis of the whole pull request.'"
+      - "'Try not to mention anything the developers will find annoying.'"
+    correct: [A]
+    explanation: "The guide's test for a good criterion is that someone reading the output can verify whether it was met. A named list of vulnerability classes passes that test."
+    why_not:
+      B: "'Carefully' and 'matter' cannot be verified."
+      C: "'Be thorough' does not improve coverage."
+      D: "'Annoying' is subjective and not testable."
+    source: "6.1 Explicit criteria beat vague guidance"
+
+  - id: "g-d4-021"
+    stem: "A nightly job summarizes 40,000 support transcripts, and cost matters more than speed. Which requirement from the guide makes Batch suitable here?"
+    options:
+      - "Results must be shown to a customer as soon as they are produced."
+      - "Each summary must be produced by a multi-step tool loop in a single request."
+      - "No user waits on the results, so there is no latency requirement."
+      - "The work cannot be split into independent requests with their own IDs."
+    correct: [C]
+    explanation: "Batch fits overnight, bulk work with no SLA concern: it is 50% cheaper and results are matched by `custom_id`."
+    why_not:
+      A: "Customer-facing immediacy points to real-time."
+      B: "Tool loops cannot run mid-request in Batch."
+      D: "Batch needs independent requests, which is how `custom_id` works."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-022"
+    stem: "A classifier prompt includes three examples, all showing items that should be flagged. It now flags nearly everything. What does the guide's few-shot advice suggest?"
+    options:
+      - "Remove all examples and rely on the model's own idea of what is relevant."
+      - "Add 30 more flagged items, so that the pattern is learned more strongly."
+      - "Add at least one example that shows what NOT to flag, plus a tricky edge case."
+      - "Move the three examples to the end, so that they are read last of all."
+    correct: [C]
+    explanation: "Few-shot sets should include at least one example of what NOT to flag and one tricky edge case, so the classification reasoning is demonstrated in both directions."
+    why_not:
+      A: "The guide recommends 2-4 targeted examples, so dropping them loses useful signal."
+      B: "More one-sided examples strengthen the bias."
+      D: "Position does not fix the missing negative example."
+    source: "6.2 Few-shot examples: what they can and cannot do"
+
+  - id: "g-d4-023"
+    stem: "A team asks Claude to review the extracted JSON against the schema and list any field not directly supported by the source text, then output corrected JSON. Which pattern is this?"
+    options:
+      - "The interview pattern, in which Claude asks the human for constraints."
+      - "Prompt chaining, in which the only stage is the original extraction."
+      - "A self-correction pass with named criteria, run as a separate follow-up."
+      - "Batch processing, in which each field becomes a separate batch request."
+    correct: [C]
+    explanation: "The guide's example of self-correction as a separate pass uses exactly this kind of follow-up against explicit criteria."
+    why_not:
+      A: "The interview pattern has Claude ask questions before drafting."
+      B: "Chaining names several stages, and this is a distinct checking pass."
+      D: "Nothing here involves the Batch API."
+    source: "6.4 The interview pattern and self-correction"
+
+  - id: "g-d4-024"
+    stem: "In a Batch workload, how do you tie each result back to its source request?"
+    options:
+      - "By the order in which the results arrive, since that is always the submit order."
+      - "By the `stop_reason` of each response, which holds a unique token."
+      - "By asking Claude to repeat the original input at the start of each result."
+      - "By a `custom_id` that you set on each request."
+    correct: [D]
+    explanation: "The Batch column lists `custom_id` per request as the correlation mechanism."
+    why_not:
+      A: "The guide does not promise submit-order results, and batch jobs have no such guarantee."
+      B: "`stop_reason` states why generation ended, not which request it was."
+      C: "Asking Claude to echo inputs is unreliable and wastes tokens."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-025"
+    stem: "A schema field for `sentiment` is a required enum of `positive`, `negative`, `neutral`. Some reviews are mixed or unreadable and Claude picks a value arbitrarily. What is the best change?"
+    options:
+      - "Make the field free text so that Claude can write whatever it wants."
+      - "Remove the field from the schema, and infer sentiment elsewhere."
+      - "Add a system prompt line telling Claude not to guess when it is unsure."
+      - "Add `\"unclear\"` to the enum, so that ambiguity has a legitimate value."
+    correct: [D]
+    explanation: "`\"unclear\"` enum values give genuinely ambiguous fields a graceful path, so the model is not forced into a confident wrong answer."
+    why_not:
+      A: "Free text loses the validation that an enum provides."
+      B: "Removing the field loses useful data when most values are fine."
+      C: "A prompt line is probabilistic, while the enum gives a real way out."
+    source: "6.5 Schema design for structured output"
+
+  - id: "g-d4-026"
+    stem: "Select TWO. Which two statements about few-shot examples are supported by the guide?"
+    options:
+      - "They can demonstrate classification reasoning and output format."
+      - "They guarantee that tools are called in the order the examples show."
+      - "More than twenty examples are required for any classification prompt."
+      - "A set should include an example of what not to flag and an edge case."
+      - "They replace the need for hooks when a compliance rule must hold."
+    correct: [A, D]
+    explanation: "Few-shot examples teach format and reasoning, and good sets include a negative and a tricky case. They cannot enforce order or compliance."
+    why_not:
+      B: "Ordering is compliance, which examples cannot enforce."
+      C: "The guide recommends 2-4 targeted examples."
+      E: "Compliance needs programmatic enforcement such as hooks."
+    source: "6.2 Few-shot examples: what they can and cannot do"
+
+  - id: "g-d4-027"
+    stem: "Select TWO. A validation-retry loop is being designed for extraction. Which two statements are correct?"
+    options:
+      - "Retries can produce a value that the source document does not contain."
+      - "The retry prompt includes the document, the failed output, and the specific errors."
+      - "The retry should discard the failed output and start from a blank prompt."
+      - "Retries replace the need for nullable fields in the schema."
+      - "Retries fix execution errors such as a misformatted date."
+    correct: [B, E]
+    explanation: "The retry carries the document, the failed output, and the specific errors, and it fixes execution errors but never information gaps."
+    why_not:
+      A: "Retries cannot create absent information."
+      C: "The failed output and its errors are part of what the retry needs."
+      D: "Nullable schema fields absorb the information gaps that retries cannot fix."
+    source: "6.6 Validation and retry"
+
+  - id: "g-d4-028"
+    stem: "Select TWO. Which two of these workloads belong on the real-time API rather than Batch?"
+    options:
+      - "A weekly audit of all records, read by the team on Monday morning."
+      - "An overnight bulk extraction over archived documents."
+      - "A user-facing chat assistant where a person waits for each reply."
+      - "A scheduled monthly report that is read the following week."
+      - "An interactive agent that runs tool calls in a loop until it finishes."
+    correct: [C, E]
+    explanation: "Real-time suits user-facing and interactive work and supports tool loops. Batch suits overnight reports, weekly audits, and bulk extraction."
+    why_not:
+      A: "A weekly audit read later is classic Batch."
+      B: "Overnight bulk extraction is a Batch fit."
+      D: "A monthly report with no waiting reader is a Batch fit."
+    source: "6.7 Batch API"
+
+  - id: "g-d4-029"
+    stem: "Select TWO. Which two of these are listed anti-patterns for prompt engineering and structured output?"
+    options:
+      - "Using 'be conservative' or 'be thorough' as the instruction in place of criteria."
+      - "Retrying a request over and over to conjure data that is absent."
+      - "Giving enum fields an `\"other\"` option plus a detail string."
+      - "Using a separate pass to check output against named criteria."
+      - "Using schema-enforced output and validating the values it contains."
+    correct: [A, B]
+    explanation: "The Domain 4 anti-patterns include vague guidance as instructions and retrying to conjure absent data."
+    why_not:
+      C: "`\"other\"` plus detail is the recommended escape value."
+      D: "A criteria-based self-correction pass is recommended."
+      E: "This is the recommended replacement for prompt-only JSON."
+    source: "Domain 4: Prompt Engineering & Structured Output (20%)"
+
+  - id: "g-d4-030"
+    stem: "Select TWO. Which two statements about the independent review of generated work are correct?"
+    options:
+      - "Self-review in the same context is the unbiased option, because it has full context."
+      - "The reviewer should receive the whole generation conversation, for fairness."
+      - "A reviewer in the generating session tends to confirm the reasoning it already holds."
+      - "A separate reviewer instance should see only the artifact it is reviewing."
+      - "Review should never be split into per-file and cross-file passes."
+    correct: [C, D]
+    explanation: "The model retains the reasoning that produced the output and is biased toward approving it, so production review uses independent instances that see only the artifact."
+    why_not:
+      A: "The retained context is exactly the bias source."
+      B: "Seeing the conversation would reintroduce the bias."
+      E: "The guide splits per-file passes from a cross-file integration pass."
+    source: "6.8 Multi-instance review"

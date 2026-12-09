@@ -1,0 +1,165 @@
+# Domain 3: Claude Code. Sources: preporato/claude-certification-guide (MIT); StackdropCO/ccdv-f-mock-exam (CC BY 4.0)
+"domain": 3
+"questions":
+- "id": "d3-012"
+  "stem": "Which files should hold a team's shared Claude Code permission rules (for example, allowing `Bash(npm run test *)`) and one developer's personal overrides for the same project?"
+  "options":
+  - "`CLAUDE.md` for both, with the developer's overrides in a section at the end"
+  - "Committed `.claude/settings.json` for the team; gitignored `.claude/settings.local.json` for the developer"
+  - "`.mcp.json` for the team, and `CLAUDE.local.md` in the project root for the developer"
+  - "`~/.claude/settings.json` for the team; the project's `.claude/settings.json` for the developer's own overrides"
+  "correct":
+  - "B"
+  "explanation": "The project settings file is shared through version control, and the local settings file holds personal overrides for that project without being committed (B). User-level settings (D) apply to one person across all projects. `CLAUDE.md` files (A, C) hold instructions, while permissions are enforced from settings files, and `.mcp.json` configures MCP servers."
+- "id": "d3-013"
+  "stem": "A platform team has a proven Claude Code setup: a code-review Skill, a security-review subagent, a hook that blocks pushes to main, and an internal MCP server. Forty product teams in separate repositories should install it and receive updates. What is the best way to distribute it?"
+  "options":
+  - "Copy the files into each repository's `.claude/` folder, so every team has its own setup"
+  - "Put the files in each developer's user-level `~/.claude/` folder through an onboarding script"
+  - "A versioned plugin in an internal marketplace, so teams install it once and receive updates"
+  - "Document the setup on the wiki and let each team rebuild it to suit its own repository"
+  "correct":
+  - "C"
+  "explanation": "A plugin bundles skills, subagents, hooks and MCP servers as one installable unit with versions, and a marketplace handles distribution and updates (C). Copies in forty repositories (A) drift apart with every change. A wiki (D) depends on forty teams rebuilding it correctly. User-level folders (B) reach one machine at a time and nothing in the repository."
+- "id": "CC-001"
+  "stem": "A monorepo has root instructions and `packages/mobile/CLAUDE.md`. Claude Code starts at the root without reading mobile files yet. The developer expects the mobile instructions to load immediately solely because the file exists. Which explanation matches the documented hierarchy?"
+  "options":
+  - "Only the deepest CLAUDE.md is loaded and the root is discarded"
+  - "Nested instructions replace every ancestor instruction at startup"
+  - "Every CLAUDE.md anywhere on disk is loaded at startup"
+  - "Ancestor instructions load at launch; nested instructions load as Claude reads files in those subdirectories"
+  "correct":
+  - "D"
+  "explanation": "Claude Code loads instructions above the working directory at launch and discovers nested instructions as work enters their directories. A nested file’s existence alone does not imply startup loading."
+- "id": "CC-002"
+  "stem": "A repository has coding conventions that every engineer and CI session should follow. One developer has useful personal notes learned from previous sessions. Which information belongs in the shared project context?"
+  "options":
+  - "The repository-wide conventions that should apply consistently to everyone."
+  - "Every personal note from one developer's prior sessions."
+  - "API secrets required by local tools."
+  - "Nothing; Claude Code cannot load durable project instructions."
+  "correct":
+  - "A"
+  "explanation": "Shared project guidance belongs in versioned project context such as CLAUDE.md or scoped rules. Personal memory and secrets have different scopes and should not be promoted into shared instructions automatically."
+- "id": "CC-003"
+  "stem": "For a documented scalar preference, the shared project settings file and the user settings file disagree. There is no managed, command-line, project-local, or environment override. Which value does Claude Code use?"
+  "options":
+  - "The shared project value"
+  - "Whichever file was edited most recently"
+  - "Both values alternately"
+  - "The user value because personal configuration always wins"
+  "correct":
+  - "A"
+  "explanation": "Shared project settings take precedence over user settings for the same scalar key. The stem excludes higher levels and key-specific environment overrides."
+- "id": "CC-004"
+  "stem": "A CI job already supplies authentication and tool permissions. It needs Claude Code to process a prompt and exit without opening the interactive interface. Which command form fits?"
+  "options":
+  - "`claude` with no prompt or mode flags"
+  - "`claude mcp list` followed by the prompt as a server name"
+  - "`claude -p \"Summarize the test failures\"`"
+  - "`claude --continue` with no non-interactive flag"
+  "correct":
+  - "C"
+  "explanation": "`-p`/`--print` runs Claude Code non-interactively and returns output for a script. Authentication and permissions remain separate concerns."
+- "id": "CC-005"
+  "stem": "A CI pipeline needs Claude Code to perform an analysis non-interactively and return machine-consumable output. No human will be present to answer permission prompts. What must the automation design establish?"
+  "options":
+  - "A non-interactive execution path plus explicit permissions for the tools the job may use."
+  - "That every CI run opens the interactive terminal UI."
+  - "Run with the same broad permissions used on a developer machine because CI has no interactive user."
+  - "That prompts are converted into Message Batches before Claude Code can run."
+  "correct":
+  - "A"
+  "explanation": "Automation requires both a non-interactive invocation and a permission design suitable for unattended execution. Headless operation should not depend on a person being available to approve unexpected actions."
+- "id": "CC-006"
+  "stem": "A new engineer opens a large unfamiliar repository with Claude Code. They want a useful project instruction file, but they do not yet know the repository's build and test conventions. What is the best way to create it?"
+  "options":
+  - "Have Claude inspect the repository, then review and keep concise instructions grounded in the actual project."
+  - "Paste a generic CLAUDE.md from an unrelated repository unchanged."
+  - "Put every source file into CLAUDE.md."
+  - "Store the project's secrets in CLAUDE.md so tools can use them."
+  "correct":
+  - "A"
+  "explanation": "Durable project guidance should reflect the real repository and remain focused on useful conventions. Generic or oversized instructions create noise and can encode incorrect assumptions."
+- "id": "CC-007"
+  "stem": "Claude Code is asked to change a subsystem the developer has never worked with. The change is risky and the developer wants to understand the implementation before edits begin. Which working pattern fits best?"
+  "options":
+  - "Enable unrestricted permissions and edit immediately."
+  - "Explore the relevant code and constraints, form a plan, then implement after the plan is reviewed."
+  - "Make the changes first and only then decide what the requirements were."
+  - "Skip repository inspection because the model can infer the architecture from the task name."
+  "correct":
+  - "B"
+  "explanation": "The explore-plan-code loop separates understanding from mutation. This is especially useful when the repository is unfamiliar or the cost of a wrong change is high."
+- "id": "CC-008"
+  "stem": "Claude Code starts a long-running test command and continues with other work. Before telling the developer the task is finished, what evidence is needed?"
+  "options":
+  - "A second identical command launch."
+  - "The eventual test outcome, not merely evidence that the command started."
+  - "Only Claude's prediction that the tests should pass."
+  - "Only the command's process identifier."
+  "correct":
+  - "B"
+  "explanation": "Launching work is not the same as verifying it. Claude-assisted development should base completion claims on observable results from the relevant checks."
+- "id": "CC-009"
+  "stem": "A project has an MCP server configured, but Claude Code cannot use the expected tools. Before rewriting prompts, what should the developer investigate?"
+  "options":
+  - "Whether the server is actually connected/authenticated and exposing the expected capabilities."
+  - "Whether the system prompt contains the tool name at least ten times."
+  - "Whether the selected model has a larger context window."
+  - "Whether the repository has more than one branch."
+  "correct":
+  - "A"
+  "explanation": "Configuration presence does not prove a live, authorized MCP connection. Connection and capability health should be checked before treating a tool-availability problem as prompt failure."
+- "id": "CC-010"
+  "stem": "A team has a reusable `/review-release` workflow that began as a short custom command. It now needs supporting reference files, scripts, and clearer reusable documentation. What packaging direction best fits?"
+  "options":
+  - "Put it in managed permissions because permissions are workflow instructions."
+  - "Move or evolve the workflow into a Skill/package structure designed to carry reusable instructions and supporting assets."
+  - "Turn the workflow into an MCP server even though no new external capability is needed."
+  - "Copy the full workflow into every user's prompt."
+  "correct":
+  - "B"
+  "explanation": "Skills are designed for reusable task expertise and can include supporting material. MCP is for external capabilities, while permissions enforce authority rather than describe a workflow."
+- "id": "CC-011"
+  "stem": "Claude Code starts behaving unexpectedly after several hooks, Skills, and plugins were added. Which TWO troubleshooting steps best isolate whether customization is the cause? Select TWO."
+  "options":
+  - "Reproduce the task with a clean or deliberately reduced customization set."
+  - "Add more customizations before reproducing the failure."
+  - "Change the model and every prompt at the same time."
+  - "Re-enable components incrementally to identify which one changes behavior."
+  - "Assume the newest plugin is responsible without testing."
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Configuration problems are easier to diagnose by controlling variables. A clean comparison followed by incremental reintroduction isolates the component responsible without relying on a particular CLI flag."
+- "id": "CC-012"
+  "stem": "A developer suspects that Claude Code is not following a repository rule. Before editing the rule itself, what should they establish?"
+  "options":
+  - "Rewrite the rule immediately and assume its current text must be the problem."
+  - "Whether a different engineer's personal settings contain the same text."
+  - "Whether the answer can be made longer."
+  - "Whether the intended instruction/configuration source is actually being loaded for the current work."
+  "correct":
+  - "D"
+  "explanation": "First distinguish a loading/scope problem from an instruction-quality problem. Editing text cannot fix guidance the active session never received."
+- "id": "LEGACY-013"
+  "stem": "A Claude Code project has:\n\n- repository-wide build and testing conventions that should be available in essentially every session;\n- a specialized release-review procedure that is useful only when that particular task is requested.\n\nWhich placement best fits?"
+  "options":
+  - "Build conventions → Skill; release procedure → `CLAUDE.md`"
+  - "Build conventions → `CLAUDE.md`; release procedure → Skill"
+  - "Both → `settings.json`"
+  - "Both → MCP resources"
+  "correct":
+  - "B"
+  "explanation": "CLAUDE.md is suitable for persistent repository-wide guidance. Skills are suitable for specialized reusable procedures invoked when relevant."
+- "id": "LEGACY-042"
+  "stem": "You open an unfamiliar repository in Claude Code and want an investigation-and-planning phase before implementation. Which permission mode is specifically intended for researching the codebase and proposing a plan before applying source-code changes?"
+  "options":
+  - "`bypassPermissions`"
+  - "`plan`"
+  - "`acceptEdits`"
+  - "A mode that automatically approves every Bash command"
+  "correct":
+  - "B"
+  "explanation": "The `plan` mode is intended for investigation and planning before implementation. It is not an unconditional read-only security boundary; tool execution and edit restrictions depend on the session's permissions and configuration."

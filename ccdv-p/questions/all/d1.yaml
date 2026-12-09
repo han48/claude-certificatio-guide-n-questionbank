@@ -1,0 +1,55 @@
+# Domain 1: Advanced Agent Architecture and Orchestration. Source: preporato/claude-certification-guide (MIT)
+"domain": 1
+"questions":
+- "id": "d1-001"
+  "stem": "A contract-review system uses a supervisor agent that sends search tasks to three worker agents. When one worker's search tool times out, the worker returns an empty list, and the supervisor tells the user that no matching contracts exist. What fixes the cause?"
+  "options":
+  - "Pass each worker's full transcript back to the supervisor so that it can read every tool call and decide for itself what happened"
+  - "Have workers report success, empty, or failed with a reason, and treat a failure differently from an empty result"
+  - "Raise the supervisor's effort level so that it reasons more carefully about whether each empty result from a worker is plausible"
+  - "Re-run the whole fan-out of all three workers whenever any one of them returns an empty result, and report only the second answers"
+  "correct":
+  - "B"
+  "explanation": "The supervisor can't tell \"nothing found\" from \"the search failed\" because the hand-off doesn't say which happened; an explicit status in the result contract fixes that (B). More effort (C) can't recover information the worker never sent, full transcripts (A) flood the supervisor's context to work around a missing field, and re-running everything (D) multiplies cost and still can't tell a real empty result from a failure."
+- "id": "d1-002"
+  "stem": "An onboarding agent runs a seven-step procedure that creates accounts in several external systems. The process crashed after step 4, and when it restarted it ran steps 1 to 4 again, creating duplicate accounts. Which design prevents this?"
+  "options":
+  - "Ask the model at restart to read the application logs and work out for itself which of the accounts already exist"
+  - "Checkpoint each completed step, resume from the last one, and put idempotency keys on calls that create things"
+  - "Replay the whole earlier conversation to the model on restart so that it can see which of the steps it already completed"
+  - "Run the agent on a larger, more stable instance so that a crash partway through the procedure becomes much less likely"
+  "correct":
+  - "B"
+  "explanation": "Durable execution means recording progress outside the model and making side effects safe to repeat: a checkpoint per step plus idempotency keys means a resumed run neither skips nor duplicates work (B). Replaying the transcript (C) or asking the model to infer state from logs (A) leaves correctness to a guess, and a bigger instance (D) makes crashes rarer without making recovery safe."
+- "id": "d1-003"
+  "stem": "An invoice-triage agent has run in production for three months. Its traces show that 94% of runs call the same three tools in the same order, while the remaining runs take varied paths. Cost per invoice and run-to-run variance are both higher than the team budgeted. What does the evidence support?"
+  "options":
+  - "Give the agent more tools so that it can handle a wider variety of the invoices it sees"
+  - "Add a supervisor agent that reviews every run before the results reach the finance team"
+  - "Move the agent to a more capable model so that its choices of path become more consistent"
+  - "Move the common path into a fixed workflow and send only the exceptions to the agent"
+  "correct":
+  - "D"
+  "explanation": "Production data showing one dominant, fixed path is the signal to evolve that part of the system from an agent to a workflow, which is cheaper and more predictable, while the agent keeps the cases that need judgment (D). More tools (A) adds variance, a stronger model (C) pays more for a path that code can run, and a supervisor (B) adds a second layer of cost to every run."
+- "id": "d1-004"
+  "stem": "An assistant is 40 turns into a long session. The operator needs to switch it into a terse reply mode partway through, and the assistant has 180 tool definitions, most of which any one session never uses. Every time the team edits the system prompt, its cache hit rate collapses. Which TWO changes fit?"
+  "options":
+  - "Load the tool catalog through tool search with deferred loading, so only the tools a turn needs are in context"
+  - "Move to a model with a larger context window so that the full tool catalog and history always fit"
+  - "Edit the system prompt to add the new mode, and accept one extra cache write for every session that is currently active"
+  - "Add the terse-mode instruction as a mid-conversation system message instead of editing the system prompt"
+  - "Paste the descriptions of all 180 tools into the system prompt as plain text instead of tool definitions"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "A mid-conversation system message carries operator authority without changing the cached prefix (D), and deferred loading keeps a large tool catalog out of the context until a search finds the tool a turn needs (A). Editing the system prompt (C) is exactly what breaks the cache, a bigger window (B) leaves the waste in place, and plain-text descriptions (E) keep all the tokens while losing the structured tool calls."
+- "id": "d1-005"
+  "stem": "A refunds agent asks a person to approve every action it takes, including read-only order lookups. Reviewers now handle about 400 approvals a day, and last week one of them approved a fraudulent refund among dozens of routine lookups. How should the approval flow change?"
+  "options":
+  - "Remove the approvals entirely, since reviewers are already approving almost every request without looking at it"
+  - "Require approval only for consequential actions, such as refunds over a threshold, enforced in code, and let reads run"
+  - "Have the agent write a short justification for each action so the reviewer can approve the requests more quickly"
+  - "Add a second reviewer to every approval, so that two people check each of the actions that the agent proposes"
+  "correct":
+  - "B"
+  "explanation": "Approval gates belong on the irreversible, consequential actions; gating everything produces reviewer fatigue, which is how the fraudulent refund got through (B). A second reviewer (D) doubles the fatigue, removing gates (A) leaves refunds unguarded, and justifications (C) make rubber-stamping faster rather than rarer."

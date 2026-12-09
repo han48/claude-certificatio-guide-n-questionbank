@@ -1,0 +1,411 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 2
+questions:
+  - id: "g-d2-001"
+    stem: "An agent keeps calling `search_customers` when it should call `create_customer`. Both tools have a one-line description that reads 'Customer tool'. What is the best fix?"
+    options:
+      - "Rename the tools to longer names so that Claude can tell them apart more easily."
+      - "Move a usage hint about each tool into the middle of the system prompt."
+      - "Write full descriptions with purpose, parameters, and a boundary naming the other tool."
+      - "Add a few-shot example for each tool, and leave the descriptions as they are."
+    correct: [C]
+    explanation: "Claude selects tools by reading their descriptions, which are the primary routing mechanism. A boundary statement says what the tool does not do and which tool to use instead."
+    why_not:
+      A: "The name is not the routing mechanism; the description is."
+      B: "Hints buried in the system prompt are not the primary routing mechanism, and the middle of the context gets weak attention."
+      D: "Examples may help a little, but they do not replace a clear description that sets boundaries."
+    source: "2.1 How tool selection actually works"
+
+  - id: "g-d2-002"
+    stem: "A team is reviewing a tool description. Which of these elements does the guide list as part of a well-written description?"
+    options:
+      - "A marketing summary of the vendor behind the tool and its pricing and a list of its customers."
+      - "Only the tool's name repeated in a longer sentence for readability, placed before the parameters."
+      - "Parameter types and constraints, plus a statement of the tool's error behavior."
+      - "A list of every other tool in the system, in alphabetical order with their version numbers."
+    correct: [C]
+    explanation: "The guide lists a one-sentence purpose, parameter documentation, a boundary statement, one or two examples, and error behavior such as what is returned when nothing matches."
+    why_not:
+      A: "Vendor and pricing text does not help Claude choose or use a tool."
+      B: "Names are not the routing mechanism, and repeating one adds no information."
+      D: "A boundary names the tool to use instead, not every tool in the system."
+    source: "2.1 How tool selection actually works"
+
+  - id: "g-d2-003"
+    stem: "A single agent has 20 tools loaded and starts misrouting calls. A teammate suggests adding a system prompt paragraph about when to use each. What does the guide suggest instead?"
+    options:
+      - "Reduce each agent to a scoped set of about 4-5 tools by splitting work into subagents."
+      - "Keep the 20 tools and increase the model's temperature to improve its selection."
+      - "Switch all tool names to uppercase so that they stand out from the surrounding text."
+      - "Load another 10 tools, because more options give Claude more ways to succeed."
+    correct: [A]
+    explanation: "Four to five tools is the reliable range, and by around 18+ tools Claude misroutes calls. The answer is splitting into subagents with scoped tool sets."
+    why_not:
+      B: "Temperature does not fix an oversized tool set."
+      C: "Formatting names is irrelevant because descriptions drive selection."
+      D: "More tools makes selection accuracy worse."
+    source: "2.2 How many tools"
+
+  - id: "g-d2-004"
+    stem: "In an extraction service, Claude sometimes replies in plain text rather than calling the `extract_data` tool. The team needs it to always call that specific tool. Which `tool_choice` should be used on a model that allows forcing?"
+    options:
+      - "`\"auto\"`, because Claude then decides for itself whether to call a tool at all."
+      - "`\"any\"`, because it requires Claude to call some tool, not a specific one."
+      - "`{\"type\": \"tool\", \"name\": \"extract_data\"}`, which forces that exact tool."
+      - "No `tool_choice`, with a system prompt that says 'always call extract_data'."
+    correct: [C]
+    explanation: "The named-tool form forces Claude to call that specific tool, which suits forced structured extraction through a schema."
+    why_not:
+      A: "`auto` lets Claude answer in text, which is the current problem."
+      B: "`any` forces some tool but does not name which, so another tool could be chosen."
+      D: "A prompt instruction is probabilistic, and the guide treats it as the trap option."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-005"
+    stem: "A pipeline has several tools, and Claude must call one of them on every turn, but which one varies by input. Which `tool_choice` fits?"
+    options:
+      - "`\"auto\"`, which leaves Claude free to skip tools and answer with text."
+      - "`{\"type\": \"tool\", \"name\": \"extract_data\"}`, to always use one named tool."
+      - "`\"any\"`, which requires some tool call while the choice remains flexible."
+      - "No tools at all, with the output requested as JSON in the system prompt."
+    correct: [C]
+    explanation: "`any` means Claude must call some tool, which suits cases where tool use is required but the choice varies."
+    why_not:
+      A: "`auto` permits a text-only answer."
+      B: "Forcing a named tool removes the variation the pipeline needs."
+      D: "Prompt-only JSON is the anti-pattern and gives no tool call."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-006"
+    stem: "A stakeholder asks how to ensure Claude always returns valid structured JSON. Which answer matches the guide?"
+    options:
+      - "Use a schema-enforced mechanism, such as structured outputs or a schema-defined forced tool."
+      - "Put a strict instruction in the system prompt, such as 'always respond in valid JSON'."
+      - "Provide three examples of valid JSON and trust the model to copy the format."
+      - "Set a larger `max_tokens` value, so that the JSON is never cut off partway."
+    correct: [A]
+    explanation: "Format guarantees come from a mechanism, not an instruction. Structured outputs (`output_config.format` or `strict: true`) or a schema tool give schema-valid JSON through constrained decoding."
+    why_not:
+      B: "A prompt-only instruction is the named trap option."
+      C: "Examples are probabilistic and guarantee nothing."
+      D: "A larger cap only avoids truncation; it does not enforce a schema."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-007"
+    stem: "A team uses forced tool use for extraction, and a newer model returns a 400 error when `tool_choice` is `any` or a named tool. Which response fits the guide's current API note?"
+    options:
+      - "Use structured outputs, or `auto` with strict tools, to keep the format guarantee."
+      - "Drop the schema and go back to asking for JSON in the system prompt."
+      - "Retry the same request until the API stops returning the 400 error."
+      - "Switch to a smaller model, because forced tool use works only on small models."
+    correct: [A]
+    explanation: "The guide notes that some newest models reject forced tool use and points to structured outputs or `auto` plus strict tools. The principle stays: guarantees come from a mechanism."
+    why_not:
+      B: "That abandons the mechanism, which the guide warns against."
+      C: "A 400 is a deterministic rejection, so retries cannot fix it."
+      D: "The guide does not say this; it recommends different mechanisms instead."
+    source: "2.3 tool_choice"
+
+  - id: "g-d2-008"
+    stem: "A schema-forced extraction returns perfectly valid JSON, but the `total` field contains a wrong amount that is not in the source invoice. What does the guide say about this error?"
+    options:
+      - "It is a syntax error, so a stricter JSON schema will remove it in the next run."
+      - "It is a transient error, so the extraction call should be retried with no changes."
+      - "It cannot occur, since constrained decoding guarantees correct values for each field."
+      - "It is a semantic error; schemas do not catch it, but evaluation and human review can."
+    correct: [D]
+    explanation: "Schema enforcement removes syntax errors (malformed JSON, missing fields, wrong types), but wrong or hallucinated values are semantic errors. Only evaluation and human review catch those."
+    why_not:
+      A: "The output is syntactically valid, so a stricter schema cannot catch a wrong value."
+      B: "A retry with no changes does not address a wrong value and is not a transient failure."
+      C: "Constrained decoding guarantees shape, not truth."
+    source: "2.4 Syntax errors versus semantic errors"
+
+  - id: "g-d2-009"
+    stem: "A tool call to a downstream billing API times out. How should the tool classify this error?"
+    options:
+      - "A validation error, with `isRetryable: false`."
+      - "A business-logic error, with `isRetryable: false`."
+      - "A permission error, with `isRetryable: false`."
+      - "A transient error, with `isRetryable: true`."
+    correct: [D]
+    explanation: "The error taxonomy marks transient failures, such as timeouts, service unavailability, and rate limits, as retryable."
+    why_not:
+      A: "Validation errors concern invalid input and would not be fixed by waiting."
+      B: "Business-logic errors, such as insufficient balance, are not time-dependent."
+      C: "A timeout is not an authorization problem."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-010"
+    stem: "A `process_refund` tool returns an error because the order falls outside the policy window. How should it be marked?"
+    options:
+      - "`isRetryable: true`, because the call may succeed on the next attempt."
+      - "`isRetryable: false`, as a business-logic error that retrying will not change."
+      - "`isRetryable: true`, because every refund error eventually clears by itself."
+      - "As a success with an empty body, so the agent does not worry about the failure."
+    correct: [B]
+    explanation: "Policy violations and insufficient balance are business-logic errors and are not retryable, since repeating the call gives the same result."
+    why_not:
+      A: "Nothing changes between attempts, so retrying wastes calls."
+      C: "Only transient failures are retryable."
+      D: "Empty-as-success is the named anti-pattern."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-011"
+    stem: "A `lookup_order` tool returns an empty list both when no orders exist and when the caller lacks permission. The agent tells permission-denied customers they have no orders. What is the right correction?"
+    options:
+      - "Return a distinct structured error for permission failure, separate from a valid empty result."
+      - "Make the agent retry the lookup three times before it tells the customer anything, pausing a few seconds between tries."
+      - "Instruct the agent in the system prompt to be careful when the list is empty, and to ask follow-up questions."
+      - "Remove the permission check so that every caller always receives the same result."
+    correct: [A]
+    explanation: "The guide says to distinguish access failures from valid empty results, since they demand different behavior. Collapsing them poisons downstream reasoning."
+    why_not:
+      B: "Permission errors are not transient, so retrying will not change them."
+      C: "A prompt cannot recover information that the tool hid."
+      D: "Removing access control is unsafe and does not address the confusion."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-012"
+    stem: "A tool returns the text 'An error occurred' for any failure. The agent cannot decide whether to retry, try another tool, or tell the user. Which improvement matches the guide?"
+    options:
+      - "Return a longer apology message that explains the problem in friendly terms, with an apology for the delay."
+      - "Return the failure type, what was attempted, partial results, and suggested alternatives."
+      - "Return an HTTP status code number alone and let Claude figure out its meaning."
+      - "Return nothing at all, so the agent proceeds with whatever it already had, and logs nothing about the failure."
+    correct: [B]
+    explanation: "The guide says to return structured error context: failure type, what was attempted, partial results, and suggested alternatives. Generic errors are listed as an anti-pattern."
+    why_not:
+      A: "A friendly message is still unstructured and does not support recovery."
+      C: "A bare code lacks the context the agent needs to choose a recovery."
+      D: "Silent failure forecloses recovery."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-013"
+    stem: "A tool call fails because the supplied `customer_id` is not a valid UUID. Which classification and handling is right?"
+    options:
+      - "A transient error; retry with the same input after a short wait of a few seconds, up to three times."
+      - "A validation error with `isRetryable: false`; the input needs to be corrected."
+      - "A permission error; ask the user for new credentials and then repeat the same request."
+      - "A not-found error; tell the user the customer does not exist, and stop any further lookups."
+    correct: [B]
+    explanation: "Invalid input format is a validation error and is not retryable as is; the caller must fix the input."
+    why_not:
+      A: "The same input will fail again, so waiting does not help."
+      C: "Nothing in the failure concerns authorization."
+      D: "The ID was malformed, so no lookup took place that could return not found."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-014"
+    stem: "Your team needs a server to expose a knowledge-base article catalog that Claude can browse but never modify. Which MCP capability type is this?"
+    options:
+      - "A resource, because it provides read-only content that is data, not actions."
+      - "A tool, because Claude calls it with parameters and gets results back."
+      - "A prompt, because it packages domain know-how for Claude to reuse."
+      - "A hook, because it runs shell commands when the article is opened."
+    correct: [A]
+    explanation: "Resources are read-only content catalogs Claude can browse: data, never actions. Tools are actions, and prompts are reusable templates."
+    why_not:
+      B: "Tools are actions, while the requirement is read-only browsing."
+      C: "Prompts are templates, not content catalogs."
+      D: "Hooks are a Claude Code feature, not an MCP capability type."
+    source: "4.2 The three capability types"
+
+  - id: "g-d2-015"
+    stem: "A team wants an MCP server to supply a reusable triage template with its severity rubric baked in. Which primitive should it use?"
+    options:
+      - "A prompt, because it packages reusable domain-specific prompt engineering."
+      - "A resource, because the rubric is static text that clients can browse."
+      - "A tool, because anything Claude can call should be implemented as a tool."
+      - "A resource template, because the rubric is addressed through a URI."
+    correct: [A]
+    explanation: "MCP prompts are reusable prompt templates the server provides, encapsulating domain-specific prompt engineering, such as a triage prompt with a severity rubric."
+    why_not:
+      B: "Resources are data catalogs; the need here is a reusable instruction template."
+      C: "A tool is an action that Claude invokes, not packaged instructions."
+      D: "The guide describes three types, and the template need maps to prompts."
+    source: "4.2 The three capability types"
+
+  - id: "g-d2-016"
+    stem: "An MCP server offers `create_issue`, a browsable list of issues, and a bug-report template. Which pairing of primitive to item is correct?"
+    options:
+      - "`create_issue` is a resource, the issue list is a tool, the template is a prompt."
+      - "`create_issue` is a prompt, the issue list is a tool, the template is a resource."
+      - "All three items are tools, because tools are the only primitive Claude can use."
+      - "`create_issue` is a tool, the issue list is a resource, the template is a prompt."
+    correct: [D]
+    explanation: "Tools are actions (`create_issue`), resources are read-only data (issue lists), and prompts are reusable templates."
+    why_not:
+      A: "Creating an issue is an action, so it cannot be a read-only resource."
+      B: "This swaps all three primitives."
+      C: "The exam expects you to keep the three capability types apart."
+    source: "4.2 The three capability types"
+
+  - id: "g-d2-017"
+    stem: "A whole team needs the same MCP servers available in Claude Code, and the configuration must be shared through version control. Where should it go?"
+    options:
+      - "`~/.claude.json`, since it applies to every project on the machine."
+      - "`CLAUDE.local.md`, since it holds personal instructions for this project."
+      - "Each developer's shell profile, set up by hand on every machine."
+      - "`.mcp.json` in the project, which is committed and applies team-wide."
+    correct: [D]
+    explanation: "`.mcp.json` is project scope and version controlled, the answer whenever a whole team needs the same servers. `~/.claude.json` is user scope."
+    why_not:
+      A: "`~/.claude.json` is personal and not version controlled."
+      B: "`CLAUDE.local.md` is for personal instructions and does not configure MCP servers."
+      C: "Manual per-machine setup does not scale or stay consistent."
+    source: "4.3 Configuration and scope"
+
+  - id: "g-d2-018"
+    stem: "A developer wants to try an experimental MCP server for their own use without affecting teammates. Which location suits it?"
+    options:
+      - "`.mcp.json`, committed to the repository for everyone."
+      - "The project's root `CLAUDE.md`, shared with the whole team."
+      - "`~/.claude.json`, which is user scope and not version controlled."
+      - "A hook in the committed project `settings.json`."
+    correct: [C]
+    explanation: "`~/.claude.json` holds personal preferences and experiments and is not version controlled."
+    why_not:
+      A: "Committing it would push the experiment onto the whole team."
+      B: "CLAUDE.md holds instructions and not MCP server configuration."
+      D: "A hook is lifecycle automation and not a way to register an MCP server."
+    source: "4.3 Configuration and scope"
+
+  - id: "g-d2-019"
+    stem: "A committed `.mcp.json` currently contains a literal GitHub token. What does the guide say to do?"
+    options:
+      - "Keep the token, but make the repository private so that no outsider can read it."
+      - "Base64-encode the token inside the file so that it is not readable at a glance, then commit the encoded value."
+      - "Use `${GITHUB_TOKEN}` expansion in the `env` block and keep the real value out of the file."
+      - "Move the token to the top of the CLAUDE.md so that Claude reads it first, and commit that file."
+    correct: [C]
+    explanation: "Secrets go in via `${ENV_VAR}` expansion and are never committed raw."
+    why_not:
+      A: "A private repository does not make a raw committed secret acceptable."
+      B: "Encoding is not protection and the secret is still committed."
+      D: "The guide says never to put secrets in CLAUDE.md."
+    source: "4.3 Configuration and scope"
+
+  - id: "g-d2-020"
+    stem: "A developer must find every file that defines a `parseConfig` function in a large repository, and then change one of them. What is the efficient sequence?"
+    options:
+      - "Read every file in full to find it, then use Write to replace the matching file."
+      - "Use Bash to run an interactive editor and search the files by hand."
+      - "Glob for `**/*.ts`, then paste all the matching files into the conversation."
+      - "Grep for the function, Read the relevant region, then Edit with a unique text anchor."
+    correct: [D]
+    explanation: "The guide advises incremental investigation: Grep or Glob to locate, Read the relevant region, then Edit. Reading whole large files when a search would do is the anti-pattern."
+    why_not:
+      A: "Reading everything wastes context, and Write is for creating or overwriting."
+      B: "An interactive editor is not a built-in tool workflow and is a poor fit for an agent."
+      C: "Pasting all matches wastes context on irrelevant content."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-021"
+    stem: "A developer wants to list all `*.test.ts` files in a project by path pattern. Which built-in tool is designed for this?"
+    options:
+      - "Grep, because it searches the contents of files by regex."
+      - "Glob, because it matches file paths using patterns like `**/*.ts`."
+      - "Read, because it supports line ranges, images, and PDFs."
+      - "Write, because it creates or overwrites files by path."
+    correct: [B]
+    explanation: "Glob matches file paths using patterns such as `**/*.ts`, while Grep searches file contents."
+    why_not:
+      A: "Grep matches content, not file paths."
+      C: "Read opens a known file and does not search for paths."
+      D: "Write creates or overwrites files, which is not the aim here."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-022"
+    stem: "An Edit call fails because the target text appears in several places in the file. What does the guide say Edit needs?"
+    options:
+      - "A full rewrite of the file, using Write in place of Edit."
+      - "A unique text anchor, so that the match identifies exactly one place."
+      - "An absolute line number, since Edit never matches text content."
+      - "A Bash `cd` before the call, because the working directory persists."
+    correct: [B]
+    explanation: "The built-in tool table says Edit performs targeted modification and needs a unique text anchor to match."
+    why_not:
+      A: "Write is for creating new files or overwriting, and Edit is for changes."
+      C: "Edit matches text, not line numbers."
+      D: "Bash's working directory resets between calls, so it does not persist."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-023"
+    stem: "A developer runs `cd src` in one Bash call and then runs `ls` in the next call, expecting to see `src` contents. They see the project root. Why?"
+    options:
+      - "`ls` always lists the root directory regardless of any earlier commands."
+      - "The working directory resets between Bash calls, so the `cd` does not persist."
+      - "Bash is disabled for directory changes in all Claude Code configurations."
+      - "The `cd` command needs the `--output-format json` flag in order to take effect."
+    correct: [B]
+    explanation: "The guide's built-in tool table notes that Bash's working directory resets between calls."
+    why_not:
+      A: "`ls` lists the current directory, which is the reset one here."
+      C: "Bash can change directories within a single call, and the guide does not describe such a block."
+      D: "Output flags are unrelated to the working directory."
+    source: "5.7 Built-in tools"
+
+  - id: "g-d2-024"
+    stem: "Select TWO. A tool description is being written for `search_customers`. Which two elements belong in it according to the guide?"
+    options:
+      - "The names of the developers who built the tool and the date of its release."
+      - "A boundary statement saying what the tool does not do and which tool to use instead."
+      - "A request that Claude always prefer this tool over any other available tool."
+      - "A long history of earlier versions of the tool's implementation."
+      - "A description of what is returned when no records match and when access is denied."
+    correct: [B, E]
+    explanation: "Good descriptions contain a purpose, parameter docs, a boundary statement, examples, and error behavior, letting the agent tell no matches from not allowed."
+    why_not:
+      A: "Authorship and release dates do not influence routing."
+      C: "Forcing preference breaks routing between neighboring tools."
+      D: "Version history is irrelevant to selection."
+    source: "2.1 How tool selection actually works"
+
+  - id: "g-d2-025"
+    stem: "Select TWO. Which two of these error types should be returned with `isRetryable: false`?"
+    options:
+      - "A request that fails because the caller is not authorized for the resource."
+      - "A refund request that fails due to insufficient balance."
+      - "A service unavailable response from a dependency that is restarting."
+      - "A rate limit that clears after a short wait."
+      - "A timeout from a normally fast internal service."
+    correct: [A, B]
+    explanation: "Per the taxonomy, permission and business-logic errors are not retryable, while transient errors such as timeouts, unavailability, and rate limits are retryable."
+    why_not:
+      C: "Service unavailability is transient and retryable."
+      D: "Rate limits are transient and retryable."
+      E: "Timeouts are transient and retryable."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d2-026"
+    stem: "Select TWO. Which two items are anti-patterns for tool design and MCP integration, according to the guide?"
+    options:
+      - "Scoping each subagent to the 4-5 tools that its job requires."
+      - "Writing a boundary statement that points to a neighboring tool."
+      - "Committing raw secrets in `.mcp.json` instead of using `${ENV_VAR}` expansion."
+      - "Using project-level config when a whole team needs the same servers."
+      - "Returning an empty result as success when a tool fails."
+    correct: [C, E]
+    explanation: "The guide lists raw secrets in committed config and empty-result-as-success among the anti-patterns for this domain."
+    why_not:
+      A: "Scoping tools is the recommended practice."
+      B: "Boundary statements are part of a good description."
+      D: "Project-level config is the right answer for team-wide servers."
+    source: "Domain 2: Tool Design & MCP Integration (18%)"
+
+  - id: "g-d2-027"
+    stem: "Select TWO. Which two statements about MCP capability types and scope are correct?"
+    options:
+      - "Resources are read-only content, so they carry data and never actions."
+      - "`~/.claude.json` is version controlled and shared through the repository."
+      - "Prompts are actions that Claude executes against external systems."
+      - "Tools are functions Claude can call, with parameters and results."
+      - "`.mcp.json` is personal to one user and is never committed to the repo."
+    correct: [A, D]
+    explanation: "Tools are callable functions and resources are read-only data. Prompts are templates, `.mcp.json` is project-level and committed, and `~/.claude.json` is personal."
+    why_not:
+      B: "`~/.claude.json` is user-level and not version controlled."
+      C: "Prompts are reusable templates, not actions."
+      E: "`.mcp.json` is project scope and version controlled."
+    source: "4.2 The three capability types"

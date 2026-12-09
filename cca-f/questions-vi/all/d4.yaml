@@ -1,0 +1,505 @@
+domain: 4
+questions:
+  - id: "d4-001"
+    task: "4.1"
+    scenario: 5
+    stem: "Một pipeline CI chạy Claude làm người review bảo mật cho mọi pull request. Phần lớn phát hiện bảo mật của nó hóa ra nằm trên đoạn code vốn đã được bảo vệ, và các developer bắt đầu phớt lờ comment của nó. Hai thay đổi nào trong prompt review giải quyết vấn đề này? Chọn hai."
+    options:
+      - "Liệt kê các điều kiện cụ thể đủ tiêu chuẩn, chẳng hạn input của người dùng được nối vào câu SQL"
+      - "Yêu cầu reviewer thận trọng và chỉ báo cáo các phát hiện có độ tin cậy cao"
+      - "Cho reviewer tự đánh giá độ tin cậy và chỉ đăng các phát hiện được chấm trên 0.8"
+      - "Thêm danh sách \"KHÔNG gắn cờ\" gồm các trường hợp biên, chẳng hạn truy vấn ORM và key nạp từ biến môi trường"
+      - "Bỏ các ví dụ code của hạng mục để reviewer không bị neo vào các mẫu"
+    correct: [A, D]
+    explanation: "Tiêu chí tường minh nêu rõ điều gì đủ tiêu chuẩn (các điều kiện cụ thể kích hoạt một phát hiện) và điều gì không (các trường hợp biên không được kích hoạt). Thiếu danh sách thứ hai, các cấu trúc an toàn như truy vấn ORM có tham số hóa vẫn liên tục bị gắn cờ."
+    why_not:
+      B: "\"Hãy thận trọng\" và \"chỉ báo cáo phát hiện có độ tin cậy cao\" chính là các ví dụ của guide về chỉ dẫn mơ hồ: model hiểu khác nhau giữa các lần chạy, nên false positive chỉ dịch chuyển chứ không biến mất."
+      E: "Các ví dụ cụ thể cho thấy ranh giới là một phần của tiêu chí tường minh; bỏ chúng đi là mất tín hiệu rõ nhất về vị trí của ranh giới."
+    source: "4.1"
+    verified: "2026-11-18"
+  - id: "d4-002"
+    task: "4.1"
+    scenario: 5
+    stem: "Một bot review tự động đăng phát hiện theo năm hạng mục. Các phát hiện về quy ước đặt tên của nó phần lớn là false positive, và nhóm nhận thấy developer giờ cũng bỏ qua cả các phát hiện null-dereference chính xác của nó. Nhóm nên làm gì?"
+    options:
+      - "Giữ chạy mọi hạng mục và để developer tự bỏ qua các phát hiện đặt tên gây nhiễu"
+      - "Tạm tắt hạng mục đặt tên, cải thiện tiêu chí của nó, rồi bật lại"
+      - "Hạ mức độ nghiêm trọng của các phát hiện đặt tên để chúng được liệt kê cuối mỗi review"
+      - "Cho bot kiểm tra lại từng phát hiện đặt tên trong cùng session trước khi đăng"
+    correct: [B]
+    explanation: "Tỷ lệ false positive cao ở một hạng mục làm xói mòn niềm tin vào tất cả các hạng mục, kể cả những hạng mục chính xác. Tạm tắt hạng mục gây nhiễu và cải thiện tiêu chí trước khi bật lại giúp nó không kéo các hạng mục đang hoạt động tốt đi xuống."
+    why_not:
+      C: "Các phát hiện bị hạ ưu tiên vẫn được đăng cạnh các phát hiện thật, nên developer vẫn gặp false positive, và đó chính là thứ làm xói mòn niềm tin vào mọi hạng mục."
+      D: "Kiểm tra lại trong cùng session giữ nguyên lập luận đã tạo ra phát hiện, nên có xu hướng xác nhận nó, và các tiêu chí gây nhiễu vẫn không đổi."
+    source: "4.1"
+    verified: "2026-11-18"
+  - id: "d4-003"
+    task: "4.1"
+    scenario: 1
+    stem: "Một agent giải quyết hỗ trợ gắn cờ `product_defect` cho mỗi ticket đã đóng. Prompt của nó bảo đặt cờ \"khi ticket gợi ý có vấn đề về sản phẩm\", và cùng một ticket nhận cờ khác nhau qua các lần chạy. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Thêm một dòng bảo agent phải cẩn thận và nhất quán khi đặt cờ"
+      - "Chạy việc gắn cờ ba lần cho mỗi ticket và giữ đáp án thắng theo đa số phiếu"
+      - "Cho agent đính kèm điểm tin cậy và bỏ các cờ dưới một ngưỡng cố định"
+      - "Định nghĩa điều gì đủ tiêu chuẩn và điều gì không, kèm ví dụ về các ticket ở ranh giới"
+    correct: [D]
+    explanation: "Sự không nhất quán đến từ một chỉ dẫn mơ hồ mà model diễn giải khác nhau mỗi lần. Tiêu chí tường minh khắc phục được điều đó: điều gì đủ tiêu chuẩn (ví dụ lỗi tái hiện được của một tính năng đã được tài liệu hóa), điều gì không (câu hỏi cách dùng hoặc yêu cầu tính năng), và các ví dụ cụ thể ở ranh giới."
+    why_not:
+      B: "Bỏ phiếu qua các lần chạy che giấu sự không nhất quán mà không loại bỏ nguyên nhân; chỉ dẫn vẫn mơ hồ, nên từng lần chạy vẫn bất đồng với nhau."
+    source: "4.1"
+    verified: "2026-11-18"
+  - id: "d4-004"
+    task: "4.1"
+    scenario: 4
+    stem: "Một nhóm dùng Claude để audit comment trong code trên một repository lớn. Nó gắn cờ hàng trăm comment là lỗi thời, phần lớn là comment chính xác nhưng ngắn gọn. Chỉ dẫn nào sau đây khắc phục tốt nhất?"
+    options:
+      - "Chỉ gắn cờ comment là lỗi thời khi bạn rất tự tin nó sai, và bỏ qua các trường hợp còn nghi ngờ"
+      - "Hãy thận trọng khi gắn cờ comment lỗi thời, và loại bỏ mọi trường hợp có cảm giác còn lấp lửng"
+      - "Chỉ gắn cờ comment là lỗi thời khi nó mâu thuẫn với code, không phải khi nó chỉ chưa đầy đủ"
+      - "Gắn cờ comment là lỗi thời khi nó mơ hồ hoặc chưa đầy đủ, và đề xuất một phiên bản chi tiết hơn"
+    correct: [C]
+    explanation: "Chỉ dẫn tường minh nêu điều kiện đủ tiêu chuẩn (nội dung comment mâu thuẫn với code) và ranh giới không đủ tiêu chuẩn (comment chỉ chưa đầy đủ). \"Rất tự tin\" và \"hãy thận trọng\" để ngưỡng cho model tự diễn giải, và nó thay đổi theo từng lần chạy."
+    why_not:
+      A: "Cách diễn đạt theo độ tin cậy là một trong các ví dụ của guide về chỉ dẫn mơ hồ; nó không bao giờ nói điều gì khiến một comment lỗi thời, nên các comment ngắn gọn nhưng chính xác vẫn có thể bị gắn cờ."
+    source: "4.1"
+    verified: "2026-11-18"
+
+  - id: "d4-005"
+    task: "4.2"
+    scenario: 6
+    stem: "Một pipeline trích xuất lấy điều khoản bảo hành từ hợp đồng nhà cung cấp. Một số điều khoản trỏ tới điều khoản trong tài liệu khác, và dù đã viết lại chỉ dẫn dạng văn xuôi nhiều lần, pipeline vẫn xử lý các điều khoản này không nhất quán. Nhóm nên thử gì tiếp theo?"
+    options:
+      - "Thêm một vài ví dụ có chủ đích, mỗi ví dụ cho thấy input, output và lập luận"
+      - "Thêm hai mươi hợp đồng cũ làm ví dụ để bao phủ bố cục của mọi nhà cung cấp"
+      - "Mở rộng chỉ dẫn văn xuôi thành một phần dài hơn, chi tiết hơn về tham chiếu chéo"
+      - "Biến mọi trường bảo hành thành bắt buộc để model luôn trả về giá trị cho nó"
+    correct: [A]
+    explanation: "Few-shot example dùng cho các trường hợp mơ hồ mà chỉ dẫn văn xuôi không xác định được, và một vài ví dụ có chủ đích hoạt động tốt nhất (guide về prompting của Anthropic gợi ý ba đến năm). Cho thấy input, output và lập luận của từng ví dụ giúp model học được mẫu thay vì học thuộc các trường hợp."
+    why_not:
+      B: "Quá nhiều ví dụ làm lãng phí context và có thể khiến model overfit vào chúng thay vì học mẫu."
+      D: "Biến trường thành bắt buộc khi nguồn có thể không chứa thông tin đó sẽ đẩy model tới chỗ bịa giá trị."
+    source: "4.2"
+    verified: "2026-11-18"
+
+  - id: "d4-006"
+    task: "4.2"
+    scenario: 5
+    stem: "Một reviewer CI kiểm tra xem comment trong code có khớp với hàm của chúng không được nhắc bằng ba ví dụ, mỗi ví dụ chỉ cho thấy code và phát hiện JSON mong đợi. Nó xử lý tốt các trường hợp giống ví dụ nhưng đánh giá sai các biến thể mới. Cải thiện tốt nhất là gì?"
+    options:
+      - "Thêm thật nhiều ví dụ lặp lại cùng các trường hợp với biến thể nhỏ"
+      - "Thêm vào mỗi ví dụ phần lập luận giải thích vì sao output của nó đúng"
+      - "Bỏ các ví dụ và mô tả các phát hiện mong đợi bằng văn xuôi chi tiết"
+      - "Bật strict mode trên schema của phát hiện để mọi kết quả đều đúng định dạng"
+    correct: [B]
+    explanation: "Một ví dụ tốt cho thấy input, output và lập luận đằng sau output. Lập luận là thứ dạy mẫu, và mẫu là thứ giúp model khái quát hóa sang các trường hợp mà ví dụ không bao phủ."
+    why_not:
+      A: "Các bản gần như trùng lặp tốn context và đẩy model overfit vào các trường hợp cụ thể, mà không cho nó biết vì sao chúng được quyết định như vậy."
+      D: "Strict mode đảm bảo cấu trúc của phát hiện, không đảm bảo phán đoán bên trong nó đúng."
+    source: "4.2"
+    verified: "2026-11-18"
+
+  - id: "d4-007"
+    task: "4.2"
+    scenario: 2
+    stem: "Lệnh review Claude Code của một nhóm có ba ví dụ, mỗi ví dụ là một comment mâu thuẫn với hàm của nó và phát hiện cần tạo ra. Giờ Claude cũng báo cáo cả những comment như `// Formats the date` mô tả hàm một cách chung chung nhưng đúng. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Thay ba ví dụ bằng mười ví dụ mới, tất cả đều cho thấy mâu thuẫn rõ ràng"
+      - "Yêu cầu Claude gắn nhãn độ tin cậy cho từng phát hiện và loại bỏ các phát hiện có độ tin cậy thấp"
+      - "Thêm một ví dụ về comment mơ hồ nhưng chính xác với output null và lập luận của nó"
+      - "Cho Claude kiểm tra lại mọi phát hiện trong cùng session trước khi báo cáo bất kỳ phát hiện nào"
+    correct: [C]
+    explanation: "Ví dụ nên cho thấy cách xử lý các trường hợp biên, gồm cả phía của ranh giới không được gắn cờ. Một ví dụ có output null, kèm lập luận rằng một comment mơ hồ không sai trừ khi nó mâu thuẫn với code, minh họa ranh giới mà các ví dụ hiện tại không bao giờ cho thấy."
+    why_not:
+      A: "Thêm ví dụ từ cùng một phía của ranh giới không cho thấy trường hợp Claude đang làm sai, và quá nhiều ví dụ làm lãng phí context và có nguy cơ overfit."
+    source: "4.2"
+    verified: "2026-11-18"
+
+  - id: "d4-008"
+    task: "4.3"
+    scenario: 6
+    stem: "Một dịch vụ trích xuất yêu cầu bồi thường lưu lượng lớn chạy trên Haiku 5.5 ép `tool_choice` vào tool `record_claim` của nó. Với các yêu cầu dài có số liệu mâu thuẫn cần đối chiếu trước khi điền các trường, độ chính xác kém, và mọi phản hồi đều bắt đầu bằng block `tool_use` và không có block `thinking`. Nên thay đổi gì?"
+    options:
+      - "Tăng `output_config.effort` lên `high` để lời gọi bị ép suy luận nhiều hơn trước"
+      - "Đặt `thinking.display` thành `summarized` để phần suy luận ẩn được trả về"
+      - "Gửi `thinking: {\"type\": \"adaptive\"}` tường minh cùng với lựa chọn ép buộc"
+      - "Chuyển sang `auto`, nêu tên tool trong chỉ dẫn, và đặt `strict: true`"
+    correct: [D]
+    explanation: "Trên Haiku 5.5, một lời gọi tool bị ép bỏ qua thinking: phản hồi bắt đầu bằng block `tool_use` và không có block `thinking`. Khi model phải suy luận trước khi điền các trường, hãy dùng `auto` kèm chỉ dẫn nêu tên tool, và `strict: true` giữ cho input của tool hợp lệ theo schema."
+    why_not:
+      A: "Lời gọi bị ép bỏ qua thinking bất kể mức effort, nên tăng effort không thay đổi gì khi lựa chọn vẫn bị ép."
+      B: "Display quyết định cách thinking được trả về; lời gọi bị ép không tạo ra thinking nào để trả về."
+      C: "Haiku 5.5 vốn đã chạy adaptive thinking theo mặc định; chính lựa chọn tool bị ép mới là thứ bỏ qua nó."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-009"
+    task: "4.3"
+    scenario: 6
+    stem: "Một nhóm trích xuất manifest vận chuyển bằng schema strict-mode. Hai quy tắc nào của nó không thể được chính strict schema thực thi và phải được kiểm tra sau khi phản hồi đến? Chọn hai."
+    options:
+      - "`weight` phải là số nguyên gram, đặt bằng `type: integer`"
+      - "`package_count` phải tối thiểu là 1, đặt bằng `minimum` là 1"
+      - "`ship_date` phải là ngày lịch, dùng `format: date`"
+      - "Mọi object package phải có `weight` và `destination`"
+      - "`notes` tối đa 500 ký tự, đặt bằng `maxLength`"
+    correct: [B, E]
+    explanation: "Strict mode chỉ hỗ trợ một tập con của JSON Schema: các kiểu như `integer`, `required`, và các giá trị `format` như `date` nằm trong đó, còn các khoảng số như `minimum` và độ dài chuỗi như `maxLength` thì không. Các kiểm tra này thuộc về code validation; các SDK helper như `messages.parse()` loại chúng khỏi schema mà chúng gửi đi và kiểm tra chúng trên phản hồi."
+    why_not:
+      C: "`format: date` nằm trong danh sách được hỗ trợ của strict mode, cùng với `date-time`, `email`, `uuid` và các giá trị khác."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-010"
+    task: "4.3"
+    scenario: 1
+    stem: "Một agent hỗ trợ điền schema ticket từ email của khách hàng, và `order_number` là chuỗi bắt buộc. Với các email không hề nhắc đến đơn hàng, audit thấy các số đơn hàng trông như thật nhưng không khớp đơn nào. Thay đổi schema tốt nhất là gì?"
+    options:
+      - "Cho trường nullable, mô tả là null khi email không có số đơn hàng"
+      - "Thêm `minLength` cho trường để các số bịa ngắn không qua được schema"
+      - "Retry kèm lỗi validation cho đến khi trả về một số đơn hàng"
+      - "Giữ trường là bắt buộc và bảo agent đừng bao giờ bịa số đơn hàng"
+    correct: [A]
+    explanation: "Biến một trường thành bắt buộc khi nguồn có thể không chứa nó sẽ ép model bịa ra giá trị. Một trường nullable, được mô tả là null khi không tìm thấy, cho nó một câu trả lời trung thực với các email không có số đơn hàng."
+    why_not:
+      C: "Retry không thể tạo ra thông tin không có trong nguồn; một email không có số đơn hàng sẽ không bao giờ cho ra số thật."
+      D: "Schema vẫn đòi một giá trị, nên chỉ dẫn xung đột với schema; cách khắc phục mà guide đưa ra là trường nullable, không phải quy tắc trong prompt."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-011"
+    task: "4.3"
+    scenario: 1
+    stem: "Một agent hỗ trợ ghi `delivery_status` bằng enum gồm `delivered`, `in_transit` và `lost`. Khi tin nhắn của khách hàng mơ hồ về vị trí của bưu kiện, agent vẫn chọn một trong ba giá trị, và một số khoản hoàn tiền bị chi nhầm. Thay đổi schema tốt nhất là gì?"
+    options:
+      - "Biến status thành chuỗi free-text để agent mô tả bằng lời của nó"
+      - "Thêm `other` vào enum, kèm một trường detail mô tả trạng thái khác"
+      - "Thêm `unclear` vào enum để agent có giá trị hợp lệ khi không thể xác định"
+      - "Cho agent báo cáo độ tin cậy và chuyển các câu trả lời dưới 0.7 cho con người"
+    correct: [C]
+    explanation: "Thêm `unclear` vào enum ngăn model đoán mò khi thông tin mơ hồ. Trạng thái của bưu kiện là một trong các giá trị đã liệt kê; tin nhắn chỉ không nói rõ là giá trị nào, và đó chính là trường hợp `unclear` dành cho."
+    why_not:
+      B: "`other` dành cho giá trị nằm ngoài danh sách, được mô tả trong trường detail; ở đây trạng thái là một trong các giá trị đã liệt kê và chỉ có tin nhắn là không rõ giá trị nào."
+      D: "Độ tin cậy do model tự báo cáo là cơ sở không đáng tin để định tuyến quyết định; schema nên cho phép agent nói rằng thông tin không rõ."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-012"
+    task: "4.3"
+    scenario: 5
+    stem: "Một job CI yêu cầu Claude trả về bản tóm tắt JSON các test thất bại và parse văn bản phản hồi bằng `json.loads`. Thỉnh thoảng job bị crash vì JSON sai định dạng hoặc thiếu trường. Thay đổi tốt nhất là gì?"
+    options:
+      - "Truyền JSON schema của bản tóm tắt vào tham số cấp cao nhất `output_format`"
+      - "Gọi `client.messages.parse()` với một model Pydantic và đọc `parsed_output`"
+      - "Bảo Claude chỉ trả lời bằng JSON hợp lệ, và retry khi parse thất bại"
+      - "Prefill lượt assistant bằng dấu ngoặc nhọn mở để phản hồi bắt đầu như JSON"
+    correct: [B]
+    explanation: "Structured output đảm bảo JSON tuân thủ schema, và `client.messages.parse()` bọc lấy chúng: nó gửi `output_config.format` từ schema Pydantic hoặc Zod, validate phản hồi, và trả về dưới dạng `response.parsed_output`. Guide ưu tiên nó hơn việc tự parse JSON."
+    why_not:
+      A: "`output_format` cấp cao nhất đã bị deprecated; code mới dùng `output_config.format`, thứ mà `messages.parse()` gửi giúp bạn."
+      D: "Prefill lượt assistant trả về lỗi 400 trên các model hiện tại; structured output thay thế nó."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-013"
+    task: "4.3"
+    scenario: 6
+    stem: "Một pipeline tài liệu trích xuất `document_type` bằng enum gồm `invoice`, `receipt`, `contract` và `purchase_order`. Phiếu giao hàng và credit memo liên tục trả về là `invoice`, và các nhóm downstream không thể biết các tài liệu đó thực sự là gì. Thay đổi schema tốt nhất là gì?"
+    options:
+      - "Thêm `unclear` vào enum để model đánh dấu các tài liệu nó không xếp loại được"
+      - "Biến `document_type` thành chuỗi free-text để gọi tên được mọi loại"
+      - "Cho `document_type` nullable để các tài liệu ngoài danh sách trả về null"
+      - "Thêm `other` vào enum, cùng một trường detail nullable nêu tên loại"
+    correct: [D]
+    explanation: "Với các giá trị có thể nằm ngoài một danh sách cố định, mẫu chuẩn là enum có `other` cộng một trường detail nullable mô tả loại khi `other` được chọn. Enum vẫn hợp lệ cho code downstream, và trường detail ghi lại tài liệu thực sự là gì."
+    why_not:
+      A: "`unclear` dành cho thông tin mơ hồ; một phiếu giao hàng không mơ hồ, nó là một loại mà danh sách không có."
+      C: "Trường nullable dành cho thông tin thiếu trong nguồn; một loại null làm mất thông tin tài liệu là gì."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-014"
+    task: "4.3"
+    scenario: 6
+    stem: "Schema của một công cụ trích xuất đặt `additionalProperties: true` trên các object line-item lồng nhau để các cột lạ của vendor vẫn đi qua. Nhóm giờ muốn đảm bảo tuân thủ schema với `\"strict\": true`. Cần thay đổi gì?"
+    options:
+      - "Đặt `additionalProperties: false` trên mọi object và liệt kê từng cột cần thiết làm một property"
+      - "Giữ `additionalProperties: true` trên các object lồng nhau; strict mode chỉ kiểm tra cấp cao nhất"
+      - "Thay object line-item bằng các nhánh `oneOf`, mỗi nhánh cho bố cục cột của một vendor"
+      - "Đặt `additionalProperties` thành một string schema thay vì `true` để các cột thừa vẫn có kiểu"
+    correct: [A]
+    explanation: "Strict mode yêu cầu `additionalProperties: false` trên mọi object, kể cả object lồng nhau, và không hỗ trợ giá trị nào khác cho nó. Vì vậy các cột mà nhóm cần phải được liệt kê làm property."
+    why_not:
+      B: "Yêu cầu này áp dụng cho mọi object trong schema, không chỉ cấp cao nhất."
+      C: "`oneOf` nằm ngoài tập con JSON Schema mà strict mode hỗ trợ."
+    source: "4.3"
+    verified: "2026-11-18"
+
+  - id: "d4-015"
+    task: "4.4"
+    scenario: 6
+    stem: "Một vòng lặp trích xuất validate từng kết quả và, khi validation thất bại, gửi lại đúng request y hệt, tối đa ba lần. Nhiều tài liệu thất bại cả ba lần với cùng một lỗi. Thay đổi tốt nhất là gì?"
+    options:
+      - "Tăng giới hạn retry từ ba lên mười để nhiều lần thử có cơ hội thành công hơn"
+      - "Nối các lỗi validation cụ thể vào prompt cho lần thử tiếp theo"
+      - "Trả về output của lần thử cuối cùng kèm cảnh báo được ghi log khi hết retry"
+      - "Chuyển sang output văn bản tự do để model có nhiều chỗ hơn tự sửa"
+    correct: [B]
+    explanation: "Mẫu validation-retry nối các lỗi cụ thể của lần thử thất bại vào prompt và yêu cầu model sửa các vấn đề đó. Gửi lại đúng request y hệt không cho nó thông tin mới nào để hành động."
+    why_not:
+      A: "Mười lần thử y hệt cũng không có thêm thông tin so với ba lần; khi prompt không có các lỗi, model không có tín hiệu nào về chỗ cần sửa."
+      C: "Chuyển một kết quả không hợp lệ xuống downstream như thể đã thành công sẽ che giấu thất bại; khi hết retry, mẫu này ném ra lỗi."
+    source: "4.4"
+    verified: "2026-11-18"
+
+  - id: "d4-016"
+    task: "4.4"
+    scenario: 6
+    stem: "Một pipeline trích xuất báo cáo chi phí chạy bước validation trên mọi kết quả. Hai lỗi nào sau đây cần kiểm tra ngữ nghĩa tùy biến thay vì schema validation? Chọn hai."
+    options:
+      - "`amount` trả về là chuỗi \"forty\" thay vì một số"
+      - "`category` là `travel_misc`, không phải một giá trị của enum"
+      - "`submitted_on` là một ngày ở ba tháng trong tương lai"
+      - "Trường bắt buộc `employee_id` bị thiếu trong kết quả"
+      - "`approver_id` chỉ tới một nhân viên không có trong hệ thống HR"
+    correct: [C, E]
+    explanation: "Schema validation bắt đáng tin cậy các lỗi sai kiểu, giá trị enum không hợp lệ và thiếu trường bắt buộc. Việc một ngày có nằm trong tương lai khi không được phép hay một người được tham chiếu có tồn tại không phụ thuộc vào ý nghĩa và dữ liệu bên ngoài, nên cần logic ngữ nghĩa tùy biến."
+    source: "4.4"
+    verified: "2026-11-18"
+
+  - id: "d4-017"
+    task: "4.4"
+    scenario: 3
+    stem: "Trong một hệ thống nghiên cứu, một subagent trích xuất metadata trích dẫn từ các bài báo, và vòng lặp validation-retry từ chối mọi kết quả có `doi` là null, nối lỗi vào mỗi lần. Một số preprint thất bại ở mọi lần thử dù các trường khác của chúng trả về đúng. Nguyên nhân khả dĩ nhất là gì?"
+    options:
+      - "Các thông báo lỗi được nối vào quá chung chung để model hành động theo"
+      - "Ba lần retry là quá ít với các bài báo có bố cục trang khác thường"
+      - "Các bài báo đó không có định danh như vậy, và retry không thể tạo ra nó"
+      - "Schema không ở strict mode, nên trường bắt buộc bị bỏ qua"
+    correct: [C]
+    explanation: "Retry không hiệu quả khi thông tin vắng mặt trong tài liệu nguồn. Cách khắc phục là một trường nullable chấp nhận null cho dữ liệu thiếu, chứ không phải một vòng lặp cứ đòi một giá trị mà bài báo không chứa."
+    why_not:
+      A: "Lỗi cụ thể hữu ích khi model có thể sửa output của nó; ở đây bài báo không cho nó gì để sửa."
+    source: "4.4"
+    verified: "2026-11-18"
+
+  - id: "d4-018"
+    task: "4.4"
+    scenario: 6
+    stem: "Bảng chấm công của contractor liệt kê số giờ mỗi ngày và tổng tuần viết tay, và hai con số này đôi khi không khớp. Bộ phận tài chính muốn các điểm không khớp này được gắn cờ tự động trong khi vẫn giữ con số contractor đã viết. Thiết kế trích xuất nào phù hợp?"
+    options:
+      - "Trích xuất tổng đã viết và một tổng được tính, cùng một cờ xung đột và ghi chú"
+      - "Chỉ trích xuất số giờ hằng ngày và tính tổng tuần bằng code sau đó"
+      - "Trích xuất tổng đã viết và cho model sửa nó mỗi khi nó sai"
+      - "Trích xuất tổng đã viết và cho model đánh giá độ tin cậy của giá trị đó"
+    correct: [A]
+    explanation: "Mẫu calculated-versus-stated trích xuất giá trị mà tài liệu nêu và một giá trị được tính từ các thành phần của nó, kèm cờ và ghi chú khi chúng không khớp. Giữ cả hai giúp phát hiện sai lệch tự động mà không ghi đè điều nguồn nói."
+    why_not:
+      B: "Bỏ tổng đã viết thì không còn gì để so sánh, nên điểm không khớp mà bộ phận tài chính muốn gắn cờ không bao giờ được thấy."
+      C: "Sửa con số sẽ ghi đè điều contractor đã viết, và sai lệch biến mất thay vì được gắn cờ."
+    source: "4.4"
+    verified: "2026-11-18"
+
+  - id: "d4-019"
+    task: "4.4"
+    scenario: 5
+    stem: "Developer bỏ qua các phát hiện của một reviewer bảo mật CI thường xuyên hơn dự kiến, và nhóm muốn biết phần nào trong tiêu chí prompt của nó cần cải thiện. Nhóm nên thêm gì?"
+    options:
+      - "Một dashboard về tỷ lệ bỏ qua tổng thể, kèm cảnh báo khi nó bắt đầu tăng"
+      - "Một điểm tin cậy trên mỗi phát hiện, với các phát hiện có độ tin cậy thấp bị ẩn"
+      - "Một quy tắc tắt hạng mục bảo mật khi số lần bỏ qua vượt một ngưỡng"
+      - "Một trường `detected_pattern` trên mỗi phát hiện, để phân tích các lần bỏ qua theo mẫu"
+    correct: [D]
+    explanation: "Ghi lại cấu trúc code nào đã kích hoạt từng phát hiện cho phép nhóm phân tích các mẫu bị bỏ qua. Nếu developer luôn bỏ qua một mẫu, chẳng hạn nối chuỗi trong truy vấn, thì tiêu chí của mẫu đó là thứ cần tinh chỉnh."
+    why_not:
+      A: "Một tỷ lệ tổng thể cho thấy có thứ gây nhiễu, không cho biết là thứ gì; một chỉ số gộp che giấu mẫu nào đang gây ra các lần bỏ qua."
+    source: "4.4"
+    verified: "2026-11-18"
+
+  - id: "d4-020"
+    task: "4.5"
+    scenario: 5
+    stem: "Một nhóm platform chạy nhiều workload Claude quanh hệ thống CI/CD và muốn chuyển một số sang Message Batches API để cắt giảm chi phí. Hai workload nào là ứng viên tốt? Chọn hai."
+    options:
+      - "Tạo unit test qua đêm cho các module đã thay đổi trong ngày"
+      - "Trả lời câu hỏi của developer trong bot chat-ops của nhóm ngay khi họ hỏi"
+      - "Một báo cáo hằng tuần audit các dependency trên mọi repository"
+      - "Giải thích một bản build thất bại cho developer đang debug nó ngay lúc này"
+      - "Một bước chặn phải hoàn tất trước khi mỗi lần deployment được tiếp tục"
+    correct: [A, C]
+    explanation: "Batches API rẻ bằng một nửa nhưng có thể mất tới 24 giờ và không có SLA, nên phù hợp với công việc chịu được độ trễ như tạo test hằng đêm và báo cáo audit hằng tuần. Câu hỏi thời gian thực trong chat, các bước chặn của pipeline và debug tương tác cần lời gọi đồng bộ."
+    why_not:
+      B: "Kết quả batch có thể mất tới một ngày và không có SLA; developer đang chờ trong chat không thể chờ chúng."
+    source: "4.5"
+    verified: "2026-11-18"
+
+  - id: "d4-021"
+    task: "4.5"
+    scenario: 5
+    stem: "Một job CI hằng đêm gửi một request Message Batches cho mỗi file thay đổi và ghi kết quả trở lại bằng cách ghép kết quả đầu với file đầu, kết quả thứ hai với file thứ hai, và cứ thế. Một số file cuối cùng nhận phân tích của file khác. Cách khắc phục là gì?"
+    options:
+      - "Bỏ các request hết hạn trước để các kết quả còn lại khớp lại với nhau"
+      - "Gán `custom_id` cho mỗi request và ghép từng kết quả theo ID đó, không theo vị trí"
+      - "Chia các file thành batch nhỏ hơn để mỗi batch giữ thứ tự gửi"
+      - "Chờ đến khi `processing_status` là `ended` rồi mới đọc bất kỳ kết quả nào"
+    correct: [B]
+    explanation: "Kết quả batch trả về theo thứ tự bất kỳ, nên mỗi kết quả phải được định danh bằng `custom_id` đặt trên request của nó, không bao giờ theo vị trí. Batch nhỏ hơn hay chờ batch kết thúc không thay đổi điều đó."
+    why_not:
+      A: "Kể cả khi mọi request thành công, kết quả vẫn đến theo thứ tự bất kỳ; ghép theo vị trí chính là bug, bất kể trạng thái của kết quả."
+      D: "Polling đến khi batch kết thúc diễn ra trước khi stream các kết quả, nhưng các kết quả đã hoàn tất vẫn đến theo thứ tự bất kỳ."
+    source: "4.5"
+    verified: "2026-11-18"
+
+  - id: "d4-022"
+    task: "4.5"
+    scenario: 6
+    stem: "Một nhóm có prompt trích xuất mới và 40.000 biểu mẫu yêu cầu bồi thường lưu trữ để chạy qua Message Batches API. Cho đến nay prompt mới được thử bằng tay trên ba biểu mẫu. Nhóm nên làm gì trước khi gửi toàn bộ batch?"
+    options:
+      - "Gửi tất cả ngay bây giờ và gửi lại các request thất bại theo `custom_id` của chúng"
+      - "Xử lý kho lưu trữ theo cách đồng bộ để vấn đề lộ ra theo thời gian thực"
+      - "Tinh chỉnh prompt trên một mẫu nhỏ các biểu mẫu và xem lại các kết quả đó trước"
+      - "Đánh dấu mọi trường là bắt buộc để các biểu mẫu chưa đầy đủ bị từ chối trong lúc chạy"
+    correct: [C]
+    explanation: "Prompt nên được tinh chỉnh trên một mẫu nhỏ trước khi xử lý batch với khối lượng lớn. Điều đó phát hiện các vấn đề của prompt trước khi tiêu credit cho toàn bộ kho lưu trữ."
+    why_not:
+      A: "Gửi lại theo `custom_id` khôi phục các request thất bại; một prompt có lỗi tạo ra các kết quả thành công nhưng sai trên cả 40.000 biểu mẫu, và phát hiện điều đó tốn cả batch."
+    source: "4.5"
+    verified: "2026-11-18"
+
+  - id: "d4-023"
+    task: "4.6"
+    scenario: 4
+    stem: "Một công cụ nội bộ cho developer tạo script migration database bằng một lời gọi API và review chúng bằng lời gọi thứ hai. Lời gọi review được gửi toàn bộ lịch sử message của generator, tiếp theo là chỉ dẫn review script. Reviewer duyệt gần như mọi script, kể cả vài script sau đó bị lỗi. Nguyên nhân khả dĩ nhất là gì?"
+    options:
+      - "Model reviewer quá nhỏ để bắt các bug tinh vi trong các script này"
+      - "Lịch sử dài làm chật context, nên script nhận được quá ít sự chú ý"
+      - "Cả hai lời gọi dùng cùng model và cùng thiết lập sampling, nên chúng đi đến cùng một quan điểm"
+      - "Reviewer thấy lập luận của generator, nên hiếm khi thách thức các lựa chọn đó"
+    correct: [D]
+    explanation: "Truyền lịch sử của generator cho reviewer thấy lập luận đằng sau mọi quyết định, nên nó ít có khả năng nghi ngờ chúng hơn: reasoning context bias. Một lời gọi review độc lập nhận script nhưng không có context sinh ra nó sẽ review script theo cách riêng của mình."
+    why_not:
+      A: "Một reviewer lớn hơn đọc cùng lịch sử vẫn thừa hưởng các biện minh của generator; thiên lệch đến từ context dùng chung, không phải kích thước model."
+      C: "Cách khắc phục là một instance mới không có context sinh nào, không phải một model khác hay thiết lập khác; điều reviewer không được chia sẻ là lập luận."
+    source: "4.6"
+    verified: "2026-11-18"
+
+  - id: "d4-024"
+    task: "4.8"
+    scenario: 1
+    stem: "`usage.cache_read_input_tokens` của một agent hỗ trợ tụt về không giữa chừng ở một số cuộc hội thoại, và nhóm không biết phần nào của request đang thay đổi. Họ muốn chính API báo cáo nơi các request liên tiếp khác nhau. Hai bước nào thiết lập điều đó? Chọn hai."
+    options:
+      - "Thêm header beta cache-diagnostics vào từng request mà nhóm muốn so sánh"
+      - "Ở lượt đầu tiên của mỗi cuộc hội thoại, gửi `diagnostics: {\"previous_message_id\": null}`"
+      - "Chỉ gửi `diagnostics` sau một lần miss, với `previous_message_id` đặt là request bị miss"
+      - "Ở mọi lượt sau, gửi `id` của phản hồi trước làm `previous_message_id`"
+      - "So sánh `usage.cache_creation_input_tokens` giữa các lượt để tìm phần đã thay đổi"
+    correct: [B, D]
+    explanation: "Cache diagnostics được bật theo từng request: gửi `diagnostics` với `previous_message_id: null` ở lượt đầu và `id` của phản hồi trước ở mỗi lượt sau đó, và `response.diagnostics` báo cáo nơi các request liên tiếp khác nhau. Fingerprint chỉ được lưu cho các request có chứa object này, nên nó phải có ở mọi lượt."
+    why_not:
+      C: "Request bị miss không mang object `diagnostics`, nên không có fingerprint nào được lưu cho nó và phép so sánh trả về `previous_message_not_found`."
+      A: "Cache diagnostics đã ra mắt chính thức (generally available) trên Claude API và không cần header beta; object `diagnostics` trong request là cách bật."
+    source: "4.8"
+    verified: "2026-11-18"
+
+  - id: "d4-025"
+    task: "4.6"
+    scenario: 5
+    stem: "Một review CI cho các pull request lớn đã chạy theo hai lượt: Pass 1 đi qua từng file thay đổi trong một cuộc hội thoại dùng chung, và Pass 2 kiểm tra tích hợp liên file bằng các phát hiện của Pass 1. Với các thay đổi 20 file, comment của Pass 1 mỏng dần với mỗi file về sau. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Cho Pass 2 cả diff đầy đủ, để nó đào sâu các comment mỏng theo từng file"
+      - "Chạy Pass 1 với một prompt riêng cho từng file, để mỗi file có độ sâu như nhau"
+      - "Thêm few-shot example về các review file kỹ lưỡng vào cuộc hội thoại Pass 1 dùng chung"
+      - "Gộp cả hai lượt vào một prompt bao phủ đồng thời vấn đề trong file và liên file"
+    correct: [B]
+    explanation: "Pass 1 được thiết kế để review từng file độc lập bằng prompt riêng của nó, và đó là thứ giữ độ sâu nhất quán giữa các file. Cho mọi file đi qua một cuộc hội thoại làm quay lại tình trạng loãng sự chú ý của một lượt đơn, nơi các file sau nhận ít chú ý hơn các file đầu."
+    why_not:
+      A: "Pass 2 là lượt tích hợp với prompt khác, liên file; nó nhận kết quả của Pass 1 nhưng không có nhiệm vụ làm lại độ sâu theo từng file."
+      C: "Ví dụ cho thấy một review kỹ lưỡng trông như thế nào; chúng không ngăn một cuộc hội thoại dài dành ít chú ý hơn cho các file sau."
+    source: "4.6"
+    verified: "2026-11-18"
+
+  - id: "d4-026"
+    task: "4.7"
+    scenario: 4
+    stem: "Một công cụ nội bộ cho developer, viết cho một model cũ hơn, prefill lượt assistant bằng `{\"summary\":` để bản tóm tắt stack trace trả về dạng JSON. Sau khi chuyển sang Opus 5.5, mọi request đều trả về 400. Cách thay thế tốt nhất là gì?"
+    options:
+      - "Yêu cầu JSON schema qua structured output với `output_config.format`"
+      - "Rút ngắn prefill thành một dấu ngoặc nhọn mở để nó được chấp nhận là JSON hợp lệ"
+      - "Đặt `temperature` là 0 để mọi phản hồi bắt đầu bằng cùng một key JSON"
+      - "Ép một lời gọi tới tool trích xuất bằng `tool_choice` và đọc input của nó"
+    correct: [A]
+    explanation: "Prefill lượt assistant cuối cùng trả về 400 trên các model hiện tại, nên kỹ thuật này đã ngừng dùng. Structured output qua `output_config.format` cho hình dạng JSON được đảm bảo, với chỉ dẫn trong system prompt là phương án nhẹ hơn."
+    why_not:
+      B: "Mọi assistant prefill đều bị từ chối, bất kể độ dài; lỗi 400 là về kỹ thuật, không phải nội dung của nó."
+      D: "Opus 5.5 cũng từ chối forced tool use bằng lỗi 400; trong các model hiện tại chỉ Haiku 5.5 còn chấp nhận nó."
+    source: "4.7"
+    verified: "2026-11-18"
+
+  - id: "d4-027"
+    task: "4.7"
+    scenario: 4
+    stem: "Một nhóm chuyển trợ lý phân tích code từ Opus 5 sang Opus 5.5 mà không đổi request nào của nó, và không request nào đặt `effort`. Câu trả lời cho các câu hỏi khó giờ nông hơn rõ rệt. Nguyên nhân khả dĩ nhất là gì?"
+    options:
+      - "Opus 5.5 mặc định hiển thị thinking là omitted, nên nó suy luận ít hơn mỗi lượt"
+      - "Opus 5.5 bỏ qua adaptive thinking trừ khi request cung cấp `budget_tokens`"
+      - "Opus 5.5 mặc định effort `medium`, thấp hơn một mức so với mặc định của Opus 5"
+      - "Opus 5.5 chạy không có thinking trừ khi adaptive được bật tường minh"
+    correct: [C]
+    explanation: "Effort mặc định của Opus 5.5 là `medium`, thấp hơn một mức so với `high` của Opus 5, nên một request bỏ `effort` giờ chạy ở mức thấp hơn trước. Các mức effort không mang lại cùng lượng thinking giữa các model, nên hãy đặt `effort` tường minh và thử nhiều mức trên eval của riêng bạn thay vì dựa vào mặc định."
+    why_not:
+      A: "Thiết lập display chỉ thay đổi thứ được trả về; thinking vẫn diễn ra và được tính phí như cũ."
+      D: "Opus 4.8 và 4.7 hoạt động như vậy; trên Opus 5.5 thinking luôn bật và không thể tắt."
+    source: "4.7"
+    verified: "2026-11-18"
+
+  - id: "d4-028"
+    task: "4.8"
+    scenario: 1
+    stem: "Một agent hỗ trợ đặt một sổ tay chính sách dài, cố định trong system prompt của nó với một breakpoint `cache_control`, nhưng `usage.cache_read_input_tokens` bằng không ở mọi request. Hai nguyên nhân nào là khả dĩ? Chọn hai."
+    options:
+      - "Message mới nhất của khách hàng nằm sau breakpoint cache cuối cùng"
+      - "Request đặt hai breakpoint `cache_control` thay vì một"
+      - "System prompt đứng trước các message hội thoại trong request"
+      - "System prompt mở đầu bằng lời chào có chứa thời gian hiện tại"
+      - "Danh sách tool được dựng từ một set, nên thứ tự của nó khác nhau giữa các request"
+    correct: [D, E]
+    explanation: "Cache dùng khóa là một prefix chính xác, được render theo thứ tự tools, rồi system, rồi messages. Một timestamp trong system prompt làm prefix thay đổi ở mọi request, và một danh sách tool có thứ tự khác làm thay đổi chính phần đầu tiên, vô hiệu hóa mọi thứ đứng sau."
+    why_not:
+      A: "Nội dung biến động như câu hỏi mới nhất thuộc về phía sau breakpoint cuối cùng; cách bố trí đó là quy tắc thiết kế, không phải nguyên nhân gây miss."
+    source: "4.8"
+    verified: "2026-11-18"
+
+  - id: "d4-029"
+    task: "4.8"
+    scenario: 3
+    stem: "Một coordinator nghiên cứu làm nóng cache trước (pre-warm) cho prefix phương pháp luận 5.000 token dùng chung của các subagent, kết thúc bằng một breakpoint `cache_control`, bằng một request `max_tokens: 0`, rồi khởi động song song mọi lời gọi subagent. Để giữ việc làm nóng rẻ, request đó đặt `output_config.effort` là `low`, trong khi các lời gọi subagent thật dùng `high`. Không lời gọi thật nào cho thấy cache read. Cách khắc phục là gì?"
+    options:
+      - "Thêm breakpoint `cache_control` thứ hai ở giữa phần phương pháp luận"
+      - "Ghi entry của lần làm nóng với thời hạn một giờ thay vì năm phút"
+      - "Gửi lần làm nóng với `max_tokens: 1` để entry thực sự được ghi"
+      - "Dùng một cấu hình effort và thinking duy nhất cho lần làm nóng và mọi lời gọi"
+    correct: [D]
+    explanation: "Một request `max_tokens: 0` làm nóng một entry cache mà không sinh gì, nhưng chỉ với cùng cấu hình thinking và `effort` mà traffic thật dùng; nếu không entry sẽ không bao giờ được hit. Lần làm nóng ở `low` tạo ra một entry mà các lời gọi thật ở `high` không bao giờ khớp."
+    why_not:
+      A: "Breakpoint khác ghi thêm một entry khác dưới cùng cấu hình `low`, mà các lời gọi thật ở `high` vẫn không bao giờ khớp."
+      B: "Entry sống lâu hơn không giúp ích khi nó được ghi dưới một cấu hình mà các lời gọi thật không bao giờ dùng."
+      C: "`max_tokens: 0` có làm nóng cache; sự lệch effort, không phải số token, là lý do entry không bao giờ được hit."
+    source: "4.8"
+    verified: "2026-11-18"
+
+  - id: "d4-030"
+    task: "4.7"
+    scenario: 3
+    stem: "Một coordinator nghiên cứu trên Opus 5.5 chạy các cuộc hội thoại subagent dài. Khi ưu tiên thay đổi giữa chừng, harness viết lại prompt `system` cấp cao nhất với chỉ dẫn mới, và cache read tụt về không ở request kế tiếp. Cách tốt hơn để chuyển giao thay đổi là gì?"
+    options:
+      - "Nối một message `role: \"system\"` mang thay đổi vào mảng `messages`"
+      - "Sửa lượt user đầu tiên để thêm các ưu tiên mới, rồi gửi lại lịch sử"
+      - "Chèn thay đổi dưới dạng văn bản bên trong tool result kế tiếp mà subagent nhận"
+      - "Tiếp tục sửa `system`, nhưng đặt thay đổi sau breakpoint cache cuối cùng của nó"
+    correct: [A]
+    explanation: "Trên Opus 5.5, một message `role: \"system\"` được nối vào `messages` là kênh của operator cho các thay đổi giữa session. Nó không động đến prefix đã cache và lịch sử trước đó, nên cache tiếp tục hit."
+    why_not:
+      D: "Thứ tự render là tools, rồi system, rồi messages, nên bất kỳ thay đổi nào ở `system` đều vô hiệu hóa cuộc hội thoại được cache phía sau nó, dù breakpoint ở đâu."
+      B: "Sửa một lượt trước đó phá vỡ prefix đã cache và, trên Opus 5.5, vô hiệu hóa mọi block thinking về sau."
+      C: "Văn bản bên trong tool result là nội dung của bên thứ ba, không phải chỉ dẫn của operator; output của tool thuộc về các block `tool_result`, còn message `role: \"system\"` mang thẩm quyền của operator và được ưu tiên."
+    source: "4.7"
+    verified: "2026-11-18"

@@ -1,0 +1,411 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "An insurer automates claims handling. One step denies claims above $50,000, and a named adjuster must answer to the regulator for each denial. How should this step be assigned?"
+    options:
+      - "Claude drafts the recommendation with its reasons, and the named adjuster makes the final decision."
+      - "Claude decides and logs its reasoning, and adjusters audit a sample of denials each quarter and notifies the team lead of every denial."
+      - "Claude decides when its self-reported confidence is high and escalates the remaining cases."
+      - "The adjuster handles the step alone, and Claude is kept out of the claims workflow entirely."
+    correct: [A]
+    explanation: "The step is high stakes, hard to undo, and tied to a named accountable person, so it is shared: Claude drafts, a person decides. The guide says the rewarded answer is almost never 'Claude does all of it' or 'Claude does none of it'."
+    why_not:
+      B: "Sampling after the fact leaves the accountable adjuster answering for decisions they never made."
+      C: "Self-reported confidence is not a valid trigger for an irreversible or accountable step."
+      D: "Excluding Claude entirely throws away the drafting value on a step that suits shared work."
+    source: "1.1 Delegating between Claude and people"
+
+  - id: "g-d1-002"
+    stem: "A marketing team wants product descriptions generated from catalog attributes and a brand style guide fetched from a document store. One call produces each description, and volume is high. Which pattern fits?"
+    options:
+      - "A multi-agent system with a writer, an editor, and a brand-compliance subagent."
+      - "An augmented LLM: one model call enriched with retrieval of the style guide."
+      - "An agentic loop that decides on its own which catalog fields to look up."
+      - "A fixed workflow with one model call for each sentence of the description."
+    correct: [B]
+    explanation: "When one well-scoped call solves the task, the augmented LLM has the lowest cost and latency. The governing principle is to start with the simplest pattern that meets the requirement."
+    why_not:
+      A: "Multi-agent decomposition needs independent subtasks; a single description has none."
+      C: "Autonomy without a reason adds cost and latency variance to a path that can be written down."
+      D: "A multi-step workflow multiplies calls for a task that one call already satisfies."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-003"
+    stem: "A platform team wants an assistant to investigate intermittent production incidents. The relevant logs, services, and runbooks differ every time, and the investigation path cannot be listed in advance. Which pattern is the best fit?"
+    options:
+      - "A workflow with fixed steps: pull logs, summarize them, then propose a cause, then hands the findings to an engineer to confirm."
+      - "An augmented LLM call with last week's logs placed in the context window."
+      - "An agentic loop that chooses its own tools and steps, accepting cost and latency variance."
+      - "A Skills-based design only, with no loop, so procedures load when a task matches."
+    correct: [C]
+    explanation: "Open-ended discovery where the path can't be enumerated up front points to an agentic pattern. The cost and latency variance of the loop is the accepted trade-off."
+    why_not:
+      A: "A fixed sequence assumes the steps are known in advance, which this scenario rules out."
+      B: "A single call cannot explore different services and logs on each incident."
+      D: "Skills package reusable procedures on top of a pattern; they do not supply the exploratory loop."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-004"
+    stem: "Four product teams each maintain a slightly different copy of the same contract-review procedure. Compliance wants one governed, versioned definition reused across Claude Code and the API. Which pattern addresses this?"
+    options:
+      - "An augmented LLM with the procedure pasted into each team's system prompt."
+      - "A multi-agent hierarchy where one orchestrator holds the procedure for all teams."
+      - "An agentic loop that rediscovers the procedure from example contracts on each run."
+      - "A Skills-based design that packages the procedure and loads it when a task matches."
+    correct: [D]
+    explanation: "A reuse-and-governance requirement across teams and surfaces points to Skills: packaged procedures governed and versioned in one place."
+    why_not:
+      A: "Pasted copies are exactly the drift the compliance team wants to remove."
+      B: "An orchestrator is a decomposition tool, not a way to version and share procedures across surfaces."
+      C: "Rediscovery on every run produces inconsistent procedures and no single governed definition."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-005"
+    stem: "Auditors require that the order of processing steps for each loan file is decided by code the company owns, not by the model. Which pattern draws the delegation boundary there?"
+    options:
+      - "A workflow, because it keeps sequencing decisions with developer code."
+      - "An agentic loop, because the model records each decision it makes."
+      - "An orchestrator with parallel workers that each choose their own next step."
+      - "An augmented call that lets the model reorder steps inside one long prompt."
+    correct: [A]
+    explanation: "A workflow runs model calls in a developer-defined sequence, so sequencing stays in code. An agent hands those decisions to the model."
+    why_not:
+      B: "Logging a model's choices still leaves the model, not the code, deciding the sequence."
+      C: "Workers that pick their own next steps move sequencing to the model."
+      D: "Reordering inside a prompt is model-controlled sequencing with no auditable boundary."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-006"
+    stem: "A knowledge assistant uses one shared retrieval index for every department. Traffic is projected to grow tenfold next quarter. Which component should the architect expect to fail first against the scalability requirement?"
+    options:
+      - "The output filter, because it runs once per response after generation and adds a short delay to every reply."
+      - "The single shared retrieval index, because every query depends on it under load."
+      - "The system prompt, because it is the same text for every request."
+      - "The feedback loop, because user signals arrive at a lower rate than queries."
+    correct: [B]
+    explanation: "End-to-end evaluation asks which component fails first under the stated condition. Here the stated load lands on the single shared retrieval index."
+    why_not:
+      A: "A per-response filter scales with response volume and is not the shared bottleneck."
+      C: "A static prompt costs nothing extra at higher volume."
+      D: "A lower signal rate does not break the system; it does not sit on the request path."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-007"
+    stem: "An agent reads customer emails and can update billing records through a write-enabled tool. The business will soon open the inbox to unknown senders. Which component is the weakest link against the access-control requirement?"
+    options:
+      - "The retrieval index holding the product documentation the agent cites."
+      - "The logging pipeline that stores each conversation for later review."
+      - "The tool with write access, because inputs are about to become untrusted."
+      - "The model tier, because a larger model resists hostile emails by default."
+    correct: [C]
+    explanation: "When inputs become untrusted, the component with write access carries the most exposure. Find the weakest link against the stated requirement, not the most impressive component."
+    why_not:
+      A: "Read-only documentation does not let hostile input change anything."
+      B: "Logging records events but cannot be used by a sender to change billing data."
+      D: "No model tier makes untrusted input safe; the write permission is the exposure."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-008"
+    stem: "A team proposes five cooperating agents to extract the total from scanned receipts. The task is narrow, single-domain, and has no independent subtasks. What should the architect recommend?"
+    options:
+      - "Keep the five agents, and add an orchestrator that retries any failed agent."
+      - "Split the work by data domain so each agent handles a region of receipts."
+      - "Run the five agents in parallel and merge their answers in a synthesis step, with each agent working from its own copy of the receipt."
+      - "Use one agent, because decomposition is justified only by real independent subtasks."
+    correct: [D]
+    explanation: "Go multi-agent only when decomposition is real. A narrow single-domain task belongs to one agent."
+    why_not:
+      A: "An orchestrator adds more machinery to a decomposition that should not exist."
+      B: "Splitting by region is a valid cut only when the work really divides; this task is not divisible."
+      C: "Parallel fan-out requires independent subtasks, and synthesis adds a merge problem."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-009"
+    stem: "In a market-analysis system, two subagents both fetch pricing data while nobody checks regulatory limits. Reports contain duplicated work and a missing section. At which point has the decomposition failed?"
+    options:
+      - "At task boundaries, because responsibilities overlap and one is missing."
+      - "At control flow, because no component owns retries or timeouts."
+      - "At result synthesis, because the orchestrator merges conflicts without a rule."
+      - "At model selection, because the subagents run on different tiers."
+    correct: [A]
+    explanation: "Overlapping or missing responsibilities are failures at task boundaries, one of the three places the guide says decompositions fail."
+    why_not:
+      B: "Control flow failures concern who owns retries and timeouts, which the scenario does not mention."
+      C: "Synthesis failures concern merging conflicting reports; here the issue is who does which task."
+      D: "The scenario gives no tier information and describes a responsibility problem."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-010"
+    stem: "An architect compares two decompositions of a research pipeline. Which one scores better on observability and error recovery?"
+    options:
+      - "One where a single subagent performs search, analysis, and writing in one long turn."
+      - "One where each capability is a separate subagent, so a failed one can be retried alone."
+      - "One where subagents share a scratchpad and any can overwrite another's results."
+      - "One where the orchestrator hides subagent errors and returns a single merged answer."
+    correct: [B]
+    explanation: "A decomposition should let you see which subagent failed and retry one subtask without rerunning the rest. Separate capabilities with clear boundaries do that."
+    why_not:
+      A: "A single long turn offers no view of which phase failed and no partial retry."
+      C: "Overwriting shared state blurs which subagent produced what and prevents isolated retries."
+      D: "Hiding errors removes the visibility the architect is judging."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-011"
+    stem: "A synthesis step receives a regional sales report saying revenue rose and a finance report saying it fell. The orchestrator concatenates both into the final summary. What is the defect?"
+    options:
+      - "The subagents were decomposed by capability instead of by region."
+      - "The orchestrator has no owner for retries or timeouts of subagents and no escalation path exists for them."
+      - "The orchestrator merges conflicting reports with no rule for resolving them."
+      - "The final summary should have been written in sequence, not in parallel."
+    correct: [C]
+    explanation: "Result synthesis fails when the orchestrator merges conflicting reports without a rule. A rule might name a source of truth or flag the conflict for review."
+    why_not:
+      A: "Either decomposition style can produce conflicts; the missing piece is a resolution rule."
+      B: "Retries and timeouts are control flow concerns, which the scenario does not describe."
+      D: "Ordering is not the cause; a sequential merge of two conflicting reports would still conflict."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-012"
+    stem: "Two architectures for a returns-processing assistant both meet the quality bar. The business states a ceiling of $0.03 per transaction. Option 1 costs $0.05 and handles more edge cases. Option 2 costs $0.025. How should the architect decide?"
+    options:
+      - "Option 1, since handling more edge cases is always the better engineering outcome."
+      - "Option 1, since the cost ceiling can be revisited after launch if it proves tight."
+      - "Whichever option uses the more recent model, as newer models outrank cost limits."
+      - "Option 2, since it maximizes the stated outcome under the stated cost ceiling."
+    correct: [D]
+    explanation: "When two answers are technically valid, the one that maximizes the stated outcome under the stated cost or SLA ceiling wins. Option 1 breaks the ceiling."
+    why_not:
+      A: "Technical interest does not override a stated constraint."
+      B: "Assuming the constraint will be relaxed later ignores what the scenario says today."
+      C: "Model recency is not a value pillar and does not override a cost ceiling."
+    source: "1.4 Value-based decisions"
+
+  - id: "g-d1-013"
+    stem: "A product owner receives three competing feature proposals for a Claude assistant: voice input, automatic ticket tagging, and a new visual theme. The sponsor asks for a ranking. What basis should the architect use?"
+    options:
+      - "Measurable business value, such as time saved per person or automation rate."
+      - "The proposal that uses the newest Claude capability, to show technical progress."
+      - "The proposal the engineering team finds the most interesting to build."
+      - "The proposal with the fewest dependencies, regardless of what it delivers."
+    correct: [A]
+    explanation: "Rank competing proposals by measurable business value (efficiency, productivity, cost, SLA), not by technical interest."
+    why_not:
+      B: "Using the newest capability is technical interest, not value."
+      C: "Engineering interest is the criterion the guide explicitly says not to use."
+      D: "Fewer dependencies may lower effort but say nothing about the value the business named."
+    source: "1.4 Value-based decisions"
+
+  - id: "g-d1-014"
+    stem: "A bank's compliance rules require that all model inputs stay inside its existing AWS account boundary. Which choice satisfies the binding constraint?"
+    options:
+      - "The first-party Anthropic API with zero data retention enabled for the account."
+      - "Amazon Bedrock, accepting that some features may arrive later or not at all."
+      - "The first-party API behind a corporate proxy that redacts customer names."
+      - "Claude Managed Agents, because Anthropic hosts the loop and sandbox for you."
+    correct: [B]
+    explanation: "A residency obligation is binding: if inputs must stay in a cloud boundary, the cloud surface wins. The architect accepts feature lag and owns the agent runtime and session state."
+    why_not:
+      A: "Zero data retention governs how long data is kept, not where it is processed."
+      C: "Redacting names still sends the processing outside the account boundary."
+      D: "Managed Agents run on Anthropic's platform, not inside the customer's cloud account."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-015"
+    stem: "A vendor states that enabling zero data retention (ZDR) satisfies the customer's requirement that EU personal data be processed only inside the EU. How should the architect respond?"
+    options:
+      - "Accept it, since no retained data means there is nothing left outside the EU."
+      - "Accept it only if the vendor also provides a BAA covering the data."
+      - "Reject it: ZDR limits retention duration and does not set where processing happens."
+      - "Reject it, since ZDR is available only on cloud surfaces and not the first-party API."
+    correct: [C]
+    explanation: "ZDR governs how long data is kept, not where it is processed, so it never satisfies a residency obligation on its own. This is the ZDR-as-residency trap."
+    why_not:
+      A: "Processing still happens somewhere; non-retention does not move it into the EU."
+      B: "A BAA is a HIPAA vendor agreement and is unrelated to EU processing location."
+      D: "The reason given is invented; the real problem is that retention and location are separate obligations."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-016"
+    stem: "A startup has no residency obligation. It wants to ship an agent quickly and does not want to host the agent loop or store session state. Which runtime fits?"
+    options:
+      - "A Messages API loop written and operated by the startup's own engineers on a single server in its own data center."
+      - "A self-hosted Agent SDK service running on the startup's own servers."
+      - "Headless Claude Code running inside the startup's CI infrastructure."
+      - "Claude Managed Agents, where Anthropic hosts the loop and a per-session sandbox."
+    correct: [D]
+    explanation: "Managed Agents offers speed and no session state to own, with the loop and a per-session sandbox hosted by Anthropic."
+    why_not:
+      A: "A Messages API loop gives full control but means the team owns the loop and session state."
+      B: "Self-hosting makes the team own the infrastructure and state, which they want to avoid."
+      C: "Headless Claude Code is also run on the team's own infrastructure."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-017"
+    stem: "A healthcare company must keep model inputs inside its Google Cloud boundary and wants an agent harness with built-in tools. Claude Managed Agents is not offered on that surface. What is the sound design?"
+    options:
+      - "Run a self-hosted Agent SDK agent on its own infrastructure, using the Vertex AI surface."
+      - "Use Claude Managed Agents anyway and rely on ZDR to cover the residency obligation."
+      - "Move to the first-party API for the agent and keep only the documents in Google Cloud."
+      - "Drop the agent and use single augmented calls, since runtimes are not available."
+    correct: [A]
+    explanation: "Surface choice constrains runtime choice. With a residency obligation the cloud surface wins, so the team hosts an agent harness itself and owns the loop and session state."
+    why_not:
+      B: "Managed Agents is not available there, and ZDR does not satisfy residency anyway."
+      C: "Sending prompts to the first-party API breaks the obligation that inputs stay in the cloud boundary."
+      D: "A self-hosted Agent SDK gives a capable harness in the boundary, so giving up the agent is unnecessary."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-018"
+    stem: "A consultant's proposal says the design meets residency, latency, cost, and feature requirements in full, with no trade-offs. How should the architect treat that claim?"
+    options:
+      - "As the strongest option, because it satisfies every stated requirement at once."
+      - "With suspicion, because real constraints conflict and a no-trade-off answer is usually wrong."
+      - "As acceptable once the consultant adds a Haiku-class tier to lower cost."
+      - "As acceptable if the proposal adds zero data retention for the residency item and records the decision in an architecture note."
+    correct: [B]
+    explanation: "The no-trade-off trap: real constraints conflict, so an option claiming none is usually wrong. A credible design names the cost it accepts."
+    why_not:
+      A: "Satisfying everything with nothing given up is exactly what the guide flags as suspect."
+      C: "Adding a cheaper tier changes one constraint and still hides the others' trade-offs."
+      D: "ZDR does not address residency, so it would not make the claim credible."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-019"
+    stem: "A review finds a document-triage design with input, processing, and output stages but no way for production results to change the design. Which part is missing?"
+    options:
+      - "A larger retrieval index that stores more documents for the processing stage that the processing stage can search more broadly."
+      - "A second output stage that sends each result to an additional channel."
+      - "A feedback loop in which evals, user signals, and monitoring flow back into design."
+      - "A parallel processing stage that runs the same documents through two models."
+    correct: [C]
+    explanation: "A complete architecture has input, processing, output, and a feedback loop. 'Architectures with no feedback loop' is a listed anti-pattern."
+    why_not:
+      A: "More storage does not let production results change the design."
+      B: "Another output channel adds delivery, not learning from results."
+      D: "Duplicate processing adds cost without closing the loop."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-020"
+    stem: "A company must summarize quarterly reports for 12 independent regions. Each regional summary needs no information from the others, and a combined overview follows. Which structure fits?"
+    options:
+      - "A sequential chain where each regional summary feeds the next one."
+      - "A single agent that works through all twelve regions in one long session."
+      - "A fixed workflow with a human assembling the overview from twelve outputs."
+      - "Parallel fan-out by data domain, merged in a synthesis step."
+    correct: [D]
+    explanation: "Independent subtasks decomposed by data domain justify an orchestrator with workers in parallel, merged in a synthesis step. Sequential hand-off is for outputs that chain."
+    why_not:
+      A: "Chaining suits dependent outputs; these regions are independent, so sequencing wastes time."
+      B: "A single long session loses the parallelism and per-region retry that independence allows."
+      C: "Hand assembly gives away the synthesis step the architecture should own."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-021"
+    stem: "A helpdesk adds Claude to suggest internal category labels on incoming tickets. Agents can change a label with one click, and labels do not affect customers. How should this step be delegated?"
+    options:
+      - "To Claude alone, because the step is reversible and low stakes."
+      - "To a person alone, because any categorization needs accountable ownership."
+      - "To Claude with mandatory manager approval before every label is applied."
+      - "To a person for the first year, until accuracy has been reviewed manually."
+    correct: [A]
+    explanation: "Reversible, low-stakes steps go to Claude. A cheap undo and no customer impact mean no gate is needed."
+    why_not:
+      B: "Nothing in the step requires a named person to answer for the outcome."
+      C: "Gating a reversible low-risk step destroys the efficiency case."
+      D: "A fixed human-only period ignores that reversibility already limits the risk."
+    source: "1.1 Delegating between Claude and people"
+
+  - id: "g-d1-022"
+    stem: "A team proposes a workflow of four model calls to answer FAQ questions. Testing shows a single call with the relevant policy text in context already meets the accuracy and latency targets. What should the architect do?"
+    options:
+      - "Keep the four-call workflow for predictability, as its cost is a minor concern."
+      - "Switch to the single augmented call, since both workflow and agentic answers are wrong here."
+      - "Convert the workflow to an agentic loop to allow flexibility for unusual FAQs and rare policy questions."
+      - "Add a router that chooses between the four calls to reduce average cost."
+    correct: [B]
+    explanation: "When an augmented call satisfies the scenario, both workflow and agentic answers are wrong. Start with the simplest pattern that meets the requirement."
+    why_not:
+      A: "No predictability or audit requirement is stated, so the extra calls add cost and latency for nothing."
+      C: "An agent is a heavier step in the wrong direction."
+      D: "A router adds components to a design that should be reduced."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-023"
+    stem: "An architect chooses an agentic design for an exploratory research task and a stakeholder asks what the design costs. Which answer is accurate?"
+    options:
+      - "Cost and latency are the same as a fixed workflow because the tools are identical."
+      - "The agent is cheaper because it avoids the up-front work of defining steps."
+      - "Cost and latency vary run to run, which is accepted in return for open-ended exploration."
+      - "There is no cost, since the agent stops as soon as the task is finished, so the budget need not be tracked after launch."
+    correct: [C]
+    explanation: "The agentic pattern fits when the path can't be enumerated, accepting its cost and latency variance."
+    why_not:
+      A: "An open-ended loop does not run a fixed number of calls, so its profile differs from a workflow."
+      B: "Skipping step definition does not lower per-run spend; the loop may make many calls."
+      D: "Autonomy always has a cost, and claiming none repeats the no-trade-off trap."
+    source: "1.2 The architecture patterns"
+
+  - id: "g-d1-024"
+    stem: "A regulated insurer must keep all model inputs inside its Azure boundary and chooses Microsoft Foundry as the surface. Select TWO consequences the architect must accept."
+    options:
+      - "The design satisfies the obligation with no trade-off, so nothing needs documenting."
+      - "Some newer models or features may arrive later or not at all on that surface."
+      - "Zero data retention must be enabled additionally, since it is what secures residency."
+      - "Claude Managed Agents becomes available there with the same per-session sandbox."
+      - "The team owns the agent runtime and session state, since hosting is its job."
+    correct: [B, E]
+    explanation: "A residency obligation makes the cloud surface binding. The architect accepts that features can lag and that the team owns the agent runtime and session state."
+    why_not:
+      A: "Claiming no trade-off is the no-trade-off trap."
+      C: "ZDR governs retention, not processing location, so it is not what secures residency."
+      D: "Managed Agents is available on Anthropic's platform rather than on every cloud surface."
+    source: "1.5 Deployment surface and agent runtime"
+
+  - id: "g-d1-025"
+    stem: "A reviewer evaluates a proposal to split a procurement assistant into several subagents. Select TWO checks that fit the guide's judgment of a decomposition."
+    options:
+      - "Whether independent subtasks exist that can run in parallel."
+      - "Whether each subagent uses a different model tier for variety."
+      - "Whether the orchestrator shows the user every intermediate message."
+      - "Whether the number of subagents matches the number of company departments."
+      - "Whether you can tell which subagent failed and retry one subtask alone."
+    correct: [A, E]
+    explanation: "Multi-agent is justified by real independent subtasks. A decomposition is judged on observability and error recovery: seeing which subagent failed and retrying it without rerunning the rest."
+    why_not:
+      B: "Tier variety is not a decomposition criterion; tiers follow constraints."
+      C: "Showing messages to users is a design preference, unrelated to decomposition quality."
+      D: "Matching org charts is not a criterion; decomposition is by capability or data domain."
+    source: "1.3 Orchestrator and subagent decomposition"
+
+  - id: "g-d1-026"
+    stem: "A fintech assistant executes customer wire transfers. Select TWO facts that justify keeping the transfer step with a person or behind a gate rather than leaving it to Claude."
+    options:
+      - "Transfers occur frequently, so the volume makes automation tempting."
+      - "Claude reports high confidence in the recipient details it extracted."
+      - "A wire transfer is hard to reverse and the mistake cost falls on the customer."
+      - "The transfer step takes longer than classification steps in the workflow."
+      - "A named officer must answer to regulators for each transfer decision."
+    correct: [C, E]
+    explanation: "Delegation is justified against reversibility, stakes, and accountability. A hard-to-undo payment and a named accountable person both keep the step with people or behind a gate."
+    why_not:
+      A: "Frequency is a reason to automate, not a reason to gate."
+      B: "Self-reported confidence is never the trigger for a gate on an irreversible step."
+      D: "Duration is not one of the delegation criteria."
+    source: "1.1 Delegating between Claude and people"
+
+  - id: "g-d1-027"
+    stem: "A bank has a proven document-review procedure and needs it reused by several teams on several surfaces. Select TWO reasons to add a Skills-based layer on top of the chosen pattern."
+    options:
+      - "The same know-how must be reused across teams and surfaces."
+      - "Skills remove the need to evaluate the output of the workflow."
+      - "The procedure should be governed and versioned in one place."
+      - "Skills guarantee that no retrieval is needed for the review."
+      - "A Skills layer is the cheapest option for a one-off, single-team task."
+    correct: [A, C]
+    explanation: "Skills-based packaging fits when know-how must be reused across teams and surfaces and governed and versioned in one place."
+    why_not:
+      B: "Skills package procedures; evaluation is still required."
+      D: "Skills have no bearing on whether retrieval is needed."
+      E: "A one-off, single-team task has no reuse need, which is when Skills add nothing."
+    source: "1.2 The architecture patterns"

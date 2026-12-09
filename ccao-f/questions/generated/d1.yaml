@@ -1,0 +1,350 @@
+# Generated from ccao-f/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "A project manager asks Claude to 'summarize these meeting notes' and gets a long, generic recap of everything discussed. The executives only want to know what changed. Which addition to the prompt would most directly fix this?"
+    options:
+      - "A request to regenerate the summary several times and pick the shortest version"
+      - "A line asking Claude to be more careful and to think harder before answering, on the theory that care alone will supply the audience and scope"
+      - "A switch to a larger model so the recap includes more of the detail in the notes"
+      - "The audience, the decisions-only scope, and the format, such as five bullets with owner and deadline"
+    correct: [D]
+    explanation: "A strong prompt names role, task, source material, constraints, and output format. Here the audience, the scope (decisions only), and the bullet format are the missing pieces, and each improvement in the output traces back to one of them."
+    why_not:
+      A: "Regenerating and hoping gives Claude nothing new to act on."
+      B: "Asking for more care does not tell Claude what to include or leave out."
+      C: "A model change cannot supply missing constraints or audience."
+    source: "1.1 The business prompt"
+
+  - id: "g-d1-002"
+    stem: "An analyst writes a detailed prompt about a client renewal, but Claude's draft ignores a long-running dispute with that client and suggests a standard upsell. Which ingredient of a strong prompt was left out?"
+    options:
+      - "The context Claude does not have, such as the client's history and the decision the output feeds"
+      - "The output format, since Claude should have chosen a table over a paragraph"
+      - "The role line, since without a title Claude cannot judge a client relationship"
+      - "The word limit, since a shorter draft would have avoided the upsell suggestion"
+    correct: [A]
+    explanation: "The guide calls the sixth ingredient the context Claude does not have: your client's history, internal terms, and the decision the output will feed. Claude knows nothing about your organization unless you say it."
+    why_not:
+      B: "A different format would not make Claude aware of the dispute."
+      C: "A role line sets perspective but does not carry client-specific facts."
+      D: "Length limits shape size, not whether relevant history is considered."
+    source: "1.1 The business prompt"
+
+  - id: "g-d1-003"
+    stem: "A consultant needs a full quarterly report with five sections, each built from different source files. One giant prompt returned a shallow draft with two sections missing. What is the recommended approach?"
+    options:
+      - "Agree an outline first, draft one section at a time from its sources, then do a tone pass"
+      - "Repeat the same prompt in capital letters so every section gets covered"
+      - "Ask for the whole report again in a fresh chat with the files uploaded twice, listing every source again inside the new prompt"
+      - "Move to the highest effort setting and keep the single prompt unchanged"
+    correct: [A]
+    explanation: "Decomposition is the tested answer when one giant prompt returns a shallow or partial result. Staged prompts each produce something you check before moving on."
+    why_not:
+      B: "Emphasis does not change the load of a request that is too large for one step."
+      C: "A fresh chat with the same giant request reproduces the same problem."
+      D: "More effort is not a substitute for splitting the work into checkable steps."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-004"
+    stem: "While staging a report, a team lead asks why they should stop and check the outline before drafting any section. What is the guide's reasoning?"
+    options:
+      - "Claude cannot start a draft until a person has formally approved the outline"
+      - "Outlines are the only stage at which Claude can be asked to cite its sources, so checking there is the only way to verify them"
+      - "Checking early lets the team skip the final consistency pass on tone"
+      - "Errors caught at the outline cost a minute; the same error in the finished report costs an afternoon"
+    correct: [D]
+    explanation: "The checkpoints between steps are part of the skill. Catching an error early is far cheaper than finding it after the whole deliverable has been built on it."
+    why_not:
+      A: "Claude has no such approval requirement; the checkpoint is a quality practice."
+      B: "Source requests are not limited to outlines."
+      C: "The final pass for tone and consistency remains one of the stages."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-005"
+    stem: "A marketing lead wants fresh campaign angles for a product launch. The first answer from Claude is a tidy list of facts about the product. Which adjustment fits the task type?"
+    options:
+      - "Ask for a single best idea with a full justification in the first response, then explain why each idea was chosen"
+      - "Ask Claude to verify each fact in the list against its training knowledge"
+      - "Ask for volume and variety first, then evaluate and narrow in a second step"
+      - "Ask for the shortest possible answer so the angles are easier to compare"
+    correct: [C]
+    explanation: "For brainstorming, the guide advises asking for volume and variety first and narrowing in a second step. A list of facts when you needed options signals the wrong strategy for the task type."
+    why_not:
+      A: "Asking for one best idea cuts off the variety that brainstorming needs."
+      B: "Verification is an evaluation step and does not produce options."
+      D: "Brevity does not produce the range of angles that was requested."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-006"
+    stem: "An analyst wants Claude to compare three vendors. Which prompt adjustment best matches the strategy the guide gives for analysis tasks?"
+    options:
+      - "Ask for a quick opinion first, then add data only if the opinion seems wrong"
+      - "Provide the data, name the criteria to weigh, and ask for reasoning before conclusions"
+      - "Ask Claude to brainstorm as many vendors as possible before choosing among them, and only then look at any data"
+      - "Ask Claude to draft the final recommendation memo and add the data afterwards"
+    correct: [B]
+    explanation: "For analysis, the guide says to provide the data, name the criteria, and ask for reasoning before conclusions."
+    why_not:
+      A: "An opinion before the data reverses the order the guide recommends."
+      C: "Brainstorming volume is the strategy for generating options, not for comparing known ones."
+      D: "Drafting the memo before the analysis skips the reasoning step."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-007"
+    stem: "Two runs of the same request, 'write something about our onboarding process', produce one internal checklist and one customer-facing blog post. Which specification gap does this show, and what is the first fix?"
+    options:
+      - "Missing context; add a long background document about the company and rerun it unchanged"
+      - "Absent constraint; ask for a lower temperature in the next run"
+      - "Wrong strategy; switch the task to a research request"
+      - "Ambiguous instruction; say exactly what to produce and what to leave out"
+    correct: [D]
+    explanation: "When two runs read the request differently, the gap is an ambiguous instruction. The first fix is to state exactly what to produce and what to leave out."
+    why_not:
+      A: "Missing context shows up as generic output, not as two different readings of the request."
+      B: "The guide's gap for inconsistent length, tone, or structure is an absent constraint, and the fix is stating constraints or showing a sample, not a setting."
+      C: "Nothing here suggests the task type needs research."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-008"
+    stem: "Each time a team member runs the same prompt, the output arrives at a different length, in a different tone, and with a different structure. What is the first fix the guide gives?"
+    options:
+      - "Add the client's background and the source material to the prompt"
+      - "Say exactly what to leave out of the output"
+      - "State the length, tone, and structure, or show a concrete sample"
+      - "Switch from brainstorming to analysis as the task strategy"
+    correct: [C]
+    explanation: "Output that varies in length, tone, or structure points to an absent constraint. The first fix is to state length, tone, and structure, or to show a concrete sample."
+    why_not:
+      A: "Background and source material address generic output that could fit any company."
+      B: "Stating what to leave out addresses ambiguous instructions."
+      D: "Changing strategy addresses getting facts when options were needed."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-009"
+    stem: "A recruiter's prompt contains six separate requests: summarize a policy, draft an email, build a timeline, list risks, suggest a budget, and write a FAQ. Claude handles four and silently skips two. What should the recruiter do?"
+    options:
+      - "Add 'do not skip anything' to the end of the same prompt"
+      - "Ask Claude to confirm that it completed every item"
+      - "Decompose the work and run the steps in sequence"
+      - "Move the prompt into a Project and run it again unchanged"
+    correct: [C]
+    explanation: "When half of a multi-part request is ignored, the cause is too many asks in one prompt, and the fix is to decompose and run the steps in sequence."
+    why_not:
+      A: "A reminder does not reduce the load of the request."
+      B: "Claude confirming its own work is not independent verification and does not fix the cause."
+      D: "A Project holds standing context; it does not change how many asks one prompt carries."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-010"
+    stem: "Forty messages into a chat full of abandoned drafts, Claude begins to ignore instructions given early on. What does the guide say is happening, and what is the fix?"
+    options:
+      - "The model has tired; wait a few minutes before continuing in the same chat"
+      - "The task needs a smaller model; switch to Haiku and keep the same chat open, then carry on in the same long chat"
+      - "The instructions were too short; paste them again at the top of the chat window"
+      - "The history has become noise; restart with a summary and move standing rules into the Project"
+    correct: [D]
+    explanation: "Instructions ignored late in a long chat mean the conversation history has become noise. The guide's fix is to restart with a summary and move standing rules into the Project."
+    why_not:
+      A: "Claude does not tire, and waiting leaves the noisy history in place."
+      B: "A smaller model does not clean up the history."
+      C: "Pasting the rules into a noisy chat keeps the same problem."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-011"
+    stem: "Claude's draft of a product announcement is close, but runs long and the tone is too casual. The three statistics are right. What is the most effective next message?"
+    options:
+      - "Regenerate the draft and see whether the next version happens to be better, then keep trying new versions until one reads better"
+      - "Start a new chat and write the whole prompt again from the beginning"
+      - "Give specific feedback: cut it to half the length, make the tone more direct, keep the three statistics"
+      - "Ask Claude to try harder and make the announcement better overall"
+    correct: [C]
+    explanation: "When the output is close, iterate with specific feedback. Regenerating and hoping gives Claude nothing to act on."
+    why_not:
+      A: "This is the regenerate-and-hope anti-pattern."
+      B: "Restart is for conversations that have drifted, which this one has not."
+      D: "A vague request gives no direction on what to change."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-012"
+    stem: "A weekly report prompt used to work. After a colleague changed the model, the audience description, and the attached source file in a single edit, quality dropped. What does the guide say to do?"
+    options:
+      - "Undo the changes and reapply them one at a time to see which mattered"
+      - "Keep all three changes and add a fourth: a longer instruction block"
+      - "Revert to the previous model only, since models matter more than prompts"
+      - "Ask Claude to explain which of the three changes caused the drop"
+    correct: [A]
+    explanation: "Change one thing at a time. If you change the prompt, the model, and the knowledge together, you learn nothing about which change mattered."
+    why_not:
+      B: "Adding another variable makes the diagnosis harder."
+      C: "Reverting one of three changes without a test assumes the answer."
+      D: "Claude has no way of observing which variable mattered in your setup."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-013"
+    stem: "A nonprofit coordinator asks Claude for 'a summary of our donor report' and gets generic text that could describe any charity. Which symptom-to-gap match is right?"
+    options:
+      - "Generic output points to wrong strategy; switch to brainstorming"
+      - "Generic output points to an absent constraint; add a word limit and a firm tone rule"
+      - "Generic output means missing context; add the audience, sources, and a sample"
+      - "Generic output points to an ambiguous instruction; ask the question twice"
+    correct: [C]
+    explanation: "Generic output that could fit any company is the symptom of missing context. The first fix is to add the audience, the source material, and an example of good output."
+    why_not:
+      A: "The wrong-strategy gap shows as a list of facts when options were needed."
+      B: "Absent constraints show as inconsistent length, tone, or structure."
+      D: "Ambiguity shows as two runs reading the request differently."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-014"
+    stem: "A manager rewrites 'make a status update' into: 'You are helping a project manager prepare a stakeholder update. Summarize the attached notes in five bullets, each with decision, owner, and deadline.' Which of the five prompt elements is the attached notes?"
+    options:
+      - "Role or context"
+      - "Source material"
+      - "Task"
+      - "Output format"
+    correct: [B]
+    explanation: "The five named things in a business prompt are role or context, task, source material, constraints, and output format. The attached notes are the source material the work draws from."
+    why_not:
+      A: "The role or context is the line about helping a project manager."
+      C: "The task is the instruction to summarize."
+      D: "The format is the five bullets with decision, owner, and deadline."
+    source: "1.1 The business prompt"
+
+  - id: "g-d1-015"
+    stem: "In a long task, Claude's first draft of a plan includes a wrong assumption about the client's budget. When is it cheapest to catch it?"
+    options:
+      - "At the outline checkpoint, before sections are drafted"
+      - "After the client has reviewed the final plan"
+      - "After all sections are written and the tone pass is done"
+      - "Never, because the assumption can be fixed by regenerating"
+    correct: [A]
+    explanation: "Checkpoints between steps exist so errors are caught early. An error at the outline stage costs a minute; the same error in the finished deliverable costs far more."
+    why_not:
+      B: "Catching it after the client sees the plan is the most expensive point."
+      C: "By then every section depends on the assumption."
+      D: "Regenerating without identifying the error is the regenerate-and-hope pattern."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-016"
+    stem: "A sales operations lead needs a research summary on a market, with claims she can check later. Which prompt adjustment fits a research task?"
+    options:
+      - "Use research for current information and require sources you can check"
+      - "Ask for a brainstorm of possible market sizes in a single response"
+      - "Share an example of a good summary and ask Claude to match its tone before drafting anything"
+      - "Provide the data and ask Claude to weigh criteria before concluding"
+    correct: [A]
+    explanation: "For research tasks, the guide says to use research for current information and to require sources you can check."
+    why_not:
+      B: "Brainstorming produces options, not checkable claims."
+      C: "Examples and tone guidance belong to drafting tasks."
+      D: "Weighing criteria on supplied data is the analysis strategy."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-017"
+    stem: "An HR coordinator drafts a policy announcement. The result is fine, but she wants it to match the style of a past announcement she liked. Which adjustment fits a drafting task?"
+    options:
+      - "Ask for ten different announcements and choose the one the team finds funniest on a quick vote"
+      - "Ask Claude to verify the announcement against the web before drafting"
+      - "Ask for a table of facts about the policy instead of prose"
+      - "Share an example of good work and specify audience, tone, length, and format"
+    correct: [D]
+    explanation: "For drafting, the guide says to specify audience, tone, length, and format, and to share an example of good work."
+    why_not:
+      A: "That is a brainstorming move and does not tie the draft to the style she liked."
+      B: "Web verification is a research move."
+      C: "A table of facts is not the drafted announcement she asked for."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-018"
+    stem: "A team asks Claude to produce a monthly board pack every month. Which element is it a mistake to leave out when decomposing the work?"
+    options:
+      - "Checkpoints between stages where a person checks what was produced"
+      - "A final stage in which Claude approves the pack for distribution once all stages are done"
+      - "A rule that every stage runs in the same single message"
+      - "A requirement that each stage uses the largest available model"
+    correct: [A]
+    explanation: "The checkpoints between steps are part of the skill of decomposition. Each stage produces something you check before moving on."
+    why_not:
+      B: "Approval of a consequential pack should not be handed to Claude."
+      C: "Running all stages in one message is the one-giant-prompt trap."
+      D: "Using the largest model everywhere is the strongest-setting trap."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-019"
+    stem: "A prompt for a competitor comparison returns a polished answer, but half the statements describe a different industry. A reviewer asks whether to iterate, restart, or change approach. Which is the best call if the conversation is short and the output is close in structure?"
+    options:
+      - "Restart, because any wrong content means the chat is ruined"
+      - "Iterate with specific feedback naming the industry and the sections to correct"
+      - "Change approach to a staged workflow, because the output is always unusable"
+      - "Regenerate until the industry matches, without changing the prompt, and keep repeating that step until it works"
+    correct: [B]
+    explanation: "Iterate when the output is close and give specific feedback. Restart is for drifted or cluttered conversations, and a change of approach is for tasks that need a different capability."
+    why_not:
+      A: "A short, clean chat does not warrant a restart."
+      C: "Nothing here shows the task needs a different capability or a staged workflow."
+      D: "Regenerating without feedback is regenerate-and-hope."
+    source: "1.3 Diagnosing a weak prompt"
+
+  - id: "g-d1-020"
+    stem: "Which two statements describe how the guide treats a prompt's ingredients? Select TWO."
+    options:
+      - "Output format is one of the five named elements of a strong prompt"
+      - "The context Claude lacks is a sixth ingredient to add beyond the five"
+      - "Claude knows your organization's internal terms by default, so they need not be stated"
+      - "Constraints such as tone and length are optional once a role is given"
+      - "A longer prompt always beats a shorter one regardless of what it contains"
+    correct: [A, B]
+    explanation: "The five named elements are role or context, task, source material, constraints, and output format. The sixth ingredient is the context Claude does not have, such as client history and internal terms."
+    why_not:
+      C: "The guide says Claude knows nothing about your organization unless you say it."
+      D: "Constraints (audience, length, tone, exclusions) are a core element, not optional."
+      E: "The guide ties quality to specific additions, not to length."
+    source: "1.1 The business prompt"
+
+  - id: "g-d1-021"
+    stem: "A prompt has produced inconsistent results. Which two of the following are listed among the guide's anti-patterns for task definition and prompting? Choose two."
+    options:
+      - "Staging a deliverable with checks between steps"
+      - "Stating length, tone, and structure up front"
+      - "Moving standing rules into Project instructions"
+      - "Regenerating and hoping instead of giving specific feedback"
+      - "Changing several variables at once"
+    correct: [D, E]
+    explanation: "The Domain 1 anti-patterns are one giant prompt, regenerate-and-hope, and changing several variables at once."
+    why_not:
+      A: "Staging with checks is the recommended approach."
+      B: "Stating constraints is the fix for an absent constraint."
+      C: "Moving standing rules into the Project is the recommended remedy for drift."
+    source: "Domain 1: Task Definition and Prompting"
+
+  - id: "g-d1-022"
+    stem: "A communications officer says her prompts keep producing too many options and no clear recommendation. She wanted analysis. Which two changes fit the guide? Select TWO."
+    options:
+      - "Provide the data and name the criteria to weigh"
+      - "Ask for reasoning before conclusions"
+      - "Ask for volume and variety so more options appear"
+      - "Tell Claude to answer in one word to force a decision"
+      - "Remove the source material to reduce clutter"
+    correct: [A, B]
+    explanation: "The analysis strategy is to provide the data, name the criteria to weigh, and ask for reasoning before conclusions. Volume and variety are for brainstorming."
+    why_not:
+      C: "Volume and variety is the brainstorming strategy, which is what she is already getting."
+      D: "A one-word answer removes the reasoning the guide asks for."
+      E: "Analysis depends on the data being provided."
+    source: "1.2 Task decomposition and sequencing"
+
+  - id: "g-d1-023"
+    stem: "A trainer rewrites 'summarize this report' into a prompt naming the audience, a length, a tone, and a format. Which diagnosis in reverse does this illustrate?"
+    options:
+      - "The model was the real cause of the weak output, and the new prompt only masks that underlying fault"
+      - "Every improvement in the output traces back to one of the added prompt elements"
+      - "The first prompt failed because it was too short, whatever it contained"
+      - "Specificity matters only for long documents and not for short ones"
+    correct: [B]
+    explanation: "The guide says every improvement in the output traces back to one of the additions, which is how the exam expects you to diagnose weak prompts in reverse."
+    why_not:
+      A: "Nothing in the guide blames the model for a weak prompt."
+      C: "Length is not the issue; what the prompt specifies is."
+      D: "The guide gives no size limit for when specificity matters."
+    source: "1.1 The business prompt"

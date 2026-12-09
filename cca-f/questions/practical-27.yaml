@@ -1,0 +1,553 @@
+# Practical set "sgridworks-full" (part 1/1). Converted from public sources (not written by us): SGridworks full-exam-01
+source: sgridworks-full
+questions:
+- id: sgridworks-full-01
+  scenario: Customer Support Resolution Agent
+  stem: The agent occasionally processes refunds for the wrong customer because it uses the customer's stated name to call `lookup_order` instead of first verifying identity through `get_customer`. The system prompt clearly instructs it to verify identity first. What is the most reliable fix?
+  options:
+  - Rephrase the system prompt with stronger language about verification requirements.
+  - Add 5 few-shot examples showing correct verification-first sequences.
+  - Implement a programmatic prerequisite that blocks `lookup_order` and `process_refund` until `get_customer` returns a verified customer ID.
+  - Add a pre-processing classifier that detects when verification is needed.
+  correct:
+  - C
+  explanation: Programmatic enforcement provides deterministic guarantees. Prompt-based approaches (A, B) have non-zero failure rates. A classifier (D) adds complexity without guaranteed compliance.
+- id: sgridworks-full-02
+  scenario: Customer Support Resolution Agent
+  stem: 'The agent''s `get_customer` and `lookup_order` tools have minimal descriptions: "Gets customer info" and "Gets order info." Agents frequently call the wrong one. What is the most effective first step?'
+  options:
+  - Add few-shot examples for each tool call scenario.
+  - Expand tool descriptions to include input formats, example queries, edge cases, and clear boundaries between the two tools.
+  - Consolidate into one `lookup` tool.
+  - Add a routing layer before the agent.
+  correct:
+  - B
+  explanation: Tool descriptions are the primary mechanism for tool selection. Expanding them with clear differentiation is the highest-leverage, lowest-effort fix.
+- id: sgridworks-full-03
+  scenario: Customer Support Resolution Agent
+  stem: 'A customer says: "I need to return my broken headphones AND I was charged twice on my last order." The agent resolves the return but forgets the billing dispute. What architecture prevents this?'
+  options:
+  - Add "Address all customer concerns" to the system prompt.
+  - Decompose multi-concern requests into distinct items, investigate each with shared context, then synthesize a unified resolution.
+  - Limit customers to one issue per message.
+  - Use a checklist tool.
+  correct:
+  - B
+  explanation: Explicit decomposition into distinct items with parallel investigation and unified synthesis ensures complete coverage.
+- id: sgridworks-full-04
+  scenario: Customer Support Resolution Agent
+  stem: Order lookups return 40+ fields. Most requests need only 5 fields. Context is growing rapidly. What should you do?
+  options:
+  - Use a model with a larger context window.
+  - Trim tool outputs to only the fields relevant to the current request type.
+  - Paginate the results.
+  - Cache frequently accessed fields.
+  correct:
+  - B
+  explanation: Trimming verbose tool outputs to relevant fields prevents disproportionate context consumption.
+- id: sgridworks-full-05
+  scenario: Customer Support Resolution Agent
+  stem: 'A PostToolUse hook receives dates in three formats from different MCP tools: Unix timestamps, ISO 8601, and "MM/DD/YYYY". What should the hook do?'
+  options:
+  - Let the model figure out the formats.
+  - Normalize all dates to ISO 8601 before the model processes them.
+  - Convert all to Unix timestamps for consistency.
+  - Add format labels to each date field.
+  correct:
+  - B
+  explanation: PostToolUse hooks should normalize heterogeneous data formats to a consistent format before model processing.
+- id: sgridworks-full-06
+  scenario: Customer Support Resolution Agent
+  stem: The company policy caps automated refunds at $500. The agent occasionally processes $600+ refunds despite prompt instructions. What provides guaranteed compliance?
+  options:
+  - Bold the $500 limit in the system prompt.
+  - Implement a tool call interception hook that blocks `process_refund` when amount exceeds $500 and redirects to human escalation.
+  - Add a confirmation step where the agent double-checks the amount.
+  - Log all refund amounts for post-hoc auditing.
+  correct:
+  - B
+  explanation: Tool call interception hooks provide deterministic enforcement of business rules.
+- id: sgridworks-full-07
+  scenario: Customer Support Resolution Agent
+  stem: A customer says "I want to talk to a real person" about a simple order status question. What should the agent do?
+  options:
+  - Answer the question first to save the customer time, then offer transfer.
+  - Honor the explicit request immediately and transfer to a human agent.
+  - Ask why they want a human to assess if escalation is truly needed.
+  - Provide the answer and a link to contact support.
+  correct:
+  - B
+  explanation: Explicit customer requests for human agents must be honored immediately.
+- id: sgridworks-full-08
+  scenario: Customer Support Resolution Agent
+  stem: The agent escalates based on negative customer sentiment. A frustrated customer with a simple, policy-covered return gets escalated unnecessarily. What is wrong?
+  options:
+  - The sentiment threshold is too low.
+  - Sentiment-based escalation is unreliable because sentiment does not correlate with case complexity. Use explicit escalation criteria instead.
+  - The agent should never escalate.
+  - Add positive sentiment detection to balance the escalation trigger.
+  correct:
+  - B
+  explanation: Sentiment != complexity. Explicit criteria (policy gaps, customer explicit requests, inability to progress) are more reliable than sentiment-based triggers.
+- id: sgridworks-full-09
+  scenario: Code Generation with Claude Code
+  stem: A new developer joins the team and reports Claude Code is not following the project's coding standards. Other developers do not have this issue. The standards are in a CLAUDE.md file. What is the most likely cause?
+  options:
+  - The new developer's Claude Code version is outdated.
+  - The coding standards are in `~/.claude/CLAUDE.md` (user-level) on another developer's machine, not in the project-level config.
+  - The CLAUDE.md file is too large.
+  - The standards use syntax that Claude Code does not support.
+  correct:
+  - B
+  explanation: User-level config is not shared via version control. Project-level config (.claude/CLAUDE.md or root CLAUDE.md) is needed for team-wide standards.
+- id: sgridworks-full-10
+  scenario: Code Generation with Claude Code
+  stem: You want to create a `/review` command available to every developer when they clone the repo. Where do you create it?
+  options:
+  - '`.claude/commands/review.md` in the project repository.'
+  - '`~/.claude/commands/review.md` in each developer''s home directory.'
+  - In the root CLAUDE.md file.
+  - In `.claude/config.json`.
+  correct:
+  - A
+  explanation: Project-scoped commands in `.claude/commands/` are version-controlled and available to all developers automatically.
+- id: sgridworks-full-11
+  scenario: Code Generation with Claude Code
+  stem: Test files are spread throughout the codebase (e.g., `Button.test.tsx` next to `Button.tsx`) and should all follow the same testing conventions regardless of location. What is the most maintainable configuration?
+  options:
+  - Add testing conventions to the root CLAUDE.md.
+  - 'Create rule files in `.claude/rules/` with YAML frontmatter glob patterns like `paths: ["**/*.test.tsx"]`.'
+  - Place a CLAUDE.md in every directory containing test files.
+  - Create a testing skill that developers must invoke before writing tests.
+  correct:
+  - B
+  explanation: Path-specific rules with glob patterns apply conventions to files by type regardless of directory location, which is ideal for test files spread throughout the codebase.
+- id: sgridworks-full-12
+  scenario: Code Generation with Claude Code
+  stem: You need to restructure a monolith into microservices, affecting dozens of files with multiple valid approaches. Which mode should you use?
+  options:
+  - Direct execution with comprehensive upfront instructions.
+  - Plan mode to explore the codebase, understand dependencies, and design an approach before making changes.
+  - Direct execution, changing files incrementally.
+  - Direct execution and switch to plan mode only if stuck.
+  correct:
+  - B
+  explanation: Plan mode is designed for complex tasks with large-scale changes, multiple valid approaches, and architectural decisions.
+- id: sgridworks-full-13
+  scenario: Code Generation with Claude Code
+  stem: A developer asks Claude to transform function signatures from camelCase to snake_case. After multiple attempts with different prose instructions, the results are inconsistent. What technique works best?
+  options:
+  - More detailed written instructions.
+  - 2-3 concrete input/output examples showing the exact transformation.
+  - A regular expression replacement.
+  - A stricter system prompt tone.
+  correct:
+  - B
+  explanation: Concrete examples are the most effective way to communicate transformations when prose produces inconsistent results.
+- id: sgridworks-full-14
+  scenario: Code Generation with Claude Code
+  stem: A large CLAUDE.md (600 lines) covers API conventions, testing, deployment, and security. Maintenance is becoming difficult. What is the best refactoring?
+  options:
+  - Add section headers and a table of contents.
+  - Split into focused files in `.claude/rules/` (e.g., `testing.md`, `api-conventions.md`, `deployment.md`).
+  - Move to external documentation and link from CLAUDE.md.
+  - Create separate CLAUDE.md files in each subdirectory.
+  correct:
+  - B
+  explanation: '`.claude/rules/` is designed for organizing topic-specific rule files as an alternative to a monolithic CLAUDE.md.'
+- id: sgridworks-full-15
+  scenario: Code Generation with Claude Code
+  stem: A skill produces verbose codebase analysis output that consumes significant context. How do you prevent it from polluting the main conversation?
+  options:
+  - Reduce the analysis depth.
+  - 'Use `context: fork` in the SKILL.md frontmatter to run the skill in an isolated sub-agent context.'
+  - Summarize the output manually.
+  - 'Use `output: minimal` in the frontmatter.'
+  correct:
+  - B
+  explanation: '`context: fork` runs the skill in isolation, preventing verbose output from consuming main conversation context.'
+- id: sgridworks-full-16
+  scenario: Code Generation with Claude Code
+  stem: Your monorepo has React, Angular, and Go packages. Each needs different coding standards. What is the most maintainable configuration?
+  options:
+  - Put all standards in root CLAUDE.md with headers for each technology.
+  - Use `@import` in each package's CLAUDE.md to include relevant standards files.
+  - Duplicate a comprehensive CLAUDE.md in each package directory.
+  - Use runtime detection of the current file's language.
+  correct:
+  - B
+  explanation: '`@import` enables selective inclusion of relevant standards files per package while avoiding duplication.'
+- id: sgridworks-full-17
+  scenario: Multi-Agent Research System
+  stem: The system researches "impact of AI on creative industries" but the report covers only visual arts, missing music, writing, and film. The coordinator decomposed the topic into "AI in digital art creation," "AI in graphic design," and "AI in photography." What is the root cause?
+  options:
+  - The synthesis agent lacks gap-detection instructions.
+  - The coordinator's task decomposition is too narrow, only covering visual arts subtopics.
+  - The web search agent's queries are not broad enough.
+  - The document analysis agent filters out non-visual content.
+  correct:
+  - B
+  explanation: The coordinator's decomposition directly caused the coverage gap by only assigning visual arts subtopics to subagents.
+- id: sgridworks-full-18
+  scenario: Multi-Agent Research System
+  stem: Web search and document analysis subagents can run independently, but synthesis needs results from both. What is the optimal execution pattern?
+  options:
+  - Run all three sequentially.
+  - Emit two Task tool calls in one coordinator response (web search + document analysis) for parallel execution, then invoke synthesis with both results.
+  - Run all three in parallel with a polling mechanism.
+  - 'Pipeline: web search -> document analysis -> synthesis.'
+  correct:
+  - B
+  explanation: Parallel execution via multiple Task calls in a single response, followed by synthesis after both complete.
+- id: sgridworks-full-19
+  scenario: Multi-Agent Research System
+  stem: 'The web search subagent times out. It returns: `{"status": "error", "message": "search unavailable"}`. The coordinator cannot make a recovery decision. What should the error response include?'
+  options:
+  - Just the HTTP status code.
+  - 'Structured error context: failure type, attempted query, partial results, and potential alternative approaches.'
+  - A retry counter.
+  - The full stack trace.
+  correct:
+  - B
+  explanation: Structured error context enables intelligent coordinator recovery decisions.
+- id: sgridworks-full-20
+  scenario: Multi-Agent Research System
+  stem: The synthesis agent frequently needs to verify simple facts (dates, names, statistics) during synthesis. Currently this requires coordinator round-trips adding 40% latency. 85% of verifications are simple fact-checks. What is the best approach?
+  options:
+  - Give synthesis all web search tools for direct access.
+  - Give synthesis a scoped `verify_fact` tool for simple lookups; complex verifications continue through the coordinator.
+  - Have synthesis batch all verification needs and return them at once.
+  - Have web search proactively cache extra context.
+  correct:
+  - B
+  explanation: A scoped verification tool handles the 85% common case while preserving the coordination pattern for complex cases. This follows the principle of least privilege.
+- id: sgridworks-full-21
+  scenario: Multi-Agent Research System
+  stem: Subagent findings are returned as prose paragraphs. After synthesis, source attribution is lost. What structural change preserves provenance?
+  options:
+  - Tell the synthesis agent to "always cite sources."
+  - Require subagents to output structured claim-source mappings (source URL, document name, excerpt, date) that the synthesis agent must preserve.
+  - Have synthesis search for URLs in the prose.
+  - Add a post-processing attribution step.
+  correct:
+  - B
+  explanation: Structured claim-source mappings are the architectural fix. Prose-based approaches lose information through summarization.
+- id: sgridworks-full-22
+  scenario: Multi-Agent Research System
+  stem: 'Two credible sources report different market growth figures: 15% and 22%. How should the synthesis handle this?'
+  options:
+  - Average to 18.5%.
+  - Use the more recent source.
+  - Preserve both values with source attribution and annotate the conflict.
+  - Report the lower value to be conservative.
+  correct:
+  - C
+  explanation: Preserve both values, annotate the conflict, and let readers evaluate the sources.
+- id: sgridworks-full-23
+  scenario: Multi-Agent Research System
+  stem: The coordinator's `allowedTools` list includes standard tools but not "Task". What happens when it tries to spawn subagents?
+  options:
+  - It falls back to inline processing.
+  - It cannot spawn subagents because Task is not in its allowed tools.
+  - It spawns subagents with restricted permissions.
+  - It automatically gains Task access.
+  correct:
+  - B
+  explanation: '`allowedTools` must explicitly include "Task" for a coordinator to invoke subagents.'
+- id: sgridworks-full-24
+  scenario: Multi-Agent Research System
+  stem: Three subagents research overlapping subtopics, producing duplicate findings. How do you reduce duplication?
+  options:
+  - Add deduplication in the coordinator after all subagents complete.
+  - Partition research scope across subagents (distinct subtopics or source types) to minimize overlap.
+  - Reduce to one subagent.
+  - Have each subagent check with the coordinator before each search.
+  correct:
+  - B
+  explanation: Partitioning scope at assignment time is more efficient than post-hoc deduplication.
+- id: sgridworks-full-25
+  scenario: Developer Productivity with Claude
+  stem: A developer needs to find all callers of `processPayment()` across the codebase. Which built-in tool should they start with?
+  options:
+  - Glob to find all JavaScript files, then Read each one.
+  - Grep to search for `processPayment` in file contents across the codebase.
+  - Read to load every file and search manually.
+  - Bash to run a custom search script.
+  correct:
+  - B
+  explanation: Grep is the built-in tool for content search -- searching file contents for patterns like function names.
+- id: sgridworks-full-26
+  scenario: Developer Productivity with Claude
+  stem: A developer needs to find all files matching `*.test.tsx` in the project. Which tool?
+  options:
+  - Grep
+  - Read
+  - Glob
+  - Bash with `find`
+  correct:
+  - C
+  explanation: Glob is for file path pattern matching -- finding files by name/extension patterns.
+- id: sgridworks-full-27
+  scenario: Developer Productivity with Claude
+  stem: Edit fails because the anchor text is not unique in the file. What is the correct fallback?
+  options:
+  - Use Bash with `sed` for the edit.
+  - Use Read to load the full file contents, then Write the entire modified file.
+  - Try Edit with a smaller anchor text.
+  - Manually edit the file.
+  correct:
+  - B
+  explanation: When Edit cannot find unique anchor text, Read + Write is the documented fallback for reliable file modification.
+- id: sgridworks-full-28
+  scenario: Developer Productivity with Claude
+  stem: An MCP server provides a `search_issues` tool with detailed Jira integration. But the agent keeps using Grep to search for issue references in code instead. What is the likely cause?
+  options:
+  - Built-in tools always take priority.
+  - The MCP tool's description does not clearly explain its capabilities, causing the agent to prefer familiar built-in tools.
+  - The MCP server is not connected.
+  - Grep is always better for searching.
+  correct:
+  - B
+  explanation: Vague MCP tool descriptions cause the agent to default to familiar built-in alternatives. Enhanced descriptions fix this.
+- id: sgridworks-full-29
+  scenario: Developer Productivity with Claude
+  stem: A team wants to share an MCP server configuration but each developer needs their own auth token. How should this be configured?
+  options:
+  - Each developer manually configures the server in their local config.
+  - Use `.mcp.json` in the project repo with `${JIRA_TOKEN}` environment variable expansion for credentials.
+  - Commit the token to the repo's `.mcp.json`.
+  - Store tokens in CLAUDE.md.
+  correct:
+  - B
+  explanation: Project-scoped `.mcp.json` with environment variable expansion enables shared config with individual credentials.
+- id: sgridworks-full-30
+  scenario: Developer Productivity with Claude
+  stem: A developer adds a personal experimental MCP server. Where should it be configured?
+  options:
+  - '`.mcp.json` in the project repo with a "personal" flag.'
+  - '`~/.claude.json` (user-scoped configuration).'
+  - '`.mcp.local.json` in the project directory.'
+  - A separate config file referenced from CLAUDE.md.
+  correct:
+  - B
+  explanation: User-scoped `~/.claude.json` for personal/experimental servers that should not affect teammates.
+- id: sgridworks-full-31
+  scenario: Claude Code for Continuous Integration
+  stem: Your CI job runs `claude "Review this PR"` and hangs. What is the fix?
+  options:
+  - Set `CLAUDE_HEADLESS=true`.
+  - Use `claude -p "Review this PR"` with the `-p` flag for non-interactive mode.
+  - Redirect stdin from `/dev/null`.
+  - Use `claude --batch "Review this PR"`.
+  correct:
+  - B
+  explanation: The `-p` (or `--print`) flag is the documented way to run Claude Code in non-interactive mode for CI/CD.
+- id: sgridworks-full-32
+  scenario: Claude Code for Continuous Integration
+  stem: CI review output needs to be structured JSON for automated inline PR comments. Which flags?
+  options:
+  - '`-p --verbose`'
+  - '`-p --output-format json --json-schema <schema>`'
+  - '`-p --format json`'
+  - '`-p | jq`'
+  correct:
+  - B
+  explanation: '`--output-format json` with `--json-schema` produces machine-parseable structured output.'
+- id: sgridworks-full-33
+  scenario: Claude Code for Continuous Integration
+  stem: Your manager wants to switch both pre-merge code review and overnight debt analysis to the batch API for 50% savings. What is correct?
+  options:
+  - Switch both.
+  - Switch overnight debt analysis to batch; keep pre-merge reviews synchronous. Batch has up to 24-hour processing with no guaranteed latency SLA.
+  - Keep both synchronous.
+  - Switch both with timeout fallback.
+  correct:
+  - B
+  explanation: Batch API is for latency-tolerant workloads only. Pre-merge checks are blocking and need real-time responses.
+- id: sgridworks-full-34
+  scenario: Claude Code for Continuous Integration
+  stem: 'A 14-file PR review produces contradictory findings: flagging a pattern as problematic in one file while approving identical code elsewhere. What is the fix?'
+  options:
+  - Use a larger context window model.
+  - Split into per-file local analysis passes plus a separate cross-file integration pass.
+  - Require smaller PRs.
+  - Run three reviews and take majority vote.
+  correct:
+  - B
+  explanation: Multi-pass review (per-file + integration) addresses attention dilution in large reviews.
+- id: sgridworks-full-35
+  scenario: Claude Code for Continuous Integration
+  stem: The same Claude session generates code and reviews it. The review finds no issues, but an independent reviewer later finds bugs. Why?
+  options:
+  - The review prompt was inadequate.
+  - The model retains generation reasoning context, making it biased toward confirming its own decisions.
+  - The model cannot review code.
+  - Extended thinking was not enabled.
+  correct:
+  - B
+  explanation: Self-review in the same session is limited by retained reasoning context bias.
+- id: sgridworks-full-36
+  scenario: Claude Code for Continuous Integration
+  stem: CI re-runs reviews after new commits. Previous findings are duplicated. How do you fix this?
+  options:
+  - Delete previous comments before each run.
+  - Include prior review findings in context, instructing Claude to report only new or still-unaddressed issues.
+  - Use a different review template for re-reviews.
+  - Only review newly changed files.
+  correct:
+  - B
+  explanation: Including prior findings prevents duplicate reporting while maintaining awareness of all issues.
+- id: sgridworks-full-37
+  scenario: Claude Code for Continuous Integration
+  stem: Generated tests frequently duplicate existing test scenarios. What prevents this?
+  options:
+  - Limit the number of generated tests.
+  - Provide existing test files in context so Claude avoids duplicating already-covered scenarios.
+  - Run a deduplication filter on generated tests.
+  - Only generate tests for new code.
+  correct:
+  - B
+  explanation: Context awareness of existing tests prevents duplication at generation time.
+- id: sgridworks-full-38
+  scenario: Claude Code for Continuous Integration
+  stem: You want CI-generated tests to follow project conventions and use available fixtures. What is the most effective way to convey this?
+  options:
+  - Add "Generate high-quality tests" to the CI prompt.
+  - Document testing standards, valuable test criteria, and available fixtures in CLAUDE.md.
+  - Specify exact test patterns in the CI script.
+  - Post-process tests to add fixture imports.
+  correct:
+  - B
+  explanation: CLAUDE.md is the mechanism for providing project context to CI-invoked Claude Code.
+- id: sgridworks-full-39
+  scenario: Structured Data Extraction
+  stem: Your extraction tool uses `tool_use` with a JSON schema. It never produces JSON syntax errors but occasionally places vendor names in the address field. What type of error is this?
+  options:
+  - Schema syntax error.
+  - Semantic error -- tool_use eliminates syntax errors but not logical/semantic errors.
+  - Configuration error.
+  - Model hallucination.
+  correct:
+  - B
+  explanation: Tool use with JSON schemas eliminates syntax errors but cannot prevent semantic errors (values in wrong fields, logical inconsistencies).
+- id: sgridworks-full-40
+  scenario: Structured Data Extraction
+  stem: An invoice has no phone number, but your schema marks `phone` as required. The model generates a plausible phone number. How do you fix this?
+  options:
+  - Add "Do not fabricate values" to the prompt.
+  - Make the `phone` field optional (nullable) so the model can return null when information is absent.
+  - Post-validate phone numbers against a directory.
+  - Remove the phone field entirely.
+  correct:
+  - B
+  explanation: Nullable fields allow the model to signal "not found" rather than fabricating values to satisfy required constraints.
+- id: sgridworks-full-41
+  scenario: Structured Data Extraction
+  stem: Validation fails on 20% of extractions. Your retry sends the same prompt again. Success rate on retry is only 8%. How do you improve?
+  options:
+  - Retry 5 times instead of once.
+  - Include the original document, the failed extraction, and specific validation errors in the retry prompt for model self-correction.
+  - Use a different model for retries.
+  - Lower validation thresholds.
+  correct:
+  - B
+  explanation: Retry-with-error-feedback gives the model specific information about what went wrong.
+- id: sgridworks-full-42
+  scenario: Structured Data Extraction
+  stem: Some retry failures are due to missing information (the source document simply does not contain the data). What should you do about these?
+  options:
+  - Keep retrying with modified prompts.
+  - Recognize that retries are ineffective when information is absent from the source and mark those fields as unavailable rather than continuing to retry.
+  - Have the model search external sources for the missing data.
+  - Fabricate plausible values.
+  correct:
+  - B
+  explanation: Retries cannot conjure information that does not exist in the source document.
+- id: sgridworks-full-43
+  scenario: Structured Data Extraction
+  stem: You need to extract data from invoices, contracts, and receipts. Documents arrive without type labels. How do you ensure structured output while allowing correct schema selection?
+  options:
+  - 'Use `tool_choice: "auto"`.'
+  - 'Use `tool_choice: "any"` with three extraction tools (one per document type).'
+  - Force `tool_choice` to always use the invoice schema.
+  - Use a single generic extraction schema.
+  correct:
+  - B
+  explanation: '`"any"` guarantees a tool call while letting the model choose the correct extraction schema for the document type.'
+- id: sgridworks-full-44
+  scenario: Structured Data Extraction
+  stem: Your extraction pipeline reports 97% accuracy overall. Users report problems with handwritten receipts. What metric should you have checked before deploying?
+  options:
+  - Overall accuracy with a larger sample.
+  - Accuracy by document type and field to verify consistent performance across all segments.
+  - Processing speed per document type.
+  - Model confidence distribution.
+  correct:
+  - B
+  explanation: Accuracy must be validated per document type and per field before automating. Aggregate metrics mask segment-specific failures.
+- id: sgridworks-full-45
+  scenario: Structured Data Extraction
+  stem: You have automated high-confidence extractions. How do you detect if accuracy drifts over time?
+  options:
+  - Wait for user complaints.
+  - Implement stratified random sampling of high-confidence extractions for ongoing error rate measurement.
+  - Monitor model confidence scores for trends.
+  - Re-validate monthly with a fixed test set.
+  correct:
+  - B
+  explanation: Stratified sampling provides continuous monitoring for quality degradation and novel error patterns.
+- id: sgridworks-full-46
+  scenario: Structured Data Extraction
+  stem: Your category enum has 5 values. Occasionally documents do not fit any category. How do you handle this?
+  options:
+  - Force the closest match.
+  - Add `"other"` to the enum plus a `category_detail` string field for describing novel categories.
+  - Add more enum values proactively.
+  - Skip uncategorizable documents.
+  correct:
+  - B
+  explanation: The "other" + detail string pattern provides extensible categorization.
+- id: sgridworks-full-47
+  scenario: Structured Data Extraction
+  stem: Before batch-processing 10,000 documents, what should you do first?
+  options:
+  - Submit all 10,000 immediately.
+  - Refine prompts on a sample set first to maximize first-pass success rates.
+  - Split into 100 batches of 100.
+  - Process the first 1,000 synchronously.
+  correct:
+  - B
+  explanation: Prompt refinement on a sample before scaling reduces iterative resubmission costs.
+- id: sgridworks-full-48
+  scenario: Structured Data Extraction
+  stem: 'Your batch of 100 documents has 5 failures: 3 exceeded context limits, 2 had transient server errors. How do you handle them?'
+  options:
+  - Resubmit the entire batch.
+  - 'Resubmit only the 5 failures by `custom_id`: chunk the 3 oversized documents and retry the 2 transient failures as-is.'
+  - Discard the failures.
+  - Wait and resubmit without changes.
+  correct:
+  - B
+  explanation: Targeted resubmission with appropriate modifications (chunking for context issues, simple retry for transient errors).
+- id: sgridworks-full-49
+  scenario: Structured Data Extraction
+  stem: An extraction has both a `stated_total` and individual `line_items`. The items sum to a different total than the stated one. Both are accurately extracted. What should the system do?
+  options:
+  - Adjust line items to match the total.
+  - Flag the discrepancy with a `conflict_detected` boolean and include both `stated_total` and `calculated_total` for human review.
+  - Trust the stated total only.
+  - Reject the extraction.
+  correct:
+  - B
+  explanation: Self-correction validation that extracts both values and flags discrepancies preserves accuracy while alerting to document-level issues.
+- id: sgridworks-full-50
+  scenario: Structured Data Extraction
+  stem: Your extraction handles formal invoices well but struggles with informal receipts that use abbreviations and varied layouts. Few-shot examples of formal invoices do not help. What should you add?
+  options:
+  - More formal invoice examples.
+  - Few-shot examples demonstrating extraction from documents with varied formats (abbreviations, informal measurements, different layouts).
+  - A pre-processing step that converts all documents to a standard format.
+  - A separate model trained on informal documents.
+  correct:
+  - B
+  explanation: Few-shot examples showing correct handling of varied document structures (the specific challenge) enable the model to generalize to informal formats.

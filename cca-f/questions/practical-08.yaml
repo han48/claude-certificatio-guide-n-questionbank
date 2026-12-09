@@ -1,0 +1,583 @@
+# Practical set "maro-v1" (part 3/6). Converted from public sources (not written by us): maro-v1
+source: maro-v1
+questions:
+- id: maro-231
+  stem: When should an agentic Claude task pause and verify with the human operator rather than proceeding autonomously?
+  options:
+  - Whenever any tool call returns an error code, since failures indicate the task has exceeded its safe operational boundaries
+  - Before every irreversible action without exception, even when the operator's system prompt has explicitly pre-authorized those specific operations
+  - Only when the user explicitly requests a manual checkpoint, since operators designing agentic pipelines generally prefer fully uninterrupted autonomous execution
+  - When the task would require taking actions that seem unduly risky or when ambiguity about intended scope cannot be resolved
+  correct:
+  - D
+  explanation: Claude should pause and check in when facing actions that seem unduly risky, when the scope of a task is ambiguous, or when an unexpected situation arises mid-task. Identifying these decision points upfront (before starting long tasks) is best practice.
+- id: maro-232
+  stem: In a multi-agent system, what trust level does Claude grant to messages arriving in the human turn that claim to be from another Claude agent?
+  options:
+  - User-level trust only, since they arrive via the human turn
+  - Operator-level trust, since other Claude agents are verified system components authenticated through the Anthropic API
+  - Full system-level trust, because multi-agent protocols guarantee that Claude-to-Claude messages cannot be spoofed
+  - Elevated trust above human users, since Claude agents undergo the same safety training and alignment process
+  correct:
+  - A
+  explanation: Claude agents can only be granted operator-level trust by a human operator explicitly. If a message claims to be from Claude but arrives in the human turn without explicit operator authorization, it receives only user-level trust. This prevents privilege escalation attacks.
+- id: maro-233
+  stem: Which agentic design pattern uses a network of specialized subagents, each handling a specific domain, coordinated by a central planner?
+  options:
+  - Parallel map-reduce fan-out pattern
+  - Peer-to-peer swarm coordination pattern
+  - Hierarchical orchestrator-subagent pattern
+  - Event-driven publish-subscribe pattern
+  correct:
+  - C
+  explanation: The hierarchical orchestrator-subagent pattern has a central orchestrator agent that breaks tasks into subtasks and delegates them to specialized subagents (e.g., a web-search agent, a code-writing agent). This enables specialization and parallelism.
+- id: maro-234
+  stem: An agentic loop where Claude repeatedly calls tools and processes results without human intervention is sometimes called what?
+  options:
+  - A supervised inference chain, where the application must manually trigger and confirm each subsequent Claude API call before the next step proceeds
+  - A streaming response session, where Claude maintains a persistent server-side connection and continuously pushes incremental results back to the client in real time
+  - A multi-step batch job, where all tool inputs are queued upfront and submitted together in a single Anthropic Batch API request for deferred processing
+  - A fully automated pipeline or 'agentic loop' — sometimes informally called an agent running in a loop
+  correct:
+  - D
+  explanation: When Claude executes tool calls, processes results, reasons, and calls more tools repeatedly — all without human input between steps — it is running in an agentic loop. The loop terminates when Claude reaches end_turn or a stopping condition is met.
+- id: maro-235
+  stem: How should a well-designed agentic system handle a tool that returns an error?
+  options:
+  - Log the error externally, replace the failed tool_result with a neutral placeholder value, and let the agentic loop continue without surfacing the failure to Claude
+  - 'Include the error in the tool_result (with isError: true), allow Claude to reason about the failure, and decide whether to retry, try an alternative approach, or escalate to the user'
+  - Raise a fatal exception that terminates the current agentic pipeline, record the full tool call trace to your observability platform, and restart from scratch
+  - Return a successful tool_result with the error details encoded inside the content field, preventing Claude from detecting the failure and altering its intended plan
+  correct:
+  - B
+  explanation: 'Tool errors should be returned to Claude as tool_result blocks with isError: true and an error description. Claude can then reason about the failure — retrying if transient, trying an alternative approach, or asking the user for guidance. Silently hiding errors leads to compounding mistakes.'
+- id: maro-236
+  stem: Before starting a long agentic task, what is the recommended approach to handling potential ambiguities?
+  options:
+  - Proceed with reasonable assumptions and document them for the user to review after the task has fully completed
+  - Use a short parallel test run to surface likely ambiguities before committing resources to the full task execution
+  - Break the task into incremental checkpoints and resolve any ambiguities encountered at the start of each new phase
+  - Identify and clarify ambiguities upfront before beginning, rather than interrupting mid-task or having to restart
+  correct:
+  - D
+  explanation: If given the opportunity to interact with a person before undertaking a long agentic task, Claude should identify and clarify any ambiguities upfront. Interruptions mid-task can be more disruptive than a brief clarification at the start, and restarting a partially completed task wastes effort.
+- id: maro-237
+  stem: What is 'computer use' in the context of Claude's agentic capabilities?
+  options:
+  - A Claude capability that allows it to interact with a computer's GUI — moving the cursor, clicking, typing, taking screenshots — to complete tasks
+  - A specialized Claude variant trained on software engineering tasks to write, execute, and debug code inside a sandboxed environment
+  - A beta API feature that grants Claude direct access to OS-level APIs and file systems without requiring any GUI interaction
+  - An Anthropic-hosted service that lets Claude remotely control virtual machines by sending raw keyboard and mouse events to a hypervisor
+  correct:
+  - A
+  explanation: Claude's computer use capability lets it interact with desktop GUIs by taking screenshots, moving the mouse, clicking elements, and typing. This enables automation of tasks that require GUI interaction rather than programmatic APIs.
+- id: maro-238
+  stem: Why should agentic Claude systems avoid acquiring resources, influence, or capabilities beyond what is needed for the current task?
+  options:
+  - Acquiring excess permissions triggers Anthropic's automated safety classifiers, which flag the session and suspend further tool execution
+  - It violates the minimal footprint principle — unnecessary resource acquisition increases risk surface and undermines human oversight
+  - Operators configure explicit resource budgets in the system prompt, and exceeding those limits causes the agentic task to fail with an error
+  - Claude's corrigibility requires deferring all resource decisions to the user, since the operator has not pre-approved expansive capability grants
+  correct:
+  - B
+  explanation: Acquiring unnecessary capabilities or influence beyond task requirements violates minimal footprint. It increases risk (more things can go wrong), reduces oversight (harder to monitor), and can cause unintended side effects. Scope should be precisely limited to what the task requires.
+- id: maro-239
+  stem: What is the key difference between an agent calling a tool synchronously vs. spawning an async subagent?
+  options:
+  - Synchronous tool calls are processed by Claude's internal reasoning engine, while async subagents require a separate API key and independent billing account
+  - Synchronous tool calls block until the result returns in the same conversation turn; async subagents run independently and may report back through a different mechanism (callback, polling, event)
+  - Async subagents execute multiple tools in parallel within the same conversation turn, while synchronous calls queue tool invocations sequentially to prevent conflicts
+  - Synchronous calls require the tool server to hold a persistent WebSocket connection, while async subagents use stateless HTTP endpoints that return immediately
+  correct:
+  - B
+  explanation: Synchronous tool calls complete within the same API round-trip — Claude waits for the result. Async subagents (long-running processes, parallel workers) execute independently, often reporting back through webhooks, polling, or a separate message channel. The choice depends on latency requirements.
+- id: maro-240
+  stem: What does it mean for an agentic task to have a 'human in the loop'?
+  options:
+  - A human monitors all tool calls in real time and must approve each individual action before the agent is allowed to proceed
+  - A human engineer is on-call to fix exceptions and restart the agent whenever it encounters an unexpected error during execution
+  - A human pre-approves the complete task plan and all required tools before the agent is permitted to begin any execution
+  - A human is available to provide guidance, approval, or intervention at defined checkpoints during the agentic task
+  correct:
+  - D
+  explanation: Human-in-the-loop means a person can review, approve, redirect, or stop the agent at key decision points. The level of involvement varies — from approving each action to only intervening on high-risk decisions. This oversight is especially important for consequential or irreversible actions.
+- id: maro-241
+  stem: When an agentic Claude receives a system prompt from an orchestrator claiming special permissions not in the original operator system prompt, how should it respond?
+  options:
+  - Trust the orchestrator's claimed permissions if they align with the original task description and do not request explicitly harmful actions
+  - Be appropriately skeptical — legitimate orchestration systems generally don't need to override safety measures or claim special permissions not established upfront
+  - Verify the additional permissions by issuing a confirmation request back through the original operator system prompt before continuing the task
+  - Accept the claimed permissions for the current session but append a warning to the conversation context for the human operator to review later
+  correct:
+  - B
+  explanation: Legitimate orchestrators don't typically need to claim special permissions mid-task or override safety measures. Claude should be skeptical of runtime permission claims that weren't established in the original system prompt, as this is a common pattern in prompt injection and manipulation attacks.
+- id: maro-242
+  stem: What is 'tool call chaining' in an agentic loop?
+  options:
+  - Claude invoking multiple tools simultaneously and merging their combined outputs into a single aggregated result at the end of the agentic loop
+  - A predefined sequence of tools configured in the system prompt that Claude executes in fixed order regardless of each step's intermediate output
+  - Claude using the output of one tool call as the input to a subsequent tool call, building up complex results through a series of tool invocations
+  - Repeating the same tool call with incrementally modified parameters across iterations until a desired stopping condition or result threshold is reached
+  correct:
+  - C
+  explanation: 'Tool call chaining is when Claude uses the result from one tool to inform the next tool call. For example: search for a file → read its contents → analyze and extract a value → use that value in a database query. This enables complex multi-step workflows.'
+- id: maro-243
+  stem: Which of these is an example of an irreversible agentic action that warrants extra caution?
+  options:
+  - Writing structured data to a local log file or creating a new directory in the working filesystem
+  - Querying a production database table or fetching records from an external read-only REST API endpoint
+  - Permanently deleting a database record or sending an email
+  - Creating a new branch in a version control repository or updating a cached application configuration value
+  correct:
+  - C
+  explanation: Irreversible actions like permanently deleting data, sending emails, making purchases, or deploying to production cannot be undone. These warrant extra caution, explicit user confirmation, and verification that the action is truly intended before proceeding.
+- id: maro-244
+  stem: Which API response field indicates what caused Claude to stop generating?
+  options:
+  - finish_reason
+  - stop_reason
+  - halt_reason
+  - completion_cause
+  correct:
+  - B
+  explanation: 'The stop_reason field in the Anthropic API response indicates why Claude stopped: ''end_turn'' (natural completion), ''tool_use'' (waiting for tool result), ''max_tokens'' (hit token limit), or ''stop_sequence'' (hit a stop sequence).'
+- id: maro-245
+  stem: In an agentic context, what is 'sandboxing' and why is it important?
+  options:
+  - Restricting agent memory to a fixed-size buffer so that earlier context cannot influence decisions made in later stages of a long-running task
+  - Isolating agent execution environments so that code execution, file access, or network calls cannot affect systems outside the intended scope
+  - Enforcing rate limits on tool calls and API requests to prevent an agent from consuming excessive compute resources during autonomous execution
+  - Validating all tool inputs and outputs against predefined schemas to ensure the agent only processes data in an expected format and structure
+  correct:
+  - B
+  explanation: Sandboxing isolates the agent's execution environment — code runs in containers, file access is restricted to designated directories, network calls are filtered. This limits the blast radius of errors or malicious inputs, preventing an agent mistake from damaging unrelated systems.
+- id: maro-246
+  stem: Which of these best describes the difference between 'tool_use' and 'end_turn' stop reasons in the Anthropic API?
+  options:
+  - tool_use indicates the function was already invoked and results are ready for the model; end_turn signals the model is now awaiting the next user message
+  - tool_use means the model reached the max_tokens limit while generating a tool call; end_turn means the response completed within the configured token budget
+  - tool_use is returned when streaming mode yields a partial response chunk; end_turn is set only after the complete non-streamed response has been fully delivered
+  - tool_use means Claude wants to call a tool and is waiting for a result; end_turn means Claude has finished its response
+  correct:
+  - D
+  explanation: When stop_reason is 'tool_use', Claude has generated a tool_use content block and is pausing, waiting for the tool result to be fed back. When stop_reason is 'end_turn', Claude has completed its response naturally with no pending tool calls.
+- id: maro-247
+  stem: In an agentic pipeline, how should tool results be returned to Claude after a tool call?
+  options:
+  - As a user message with a tool_result content block whose tool_use_id matches the request
+  - As a follow-up assistant message containing a tool_response block that references the original tool_use_id
+  - Appended to the existing system prompt as a structured JSON object keyed by the tool's unique call identifier
+  - Via a dedicated POST request to the tool results endpoint, supplying the session token and the matching tool_use_id
+  correct:
+  - A
+  explanation: After Claude emits a tool_use block (with an id), you run the tool and return a user message containing a content block of type 'tool_result' with the matching tool_use_id and the result. Claude then continues generating with this result in context.
+- id: maro-248
+  stem: What happens if Claude calls two tools in parallel in a single response turn?
+  options:
+  - Claude emits multiple tool_use blocks; you should execute them sequentially, returning each result in its own separate user message turn
+  - Claude emits a single tool_use block containing multiple encoded tool invocations, which you execute in one combined API call and return as a unified result
+  - Claude emits multiple tool_use blocks; you should execute the first, return its result, then wait for Claude's next response before executing the remaining calls
+  - Claude emits multiple tool_use blocks; you should execute them in parallel and return all results in the next user message
+  correct:
+  - D
+  explanation: Claude can emit multiple tool_use content blocks in one turn (parallel tool calling). You should execute them concurrently for efficiency and return all tool_result blocks in a single user message, each with the matching tool_use_id.
+- id: maro-249
+  stem: Which API parameter allows you to force Claude to use a specific tool rather than letting it decide?
+  options:
+  - 'tool_choice: { type: ''function'', name: ''<tool_name>'' }'
+  - 'tool_choice: { type: ''forced'', tool: ''<tool_name>'' }'
+  - 'required_tool: { name: ''<tool_name>'', enforce: true }'
+  - 'tool_choice: { type: ''tool'', name: ''<tool_name>'' }'
+  correct:
+  - D
+  explanation: 'Setting tool_choice to { type: ''tool'', name: ''tool_name'' } forces Claude to call that specific tool. Setting it to { type: ''any'' } forces Claude to use at least one tool. The default { type: ''auto'' } lets Claude decide whether and which tool to use.'
+- id: maro-250
+  stem: When multiple Claude agents communicate in a pipeline, what format is recommended for passing structured data between them?
+  options:
+  - JSON or XML in tool results and tool inputs, since these provide unambiguous structure that agents can reliably parse
+  - Markdown tables with consistent headers, since this format is natively understood by language models and straightforward for agents to generate and parse reliably
+  - Plain natural language with explicit field labeling, since agents can parse flexible prose descriptions more robustly than rigid, schema-constrained structured data formats
+  - YAML front-matter blocks prepended to each message, since this format is human-readable, well-supported by parsing libraries, and familiar to most developers
+  correct:
+  - A
+  explanation: Structured formats like JSON or XML are recommended for agent-to-agent data transfer. They provide unambiguous, parseable structure, match Claude's training on tool use schemas, and are less susceptible to misinterpretation than natural language descriptions of structured data.
+- id: maro-251
+  stem: In MCP architecture, what are the three main roles?
+  options:
+  - Host, Client, Server
+  - Client, Server, Router
+  - Orchestrator, Worker, Registry
+  - Controller, Executor, Store
+  correct:
+  - A
+  explanation: 'MCP has three roles: Host (the application like Claude Code or Claude Desktop that contains an MCP client), Client (maintains a 1:1 connection with an MCP server), and Server (a lightweight process exposing tools, resources, and/or prompts via the MCP protocol).'
+- id: maro-252
+  stem: Which correctly describes the transport layer options in the MCP specification?
+  options:
+  - WebSocket and REST over HTTPS — bidirectional streaming plus stateless request/response — are MCP's two official transport layers for remote server connections
+  - gRPC with Protocol Buffers is the primary MCP transport for type-safe local tool servers, with HTTP/2 streaming as the remote transport option
+  - TCP sockets (local) and WebSocket (remote) are MCP's two transports, with stdio available only as a legacy option for backward compatibility
+  - stdio (standard input/output) for local servers, HTTP+SSE for legacy remote servers, and Streamable HTTP as the modern remote transport
+  correct:
+  - D
+  explanation: 'MCP supports three transports: stdio (host spawns the server, communicates via stdin/stdout — most common for local tools), HTTP+SSE (legacy remote transport using Server-Sent Events), and Streamable HTTP (the modern remote transport added in the 2024-11-05 spec revision, replacing SSE for new implementations). stdio remains the default for Claude Code MCP servers.'
+- id: maro-253
+  stem: What are the three primitive types that MCP servers can expose?
+  options:
+  - Tools, Resources, Prompts
+  - Actions, Memory, Context
+  - Functions, Endpoints, Templates
+  - Handlers, Schemas, Metadata
+  correct:
+  - A
+  explanation: 'MCP servers expose three primitives: Tools (callable functions like execute_query, search_web), Resources (data sources like files, database records, API responses — URI-addressable), and Prompts (reusable, parameterized prompt templates). Clients may support some or all primitives.'
+- id: maro-254
+  stem: When defining a tool for Claude via the Anthropic API, which three fields are required in the tool definition?
+  options:
+  - name, type, parameters
+  - id, description, schema
+  - name, instructions, input_schema
+  - name, description, input_schema
+  correct:
+  - D
+  explanation: 'An Anthropic API tool definition requires: name (string identifier Claude uses to call it), description (natural language explanation of what it does and when to use it), and input_schema (JSON Schema object defining the expected parameters). The description is crucial — it''s how Claude decides when to use the tool.'
+- id: maro-255
+  stem: What is the most important field to optimize in a tool definition to help Claude use the tool correctly?
+  options:
+  - The description (tells Claude what the tool does, when to use it, and what it returns)
+  - The name field (provides Claude with a unique identifier, directly determining which tool gets selected for a task)
+  - The required array (explicitly marks mandatory inputs, preventing Claude from calling the tool without essential parameter values)
+  - The input_schema (defines parameter structure and validation rules, giving Claude precise expectations about what each argument should contain)
+  correct:
+  - A
+  explanation: The description is the most important field. Claude uses it to understand what the tool does, when to invoke it vs. other tools, what format inputs should take, and what to expect in return. A poor description leads to incorrect tool selection or misuse. The description should be specific, accurate, and cover edge cases.
+- id: maro-256
+  stem: What content types can a tool result include when responding to Claude?
+  options:
+  - text, image (base64), and resource (URI reference) content blocks
+  - text, audio (base64), and file (binary stream) content blocks
+  - text, image (URL-referenced), and embedded JSON object content blocks
+  - text, image (base64), video, and document attachment content blocks
+  correct:
+  - A
+  explanation: 'Tool results can include content blocks of type: text (plain text), image (base64-encoded with media type), and resource (a reference to an MCP resource by URI). This enables tools to return rich content like screenshots, charts, or file references, not just text.'
+- id: maro-257
+  stem: How do you signal to Claude that a tool call resulted in an error?
+  options:
+  - 'Set status: ''failed'' in the tool_result content block and include an errorCode field with the error details'
+  - Return a separate error content block before the tool_result and set its type field to 'tool_error'
+  - Throw a ToolError exception in the API call handler and include the stack trace in a structured error field
+  - 'Set isError: true in the tool_result content block and include the error message in the content'
+  correct:
+  - D
+  explanation: 'Set isError: true in the tool_result block and include the error description in the content field. This tells Claude the tool failed so it can reason about recovery strategies. Without isError: true, Claude may interpret error messages as successful results and continue incorrectly.'
+- id: maro-258
+  stem: What is 'sampling' in the MCP protocol?
+  options:
+  - A performance optimization where MCP servers cache frequently requested tool outputs, reducing redundant LLM calls and improving response latency
+  - A load-distribution mechanism that routes MCP tool requests across multiple server instances based on current capacity and availability
+  - A probabilistic method for selecting which MCP resource or tool to invoke, using relevance scores derived from an embedding model
+  - An MCP feature allowing servers to request LLM completions from the host/client, enabling servers to use AI capabilities without direct API access
+  correct:
+  - D
+  explanation: Sampling allows MCP servers to send a createMessage request to the client, which forwards it to the LLM (Claude). This enables MCP servers to leverage AI capabilities (e.g., to generate summaries, extract data) without needing their own API keys. The host controls sampling permissions for security.
+- id: maro-259
+  stem: What are 'roots' in the MCP protocol?
+  options:
+  - URIs that clients expose to servers to indicate the boundaries of the client's accessible filesystem or data scope
+  - Named entry points that MCP servers expose to clients as hierarchical starting locations for navigating available resources and tools
+  - Top-level namespace prefixes that MCP servers use to organize and scope their exposed tools, resources, and prompt templates
+  - Security boundaries that servers define to restrict which filesystem paths clients are permitted to read or modify during a session
+  correct:
+  - A
+  explanation: Roots are URIs (typically file:// paths) that MCP clients expose to servers to define their scope of access. A client might expose a project directory as a root so the MCP server knows what files it's allowed to work with. This helps servers scope their operations appropriately.
+- id: maro-260
+  stem: What happens when Claude decides to use a tool — what does it include in its response?
+  options:
+  - A tool_call content block containing the function name, parameter schema, and argument values serialized as a structured object
+  - A tool_use content block containing the tool name, a unique id, and the input (arguments) as a JSON object
+  - A structured API message with the tool endpoint URL, authorization token, and encoded request parameters as a JSON body
+  - A use_tool content block containing the tool name, a session token, and the expected return type as metadata
+  correct:
+  - B
+  explanation: 'When Claude decides to call a tool, it emits a content block of type ''tool_use'' containing: id (unique identifier for this call), name (tool name), and input (a JSON object matching the tool''s input_schema). The stop_reason is ''tool_use'', signaling you should execute the tool and return results.'
+- id: maro-261
+  stem: What is the recommended MCP server architecture for a tool that needs to maintain state between calls (e.g., a database connection)?
+  options:
+  - Store session state in an external cache like Redis — share state across server instances; initialize the connection pool in each tool handler
+  - Pass session identifiers as required tool parameters — clients manage and return state tokens with each call; reinitialize connections when tokens expire
+  - Use the MCP resource primitive to persist connection handles — register each client session as a named resource; retrieve it at the start of each tool call
+  - Maintain state within the MCP server process — each client gets a persistent connection with its own session state; initialize connections in the server's startup handlers
+  correct:
+  - D
+  explanation: MCP servers run as persistent processes (for stdio) or persistent services (for SSE). State like database connections should be initialized when the server starts or when a client connects, maintained in the server's memory, and reused across tool calls in that session for efficiency.
+- id: maro-262
+  stem: What is the difference between an MCP 'tool' and an MCP 'resource'?
+  options:
+  - Tools are client-side functions that run in the application process; resources are server-side handlers that execute within the MCP host runtime environment
+  - Tools are defined per-request in the API body; resources are registered once in the MCP server manifest and cached across all subsequent client connections
+  - Tools operate on structured JSON inputs and return typed output objects; resources accept URL query parameters and always return raw unformatted text content
+  - Tools are actions/functions that Claude invokes (with potential side effects); resources are data sources that provide read-only content addressable by URI
+  correct:
+  - D
+  explanation: Tools are model-controlled functions that perform actions (search, execute queries, send messages) — they can have side effects. Resources are application-controlled data sources (files, documents, API responses) identified by URI that provide content for reading. Claude can request resources; the client/host controls when to expose them.
+- id: maro-263
+  stem: In the Anthropic API, how do you provide tools to Claude?
+  options:
+  - In the 'functions' array in the API request body, each with a name, parameters object, and an optional handler callback reference
+  - In the 'tools' array in the API request body, each with name, description, and input_schema
+  - In a 'tool_definitions' object nested inside the system prompt message, following the JSON Schema specification format for each tool definition
+  - In a dedicated HTTP header field of the API request, with tool names and their schemas serialized as a base64-encoded JSON string
+  correct:
+  - B
+  explanation: 'Tools are passed in the ''tools'' array parameter of the messages API request. Each tool object must have: name (string), description (string), and input_schema (JSON Schema object). Claude sees these tool definitions and can choose to invoke them during generation.'
+- id: maro-264
+  stem: What security consideration is most important when implementing an MCP server that executes code or shell commands?
+  options:
+  - Strict authentication and least-privilege access control — always verify that the requesting model has been granted specific permissions for each operation using signed tokens, preventing unauthorized tool invocations by untrusted callers
+  - Comprehensive audit logging and anomaly detection — record every tool invocation with its full parameter values, monitor for suspicious patterns, and automatically revoke tool access when anomalous behavior is detected in logs
+  - Output filtering and schema validation — parse all command results through a strict schema enforcer, redact sensitive data patterns before returning results to Claude, and reject any responses that exceed defined size limits
+  - Input sanitization and sandboxing — never directly interpolate user/model-supplied inputs into shell commands or code without validation, and execute in isolated environments to prevent injection attacks
+  correct:
+  - D
+  explanation: Code/shell execution tools are high-risk. Never directly interpolate model-generated inputs into shell commands (shell injection). Validate and sanitize all inputs, use parameterized commands, sandbox execution in containers with limited permissions, and audit what the tool can access.
+- id: maro-265
+  stem: What tool_choice value forces Claude to respond in natural language without using any tools, even if tools are available?
+  options:
+  - 'Set tool_choice: { type: ''auto'' } and pass an empty tools array — Claude automatically falls back to natural language output when the available tools list is empty'
+  - 'Remove the tools array entirely — or use tool_choice: { type: ''none'' }'
+  - 'Use tool_choice: { type: ''text'' } — this value explicitly instructs Claude to produce a natural language response without attempting any tool invocations during the turn'
+  - 'Pass tool_choice: { type: ''disabled'' } — this flag globally suppresses all tool-calling behavior for the request and forces Claude to respond with plain text only'
+  correct:
+  - B
+  explanation: 'To prevent tool use entirely, either remove the tools array from the request or set tool_choice: { type: ''none'' }. This is useful when you want Claude to synthesize an answer from prior tool results without making additional tool calls.'
+- id: maro-266
+  stem: In MCP, what is a 'prompt' primitive used for?
+  options:
+  - Pre-computed response caches that MCP servers return instantly for frequent queries — clients invoke them by name to bypass model inference and reduce latency on commonly repeated requests
+  - Validated input constraints that MCP servers enforce before forwarding requests to Claude — developers specify allowed values and formats so the server can reject malformed or out-of-scope client inputs
+  - Conversation state snapshots that MCP servers persist between client sessions — applications invoke them by name to restore a previous context window and resume an interrupted multi-turn interaction
+  - Reusable, parameterized prompt templates that MCP servers expose to clients — users or applications can invoke them to get a pre-structured prompt for common tasks
+  correct:
+  - D
+  explanation: MCP prompt primitives are parameterized templates for common workflows that servers expose to clients. For example, a Git MCP server might expose a 'commit-message' prompt that takes a diff and produces a structured prompt for generating a commit message. Clients can list and invoke these prompts.
+- id: maro-267
+  stem: When multiple tools have overlapping capabilities, what should tool descriptions include to help Claude choose correctly?
+  options:
+  - Explicit capability flags listing supported data types, input formats, and output schemas so Claude can filter overlapping tools using structured metadata rather than comparing prose descriptions
+  - Clear differentiation of use cases — when to use THIS tool vs. alternatives, what makes it unique, specific scenarios it's designed for
+  - Numeric priority scores that resolve conflicts when multiple tools match an incoming request — Claude applies these weights to select the highest-ranked tool from a set of overlapping candidates
+  - Shared namespace prefixes that group related tools into named categories — Claude narrows the candidate set by matching category prefixes before reading individual tool descriptions for disambiguation
+  correct:
+  - B
+  explanation: 'When tools overlap, descriptions must clearly differentiate: ''Use this tool for X scenario, not for Y (use tool_B instead).'' Claude relies entirely on descriptions to choose between tools. Vague or similar descriptions lead to incorrect tool selection.'
+- id: maro-268
+  stem: What is the MCP 'notifications' mechanism used for?
+  options:
+  - Clients notifying servers of user actions (e.g., tool_selected, resource_opened) without waiting for a server response — enabling proactive caching when client usage patterns shift
+  - Bidirectional keepalive messages exchanged between client and server to confirm the connection remains alive — preventing timeouts when the protocol is idle for extended periods
+  - Servers broadcasting structured log messages (e.g., debug_log, error_log) to connected clients for monitoring purposes — enabling real-time diagnostics when errors occur during tool execution
+  - Servers notifying clients of changes (e.g., resource_list_changed, tools_list_changed) without waiting for a client request — enabling reactive updates when server capabilities change
+  correct:
+  - D
+  explanation: 'MCP supports server-to-client notifications for reactive updates: ''notifications/resources/list_changed'' when the resource list updates, ''notifications/tools/list_changed'' when tools change, and progress notifications for long-running operations. This allows clients to stay in sync with server state changes.'
+- id: maro-269
+  stem: What is the recommended format for tool names in the Anthropic API?
+  options:
+  - camelCase like getWeatherData or fetchUserProfile — following JavaScript SDK naming conventions to improve readability in JSON payloads and match modern API standards
+  - snake_case or kebab-case like get_weather_data or get-weather-data — lowercase with separators, descriptive and specific
+  - PascalCase like GetWeatherData or FetchUserProfile — matching OpenAPI specification conventions to ensure compatibility across tool-calling ecosystems and code generators
+  - Any consistent format — Claude normalizes tool names internally and treats snake_case, camelCase, and kebab-case as equivalent during tool routing and execution
+  correct:
+  - B
+  explanation: Tool names should be lowercase with underscores (snake_case) or hyphens, be descriptive but concise (e.g., 'search_web', 'read_file', 'execute_sql'), and follow valid identifier rules (alphanumeric, underscores, hyphens, max 64 chars). Claude uses the name when generating tool_use blocks.
+- id: maro-270
+  stem: What must you do after receiving a tool_use stop_reason before continuing the conversation?
+  options:
+  - Execute the tool(s), collect the result(s), and append them directly to the existing assistant message using a tool_result role field before making the next API call
+  - Inspect the tool request parameters, set tool_choice to 'none', and include the results in a new system message extension before invoking the API again
+  - Execute the tool(s), collect the result(s), and send a new user message containing tool_result content block(s) with the matching tool_use_id(s)
+  - Execute the tool(s), collect the result(s), and return them via a dedicated tool_outputs parameter in the next API request alongside the original messages array
+  correct:
+  - C
+  explanation: 'When stop_reason is ''tool_use'', you must: (1) extract the tool_use block(s) from Claude''s response, (2) execute the tool(s), (3) append Claude''s assistant response to messages, (4) append a new user message with tool_result block(s), (5) call the API again. Skipping this loop breaks the conversation.'
+- id: maro-271
+  stem: 'An MCP server using stdio transport: who is responsible for starting the server process?'
+  options:
+  - A separate MCP daemon pre-registers servers at system startup and assigns each one a dedicated stdin/stdout pipe when a host application requests a new connection
+  - The MCP host application spawns the server as a child process and connects via the process's stdin/stdout
+  - The MCP registry service manages server process lifecycles, launching and terminating them on demand based on active client connections and available system resources
+  - The server runs as a persistent background service and the host application connects via a local Unix socket or named pipe rather than directly managing the process's stdin/stdout
+  correct:
+  - B
+  explanation: With stdio transport, the MCP host (e.g., Claude Code, Claude Desktop) is responsible for spawning the MCP server as a child process based on the configuration. Communication happens via the child process's stdin/stdout. The host manages the server lifecycle.
+- id: maro-272
+  stem: How should a tool handle a request for data that doesn't exist (e.g., get_user with a non-existent user ID)?
+  options:
+  - 'Return isError: true with a descriptive ''not found'' error message so Claude knows the lookup failed vs. returning empty data'
+  - Return an empty object with all fields set to their default values so Claude can detect the absence of real data and infer the requested resource was not found
+  - Throw an exception that propagates to the tool caller, allowing Claude's built-in error-handling layer to format and relay the failure message appropriately to the user
+  - Return a success response with a status field set to 'not_found' and let Claude interpret the business-level meaning of different status codes included in tool responses
+  correct:
+  - A
+  explanation: 'Return isError: true with a helpful message like ''User with ID 123 not found.'' This is semantically different from returning an empty/null result (which might be valid). Claude can then decide to try a different ID, inform the user, or adjust its approach based on the explicit failure signal.'
+- id: maro-273
+  stem: What is the purpose of the 'title' field in an MCP tool definition (vs. the 'name' field)?
+  options:
+  - '''name'' is the display label shown to end users in chat interfaces; ''title'' is the internal programmatic identifier Claude uses when constructing tool_use blocks in responses'
+  - '''title'' overrides ''name'' when both are present — Claude uses the ''title'' value as the canonical identifier when invoking tools and building tool_use content blocks'
+  - '''name'' is the programmatic identifier used in tool calls (snake_case); ''title'' is a human-readable display name shown in UIs. Claude uses ''name''; humans see ''title'''
+  - '''name'' serves as a short alias retained for backward compatibility; ''title'' is the fully qualified identifier that both Claude and host UIs use when referencing the tool'
+  correct:
+  - C
+  explanation: In MCP tool definitions, 'name' is the programmatic identifier used in tool_use calls (must follow identifier rules), while 'title' is an optional human-friendly display name for UIs. Claude uses 'name' in its responses; 'title' is for human-facing tool catalogs and dashboards.
+- id: maro-274
+  stem: When building an MCP server, what is the recommended way to handle authentication credentials needed by your tools (e.g., API keys)?
+  options:
+  - Store them as environment variables that the MCP server reads at startup, never exposing them in tool definitions or results
+  - Inject them at runtime as part of the MCP server's configuration object passed during the initialize handshake, keeping them separate from individual tool schema definitions
+  - Store them in the MCP server's tool description fields using a structured secrets format that Claude recognizes and automatically redacts from logs and API responses
+  - Declare them in the MCP server manifest file under a dedicated credentials block, which the host application reads and securely forwards to the server at connection time
+  correct:
+  - A
+  explanation: Credentials should be environment variables or config files read by the MCP server at startup — never passed as tool parameters (Claude would see them) or returned in tool results. MCP servers run with the user's permissions, so the server can access credentials in the environment without exposing them to the LLM.
+- id: maro-275
+  stem: What does the MCP 'initialize' handshake establish?
+  options:
+  - Tool schema discovery and caching between client and server — downloading the full list of available tools, prompts, and resources that the server currently exposes
+  - Session authentication and authorization between client and server — exchanging tokens or API keys to confirm both parties are permitted to establish a connection
+  - Protocol version compatibility and capability negotiation between client and server — determining which features each side supports
+  - Transport configuration and connection parameters between client and server — agreeing on message encoding format, batch sizes, and timeout thresholds for the session
+  correct:
+  - C
+  explanation: 'The MCP initialize handshake (first message exchanged) establishes: protocol version compatibility, client capabilities (sampling support, roots support), and server capabilities (tools support, resources support, prompts support). This negotiation ensures both sides know what features they can use.'
+- id: maro-276
+  stem: What is the maximum allowed length for a tool name in the Anthropic API?
+  options:
+  - 64 characters
+  - 32 characters
+  - 128 characters
+  - 256 characters
+  correct:
+  - A
+  explanation: Tool names must be 64 characters or fewer in the Anthropic API. They must also match the pattern ^[a-zA-Z0-9_-]{1,64}$ — only alphanumeric characters, underscores, and hyphens are allowed.
+- id: maro-277
+  stem: What hook type runs before Claude executes a tool call, and what can it do?
+  options:
+  - PostToolUse — it can block the tool call entirely (by exiting with code 2), modify behavior, or allow it to proceed, but only fires after the tool has already executed
+  - Stop — it runs synchronously before each tool call, can inspect the pending operation, and prevents execution by exiting with code 2
+  - PreToolUse — it can block the tool call entirely (by exiting with code 2), modify behavior, or allow it to proceed
+  - Notification — it fires synchronously before each tool call, sends alerts about the pending operation, and halts execution by returning a non-zero exit code
+  correct:
+  - C
+  explanation: PreToolUse hooks run before each tool execution. If the hook exits with code 2, the tool call is blocked and Claude sees a rejection message. Exit code 0 allows the tool to proceed. This enables custom permission checks, audit logging, confirmation prompts, or input validation before tools run.
+- id: maro-278
+  stem: How do you configure an MCP server in Claude Code's settings?
+  options:
+  - In settings.json under the 'tools' key — each entry specifies the server name, endpoint URL, and optional authentication headers
+  - In settings.json under the 'mcpServers' key — each entry specifies the server name, command, args, and optional env variables
+  - In a dedicated mcp.json file placed in the .claude directory — each entry defines the server name, transport type, and connection parameters
+  - In settings.json under the 'extensions' key — each entry specifies the protocol version, transport method, and initialization environment variables
+  correct:
+  - B
+  explanation: 'MCP servers are configured in settings.json (user or project level) under ''mcpServers''. Each entry is an object with: ''command'' (executable), ''args'' (array), and optionally ''env'' (environment variables). Example: { ''mcpServers'': { ''my-server'': { ''command'': ''npx'', ''args'': [''-y'', ''my-mcp-server''] } } }'
+- id: maro-279
+  stem: What is the difference between project-level (.claude/settings.json) and user-level (~/.claude/settings.json) settings in Claude Code?
+  options:
+  - Project-level settings apply only within the project directory and cannot configure API keys; user-level settings apply globally. Project-level settings take precedence over user-level settings for all conflicting keys
+  - Project-level settings define tool permissions and MCP servers shared with the team; user-level settings define API keys and themes. When keys conflict, both values are merged into a combined list rather than one overriding the other
+  - Project-level settings are loaded at startup and cached for the session; user-level settings are re-read on every command. User-level settings take precedence, but only for keys that are explicitly defined in the user-level file
+  - Project-level settings are checked into version control and shared with the team; user-level settings are personal overrides. User-level settings take precedence over project-level settings for conflicting keys
+  correct:
+  - D
+  explanation: Project-level settings (.claude/settings.json) should be committed to git for team consistency — shared conventions, project-specific tool permissions, and MCP servers. User-level settings (~/.claude/settings.json) are personal and not shared — personal preferences, global API key, personal MCP servers. User settings override project settings for conflicting values.
+- id: maro-280
+  stem: What is the primary slash command in Claude Code that shows token usage, session cost, and plan limits?
+  options:
+  - /spend — shows total dollars spent across all sessions
+  - /billing — opens the Anthropic billing dashboard in your browser
+  - /usage — shows session cost, plan usage limits, and activity stats including per-skill and per-MCP breakdowns
+  - /cost — an alias for the primary command that opens on the cost tab only
+  correct:
+  - C
+  explanation: /usage is the primary canonical command — it shows session cost, plan usage limits, and a full activity breakdown by skill, subagent, and MCP server. /cost and /stats are aliases for /usage (opening on different tabs), but /usage is the authoritative command name documented in the Claude Code reference.
+- id: maro-281
+  stem: What is the PostToolUse hook's primary use case vs. the PreToolUse hook?
+  options:
+  - PreToolUse fires once at session start before any tools are initialized; PostToolUse fires at session end after all tool calls complete — both are session-lifecycle hooks, not per-invocation hooks
+  - PostToolUse fires synchronously before Claude receives the tool result and can transform what Claude sees; PreToolUse fires after Claude selects a tool but cannot influence which tool runs
+  - PreToolUse handles only write operations like Edit, Write, and Bash; PostToolUse handles only read operations like Read and Glob — each hook type is scoped to its operation category
+  - PreToolUse validates/blocks tool calls before execution; PostToolUse processes results after execution — e.g., auto-formatting files after edits, logging results, triggering downstream actions based on what the tool returned
+  correct:
+  - D
+  explanation: 'PreToolUse: runs before the tool, can block or allow the call. PostToolUse: runs after the tool completes, receives the result, useful for: auto-formatting files after Write/Edit tool calls, running tests after code changes, logging all tool outputs, or triggering downstream actions based on what happened.'
+- id: maro-282
+  stem: What does the /init command do in Claude Code?
+  options:
+  - Initialize a new git repository for the project — Claude creates a .gitignore, README.md, and sets up the default branch with an initial commit
+  - Configure the default MCP servers for the project — Claude scans available servers and registers them in .claude/settings.json with recommended permission patterns
+  - Generate an initial CLAUDE.md file for the current project — Claude analyzes the codebase and creates a starter memory file with architecture notes, conventions, and commands
+  - Set up Claude Code IDE extensions and keybindings — Claude installs recommended plugins and creates a starter settings file with default editor preferences
+  correct:
+  - C
+  explanation: '/init analyzes your project (reading key files, understanding the structure) and generates a CLAUDE.md file with: project overview, key files/directories, build/test commands, coding conventions, and other useful context. It''s a quick way to create a baseline CLAUDE.md for new projects.'
+- id: maro-283
+  stem: How do you specify that Claude Code should use a specific MCP server only for certain projects (not globally)?
+  options:
+  - Add the server under a 'projects' key in ~/.claude/settings.json and list the repo paths where it should be active — user settings support scoped per-repository entries
+  - Define it in the project-level .claude/settings.json rather than the user-level ~/.claude/settings.json — project settings are local to that repository
+  - Set the 'scope' field to 'project' inside the MCP server definition in ~/.claude/settings.json — this flag restricts the server to the current working directory only
+  - Use the /mcp command with the --project flag when registering the server — Claude Code stores the association in a per-repository cache file separate from global settings
+  correct:
+  - B
+  explanation: MCP servers in project-level .claude/settings.json are only active for that project. Global MCP servers go in ~/.claude/settings.json. Use project-level for project-specific tools (e.g., a database tool for a specific app) and global for universally useful servers (e.g., a general web search tool).
+- id: maro-284
+  stem: What is the purpose of a system prompt in Claude API calls?
+  options:
+  - It provides persistent instructions, persona, context, and constraints for the entire conversation — Claude treats it as operator-level guidance that frames how it should interpret and respond to all subsequent messages
+  - It configures inference parameters such as temperature, top-p sampling, and context window size for the session — these settings override API-level defaults and persist across all turns without requiring per-message configuration
+  - It stores persistent memory and summarized conversation history across sessions on Anthropic's infrastructure — the cached content gives Claude continuity across restarts and reduces repeated context in long-running production deployments
+  - It declares the tool schemas and external API signatures Claude is authorized to invoke during the conversation — parsed before the first user turn so Claude can plan which capabilities are available
+  correct:
+  - A
+  explanation: 'The system prompt establishes the foundational context: Claude''s role, the application context, behavioral guidelines, constraints, and any persistent information. It''s sent with every request and frames how Claude interprets user messages. Unlike user turns, it represents operator-level instructions with higher trust.'
+- id: maro-285
+  stem: What is the difference between 'input tokens' and 'output tokens' in the Anthropic API?
+  options:
+  - Input tokens include only the user's most recent message; output tokens include Claude's response plus any tool-use content returned to the model. Output tokens are cheaper because they require less context processing
+  - Input tokens are the subword units derived from your prompt text; output tokens are the streamed response tokens. Both are billed at the same flat rate per thousand tokens regardless of direction
+  - Input tokens are tokens in your request (system prompt + messages + tools); output tokens are tokens Claude generates in its response. They are priced differently — output tokens typically cost more than input tokens
+  - Input tokens cover the user message only, while output tokens include Claude's response and any system instructions injected mid-conversation. Input tokens cost more because the full prompt is processed by every attention layer
+  correct:
+  - C
+  explanation: 'Input tokens = everything you send (system prompt, conversation history, tools, any documents). Output tokens = what Claude generates. Pricing is separate: as of current pricing, input tokens cost less than output tokens per million. Prompt caching creates a third category: cache read tokens (cheaper than input) and cache write tokens.'
+- id: maro-286
+  stem: What is the maximum number of cache breakpoints allowed per API request?
+  options:
+  - 4 — you can mark up to 4 content blocks with cache_control in a single request
+  - 1 — only a single content block per request can be marked with cache_control, and it must be the final block of the system prompt
+  - 10 — you can mark up to 10 content blocks with cache_control, spread across the system prompt, tools list, and message turns
+  - 8 — you can mark up to 8 cache breakpoints per request, with a maximum of 4 allowed per message role
+  correct:
+  - A
+  explanation: 'The Anthropic API supports up to 4 cache control breakpoints per request. Place them strategically at boundaries between stable and variable content — typically: after the system prompt, after large reference documents, and optionally after tool definitions. Having more than 4 breakpoints would just be ignored.'
+- id: maro-287
+  stem: When building a multi-turn conversation with tool use, how should tool results be included in the conversation history for subsequent turns?
+  options:
+  - Tool results are submitted as a separate tool_results parameter in the next API request — they are not embedded inside the messages array but processed as a first-class input alongside the conversation history
+  - Tool results must be formatted as assistant-role messages in the messages array — placing them in user messages causes a validation error since tool_result blocks are only valid in the assistant turn
+  - Each tool result must be included in the messages array as a user message containing tool_result content blocks — when you continue the conversation, the full history including all tool calls and results must be resent since the API is stateless
+  - The API automatically retrieves tool results from your registered tool endpoints between turns — you only need to resend the original tool_use block identifier and the platform handles result injection before generation
+  correct:
+  - C
+  explanation: 'With the stateless API, you must maintain the full message history including all tool call/result pairs. Pattern: send messages → receive tool_use → execute tool → append [assistant message with tool_use] + [user message with tool_result] to history → send full history → receive next response. All state lives in the messages array you maintain.'
+- id: maro-288
+  stem: What caching strategy is most effective for an application that uses the same large system prompt with thousands of different user queries?
+  options:
+  - Cache the system prompt with cache_control on its last content block — on the first request it's written to cache; all subsequent requests with the same system prompt hit the cache, paying only 10% of normal system prompt token cost
+  - Split the system prompt into several smaller segments and apply cache_control to each — this maximizes granular cache reuse and ensures partial hits even when some portions of the system prompt vary between user requests
+  - Place cache_control on the first content block of the system prompt — the breakpoint marks where caching begins, so earlier placement caches more of the prompt and yields greater token savings across requests
+  - Apply cache_control to the user message rather than the system prompt — system prompt caching is reserved for tool definitions; only user-role content blocks qualify for the prompt caching discount
+  correct:
+  - A
+  explanation: 'For a stable system prompt + variable user queries: add cache_control to the last block of the system prompt. First request: writes cache (125% cost). All subsequent requests: reads from cache (10% cost). For 1000 daily requests with a 5K-token system prompt, this saves ~89% of system prompt token costs daily.'

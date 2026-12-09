@@ -1,0 +1,335 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 6
+questions:
+  - id: "g-d6-001"
+    stem: "A long prompt contains a critical output rule in the middle of 40 pages of reference text, and the model often misses it. Where should the rule be placed?"
+    options:
+      - "Inside a footnote that is repeated on every page of the reference text."
+      - "In the exact middle, so that it sits between both halves of the text."
+      - "At the beginning or end of the window, where attention concentrates."
+      - "Anywhere, since position has no effect on how the model reads it."
+    correct: [C]
+    explanation: "Attention concentrates at the edges of the window, so critical instructions and key facts go at the beginning or end."
+    why_not:
+      A: "Repeating it in footnotes buries it inside the bulk of the text."
+      B: "Critical facts mid-context is a named anti-pattern."
+      D: "Position matters, as attention is strongest at the edges."
+    source: "Chapter 6.1 Context in long-running sessions"
+
+  - id: "g-d6-002"
+    stem: "In a long session, an agent's context holds old tool results and dead-end explorations, and it now follows the original task instructions poorly. How does the guide describe these two problems?"
+    options:
+      - "Bloat is the model losing instructions, and drift is stale accumulated content."
+      - "Bloat is stale content piling up; drift is losing the original instructions."
+      - "Both terms mean the same thing, so a single fix always covers them."
+      - "Bloat applies only to output length, and drift applies only to input length."
+    correct: [B]
+    explanation: "Bloat and drift are different problems. Bloat is accumulated stale content such as old tool results; drift is the model losing the original instructions under that weight."
+    why_not:
+      A: "The definitions are swapped."
+      C: "The guide treats them as different problems with different remedies."
+      D: "Neither term is about output versus input length."
+    source: "Chapter 6.1 Context in long-running sessions"
+
+  - id: "g-d6-003"
+    stem: "A session is full of stale tool results, and the original instructions are no longer followed. Which pairing of remedy and purpose is correct?"
+    options:
+      - "Compaction clears old tool results, and pruning rewrites instructions at the end."
+      - "Pruning clears stale results; compaction summarizes and keeps instructions."
+      - "Pruning and compaction both add new content to the end of the window."
+      - "Pruning summarizes earlier history, and compaction deletes the system prompt."
+    correct: [B]
+    explanation: "Pruning (context editing that clears old tool results) removes stale content. Compaction summarizes earlier history into a shorter form that keeps the instructions."
+    why_not:
+      A: "The roles of the two remedies are reversed."
+      C: "Neither adds content; both reduce what the context carries."
+      D: "The roles are reversed, and compaction keeps instructions rather than deleting them."
+    source: "Chapter 6.1 Context in long-running sessions"
+
+  - id: "g-d6-004"
+    stem: "An orchestrator must analyze 30 long reports, and reading them all fills its context. What technique keeps the orchestrator's context small?"
+    options:
+      - "Paste all 30 reports at the end of the context so they are read last."
+      - "Raise the effort level, so the model keeps more of the reports in mind."
+      - "Remove the system prompt to leave more room for the report text."
+      - "Delegate reading-heavy subtasks to subagents, which return only reports."
+    correct: [D]
+    explanation: "Subagents isolate context: delegate a reading-heavy subtask, and only its report comes back."
+    why_not:
+      A: "Putting the text last still fills the window with all reports."
+      B: "Effort controls reasoning and does not shrink context use."
+      C: "Removing the system prompt loses the instructions that guide the work."
+    source: "Chapter 6.1 Context in long-running sessions"
+
+  - id: "g-d6-005"
+    stem: "A team's task has changed completely, and the existing session history is mostly noise from earlier work. What is the best move?"
+    options:
+      - "Continue in the same session, adding the new task at the end."
+      - "Start a fresh session, carrying forward a summary of decisions."
+      - "Compact the session so that the noise is shortened but kept."
+      - "Add examples of the new task to the system prompt of the old session."
+    correct: [B]
+    explanation: "Start a fresh session when the history is mostly noise or the task has changed, carrying a summary of decisions forward."
+    why_not:
+      A: "The noise would keep weighing on the new task."
+      C: "Compaction preserves history that is no longer relevant."
+      D: "Examples do not remove the noisy history."
+    source: "Chapter 6.1 Context in long-running sessions"
+
+  - id: "g-d6-006"
+    stem: "A code-review prompt says 'be careful with security issues', yet the model misses SQL injection in tests. Which revision follows the guide?"
+    options:
+      - "Write 'be extremely careful' in capital letters at the end of the prompt."
+      - "Name what to flag, such as SQL injection and authentication bypass."
+      - "Move to a higher tier without changing the prompt at all."
+      - "Remove the security sentence and trust the model's default behavior."
+    correct: [B]
+    explanation: "Instruction clarity matters: 'Flag SQL injection and authentication bypass' is testable; 'be careful' is not."
+    why_not:
+      A: "Emphasis does not make an instruction testable."
+      C: "A tier change is a costly fix for a vague instruction."
+      D: "Removing the instruction leaves the gap unchanged."
+    source: "Chapter 6.2 Revising a prompt against evaluations"
+
+  - id: "g-d6-007"
+    stem: "A prompt template mixes standing rules and the per-request document into one long user message. Where does the guide place each?"
+    options:
+      - "Both in the user turn, so that nothing differs between requests."
+      - "Per-request material in the system prompt, and standing rules in the user turn."
+      - "Both in a tool description, so that the model reads them with the schema."
+      - "Standing rules in the system prompt, per-request material in the user turn."
+    correct: [D]
+    explanation: "Placement: standing rules in the system prompt, the per-request material in the user turn."
+    why_not:
+      A: "Standing rules belong in the operator's channel, the system prompt."
+      B: "This reverses the guide's placement."
+      C: "Tool descriptions describe tools, not standing prompt rules."
+    source: "Chapter 6.2 Revising a prompt against evaluations"
+
+  - id: "g-d6-008"
+    stem: "A prompt must produce a hard-to-describe judgment, and the zero-shot version is inconsistent. Select TWO example practices that the guide recommends."
+    options:
+      - "Add dozens of examples, so that the model can memorize every case."
+      - "Use only examples where the correct answer is to flag the item."
+      - "Start with zero-shot, then add one or a few examples (2-4)."
+      - "Place the examples in a separate request, so they stay hidden from the model."
+      - "Include a correct rejection, so the model learns what to leave alone."
+    correct: [C, E]
+    explanation: "Zero-shot first; add one or a few examples (2-4) when format or judgment is hard to describe, ideally including a correct rejection."
+    why_not:
+      A: "The guide recommends 2-4 examples, not dozens."
+      B: "Without a rejection, the model does not learn what to leave alone."
+      D: "Examples only help when they are in the prompt the model sees."
+    source: "Chapter 6.2 Revising a prompt against evaluations"
+
+  - id: "g-d6-009"
+    stem: "A prompt revision fixes the failing case in the regression evaluation. What should happen before shipping it?"
+    options:
+      - "Ship it right away, because the target case now passes."
+      - "Delete the cases that fail after the revision, as they are now outdated."
+      - "Run only the cases that failed before, to save time and cost."
+      - "Re-run the full suite, to close the gap and keep earlier passes intact."
+    correct: [D]
+    explanation: "Re-run the full suite: the goal is to close the gap and keep it closed, without breaking the cases that already passed."
+    why_not:
+      A: "A fix may break cases that passed before."
+      B: "Deleting failing cases hides regressions."
+      C: "Re-running only failures cannot detect new regressions."
+    source: "Chapter 6.2 Revising a prompt against evaluations"
+
+  - id: "g-d6-010"
+    stem: "A team needs every extraction response to match a JSON schema. Which API mechanism constrains the response?"
+    options:
+      - "Prefilling the assistant turn with an opening brace to start the JSON object."
+      - "Asking for JSON in capital letters at the end of the prompt, with an example."
+      - "Structured outputs via `output_config.format` or `client.messages.parse()`."
+      - "Setting `temperature` to 0 so that the format never varies between calls."
+    correct: [C]
+    explanation: "Constrain the response to a schema with structured outputs (`output_config.format`, or `client.messages.parse()` in the SDKs)."
+    why_not:
+      A: "Prefill is gone on current models and returns a 400."
+      B: "A shouted instruction does not enforce a schema."
+      D: "Newest models reject `temperature`, and it does not enforce structure."
+    source: "Chapter 6.3 Structured output and defensive parsing"
+
+  - id: "g-d6-011"
+    stem: "A tool's arguments must match its schema exactly, or downstream code breaks. Which setting does the guide give for this?"
+    options:
+      - "`defer_loading` on the tool."
+      - "`strict: true` on the tool."
+      - "`cache_control` on the tool."
+      - "`citations: {\"enabled\": true}` on the tool."
+    correct: [B]
+    explanation: "Set `strict: true` on tools whose arguments must match their schema."
+    why_not:
+      A: "`defer_loading` keeps definitions out of context for large tool sets."
+      C: "`cache_control` marks a cache breakpoint."
+      D: "`citations` is a setting on document blocks."
+    source: "Chapter 6.3 Structured output and defensive parsing"
+
+  - id: "g-d6-012"
+    stem: "An extraction service uses a regular expression over the raw response text to pull out JSON. It breaks on truncated and refused responses. What is the better design?"
+    options:
+      - "Check `stop_reason`, parse with a real JSON parser, validate the schema."
+      - "Make the regular expression more flexible so that it matches partial JSON."
+      - "Ask the model to return fewer fields, so the regular expression stays simple."
+      - "Strip every non-alphabetic character before applying the regular expression."
+    correct: [A]
+    explanation: "Parse defensively: check `stop_reason`, use a real JSON parser, validate against the schema, and handle the free-text fallback. Regex over raw response text is the tested anti-pattern."
+    why_not:
+      B: "A looser pattern still hides truncation and refusal."
+      C: "Fewer fields do not address the fragility of regex parsing."
+      D: "Stripping characters would damage valid JSON."
+    source: "Chapter 6.3 Structured output and defensive parsing"
+
+  - id: "g-d6-013"
+    stem: "A legacy integration prefills the final assistant turn to force a JSON opening, and a current model returns a 400. Select TWO replacements that the guide gives."
+    options:
+      - "Structured outputs, for format control."
+      - "A second prefill placed inside the system prompt."
+      - "A direct instruction, for skipping preambles."
+      - "A lower `temperature`, for stricter formatting."
+      - "A larger `max_tokens`, for room to write the format."
+    correct: [A, C]
+    explanation: "Assistant prefill is gone on current models. Structured outputs replace prefill for format control, and a direct instruction replaces it for skipping preambles."
+    why_not:
+      B: "Prefill is not supported on current models in any location."
+      D: "The newest models reject `temperature`."
+      E: "An output cap does not control format."
+    source: "Chapter 6.3 Structured output and defensive parsing"
+
+  - id: "g-d6-014"
+    stem: "A parser receives a response whose text is not valid JSON and raises a `JSONDecodeError`. What does the guide's example do with it?"
+    options:
+      - "Fall back to a regular expression that extracts the first brace pair."
+      - "Raise a malformed-output error that feeds the validation-retry loop."
+      - "Return an empty object so the downstream code keeps running."
+      - "Silently drop the response and log nothing at all."
+    correct: [B]
+    explanation: "The example raises `MalformedOutput(raw)` from the decode error, which feeds the validation-retry loop. Failures stay explicit rather than silent."
+    why_not:
+      A: "Regex over raw text is the tested anti-pattern."
+      C: "An empty object hides the failure from downstream code."
+      D: "Refusals and failures should be explicit and logged, never silent."
+    source: "Chapter 6.3 Structured output and defensive parsing"
+
+  - id: "g-d6-015"
+    stem: "A team builds a grounded question-answering request over supplied documents. Select TWO instructions that the request should contain."
+    options:
+      - "Fill any gap with general knowledge, so that every question gets an answer."
+      - "Cite the passage behind each claim."
+      - "Never mention the documents in the answer."
+      - "Say 'not found' when the documents do not contain the answer."
+      - "Answer in as few words as possible, whatever the question."
+    correct: [B, D]
+    explanation: "A grounded request tells Claude to answer only from the documents, cite the passage behind each claim, and say 'not found' when the answer isn't there."
+    why_not:
+      A: "Filling gaps is how ungrounded answers appear."
+      C: "Citations require mentioning the source passages."
+      E: "Brevity is not part of grounding."
+    source: "Chapter 6.4 Grounding and citations"
+
+  - id: "g-d6-016"
+    stem: "A grounded request answers only from supplied documents but never has permission to say the answer is missing. Questions that the documents don't cover still get confident answers. What is the cause?"
+    options:
+      - "Without permission to say 'not found', the model fills the gap."
+      - "The documents are too large to fit in the context window."
+      - "Citations are enabled, which forces the model to produce an answer."
+      - "The system prompt is placed before the documents instead of after them."
+    correct: [A]
+    explanation: "The instruction to say 'not found' matters as much as the instruction to answer from the documents. Without it, the model fills the gap."
+    why_not:
+      B: "The symptom is invented answers, not a context overflow."
+      C: "Citations return the cited text with each claim and do not force answers."
+      D: "Placement of the system prompt does not remove the need for the 'not found' permission."
+    source: "Chapter 6.4 Grounding and citations"
+
+  - id: "g-d6-017"
+    stem: "A team wants exact cited text returned with every claim, using the API's citations feature, and also wants the response in a structured-output schema. What does the guide say?"
+    options:
+      - "Citations cannot be combined with structured outputs in the same request."
+      - "Citations must be enabled on the system prompt instead of on documents."
+      - "Both can be combined in one request, as long as the schema is strict."
+      - "Citations work only with the Message Batches API and not with realtime calls."
+    correct: [A]
+    explanation: "Citations (`citations: {\"enabled\": true}` on each document block) return the exact cited text, and cannot be combined with structured outputs in the same request."
+    why_not:
+      B: "Citations are enabled on each document block."
+      C: "The guide says the two cannot be combined."
+      D: "Nothing limits citations to batches."
+    source: "Chapter 6.4 Grounding and citations"
+
+  - id: "g-d6-018"
+    stem: "A company has a 30-page stable policy manual and answers thousands of questions about it each day. What approach does the guide give for a small, stable corpus?"
+    options:
+      - "Supply the corpus in full, and cache it."
+      - "Fine-tune a separate model on the manual before answering questions."
+      - "Re-upload the manual with every request and skip the cache."
+      - "Retrieve three passages for each question using a vector search service."
+    correct: [A]
+    explanation: "A small, stable corpus that fits comfortably in context is supplied in full and cached."
+    why_not:
+      B: "Fine-tuning is not part of the guide's approach for grounding."
+      C: "Skipping the cache wastes the saving on repeated input."
+      D: "Retrieval suits large corpora or ones where few passages matter per question."
+    source: "Chapter 6.4 Grounding and citations"
+
+  - id: "g-d6-019"
+    stem: "A knowledge base has 2 million pages, and each question concerns only a few passages. Which approach fits?"
+    options:
+      - "Ask the model to recall the answer from its training data."
+      - "Place all 2 million pages in the prompt and rely on caching."
+      - "Summarize the knowledge base into one paragraph and use that instead."
+      - "Retrieve the relevant passages with RAG or agentic search using tools."
+    correct: [D]
+    explanation: "A large corpus, or one where only a few passages matter per question, calls for retrieval (RAG or agentic search with tools)."
+    why_not:
+      A: "Recall from training is ungrounded and invites hallucination."
+      B: "A corpus this size does not fit in context."
+      C: "One paragraph cannot preserve the detail the questions need."
+    source: "Chapter 6.4 Grounding and citations"
+
+  - id: "g-d6-020"
+    stem: "A support assistant answers from pricing pages that change several times a day. Answers sometimes quote last week's prices. What is the right design?"
+    options:
+      - "Retrieve at request time, so that answers reflect the current version."
+      - "Cache the pages for a week to cut the cost of repeated reads."
+      - "Put the prices in the system prompt and update it every month."
+      - "Ask the model to double-check each price against its own memory."
+    correct: [A]
+    explanation: "For content that changes constantly, retrieve at request time so answers reflect the current version."
+    why_not:
+      B: "Long caching would serve the stale prices."
+      C: "A monthly update lags behind changes made several times a day."
+      D: "Model memory is not a source for current prices."
+    source: "Chapter 6.4 Grounding and citations"
+
+  - id: "g-d6-021"
+    stem: "Users paste raw HTML into a summarization tool, and some pasted markup is read by the model as if it were instructions. Which prompt-revision lever addresses this?"
+    options:
+      - "Sanitize the input: clean or delimit it so stray markup isn't read as instructions."
+      - "Examples, by adding a fifth sample summary to the prompt for the model to copy."
+      - "Placement, by moving the pasted text into the system prompt ahead of the rules."
+      - "Output constraints, such as a maximum length for each summary that the tool returns."
+    correct: [A]
+    explanation: "Input sanitization means cleaning or delimiting the input so stray markup isn't read as instructions."
+    why_not:
+      B: "More examples do not separate data from instructions."
+      C: "Per-request material belongs in the user turn, not in the system prompt."
+      D: "Length limits do not stop markup from being read as instructions."
+    source: "Chapter 6.2 Revising a prompt against evaluations"
+
+  - id: "g-d6-022"
+    stem: "A parsing function reads the first text block of a response and then calls `json.loads`. Which check should come first according to the guide's parser example?"
+    options:
+      - "Call the model again with a higher effort setting to double-check the format."
+      - "Run the schema validation, before the response has been parsed."
+      - "Check `stop_reason`: return `None` for a refusal, and raise on `max_tokens`."
+      - "Strip the text of whitespace and quotation marks before anything else."
+    correct: [C]
+    explanation: "The example checks `stop_reason` first: a refusal returns `None` (explicit, logged, never silent) and `max_tokens` raises a truncation error. It then parses with a real JSON parser and validates against the schema."
+    why_not:
+      A: "An extra call does not replace checking why generation ended."
+      B: "Validation needs parsed data, so it follows parsing."
+      D: "Stripping characters is not part of defensive parsing and may corrupt the JSON."
+    source: "Chapter 6.3 Structured output and defensive parsing"

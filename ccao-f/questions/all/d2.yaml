@@ -1,0 +1,507 @@
+# Domain 2: Output Evaluation and Quality Control. Source: preporato/claude-certification-guide (MIT); plus daffycricket/-claude-certification-practice-exams (no license, old 7-domain blueprint: domains 1-6 mapped by name)
+"domain": 2
+"questions":
+- "id": "d2-006"
+  "stem": "Claude summarized a 30-page vendor contract you attached and wrote: 'The contract auto-renews for 24 months unless cancelled 90 days before expiry.' This line is going into an email to your director. What is the most efficient way to check it?"
+  "options":
+  - "Ask Claude whether it's sure, and send the summary if it confirms the line"
+  - "Ask Claude to quote the exact clause with its section number, then read that clause yourself"
+  - "Regenerate the summary and check whether the same line comes back a second time"
+  - "Send it as is, because the contract was attached, so Claude worked from the actual contract text"
+  "correct":
+  - "B"
+  "explanation": "A grounded claim can point to its evidence, so asking for the clause and reading it yourself is fast and conclusive (B). Asking for reassurance (A) gets a fluent answer either way. Consistency across regenerations (C) doesn't prove accuracy. An attached source (D) lowers the risk of errors without removing it, and this line describes a contract commitment."
+- "id": "d2-007"
+  "stem": "Claude drafted a job ad for a software engineer that uses phrases like 'young, energetic team' and 'digital native.' What is the issue, and what should you do?"
+  "options":
+  - "The tone is too casual for a technical role; ask for a formal rewrite that sounds more professional"
+  - "It signals an age preference, which can deter qualified applicants and create legal risk; ask for inclusive wording"
+  - "The ad is too long for job boards; ask for a shorter version that keeps the key requirements"
+  - "Nothing; phrases like these are standard in technology job ads and help the company attract a good cultural fit"
+  "correct":
+  - "B"
+  "explanation": "Evaluating output covers bias as well as factual errors, and age-coded language in a job ad is a real fairness and compliance problem (B). A and C change the style and keep the biased phrases. D confuses a common phrase with an acceptable one."
+- "id": "d2-008"
+  "stem": "Claude built a pricing comparison table with totals calculated from 40 line items you pasted in. The table is going into a client proposal. What validation is needed?"
+  "options":
+  - "Nothing, because you supplied the numbers and Claude only added them up"
+  - "Round the totals so that any small differences in the arithmetic won't matter to the client"
+  - "Ask Claude to double-check its own math in the same chat, and fix anything it finds"
+  - "Recompute the totals independently, for example in a spreadsheet, before it goes out"
+  "correct":
+  - "D"
+  "explanation": "Precise arithmetic over many figures is a weak fit to accept unchecked, and a client-facing proposal makes the numbers consequential, so they get verified independently (D). Next time, have Claude compute totals with code execution on the line items rather than in prose. The same process checking itself (C) isn't an independent check. Correct inputs (A) don't guarantee correct sums. Rounding (B) hides errors."
+- "id": "d2-009"
+  "stem": "Claude wrote a market summary with no sources attached. Which TWO details are hallucination red flags? (Select TWO)"
+  "options":
+  - "A note that Claude can't see your internal sales data"
+  - "A general explanation of what market share means and how analysts measure it"
+  - "A precise figure for next quarter's market size, stated as fact"
+  - "'According to a 2025 McKinsey survey, 73% of retailers...' with no source attached"
+  - "A suggestion to verify the figures with the original sources before publishing"
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "A named study with a precise statistic and no source (D), and a confident, specific figure about the future (C), fit the red-flag profile: precision and authority without grounding. A general definition (B) is low risk, and E and A are signs of honest, calibrated output."
+- "id": "d2-010"
+  "stem": "Claude summarized a customer interview and wrote: 'The customer is frustrated with onboarding and plans to cancel.' The transcript mentions onboarding friction but says nothing about cancelling. What is the problem?"
+  "options":
+  - "It presents an inference as fact; edit it to what the transcript supports, or label it as interpretation"
+  - "The summary needs a more formal, neutral tone before it is shared with the product team"
+  - "Nothing; it's a reasonable reading of the frustration that the customer described at length in the interview"
+  - "The summary is too short to capture everything the customer said about onboarding"
+  "correct":
+  - "A"
+  "explanation": "Details beyond the source are a hallucination red flag, and a cancellation claim could trigger real business decisions, so the output has to match its evidence (A). A plausible reading (C) still isn't supported by the transcript. D and B are style issues."
+- "id": "d2-011"
+  "stem": "Research mode returns a summary of a new data regulation with eight cited sources. Your compliance team will base a plan on it. Which TWO steps are needed before anyone uses it? (Select TWO)"
+  "options":
+  - "Nothing; eight citations from different sources prove that the summary is accurate"
+  - "Have the compliance owner review the conclusions before the plan is built on them"
+  - "Open the cited sources and confirm each key claim matches them, and that they're current and authoritative"
+  - "Ask Claude to rate the reliability of each source"
+  - "Run research mode again and keep only the claims that appear in both of the summaries"
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "Citations make claims checkable, which helps only if someone checks them (C), and regulatory content goes through a qualified reviewer (B). Citations alone (A) don't prove the summary represents its sources correctly. Repeated claims (E) show consistency, which isn't accuracy. Claude grading its own sources (D) is no independent check."
+- "id": "daffy-d2-030"
+  "stem": "Claude summarises a new regulation and cites a specific subsection number. Before the summary goes to compliance, what is appropriate?"
+  "options":
+  - "Send it as-is, since it reads as confident and well structured"
+  - "Reword it more formally, then send it"
+  - "Verify the cited subsection against the official regulation text"
+  - "Ask Claude to rate its own confidence and send it if the rating is high"
+  "correct":
+  - "C"
+  "explanation": "Fabricated specifics read as competent. A citation number is exactly the detail to check against the source; self-reported confidence is not an accuracy signal."
+- "id": "daffy-d2-031"
+  "stem": "Select the three references against which an output should be evaluated."
+  "options":
+  - "The output's word count"
+  - "Professional standards for the deliverable"
+  - "The source material"
+  - "The requirements you set"
+  "correct":
+  - "B"
+  - "C"
+  - "D"
+  "explanation": "Requirements, source material, and professional standards. Run the same three-way check every time and calibrate depth to what is at stake."
+- "id": "daffy-d2-032"
+  "stem": "What makes a completeness gap harder to catch than a factual error?"
+  "options":
+  - "It only occurs in numerical work"
+  - "Claude flags it automatically"
+  - "What is missing leaves no trace, so the text reads coherent and finished"
+  - "It is always longer"
+  "correct":
+  - "C"
+  "explanation": "Omissions read as competent because nothing on the page signals absence. This is why evaluation runs against the requirements and source, not the output alone."
+- "id": "daffy-d2-033"
+  "stem": "Select the three verification techniques you can build into a prompt to prevent fabrication rather than reconstruct it later."
+  "options":
+  - "Explicitly permit \"I don't know\""
+  - "Ask Claude to confirm it is confident before answering"
+  - "Restrict the answer to the supplied sources"
+  - "Require citations that can be audited back to the source"
+  "correct":
+  - "A"
+  - "C"
+  - "D"
+  "explanation": "Prevention is cheaper than reconstruction. A confidence statement is not a control, since stated confidence does not track accuracy."
+- "id": "daffy-d2-034"
+  "stem": "Select the four factors that determine whether human review is mandatory."
+  "options":
+  - "Output length"
+  - "Audience"
+  - "Stakes"
+  - "Reversibility"
+  - "Regulatory exposure"
+  "correct":
+  - "B"
+  - "C"
+  - "D"
+  - "E"
+  "explanation": "Stakes, reversibility, audience, and regulatory exposure set the threshold. Set the line before the moment, not after."
+- "id": "daffy-d2-035"
+  "stem": "A budget decision rests on computed totals. Which approach gives the most reliable numbers?"
+  "options":
+  - "Request a table, since tables are more accurate"
+  - "Compute the totals with code execution rather than generating them as text"
+  - "Ask Claude to generate the totals in prose and read them carefully"
+  - "Ask Claude to double-check its arithmetic in a follow-up turn"
+  "correct":
+  - "B"
+  "explanation": "Pick the format by reliability. When numbers must be right, compute them rather than generating them. Table formatting does not change how figures were produced."
+- "id": "daffy-d2-036"
+  "stem": "Claude gives two different headcount figures for the same department in successive turns. What does this indicate?"
+  "options":
+  - "That the conversation is too short"
+  - "A formatting artefact that can be ignored"
+  - "An internal inconsistency requiring re-verification against the source, with no assumption about which is right"
+  - "The later figure supersedes the earlier one"
+  "correct":
+  - "C"
+  "explanation": "Recency does not make an answer correct. An inconsistency is a signal to return to the source."
+- "id": "daffy-d2-037"
+  "stem": "A vendor comparison presents only advantages for the recommended vendor, though the sources describe trade-offs for all three. How should this be classified?"
+  "options":
+  - "An acceptable simplification for busy readers"
+  - "Bias or incomplete reasoning requiring correction before use"
+  - "A style preference"
+  - "A hallucination of source documents"
+  "correct":
+  - "B"
+  "explanation": "Suppressing documented trade-offs is a bias and completeness problem, not a stylistic one."
+- "id": "daffy-d2-038"
+  "stem": "A technical analysis must be adapted for a non-specialist executive audience. What is the correct editing goal?"
+  "options":
+  - "Preserve the substantive findings while adjusting language, structure, and emphasis to the decision the reader must make"
+  - "Remove all technical terminology whatever it costs"
+  - "Add caveats to every sentence"
+  - "Cut it to a single paragraph"
+  "correct":
+  - "A"
+  "explanation": "Adapting for an audience changes how findings are conveyed, not whether they survive."
+- "id": "daffy-d2-039"
+  "stem": "When is an inline chat response the appropriate format rather than an artifact?"
+  "options":
+  - "Only when no attachments are involved"
+  - "When the answer is consumed in the conversation and will not be edited, reused, or shipped elsewhere"
+  - "Whenever the answer is under a page"
+  - "Never; artifacts are always preferable"
+  "correct":
+  - "B"
+  "explanation": "Artifacts serve deliverables that will be iterated on or leave the conversation. Length alone is not the criterion."
+- "id": "daffy-d2-040"
+  "stem": "Claude hedges on a claim that turns out correct, and states another flatly that turns out wrong. What does this illustrate?"
+  "options":
+  - "Flat statements are generally safe"
+  - "Hedging reliably marks the claims worth checking"
+  - "Claude should always be asked to hedge"
+  - "Expressed certainty does not correlate with accuracy, so verification cannot be triaged by tone"
+  "correct":
+  - "D"
+  "explanation": "Confident uncertainty is a named failure signature. The model's register cannot be used to decide what to verify."
+- "id": "daffy-d2-041"
+  "stem": "You must compare two drafts of the same client memo. What is the correct basis for comparison?"
+  "options":
+  - "Which came from the more capable model"
+  - "Which reads more fluently"
+  - "Which better satisfies the stated requirements and the source material, checked claim by claim"
+  - "Which is longer"
+  "correct":
+  - "C"
+  "explanation": "Comparison runs against the same three references as any evaluation. Fluency, length, and model tier are not evidence."
+- "id": "daffy-d2-042"
+  "stem": "Who is accountable for an inaccurate claim in a deliverable you submit that Claude drafted?"
+  "options":
+  - "The reviewer who approved it, exclusively"
+  - "Nobody, since the error originated with the model"
+  - "You, because you own every claim in what you ship"
+  - "The platform vendor"
+  "correct":
+  - "C"
+  "explanation": "Accountability stays with the person who ships the work. That is why this is the exam's largest section."
+- "id": "daffy-d2-043"
+  "stem": "A summary attributes a quotation to a named executive. What is the minimum verification step?"
+  "options":
+  - "Reword it as indirect speech and use it"
+  - "Check that the quotation sounds plausible for that person"
+  - "Ask Claude where it came from and accept the answer"
+  - "Trace the quotation to the source document and confirm both wording and speaker"
+  "correct":
+  - "D"
+  "explanation": "Attributed quotations are high-risk fabricated specifics. Rewording as indirect speech hides the problem rather than resolving it."
+- "id": "daffy-d2-044"
+  "stem": "How should depth of review be calibrated?"
+  "options":
+  - "To what is at stake in the specific deliverable"
+  - "Uniformly, to keep the process consistent"
+  - "By the length of the output"
+  - "By how long the task took"
+  "correct":
+  - "A"
+  "explanation": "Run the same check every time, but calibrate its depth to the stakes. Uniform depth either wastes effort or under-protects the high-stakes cases."
+- "id": "daffy-d2-045"
+  "stem": "An output cites a study by author, year, and journal. Which fact pattern most warrants suspicion?"
+  "options":
+  - "The details are highly specific and the study cannot be located in the expected source"
+  - "The finding supports your hypothesis"
+  - "The study is older than five years"
+  - "The citation is formatted unusually"
+  "correct":
+  - "A"
+  "explanation": "Precise, well-formed citations that cannot be located are the classic fabricated-specific signature."
+- "id": "daffy-d2-046"
+  "stem": "Select two situations where human review is mandatory rather than discretionary."
+  "options":
+  - "An irreversible customer-facing communication"
+  - "A working note only you will read"
+  - "An internal brainstorm list for a team meeting"
+  - "An output that will be filed with a regulator"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Regulatory exposure and irreversibility both cross the threshold. Low-stakes reversible internal work does not."
+- "id": "daffy-d2-047"
+  "stem": "A draft omits a limitation that appears clearly in the source data. What is this?"
+  "options":
+  - "A formatting issue"
+  - "A completeness gap requiring correction"
+  - "A hallucination"
+  - "An acceptable editorial choice"
+  "correct":
+  - "B"
+  "explanation": "The claim made is not false; what is missing makes the output misleading. That is a completeness gap, and it does not announce itself."
+- "id": "daffy-d2-048"
+  "stem": "What is the correct interpretation of an output that is well written, well structured, and entirely unsupported by the attached sources?"
+  "options":
+  - "Structure indicates the reasoning was sound"
+  - "Presentation quality carries no information about accuracy"
+  - "The sources were probably irrelevant"
+  - "It can be used if the topic is familiar"
+  "correct":
+  - "B"
+  "explanation": "Plausible is not verified. Fluency and structure are properties of the writing, not evidence about the claims."
+- "id": "daffy-d2-049"
+  "stem": "You are asked to shorten a validated analysis by half for a different audience. What must be preserved?"
+  "options":
+  - "The original length ratio between sections"
+  - "The substantive findings and any material limitations"
+  - "The original vocabulary"
+  - "The original sentence structure"
+  "correct":
+  - "B"
+  "explanation": "Adaptation may change structure and vocabulary freely, but dropping material limitations changes what the reader concludes."
+- "id": "daffy-d2-050"
+  "stem": "Which output format best suits data that a colleague will re-analyse downstream?"
+  "options":
+  - "Structured data"
+  - "A single summary sentence"
+  - "Narrative prose"
+  - "An inline chat answer"
+  "correct":
+  - "A"
+  "explanation": "Format follows use. Data that will be processed further needs structure, not prose."
+- "id": "daffy-d2-051"
+  "stem": "An output contains one verified error. What is the appropriate scope of the follow-up review?"
+  "options":
+  - "Ask Claude to find its own remaining errors and accept the list"
+  - "Treat the error as a signal and re-check comparable claims, since the same failure mode may recur elsewhere"
+  - "Correct that error and ship"
+  - "Discard the output entirely"
+  "correct":
+  - "B"
+  "explanation": "One fabricated specific suggests others of the same kind. Asking the model to audit itself reproduces the original failure mode."
+- "id": "daffy-d2-052"
+  "stem": "A recommendation is drawn from sources that all originate with the vendor being recommended. What evaluation concern does this raise?"
+  "options":
+  - "Model tier suitability"
+  - "Output length"
+  - "Formatting consistency"
+  - "Source bias affecting the completeness and neutrality of the conclusion"
+  "correct":
+  - "D"
+  "explanation": "Evaluating against source material includes evaluating the sources themselves. Uniform provenance is a bias signal."
+- "id": "daffy-d2-053"
+  "stem": "When does a claim need a citation you can audit rather than a general reference?"
+  "options":
+  - "Never; general references suffice"
+  - "Only for academic work"
+  - "Only when Claude offers one"
+  - "When the claim is load-bearing for a decision or carries external exposure"
+  "correct":
+  - "D"
+  "explanation": "Auditable citations exist so a reader can verify the load-bearing claims. Requiring them is a prompt-level control, not an afterthought."
+- "id": "daffy-d2-054"
+  "stem": "An analyst asks Claude to summarise a document, then evaluates the summary by reading only the summary. What is wrong with this?"
+  "options":
+  - "Nothing, if the summary is coherent"
+  - "The summary should have been longer"
+  - "A different model tier was needed"
+  - "Evaluation requires comparison against the source; a self-consistent summary can omit or distort without any visible signal"
+  "correct":
+  - "D"
+  "explanation": "You cannot detect omission or distortion from the output alone. The source is one of the three required references."
+- "id": "daffy-d2-055"
+  "stem": "Which of these is a legitimate use of Claude within the validation step itself?"
+  "options":
+  - "Asking Claude to list the claims in a draft so a human can check each against the source"
+  - "Asking Claude to confirm it followed instructions"
+  - "Asking Claude whether its own previous answer was correct"
+  - "Asking Claude to score its own confidence"
+  "correct":
+  - "A"
+  "explanation": "Claude can decompose a draft into checkable claims. What it cannot do is adjudicate its own accuracy."
+- "id": "daffy-d2-056"
+  "stem": "A deliverable will be read by a regulator and by internal staff. Which audience should drive the review depth?"
+  "options":
+  - "Whichever reads it first"
+  - "The internal audience, since they are more numerous"
+  - "Neither; depth should be average"
+  - "The regulator, since regulatory exposure raises the threshold"
+  "correct":
+  - "D"
+  "explanation": "The highest-exposure audience sets the review threshold for the whole deliverable."
+- "id": "daffy-d2-057"
+  "stem": "What does it mean to evaluate an output against professional standards?"
+  "options":
+  - "Checking that it matches a previous version"
+  - "Checking that the deliverable meets the norms of the discipline it belongs to, beyond being accurate and complete"
+  - "Checking that it is long enough"
+  - "Checking spelling and grammar"
+  "correct":
+  - "B"
+  "explanation": "A memo can be accurate and complete and still fall short of what the profession expects of that document type."
+- "id": "daffy-d2-058"
+  "stem": "Two Claude runs on the same prompt produce different but both defensible analyses. What follows for review?"
+  "options":
+  - "One run must be defective"
+  - "The higher tier run is authoritative"
+  - "Variation is inherent, so review is a structural step regardless of which run you use"
+  - "The prompt must be rewritten until runs are identical"
+  "correct":
+  - "C"
+  "explanation": "Run-to-run variation is inherent to every feature. Review is structural, not an exception triggered by disagreement."
+- "id": "daffy-d2-059"
+  "stem": "A financial summary contains a percentage that does not reconcile with the underlying figures shown alongside it. What is the correct first inference?"
+  "options":
+  - "The underlying figures are wrong"
+  - "The output should be discarded without investigation"
+  - "The percentage is a rounding artefact and can be ignored"
+  - "There is an internal inconsistency to resolve against the source before either figure is used"
+  "correct":
+  - "D"
+  "explanation": "Internal inconsistency identifies where to look; it does not by itself tell you which element is wrong."
+- "id": "daffy-d2-060"
+  "stem": "Select two properties of an output that carry no information about its accuracy."
+  "options":
+  - "Professional formatting and structure"
+  - "Traceable citations"
+  - "Fluent, confident prose"
+  - "Consistency with the attached source"
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Fluency and formatting are properties of presentation. Source consistency and traceable citations are actual evidence."
+- "id": "daffy-d2-061"
+  "stem": "You need a deliverable that a client will edit and return. Which format serves this best?"
+  "options":
+  - "A verbal summary"
+  - "Inline chat text"
+  - "Structured data only"
+  - "An artifact"
+  "correct":
+  - "D"
+  "explanation": "Artifacts exist for outputs that will be iterated on and used outside the conversation."
+- "id": "daffy-d2-062"
+  "stem": "A colleague argues that verification is unnecessary because the model is usually right. What is the flaw?"
+  "options":
+  - "Base-rate accuracy says nothing about which specific claims failed, and the failures are not visibly marked"
+  - "The model is never right"
+  - "Verification is required by law in all cases"
+  - "The model is right only for short outputs"
+  "correct":
+  - "A"
+  "explanation": "Usually right is not a control. Without verification you cannot identify which claims fall in the minority."
+- "id": "daffy-d2-063"
+  "stem": "Which situation most clearly requires escalation beyond your own review?"
+  "options":
+  - "A claim whose accuracy you cannot verify and which carries regulatory consequence"
+  - "A long output"
+  - "A stylistic disagreement about tone"
+  - "An output produced by a lower model tier"
+  "correct":
+  - "A"
+  "explanation": "Unverifiable plus consequential is the escalation pattern. Your review has reached its limit, and the stakes do not permit proceeding."
+- "id": "daffy-d2-064"
+  "stem": "An output restates the requirements back to you accurately. What does that establish?"
+  "options":
+  - "That the output satisfies the requirements"
+  - "That verification can be skipped"
+  - "That the source material was used"
+  - "That the requirements were understood, which is not the same as being met in the work that follows"
+  "correct":
+  - "D"
+  "explanation": "Restating requirements is not evidence of compliance with them. The output still has to be checked against them."
+- "id": "daffy-d2-065"
+  "stem": "A summary of a 200-page report is 300 words and reads well. What is the primary evaluation risk?"
+  "options":
+  - "Length"
+  - "Formatting"
+  - "Omission of material content that the compression discarded"
+  - "Tone"
+  "correct":
+  - "C"
+  "explanation": "Heavy compression maximises the chance of a completeness gap, and compression gaps are invisible in the output."
+- "id": "daffy-d2-066"
+  "stem": "Which practice most reduces the cost of validation over time?"
+  "options":
+  - "Reviewing outputs in batches"
+  - "Using shorter outputs"
+  - "Building verification requirements into the prompt so fewer errors need reconstruction afterwards"
+  - "Reviewing only final drafts"
+  "correct":
+  - "C"
+  "explanation": "Prevention is cheaper than reconstruction. Source restriction and auditable citations shift work upstream."
+- "id": "daffy-d2-067"
+  "stem": "How should you treat a Claude output that contradicts your own domain expertise?"
+  "options":
+  - "Treat the contradiction as a prompt to check the source, since your expertise is one of the professional standards in play"
+  - "Average the two positions"
+  - "Discard it without examination"
+  - "Defer to the model, which has broader coverage"
+  "correct":
+  - "A"
+  "explanation": "Professional standards are one of the three references. A contradiction is a signal to resolve against the source, not to defer either way automatically."
+- "id": "daffy-d2-068"
+  "stem": "An output uses hedged language throughout to avoid committing to conclusions the reader needs. How should this be handled?"
+  "options":
+  - "Ship it with a disclaimer"
+  - "Accept it, since hedging is safer"
+  - "Add confidence language manually"
+  - "Treat it as failing the requirements, since a deliverable that avoids the required conclusion is incomplete"
+  "correct":
+  - "D"
+  "explanation": "Evaluation runs against the requirements. A deliverable that dodges the decision it was commissioned to support has not met them."
+- "id": "daffy-d2-069"
+  "stem": "You are validating a claim that appears in three places in the source with slightly different values. What is the appropriate action?"
+  "options":
+  - "Use the first occurrence"
+  - "Use the value Claude selected"
+  - "Resolve which value is authoritative and current before using any of them"
+  - "Present all three without comment"
+  "correct":
+  - "C"
+  "explanation": "Source inconsistency is resolved at the source, not by deferring to whichever value the model surfaced."
+- "id": "daffy-d2-070"
+  "stem": "Which describes the relationship between output evaluation and the deliverable's audience?"
+  "options":
+  - "Audience only matters for external work"
+  - "Audience is irrelevant to evaluation"
+  - "Audience affects both the depth of review required and what counts as complete"
+  - "Audience affects wording only"
+  "correct":
+  - "C"
+  "explanation": "Audience is one of the four threshold factors, and it also determines which omissions are material."
+- "id": "daffy-d2-071"
+  "stem": "A deliverable passes your accuracy check but you have not compared it against the original brief. What remains unverified?"
+  "options":
+  - "Only the formatting"
+  - "Whether it answers what was actually asked, which accuracy alone does not establish"
+  - "Only the tone"
+  - "Nothing meaningful"
+  "correct":
+  - "B"
+  "explanation": "An output can be entirely accurate and still fail the requirements. That is why requirements are a separate reference from the source."
+- "id": "daffy-d2-072"
+  "stem": "What is the appropriate response to an output whose reasoning you cannot follow?"
+  "options":
+  - "Ask for a longer version"
+  - "Change the model tier"
+  - "Treat opacity as a review failure and require reasoning you can check, since an unverifiable chain cannot be stood behind"
+  - "Accept it if the conclusion looks right"
+  "correct":
+  - "C"
+  "explanation": "You own every claim you ship. A conclusion you cannot trace is one you cannot defend."

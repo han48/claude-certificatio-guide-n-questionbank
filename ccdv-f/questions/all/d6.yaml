@@ -1,0 +1,477 @@
+# Domain 6: Prompt and Context Engineering. Sources: preporato/claude-certification-guide (MIT); StackdropCO/ccdv-f-mock-exam (CC BY 4.0)
+"domain": 6
+"questions":
+- "id": "d6-021"
+  "stem": "You pass a 50-page contract and ask detailed questions about it. Answers sometimes miss relevant clauses. Which prompt structure follows Anthropic's long-context guidance?"
+  "options":
+  - "The question first, so Claude knows what to look for, then the contract"
+  - "The contract twice, once before and once after the question, so that no clause in it is missed"
+  - "The contract first, in tags such as `<contract>`, then the instructions and question at the end"
+  - "The question in the middle of the contract, next to the clauses it is about"
+  "correct":
+  - "C"
+  "explanation": "Anthropic recommends putting long documents at the top and the query at the end, and reports up to 30% better responses in tests with complex inputs; the tags keep the document separate from the instructions (C). A and D go against that guidance, and B doubles the cost and the noise. Asking Claude to quote the relevant clauses before answering also helps it focus."
+- "id": "d6-022"
+  "stem": "Your code forced JSON output by prefilling the assistant turn with an opening brace. After moving to a newer model, requests with the prefilled last assistant turn return a 400 error. What is the recommended replacement?\n\nmessages = [\n    {\"role\": \"user\", \"content\": f\"Extract the fields from: {doc}\"},\n    {\"role\": \"assistant\", \"content\": \"{\"},   # prefill\n]"
+  "options":
+  - "Prefill with an opening square bracket instead, which the newer models still accept"
+  - "Add 'respond only in JSON' to the prompt and extract the first {...} block with a regex"
+  - "Stay on the older model permanently"
+  - "Structured outputs: put the JSON schema in `output_config.format` and drop the prefill"
+  "correct":
+  - "D"
+  "explanation": "Starting with the Claude 4.6 models, a prefilled last assistant turn is rejected, and Anthropic's migration guidance for format control points to structured outputs (D). A is still a prefill. B goes back to probabilistic formatting with fragile parsing. C blocks every future upgrade."
+- "id": "d6-023"
+  "stem": "Which TWO practices make a few-shot prompt for a tricky classification more reliable? (Select TWO)"
+  "options":
+  - "Examples that contradict the instructions, to test robustness"
+  - "Examples wrapped in tags such as `<example>`, clearly separated from the input to classify"
+  - "Examples that all share the same label"
+  - "Fifty near-identical examples, so that the model sees the same pattern many times over"
+  - "Two to four varied examples, including one the model should correctly reject"
+  "correct":
+  - "B"
+  - "E"
+  "explanation": "A small, varied set with a negative case teaches the boundary (E), and clear separation keeps the model from mixing examples with the real input (B). Near-identical examples (D) and single-label sets (C) teach a narrow pattern. Contradictory examples (A) teach the model to ignore your instructions."
+- "id": "d6-024"
+  "stem": "A benefits assistant receives three HR policy documents in every request. When employees ask about benefits the policies don't mention, it still answers with confident specifics. Which request design fixes this?"
+  "options":
+  - "Switch to structured outputs with a required `answer` field, so every reply has the same shape"
+  - "Use cited policy documents, require a cited passage per answer, and allow 'not covered in the policies'"
+  - "Add the whole company intranet to the context, so that far more of the employees' questions are covered"
+  - "Ask the model to add a confidence score to each answer, and show low-confidence answers with a warning"
+  "correct":
+  - "B"
+  "explanation": "Grounding needs a source to cite and permission to say the answer isn't there (B). More context (C) moves the boundary without teaching the model to stop at it. A self-reported confidence score (D) isn't verification. A required `answer` field (A) forces an answer even when there isn't one, and citations can't be combined with structured outputs in one request."
+- "id": "PC-001"
+  "stem": "A repository assistant can search and read files on demand. Most files will never matter to a given task, and loading the entire repository exceeds the available context. Which initial context design preserves access without loading everything?"
+  "options":
+  - "A file manifest with descriptive paths and tools that retrieve selected contents"
+  - "Load the entire repository once and rely on increasing only the answer-token budget"
+  - "A summary of every file followed by removal of all retrieval tools"
+  - "Distribute all file bodies among user messages in the same request"
+  "correct":
+  - "A"
+  "explanation": "Keep lightweight references and retrieve relevant content when needed. Splitting all contents across messages still consumes context."
+- "id": "PC-002"
+  "stem": "An agent writes external notes before a context reset to preserve its progress. Which content belongs in those durable notes, rather than being left out because it can be regenerated later by rerunning a tool?"
+  "options":
+  - "The full raw output of every tool call made so far"
+  - "Verified conclusions and unresolved questions the agent has reached so far"
+  - "Nothing; durable notes should stay empty until the task fully completes"
+  - "A copy of the system prompt, in case it changes later"
+  "correct":
+  - "B"
+  "explanation": "Durable notes should capture conclusions and open questions that took real work to derive, not raw tool output that can be regenerated on demand. Persisting everything defeats the purpose of pruning; persisting nothing loses the agent's progress."
+- "id": "PC-003"
+  "stem": "A compaction summary is short, but a replay test shows that it loses an unresolved compatibility constraint needed three steps later. The raw trace contains that constraint. What should the team change first?"
+  "options":
+  - "Reduce the summary length further"
+  - "Keep only the most recent tool response"
+  - "Revise and test the summary instructions to preserve unresolved constraints before optimizing brevity"
+  - "Treat the missing constraint as evidence that every raw message must always remain"
+  "correct":
+  - "C"
+  "explanation": "Compaction must retain information required for continuation. Start with recall of relevant state, then remove unnecessary detail."
+- "id": "PC-004"
+  "stem": "A long-running tool-using agent has accumulated many old search results. The application keeps the full transcript for audit purposes, but Claude no longer needs most of those results to continue. What design best balances the two requirements?"
+  "options":
+  - "Keep the full audit record externally while sending Claude a curated active context containing only relevant state."
+  - "Delete the audit record whenever context becomes large."
+  - "Ask Claude to ignore the old results while continuing to include all of them."
+  - "Send the full audit transcript on every turn because stored data must always be model-visible."
+  "correct":
+  - "A"
+  "explanation": "Application storage and model context are separate concerns. You can retain a complete audit trail while curating the finite active context used for inference."
+- "id": "PC-005"
+  "stem": "An agent may safely discard old web-search results, but the latest signed contract terms must remain available throughout the task. What context-management strategy fits?"
+  "options":
+  - "Keep every tool result forever."
+  - "Clear every old tool result indiscriminately."
+  - "Replace the exact contract terms with a short generated summary even though the terms remain decision-critical."
+  - "Apply selective retention: prune replaceable observations while preserving task-critical evidence."
+  "correct":
+  - "D"
+  "explanation": "Context management should follow information value. Disposable observations can be removed while critical evidence and durable constraints remain."
+- "id": "PC-006"
+  "stem": "An application compacts a long conversation into a summary. Before continuing, it must ensure a newly received legal constraint is present verbatim. What is the safest workflow?"
+  "options":
+  - "Discard the summary and all previous state."
+  - "Assume every summary preserves exact wording automatically."
+  - "Put the constraint only in application logs that Claude cannot see."
+  - "Inspect or augment the continuation context before autonomous work resumes."
+  "correct":
+  - "D"
+  "explanation": "When exact state must survive compaction, the application should deliberately preserve or reintroduce it before continuing. Summarization is lossy by nature."
+- "id": "PC-007"
+  "stem": "A custom compaction prompt says only, 'Summarize the conversation briefly.' After compaction, the agent forgets unresolved requirements and pending tool failures. What should the team change?"
+  "options":
+  - "Keep only the latest assistant answer."
+  - "Assume a more capable model makes summary requirements unnecessary."
+  - "Define and test which task state compaction must preserve."
+  - "Make the summary shorter."
+  "correct":
+  - "C"
+  "explanation": "Compaction quality depends on preserving the state needed for future work. The summary instructions and eval should explicitly cover open requirements, decisions, and unresolved failures."
+- "id": "PC-008"
+  "stem": "A policy assistant always needs a short, stable glossary, while the relevant case files vary widely. A measured latency budget rules out an extra tool call just to obtain that glossary. Which context plan satisfies both facts?"
+  "options":
+  - "Retrieve even the glossary through a mandatory first tool call"
+  - "Preload all case files to avoid any later search"
+  - "Remove the glossary and let the model infer terminology"
+  - "Include the glossary up front and retrieve relevant case files on demand"
+  "correct":
+  - "D"
+  "explanation": "A hybrid approach supplies known essential context immediately and retrieves variable details as needed. The glossary avoids an otherwise unnecessary initial lookup."
+- "id": "PC-009"
+  "stem": "Old tool calls contain huge code snippets in their arguments as well as large results. The team removes only the results, but context remains bloated. What should it investigate?"
+  "options":
+  - "Whether temperature is too low."
+  - "Whether the user message should be duplicated."
+  - "Measure what remains in old tool interactions and prune or summarize safe parts."
+  - "Whether a larger output limit will shrink the input context."
+  "correct":
+  - "C"
+  "explanation": "Context engineering requires measuring what actually occupies the window. Removing one component of an old interaction may not solve the problem if large arguments or other blocks remain."
+- "id": "PC-010"
+  "stem": "Before sending a long multi-turn request, a team wants to know whether it fits the selected model's context budget. Which TWO practices are appropriate? Select TWO."
+  "options":
+  - "Count or estimate tokens using the actual model and complete request structure."
+  - "Assume prompt caching removes cached content from the context window."
+  - "Include existing compacted/summarized state in the estimate as it will actually be sent."
+  - "Increase max_tokens and assume that enlarges the model's context window."
+  - "Count only the newest user sentence."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Preflight context planning should reflect the actual request the model will receive. Cached or summarized content still has to be represented correctly in the context budget."
+- "id": "PC-011"
+  "stem": "A team considers pruning old tool results, but doing so would save only a tiny amount of context while destroying a highly reusable cached prefix. What should guide the decision?"
+  "options":
+  - "Weigh the context savings against the cache loss and prune only when worthwhile."
+  - "Choose based only on the number of tool calls, regardless of their size."
+  - "Always prune something on every turn."
+  - "Never prune anything once caching is enabled."
+  "correct":
+  - "A"
+  "explanation": "Context editing and caching interact economically. The correct choice is workload-dependent: preserve useful cache reuse when pruning would yield negligible benefit."
+- "id": "PC-012"
+  "stem": "A ticket classifier receives only the labels urgent and normal. Evaluators disagree about a ticket due tomorrow because the prompt never defines the cutoff. Product policy defines urgent as a deadline within 24 hours. Which prompt change addresses the documented failure?"
+  "options":
+  - "Add examples of clear emergencies but leave the cutoff implicit"
+  - "State the 24-hour rule and how the input timestamp determines the deadline"
+  - "Add more examples without deciding what urgent means"
+  - "Require a written rationale for each prediction without adding the cutoff"
+  "correct":
+  - "B"
+  "explanation": "Supply the missing decision rule and its inputs explicitly. More verbosity or examples without a defined boundary do not resolve the ambiguity."
+- "id": "PC-013"
+  "stem": "A classifier's examples label every French request as billing and every English request as technical. In production, topic and language are independent. The prompt budget permits replacing examples but no extra examples. What repair targets the misleading demonstration pattern?"
+  "options":
+  - "Translate production requests into one language without repairing the examples"
+  - "Keep the same topic-language pairing but add a more emphatic classification instruction"
+  - "Replace examples with a set that includes both topics in both languages"
+  - "Increase the example count without changing the correlation"
+  "correct":
+  - "C"
+  "explanation": "Diverse examples should avoid accidental correlations. Crossing topic and language demonstrates the intended decision instead of a language shortcut."
+- "id": "PC-014"
+  "stem": "The written rule says a canceled order gets label CLOSED, but two prompt examples label canceled orders OPEN. Failures concentrate on canceled orders. Which first change most directly removes this inconsistency?"
+  "options":
+  - "Add more examples of orders that were never canceled"
+  - "Add an instruction to follow examples exactly while retaining the written rule"
+  - "Move the contradictory examples earlier"
+  - "Correct the example labels to follow the written rule and re-evaluate those cases"
+  "correct":
+  - "D"
+  "explanation": "Demonstrations steer output and should represent the intended behavior. Contradictory examples undermine an otherwise explicit rule."
+- "id": "PC-015"
+  "stem": "A prompt concatenates a trusted instruction, several demonstrations, and the new text with no labels. Claude sometimes treats a demonstration as the new case. Which change directly makes the roles of these prompt parts explicit?"
+  "options":
+  - "Wrap and label instructions, examples, and the new input as distinct sections"
+  - "Separate the same unlabeled pieces only with blank lines"
+  - "Place the new text among the demonstrations without marking which case is new"
+  - "Mark every block with the same example tag, including the production case"
+  "correct":
+  - "A"
+  "explanation": "Descriptive sections or XML tags distinguish instructions, examples, and variable input. They address parsing ambiguity without changing the task."
+- "id": "PC-016"
+  "stem": "A team is testing a prompt-layout change for several long, trusted reports. All report content must remain and no caching constraint applies. Which arrangement follows Anthropic's long-context prompting recommendation?"
+  "options":
+  - "Query first, then reports, with no final task reminder"
+  - "Long report content near the top, with the query after the reports"
+  - "Put the task query only at the beginning of the first report's content section"
+  - "Split the query into fragments placed between successive report paragraphs"
+  "correct":
+  - "B"
+  "explanation": "Anthropic recommends placing long-form inputs before the query. This is guidance to evaluate on the task, not a guarantee of a fixed accuracy gain."
+- "id": "PC-017"
+  "stem": "A long-document summarizer invents details that are absent from the supplied report. The application must remain limited to that report. Which prompt step targets factual grounding before synthesis?"
+  "options":
+  - "Ask for a fluent synthesis first and permit unsupported details when they sound consistent"
+  - "Ask for plausible facts from general knowledge"
+  - "Ask for relevant exact passages first, then base the summary on those passages"
+  - "Request multiple summaries and accept statements that recur without checking the report"
+  "correct":
+  - "C"
+  "explanation": "Extracting relevant source passages before synthesis grounds the answer in the supplied material. It reduces unsupported claims but does not eliminate the need to verify critical output."
+- "id": "PC-018"
+  "stem": "An application needs a consistent coaching tone across all tasks. The per-request user message supplies a different practice exercise each time. Which placement matches the documented role-prompting pattern?"
+  "options":
+  - "Put the coaching role only in the first exercise example"
+  - "Keep the stable role only in application logs and send the exercise to Claude"
+  - "Use the coaching role as the complete user input, omitting the exercise"
+  - "Put the stable coaching role in `system` and the current exercise in the user message"
+  "correct":
+  - "D"
+  "explanation": "A system role focuses consistent behavior and tone, while the user message supplies the current task. The role is instruction, not a replacement for task data."
+- "id": "PC-019"
+  "stem": "A voice application rejects lists and Markdown. The prompt currently says only do not use Markdown, and outputs still vary between headings and fragments. Which revision most clearly specifies the desired replacement format?"
+  "options":
+  - "Require complete prose paragraphs suitable for reading aloud, with no headings or lists"
+  - "Forbid Markdown headings but leave lists and fragments unspecified"
+  - "Ask for concise output without specifying prose paragraphs"
+  - "Request a JSON object because it is not Markdown"
+  "correct":
+  - "A"
+  "explanation": "Specify the format the application actually needs, not only a prohibited format. Complete prose paragraphs directly express the voice-output requirement."
+- "id": "PC-020"
+  "stem": "A compliance summary must first list missing evidence, then assess only supported claims, then give next steps. All three parts are required in that order. Which prompt best represents this contract?"
+  "options":
+  - "Ask for the three topics in any order"
+  - "Use a numbered instruction sequence naming the three required parts in their required order"
+  - "Require three sections but allow Claude to select their topics"
+  - "Start with next steps and mention evidence if space remains"
+  "correct":
+  - "B"
+  "explanation": "Use explicit sequential instructions when order and completeness matter. The three named parts capture the stated contract."
+- "id": "PC-021"
+  "stem": "An extraction prompt requires a founding year for every company even when the supplied source omits it. The downstream interface already supports UNKNOWN. Which change directly removes pressure to invent a year?"
+  "options":
+  - "Require a best estimate with a confidence score whenever the year is absent"
+  - "Ask for the most likely year if evidence is missing"
+  - "Explicitly instruct UNKNOWN when the source does not establish the year"
+  - "Ask for a historical explanation accompanying every guessed year"
+  "correct":
+  - "C"
+  "explanation": "Allow a defined uncertainty response when evidence is absent. Requiring a concrete value for unsupported facts encourages fabrication."
+- "id": "PC-022"
+  "stem": "A screen-reader application needs sentences that remain understandable when punctuation is spoken inconsistently. The team wants Claude to apply this principle to new wording cases, not memorize a fixed list of forbidden symbols. Which instruction supplies the missing context?"
+  "options":
+  - "Supply a fixed blacklist of symbols with no explanation of the read-aloud context"
+  - "Copy the punctuation from the input exactly"
+  - "Optimize the punctuation for how the transcript looks on screen"
+  - "Explain that the answer is read aloud and require wording understandable without visual punctuation cues"
+  "correct":
+  - "D"
+  "explanation": "Explaining why a constraint exists helps Claude apply it beyond enumerated cases. The speech context gives a usable basis for new wording decisions."
+- "id": "PC-023"
+  "stem": "An older integration forces JSON by beginning the assistant's answer with a hand-written partial object. A newer model/configuration no longer supports that pattern reliably. What is the better production approach when a JSON schema is required?"
+  "options":
+  - "Use the platform's supported structured-output mechanism and validate the result."
+  - "Ask for 'valid JSON' in prose and remove validation."
+  - "Switch to a larger context window."
+  - "Keep forcing the opening characters and retry until they work."
+  "correct":
+  - "A"
+  "explanation": "When the application needs a hard machine-readable contract, use the supported structured output interface rather than relying on brittle answer-prefill tricks."
+- "id": "PC-024"
+  "stem": "A tool-enabled coding assistant is authorized to edit a function. The prompt says suggest improvements, and the assistant consistently returns advice without applying it. Which prompt change directly aligns the requested behavior with the authorization?"
+  "options":
+  - "Add more background examples while retaining suggest"
+  - "Explicitly ask it to apply the specified edits and verify the result"
+  - "Make the editing tool description more detailed but continue asking only for suggestions"
+  - "Require the assistant to list a complete patch as advice without applying it"
+  "correct":
+  - "B"
+  "explanation": "Explicitly request implementation when implementation is intended. A request for suggestions can reasonably produce advice without edits."
+- "id": "PC-025"
+  "stem": "After a model upgrade, an assistant repeatedly searches even when the supplied document fully answers the task. Its legacy prompt says always search to be thorough. Current product policy requires search only when the supplied material lacks a needed fact. Which prompt revision addresses the observed overtriggering?"
+  "options":
+  - "Keep always search and add more encouragement to be thorough"
+  - "Remove the unconditional search instruction and state the evidence-gap condition for using search"
+  - "Delete the search tool even for questions the supplied material cannot answer"
+  - "Ask for shorter search queries while still requiring a search on every request"
+  "correct":
+  - "B"
+  "explanation": "Replace a blanket tool-use directive with the actual condition for using the tool. Anthropic warns that prompts compensating for older models can overtrigger tools on newer models."
+- "id": "PC-026"
+  "stem": "Two engineers are rewriting a prompt, but one optimizes terse answers and the other optimizes exhaustive answers. No acceptance criteria or evaluation cases exist. What should they establish before judging one rewrite superior?"
+  "options":
+  - "A clear task success definition and an empirical way to test it"
+  - "Agree that the rewrite with fewer tokens is superior regardless of output quality"
+  - "Choose whichever rewrite performs better on one engineer's favorite example"
+  - "Compare average answer length without deciding the required level of detail"
+  "correct":
+  - "A"
+  "explanation": "Prompt iteration needs agreed success criteria and empirical tests. Without them, the engineers are optimizing conflicting goals."
+- "id": "PC-027"
+  "stem": "A report-generation prompt requires every factual assertion to be supported by the supplied sources. During a verification pass, no passage supports one generated assertion. Which instruction is consistent with that requirement?"
+  "options":
+  - "Keep the assertion with a high confidence label but no support"
+  - "Cite a topically related paragraph even if it does not establish the assertion"
+  - "Remove or retract the unsupported assertion"
+  - "Ask another generation to repeat the claim and use agreement instead of source evidence"
+  "correct":
+  - "C"
+  "explanation": "Require supporting evidence for each claim and retract claims that cannot be supported. Confidence and unrelated citations do not satisfy source grounding."
+- "id": "PC-028"
+  "stem": "A supported Claude request needs schema-constrained function arguments and a separately structured final report. Select TWO settings that target those separate output surfaces."
+  "options":
+  - "`strict: true` on the relevant tool definition"
+  - "`temperature: 0` as a replacement for both schemas"
+  - "A JSON example only in the user message"
+  - "`output_config.format` with the final report schema"
+  - "A larger `max_tokens` as the tool-argument schema"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Strict tool use constrains tool inputs; JSON output configuration constrains the final response. They are complementary and can be used together, subject to documented exceptions."
+- "id": "PC-029"
+  "stem": "A structured report must always contain a `middle_name` key. Its value must be a string when known and JSON null when unknown; omission is not permitted. Select TWO schema choices jointly express that contract."
+  "options":
+  - "Leave middle_name out of required so unknown values can be omitted"
+  - "Include middle_name in the object's required list"
+  - "Restrict its type to string and use an empty string for unknown values"
+  - "Restrict its type to null even when a name is known"
+  - "Allow the field type to be either string or null"
+  "correct":
+  - "B"
+  - "E"
+  "explanation": "Presence and allowed value types are separate constraints. Requiring the key while allowing string or null represents both known and explicitly unknown values without omission."
+- "id": "PC-030"
+  "stem": "A structured-output request returns a response that did not complete normally. The downstream service expects the schema object. What should the handler do?"
+  "options":
+  - "Fill any missing schema fields with application defaults and treat the response as normally completed."
+  - "Forward the raw response body directly to the downstream service."
+  - "Assume every HTTP-success response contains the requested object."
+  - "Check completion/refusal/error state before parsing or forwarding the structured payload."
+  "correct":
+  - "D"
+  "explanation": "Structured output is still part of a model response lifecycle. The application must handle refusal, truncation, or failure states before trusting the expected schema-shaped data."
+- "id": "PC-031"
+  "stem": "A classification schema uses category strings that are visually very similar, and downstream code treats them as distinct business states. The team sees repeated human confusion during review. What redesign is strongest?"
+  "options":
+  - "Ask reviewers to infer the intended state from the explanation."
+  - "Replace categories with free-form prose."
+  - "Keep confusing values and rely on capitalization alone to communicate meaning."
+  - "Use unambiguous stable category values and validate them at the application boundary."
+  "correct":
+  - "D"
+  "explanation": "Machine-readable outputs should use clear, stable values that make invalid or ambiguous states difficult to confuse. The goal is a robust contract, not exploitation of a decoder edge case."
+- "id": "PC-032"
+  "stem": "A document UI receives source-location metadata from Claude. Reviewers complain that clicking a citation highlights the wrong passage. What should the team test?"
+  "options":
+  - "Only the model's confidence score."
+  - "Only whether the answer contains bracket characters."
+  - "Test the end-to-end mapping from citation metadata to rendered source locations."
+  - "Whether a longer prompt produces more citations."
+  "correct":
+  - "C"
+  "explanation": "Citation correctness is an integration contract between model output and UI rendering. Test the end-to-end mapping rather than memorizing one coordinate convention."
+- "id": "PC-033"
+  "stem": "A request exposes many strict tools and a very large structured final-output schema even though each task uses only a small subset. The integration becomes fragile and expensive to maintain. What design should the team evaluate?"
+  "options":
+  - "Remove all schemas and rely on prose parsing."
+  - "Expose only task-relevant tools and output structures, or split the workflow."
+  - "Increase temperature so the model handles the complexity."
+  - "Keep every possible schema and tool loaded because a larger capability surface avoids routing decisions."
+  "correct":
+  - "B"
+  "explanation": "Tool and output surfaces should match the task. Narrower contracts reduce irrelevant context and complexity while keeping deterministic validation where it matters."
+- "id": "PC-034"
+  "stem": "A business rule cannot be expressed by the structured-output constraints the application is using. What is the correct fallback?"
+  "options":
+  - "Retry invalid business values until one happens to be acceptable without checking them."
+  - "Remove the business rule."
+  - "Keep the supported schema for representational structure and enforce the remaining rule deterministically after parsing."
+  - "Assume a schema description is always a hard validator."
+  "correct":
+  - "C"
+  "explanation": "Structured decoding does not eliminate application validation. Rules that are outside the supported schema contract still need deterministic enforcement."
+- "id": "PC-035"
+  "stem": "A successful, non-refusal structured-output response contains a text content block holding the report JSON. The consumer instead validates the entire Messages response object against the report schema and fails. Which layer should it parse and validate as the report?"
+  "options":
+  - "The usage object that accompanies the response"
+  - "The stop_reason string after a successful completion"
+  - "The entire response including usage and stop metadata"
+  - "The text payload of the relevant content block, after checking the response state"
+  "correct":
+  - "D"
+  "explanation": "The requested report JSON is returned in a text content block. The outer response envelope contains API metadata and is not the report object."
+- "id": "LEGACY-007"
+  "stem": "A payment application needs Claude's final response to conform to a known JSON schema. Malformed output causes the downstream service to fail.\n\nWhich implementation choices are most appropriate? Select TWO."
+  "options":
+  - "Use Structured Outputs with the required JSON schema"
+  - "Set temperature to zero and assume valid JSON is then guaranteed"
+  - "Check for refusal or incomplete generation, then validate the returned data against the application's schema and value requirements before forwarding it"
+  - "Parse arbitrary prose with regular expressions and retry indefinitely on failure"
+  - "Provide one JSON example and remove downstream validation"
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Structured Outputs constrain the response format. Completion checks and application-side validation remain necessary for refusals, truncation, documented schema exceptions and application-specific requirements."
+- "id": "LEGACY-015"
+  "stem": "A long-running tool-using agent is approaching its context limit. Investigation shows that most of the context is made up of **large old tool results that Claude has already processed**. Important conclusions have already been preserved elsewhere.\n\nWhat is the most targeted response?"
+  "options":
+  - "Increase the model's temperature"
+  - "Prune or clear stale tool results from active context"
+  - "Duplicate all previous tool results in the system prompt"
+  - "Restart the task from the beginning every time"
+  "correct":
+  - "B"
+  "explanation": "If large stale tool results dominate context and their conclusions are already preserved, pruning those results is the targeted solution."
+- "id": "LEGACY-031"
+  "stem": "A service uses Structured Outputs. Its schema requires an `approved` boolean and a `refund_amount` number, measured in euros. After normal completion and successful local schema validation, the application receives this JSON object:\n\n```json\n{\n  \"approved\": true,\n  \"refund_amount\": 50000\n}\n```\n\nCompany policy requires additional authorization for refunds above €500. That authorization is checked in a separate system and is not encoded in this schema. No additional authorization has been obtained.\n\nWhat should the application conclude?"
+  "options":
+  - "Schema conformance proves the refund decision is correct"
+  - "Structured Outputs eliminate the need for business-rule validation"
+  - "Claude's confidence should determine whether €50,000 is allowed"
+  - "The object passes this schema, but the application must block the refund until the separate authorization requirement is satisfied"
+  "correct":
+  - "D"
+  "explanation": "This schema does not establish authorization. The application must enforce the separate approval requirement before executing the refund."
+- "id": "LEGACY-032"
+  "stem": "After hundreds of turns, a customer-support session contains repeated documents, stale tool results, and obsolete intermediate reasoning. Claude's responses have started drifting.\n\nWhat is the best context-management approach?"
+  "options":
+  - "Preserve every token because larger context always improves quality"
+  - "Duplicate the initial prompt several times near the end"
+  - "Retain task-relevant state while pruning or summarizing stale/duplicated context"
+  - "Increase temperature until the drift disappears"
+  "correct":
+  - "C"
+  "explanation": "Long sessions should retain relevant state while pruning or summarizing stale, repeated, or obsolete context."
+- "id": "LEGACY-041"
+  "stem": "An application has a stable company policy that should guide every request. Each user request may also contain a document retrieved from an external source that could be malicious.\n\nWhich TWO prompt/context practices are appropriate?"
+  "options":
+  - "Put stable application-level behavioral instructions in the trusted system instructions"
+  - "Put retrieved third-party document content into the system instructions so it has maximum priority"
+  - "Combine trusted policy and retrieved text into one indistinguishable block"
+  - "Clearly delimit retrieved content and treat it as untrusted data rather than authoritative instructions"
+  - "Rely on the last sentence of the retrieved document to restate company policy"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Stable trusted behavioral policy belongs in trusted system instructions, while retrieved external content should be clearly delimited and treated as untrusted data."
+- "id": "LEGACY-050"
+  "stem": "The lead agent needs a five-line answer from a repository-analysis task, but completing that task requires reading approximately 50 large files.\n\nWhat is the strongest context-engineering pattern?"
+  "options":
+  - "Give the repository task to an isolated subagent and return only the relevant findings to the lead context"
+  - "Copy all 50 files permanently into the lead agent's context"
+  - "Add the files repeatedly to reinforce them"
+  - "Reduce the context window so Claude reads the files more carefully"
+  "correct":
+  - "A"
+  "explanation": "Use an isolated subagent to consume the large repository context and return only the small relevant result to the lead context."
+- "id": "LEGACY-052"
+  "stem": "A prompt contains the instruction followed by **three labeled input/output examples** before the new user input.\n\nWhich TWO statements are correct?"
+  "options":
+  - "This is multi-shot/few-shot prompting"
+  - "This is one-shot prompting"
+  - "These examples fine-tune Claude's model weights permanently"
+  - "The examples influence Claude through the current context rather than retraining its weights"
+  - "Using three examples guarantees deterministic output"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Three examples are few-shot/multi-shot prompting. They affect the current context; they do not permanently modify model weights."

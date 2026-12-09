@@ -1,0 +1,184 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "A developer closed the terminal in the middle of a task and wants to return to the most recent Claude Code session with its history. Which command does this?"
+    options:
+      - "`claude --resume`, which always opens the most recent session automatically."
+      - "`claude --continue`, which resumes the most recent session."
+      - "`/clear`, which restores the previous session after a restart."
+      - "`/compact`, which reloads the last session from disk."
+    correct: [B]
+    explanation: "`claude --continue` resumes the most recent session. `claude --resume` lets you pick one from a list."
+    why_not:
+      A: "`claude --resume` picks a session rather than automatically opening the latest."
+      C: "`/clear` starts fresh."
+      D: "`/compact` summarizes a long session to free context and does not reload a past one."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-002"
+    stem: "A Claude Code session has run for hours, and context is nearly full, but the developer still needs the same task and its decisions. Which command fits?"
+    options:
+      - "`/permissions`, which trims the history to approved commands only."
+      - "`/clear`, which starts fresh and keeps the history in place."
+      - "`/init`, which rewrites the history as a new CLAUDE.md file."
+      - "`/compact`, which summarizes the session to free context."
+    correct: [D]
+    explanation: "`/compact` summarizes a long session to free context while continuing the work. `/clear` starts fresh."
+    why_not:
+      A: "`/permissions` manages permission rules, not context."
+      B: "`/clear` discards the history, so the task's decisions are lost."
+      C: "`/init` generates a CLAUDE.md for a project and does not compact a session."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-003"
+    stem: "A repository has a user-level `~/.claude/CLAUDE.md`, a committed project CLAUDE.md, and a managed policy file. A teammate asks whether the project file overrides the user file. What is true?"
+    options:
+      - "The project file replaces the user file, because it is closer to the code."
+      - "The files are concatenated rather than overriding each other."
+      - "Only the first file found is loaded, and the rest are skipped entirely."
+      - "The managed policy file is ignored whenever a project file exists."
+    correct: [B]
+    explanation: "CLAUDE.md files are concatenated rather than overriding each other. Files closer to the working directory are read later."
+    why_not:
+      A: "Nothing is replaced; all applicable files are combined."
+      C: "Every applicable file loads, not just one."
+      D: "Managed policy is set by the organization and is part of the hierarchy."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-004"
+    stem: "A developer wants personal instructions for this one project, such as a preferred test command, that must not be committed or shared. Where should they go?"
+    options:
+      - "The committed project CLAUDE.md, so that teammates can ignore it if they wish."
+      - "The managed policy file, which applies only to the developer who edits it."
+      - "`CLAUDE.local.md`: personal, specific to this project, and gitignored."
+      - "`~/.claude/CLAUDE.md`, which applies only to this project and no others."
+    correct: [C]
+    explanation: "`CLAUDE.local.md` is personal, for this project, and gitignored. The user file `~/.claude/CLAUDE.md` is personal but applies to all projects."
+    why_not:
+      A: "A committed file reaches every teammate, so it is not private."
+      B: "Managed policy is set by the organization, not by an individual."
+      D: "The user file applies to all projects, not just one."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-005"
+    stem: "A team has a long API style guide that applies only when Claude works on files under `api/`. They do not want it loaded for every task. What should they use?"
+    options:
+      - "A rules file in `.claude/rules/` with a `paths` frontmatter field."
+      - "A slash command that the user must run before every API task."
+      - "A section at the top of the project CLAUDE.md that is always loaded."
+      - "A personal `CLAUDE.local.md` entry that each developer copies by hand."
+    correct: [A]
+    explanation: "Rules files live in `.claude/rules/*.md`, one topic per file. A `paths` field in the frontmatter loads a rule only when Claude works with matching files."
+    why_not:
+      B: "A slash command depends on a person remembering to run it."
+      C: "CLAUDE.md content is loaded every session, which is what the team wants to avoid."
+      D: "A manual personal copy does not reach teammates reliably."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-006"
+    stem: "Before a risky refactor, a developer wants Claude Code to read the codebase and propose a plan without editing any file. Which permission mode fits?"
+    options:
+      - "`dontAsk`, which approves everything that the model proposes."
+      - "`acceptEdits`, which accepts file edits without prompting."
+      - "`bypassPermissions`, which skips prompts so that planning goes faster."
+      - "`plan`, which explores and plans without editing."
+    correct: [D]
+    explanation: "`plan` mode explores and plans without editing."
+    why_not:
+      A: "`dontAsk` denies anything not pre-approved; it does not approve everything."
+      B: "`acceptEdits` accepts file edits, so files would change."
+      C: "`bypassPermissions` skips prompts and is for isolated environments only."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-007"
+    stem: "A CI pipeline needs Claude Code to run a review non-interactively and hand a machine-readable result to the next job. Which invocation fits?"
+    options:
+      - "`claude --continue` with a pipe, which opens the last interactive session."
+      - "`claude -p` with a prompt and `--output-format json` or `stream-json`."
+      - "`claude /init` in the job, which prints the review as a CLAUDE.md file."
+      - "`claude --resume` with a session picker, answered by the job script."
+    correct: [B]
+    explanation: "`claude -p \"...\"` runs headless for scripts and CI, with `--output-format json` or `stream-json` for machine-readable output."
+    why_not:
+      A: "`--continue` resumes an interactive session and is not for a non-interactive review."
+      C: "`/init` generates a CLAUDE.md and does not perform a review."
+      D: "A session picker is interactive and unsuited to CI."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-008"
+    stem: "A developer proposes using `bypassPermissions` on their laptop so that Claude Code stops asking for approvals while working on a production repository. What is the guide's position?"
+    options:
+      - "Fine for any machine, since the mode only skips prompts for safe actions."
+      - "Not acceptable: `bypassPermissions` is for isolated environments only."
+      - "Acceptable on a laptop, but never inside a container or CI job."
+      - "Fine if the developer first adds a line to the system prompt about care."
+    correct: [B]
+    explanation: "`bypassPermissions` skips prompts and is for isolated environments only. Using it elsewhere is a named anti-pattern."
+    why_not:
+      A: "It skips prompts for all actions, not only safe ones."
+      C: "Isolated environments are where the mode belongs; a working laptop is not one."
+      D: "A prompt line does not make the environment isolated."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-009"
+    stem: "A team lead wants every engineer to get the same code-review conventions and the same hooks when using Claude Code. Select TWO approaches that achieve this reliably."
+    options:
+      - "Ask each engineer to paste the conventions into their own user-level CLAUDE.md."
+      - "Commit the conventions in the project CLAUDE.md or Rules files."
+      - "Post the conventions in a team channel and ask people to remember them."
+      - "Put the conventions in a personal `CLAUDE.local.md` on the lead's machine."
+      - "Commit the hooks in the project `settings.json` that the team shares."
+    correct: [B, E]
+    explanation: "How a whole team reliably gets a behavior is committed project configuration: shared CLAUDE.md or Rules files and the committed project settings."
+    why_not:
+      A: "User-level files depend on each person doing it and reach nobody by default."
+      C: "Remembering is not enforcement."
+      D: "A local file is gitignored and reaches only one machine."
+    source: "Chapter 3.1 Operating it"
+
+  - id: "g-d3-010"
+    stem: "A team wants a rule that Claude Code always runs a linter after any file edit, in every session, with no exceptions. Which extension is the lightest one that fits?"
+    options:
+      - "A hook that runs the linter at the after-tool lifecycle event."
+      - "A CLAUDE.md sentence asking Claude to run the linter after edits."
+      - "A plugin that bundles the linter instructions for many projects."
+      - "A slash command that engineers invoke after finishing their edits."
+    correct: [A]
+    explanation: "A must-always-happen action belongs in a hook, which runs a command at a lifecycle event deterministically."
+    why_not:
+      B: "A CLAUDE.md sentence is an instruction the model may skip."
+      C: "A plugin distributes a setup; it is heavier than needed and still needs a hook inside it."
+      D: "A slash command is human-triggered, so it can be forgotten."
+    source: "Chapter 3.2 Choosing an extension"
+
+  - id: "g-d3-011"
+    stem: "A platform team has built skills, subagents, hooks, and an MCP server config that dozens of teams should install with versions. How should they package it?"
+    options:
+      - "As a personal `CLAUDE.local.md` that is shared over email."
+      - "As a long CLAUDE.md file copied into each repository by hand."
+      - "As a single slash command that prints the setup steps for each user."
+      - "As a plugin with a `plugin.json` manifest from a marketplace."
+    correct: [D]
+    explanation: "A plugin bundles skills, agents, hooks, and MCP servers with a manifest, installed from a marketplace, for distributing a setup to many projects with versions."
+    why_not:
+      A: "A gitignored personal file is not a distribution mechanism."
+      B: "Hand copying has no versions or updates."
+      C: "A slash command is a saved prompt and cannot bundle the components."
+    source: "Chapter 3.2 Choosing an extension"
+
+  - id: "g-d3-012"
+    stem: "A team is choosing among Claude Code extension mechanisms for two needs. Select TWO correct matches."
+    options:
+      - "A repeatable procedure with supporting files that loads when relevant fits a skill."
+      - "A convention that must apply every time fits a slash command."
+      - "An isolated kind of work with its own context and tools fits a subagent."
+      - "An always-on convention fits a hook, since hooks load each session."
+      - "Distributing a setup to many projects fits a CLAUDE.local.md."
+    correct: [A, C]
+    explanation: "A skill is a `SKILL.md` with instructions and files, loaded when relevant. A subagent has its own context, prompt, and tools to isolate or parallelize work."
+    why_not:
+      B: "A slash command is human-triggered, so it cannot guarantee something happens every time."
+      D: "Always-on conventions fit CLAUDE.md or Rules files; hooks run at lifecycle events."
+      E: "Distribution to many projects fits a plugin; `CLAUDE.local.md` is personal and gitignored."
+    source: "Chapter 3.2 Choosing an extension"

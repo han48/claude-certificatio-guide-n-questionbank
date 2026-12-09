@@ -1,0 +1,456 @@
+domain: 2
+questions:
+  - id: "d2-001"
+    task: "2.1"
+    scenario: 1
+    stem: "Mô tả của `search_knowledge_base` trong một support agent cho biết công cụ tìm kiếm cái gì, cách diễn đạt truy vấn, và rằng nó trả về các bài viết đã xếp hạng kèm tiêu đề, đoạn trích và ID. Khi một câu hỏi không có câu trả lời nào được ghi lại, công cụ trả về danh sách rỗng, và Claude diễn đạt lại rồi tìm thêm năm hoặc sáu lần nữa trước khi trả lời. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Đặt `strict: true` cho công cụ để các truy vấn của Claude khớp chính xác với input schema của nó"
+      - "Thêm vào phần mô tả một dòng giới hạn Claude tối đa ba lần tìm kiếm cho mỗi câu hỏi của khách hàng"
+      - "Thêm vào phần mô tả rằng danh sách rỗng nghĩa là không có bài viết nào bao quát câu hỏi đó"
+      - "Cho công cụ trả về `isError: true` kèm một nhóm lỗi thay vì danh sách rỗng"
+    correct: [C]
+    explanation: "Mô tả công cụ cần bao quát các trường hợp biên, bao gồm cả chuyện gì xảy ra khi không có kết quả. Khi mô tả nói rõ rằng danh sách rỗng nghĩa là không có bài viết nào bao quát câu hỏi, Claude có thể coi kết quả rỗng là một câu trả lời và ngừng diễn đạt lại."
+    why_not:
+      B: "Giới hạn cố định là một quy tắc dừng tùy ý: Claude vẫn không biết danh sách rỗng nghĩa là gì, nên chỉ ngừng đoán sau ba lần thử."
+      D: "Một truy vấn hợp lệ không có kết quả khớp là thông tin, không phải lỗi; đánh dấu nó là thất bại sẽ khiến Claude thử lại hoặc báo một sự cố chưa từng xảy ra."
+    source: "2.1"
+    verified: "2026-11-18"
+  - id: "d2-002"
+    task: "2.1"
+    scenario: 6
+    stem: "Một pipeline trích xuất hóa đơn định nghĩa công cụ `extract_invoice`. Bước validation phía sau liên tục từ chối các lệnh gọi mà `total_amount` đến dưới dạng chuỗi `\"1,200.00\"` hoặc có thêm trường `notes` không mong muốn. Thay đổi nào giúp input công cụ của Claude luôn tuân thủ schema?"
+    options:
+      - "Đặt `strict: true` cho công cụ, kèm `additionalProperties: false` trong input schema của nó"
+      - "Thêm vào phần mô tả rằng `total_amount` là một số và không được có thêm trường nào khác"
+      - "Đặt `tool_choice` để Claude phải gọi `extract_invoice` trong mọi request"
+      - "Đổi `total_amount` thành chuỗi trong schema để cả hai định dạng số đều qua được validation"
+    correct: [A]
+    explanation: "Strict mode đảm bảo input công cụ của Claude tuân thủ chính xác schema, và nó yêu cầu `additionalProperties: false`, điều này cũng loại bỏ trường `notes` thừa. Câu chữ trong phần mô tả chỉ định hướng Claude chứ không đảm bảo gì."
+    why_not:
+      B: "Phần mô tả định hình hành vi của Claude nhưng không thể đảm bảo; strict mode mới là thứ biến việc tuân thủ schema thành một sự đảm bảo."
+      C: "Ép gọi công cụ chỉ quyết định công cụ có chạy hay không, không quyết định đối số có khớp schema hay không."
+    source: "2.1"
+    verified: "2026-11-18"
+  - id: "d2-003"
+    task: "2.1"
+    scenario: 4
+    stem: "MCP server nội bộ của một nhóm platform cung cấp công cụ tìm kiếm runbook chỉ được mô tả là \"Search for things\". Các phiên Claude của lập trình viên gọi nó cho những câu hỏi về log mà nó không trả lời được, và bỏ qua nó với những câu hỏi về runbook mà nó trả lời được. Mô tả thay thế nào là tốt nhất?"
+    options:
+      - "\"Công cụ tìm kiếm nhanh, mạnh trên wiki runbook của nhóm. Xử lý mọi truy vấn, từ các bước trong runbook đến dòng log, nên hãy gọi nó trước tiên mỗi khi cần tìm bất cứ thứ gì, và gọi lại nếu lần đầu không tìm thấy gì.\""
+      - "\"Tìm kiếm wiki runbook thông qua chỉ mục BM25 trên nội dung trang, được job indexer xây dựng lại hằng đêm từ bản xuất wiki và phục vụ từ cụm Elasticsearch của nhóm với timeout hai giây.\""
+      - "\"search(query: string) -> list. Truy vấn wiki runbook và trả về danh sách kết quả khớp. Tài liệu tham chiếu tham số đầy đủ, giới hạn tốc độ và ví dụ sử dụng nằm trên trang dịch vụ nội bộ của nhóm platform.\""
+      - "\"Tìm trong wiki runbook cách xử lý các cảnh báo đã biết; với log thô, hãy dùng `search_logs`. Input: mô tả cảnh báo bằng ngôn ngữ thông thường. Trả về các trang kèm tiêu đề, đoạn trích và ID, hoặc một danh sách rỗng.\""
+    correct: [D]
+    explanation: "Một mô tả tốt nêu mục đích của công cụ và khi nào dùng, nó khác các công cụ tương tự ở đâu, định dạng input, output, và chuyện gì xảy ra khi không có kết quả khớp; mô tả xử lý cảnh báo bao quát đủ cả năm điều này. Các tuyên bố quảng cáo, chi tiết triển khai, hay một con trỏ sang trang khác không cho Claude biết khi nào nên gọi công cụ."
+    why_not:
+      A: "\"Dùng cho mọi thứ\" chính là nguyên nhân gây ra việc định tuyến sai mà nhóm đang gặp; phần mô tả là tiêu chí lựa chọn của Claude và phải nói rõ khi nào dùng công cụ này thay vì công cụ khác."
+      B: "Chi tiết triển khai giải thích công cụ hoạt động thế nào, không cho biết khi nào Claude nên dùng nó hay nó khác `search_logs` ở đâu."
+    source: "2.1"
+    verified: "2026-11-18"
+  - id: "d2-004"
+    task: "2.1"
+    scenario: 3
+    stem: "Trong một hệ thống nghiên cứu multi-agent, một subagent tổng hợp có `summarize_source` (\"Summarize a source for key findings\") và `summarize_paper` (\"Summarize a paper for key findings\"), và nó chọn giữa hai công cụ này không nhất quán. Hai cách khắc phục nào xử lý đúng nguyên nhân? Chọn hai."
+    options:
+      - "Đổi tên và viết lại cả hai công cụ để tên và mô tả của mỗi công cụ nêu một mục đích riêng biệt"
+      - "Thêm một quy tắc trong system prompt bảo subagent ưu tiên `summarize_paper` cho các nguồn học thuật"
+      - "Kéo dài cả hai phần mô tả với nhiều chi tiết hơn nhưng giữ nguyên cách diễn đạt về key findings"
+      - "Gộp chúng thành một công cụ tóm tắt duy nhất để không còn gì phải lựa chọn"
+      - "Đặt `tool_choice` thành `any` để subagent phải chọn một trong hai công cụ ở mỗi lượt"
+    correct: [A, D]
+    explanation: "Các mô tả gần như giống hệt nhau khiến Claude không thể phân biệt hai công cụ. Cách khắc phục là đổi tên để mục đích của mỗi công cụ rõ ràng khác nhau, hoặc gộp chúng thành một công cụ; cả hai đều loại bỏ sự mơ hồ ngay từ gốc, trong chính các định nghĩa mà Claude dùng để lựa chọn."
+    why_not:
+      B: "Một quy tắc trong prompt chỉ đi vòng qua hai mô tả vẫn nói cùng một điều; sự mơ hồ nằm trong các định nghĩa công cụ."
+      E: "Ép gọi công cụ không giúp Claude chọn giữa hai công cụ mà nó không phân biệt được; nó chỉ đảm bảo một trong hai sẽ được gọi."
+    source: "2.1"
+    verified: "2026-11-18"
+
+  - id: "d2-005"
+    task: "2.2"
+    scenario: 1
+    stem: "Công cụ MCP `process_refund` của một support agent trả về chuỗi \"Operation failed\" cho mọi lỗi. Kết quả là agent thử lại các khoản hoàn tiền vượt quá giới hạn chính sách và nói với khách hàng rằng hệ thống đang gặp sự cố khi tài khoản của họ bị đóng băng. Thay vào đó công cụ nên trả về gì?"
+    options:
+      - "Một thông báo thân thiện hơn, chẳng hạn \"Không thể hoàn tất hoàn tiền, vui lòng thử lại sau\""
+      - "Một lỗi có cấu trúc với `isError`, một nhóm lỗi, `isRetryable`, và những gì đã được thực hiện"
+      - "Một HTTP 500 không có body, để SDK của agent ném exception và kết thúc lượt"
+      - "Một phản hồi thành công với bản ghi hoàn tiền rỗng, để cuộc hội thoại tiếp tục không bị gián đoạn"
+    correct: [B]
+    explanation: "Chuỗi chung chung \"Operation failed\" che giấu nguyên nhân và ngăn việc khôi phục thông minh. Với nhóm lỗi và khả năng thử lại, agent phân biệt được lỗi nghiệp vụ, cần giải thích chính sách hoặc escalate, với lỗi tạm thời có thể thử lại với backoff, và một mô tả rõ ràng về những gì đã thực hiện cho nó ngữ cảnh để hành động."
+    why_not:
+      A: "Một chuỗi thân thiện hơn vẫn là lỗi chung chung: nó che giấu nguyên nhân, và câu \"thử lại sau\" khiến mọi thất bại trông như tạm thời."
+      D: "Thành công rỗng là việc che giấu lỗi trong im lặng; agent sẽ tự tin báo một kết quả chưa từng xảy ra."
+    source: "2.2"
+    verified: "2026-11-18"
+
+  - id: "d2-006"
+    task: "2.2"
+    scenario: 5
+    stem: "Một pipeline review CI giao việc kiểm tra giấy phép cho một subagent. Với một dependency mới, công cụ MCP `lookup_license` của nó trả về `errorCategory: \"business\"` với `isRetryable: false`: giấy phép của package nằm trong danh sách cấm của tổ chức. Subagent nên làm gì?"
+    options:
+      - "Báo cáo lên trên như một phát hiện về chính sách, nêu tên package và quy tắc bị vi phạm"
+      - "Thử lại tra cứu với backoff phòng khi registry trả lời khác đi sau đó"
+      - "Tra cứu lại giấy phép theo tên thay thế của package, với một truy vấn được viết lại"
+      - "Dừng việc kiểm tra với thông báo đơn giản \"License check failed\" và không có chi tiết nào thêm"
+    correct: [A]
+    explanation: "Lỗi nghiệp vụ là một kết quả theo chính sách: nó không thể thử lại, và cách phản hồi là giải thích chính sách hoặc escalate. Báo cáo nó như một phát hiện nêu tên package và quy tắc giúp pipeline gắn cờ pull request để một người quyết định."
+    why_not:
+      B: "Lỗi nghiệp vụ không thể thử lại; danh sách cấm cho cùng một câu trả lời dù subagent chờ bao lâu."
+      C: "Viết lại input là cách khắc phục cho lỗi validation; ở đây việc tra cứu đã chạy được và chính sách nói không."
+    source: "2.2"
+    verified: "2026-11-18"
+
+  - id: "d2-007"
+    task: "2.2"
+    scenario: 1
+    stem: "Các công cụ của một agent hỗ trợ khách hàng trả về lỗi có cấu trúc với `errorCategory`. Hai cặp ghép giữa lỗi và hành động của agent nào là đúng? Chọn hai."
+    options:
+      - "Lỗi quyền (API token đã hết hạn): thử lại lệnh gọi với exponential backoff"
+      - "Lỗi validation (địa chỉ email sai định dạng): xem xét lỗi, sửa input, rồi thử lại"
+      - "Lỗi tạm thời (dịch vụ đơn hàng chạm giới hạn tốc độ): escalate ngay vụ việc cho nhân viên hỗ trợ"
+      - "Lỗi nghiệp vụ (tài khoản bị đóng băng): tiếp tục thử lại với backoff cho đến khi hết đóng băng"
+      - "Lỗi nghiệp vụ (khoản hoàn tiền vượt giới hạn chính sách): giải thích chính sách hoặc escalate vụ việc"
+    correct: [B, E]
+    explanation: "Lỗi validation không thể thử lại nguyên trạng, nên Claude sửa input rồi thử lại; lỗi nghiệp vụ hoàn toàn không thể thử lại, nên Claude giải thích chính sách cho người dùng hoặc escalate. Lỗi tạm thời mới là loại để thử lại với backoff, còn lỗi quyền thì chuyển cho con người."
+    why_not:
+      A: "Token hết hạn là lỗi quyền, thử lại bao nhiêu lần cũng không khắc phục được; nó cần được escalate."
+      C: "Giới hạn tốc độ là lỗi tạm thời: thử lại với backoff, và chỉ escalate nếu việc khôi phục thất bại."
+    source: "2.2"
+    verified: "2026-11-18"
+
+  - id: "d2-008"
+    task: "2.2"
+    scenario: 4
+    stem: "Một công cụ MCP tìm kiếm tài liệu nội bộ bắt mọi exception từ cụm tìm kiếm của nó và trả về `{\"results\": []}`. Trong lúc cụm bị sự cố, các phiên Claude của lập trình viên tự tin báo rằng không có tài liệu nào cho những API vốn có tài liệu đầy đủ. Thay đổi nào ở công cụ khắc phục được điều này?"
+    options:
+      - "Trả về chuỗi đơn giản \"search unavailable\" mỗi khi lệnh gọi cụm ném exception"
+      - "Tiếp tục trả về `[]`, và thêm một dòng vào phần mô tả cảnh báo rằng rỗng có thể nghĩa là thất bại"
+      - "Trả về một lỗi có cấu trúc, đánh dấu là tạm thời và có thể thử lại, nêu truy vấn nào thất bại và vì sao"
+      - "Tăng timeout của cụm để sự cố tạo ra ít exception hơn và ít danh sách kết quả rỗng hơn"
+    correct: [C]
+    explanation: "Trả về danh sách rỗng khi thất bại là che giấu lỗi trong im lặng: nó khiến \"tôi không tìm kiếm được\" trông như \"tôi không tìm thấy gì\". Một lỗi có cấu trúc, tạm thời, có thể thử lại và nêu truy vấn đã thử cho phép Claude thử lại hoặc báo với người dùng rằng việc tìm kiếm đã thất bại."
+    why_not:
+      A: "\"search unavailable\" thừa nhận thất bại nhưng không nói gì về những gì đã thử, và đó chính là một trong các anti-pattern xử lý lỗi."
+      B: "Khi thất bại và kết quả thực sự không khớp trông giống hệt nhau, không mô tả nào giúp Claude phân biệt được; công cụ phải trả về chúng khác nhau."
+    source: "2.2"
+    verified: "2026-11-18"
+
+  - id: "d2-009"
+    task: "2.4"
+    scenario: 2
+    stem: "Các phiên Claude Code của lập trình viên kết nối tới một MCP server HTTP nội bộ không hỗ trợ OAuth. Nó chấp nhận bearer token từ CLI `corp-auth` của công ty, nhưng mỗi token hết hạn trong vài phút, nên token ghi sẵn trong cấu hình đã cũ vào lúc hầu hết các phiên kết nối. Mục server nên cung cấp thông tin xác thực như thế nào?"
+    options:
+      - "Một header `Authorization` tĩnh trong `headers` đọc token từ `${CORP_TOKEN}`"
+      - "Đổi mục thành `\"type\": \"ws\"` để một kết nối bền vững giữ token đầu tiên còn hiệu lực"
+      - "Chạy `/mcp` một lần để đăng nhập qua trình duyệt, để Claude Code tự làm mới token"
+      - "Một lệnh `headersHelper` in ra header `Authorization` mới được cấp ở mỗi lần kết nối"
+    correct: [D]
+    explanation: "Với server không có OAuth, token tĩnh trong `headers` phù hợp với thông tin xác thực sống lâu; khi thông tin xác thực sống ngắn, `headersHelper` chạy một lệnh sinh header vào lúc kết nối, nên mỗi kết nối bắt đầu với một token mới. Đăng nhập qua trình duyệt bằng `/mcp` cần server hỗ trợ OAuth, và các server WebSocket chỉ dùng header."
+    why_not:
+      A: "Header tĩnh mang theo token nào có trong biến vào lúc nó được đặt; với token sống ngắn thế này thì nó đã cũ trước khi phiên kết nối."
+      C: "`/mcp` chạy luồng OAuth qua trình duyệt và làm mới token, nhưng chỉ với server hỗ trợ OAuth, mà server này thì không."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-010"
+    task: "2.3"
+    scenario: 4
+    stem: "Một nhóm platform đặt danh mục nội bộ 400 công cụ sau tool search tool và lập luận rằng hướng dẫn \"4–5 công cụ cho mỗi agent\" không còn áp dụng cho họ. Phát biểu nào dung hòa được hai điều này?"
+    options:
+      - "Hướng dẫn có trước tool search; với nó, một agent có thể suy luận trên toàn bộ danh mục cùng lúc"
+      - "Hướng dẫn đếm số công cụ hiển thị khi model quyết định, và tool search giữ tập đó nhỏ"
+      - "Tool search nâng trần lên khoảng 30–50 công cụ, nên hướng dẫn chuyển sang một con số cao hơn"
+      - "Hướng dẫn giờ chỉ áp dụng cho subagent; coordinator dùng tool search thì không có giới hạn"
+    correct: [B]
+    explanation: "Nguyên tắc \"4–5 công cụ\" nói về số công cụ đặt trước mặt model tại thời điểm quyết định. Tool search không nâng con số đó: nó giữ một hot set nhỏ gồm 3–5 công cụ trong context trong khi danh mục phía sau có thể lớn tới hàng nghìn."
+    why_not:
+      C: "Độ chính xác giảm khi có hơn khoảng 30–50 công cụ khả dụng là vấn đề mà tool search giải quyết, không phải một mục tiêu mới; tập hiển thị vẫn là 3–5."
+    source: "2.3"
+    verified: "2026-11-18"
+
+  - id: "d2-011"
+    task: "2.3"
+    scenario: 1
+    stem: "Một agent hỗ trợ khách hàng có năm công cụ ngắn, và hầu như cuộc hội thoại nào cũng dùng cả năm. Một đồng đội đề xuất thêm tool search tool và hoãn nạp (defer) năm công cụ đó để tiết kiệm context. Phản hồi tốt nhất là gì?"
+    options:
+      - "Giữ nạp cả năm ngay từ đầu; tool search chỉ đáng khi có từ 10 công cụ trở lên hoặc định nghĩa lớn"
+      - "Defer cả năm cùng với chính search tool, để không có gì được nạp cho đến khi Claude yêu cầu"
+      - "Defer mọi công cụ trừ công cụ dùng nhiều nhất, để Claude chỉ tìm kiếm bốn công cụ còn lại"
+      - "Chia năm công cụ cho các subagent, mỗi subagent hai hoặc ba công cụ, để không agent nào cần tool search"
+    correct: [A]
+    explanation: "Tool search dành cho trường hợp có từ 10 công cụ trở lên, định nghĩa lớn, hoặc nhiều MCP server; nó không đáng khi có dưới 10 công cụ hoặc khi mọi công cụ đều được dùng trong mọi request. Defer ở đây chỉ thêm các lượt tìm kiếm cho những công cụ mà Claude vốn cần."
+    why_not:
+      B: "Defer mọi công cụ, kể cả search tool, sẽ bị từ chối với lỗi 400: ít nhất một công cụ phải không bị defer."
+      C: "Hot set nên là 3–5 công cụ được dùng nhiều nhất; với năm công cụ đều được dùng liên tục, hot set chính là toàn bộ bộ công cụ."
+    source: "2.3"
+    verified: "2026-11-18"
+
+  - id: "d2-012"
+    task: "2.3"
+    scenario: 4
+    stem: "Một nhóm xây dựng trợ lý nội bộ trên Claude API đặt 300 công cụ, một số đến từ một MCP server đã kết nối, sau tool search tool. Hai phát biểu nào về cấu hình của họ là chính xác? Chọn hai."
+    options:
+      - "Các định nghĩa bị defer có thể được bỏ khỏi mỗi request cho đến khi search tool yêu cầu chúng theo tên"
+      - "Mỗi công cụ tìm được qua search được thêm vào system prompt, nên cache bị đặt lại sau đó"
+      - "Prompt caching vẫn còn hiệu lực, vì các công cụ tìm được được mở rộng inline và prefix không bị đụng tới"
+      - "Cache breakpoint nên đặt ở công cụ MCP bị defer cuối cùng để cả danh mục được cache"
+      - "Với các công cụ của MCP server, `defer_loading` được đặt trên `default_config` của mục `mcp_toolset`"
+    correct: [C, E]
+    explanation: "Khi Claude tìm kiếm, API trả về các block `tool_reference` và mở rộng chúng thành định nghĩa đầy đủ inline, để nguyên prefix của system prompt, nên prompt caching vẫn còn hiệu lực. Với các công cụ của MCP connector, `defer_loading` được đặt trên mục `mcp_toolset`, trong `default_config` của nó (hoặc theo từng công cụ trong `configs`), không phải trên các định nghĩa công cụ riêng."
+    why_not:
+      A: "Mọi định nghĩa công cụ vẫn được gửi trong mỗi request; `defer_loading` kiểm soát những gì đi vào context window, không phải những gì được truyền đi."
+      D: "Một công cụ có `defer_loading: true` không thể đồng thời mang `cache_control`, điều này trả về lỗi 400; breakpoint đặt ở một công cụ không bị defer."
+    source: "2.3"
+    verified: "2026-11-18"
+
+  - id: "d2-013"
+    task: "2.3"
+    scenario: 5
+    stem: "Một pipeline review CI thực hiện nhiều lượt dùng công cụ trên một pull request, rồi một lượt cuối phải viết bình luận tóm tắt bằng văn xuôi. Nhóm muốn lượt đó không gọi công cụ nào mà không phải gỡ các định nghĩa công cụ khỏi request. `tool_choice` nào phù hợp?"
+    options:
+      - "`{\"type\": \"auto\"}` cùng một chỉ dẫn trong lượt đó bảo Claude không dùng công cụ nào"
+      - "`{\"type\": \"auto\", \"disable_parallel_tool_use\": true}`, để Claude gọi tối đa một lần"
+      - "`{\"type\": \"none\"}`, để Claude chỉ có thể trả lời bằng văn bản ở lượt đó của pipeline"
+      - "`{\"type\": \"any\"}` với một công cụ `write_summary` duy nhất nhận bình luận làm input"
+    correct: [C]
+    explanation: "`none` ngăn Claude gọi bất kỳ công cụ nào, nên lượt đó tạo ra văn bản, trong khi các định nghĩa công cụ vẫn nằm trong request. Một chỉ dẫn dưới `auto` chỉ là một đề nghị mà Claude có thể không tuân theo, và việc giới hạn lệnh gọi song song vẫn cho phép một lệnh gọi."
+    why_not:
+      A: "Dưới `auto` Claude vẫn có thể gọi công cụ; chỉ dẫn chỉ là nỗ lực tốt nhất, trong khi `none` biến việc chỉ có văn bản thành một thuộc tính của request."
+      D: "`any` làm điều ngược lại với những gì lượt đó cần: nó bắt buộc phải gọi công cụ."
+    source: "2.3"
+    verified: "2026-11-18"
+
+  - id: "d2-014"
+    task: "2.3"
+    scenario: 6
+    stem: "Một pipeline tài liệu trên Claude Haiku 5.5 cung cấp ba công cụ trích xuất: `extract_invoice`, `extract_receipt` và `extract_contract`. Đôi khi Claude trả lời bằng bản tóm tắt văn xuôi thay vì gọi bất kỳ công cụ nào. `tool_choice` nào đảm bảo có lệnh gọi công cụ mà vẫn để Claude chọn đúng schema?"
+    options:
+      - "`{\"type\": \"auto\"}`, để Claude tự quyết định có cần công cụ hay không"
+      - "`{\"type\": \"tool\", \"name\": \"extract_invoice\"}`, để công cụ đầu tiên luôn chạy"
+      - "`{\"type\": \"none\"}`, để Claude phải trả lời bằng văn bản theo các schema"
+      - "`{\"type\": \"any\"}`, yêu cầu phải có lệnh gọi công cụ nhưng để Claude chọn"
+    correct: [D]
+    explanation: "`any` bắt Claude gọi một công cụ nhưng để nó chọn công cụ nào, đúng mẫu cho nhiều schema trích xuất luôn phải trả về dữ liệu có cấu trúc. Nó dùng được ở đây vì Haiku 5.5 vẫn chấp nhận `tool_choice` ép buộc; Fable 5.2, Opus 5.5 và Sonnet 5.5 từ chối với lỗi 400."
+    why_not:
+      A: "`auto` là thiết lập hiện tại, và chính nó cho phép Claude trả lời bằng văn xuôi."
+      B: "Ép một công cụ có tên đảm bảo có lệnh gọi nhưng đẩy cả biên lai và hợp đồng qua schema hóa đơn."
+    source: "2.3"
+    verified: "2026-11-18"
+
+  - id: "d2-015"
+    task: "2.4"
+    scenario: 2
+    stem: "Một lập trình viên chạy `claude mcp add --transport http jira https://jira.example.com/mcp` để cả nhóm có Jira server, nhưng các đồng đội pull repository không thấy nó. Điều gì giải thích chuyện này, và cách khắc phục là gì?"
+    options:
+      - "Nó vào user scope, vốn không bao giờ đồng bộ; thêm lại với `--scope local` để nó thuộc về project"
+      - "Nó vào local scope trong `~/.claude.json`; thêm lại với `--scope project` để ghi vào `.mcp.json`"
+      - "Nó vào `.claude/settings.local.json`, tệp bị git bỏ qua; commit tệp đó cho cả nhóm"
+      - "Nó vào `.mcp.json`, cần được phê duyệt; yêu cầu từng đồng đội chấp nhận server trong `/mcp`"
+    correct: [B]
+    explanation: "Scope mặc định là local: server được lưu trong `~/.claude.json` dưới đường dẫn của project và không được chia sẻ. Project scope ghi nó vào `.mcp.json` ở thư mục gốc project, tệp này được đưa vào version control cho cả nhóm."
+    why_not:
+      C: "Local scope của MCP nằm trong `~/.claude.json` ở thư mục home; `.claude/settings.local.json` chứa các thiết lập cục bộ và là một tệp không liên quan."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-016"
+    task: "2.4"
+    scenario: 2
+    stem: "`.mcp.json` của một nhóm thêm một server từ xa xác thực bằng OAuth dưới dạng `\"tickets\": {\"url\": \"https://tickets.example.com/mcp\"}`. Claude Code bỏ qua nó kèm cảnh báo rằng mục này có `url` nhưng không có `type`. Mục này nên ghi gì?"
+    options:
+      - "Thêm `\"type\": \"http\"` để Claude Code kết nối qua transport Streamable HTTP"
+      - "Thêm `\"type\": \"ws\"`, vì server từ xa cần kết nối hai chiều bền vững"
+      - "Thêm `\"command\": \"npx\"` để Claude Code có thể khởi chạy server như một tiến trình cục bộ"
+      - "Không cần gì; Claude Code suy ra transport từ scheme `https://` khi thử lại"
+    correct: [A]
+    explanation: "Claude Code đọc một mục không có `type` là server stdio và bỏ qua nó khi nó có `url`, nên các server từ xa luôn cần `type` tường minh. HTTP (Streamable HTTP) là transport từ xa được khuyến nghị, và nó hỗ trợ OAuth; WebSocket thì không."
+    why_not:
+      B: "Các server WebSocket chỉ xác thực bằng header, nên không thể dùng OAuth."
+      D: "Một mục không có type được đọc là stdio bất kể URL trông thế nào; đó là lý do Claude Code bỏ qua nó."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-017"
+    task: "2.4"
+    scenario: 5
+    stem: "`.mcp.json` của một repository có server `prod-db` mà lập trình viên phê duyệt tương tác khi cần. Giờ nhóm chạy `claude -p` trong CI và phải giữ `prod-db` ra khỏi các lần chạy đó. Họ nên làm gì?"
+    options:
+      - "Dựa vào lời nhắc phê duyệt, thứ chặn các project server cho đến khi có người chấp nhận"
+      - "Đặt `CLAUDE_CODE_MCP_STARTUP_WAIT_MS` thành `0` để lần chạy CI không chờ các server"
+      - "Đặt `\"alwaysLoad\": false` trên mục đó để các công cụ của nó nằm sau tool search trong CI"
+      - "Liệt kê nó trong `disabledMcpjsonServers`, hoặc giới hạn `--setting-sources`, cho các lần chạy CI"
+    correct: [D]
+    explanation: "`claude -p`, Agent SDK và các phiên cloud không thể hiển thị lời nhắc phê duyệt, nên chúng nạp các project server từ `.mcp.json` mà không hỏi. Để giữ một server ra khỏi các lần chạy headless cần dùng `disabledMcpjsonServers` hoặc `--setting-sources`."
+    why_not:
+      A: "Lời nhắc phê duyệt chỉ xuất hiện trong các phiên tương tác; một lần chạy headless nạp project server mà không hỏi."
+      C: "`alwaysLoad: false` chỉ defer các định nghĩa công cụ của server; server vẫn kết nối và Claude vẫn có thể tìm các công cụ của nó."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-018"
+    task: "2.4"
+    scenario: 4
+    stem: "Một nhóm phát hành một MCP server tra cứu hóa đơn cho các lập trình viên dùng Claude Code. Mô tả của mỗi công cụ mở đầu bằng khoảng sáu nghìn ký tự văn bản giấy phép, và các từ \"invoice\" và \"billing\" chỉ xuất hiện ở cuối. Claude hiếm khi dùng server này. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Đánh dấu mọi công cụ bằng `anthropic/alwaysLoad` trong `_meta` để các công cụ bỏ qua hoàn toàn tool search"
+      - "Yêu cầu lập trình viên đặt `ENABLE_TOOL_SEARCH=false` để mọi công cụ được nạp ngay từ đầu"
+      - "Chuyển các thuật ngữ chính và hướng dẫn quan trọng lên đầu, và thêm server instructions về khi nào dùng nó"
+      - "Lặp lại \"invoice\" và \"billing\" trong output của mỗi công cụ để Claude học được mối liên hệ"
+    correct: [C]
+    explanation: "Claude Code cắt các mô tả dài, Claude chỉ thấy phần nằm trước chỗ cắt, và tool search chỉ khớp trong giới hạn ngắn hơn, nên các từ nhận diện và hướng dẫn quan trọng thuộc về phần đầu. Khi tool search được bật theo mặc định, server instructions là cách Claude quyết định có tìm kiếm trên server hay không."
+    why_not:
+      A: "Các công cụ nạp ngay từ đầu vẫn bị cắt mô tả ở giới hạn ngắn hơn, nên các từ ở cuối một mô tả dài vẫn bị mất."
+      B: "Nạp mọi thứ ngay từ đầu không dỡ bỏ việc cắt; nó tốn context của mọi người dùng trong khi các từ khóa vẫn nằm ngoài giới hạn."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-019"
+    task: "2.4"
+    scenario: 4
+    stem: "Một nhóm đang xây một MCP server mới theo protocol revision 2026-07-28. Thiết kế của họ dùng Sampling để model của client tóm tắt tệp, và Roots để biết server được phép chạm vào những thư mục nào. Hai thay đổi nào mà hướng dẫn hiện hành yêu cầu? Chọn hai."
+    options:
+      - "Gọi trực tiếp API của một nhà cung cấp LLM từ server thay vì dựa vào Sampling"
+      - "Giữ cả hai, vì các primitive bị deprecate vẫn hoạt động ít nhất mười hai tháng nữa"
+      - "Nhận các thư mục được phép qua tham số công cụ, resource URI hoặc cấu hình server"
+      - "Thay Roots bằng primitive Logging để client có thể báo các giới hạn thư mục"
+      - "Gắn mỗi phản hồi Roots với request của nó bằng header `Mcp-Session-Id` trong mọi lệnh gọi"
+    correct: [A, C]
+    explanation: "Revision 2026-07-28 deprecate Roots, Sampling và Logging, và các triển khai mới không nên áp dụng chúng. Thay cho Sampling, hãy gọi trực tiếp API của một nhà cung cấp LLM; thay cho Roots, hãy truyền các thư mục qua tham số công cụ, resource URI hoặc cấu hình server."
+    why_not:
+      B: "Thời gian deprecate chỉ giữ cho các triển khai hiện có tiếp tục hoạt động; các triển khai mới không nên áp dụng các primitive đã bị deprecate."
+      E: "Cùng revision này loại bỏ session ở mức protocol và header `Mcp-Session-Id`; các server cần trạng thái xuyên suốt nhiều lệnh gọi sẽ tạo các handle tường minh."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-020"
+    task: "2.4"
+    scenario: 6
+    stem: "Một extraction agent kết nối với một MCP server cơ sở dữ liệu mất nhiều lượt gọi `run_query` với các câu `SELECT` thăm dò chỉ để biết những bảng và cột nào tồn tại trước khi có thể ánh xạ tài liệu với bản ghi. Server nên bổ sung primitive nào để giảm các lệnh gọi đó?"
+    options:
+      - "Prompts, cung cấp một template hướng dẫn Claude khám phá cơ sở dữ liệu trước"
+      - "Resources, công bố schema như một danh mục mà Claude có thể duyệt thay vì dò hỏi"
+      - "Elicitation, để server có thể hỏi người dùng những bảng nào quan trọng với từng tài liệu"
+      - "Sampling, để server có thể nhờ model của client tóm tắt schema cho nó"
+    correct: [B]
+    explanation: "Resources công bố các danh mục nội dung, chẳng hạn schema cơ sở dữ liệu, để Claude duyệt những gì có sẵn thay vì thực hiện các lệnh gọi công cụ thăm dò. Prompts là các template tương tác, Elicitation hỏi người dùng để lấy input, và Sampling đã bị deprecate."
+    why_not:
+      A: "Một prompt template vẫn để Claude phải khám phá schema bằng truy vấn; một resource đặt sẵn danh mục trước mặt nó."
+    source: "2.4"
+    verified: "2026-11-18"
+
+  - id: "d2-021"
+    task: "2.5"
+    scenario: 2
+    stem: "Một lập trình viên nhờ Claude Code giải thích một request đến payment service như thế nào trong một monorepo lớn, lạ lẫm. Claude nên theo cách khám phá nào?"
+    options:
+      - "Grep tìm các điểm vào như định nghĩa route, Read chúng, rồi Grep tìm những gì chúng import"
+      - "Glob mọi tệp nguồn dưới `src/`, Read hết trước, rồi lần theo đường đi của request"
+      - "Đọc README và mọi tệp cấu hình, rồi suy ra đường đi của request từ những gì chúng mô tả"
+      - "WebSearch tài liệu routing của framework, rồi Read các tệp có khả năng xử lý thanh toán nhất"
+    correct: [A]
+    explanation: "Mẫu cho một codebase lạ là Grep tìm các điểm vào, Read chúng, lần theo import bằng các Grep tiếp theo, và xây dựng hiểu biết từng bước. Đọc mọi tệp ngay từ đầu lãng phí context và không xây dựng được hiểu biết."
+    why_not:
+      B: "Đọc mọi thứ ngay từ đầu là anti-pattern đã được nêu tên: nó lấp đầy context mà không lần theo cách code kết nối với nhau."
+    source: "2.5"
+    verified: "2026-11-18"
+
+  - id: "d2-022"
+    task: "2.5"
+    scenario: 2
+    stem: "Claude Code cần đổi dòng `timeout: 30` trong một trong nhiều khối service giống hệt nhau của một tệp cấu hình. Công cụ Edit thất bại vì đoạn văn bản đó, ngay cả kèm các dòng xung quanh, xuất hiện nhiều hơn một lần. Claude nên làm gì tiếp theo?"
+    options:
+      - "Dùng Bash với `sed` để thay mọi `timeout: 30` trong tệp trong một lượt"
+      - "Thử lại cùng lệnh Edit, vì khớp thất bại thường chỉ là vấn đề thoáng qua"
+      - "Ghi một tệp mới chỉ chứa phần đã sửa, thay cho tệp gốc"
+      - "Read toàn bộ tệp, rồi Write lại nguyên vẹn chỉ với dòng cần đổi được thay đổi"
+    correct: [D]
+    explanation: "Edit chỉ áp dụng khi `old_string` khớp đúng một lần; Claude thường thêm các dòng xung quanh để làm nó duy nhất, nhưng các khối giống hệt nhau loại trừ cách đó. Phương án dự phòng là Read toàn bộ tệp và Write lại chỉ với dòng cần đổi được thay đổi."
+    why_not:
+      A: "Thay mọi lần xuất hiện, dù bằng `sed` hay `replace_all: true` của Edit, sẽ đổi cả các khối vốn phải giữ ở 30."
+      C: "Chỉ ghi một phần sẽ thay toàn bộ tệp bằng đoạn đó và làm mất mọi thứ còn lại."
+    source: "2.5"
+    verified: "2026-11-18"
+
+  - id: "d2-023"
+    task: "2.6"
+    scenario: 3
+    stem: "Một research subagent xây trên Messages API nhận một assistant message có ba block `tool_use`, mỗi nguồn một block, và một trong ba lần fetch thất bại. Harness nên theo hai thực hành nào? Chọn hai."
+    options:
+      - "Gửi mỗi `tool_result` trong user message riêng ngay khi lệnh gọi đó hoàn tất"
+      - "Chạy ba lệnh gọi đồng thời và trả mọi `tool_result` trong một user message"
+      - "Bỏ kết quả của lệnh gọi thất bại và để Claude làm việc từ hai kết quả thành công"
+      - "Trả `tool_result` của lệnh gọi thất bại với `is_error: true` thay vì bỏ nó"
+      - "Trả một `tool_result` rỗng cho lệnh gọi thất bại, để message vẫn có đủ ba kết quả"
+    correct: [B, D]
+    explanation: "Các lệnh gọi độc lập chỉ đọc như các lần fetch này có thể chạy đồng thời, và mọi kết quả của chúng được trả về trong một user message duy nhất; tách chúng ra dạy Claude ngừng thực hiện các lệnh gọi song song. Một lệnh gọi thất bại vẫn nhận `tool_result` của nó, được đánh dấu `is_error: true`, và không bao giờ bị bỏ."
+    why_not:
+      A: "Tách kết quả ra nhiều message âm thầm dạy Claude ngừng thực hiện các lệnh gọi song song."
+      E: "Kết quả rỗng khiến một lần fetch thất bại trông như một nguồn không có nội dung; hãy đánh dấu thất bại bằng `is_error: true`."
+    source: "2.6"
+    verified: "2026-11-18"
+
+  - id: "d2-024"
+    task: "2.6"
+    scenario: 3
+    stem: "Một research agent dùng công cụ web search phía server. Harness chỉ kiểm tra lỗi HTTP và lập chỉ mục danh sách `content` của mỗi `web_search_tool_result`; thỉnh thoảng nó bị crash dù mọi phản hồi đều trả về HTTP 200. Nguyên nhân là gì?"
+    options:
+      - "Kết quả web search đến trong một phản hồi sau, nên `content` vẫn rỗng cho đến lượt kế tiếp"
+      - "Lần tìm kiếm chạm giới hạn tốc độ, điều mà API báo là 200 với một danh sách kết quả rỗng"
+      - "Lỗi của server tool trả về là 200 với một đối tượng lỗi trong block thay vì một danh sách"
+      - "Phản hồi mang một block `tool_use` mà harness phải thực thi trước khi có kết quả"
+    correct: [C]
+    explanation: "Lỗi của server-side tool không ném exception: chúng trả về HTTP 200 với một đối tượng lỗi bên trong block kết quả, chẳng hạn `max_uses_exceeded`. Với web search, `content` thành công là một danh sách còn `content` lỗi là một đối tượng, nên harness phải rẽ nhánh theo điều đó trước khi lập chỉ mục."
+    why_not:
+      A: "Một lần tìm kiếm chưa chạy thì hoàn toàn không có block `web_search_tool_result`, nên không có gì để lập chỉ mục; một block đã có mặt thì luôn có `content` được điền."
+      B: "Danh sách rỗng là một lần tìm kiếm thành công không có kết quả khớp; lỗi trả về là một đối tượng, và đó là thứ làm hỏng việc lập chỉ mục."
+    source: "2.6"
+    verified: "2026-11-18"
+
+  - id: "d2-025"
+    task: "2.6"
+    scenario: 1
+    stem: "Một support agent trên Claude Opus 5.5 chỉ nên được truy cập `issue_refund` sau khi danh tính khách hàng được xác minh giữa cuộc hội thoại. Nhóm muốn giữ nguyên prompt cache và các thinking block của cuộc hội thoại. Nên thêm công cụ như thế nào?"
+    options:
+      - "Dựng lại mảng `tools` có `issue_refund` trong request sau khi xác minh"
+      - "Khai báo nó trong `tools` ở trạng thái deferred, rồi cung cấp bằng một `tool_addition` trong system message"
+      - "Dán JSON schema của `issue_refund` vào lượt của user và bảo Claude giờ có thể gọi nó"
+      - "Sửa system prompt sau khi xác minh để nó mô tả `issue_refund` là khả dụng"
+    correct: [B]
+    explanation: "Mảng `tools` nằm sớm trong prefix được cache, và trên Opus 5.5 việc dựng lại nó được tính là sửa các lượt trước, điều này cũng làm mất hiệu lực các thinking block về sau. Khai báo trước toàn bộ bộ công cụ, với `issue_refund` ở trạng thái deferred, và cung cấp nó sau đó qua một block `tool_addition` trong message `role: \"system\"` sẽ thay đổi các công cụ mà không đụng tới prefix."
+    why_not:
+      A: "Dựng lại `tools` giữa các lượt làm mất hiệu lực cache của cả cuộc hội thoại và, trên Opus 5.5, mọi thinking block về sau."
+      D: "Sửa system prompt là sửa ngữ cảnh trước đó: nó phá cache và lịch sử chỉ-nối-thêm mà các thinking block phụ thuộc vào."
+    source: "2.6"
+    verified: "2026-11-18"
+
+  - id: "d2-026"
+    task: "2.6"
+    scenario: 5
+    stem: "Một job CI gọi Messages API với MCP connector beta, truyền `mcp_servers` cùng server tìm kiếm code từ xa của nhóm. Mọi request đều thất bại validation trước khi Claude chạy. Thiếu gì?"
+    options:
+      - "Một cặp `command` và `args`, để API có thể khởi động server như một tiến trình cục bộ"
+      - "Một tệp `.mcp.json` trong thư mục làm việc của job liệt kê cùng server đó"
+      - "Một `tool_choice` là `any`, để API biết các công cụ của server phải được gọi"
+      - "Một mục `mcp_toolset` trong mảng `tools` tham chiếu tới server theo tên của nó"
+    correct: [D]
+    explanation: "MCP connector cần cả hai nửa: server trong `mcp_servers` và một mục `mcp_toolset` trong `tools` nêu tên nó. Chỉ truyền `mcp_servers` là lỗi validation."
+    why_not:
+      B: "`.mcp.json` cấu hình Claude Code làm host; một request Messages API lấy server từ `mcp_servers` và công cụ từ `mcp_toolset`."
+    source: "2.6"
+    verified: "2026-11-18"
+  - id: "d2-027"
+    task: "2.6"
+    scenario: 6
+    stem: "Một extraction agent gọi một công cụ tùy chỉnh `fetch_line_items` trả về hàng nghìn dòng cho mỗi lô hóa đơn, trong khi Claude chỉ cần tổng cho mỗi nhà cung cấp. Các dòng thô làm ngập context. Thiết kế nào xử lý vấn đề này?"
+    options:
+      - "Khai báo code execution và đặt `allowed_callers` để Claude gọi công cụ từ code"
+      - "Đánh dấu `fetch_line_items` với `defer_loading: true` để các dòng của nó nằm ngoài context"
+      - "Thêm `strict: true` vào `fetch_line_items` để nó chỉ trả về các trường đã khai báo"
+      - "Đặt `disable_parallel_tool_use` để mỗi lần chỉ có một lô dòng đến"
+    correct: [A]
+    explanation: "Programmatic tool calling cho phép Claude gọi một công cụ tùy chỉnh từ bên trong sandbox code execution, nên các kết quả lớn được xử lý ở đó thay vì đi vòng qua cuộc hội thoại. Nó cần khai báo công cụ `code_execution` cùng `allowed_callers` trên công cụ tùy chỉnh."
+    why_not:
+      B: "`defer_loading` kiểm soát việc định nghĩa của công cụ có đi vào context hay không, không phải kết quả của nó chứa gì."
+      C: "Strict mode ràng buộc các input mà Claude gửi tới công cụ, không phải output của công cụ, và dù sao programmatic tool calling cũng không tương thích với nó."
+    source: "2.6"
+    verified: "2026-11-18"

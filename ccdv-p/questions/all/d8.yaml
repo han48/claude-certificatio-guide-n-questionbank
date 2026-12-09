@@ -1,0 +1,33 @@
+# Domain 8: Agent Fleet Operations for Software Delivery. Source: preporato/claude-certification-guide (MIT)
+"domain": 8
+"questions":
+- "id": "d8-028"
+  "stem": "A team runs five Claude Code agents in the same repository checkout, each fixing a different failing module. The agents overwrite each other's edits, and one agent's test runs fail because of another's half-finished changes. What fixes this?"
+  "options":
+  - "Give each agent its own git worktree and branch, and plan the order in which the branches are merged"
+  - "Move the agents to a larger machine, so their test runs finish quickly and overlap with each other less"
+  - "Add a CLAUDE.md rule telling each agent to stay out of files that belong to the other agents' modules"
+  - "Run the five agents one after another in the single checkout, so that only one of them edits at a time"
+  "correct":
+  - "A"
+  "explanation": "Parallel coding agents need isolated working trees, with the merge and conflict strategy decided up front (A). Running them in sequence (D) works but gives up the parallelism, a CLAUDE.md rule (C) doesn't stop shared test runs from colliding, and faster hardware (B) shrinks the window without removing the shared state."
+- "id": "d8-029"
+  "stem": "A security team needs every developer's Claude Code to connect only to approved MCP servers and to send usage telemetry, with no way for an individual developer to switch either off. Where should these controls live?"
+  "options":
+  - "In a written policy on the engineering wiki that every developer signs when they first install Claude Code"
+  - "In each repository's shared project settings file, committed to version control and reviewed in every pull request"
+  - "In managed settings deployed by IT, which sit above user, project, and local settings and can't be overridden"
+  - "In each developer's user settings, configured during onboarding by the security team on every developer laptop"
+  "correct":
+  - "C"
+  "explanation": "Organization-wide policy belongs in managed settings, which take precedence over every other scope (C). Project settings (B) cover only one repository and can be edited by its developers, a wiki policy (A) isn't enforced, and user settings (D) are the developer's own to change."
+- "id": "d8-030"
+  "stem": "A nightly CI job runs `claude -p` with flags and an MCP configuration defined in the pipeline. Its results differ from run to run, and the logs show it sometimes loads hooks, plugins, and a CLAUDE.md file left in the runner's home directory. What should the pipeline do?"
+  "options":
+  - "Run with `--continue`, so that every night's job resumes from the previous night's session and its context"
+  - "Delete the runner's home directory before every job, and hope no other configuration remains on the machine"
+  - "Run with the `bypassPermissions` mode, so that local hooks can no longer block any of the job's tool calls"
+  - "Run with `--bare`, which skips locally discovered configuration, and pass everything the job needs explicitly"
+  "correct":
+  - "D"
+  "explanation": "Scripted runs should load only the configuration the pipeline intends, and `--bare` skips locally discovered hooks, plugins, MCP servers, and CLAUDE.md files (D). Continuing yesterday's session (A) adds more uncontrolled state, bypassing permissions (C) removes safety checks without fixing the configuration drift, and wiping the home directory (B) is a fragile partial fix."

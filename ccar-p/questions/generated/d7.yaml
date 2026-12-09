@@ -1,0 +1,184 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 7
+questions:
+  - id: "g-d7-001"
+    stem: "A team has built a code-review workflow of Skills, hooks, and a subagent that works well. The organization wants other teams to install it once and receive versioned updates. How should it be packaged?"
+    options:
+      - "As a plugin with a manifest, published in an internal marketplace."
+      - "As a document in the wiki that each team copies by hand."
+      - "As a personal config file that each developer syncs on their own."
+      - "As a prompt pasted into each team's chat window each day."
+    correct: [A]
+    explanation: "A workflow proven on one team spreads as a plugin: a bundle of Skills, hooks, subagents, commands, and MCP configuration with a manifest, published in an internal marketplace for one-time install and versioned updates."
+    why_not:
+      B: "Hand copying loses versioning and updates."
+      C: "Team standards in personal config is a listed anti-pattern."
+      D: "A pasted prompt cannot carry hooks, subagents, or updates."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-002"
+    stem: "A security team needs to guarantee that no developer's Claude Code session can run `rm -rf` commands, including in unattended CI runs. Which mechanism enforces this?"
+    options:
+      - "A line in the managed CLAUDE.md telling Claude not to run destructive commands."
+      - "Managed settings with `permissions.deny`, which users can't override."
+      - "A request in each repository's README to avoid destructive commands."
+      - "A team convention that reviewers look for destructive commands afterwards."
+    correct: [B]
+    explanation: "An enterprise scenario asking how to prevent an action everywhere wants managed settings (`permissions.deny`). Instructions shape what the model does; settings are enforced by the client regardless."
+    why_not:
+      A: "The managed CLAUDE.md standardizes behavior but is an instruction, not enforcement."
+      C: "A README is also only instruction."
+      D: "Review after the fact detects but does not prevent."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-003"
+    stem: "An IT department wants every developer's Claude Code to follow the organization's coding standards, such as naming rules and test requirements. The goal is standardized behavior, not blocking actions. Where should this guidance live?"
+    options:
+      - "In each developer's personal user-level configuration."
+      - "In `permissions.deny`, listing each coding standard as a denied action."
+      - "In the managed CLAUDE.md, deployed to the platform's managed location."
+      - "In the committed settings of one pilot team's repository only."
+    correct: [C]
+    explanation: "The managed CLAUDE.md carries organization-wide guidance such as coding standards. One asking how to standardize behavior wants the managed CLAUDE.md."
+    why_not:
+      A: "Personal config is not centrally deployed and leaves standards to chance."
+      B: "Denial rules block actions; they do not teach conventions."
+      D: "One team's repository settings do not reach the whole organization."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-004"
+    stem: "An IT team on Windows workstations will deploy an organization-wide managed CLAUDE.md. Where does Claude Code read it from?"
+    options:
+      - "`/Library/Application Support/ClaudeCode/CLAUDE.md`"
+      - "`/etc/claude-code/CLAUDE.md`"
+      - "`~/.claude/CLAUDE.md` in each user's home folder"
+      - "`C:\\Program Files\\ClaudeCode\\CLAUDE.md`"
+    correct: [D]
+    explanation: "On Windows the managed CLAUDE.md lives at `C:\\Program Files\\ClaudeCode\\CLAUDE.md`."
+    why_not:
+      A: "That is the macOS location."
+      B: "That is the Linux / WSL location."
+      C: "A home-folder file is personal configuration, not a managed deployment."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-005"
+    stem: "A team runs Claude Code in a locked-down automation job. Anything not pre-approved should be denied, and nothing should prompt a human who is not present. Which permission mode fits?"
+    options:
+      - "`dontAsk`, which denies anything not pre-approved."
+      - "`bypassPermissions`, which skips prompts for faster runs."
+      - "`acceptEdits`, which accepts file edits without prompts."
+      - "`default`, which asks before edits and commands."
+    correct: [A]
+    explanation: "`dontAsk` denies anything not pre-approved, which is useful for locked-down automation."
+    why_not:
+      B: "`bypassPermissions` skips prompts and is for isolated environments only."
+      C: "`acceptEdits` approves edits and does not deny the unlisted."
+      D: "`default` asks a person, who is not present in unattended runs."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-006"
+    stem: "A developer wants Claude Code to explore a large unfamiliar repository and propose a refactoring plan, without editing any files. Which permission mode fits?"
+    options:
+      - "`auto`, where a classifier reviews actions in place of prompting."
+      - "`plan`, which explores and plans without editing."
+      - "`acceptEdits`, which accepts file edits as they are proposed."
+      - "`bypassPermissions`, which skips all prompts."
+    correct: [B]
+    explanation: "`plan` mode explores and plans without editing."
+    why_not:
+      A: "`auto` lets a classifier approve actions, which can include edits."
+      C: "`acceptEdits` allows file edits, which the developer wants to avoid."
+      D: "`bypassPermissions` skips prompts and is for isolated environments."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-007"
+    stem: "A pipeline engineer proposes running Claude Code with `bypassPermissions` on shared CI runners that hold production credentials, to avoid stalled jobs. What is the right assessment?"
+    options:
+      - "Fine, because CI jobs are unattended and prompts would only block them and slow down the release train."
+      - "Fine, as long as the prompt tells the model to be careful with credentials."
+      - "Wrong: `bypassPermissions` fits isolated environments only; use narrow permissions."
+      - "Wrong, because CI jobs cannot use Claude Code in headless form at all."
+    correct: [C]
+    explanation: "`bypassPermissions` is for isolated environments only. Headless and CI operation runs with the repository's committed configuration and the narrowest permissions the job needs."
+    why_not:
+      A: "Unattended runs are exactly where narrow permissions matter."
+      B: "A prompt instruction does not replace permission limits."
+      D: "Headless use (`claude -p`) in a pipeline is supported."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-008"
+    stem: "An engineering lead wants a required formatting step to run after every file edit and dangerous shell commands blocked, regardless of what the model decides. Which configuration element does this?"
+    options:
+      - "A longer instruction section in CLAUDE.md about formatting and a list of banned commands for the model."
+      - "A subagent definition with its own prompt and context."
+      - "A plugin marketplace listing for the team."
+      - "Hooks, which enforce steps and block dangerous commands deterministically."
+    correct: [D]
+    explanation: "Hooks enforce required steps and block dangerous ones deterministically."
+    why_not:
+      A: "CLAUDE.md is an instruction that the model may not follow."
+      B: "A subagent gives a delegated task its own prompt and tools but does not enforce steps."
+      C: "A marketplace distributes plugins and does not enforce behavior."
+    source: "8.2 Configuring the Agent SDK and Claude Code"
+
+  - id: "g-d7-009"
+    stem: "A company allows Claude to write code, and its policy says any merged change must have a person answerable for it. Which process preserves human ownership?"
+    options:
+      - "A named human reviewer approves and answers for every change, backed by tests."
+      - "The same Claude session that wrote a change reviews it before merge."
+      - "Changes with passing tests merge without human approval."
+      - "A rotating group owns all AI changes without any named individual and a shared rota for approvals."
+    correct: [A]
+    explanation: "The control that preserves human ownership is a named human reviewer who approves and answers for every change, backed by tests and the normal review requirements."
+    why_not:
+      B: "An AI reviewing its own code is a listed gap."
+      C: "Skipping review because tests pass is a listed gap."
+      D: "Without a named person, nobody can explain the change after merge."
+    source: "8.3 Accountability for AI-generated code"
+
+  - id: "g-d7-010"
+    stem: "A team moves its enforced tool restrictions from a README note to a committed `.claude/settings.json`. An auditor asks whether this prevents a developer from loosening them locally across the company. What is the accurate answer?"
+    options:
+      - "Yes, committed project settings can never be overridden by anyone who works on the repository."
+      - "No: only managed settings, deployed by IT, can't be overridden by users."
+      - "Yes, because the model reads the file and always follows its content."
+      - "No, since only a pull request can change what a user's session allows."
+    correct: [B]
+    explanation: "Project configuration (committed `.claude/settings.json`, CLAUDE.md, Rules files) carries each team's conventions. Managed settings, deployed by IT, are what users can't override and enforce what must hold everywhere."
+    why_not:
+      A: "Only managed settings are described as non-overridable."
+      C: "Instructions shape model behavior, but enforcement comes from settings."
+      D: "The guide ties non-overridable enforcement to managed settings."
+    source: "8.1 Packaging and distributing a proven workflow"
+
+  - id: "g-d7-011"
+    stem: "A team plans an AI-assisted development rollout. Select TWO practices that preserve human accountability."
+    options:
+      - "Have a named human approve and answer for each AI-written change."
+      - "Merge AI-written code when the tests pass, without a human approval step."
+      - "Ask the same AI session that wrote the code to review the change."
+      - "Make sure someone can explain every change after it has merged."
+      - "Rely on the AI to document who reviewed the change."
+    correct: [A, D]
+    explanation: "Named human approval backed by tests, and the ability for people to explain each change after merge, preserve ownership. The gaps include merging with no human approval, the same session reviewing itself, and nobody able to explain the change."
+    why_not:
+      B: "Skipping review because tests pass is a listed gap."
+      C: "AI reviewing its own output is a listed gap."
+      E: "Recording review does not replace a named person who answers for the change."
+    source: "8.3 Accountability for AI-generated code"
+
+  - id: "g-d7-012"
+    stem: "A platform team prepares an enterprise rollout of a proven Claude Code workflow. Select TWO decisions that match the guide's split between central and team control."
+    options:
+      - "Put required hooks and denied tools in managed settings so they hold on unattended runs."
+      - "Leave denied tools to each developer's personal settings file."
+      - "Rely on the managed CLAUDE.md to prevent the use of dangerous commands."
+      - "Keep each team's conventions in committed `.claude/settings.json`, CLAUDE.md, and Rules files."
+      - "Replace the plugin marketplace with a shared folder of copied files."
+    correct: [A, D]
+    explanation: "Managed settings enforce what must hold everywhere, especially for unwatched runs (denied tools, required hooks, allowed marketplaces, sandboxing). Project configuration carries each team's conventions."
+    why_not:
+      B: "Team standards in personal config is a listed anti-pattern."
+      C: "Prevention by instruction instead of settings is a listed anti-pattern."
+      E: "A marketplace gives one-time install and versioned updates, which copies lack."
+    source: "8.1 Packaging and distributing a proven workflow"

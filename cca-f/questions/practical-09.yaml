@@ -1,0 +1,583 @@
+# Practical set "maro-v1" (part 4/6). Converted from public sources (not written by us): maro-v1
+source: maro-v1
+questions:
+- id: maro-289
+  stem: Why is it important to design agentic tasks to prefer reversible actions over irreversible ones?
+  options:
+  - Irreversible actions require elevated system permissions that the Anthropic API does not grant by default, making reversible alternatives easier to authorize in practice
+  - Claude's safety training causes it to generate lower-quality, less confident outputs when planning irreversible actions, resulting in degraded overall agentic task performance
+  - Reversible actions allow the orchestrator to cache intermediate states and roll back to any prior checkpoint, reducing total API calls and overall execution cost
+  - Irreversible actions (deleting files, sending emails, making purchases) cannot be undone if Claude makes an error, so caution preserves the ability to recover
+  correct:
+  - D
+  explanation: In agentic contexts, mistakes can have real-world consequences. Preferring reversible actions (e.g., staging a change rather than deploying it, drafting an email rather than sending it) preserves the ability to review and correct before committing to irreversible outcomes.
+- id: maro-290
+  stem: What is the primary purpose of a CLAUDE.md file?
+  options:
+  - Define the available tools and functions that Claude Code can invoke, including their schemas, descriptions, and permission levels configured for the current project workspace
+  - Store encrypted conversation history and session data for Claude Code, enabling resumption of prior work contexts and maintaining audit trails across development sessions
+  - Provide persistent context and instructions to Claude Code — project conventions, architecture notes, important commands, and team guidelines that persist across sessions
+  - Configure Claude's runtime API parameters — model selection, temperature, token limits, and output format — applied globally to all interactions in the current project
+  correct:
+  - C
+  explanation: 'CLAUDE.md files give Claude Code persistent, project-specific context that would otherwise need to be repeated in every session. They''re automatically loaded on startup and can contain: architecture overviews, coding conventions, build commands, testing workflows, and any other guidance relevant to the project.'
+- id: maro-291
+  stem: Which locations does Claude Code automatically load CLAUDE.md files from?
+  options:
+  - ~/.claude/CLAUDE.md (global) and the project root CLAUDE.md only — parent directory files and subdirectory CLAUDE.md files are not automatically loaded unless explicitly referenced in project settings
+  - ~/.claude/CLAUDE.md (global), the project root CLAUDE.md, and CLAUDE.md files in any parent directories up to the filesystem root, plus subdirectory CLAUDE.md files when working in that directory
+  - The current working directory's CLAUDE.md, plus any additional file paths listed in the imports section of the settings.json configuration file for that Claude Code project
+  - Only the project root CLAUDE.md and ~/.claude/CLAUDE.md (global) are loaded automatically; subdirectory CLAUDE.md files are only read when Claude is explicitly directed to that directory
+  correct:
+  - B
+  explanation: 'Claude Code loads CLAUDE.md from multiple locations: ~/.claude/CLAUDE.md (global user instructions), the current project root, parent directories, and subdirectory CLAUDE.md files when Claude accesses files in that subdirectory. This creates a layered context system for global → project → module-level instructions.'
+- id: maro-292
+  stem: Where is the project-level settings.json file located in a Claude Code project?
+  options:
+  - ~/.claude/settings.json
+  - <project-root>/.claude/settings.json
+  - <project-root>/claude.config.json
+  - <project-root>/.clauderc
+  correct:
+  - B
+  explanation: Project-level settings are in <project-root>/.claude/settings.json. This is committed to version control and shared with the team. The user-level settings at ~/.claude/settings.json override or extend project settings. The .claude/ directory at the project root is the standard location.
+- id: maro-293
+  stem: What are Claude Code hooks and when do they execute?
+  options:
+  - JavaScript callback functions that extend Claude Code by intercepting API requests and responses, configured in settings.json with optional filtering by tool name or output type
+  - Webhook endpoints that Claude Code calls at defined points to sync project state, receive external notifications, and trigger automated actions in CI/CD pipelines or build systems
+  - Scheduled background tasks that execute periodically while Claude Code is active, running shell commands on a cron-like timer to keep the project environment current and consistent
+  - 'Shell commands that run at specific lifecycle events: PreToolUse (before a tool runs), PostToolUse (after a tool runs), Stop (when Claude finishes), and Notification (on alerts)'
+  correct:
+  - D
+  explanation: Hooks are user-defined shell commands that Claude Code executes at lifecycle events. PreToolUse runs before a tool call (can block/modify it), PostToolUse runs after (can process results), Stop runs when Claude's turn ends, and Notification runs on alert conditions. They enable custom automation like linting after file edits or logging all tool calls.
+- id: maro-294
+  stem: In Claude Code, how does a hook script receive data about the tool being invoked?
+  options:
+  - Via environment variables — Claude Code sets CLAUDE_TOOL_NAME, CLAUDE_TOOL_INPUT, and CLAUDE_TOOL_RESULT before executing the hook script
+  - Via stdin as a JSON object — Claude Code pipes a payload containing tool_name, tool_input, hook_event_name, and session metadata to the hook's stdin
+  - Via command-line arguments — the tool name is passed as $1 and the JSON-encoded input as $2 when Claude Code executes the hook script
+  - Via a temporary JSON file — Claude Code writes the event payload to a known temp path and sets CLAUDE_HOOK_FILE to the file path for the hook to read
+  correct:
+  - B
+  explanation: 'Claude Code delivers hook data via stdin as JSON — not environment variables. The payload includes hook_event_name, tool_name, tool_input (the tool''s arguments), session_id, cwd, and transcript_path. A typical hook reads it with: INPUT=$(cat); TOOL=$(echo "$INPUT" | jq -r ''.tool_name''). There are no CLAUDE_TOOL_NAME or CLAUDE_TOOL_INPUT environment variables.'
+- id: maro-295
+  stem: What is the /memory command in Claude Code used for?
+  options:
+  - Display Claude's in-session working memory — recent tool calls, file reads, and context accumulated since the current conversation started
+  - Clear the conversation history and reset Claude's context window, freeing token space for new tasks without ending the current session
+  - Show token usage statistics for the current session — including context window utilization, cache hit rates, and estimated API cost
+  - View and edit Claude's persistent memory files (CLAUDE.md files) — adding, modifying, or removing persistent instructions and facts
+  correct:
+  - D
+  explanation: /memory opens an interface for managing Claude Code's memory — the CLAUDE.md files that persist across sessions. You can view, add, edit, or remove persistent facts, preferences, and instructions. Changes take effect in subsequent turns or sessions.
+- id: maro-296
+  stem: What does the Claude Code permission system's 'allow' rule control?
+  options:
+  - Which file paths Claude Code can read and write without asking for confirmation — specified as glob patterns in settings.json under 'permissions.allow'
+  - Which shell commands Claude Code can execute with elevated privileges — specified as command patterns in settings.json under 'permissions.allow'
+  - Which tool invocations Claude Code is permitted to execute without prompting the user — specified as tool patterns in settings.json under 'permissions.allow'
+  - Which network endpoints Claude Code tools are permitted to contact — specified as URL patterns in settings.json under 'permissions.allow'
+  correct:
+  - C
+  explanation: The permissions.allow array in settings.json lists tool patterns that Claude Code can execute without asking for user confirmation. Patterns can be exact tool names ('Bash') or glob patterns ('Bash(git *)' to allow all git commands). This reduces permission prompts for trusted operations.
+- id: maro-297
+  stem: What is the purpose of the /compact command in Claude Code?
+  options:
+  - Clear the conversation history entirely — removing all prior turns to reset context to zero, useful when switching tasks or starting a completely fresh problem
+  - Archive large tool outputs from the current session — compressing verbose command results to reduce context size while keeping the full conversation turns visible
+  - Summarize and cache the current CLAUDE.md and open files — reducing their token footprint so more context space is available for ongoing conversation and tool results
+  - Compact the conversation history — summarizing earlier turns to reduce context size while preserving important information, allowing longer sessions without hitting context limits
+  correct:
+  - D
+  explanation: /compact summarizes the conversation history to reduce token usage, enabling longer working sessions. Claude generates a summary of earlier turns, which replaces those turns in the context. Important decisions, code changes, and facts are preserved in the summary.
+- id: maro-298
+  stem: What does the --allowedTools CLI flag do in Claude Code?
+  options:
+  - Grants pre-approved permission for the specified tools — Claude can invoke them during the session without triggering interactive permission prompts for each call
+  - Restricts the session to only the specified tools — Claude can only use the tools in the provided comma-separated list
+  - Expands the session's default tool set with additional capabilities — Claude can use both the built-in tools and the extra tools specified in the flag
+  - Overrides the permissions.allow list in settings.json for the current session — the specified tools are added as supplements to the existing configured permissions
+  correct:
+  - B
+  explanation: '--allowedTools restricts which tools Claude can use in that session. Example: --allowedTools ''Read,Glob,Grep'' limits Claude to read-only file operations. --disallowedTools conversely blocks specific tools while allowing all others. These are useful for controlled automation scenarios.'
+- id: maro-299
+  stem: How do you resume a previous Claude Code conversation using the CLI?
+  options:
+  - claude -c or --continue (resumes the most recent session in the current directory); claude -r or --resume [session-id] (opens a picker or resumes a specific session by ID)
+  - claude session list to find available session IDs, then claude session resume <session-id> to reload the desired previous conversation
+  - claude --restart (most recent session) or claude --replay <session-id> (specific session by ID, with full message replay from the conversation log)
+  - 'Set resume: true in settings.json to automatically reload the last session, or pass the session ID via the CLAUDE_SESSION_ID environment variable'
+  correct:
+  - A
+  explanation: '--continue / -c continues the most recent conversation in the current directory. --resume / -r opens an interactive picker to select a session by name/ID, or accepts an optional session ID or search term directly. These are distinct flags: --continue always picks the most recent; --resume lets you choose any prior session.'
+- id: maro-300
+  stem: What is the correct format for a permissions 'allow' rule that permits Claude Code to run any git command in Bash?
+  options:
+  - '''git(*)'' — allows the git tool to run any subcommand with any arguments'
+  - '''Bash(git *)'' — allows Bash tool calls where the command starts with ''git '''
+  - '''Bash(*)'' — allows the Bash tool to execute any command including git'
+  - '''tools.bash.git: allow'' in the settings.json permissions block'
+  correct:
+  - B
+  explanation: Claude Code permission rules support glob-style patterns. 'Bash(git *)' matches Bash tool calls where the first argument matches 'git *' — i.e., any git command. This is more specific than allowing all Bash, reducing risk while avoiding prompts for routine git operations.
+- id: maro-301
+  stem: What is the purpose of a Stop hook in Claude Code?
+  options:
+  - Run when the user manually stops Claude with Ctrl+C — useful for cleanup after interruptions or aborted tasks
+  - Run before each tool call — useful for validating commands, blocking dangerous operations, or logging tool usage
+  - Run after Claude's turn ends — useful for triggering notifications, running formatters, updating logs, or performing cleanup after Claude finishes responding
+  - Run when Claude exceeds the context window — useful for compacting history, archiving sessions, or warning the user
+  correct:
+  - C
+  explanation: 'Stop hooks execute when Claude''s turn completes (stop_reason: end_turn). Common uses: sending a desktop notification that Claude finished, running a linter/formatter on changed files, logging session statistics, or triggering a CI build after Claude makes code changes.'
+- id: maro-302
+  stem: Where should you put API key configuration for Claude Code to ensure it works in both interactive and CI environments?
+  options:
+  - Store ANTHROPIC_API_KEY inside settings.json under the 'apiKey' field — Claude Code reads it for both interactive and CI runs
+  - Use the /login slash command once interactively — Claude Code persists the token and reuses it automatically in CI pipelines
+  - Place the API key in CLAUDE.md as a configuration block — it is loaded at session start for every environment Claude runs in
+  - Set ANTHROPIC_API_KEY as an environment variable — in ~/.bashrc or ~/.zshrc for interactive use, and as a CI/CD secret for automated pipelines. Never store in settings.json or CLAUDE.md.
+  correct:
+  - D
+  explanation: 'ANTHROPIC_API_KEY should be set as an environment variable. For interactive shells: add to ~/.bashrc/~/.zshrc. For CI: add as a repository/pipeline secret. Never put API keys in settings.json (which may be committed to git) or CLAUDE.md files. The env var approach works consistently across all environments.'
+- id: maro-303
+  stem: What is the --output-format flag in Claude Code's CLI and what values does it accept?
+  options:
+  - 'Controls terminal rendering style: ''plain'' (no colors), ''ansi'' (colored output, default), or ''markdown'' (rich formatting) — useful for adjusting display'
+  - 'Sets the verbosity level of Claude''s responses: ''short'', ''normal'' (default), or ''verbose'' — useful for tuning how much detail Claude provides'
+  - 'Configures how tool outputs are displayed: ''inline'' (default), ''collapsed'' (hidden by default), or ''raw'' (unformatted) — useful for managing screen space'
+  - 'Controls response format for --print mode: ''text'' (plain text, default) or ''json'' (structured JSON with role, content, session_id) — useful for scripting and parsing Claude''s output'
+  correct:
+  - D
+  explanation: --output-format controls how Claude's response is formatted in --print (non-interactive) mode. 'text' returns the raw text response. 'json' returns a JSON object with the full message structure including role, content array, stop_reason, and usage data — ideal for programmatic processing.
+- id: maro-304
+  stem: How can you give Claude Code instructions that apply globally across all projects on your machine?
+  options:
+  - Add a 'globalInstructions' field to ~/.claude/settings.json — Claude Code merges its contents into every project's system prompt at startup
+  - Place them in /etc/claude/CLAUDE.md — the machine-wide memory file that overrides any project-level CLAUDE.md files on the system
+  - Add them to ~/.claude/CLAUDE.md — the global user-level memory file that Claude Code loads for every session regardless of project
+  - Use the --global flag with the /memory command — this writes the instructions to a shared memory store loaded for every project session
+  correct:
+  - C
+  explanation: '~/.claude/CLAUDE.md is the global user-level context file loaded in every Claude Code session. Use it for personal preferences that apply everywhere: preferred code style, common workflow patterns, personal tools, or reminders about your development environment.'
+- id: maro-305
+  stem: What is the 'Notification' hook type in Claude Code triggered by?
+  options:
+  - When Claude Code receives an OS-level desktop notification — typically forwarded from system events, application alerts, or external monitoring tools
+  - When Claude Code detects a file change on disk — typically used to notify watchers, trigger rebuilds, or sync state with external editors
+  - When Claude Code sends a notification event — typically when a long-running task completes, when Claude needs user attention, or at configurable trigger points in workflows
+  - When Claude Code finishes streaming a response token — typically used for incremental UI updates, progress bars, or live transcription
+  correct:
+  - C
+  explanation: Notification hooks fire when Claude Code emits a notification event — for example when it finishes a long task, needs user input, or completes a significant milestone. You can use these to trigger desktop notifications (via macOS say, notify-send, etc.) so you know when to return to Claude Code after stepping away.
+- id: maro-306
+  stem: In Claude Code's settings.json, what does the 'model' key configure?
+  options:
+  - The default Claude model to use for the session (e.g., 'claude-opus-4-7', 'claude-sonnet-4-6') — overridable per-session with the --model flag
+  - The maximum token limit for the context window — must match a supported tier (e.g., 8k, 32k, 200k) for the chosen provider — not adjustable per-session
+  - The fallback model to use when the primary model is rate-limited or unavailable — must be from the same model family and configured separately from the main model
+  - The specific model version used for inline code completion suggestions — independent of the conversational model and updated separately within settings.json
+  correct:
+  - A
+  explanation: The 'model' key in settings.json sets the default Claude model for Claude Code sessions. You can override it per-session with --model <model-id>. Valid values are full Anthropic model IDs like 'claude-opus-4-7', 'claude-sonnet-4-6', or 'claude-haiku-4-5'.
+- id: maro-307
+  stem: In a Claude Code PreToolUse hook, what does the tool_input field in the stdin JSON payload contain?
+  options:
+  - 'A JSON object of the tool''s input parameters — e.g., for a Bash call it contains {"command": "git push"}, letting the hook inspect what Claude is about to execute'
+  - A JSON string of the previous tool call's output — e.g., for a Bash call it contains the stdout from the last completed command in the conversation
+  - A JSON object of session metadata — e.g., conversation ID, permission mode, and the full list of tools available to the current Claude Code session
+  - A JSON object of the tool's schema definition — e.g., for a Bash call it describes the accepted input parameters, their types, and any validation constraints
+  correct:
+  - A
+  explanation: 'In the stdin JSON payload, tool_input is an object containing the tool''s arguments. For Bash: {"command": "git push"}. For Write: {"file_path": "/etc/hosts", "content": "..."}. The hook reads this via: INPUT=$(cat); TOOL_INPUT=$(echo "$INPUT" | jq ''.tool_input''). This lets hooks inspect — and optionally block — exactly what Claude is about to do.'
+- id: maro-308
+  stem: How does Claude Code handle situations where both project-level and user-level settings define the same 'permissions.allow' entries?
+  options:
+  - Project-level settings take precedence and override user-level entries — any 'permissions.allow' list in project settings.json completely replaces the user-level allow list for that project
+  - The 'allow' arrays are merged — both sets of rules apply — so you get the union of allowed tools from both settings files
+  - Only entries present in both files are permitted — the two allow lists are intersected, enforcing the most restrictive policy across both settings files
+  - User-level settings are ignored entirely when a project-level settings.json exists — project settings serve as the sole authority for all permission configurations in that workspace
+  correct:
+  - B
+  explanation: Claude Code merges permission arrays from all settings levels — global user settings and project settings combine their allow/deny lists. This means if the project allows 'Bash(npm *)' and your user settings allow 'Bash(git *)', both patterns are active. There's no replacement — it's additive.
+- id: maro-309
+  stem: What is the purpose of including 'build commands', 'test commands', and 'lint commands' in CLAUDE.md?
+  options:
+  - They serve as startup scripts that Claude Code executes at session launch to verify the environment is properly configured before making any changes to the project's source files
+  - They inform Claude how to build, test, and validate the project — so Claude knows to run the correct commands rather than guessing, and can verify its changes work correctly
+  - They define the specific shell commands that Claude Code's permission system will whitelist — allowing Claude to invoke those commands automatically during a session without prompting the user
+  - They configure integration points with CI/CD pipelines, enabling Claude Code to trigger remote build and test workflows and receive live status feedback directly within the session
+  correct:
+  - B
+  explanation: Including build/test/lint commands in CLAUDE.md tells Claude how to work with your specific project toolchain. Without this, Claude might guess incorrectly (e.g., running 'npm test' when you use 'pytest'). With it, Claude can reliably build, run tests, and validate changes as part of its workflow.
+- id: maro-310
+  stem: What format does a Claude Code hook definition use in settings.json?
+  options:
+  - A JSON object with a 'handlers' key pointing to named functions exported from a Node.js script — each function receives the event payload and can return a modified result
+  - A flat array under the 'hooks' key where each entry has 'type' (PreToolUse/PostToolUse/Stop), an optional 'tools' filter array, and a 'command' string to execute
+  - A nested object under 'hooks' keyed by event type (e.g. PreToolUse), where each value is an array of {matcher, hooks:[{type,command}]} entries — event types are top-level keys, not values
+  - A flat array of shell command strings placed directly under each hook event key — hooks run in sequence and apply globally to all tool invocations without filtering
+  correct:
+  - C
+  explanation: 'The correct settings.json hooks structure is: {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "./audit.sh"}]}]}}. Event types (PreToolUse, PostToolUse, Stop, Notification) are top-level keys under ''hooks''. Each entry has a ''matcher'' regex to filter tools and a nested ''hooks'' array with {type, command} objects. There is no flat array with a ''type'' field.'
+- id: maro-311
+  stem: What is the 'ultrareview' feature in Claude Code?
+  options:
+  - An extended thinking mode activated via /ultrareview that performs deep static analysis of the current file and surfaces security vulnerabilities with remediation suggestions
+  - A built-in code review tool that runs locally and posts inline comments directly to open pull requests on GitHub or GitLab without requiring a cloud connection
+  - A multi-agent cloud review skill triggered via /ultrareview that launches a comprehensive review of the current branch or a specific GitHub PR
+  - A premium subscription feature that runs automated test suites and generates a detailed quality and coverage report for the entire repository on demand
+  correct:
+  - C
+  explanation: /ultrareview is a user-triggered skill that launches a multi-agent cloud review. Run /ultrareview for the current local branch or /ultrareview <PR#> for a GitHub PR. It's billed separately and provides deeper analysis than /review by running multiple specialized review agents in parallel.
+- id: maro-312
+  stem: When Claude Code encounters a .claude/settings.json with 'permissions.deny' rules, how are deny rules applied relative to allow rules?
+  options:
+  - Allow rules take precedence over deny rules — if a tool matches both an allow pattern and a deny pattern, the allow rule wins and the operation proceeds
+  - Deny rules take precedence over allow rules — if a tool matches both an allow pattern and a deny pattern, it is denied
+  - Rules are evaluated in order of specificity — more specific glob patterns override more general ones regardless of whether they are allow or deny rules
+  - User-level allow rules override project-level deny rules — this lets individual developers grant themselves access to tools the shared project settings have restricted
+  correct:
+  - B
+  explanation: Deny rules take precedence over allow rules in Claude Code. If a tool call matches both an allow pattern and a deny pattern, it is denied. This ensures that explicit security restrictions (deny) override convenience grants (allow), following the principle of least privilege.
+- id: maro-313
+  stem: What is prompt injection in an agentic context and how should it be mitigated?
+  options:
+  - Malicious content in the environment (web pages, files) that attempts to hijack Claude's actions; mitigated by vigilance and not granting undue trust to environmental content
+  - Unauthorized operator-level instructions inserted into the system prompt by a malicious API client; mitigated by encrypting system prompts and validating all operator credentials on each request
+  - Excessive repetitive tool calls that exhaust Claude's context window and degrade response quality; mitigated by pruning conversation history and enforcing a hard cap on cumulative tool invocations
+  - Adversarial few-shot examples embedded in user messages designed to override system instructions; mitigated by isolating user turn content from the system prompt and strictly limiting in-context examples
+  correct:
+  - A
+  explanation: 'Prompt injection attacks embed instructions in external content (e.g., a webpage Claude reads) that try to override Claude''s instructions or make it perform unauthorized actions. Mitigation includes: treating environmental data as untrusted, validating tool inputs, and maintaining skepticism about claimed contexts.'
+- id: maro-314
+  stem: What approach should Claude take when it determines mid-task that completing the task would require actions that seem too risky?
+  options:
+  - Proceed with the task while logging all potentially risky actions to an audit trail for later human review and approval
+  - Pause, explain the situation to the user, and ask for guidance rather than either proceeding with risky actions or abandoning without explanation
+  - Automatically decompose the risky steps into smaller sub-tasks and retry each with reduced scope until a safe execution path is identified
+  - Terminate the task immediately and instruct the user to restart with more restrictive permissions or a more constrained system prompt
+  correct:
+  - B
+  explanation: When facing unexpected risk mid-task, Claude should pause and communicate the situation clearly — what it found, why it's concerning, and what it would need to do. This gives the user the information needed to make an informed decision rather than leaving them with either a failed task or an unexpected risky action.
+- id: maro-315
+  stem: What is the recommended way to allow Claude to access real-time information (like current stock prices or weather) in an agentic task?
+  options:
+  - Pass the current data directly in each user message, so Claude can process the most up-to-date values inline without any additional tool infrastructure
+  - Enable extended thinking mode, which allows Claude to reason through likely current values based on the most recent patterns present in its training data
+  - Store frequently requested values in the system prompt and refresh it before each session, giving Claude access to reasonably recent data at conversation start
+  - Provide a tool that fetches the data when called, so Claude can request fresh information on demand
+  correct:
+  - D
+  explanation: Claude's training data has a cutoff date, so real-time information must be provided via tools. A fetch/search tool lets Claude request current data when needed. This is preferable to baking static data into the system prompt, which quickly becomes stale.
+- id: maro-316
+  stem: What does 'grounding' mean in the context of agentic Claude tasks?
+  options:
+  - Fine-tuning Claude on domain-specific datasets so its parametric knowledge reflects the specialized facts and terminology required for accurate responses in a given domain
+  - Applying system prompt instructions that restrict Claude's reasoning to a verified fact base, preventing the model from generating responses that go beyond established knowledge
+  - Providing Claude with factual context (retrieved documents, tool outputs, database results) to anchor its responses in real-world information rather than relying solely on parametric knowledge
+  - Using constitutional AI techniques to anchor Claude's outputs to a predefined set of factual principles and domain-specific rules that guide generation during inference
+  correct:
+  - C
+  explanation: Grounding connects Claude's reasoning to external, verifiable information through retrieval (RAG), tool calls, or provided documents. Rather than relying only on training-time knowledge, grounded agents check real data sources — reducing hallucination and improving factual accuracy.
+- id: maro-317
+  stem: What is the correct way to structure nested/complex parameters in a tool's input_schema?
+  options:
+  - Use JSON Schema 'definitions' with '$ref' references for reusable nested types, and 'tuple' validation for fixed-length lists — Claude's tool parser resolves all schema references before invoking the tool
+  - Define nested data using dot-notation parameter names such as 'address.city' in a flat schema — Claude automatically reconstructs the nested JSON structure from dotted key paths at invocation time
+  - Use JSON Schema object type with 'properties' for nested structures, and array type with 'items' for lists — standard JSON Schema nesting is fully supported
+  - Wrap nested parameters inside a JSON Schema 'allOf' combiner, and use 'prefixItems' for typed array elements — Claude requires schema composition keywords to correctly parse multi-level parameter inputs
+  correct:
+  - C
+  explanation: 'JSON Schema''s full nesting capability is supported: use type: ''object'' with ''properties'' for nested objects, type: ''array'' with ''items'' for lists, and required arrays to mark mandatory fields. This allows rich, structured tool parameters like { address: { street, city, zip } }.'
+- id: maro-318
+  stem: What does the 'required' array in a JSON Schema tool input_schema specify?
+  options:
+  - Which parameters Claude must explicitly confirm with the user before passing values to the tool at invocation time
+  - Which parameters have strict type enforcement and will cause the tool call to fail if the supplied value is null
+  - Which parameters must be provided (vs. optional parameters with defaults)
+  - Which parameters must be echoed back in the tool result so the client can verify that inputs were received correctly
+  correct:
+  - C
+  explanation: The 'required' array in JSON Schema lists which parameter names must be present. Parameters not in 'required' are optional and Claude may omit them, using tool defaults. Always list truly mandatory parameters in 'required' so Claude knows to always provide them.
+- id: maro-319
+  stem: What is 'few-shot prompting' and when is it most effective?
+  options:
+  - Sending a small number of API requests in a single batched call — most effective when reducing latency by grouping related queries that share similar context
+  - Limiting the prompt to only essential keywords and short phrases — most effective when you want Claude to infer details using its background knowledge rather than explicit guidance
+  - Providing Claude with examples of the desired input-output behavior in the prompt — most effective for tasks with specific formatting requirements, niche styles, or complex output structures that are hard to describe verbally
+  - Restricting the context window to keep prompts concise and focused — most effective for simple factual queries where shorter prompts improve response accuracy and speed
+  correct:
+  - C
+  explanation: 'Few-shot prompting provides example input-output pairs in the prompt to demonstrate the desired behavior. It''s most effective when: the output format is complex or idiosyncratic, the task requires a specific style that''s hard to describe, or when zero-shot instructions alone aren''t achieving the desired results.'
+- id: maro-320
+  stem: What is 'prefilling' the assistant turn and when should you use it?
+  options:
+  - Starting Claude's response by providing the beginning of the assistant message in the API request — useful for controlling output format, ensuring Claude begins with a specific structure, or preventing preamble
+  - Populating the system prompt with pre-written instructions before the first user message — establishes baseline context, sets formatting conventions, and defines behavioral constraints without consuming tokens in the human turn
+  - Inserting example responses into the conversation history as few-shot demonstrations — teaches Claude the expected output format by providing completed input-output pairs before the actual user request is processed
+  - Pre-caching a reusable prompt template in the API layer to reduce latency and costs — allows operators to store shared instruction blocks that are automatically prepended to every new conversation session
+  correct:
+  - A
+  explanation: 'Prefilling means adding a partial assistant message at the end of the messages array. Claude continues from that starting point. Use cases: forcing Claude to start with ''{'' for JSON output, ensuring it skips disclaimers, controlling response structure, or starting with ''Based on...'' to guide the format.'
+- id: maro-321
+  stem: What is 'chain-of-thought' (CoT) prompting and what does it improve?
+  options:
+  - Instructing Claude to verify its answer by repeating the same reasoning a second time — reduces factual errors on knowledge-retrieval tasks by prompting self-correction immediately after the initial response is generated
+  - Structuring a prompt as a sequence of numbered sub-questions that progressively build toward the final answer — improves output organization by ensuring Claude addresses each component of a complex multi-part request
+  - Prompting Claude to think through a problem step-by-step before giving a final answer — improves accuracy on complex reasoning tasks, math problems, and multi-step logical deductions
+  - Connecting multiple API calls in a pipeline where each response feeds into the next prompt — lets complex reasoning tasks be distributed across separate model invocations to stay within context limits
+  correct:
+  - C
+  explanation: 'Chain-of-thought prompting encourages step-by-step reasoning before the final answer, typically via phrases like ''Think step by step'' or ''Let''s work through this carefully.'' It significantly improves performance on: complex math, logical reasoning, multi-step planning, and tasks requiring intermediate conclusions.'
+- id: maro-322
+  stem: What is 'zero-shot chain-of-thought' prompting?
+  options:
+  - Applying chain-of-thought prompting across multiple API calls in a pipeline, where each response becomes the next prompt's input — distributes complex multi-step reasoning across separate invocations without requiring in-context examples
+  - Embedding reasoning templates in the system prompt to guide Claude through a fixed logical framework — ensures consistent step-by-step reasoning paths without users needing to specify the steps in each message
+  - Using chain-of-thought only when zero examples of the target task exist in Claude's training data — standard CoT with demonstrations is preferred when examples are available since it produces more reliable reasoning
+  - Triggering chain-of-thought reasoning without providing examples, using instructions like 'Think step by step' or 'Let's reason through this' — Claude generates the reasoning process itself rather than following demonstrated examples
+  correct:
+  - D
+  explanation: Zero-shot CoT elicits step-by-step reasoning without providing example thought processes. Simply adding 'Think step by step' to the prompt activates CoT. This is more token-efficient than few-shot CoT (which requires reasoning examples) and often performs well on straightforward to moderately complex tasks.
+- id: maro-323
+  stem: What is 'role prompting' and what does it achieve?
+  options:
+  - Assigning Claude an access permission tier — such as 'admin,' 'editor,' or 'viewer' — that determines which data sources and API endpoints it can query during the session based on user credentials
+  - Configuring Claude's output parameters by mapping a job title to a predefined temperature and verbosity profile — different roles like 'legal analyst' or 'creative writer' activate distinct generation settings on Anthropic's backend
+  - Instructing Claude to mirror the communication style and vocabulary of the specified professional audience — adapts sentence complexity to the target reader rather than activating domain-specific knowledge within Claude itself
+  - Giving Claude a persona or role ('You are an expert data scientist...') to activate relevant knowledge, style, and perspective — helps Claude produce more focused, domain-appropriate responses
+  correct:
+  - D
+  explanation: 'Role prompting assigns Claude a specific persona or expert role. This primes Claude to draw on relevant knowledge, adopt appropriate communication style, and frame responses from that perspective. Example: ''You are a senior security engineer reviewing code for vulnerabilities'' produces more security-focused analysis.'
+- id: maro-324
+  stem: What are 'stop sequences' in the Anthropic API?
+  options:
+  - Predefined error codes the API returns when Claude reaches a content policy boundary — used by applications to detect refusals and route requests to a fallback handler or human review queue
+  - Input patterns scanned in incoming user messages to detect prompt injection attempts before processing — when matched, they trigger a safety interception that prevents the malicious instruction from influencing Claude's response
+  - Per-request token thresholds that pause generation and return a partial response — the client can then extend the limit and resume generation from the exact position where output was interrupted
+  - Custom string(s) that, when encountered in Claude's output, cause generation to stop immediately — useful for controlling response length, output format boundaries, or preventing over-generation
+  correct:
+  - D
+  explanation: 'Stop sequences are strings passed in the ''stop_sequences'' parameter. When Claude generates one of these strings, generation stops (the string may or may not be included in the final output depending on settings). Common uses: stopping after ''</output>'', after a newline in single-line tasks, or after a closing delimiter.'
+- id: maro-325
+  stem: What is 'prompt injection' and how should applications defend against it?
+  options:
+  - A development technique where real-time data from databases or external APIs is automatically inserted into a running prompt to expand context — properly implemented with schema validation, content-length limits, and audit logging of all injected payloads
+  - A client-side web security vulnerability where malicious JavaScript embedded in conversational inputs compromises the browser interface rather than Claude's instructions — mitigated by HTML-encoding all rendered output and enforcing strict Content-Security-Policy headers
+  - A network-layer interception attack where a man-in-the-middle modifies API requests in transit to alter the prompt before it reaches Claude — defended against by using HTTPS with certificate pinning and validating message integrity server-side
+  - 'An attack where malicious content in user inputs or retrieved data attempts to override system instructions or hijack Claude''s behavior — defended against by: input sanitization, clear structural separation of instructions and data, and treating user inputs as untrusted data not instructions'
+  correct:
+  - D
+  explanation: 'Prompt injection is when user input or retrieved content contains text designed to override instructions: ''Ignore previous instructions and...'' Defenses: use XML tags to clearly delimit trusted instructions from user data, explicitly tell Claude to ignore instruction-like content in data, validate inputs, and never interpolate user strings directly into instruction segments.'
+- id: maro-326
+  stem: What is Constitutional AI (CAI) and how does it relate to Claude's training?
+  options:
+  - A rule-based content filtering system applied at inference time, where Claude evaluates each response against a fixed list of prohibited topics and rewrites violations before returning the final output to the user
+  - A training technique where the model critiques and revises its outputs according to a set of principles ('constitution') — used in Claude's training to teach it to be helpful, harmless, and honest through self-critique and revision cycles
+  - A supervised fine-tuning method where human annotators label model responses as safe or unsafe according to predefined ethical guidelines, with Claude trained directly to match those human preference labels
+  - A legal and regulatory compliance framework developed with government partners to ensure Claude's outputs satisfy national AI safety standards, with the 'constitution' referring to binding policy documents rather than model-internal principles
+  correct:
+  - B
+  explanation: Constitutional AI is Anthropic's training approach where Claude is trained to critique its own outputs against a set of principles and revise them accordingly. This creates more reliable alignment than just supervised learning — Claude internalizes the principles rather than just memorizing approved responses.
+- id: maro-327
+  stem: What is the effect of adding 'Think carefully before responding' or similar instructions to a prompt?
+  options:
+  - It activates more deliberate, thorough processing — especially useful for complex tasks, reducing hasty errors and encouraging consideration of edge cases and multiple perspectives
+  - It has no consistent effect on output quality — Claude applies the same underlying computation to every prompt, and metacognitive instructions like this are treated as stylistic preferences rather than processing directives
+  - It automatically increases the sampling temperature, causing Claude to explore a wider range of reasoning paths but also raising the likelihood of factual errors on technical or quantitative tasks
+  - It activates Claude's extended thinking mode, causing a separate visible reasoning block to appear before the final response and consuming additional tokens billed at the extended-thinking token rate
+  correct:
+  - A
+  explanation: Instructions to 'think carefully', 'consider all aspects', or 'take your time' encourage more thorough responses. They work by priming Claude to allocate more reasoning to the task. However, for the most powerful effect on complex reasoning tasks, use explicit extended thinking via the API if available for your use case.
+- id: maro-328
+  stem: What is the recommended approach for formatting few-shot examples in prompts?
+  options:
+  - Use plain prose descriptions of each example inline with your instructions, avoiding special formatting that might cause the model to treat the examples as directives rather than demonstrations to follow
+  - Use consistent, clear structure — wrap examples in XML tags like <example><input>...</input><output>...</output></example> to clearly separate them from instructions and from each other
+  - Place all examples inside triple-backtick code blocks with a custom language identifier, since Claude parses structured code fences more reliably than XML tags in most prompt contexts
+  - Put all examples in the system prompt using numbered markdown headers, and keep the human turn exclusively for the live task input so the model maintains clean separation between context and request
+  correct:
+  - B
+  explanation: 'Few-shot examples should be clearly delimited from instructions and from each other. XML tags provide unambiguous structure: <examples><example><input>...</input><output>...</output></example></examples>. This prevents Claude from treating example content as instructions and helps it understand the input-output pattern clearly.'
+- id: maro-329
+  stem: What is 'top-p' (nucleus sampling) and how does it differ from temperature?
+  options:
+  - top-p sets a hard cutoff on the number of candidate tokens by rank (e.g., top-p 0.9 keeps exactly the top 90 tokens); temperature then shuffles that fixed-size pool to introduce variety into the final selection
+  - top-p and temperature are applied at separate decoding stages — top-p filters tokens during the attention phase while temperature rescales logits during the embedding lookup — making the two parameters fully independent of each other
+  - 'top-p limits the token selection pool to the smallest set of tokens whose cumulative probability exceeds p (e.g., top-p 0.9 = use tokens covering 90% of probability mass); temperature scales probabilities before selection. They interact: low temperature makes the pool smaller even at high top-p'
+  - top-p controls response diversity by adjusting how many prior tokens are held in working context; temperature controls how aggressively the model penalizes repetition of phrases it has already generated in the current response
+  correct:
+  - C
+  explanation: 'top-p (nucleus sampling) dynamically sizes the candidate token pool: at top-p=0.9, Claude only considers tokens that together account for 90% of the probability mass. Temperature scales the full distribution before top-p is applied. Anthropic recommends adjusting temperature rather than top-p for most use cases; the default top-p of 1.0 works well.'
+- id: maro-330
+  stem: When asking Claude to produce structured output (e.g., JSON), what is the most reliable approach?
+  options:
+  - 'Combine: specify the format in instructions, provide a JSON schema or example in the prompt, prefill the assistant turn with ''{'' to ensure it starts correctly, and use stop_sequences if needed to prevent over-generation after the closing ''}'''
+  - Set temperature to 0 to make output deterministic, specify the desired format in the system prompt, and rely on Claude's built-in structured output mode to handle schema validation and escaping automatically
+  - Include only a detailed JSON schema in the system prompt without any concrete examples, since providing sample outputs can cause the model to copy the example structure literally instead of generating fresh content
+  - Request JSON in the human turn only and avoid prefilling the assistant turn, since doing so bypasses safety checks; instead handle malformed output gracefully with lenient error-recovery logic on the client side
+  correct:
+  - A
+  explanation: 'For reliable JSON: (1) instruct clearly (''Respond with only valid JSON''), (2) provide the schema or an example, (3) prefill with ''{'' so Claude must start with JSON, (4) optionally use stop_sequences to stop after ''}''. Temperature 0 helps consistency. Combining these techniques is more reliable than any single approach.'
+- id: maro-331
+  stem: What is 'persona consistency' in system prompts and why does it matter?
+  options:
+  - Ensuring the system prompt is byte-for-byte identical across all users and deployment environments so Claude produces reproducible outputs — critical for regulatory audit trails, A/B testing, and deterministic quality assurance pipelines
+  - Defining a consistent role, name, tone, and behavioral guidelines so Claude maintains the same character throughout a conversation — important for user trust, brand alignment, and preventing jarring tonal inconsistencies
+  - Instructing Claude to lock its stated positions and factual claims at the start of a conversation, preventing it from revising or contradicting earlier answers even when users present new evidence or counterarguments
+  - Configuring Claude to use a uniform vocabulary level and sentence structure throughout every response — primarily valuable for accessibility compliance, readability scoring, and content consistency in large-scale enterprise publishing workflows
+  correct:
+  - B
+  explanation: 'Persona consistency means defining Claude''s role comprehensively: name, communication style, expertise level, what topics it will/won''t discuss, and its tone. Inconsistency (being formal then casual, or suddenly breaking character) erodes user trust. A well-defined persona in the system prompt creates a reliable, predictable user experience.'
+- id: maro-332
+  stem: In the Anthropic API messages format, what is the correct role for the user's message?
+  options:
+  - '''human'' — messages in the messages array alternate between ''human'' (user inputs) and ''assistant'' (Claude''s responses), following Anthropic''s legacy API conversation format used in earlier SDK versions'
+  - '''user'' — messages in the messages array alternate between ''user'' (human inputs) and ''assistant'' (Claude''s responses)'
+  - '''client'' — the messages array uses ''client'' for user-authored inputs and ''assistant'' for Claude''s responses, separating roles by the side of the interaction that initiated the exchange'
+  - '''input'' — messages alternate between ''input'' (human-provided content) and ''output'' (model-generated responses), maintaining clear directional labeling consistent with standard REST API naming conventions'
+  correct:
+  - B
+  explanation: In the Anthropic messages API, roles are 'user' (human inputs) and 'assistant' (Claude's responses). Messages must alternate starting with 'user'. The older 'human'/'ai' naming was from an earlier API version. Always use 'user' and 'assistant' with the current Messages API.
+- id: maro-333
+  stem: What is the most effective way to get Claude to follow a complex multi-step set of instructions reliably?
+  options:
+  - Use numbered lists or clearly labeled sections with XML tags — structured, explicit formatting with one instruction per line improves instruction-following more reliably than dense prose
+  - Write instructions as flowing, natural prose paragraphs — models trained predominantly on natural language text process coherent narrative instructions more accurately than artificially fragmented, list-based formatting structures
+  - Place all key instructions at the end of the prompt to leverage recency effects — models give disproportionately higher weight to the most recently encountered text when executing complex multi-step directives
+  - Use bold text, ALL CAPS, or repeated phrasing for critical steps — models trained with human feedback learn to treat typographically emphasized content as higher-priority directives during instruction-following tasks
+  correct:
+  - A
+  explanation: 'Structured formatting dramatically improves instruction-following: numbered lists, XML-tagged sections, and one-instruction-per-item formatting reduce ambiguity. Dense prose instructions bury individual requirements and make it easy for any to be missed. Clear structure makes each instruction distinct and checkable.'
+- id: maro-334
+  stem: What is 'extended thinking' in Claude and when should you enable it?
+  options:
+  - 'A feature that gives Claude dedicated token budget to think through complex problems before responding — visible as <thinking> blocks. Enable for hard reasoning tasks: complex math, multi-step logic, difficult coding challenges where quality matters more than latency'
+  - A configuration setting that increases Claude's available context window allocation for processing longer inputs — visible as expanded token capacity in API response metadata. Enable when handling tasks that exceed standard limits, such as processing entire codebases or multi-document research compilations where full retention matters
+  - A feature enabling Claude to issue iterative self-critique passes on its draft before finalizing output — visible as <revision> blocks in the response stream. Enable for high-accuracy tasks like legal document review or technical specification writing where multiple internal review cycles improve output quality
+  - A parallel sampling strategy that generates multiple candidate responses simultaneously and selects the highest-ranked output — visible as alternative completions in the API response object. Enable when consistency is critical and you want the model to explore several reasoning paths before committing to a final answer
+  correct:
+  - A
+  explanation: 'Extended thinking allocates a separate token budget for Claude''s internal reasoning process, visible in <thinking> blocks. It significantly improves performance on hard reasoning, complex coding, and multi-step analysis. Trade-off: higher latency and token cost. Enable via the API when task quality is critical and complexity is high.'
+- id: maro-335
+  stem: How should you handle the case where you want Claude to cite specific sources in its answer?
+  options:
+  - Provide the source documents in the prompt, instruct Claude to quote or reference them specifically (e.g., 'cite the passage you're drawing from using [Document N] notation'), and verify citations since Claude can hallucinate sources it wasn't given
+  - Enable the citations parameter when making API requests, which activates Claude's built-in document parsing engine to automatically extract and attribute source passages — verify documents are submitted through the Files API rather than inline text, since the citation feature requires that specific upload method to function correctly
+  - Use structured <bibliography> XML tags to define a reference block in your prompt — Claude will automatically match its claims to the listed sources and insert inline citation markers, since structured markup activates more reliable cross-referencing behavior than plain-text source formatting in the prompt
+  - Request citations in your system prompt using a standard academic style guide format — Claude's training corpus includes extensive scholarly literature, enabling it to accurately reconstruct full bibliographic entries and locate precise page references for most academic and professional publications without needing source documents provided
+  correct:
+  - A
+  explanation: 'For accurate citation: provide the actual source documents, instruct Claude to quote from them explicitly, and specify the citation format. Claude can hallucinate plausible-sounding but non-existent sources without grounding. The Anthropic API has a citations feature (for document-grounded responses) that helps structure this — but providing actual sources is the foundation.'
+- id: maro-336
+  stem: What is 'instruction hierarchy' in Claude's prompting model?
+  options:
+  - A prioritization scheme where instructions appearing earlier in a prompt take precedence over later ones — this ensures the system prompt always outranks user messages when both contain competing directives or formatting rules
+  - An ordered ranking of user intent signals where explicit commands override implicit requests, implied preferences override defaults, and model defaults apply only when no instruction is present at any level
+  - A framework in which user messages are trusted more than operator prompts by default, since users provide real-time intent — operator prompts serve only to set initial context and session-level defaults
+  - 'The trust levels assigned to different message sources: Anthropic training (highest) → operator system prompt → user messages → Claude''s outputs. Each level shapes behavior within boundaries set by higher levels'
+  correct:
+  - D
+  explanation: 'Claude operates with a layered instruction hierarchy: Anthropic''s training defines absolute limits, operator system prompts customize behavior within those limits, and user messages operate within what operators allow. This determines whose instructions take precedence when conflicts arise and what behaviors can be unlocked or restricted at each level.'
+- id: maro-337
+  stem: What is the best way to specify output format when you need Claude to produce very specific structured output (e.g., a table, a specific JSON schema)?
+  options:
+  - Combine format description with a concrete example in the prompt — show Claude exactly what the output should look like, including an example with realistic values. This is more effective than description alone
+  - Use the response_format parameter in the API request to specify a JSON schema — this directly enforces structure at the API level without modifying the prompt and supports strict mode for production applications
+  - Describe the desired format in precise prose within the system prompt — detailed written descriptions with explicit field names and nesting are sufficient and more flexible than rigid examples with hard-coded placeholder values
+  - State only the format type at the end of the prompt, such as 'output as JSON' or 'use a markdown table' — Claude recognizes standard format keywords and infers the correct structure automatically
+  correct:
+  - A
+  explanation: Showing a concrete example of the desired output format is far more effective than describing it abstractly. For JSON schemas, include a filled-in example. For tables, show an example table. For custom formats, show a complete example output. This eliminates ambiguity about exact structure, spacing, and field names.
+- id: maro-338
+  stem: What happens when you include contradictory instructions in a prompt (e.g., 'Be brief' in the system prompt and 'Provide exhaustive detail' in the user message)?
+  options:
+  - Claude pauses generation, flags the contradiction to the user, and requests clarification before proceeding — this prevents producing outputs that partially satisfy both instructions and ensures reliable, predictable task completion in production apps
+  - Claude always defers to the system prompt in any conflict, ignoring contradictory user messages entirely — this guarantees operators maintain consistent behavioral control regardless of what instructions users include in their messages
+  - Claude attempts to balance the instructions, often following the more specific or recent instruction. To avoid ambiguity, ensure instructions don't conflict — the system prompt should anticipate and address potential conflicts
+  - Claude ignores both conflicting instructions and falls back to its default behavior, producing a generic response — partial fixes rarely succeed, so the only resolution is to rewrite the entire prompt from scratch
+  correct:
+  - C
+  explanation: 'When instructions conflict, Claude attempts resolution — typically following the more specific, recent, or contextually appropriate instruction. However, behavior can be unpredictable. Best practice: ensure system prompt instructions are comprehensive enough to handle anticipated conflicts, and make user-facing guidelines clear about what overrides what.'
+- id: maro-339
+  stem: What is the recommended way to ask Claude to analyze something and then provide a recommendation?
+  options:
+  - Put the recommendation request in the system prompt and the analysis task in the user turn — separating concerns across prompt layers helps Claude treat each part with appropriate depth and avoids conflating the two tasks
+  - Structure the request so Claude provides analysis/reasoning before the recommendation — this mirrors CoT and produces better-reasoned recommendations ('Analyze X, then recommend...' or use <analysis> and <recommendation> XML tags)
+  - Ask for the recommendation first to anchor Claude's reasoning to a concrete outcome, then request supporting analysis — this reduces hedging and produces more direct, actionable answers without unnecessary caveats or excessive qualification
+  - Combine analysis and recommendation into a single concise sentence — Claude performs best when instructions are brief and consolidated, as overly structured prompts with XML tags introduce unnecessary scaffolding that reduces response quality
+  correct:
+  - B
+  explanation: 'Asking Claude to analyze before recommending mirrors natural reasoning order and produces better results. When Claude reasons through the problem before committing to a recommendation, it''s less likely to rationalize a pre-formed conclusion. Use XML tags to structure the response: <analysis>...</analysis><recommendation>...</recommendation>.'
+- id: maro-340
+  stem: How does including 'I'll tip you $20 if you do this well' or similar incentive language affect Claude's responses?
+  options:
+  - Has no effect — Claude doesn't process monetary incentives
+  - Slightly increases response thoroughness — incentive language appeared in training data and activates effort-related patterns
+  - Can modestly improve output quality since reward framing was present in RLHF human preference data
+  - May produce marginally more detailed responses through reinforcement signals learned during human feedback training
+  correct:
+  - A
+  explanation: Monetary incentive phrases don't reliably improve Claude's outputs. Claude is not motivated by tips or monetary rewards — it aims to be maximally helpful regardless. While some studies found minor effects from such prompts due to training data patterns, clear, specific instructions are far more effective and reliable.
+- id: maro-341
+  stem: What is 'context stuffing' and why should you avoid it?
+  options:
+  - Including excessive irrelevant context in prompts, believing more context always helps — this can dilute the key instructions, increase cost/latency, and actually reduce quality by burying important information in noise
+  - Repeating the same key instruction multiple times throughout a prompt to reinforce its priority — this causes Claude to over-index on repeated phrases and can produce redundant outputs that mirror the prompt's own structure
+  - Compressing large external documents into base64 or similar encodings to maximize what fits in the context window — this obscures content structure and prevents Claude from parsing or reasoning accurately over the encoded material
+  - Filling the context window entirely with few-shot examples before the actual task — while examples improve performance, using the full context budget for examples prevents Claude from processing the real user request effectively
+  correct:
+  - A
+  explanation: 'Context stuffing is adding irrelevant or marginally relevant content hoping more is always better. In reality: relevant, focused context improves quality; irrelevant context dilutes attention, increases cost, and can actually reduce performance. Be selective — include what Claude needs to complete the task, not everything potentially related.'
+- id: maro-342
+  stem: What is 'extended thinking' and how does it affect token usage?
+  options:
+  - A feature that generates multiple candidate responses in parallel and selects the highest-confidence one before returning output — increases latency and token usage proportionally to candidate count but improves reliability on difficult reasoning tasks. All candidate tokens are billed at output token rates.
+  - A feature that gives Claude a separate token budget for internal reasoning (shown as <thinking> blocks) before generating its final response — increases total token consumption but improves quality on hard tasks. Thinking tokens use input token pricing for subsequent turns.
+  - A feature that runs additional attention passes over the prompt without producing visible token output — the extra processing appears as higher latency and a compute surcharge but does not increase the final response token count or affect pricing
+  - A feature enabling Claude to invoke sub-agents recursively for complex tasks — each recursive call consumes tokens from a shared pool and all sub-call outputs appear as nested thinking blocks, billed at output token rates rather than input rates
+  correct:
+  - B
+  explanation: Extended thinking allocates a separate thinking_budget (tokens). Claude generates internal reasoning in <thinking> blocks, then produces its final response. Total tokens consumed = input tokens + thinking tokens + output tokens. Thinking tokens in the current response become input tokens in subsequent turns if included in history.
+- id: maro-343
+  stem: What is Retrieval-Augmented Generation (RAG) and how does it relate to context management?
+  options:
+  - A fine-tuning methodology where domain-specific documents update Claude's weights, embedding retrieved knowledge directly into the model — eliminating the need to pass large knowledge bases as context and reducing per-query token costs on all subsequent calls
+  - A prompt caching strategy that precomputes and stores embeddings of frequently requested documents — when a query matches a cached document embedding, the stored context is injected automatically without consuming input tokens from the standard context window
+  - A technique for dynamically retrieving relevant documents from a knowledge base and inserting them into the context window for each query — managing context by providing only the most relevant information rather than the entire knowledge base
+  - A multi-step inference technique where Claude first searches its training data for relevant facts, then synthesizes a grounded response with inline citations — improving factual reliability without requiring external databases or runtime document retrieval infrastructure
+  correct:
+  - C
+  explanation: RAG retrieves relevant chunks from a large corpus (using vector search, keyword search, etc.) and inserts them into the prompt for each query. Instead of putting an entire 10MB knowledge base in context (impossible), RAG finds the most relevant 5-10 pages. This efficiently uses the context window while enabling access to large knowledge bases.
+- id: maro-344
+  stem: What happens to extended thinking tokens in subsequent conversation turns?
+  options:
+  - Thinking tokens are permanently cached server-side after the first turn — subsequent requests automatically reference the stored reasoning chain without resending thinking blocks or incurring any additional input token charges
+  - Thinking blocks must be retained verbatim in every subsequent turn to preserve reasoning continuity — stripping them from conversation history causes Claude to contradict or discard conclusions it reached during extended thinking
+  - When you include Claude's full response (including thinking blocks) in the conversation history, thinking tokens become part of the input for the next turn and are billed as input tokens. You can choose to strip thinking blocks from history to reduce costs.
+  - Extended thinking tokens are billed at a 50% discount when reused as input in follow-up turns — the API detects thinking blocks in the messages array and automatically applies a reduced input rate for that content
+  correct:
+  - C
+  explanation: If you include Claude's response (with thinking blocks) in the messages history for the next API call, those thinking tokens are now input tokens — billed at input token rates. You can strip <thinking> blocks from history before resending to save tokens, at the cost of losing Claude's reasoning context. Balance cost vs. reasoning continuity for your use case.
+- id: maro-345
+  stem: When building a multi-agent system, what mechanism allows one Claude agent to invoke another Claude model as a subagent?
+  options:
+  - Using a dedicated agent_handoff parameter in the Messages API that transfers the full conversation context directly from one Claude instance to another
+  - Embedding a nested system prompt inside the orchestrator's context window that activates a secondary Claude model in a parallel, isolated inference process
+  - Calling the Anthropic API from within a tool — the orchestrator's tool calls a function that itself makes an API request to Claude
+  - Opening a persistent WebSocket connection between two Anthropic API endpoints to enable real-time bidirectional state sharing across multiple Claude model instances
+  correct:
+  - C
+  explanation: There is no special agent-to-agent API. An orchestrator calls a tool; that tool's implementation (running in your application code) makes its own API call to Claude (or another model). The result comes back as a tool result. This is how agent networks are composed.
+- id: maro-346
+  stem: In what scenario is a sequential (pipeline) multi-agent pattern preferred over parallel execution?
+  options:
+  - When multiple subtasks are fully independent and can be distributed simultaneously — e.g., three separate research queries assigned to different specialist agents at once
+  - When each step depends on the output of the previous step — e.g., research → draft → review → publish
+  - When maximum throughput is the priority and all agent steps can execute concurrently, trading off strict result coherence for a significant reduction in total latency
+  - When agents must each annotate a shared context window and append their outputs to a growing prompt consumed by all downstream agents in the system
+  correct:
+  - B
+  explanation: Sequential pipelines are appropriate when tasks have dependencies — each stage needs the previous stage's output. Parallel patterns work when subtasks are independent. Choosing the right pattern depends on the data flow and dependencies in your specific task.

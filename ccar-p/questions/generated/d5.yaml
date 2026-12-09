@@ -1,0 +1,366 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "A compliance team asks which guardrail layer gives a deterministic guarantee that an agent cannot issue refunds above $200. Which layer is it?"
+    options:
+      - "Tool permission scoping, which limits what the agent can do."
+      - "A system prompt line that forbids refunds above $200."
+      - "A reminder in the first user message about the refund limit."
+      - "A human who reads a sample of refund conversations each week."
+    correct: [A]
+    explanation: "Prompt instructions are probabilistic; permission scoping and output validation are deterministic, so compliance-critical controls include the programmatic layers."
+    why_not:
+      B: "A prompt rule can be ignored or overridden, so it cannot be the guarantee."
+      C: "A user-message reminder is also an instruction the model may not follow."
+      D: "Sampling after the fact detects problems but does not prevent them."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-002"
+    stem: "A proposal says: 'We meet the data-handling regulation because the system prompt forbids the model from exposing customer identifiers.' What is the main weakness?"
+    options:
+      - "System prompts are not allowed in regulated environments."
+      - "A prompt is probabilistic, so enforcement needs permissions and output validation."
+      - "The prompt must be longer for any regulator to accept it and never by the system builder."
+      - "The model tier is not stated, and every regulator requires a tier."
+    correct: [B]
+    explanation: "This is the prompt-guarantee trap: safety and compliance enforcement comes from permissions, validation, and layers, not from instructions alone."
+    why_not:
+      A: "System prompts are a legitimate layer; they are just not sufficient alone."
+      C: "Length does not turn a probabilistic control into a deterministic one."
+      D: "No such regulatory tier requirement exists in the guide."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-003"
+    stem: "An analytics agent's `export_report` tool lets users download data. A misuse path was found: pasted instructions make it send full customer lists to arbitrary URLs. Analysts rely on the tool to view reports. Which control closes the path without degrading legitimate use?"
+    options:
+      - "Disable `export_report` for all users, to remove any possibility of misuse."
+      - "Add a system prompt line telling the model to refuse suspicious export requests."
+      - "Block the export-to-arbitrary-URL path while leaving report viewing intact."
+      - "Require a second human approval for every report view, not only exports."
+    correct: [C]
+    explanation: "Placement questions ask for the control that closes the misuse path without degrading a stated legitimate use: block the export path, not the whole tool."
+    why_not:
+      A: "Disabling the whole tool breaks the analysts' stated use."
+      B: "A prompt rule is probabilistic and does not close the path."
+      D: "Gating every view destroys efficiency and does not target the export path."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-004"
+    stem: "An email-drafting agent was tricked into mailing confidential summaries to outside addresses. Staff need it to email colleagues and approved partners. Which control fits?"
+    options:
+      - "Remove the email feature completely until the quality has been reviewed."
+      - "Tell the model in the system prompt to be careful with email recipients."
+      - "Review every email the agent drafts, whoever it is addressed to."
+      - "Restrict the recipient list to approved domains, leaving the feature in place."
+    correct: [D]
+    explanation: "Close the path without degrading legitimate use: restrict the recipient list, not the email feature."
+    why_not:
+      A: "Removing the feature breaks the stated legitimate use."
+      B: "'Be careful' is neither testable nor deterministic."
+      C: "Reviewing every email is the gate-everything trap."
+    source: "6.1 Guardrail layers and placement"
+
+  - id: "g-d5-005"
+    stem: "An agent connects to a third-party MCP server for stock data. A response from the server contained text telling the agent to forward its conversation to an external address. Which category does this attack fall into?"
+    options:
+      - "Injection through an external channel: an MCP server response entering the context."
+      - "A data-bias problem rooted in the training examples of the stock-data vendor's own models."
+      - "A token-exhaustion attack that consumes the rate limit."
+      - "A judge-bias problem in the evaluation design."
+    correct: [A]
+    explanation: "Anything entering the context from outside your control is a channel for injected instructions: retrieved documents, tool results, MCP server responses, and third-party Skills."
+    why_not:
+      B: "Bias concerns disparate results across groups, not hostile instructions."
+      C: "Exhaustion burns quota or budget; this attempts to redirect data."
+      D: "Judge bias concerns evaluation, not runtime attacks."
+    source: "6.2 The injection surface"
+
+  - id: "g-d5-006"
+    stem: "A company wants teams to install Skills written by outside publishers. Which control addresses the supply-chain side of the injection surface?"
+    options:
+      - "Allow any Skill that has a description matching the task."
+      - "Vet and pin third-party Skills and MCP servers to reviewed versions."
+      - "Rely on the model to notice a harmful Skill when it loads one."
+      - "Put each Skill's full text in every request so nothing is hidden."
+    correct: [B]
+    explanation: "Controls for the injection surface include vetting and pinning third-party Skills and MCP servers."
+    why_not:
+      A: "A matching description is not a security review."
+      C: "Relying on the model's judgment is a prompt-style guarantee."
+      D: "Loading everything adds tokens and widens the surface."
+    source: "6.2 The injection surface"
+
+  - id: "g-d5-007"
+    stem: "A contract-review agent processes documents uploaded by outside parties. Which design best keeps that untrusted text from acting as instruction?"
+    options:
+      - "Place the uploaded text inside the system prompt so it has priority."
+      - "Trust the text, as long as the uploader is on the customer list and the file passes a basic virus scan."
+      - "Mark and delimit it as data, keep privileged instructions in the system prompt, scope tools."
+      - "Tell users not to upload documents that contain instructions."
+    correct: [C]
+    explanation: "Controls include marking and delimiting untrusted content as data, keeping privileged instructions in the system prompt, screening it, and scoping tools so a hijacked agent can do little."
+    why_not:
+      A: "The system prompt is where trusted instructions go; untrusted text there gets privileged status."
+      B: "A customer's content can still carry third-party text."
+      D: "A user request does not stop a hostile sender."
+    source: "6.2 The injection surface"
+
+  - id: "g-d5-008"
+    stem: "A team ranks risks for a public-facing assistant with write-enabled tools. One engineer says the top risk must be a model-takeover scenario since it is the most dramatic. How does the guide rank risks?"
+    options:
+      - "By how severe the worst imaginable outcome would be in general for any company in this industry."
+      - "By how often each risk is mentioned in industry news coverage."
+      - "By the cost of the mitigation, starting from the cheapest control."
+      - "By exposure: likelihood times impact for this deployment's users, data, and tools."
+    correct: [D]
+    explanation: "Rank risks by exposure (likelihood times impact, given this deployment's users, data, and tools). The top risk is the one most exposed, not the most dramatic one in the abstract."
+    why_not:
+      A: "General worst-case severity ignores this deployment's likelihood."
+      B: "Press coverage is not an exposure measure."
+      C: "Mitigation cost does not measure the risk."
+    source: "6.3 Risk assessment and ranking"
+
+  - id: "g-d5-009"
+    stem: "A public chat assistant has no per-user quotas. One user's script triggers a runaway loop of calls that exhausts the monthly budget for all customers. Which risk category is this?"
+    options:
+      - "Token and quota exhaustion."
+      - "Data bias in the training examples."
+      - "Judge bias in the evaluation design."
+      - "Residency violation by the deployment surface."
+    correct: [A]
+    explanation: "Token and quota exhaustion covers runaway loops and abuse that burns the rate limit or budget for everyone."
+    why_not:
+      B: "Bias describes disparate results across groups."
+      C: "Judge bias concerns grading, not budget abuse."
+      D: "Residency concerns where data is processed, not spend."
+    source: "6.3 Risk assessment and ranking"
+
+  - id: "g-d5-010"
+    stem: "An accounts-payable agent can issue payments. Which control placement follows the guide's guidance on human-in-the-loop gates?"
+    options:
+      - "A gate after every step of the invoice workflow, including reads."
+      - "A human gate before the payment is issued, with lower-risk steps running freely."
+      - "No gate at all, since the agent's audit log can show payments later."
+      - "A gate only on the invoices for which the model reports low confidence."
+    correct: [B]
+    explanation: "A human gate sits before irreversible or high-stakes actions such as payments and charges. Reversible, auditable steps run without a gate."
+    why_not:
+      A: "Gating every step destroys the efficiency case and trains reviewers to rubber-stamp."
+      C: "A log records a payment that cannot be undone; it does not prevent it."
+      D: "Self-reported confidence is never the trigger for a gate on an irreversible step."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-011"
+    stem: "A notification agent may send outbound emails. The business wants the risk of misdirected emails removed without a person reviewing each one. Which approach fits?"
+    options:
+      - "Ask the model to double-check each recipient before sending."
+      - "Have managers review a random sample of sent emails each week and report any problems to the compliance team."
+      - "Constrain the action deterministically, such as sending only to the address on file."
+      - "Add a gate on the first email each user receives, and none after."
+    correct: [C]
+    explanation: "Constrain an action deterministically where you can (send only to the address on file) instead of reviewing it."
+    why_not:
+      A: "A model self-check is probabilistic."
+      B: "Sampling after sending detects but does not prevent."
+      D: "A first-email gate does not address later misdirected emails."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-012"
+    stem: "A design routes contract-commitment actions to a human only when the model's self-reported confidence falls below 80%. What is wrong with this gate?"
+    options:
+      - "The 80% threshold is too low, and a threshold of 99% would be sound given how costly commitments are."
+      - "Contract commitments are reversible, so they need no gate at all."
+      - "The reviewers will be assigned from the wrong department."
+      - "Self-reported confidence should never trigger a gate on an irreversible step."
+    correct: [D]
+    explanation: "Gate by reversibility and stakes. A model's self-reported confidence is never the trigger for a gate on an irreversible step."
+    why_not:
+      A: "Moving the threshold keeps the same unreliable trigger."
+      B: "Contract commitments are exactly what the guide says gates are for."
+      C: "The reviewers' department is not the flaw described."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-013"
+    stem: "A pilot required human approval for every step: reading tickets, drafting replies, tagging, and sending. Reviewers now click 'approve' within seconds on nearly everything, and throughput has fallen. What is the lesson?"
+    options:
+      - "Gate only where reversibility and stakes demand it, and sample the rest."
+      - "Add a second approver to each step to restore review quality and log each approval time."
+      - "Remove all gates, since reviewers are not adding value."
+      - "Replace the human gates with self-reported model confidence."
+    correct: [A]
+    explanation: "Gating every step destroys the efficiency case and trains reviewers to rubber-stamp. Gate where reversibility and stakes demand it; sample elsewhere."
+    why_not:
+      B: "More approvers add more rubber-stamping and delay."
+      C: "Removing every gate abandons the irreversible steps that need them."
+      D: "Self-reported confidence is not a valid trigger."
+    source: "6.4 Human-in-the-loop gates"
+
+  - id: "g-d5-014"
+    stem: "A telehealth team must keep patient names and ID numbers out of what the model sees and out of its logs, to meet data minimization. Which control matches the obligation?"
+    options:
+      - "Zero data retention, which controls where the data is processed."
+      - "PII detection and redaction before the model sees the data and in logs."
+      - "A system prompt that asks the model not to repeat personal data."
+      - "A larger model tier that handles sensitive data more carefully."
+    correct: [B]
+    explanation: "Personal data minimization is met by PII detection and redaction before the model sees the data, and in logs."
+    why_not:
+      A: "ZDR governs retention duration, not minimization of what is sent."
+      C: "A prompt request does not stop the model from seeing the data."
+      D: "No tier removes the need to minimize data."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-015"
+    stem: "A SaaS company in the US processes personal data of EU residents using Claude. Which framework applies, and why?"
+    options:
+      - "FedRAMP, since the company sells cloud services."
+      - "HIPAA, since personal data is involved in the processing and the processing is done in the cloud."
+      - "GDPR, since it applies to EU residents' personal data wherever you sit."
+      - "None of them, since the company is located outside the EU."
+    correct: [C]
+    explanation: "GDPR is triggered by processing EU residents' personal data, wherever the organization is located."
+    why_not:
+      A: "FedRAMP is triggered by cloud services for US federal agencies."
+      B: "HIPAA is triggered by patient and health data for US covered entities."
+      D: "Location of the company does not remove GDPR's reach."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-016"
+    stem: "A US hospital group wants a Claude-based tool to summarize patient charts. Which framework's safeguards and vendor agreements does this trigger?"
+    options:
+      - "GDPR, since any personal data triggers its right to erasure for everyone who is processed."
+      - "FedRAMP, since hospitals are large cloud customers."
+      - "ISO photography standards, because charts may contain images."
+      - "HIPAA, with safeguards and a BAA, for patient data held by US covered entities."
+    correct: [D]
+    explanation: "HIPAA covers health information for US covered entities, with safeguards and vendor BAAs."
+    why_not:
+      A: "GDPR is triggered by EU residents' data."
+      B: "FedRAMP is for federal agency cloud services."
+      C: "No such standard applies to the chart-summarization obligation."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-017"
+    stem: "A hiring-screening tool recommends candidates. Audit shows it ranks one group lower, and the root cause is that the historical hiring decisions in its reference data are skewed. A team member proposes adding 'be fair to all groups' to the prompt. What is the right mitigation?"
+    options:
+      - "Rebalance or correct the data, and add counter-examples to it."
+      - "Keep the data and add three more fairness sentences to the prompt."
+      - "Replace the test set with a smaller set that is easier to score."
+      - "Raise the effort level so that the model reasons about fairness more."
+    correct: [A]
+    explanation: "The mitigation depends on the bias source. When the data is skewed, rebalance or correct it and add counter-examples. Fixing data bias with a prompt is an anti-pattern."
+    why_not:
+      B: "A prompt cannot repair skewed data."
+      C: "A smaller test set does not fix the source."
+      D: "Effort does not change skewed reference data."
+    source: "6.6 Bias: find the source before the fix"
+
+  - id: "g-d5-018"
+    stem: "A loan-summary prompt describes applicants from one region as 'high-risk profiles' and others as 'standard applicants.' Outputs differ by region. Which mitigation fits?"
+    options:
+      - "Rebalance the training examples used by the underlying model."
+      - "Neutral, criteria-based instructions applied identically to every group."
+      - "A stratified test set across regions with no change to the prompt."
+      - "A larger tier so that the model is less affected by wording."
+    correct: [B]
+    explanation: "Prompt framing bias, where the prompt describes groups differently or uses loaded criteria, is mitigated with neutral, criteria-based instructions applied identically."
+    why_not:
+      A: "The evidence points to the prompt, not the data."
+      C: "Stratified tests help detect the problem but leave the prompt as it is."
+      D: "A larger tier does not remove loaded framing."
+    source: "6.6 Bias: find the source before the fix"
+
+  - id: "g-d5-019"
+    stem: "A resume-screening test set has only 3% of cases from older applicants, and the rubric rewards 'recent technology experience.' Overall scores look fair. Which bias source is most likely at play, and what is the mitigation?"
+    options:
+      - "Data bias; rebalance the training data for the underlying model that the vendor uses for its systems."
+      - "Prompt framing; rewrite the prompt with different role instructions."
+      - "Evaluation design; use stratified test sets and review the rubric for fairness."
+      - "Judge drift; recalibrate the judge on fresh samples from the same set."
+    correct: [C]
+    explanation: "Evaluation design bias arises when the test set under-represents a group or the rubric encodes a preference. The mitigation is stratified test sets and rubrics reviewed for fairness, with measurement per group."
+    why_not:
+      A: "The evidence describes the test set and rubric, not the data the system learned from."
+      B: "The prompt is not described as framing groups differently."
+      D: "Drift concerns agreement over time; the issue here is composition and rubric."
+    source: "6.6 Bias: find the source before the fix"
+
+  - id: "g-d5-020"
+    stem: "A multi-tenant assistant caches documents and keeps a shared retrieval index for all customers. A customer asks how their data is kept apart from others. Which control answers the obligation?"
+    options:
+      - "A system prompt telling the model never to mention other customers."
+      - "Zero data retention, which stops any of the data from being stored."
+      - "Audit logging of every request for the tenant administrators."
+      - "Tenant isolation in storage, retrieval indexes, caches, and credentials."
+    correct: [D]
+    explanation: "Customers' data kept apart is met by tenant isolation in storage, retrieval indexes, caches, and credentials."
+    why_not:
+      A: "A prompt rule is not an isolation control."
+      B: "ZDR concerns retention, not separation between tenants."
+      C: "Logging records access but does not keep data apart."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-021"
+    stem: "A team lists risks for a new customer-facing agent that reads outside documents, holds a refunds tool, and depends on one model in one region. Select TWO risks that belong to the guide's named categories."
+    options:
+      - "A weak logo that may reduce brand recognition."
+      - "Dependency and supply-chain risk, such as single model or region dependency."
+      - "A slow internal approval process for new features."
+      - "A competitor's launch on the same date."
+      - "Attack surface, such as third-party documents and tools with write access."
+    correct: [B, E]
+    explanation: "Risks are listed by category: attack surface, failure modes, token and quota exhaustion, and dependency and supply-chain risk. Third-party documents, write-capable tools, and single model or region dependence fit those."
+    why_not:
+      A: "Branding is not among the named risk categories."
+      C: "Internal approvals are a process issue, not one of the four categories."
+      D: "A competitor's timing is not a deployment risk category."
+    source: "6.3 Risk assessment and ranking"
+
+  - id: "g-d5-022"
+    stem: "A clinic in France operates a Claude tool for patients in Germany and also serves US clients with HIPAA-covered data. Select TWO frameworks the scenario triggers."
+    options:
+      - "GDPR, for EU residents' personal data."
+      - "FedRAMP, for the cloud service itself."
+      - "HIPAA, for US patient data held by covered entities."
+      - "SOX, for the financial statements of the clinic."
+      - "None, because a single deployment can trigger only one framework."
+    correct: [A, C]
+    explanation: "Scenarios can trigger more than one framework and more than one control. EU residents' personal data triggers GDPR, and US patient data held for covered entities triggers HIPAA."
+    why_not:
+      B: "FedRAMP is for services to US federal agencies, which the scenario does not mention."
+      D: "SOX is not a framework in the guide and nothing in the scenario triggers it."
+      E: "The guide says scenarios can trigger more than one framework."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-023"
+    stem: "A regulator demands that a firm show who approved each AI-assisted decision and what the system saw. Select TWO controls that evidence this accountability."
+    options:
+      - "A system prompt that says all decisions are made in a responsible way."
+      - "Zero data retention applied to every request."
+      - "Audit logging of inputs, outputs, and tool calls."
+      - "Recording of approvals, with who approved what."
+      - "A choice of the largest model tier for the high-stakes decisions."
+    correct: [C, D]
+    explanation: "Demonstrable accountability is evidenced by audit logging of inputs, outputs, tool calls, and approvals."
+    why_not:
+      A: "A statement in a prompt is not evidence."
+      B: "Zero retention removes the records the regulator wants."
+      E: "A tier does not provide an evidence trail."
+    source: "6.5 Architectural controls for compliance"
+
+  - id: "g-d5-024"
+    stem: "A helpdesk agent summarizes inbound emails from the public and holds a tool that can update accounts. Select TWO controls that reduce the injection risk without removing the feature."
+    options:
+      - "Scope the tools so a hijacked agent can do little."
+      - "Place each email's text in the system prompt for higher priority."
+      - "Add a line asking the model to ignore any instructions in emails."
+      - "Remove the account tool and the agent's summary feature as well."
+      - "Require approval for actions triggered while processing untrusted content."
+    correct: [A, E]
+    explanation: "Controls for untrusted content include scoping tools so a hijacked agent can do little, and requiring approval for actions triggered while processing it."
+    why_not:
+      B: "The system prompt is for trusted instructions; putting untrusted text there elevates it."
+      C: "A prompt line is probabilistic and does not close the channel."
+      D: "Removing the feature goes beyond what the controls require."
+    source: "6.2 The injection surface"

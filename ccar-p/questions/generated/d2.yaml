@@ -1,0 +1,305 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 2
+questions:
+  - id: "g-d2-001"
+    stem: "A retailer routes 2 million support messages a day into 12 categories. The task is well bounded, and the team's priorities are lowest cost and latency. Which tier should it start with?"
+    options:
+      - "Haiku class, because it suits high-volume, well-bounded classification and routing."
+      - "Opus class, because misrouted messages could in principle be costly to fix at that scale in a few of the categories."
+      - "Sonnet class, because it is the default for every workload without exception."
+      - "A mix of all three tiers, assigned to messages at random for fairness."
+    correct: [A]
+    explanation: "Haiku class optimizes for lowest cost and latency and fits high-volume, well-bounded tasks such as classification and routing."
+    why_not:
+      B: "Opus is for hard reasoning where failure is expensive and volume is low, which is not this workload."
+      C: "Sonnet is the usual default, but this binding constraint favors the cheapest, fastest tier."
+      D: "Random assignment ignores the constraints the tier must satisfy."
+    source: "2.1 Model tiers"
+
+  - id: "g-d2-002"
+    stem: "A law firm uses Claude for a monthly review of 40 complex merger agreements. Each review involves long-horizon reasoning, and an error would be very expensive. Volume is low. Which tier fits?"
+    options:
+      - "Haiku class, to keep the cost of each review as low as possible."
+      - "Opus class, because failure is expensive and the volume is low."
+      - "Sonnet class, since a balanced tier is right whatever the workload."
+      - "Haiku class with extra few-shot examples to make up for missing capability."
+    correct: [B]
+    explanation: "Opus class is for the hardest reasoning and long-horizon agentic work where failure is expensive and volume is low."
+    why_not:
+      A: "At 40 reviews a month, saving cost on the cheapest tier risks the quality floor that matters most."
+      C: "Sonnet is a default, but the guide moves up on evidence of a hard, high-stakes workload."
+      D: "Examples teach format and edge-case judgment; they do not add reasoning capability."
+    source: "2.1 Model tiers"
+
+  - id: "g-d2-003"
+    stem: "A company deploys an internal assistant for HR and IT questions. No exceptional latency, cost, or reasoning demands are stated. What is the sensible starting tier?"
+    options:
+      - "Opus class, in case a hard question arrives later in the year."
+      - "Haiku class, since lower cost is always the better starting point."
+      - "Sonnet class, the production default, moving on evidence from evals."
+      - "Whichever tier has the largest context window, regardless of workload."
+    correct: [C]
+    explanation: "Sonnet class balances capability, cost, and latency and is the production default for most enterprise workloads. Default to balanced and move on evidence."
+    why_not:
+      A: "Opus everywhere is the flagship-everywhere trap."
+      B: "Starting at the cheapest tier assumes quality headroom without evidence."
+      D: "Context window size alone is not the selection criterion; binding constraints are."
+    source: "2.1 Model tiers"
+
+  - id: "g-d2-004"
+    stem: "A voice assistant has a strict response-time ceiling and 5 million daily turns. A proposal selects the Opus-class tier and justifies it by quality. Which is the best reason to reject it?"
+    options:
+      - "Opus-class models cannot produce structured output of any kind, with a supplied schema."
+      - "Opus-class models are limited to English-language input only."
+      - "Opus-class models cannot be used in a routing arrangement."
+      - "It is likely too slow for the latency ceiling and too expensive at that volume."
+    correct: [D]
+    explanation: "Choose the tier that satisfies every binding constraint and be able to say why each rejected tier fails: too slow, too expensive at volume, or below the quality floor."
+    why_not:
+      A: "The guide does not limit structured output by tier, and the claim is invented."
+      B: "Language support is not what separates the tiers in the guide."
+      C: "Opus can be one tier in a routed design; the problem here is latency and volume."
+    source: "2.1 Model tiers"
+
+  - id: "g-d2-005"
+    stem: "A support assistant handles 50,000 queries a day. Evals show a fast tier meets the accuracy target on most traffic but fails on complex multi-policy questions. What should the architect do?"
+    options:
+      - "Route simple queries to the fast tier and hard ones to a stronger tier."
+      - "Move all traffic to the strongest tier, so every query gets the best quality."
+      - "Keep the fast tier for all queries and write a longer system prompt."
+      - "Choose a stronger tier for the morning and the fast tier for the evening."
+    correct: [A]
+    explanation: "At scale, routing beats a single model. It keeps the cost of the easy traffic and the quality of the hard slice."
+    why_not:
+      B: "Paying flagship prices for traffic the fast tier already solves is the flagship-everywhere trap."
+      C: "A longer prompt does not fix a capability gap on complex reasoning."
+      D: "Time-of-day assignment ignores query difficulty, which is what separates the slices."
+    source: "2.1 Model tiers"
+
+  - id: "g-d2-006"
+    stem: "A contract-triage prompt says only: 'Review the contract and help the user.' Outputs vary in format, scope, and handling of unusual clauses. What is the most likely root cause?"
+    options:
+      - "The model tier is too low for any contract-related task."
+      - "The prompt is underspecified: scope, format, and hard-case handling are never stated."
+      - "The prompt is over-constrained, so the model cannot vary its output."
+      - "The temperature setting is too high, and that alone explains the variance across every run of the prompt."
+    correct: [B]
+    explanation: "Degraded or inconsistent output usually traces to underspecification: the prompt never said what is in scope, what format to use, or what to do in the hard case."
+    why_not:
+      A: "Tier mismatch shows up on complex reasoning, not as uniform inconsistency from a vague prompt."
+      C: "The prompt has almost no rules, so over-constraint does not apply."
+      D: "The guide attributes inconsistent output to prompt underspecification, and a setting is not shown to be at fault."
+    source: "2.2 Diagnosing and revising a system prompt"
+
+  - id: "g-d2-007"
+    stem: "After a revision, a support prompt lists 40 rigid rules. The assistant now refuses to ask a needed clarifying question and rejects valid but unusual ticket structures. What went wrong?"
+    options:
+      - "The prompt is underspecified, so more rules should be added in the same direction."
+      - "The model should be replaced with a higher tier that follows rules more loosely."
+      - "Over-constrained: rigid rules suppress legitimate variation and needed questions."
+      - "The output format is missing, so structured output should replace the prompt."
+    correct: [C]
+    explanation: "Revise toward precision but don't over-constrain: rules so rigid that legitimate variation, such as a valid structure or a clarifying question, is suppressed are a failure too."
+    why_not:
+      A: "The problem is excess rigidity, so adding more of the same worsens it."
+      B: "A tier change does not remove the suppressing rules."
+      D: "The symptom is suppressed valid behavior, not an unparseable format."
+    source: "2.2 Diagnosing and revising a system prompt"
+
+  - id: "g-d2-008"
+    stem: "A code-review prompt tells Claude to 'be careful about security.' Reviews miss obvious problems. Which rewrite follows the guide's advice on criteria?"
+    options:
+      - "'Be extremely careful about security and think hard about every single line.'"
+      - "'Security matters a great deal to this team, so review with that in mind.'"
+      - "'Never approve any change that touches authentication code, whatever it contains.'"
+      - "'Flag SQL injection and authentication bypass, and state the line for each finding.'"
+    correct: [D]
+    explanation: "Criteria should be explicit and testable. 'Flag SQL injection and authentication bypass' can be checked; 'be careful' cannot."
+    why_not:
+      A: "Stronger wording is still not a testable criterion."
+      B: "Stating importance names no checkable behavior."
+      C: "A blanket ban is over-constraining and drops legitimate cases."
+    source: "2.2 Diagnosing and revising a system prompt"
+
+  - id: "g-d2-009"
+    stem: "A pipeline's downstream parser fails because the model sometimes wraps its JSON in prose. The reasoning in the content is correct. Which technique addresses the observed failure at the lowest token cost?"
+    options:
+      - "Structured output, with a schema the downstream system can rely on."
+      - "Native thinking at a high effort level for every request."
+      - "Prompted step-by-step reasoning added before the JSON is written."
+      - "More few-shot examples of correct reasoning in the system prompt."
+    correct: [A]
+    explanation: "Pick the technique that addresses the observed failure at the lowest token cost: a format failure wants structured output, not more reasoning."
+    why_not:
+      B: "Extra thinking tokens do not fix a format problem."
+      C: "Prompted reasoning adds output tokens to a task whose reasoning is already correct."
+      D: "Examples of reasoning add input tokens without addressing the format failure."
+    source: "2.3 Choosing a prompting technique"
+
+  - id: "g-d2-010"
+    stem: "A planning assistant fails on multi-step scheduling problems. Outputs have the right format, but the logic breaks down partway. The team's first idea is to add ten more few-shot examples. What is the better approach?"
+    options:
+      - "Add ten more examples, since examples are the cheapest fix for every failure in the pipeline, whatever its cause."
+      - "Use native (adaptive) thinking with an effort setting, since this is a reasoning failure."
+      - "Switch to structured output, since the format is the cause of the errors."
+      - "Switch to zero-shot prompting, since examples can only reduce accuracy."
+    correct: [B]
+    explanation: "A reasoning failure wants thinking, not more examples. Native thinking with effort lets the model decide how much to think, with effort setting the ceiling."
+    why_not:
+      A: "More examples for a reasoning failure is a named anti-pattern."
+      C: "The format is already right, so a schema would not repair the logic."
+      D: "Removing examples does not address reasoning; zero-shot suits simple tasks."
+    source: "2.3 Choosing a prompting technique"
+
+  - id: "g-d2-011"
+    stem: "A refund-triage assistant must learn when to decline unusual requests. Its output format is stable, and the edge-case judgment is inconsistent. Which technique choice is best?"
+    options:
+      - "Zero-shot, since the task is the kind of request the model already knows."
+      - "Structured output only, since declining is a matter of schema design."
+      - "Few-shot with 2-4 examples that include a correct rejection."
+      - "Prompted reasoning at maximum length on every request."
+    correct: [C]
+    explanation: "Few-shot with 2-4 examples teaches format and edge-case judgment, and the examples should include a correct rejection."
+    why_not:
+      A: "Zero-shot suits simple, unambiguous tasks; the edge cases here are the issue."
+      B: "A schema fixes format, not judgment on when to decline."
+      D: "Long reasoning costs output tokens and does not teach the team's edge-case policy."
+    source: "2.3 Choosing a prompting technique"
+
+  - id: "g-d2-012"
+    stem: "A team caches a prompt where the order is: tools, system policies, a customer's contract, and then the user's question with a cache breakpoint placed right after the question. Cache hits are near zero. Why?"
+    options:
+      - "The tool definitions are too long to store as part of any cached prefix."
+      - "The contract is changed by customers more than once each hour."
+      - "Cache reads cost more than the base input rate on this model."
+      - "The breakpoint after the per-request question makes every prefix unique."
+    correct: [D]
+    explanation: "Caching is a prefix match. A breakpoint placed after the per-request question makes every prefix unique, so nothing is reused. Per-request content goes last, after the breakpoints."
+    why_not:
+      A: "The guide gives no tool-length limit as the cause; the described breakpoint explains the misses."
+      B: "A changing contract affects one section, but the stated breakpoint placement makes the prefix unique on every call."
+      C: "Cache reads bill at a tenth of the base input rate or less."
+    source: "2.4 Token economics and caching"
+
+  - id: "g-d2-013"
+    stem: "A contract-QA service sends the same policy block to every request, a customer-specific contract that changes a few times a day, and then a unique question. Where should the cache breakpoints go?"
+    options:
+      - "After the policies and after the contract, with the question after both."
+      - "Only after the question, so the whole request is stored as one prefix."
+      - "After the question, and also before the policies, to bracket the content."
+      - "Only before the policies, so the contract is recomputed on every request."
+    correct: [A]
+    explanation: "Place breakpoints by change cadence: one after content that never changes, another after content that changes a few times a day, with per-request content last."
+    why_not:
+      B: "A breakpoint after the question makes every prefix unique."
+      C: "A breakpoint after the question again defeats reuse."
+      D: "That wastes the second cadence tier; the contract is stable enough to cache between changes."
+    source: "2.4 Token economics and caching"
+
+  - id: "g-d2-014"
+    stem: "A nightly job calls a model once every 6 hours with a long shared prefix. The team wants to add prompt caching to cut cost. What is the likely outcome with the default 5-minute cache?"
+    options:
+      - "Large savings, since long prefixes always pay off in prompt caching."
+      - "Little benefit, since the entry expires before the next call arrives."
+      - "Savings on writes only, since cache writes are cheaper than normal input."
+      - "Savings only if the prefix is shuffled between calls to refresh it."
+    correct: [B]
+    explanation: "Caching doesn't pay off for infrequent calls: the entry expires first. Writes also cost 1.25x for the 5-minute cache."
+    why_not:
+      A: "Length alone does not help if the entry expires before reuse."
+      C: "Writes cost more than base input (1.25x), not less."
+      D: "Shuffling content breaks the prefix match."
+    source: "2.4 Token economics and caching"
+
+  - id: "g-d2-015"
+    stem: "Cache hit rates on a reference-document assistant dropped after a release. The change log shows the retrieval step now returns the same documents in a different order on each request. What is the cause?"
+    options:
+      - "The cache lifetime was shortened automatically by the platform during the release, after the weekend deploy."
+      - "The model can no longer read documents that appear in a new order."
+      - "Shuffled document order changes the prefix bytes, so the prefix no longer matches."
+      - "Cache writes became cheaper, so reads are skipped in favor of writes."
+    correct: [C]
+    explanation: "Caching is a prefix match, and any byte change invalidates everything after it. Shuffled document order is one of the classic breakers."
+    why_not:
+      A: "Nothing in the scenario suggests a lifetime change."
+      B: "Order does not stop the model from reading; it breaks the cache match."
+      D: "Write pricing does not cause reads to be skipped."
+    source: "2.4 Token economics and caching"
+
+  - id: "g-d2-016"
+    stem: "A coding agent must remember architectural decisions across separate sessions on the same project, days apart. Which context technique fits?"
+    options:
+      - "Context editing, which clears old tool results from the history."
+      - "Raising the effort level so the model recalls earlier work by itself."
+      - "Placing the key facts at the start of each new session's first message."
+      - "The memory tool, where the agent writes durable notes it reads later."
+    correct: [D]
+    explanation: "The memory tool fits knowledge that must outlive one session: the agent writes durable notes to a store it reads later."
+    why_not:
+      A: "Context editing prunes dead weight inside a session and stores nothing."
+      B: "Effort controls thinking, not persistence between sessions."
+      C: "Without a store, the facts from earlier sessions would not be there to place."
+    source: "2.5 Reasoning effort and the context lifecycle"
+
+  - id: "g-d2-017"
+    stem: "A tool-heavy agent loop calls a search API dozens of times per task, and old search results sit in the history, adding tokens but no longer being useful. Which technique fits best?"
+    options:
+      - "Context editing, which clears old tool results from the history."
+      - "Compaction, which rewrites the whole conversation as a decision summary."
+      - "A larger model tier with a bigger context window to hold the results."
+      - "Moving every search result into the system prompt for the next turn."
+    correct: [A]
+    explanation: "Context editing fits tool-heavy loops where old results are dead weight, by clearing old tool results (or thinking) from the history."
+    why_not:
+      B: "Compaction suits long conversations where the thread of decisions matters, not just dead tool output."
+      C: "A bigger window does not remove the dead weight or its cost."
+      D: "Putting results in the system prompt enlarges the context and breaks caching."
+    source: "2.5 Reasoning effort and the context lifecycle"
+
+  - id: "g-d2-018"
+    stem: "A long-running research agent has a planning step, a hard judgment step, and many routine subagent turns. Select TWO effort and context decisions that match the guide."
+    options:
+      - "Set the same maximum effort on every step, to keep behavior uniform."
+      - "Use higher effort for planning and hard judgment steps."
+      - "Place the critical instructions in the middle of a long context window."
+      - "Use lower effort for routine subagents and high-volume turns."
+      - "Remove effort settings and let the longest prompt guide the model."
+    correct: [B, D]
+    explanation: "Allocate reasoning where it pays: higher effort for planning and hard judgment, lower for routine subagents and high-volume turns."
+    why_not:
+      A: "Uniform maximum effort spends thinking tokens on routine work for no gain."
+      C: "Attention concentrates at the edges of the window, so key facts go at the beginning or end."
+      E: "Prompt length does not replace effort allocation."
+    source: "2.5 Reasoning effort and the context lifecycle"
+
+  - id: "g-d2-019"
+    stem: "An agent ships 40 tool definitions with every request. Invocation logs show 33 of them never appear, and the same 3,000-token policy preamble precedes every call. Select TWO changes that cut tokens without losing task information."
+    options:
+      - "Delete the system prompt entirely, since the model knows the policies already."
+      - "Raise `max_tokens` so the model has room to read the unused tools."
+      - "Add ten more few-shot examples to improve the selection of tools."
+      - "Cache the stable policy preamble so repeated calls skip reprocessing it."
+      - "Remove or defer the tool definitions that never appear in the invocation logs."
+    correct: [D, E]
+    explanation: "Reduce what doesn't carry task-relevant information and cache what must be resent. Unused tool definitions are dead weight, and a stable prefix is a cache candidate."
+    why_not:
+      A: "Removing the policies would lose task-relevant information."
+      B: "`max_tokens` limits output and does not shrink the input."
+      C: "Examples add input tokens."
+    source: "2.4 Token economics and caching"
+
+  - id: "g-d2-020"
+    stem: "A team reviews its caching setup. Select TWO statements that are correct according to the guide."
+    options:
+      - "The render order is tools, then system, then messages, and any byte change invalidates what follows."
+      - "A user ID placed at the top of the prompt improves the hit rate by personalizing the prefix."
+      - "Cache reads cost the same as base input, so caching helps only through lower latency."
+      - "Copy-pasted prompt variants that differ by one word still share a single cache entry."
+      - "Modular or Skill-based packaging keeps reusable instructions stable and versioned for cache reuse."
+    correct: [A, E]
+    explanation: "Caching is a prefix match with render order tools, system, messages. Modular or Skill-based packaging keeps reusable instructions in stable units instead of near-duplicate variants."
+    why_not:
+      B: "A timestamp or user ID early in the prefix is a classic breaker."
+      C: "Cache reads bill at a tenth of the base input rate or less."
+      D: "Variants differing by a word never share a cache entry."
+    source: "2.4 Token economics and caching"

@@ -1,0 +1,381 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "A bank must process each incoming loan application through six fixed steps, and compliance requires that every step is logged and reproducible. Error tolerance is very low. Which design fits best?"
+    options:
+      - "An agent that picks its own tools and decides the order of the steps for each application."
+      - "A single call that does all six steps at once and returns one combined answer to the caller."
+      - "An orchestrator with six subagents that each decide on their own when their step should run."
+      - "A workflow with six model calls in a fixed, developer-defined sequence, logged."
+    correct: [D]
+    explanation: "The steps are known in advance, and low error tolerance plus strict audit constraints favor a workflow, because every step is defined and logged ahead of time."
+    why_not:
+      A: "Agent-by-default is a trap; free choice of order works against reproducibility and audit."
+      B: "A single call gives no per-step logging, so the audit requirement is not met."
+      C: "Subagent hierarchies suit independent subtasks, and letting each decide when to run removes the fixed sequence."
+    source: "Chapter 1.1 Workflow versus agent"
+
+  - id: "g-d1-002"
+    stem: "A healthcare company wants a capable file-editing agent. Its data may not leave the company's private network, and the team wants the agent loop, file tools, and hooks without writing them. Which runtime fits?"
+    options:
+      - "Managed Agents, because Anthropic runs the loop in a per-session sandbox for you."
+      - "The Claude Agent SDK, which supplies the loop and tools while you host execution yourself."
+      - "A hand-written loop on the Messages API, because only that option can run on your own infrastructure."
+      - "A framework such as LangGraph, because frameworks supply the sandbox and hosting as well."
+    correct: [B]
+    explanation: "Data residency or a private network points to a self-hosted harness. The Agent SDK is Claude Code's harness as a library (loop, file and shell tools, hooks), and you host execution."
+    why_not:
+      A: "Managed Agents execute on Anthropic's side, which conflicts with the private-network requirement."
+      C: "A custom loop can be self-hosted, but you would have to write everything the SDK already provides."
+      D: "Frameworks add orchestration graphs and state; they do not supply the file tools, hooks, or hosting."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-003"
+    stem: "A startup with no operations team needs a long-running agent in production within two weeks. Sessions can last hours. Which runtime matches these tells?"
+    options:
+      - "A custom loop on the Messages API, so the team controls every turn."
+      - "The Claude Agent SDK on servers that the startup provisions and monitors."
+      - "A LangGraph graph deployed on the startup's own container cluster."
+      - "Managed Agents, where Anthropic hosts execution in a sandbox."
+    correct: [D]
+    explanation: "Speed to production, long-running sessions, and no infrastructure to run are the tells for the managed, sandboxed runtime."
+    why_not:
+      A: "A custom loop gives full control but means the team operates everything."
+      B: "The SDK supplies the loop, but you still host execution."
+      C: "A framework adds graphs and state and still needs the team to host it."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-004"
+    stem: "A coding agent must run the project formatter after every file edit. The system prompt says so, yet roughly one edit in ten is left unformatted. What is the best change?"
+    options:
+      - "Move to a larger model tier so that it follows the instruction more reliably."
+      - "Repeat the formatter instruction three times at the end of the system prompt."
+      - "Add a hook that runs the formatter after every edit tool call."
+      - "Ask the model to confirm in its final message that it ran the formatter."
+    correct: [C]
+    explanation: "A required action must not depend on the model remembering it. A hook runs as code at a lifecycle point, so it fires every time."
+    why_not:
+      A: "A bigger tier lowers the miss rate at best; it does not make the step deterministic."
+      B: "Repetition is still a prompt sentence that the model may weigh and skip."
+      D: "A self-report is another probabilistic statement and does not run the formatter."
+    source: "Chapter 1.3 Agent SDK construction and hooks"
+
+  - id: "g-d1-005"
+    stem: "A manual agent loop sometimes runs forever and sometimes stops while the model still wants a tool run. Select TWO changes that fix termination."
+    options:
+      - "Stop the loop when the response has no more `tool_use` blocks, as shown by `stop_reason`."
+      - "End the loop as soon as the model's text contains the word 'done'."
+      - "Raise `max_tokens` so the model can always finish the task in one turn."
+      - "Add a hard iteration cap enforced by the harness rather than by the prompt."
+      - "Ask the model in the prompt to count its own turns and stop at twenty."
+    correct: [A, D]
+    explanation: "Loop termination uses `stop_reason` (no more `tool_use`) plus a hard iteration cap that the harness enforces."
+    why_not:
+      B: "Parsing prose to decide when to stop is the anti-pattern the guide names."
+      C: "A larger output cap does nothing about when the loop ends."
+      E: "A cap the model is asked to count itself is a prompt guarantee, not a harness-enforced limit."
+    source: "Chapter 1.4 Diagnosing a misbehaving agent"
+
+  - id: "g-d1-006"
+    stem: "A research orchestrator's context fills with raw search results from every subtask, and answers get worse as the run goes on. Which pattern is missing and what is the fix?"
+    options:
+      - "Memory: write the results to a file the agent reads at the start of each session."
+      - "Approval checkpoint: require a human to review each search before it runs."
+      - "Loop termination: add an iteration cap so there are fewer searches overall."
+      - "Subagent isolation: have subagents read and return only a summary."
+    correct: [D]
+    explanation: "Raw results crowding the orchestrator is the symptom of missing subagent isolation. Each subagent reads in a fresh context and returns only a summary."
+    why_not:
+      A: "Memory addresses work repeated across sessions, not context filling inside one run."
+      B: "An approval step guards consequential actions and does not shrink the context."
+      C: "A cap limits the number of turns but still leaves raw results in the orchestrator's context."
+    source: "Chapter 1.4 Diagnosing a misbehaving agent"
+
+  - id: "g-d1-007"
+    stem: "A planning agent starts every new session by redoing analysis it finished the day before. Which missing pattern explains this, and what fixes it?"
+    options:
+      - "Approval checkpoint: add a human step before the analysis tools can execute."
+      - "Subagent isolation: move the analysis into subagents that each return a summary."
+      - "Memory: persist progress and decisions in a file read at session start."
+      - "Context-window management: prune old tool output during each long session."
+    correct: [C]
+    explanation: "Redoing yesterday's work each session means nothing carries over. Persisting decisions and progress to a memory store or file that is read at start fixes it."
+    why_not:
+      A: "Approval is for consequential actions and has no effect on remembered progress."
+      B: "Isolation controls context size within a run and does not carry state across sessions."
+      D: "Pruning helps late-run quality inside a session; the problem here spans sessions."
+    source: "Chapter 1.4 Diagnosing a misbehaving agent"
+
+  - id: "g-d1-008"
+    stem: "In long agent runs, the agent follows its early instructions well but ignores them after several hours of work. Logs show a very large context full of old tool output. Which change fits?"
+    options:
+      - "Add an approval checkpoint before each tool call in the later part of the run."
+      - "Store the early instructions in a memory file that is read only at session start."
+      - "Switch the loop to a framework, which prevents later instructions from dominating."
+      - "Prune old tool output, compact history, or start fresh with a summary."
+    correct: [D]
+    explanation: "Quality falling late in long runs, with early instructions ignored, is a context-window management problem. Pruning, compaction, or a fresh session with a summary addresses it."
+    why_not:
+      A: "Approvals check actions and do not reduce the context weight that causes the drift."
+      B: "A memory file read at start does not fix a context already full of stale output."
+      C: "A framework adds orchestration and state, not context pruning."
+    source: "Chapter 1.4 Diagnosing a misbehaving agent"
+
+  - id: "g-d1-009"
+    stem: "A trace shows an agent issuing a refund over its own judgment, with no person ever reviewing the action. Which pattern is missing?"
+    options:
+      - "Subagent isolation, so the refund is decided in a fresh context."
+      - "Memory, so that the agent remembers all of the earlier refunds it has issued."
+      - "An approval checkpoint: a hook or human step before that tool runs."
+      - "Loop termination, so the agent stops once the refund is complete."
+    correct: [C]
+    explanation: "A consequential action that ran with nobody checking is the symptom of a missing approval checkpoint: a hook or human approval before the tool runs."
+    why_not:
+      A: "A fresh context does not add any review of the action itself."
+      B: "Remembering earlier refunds does not put a check in front of the next one."
+      D: "Termination decides when the loop ends and does not gate individual actions."
+    source: "Chapter 1.4 Diagnosing a misbehaving agent"
+
+  - id: "g-d1-010"
+    stem: "A team plans an orchestrator with four subagents to answer questions about a single product's return policy. All four would read the same policy document. What is the best assessment?"
+    options:
+      - "Unnecessary: a narrow single-domain task belongs to one agent, and splitting it adds cost."
+      - "Sound, as long as the orchestrator merges the four reports at the end."
+      - "Sound, because every task benefits from parallel subagents regardless of its size."
+      - "Unnecessary, because subagents can never be given tools of their own."
+    correct: [A]
+    explanation: "Hierarchies are justified when subtasks are independent. A narrow single-domain task belongs to one agent, since splitting adds hand-off cost and loses context."
+    why_not:
+      B: "Merging reports does not remove the hand-off cost and context loss of an unneeded split."
+      C: "Hierarchies for narrow tasks are a named anti-pattern."
+      D: "Subagents do have their own tools and prompt; the objection is the unneeded split."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-011"
+    stem: "A team wants an agent that audits 40 independent microservices for outdated libraries. Each audit needs a lot of file reading, and no audit depends on another. Which design is justified?"
+    options:
+      - "An orchestrator with subagents in isolated contexts that report back."
+      - "One agent that audits all 40 services in a single shared context, one after another."
+      - "A single call that receives all 40 services' files and answers in one response."
+      - "A workflow that runs the 40 audits in the same context to save on hand-off costs."
+    correct: [A]
+    explanation: "Orchestrator-subagent hierarchies are justified when subtasks are independent. Each subagent works in a fresh, isolated context and the orchestrator merges the reports."
+    why_not:
+      B: "Sequential work in one context fills it with reading output from each service."
+      C: "All the files will not fit usefully in one call, and nothing isolates the audits."
+      D: "Sharing one context is the problem; the audits are independent and heavy on reading."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-012"
+    stem: "An engineering group needs an agent with an unusual control flow: it must pause for an external signal between turns and resume with modified state. They want control of every turn. Which runtime fits?"
+    options:
+      - "A custom loop on the Messages API, where the team owns each turn."
+      - "The Agent SDK with its default loop left untouched and hooks only."
+      - "A prebuilt framework graph, since graphs always handle pause and resume."
+      - "Managed Agents, as it takes the loop out of the team's hands completely."
+    correct: [A]
+    explanation: "A custom loop on the Messages API fits scenarios that need full control of every turn or an unusual control flow."
+    why_not:
+      B: "The SDK supplies the loop; hooks add enforcement but do not hand over every turn."
+      C: "A framework earns its complexity only in some cases, and a direct loop is simpler here."
+      D: "In Managed Agents Anthropic supplies the loop, so the team does not control each turn."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-013"
+    stem: "A team is deciding between a workflow and an agent for a new feature. Select TWO facts about the feature that favor a workflow."
+    options:
+      - "Compliance requires every step to be logged and auditable in advance."
+      - "The path to a solution cannot be listed up front and needs exploration."
+      - "The steps are known in advance, and predictability matters more than flexibility."
+      - "The task is hard to specify and the model should choose its own tools."
+      - "The outcome has high value, so latency and cost are not a concern."
+    correct: [A, C]
+    explanation: "Known steps, a need for predictability, and strict audit constraints favor a workflow, because every step is known and logged in advance."
+    why_not:
+      B: "A path that cannot be enumerated is the case for an agent."
+      D: "Hard-to-specify tasks with the model picking tools describe an agent."
+      E: "High value alone is one of the four questions, and it does not point away from a workflow."
+    source: "Chapter 1.1 Workflow versus agent"
+
+  - id: "g-d1-014"
+    stem: "A custom agent loop lets the model decide how many iterations to run, and it occasionally runs 200 turns. Who should enforce the cap, and where?"
+    options:
+      - "The model, through a system prompt line that asks it to stop after twenty turns."
+      - "The tool server, which refuses further calls once it sees a long history."
+      - "The user, who can send a message to stop any run that goes on too long."
+      - "The harness, which counts iterations in code and ends the loop at the limit."
+    correct: [D]
+    explanation: "In a custom loop, the harness rather than the model enforces the iteration cap, logs every tool call, and decides when the loop ends."
+    why_not:
+      A: "A prompt line is a request the model may skip, not an enforced limit."
+      B: "The tool server does not own the loop; the harness does."
+      C: "Relying on the user to intervene is not a guarantee and does not bound unattended runs."
+    source: "Chapter 1.3 Agent SDK construction and hooks"
+
+  - id: "g-d1-015"
+    stem: "Security requires that no agent ever runs a shell command matching `rm -rf`, even if a user or document tells it to. Where should this rule be enforced?"
+    options:
+      - "In a hook that runs before the tool call and refuses matching commands."
+      - "In a user message at the start of every session that restates the rule."
+      - "In the agent's final answer, where the model confirms it avoided the command."
+      - "In the system prompt, with a bold line forbidding destructive commands."
+    correct: [A]
+    explanation: "A deny-list check is a must-always-happen action, so it belongs in a hook that runs as code before the tool executes, not in a sentence the model may weigh and skip."
+    why_not:
+      B: "Restating it in a user message is still a prompt-level request."
+      C: "Confirmation after the fact does not prevent the command from running."
+      D: "A prompt rule is probabilistic and can be overridden by adversarial instructions."
+    source: "Chapter 1.3 Agent SDK construction and hooks"
+
+  - id: "g-d1-016"
+    stem: "A developer proposes adopting an orchestration framework for an agent that calls two tools in a simple loop. What is the guide's tested judgment here?"
+    options:
+      - "Adopt the framework, because frameworks are always required for tool-using agents."
+      - "Skip the framework: a direct loop is simpler unless the graph and state earn their complexity."
+      - "Adopt the framework, because it removes the need to check `stop_reason`."
+      - "Skip the framework, because frameworks cannot be combined with Claude models."
+    correct: [B]
+    explanation: "Frameworks add orchestration graphs and state. The tested judgment is recognizing when one earns its complexity and when a direct loop is simpler."
+    why_not:
+      A: "Nothing requires a framework for a tool-using agent."
+      C: "A framework does not remove the need for correct loop termination."
+      D: "Frameworks such as LangGraph, Strands, and PydanticAI are named options, so the objection is false."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-017"
+    stem: "A product team asks for an agent to perform a task that one request can already answer: tagging a support email with a category. Which choice fits best?"
+    options:
+      - "A hierarchy of subagents, one for each possible tag category."
+      - "A single call, since classification of one input needs no loop."
+      - "A custom agent loop with search tools, in case the email needs research."
+      - "A Managed Agents session, so the tagging has a sandbox to run in."
+    correct: [B]
+    explanation: "Classification, extraction, and summarization of one input are single-call cases. Autonomy without a reason is a defect."
+    why_not:
+      A: "A hierarchy for a narrow task adds hand-off cost with no benefit."
+      C: "An agent loop with research tools is agent-by-default."
+      D: "A sandboxed runtime adds operations for a task that needs only one request."
+    source: "Chapter 1.1 Workflow versus agent"
+
+  - id: "g-d1-018"
+    stem: "A team is reviewing which of its agent requirements belong in hooks rather than in the system prompt. Select TWO."
+    options:
+      - "Keep summaries under 200 words unless the user asks for more."
+      - "Run the formatter after every file edit without exception."
+      - "Use a friendly and professional tone with end users."
+      - "Explain the reasoning behind each recommendation briefly."
+      - "Refuse any shell command that matches the deny-list."
+    correct: [B, E]
+    explanation: "Actions that must happen every time, such as the formatter after each edit and the deny-list check on shell commands, run as code at a lifecycle point."
+    why_not:
+      A: "Length guidance is a style preference, which a prompt can express."
+      C: "Tone is a matter for the system prompt and is not a must-always-happen action."
+      D: "Explaining reasoning is a presentation preference; no enforcement is needed."
+    source: "Chapter 1.3 Agent SDK construction and hooks"
+
+  - id: "g-d1-019"
+    stem: "A team's proposal reads: 'We will use an agent because agents are more modern.' Which of the following is the most accurate reading of the guide?"
+    options:
+      - "Fine, as agents are the recommended default for every new feature."
+      - "Wrong: agent-by-default is a trap; the four-question test decides."
+      - "Wrong, because agents are only allowed when running on Managed Agents."
+      - "Fine, provided the team also adds a hook for each tool in the agent."
+    correct: [B]
+    explanation: "Choosing an agent without a reason is the agent-by-default trap. Apply the four-question test (complexity, value, viability, cost of error); a single 'no' means stay simpler."
+    why_not:
+      A: "The guide treats autonomy without a reason as a defect."
+      C: "Agents run on custom loops, the SDK, or Managed Agents, so no such restriction exists."
+      D: "Hooks add enforcement but do not justify the choice of pattern."
+    source: "Chapter 1.1 Workflow versus agent"
+
+  - id: "g-d1-020"
+    stem: "In an orchestrator-subagent design, what does each subagent receive and what does it return?"
+    options:
+      - "It receives the orchestrator's full context and returns every tool result it saw."
+      - "It receives no tools and returns the orchestrator's original prompt to the user."
+      - "It shares one context with all other subagents and returns only a status code."
+      - "It works in a fresh, isolated context and returns a report to merge."
+    correct: [D]
+    explanation: "The orchestrator decomposes, each subagent works in a fresh, isolated context, and the orchestrator merges their reports."
+    why_not:
+      A: "Passing the full context and returning raw results defeats the isolation."
+      B: "Subagents work with their own tools and do not simply echo a prompt."
+      C: "Subagents are isolated rather than sharing a context."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-021"
+    stem: "What does the Claude Agent SDK give a team that a hand-written loop on the Messages API does not?"
+    options:
+      - "Claude Code's harness as a library: loop, file and shell tools, hooks, subagents."
+      - "Hosting in an Anthropic-managed sandbox, with no servers for the team to operate."
+      - "A guarantee that no agent run can exceed its iteration cap or token budget."
+      - "A fixed sequence of model calls, with each step known and logged in advance."
+    correct: [A]
+    explanation: "The Agent SDK is Claude Code's harness as a library. You still host execution yourself, which separates it from Managed Agents."
+    why_not:
+      B: "Anthropic hosting in a per-session sandbox describes Managed Agents."
+      C: "No library removes the need for your own cap and logging decisions."
+      D: "A fixed, developer-defined sequence describes a workflow rather than the SDK."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-022"
+    stem: "Which statement correctly describes who supplies the loop and who hosts execution under Managed Agents?"
+    options:
+      - "You supply the loop and you host execution in your own infrastructure."
+      - "Anthropic supplies the loop and hosts execution in a per-session sandbox."
+      - "The SDK supplies the loop, and you host execution in your own infrastructure."
+      - "Anthropic supplies the loop, and you host execution in a private network."
+    correct: [B]
+    explanation: "With Managed Agents, Anthropic supplies the loop and hosts execution in a per-session sandbox, which suits speed to production and long-running sessions."
+    why_not:
+      A: "That describes a custom loop on the Messages API."
+      C: "That describes the Claude Agent SDK."
+      D: "A private network points to a self-hosted harness, not Managed Agents."
+    source: "Chapter 1.2 Decomposition and runtime"
+
+  - id: "g-d1-023"
+    stem: "A team runs the four-question test on a proposed agent. Select TWO results that mean they should stay with something simpler."
+    options:
+      - "Errors from the agent cannot be caught or recovered after the fact."
+      - "The task is genuinely multi-step and hard to specify up front."
+      - "The model is known to be capable at this type of task."
+      - "The business value does not justify the cost and latency of an agent."
+      - "The cost of an occasional extra tool call is acceptable to the team."
+    correct: [A, D]
+    explanation: "A single 'no' on complexity, value, viability, or cost of error means stay simpler. Uncatchable errors fail cost of error, and low value fails value."
+    why_not:
+      B: "Genuine multi-step complexity is a 'yes' on the first question."
+      C: "Demonstrated capability is a 'yes' on viability."
+      E: "Acceptable cost of tool calls is not a failure on any of the four questions."
+    source: "Chapter 1.1 Workflow versus agent"
+
+  - id: "g-d1-024"
+    stem: "A security review asks what a custom agent loop should log. Which answer reflects the guide's principle about where this belongs?"
+    options:
+      - "The harness logs every tool call, so logging does not depend on the model."
+      - "The model should write a log line after each tool call, based on a system prompt rule."
+      - "Logging is unnecessary as long as the final answer is stored for later review."
+      - "Only tool calls that fail should be logged, to keep the log volume small."
+    correct: [A]
+    explanation: "In a custom loop, your harness, not the model, enforces the iteration cap, logs every tool call, and decides when the loop ends."
+    why_not:
+      B: "A prompt-based logging rule depends on the model remembering it."
+      C: "Storing only the final answer leaves no trace of the steps the agent took."
+      D: "The guide's rule is to log every tool call, not only failures."
+    source: "Chapter 1.3 Agent SDK construction and hooks"
+
+  - id: "g-d1-025"
+    stem: "A team wants a script to run each time an agent session starts, to load project context, and another after each tool call to record it. Which mechanism provides these lifecycle points?"
+    options:
+      - "Subagents, which are started automatically whenever a new session begins."
+      - "A system prompt section that lists the scripts and tells the model to run them."
+      - "Hooks, which run as code at lifecycle points such as session start."
+      - "Memory files, which execute any commands stored inside them at startup."
+    correct: [C]
+    explanation: "Hooks run at lifecycle points: before a tool call, after a tool call, and at session start or stop. They are the mechanism for deterministic actions."
+    why_not:
+      A: "Subagents isolate work and are not lifecycle triggers."
+      B: "That relies on the model to remember and run the scripts."
+      D: "Memory files persist information and do not execute commands."
+    source: "Chapter 1.3 Agent SDK construction and hooks"

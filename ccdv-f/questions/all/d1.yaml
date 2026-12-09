@@ -1,0 +1,633 @@
+# Domain 1: Agents and Workflows. Sources: preporato/claude-certification-guide (MIT); StackdropCO/ccdv-f-mock-exam (CC BY 4.0)
+"domain": 1
+"questions":
+- "id": "d1-001"
+  "stem": "A team wants an autonomous agent to convert CSV exports into a fixed JSON layout. The column mapping never changes. What is the best approach?"
+  "options":
+  - "A deterministic script, or one model call with a schema where a field needs interpretation"
+  - "A manager agent with three subagents that each convert a third of the columns"
+  - "An Agent SDK agent with file tools, so that it can read each export and write out the JSON"
+  - "An orchestration framework with a state graph that tracks each file's progress"
+  "correct":
+  - "A"
+  "explanation": "Apply the four-question test: the task isn't complex, its path is fully known, and code can avoid errors cheaply, so autonomy only adds cost and unpredictability (A). C, B and D each add machinery the problem doesn't need."
+- "id": "d1-002"
+  "stem": "Which TWO things does the Claude Agent SDK give you that you would otherwise build yourself in a custom loop? (Select TWO)"
+  "options":
+  - "A visual drag-and-drop designer for building the agent's workflow"
+  - "Context management, plus hooks and permissions for deterministic control"
+  - "Automatic fine-tuning of the model on your agent's traces"
+  - "A hosted vector database for retrieval over your project's own documents"
+  - "The agent loop with built-in tools for files, shell commands and search"
+  "correct":
+  - "B"
+  - "E"
+  "explanation": "The Agent SDK packages the same harness Claude Code runs on: the loop and built-in tools (E), plus context management, hooks, permissions and subagents (B). It doesn't host a vector database (D), fine-tune models (C) or provide a visual designer (A)."
+- "id": "d1-003"
+  "stem": "A bank's agent must keep all code execution and data inside its own network for data-residency rules. A startup wants the fastest path to production. Which deployment fits each?"
+  "options":
+  - "Self-hosted for both"
+  - "Managed for the bank, self-hosted for the startup"
+  - "Self-hosted for the bank, managed for the startup"
+  - "Managed for both"
+  "correct":
+  - "C"
+  "explanation": "Residency and custom-runtime requirements point to self-hosted execution, and speed to production points to a managed deployment where the provider runs the loop and the sandbox (C). D puts the bank's data outside its network. A slows the startup down for a requirement it doesn't have. B reverses both."
+- "id": "d1-004"
+  "stem": "An agent must summarize 12 long PDFs independently, then write a comparison across them. The single-agent version runs out of context. What is the best design?"
+  "options":
+  - "Twelve agents, one per PDF, that send their findings to each other directly and agree on the comparison"
+  - "Give each PDF to a parallel subagent with its own context, and compare their summaries in an orchestrator"
+  - "One agent reads all 12 PDFs in sequence in a single context, summarizing each one before moving to the next"
+  - "Raise `max_tokens` on the single agent so it has room for all twelve summaries and the comparison"
+  "correct":
+  - "B"
+  "explanation": "The summaries are independent subtasks, so isolated subagent contexts fit, and only compact reports return to the orchestrator (B). C is the design that already failed. `max_tokens` (D) limits output, and the problem is input. Agents talking to each other directly (A) remove the coordinator that merges results and isolates failures."
+- "id": "d1-005"
+  "stem": "A coding agent built on the Claude Agent SDK must run the project's linter after every file edit. The system prompt says 'Always run the linter after you edit a file.' Traces show it skips the linter in about one run in ten, mostly late in long sessions. Which change makes the requirement hold?"
+  "options":
+  - "Repeat the instruction in capitals at the end of the system prompt, which is where the model reads it last"
+  - "A hook that runs the linter after every edit tool call, so it runs as code, not at the model's discretion"
+  - "Add few-shot examples to the prompt that show the agent running the linter after each edit"
+  - "Raise the effort level so the agent plans more carefully and follows its instructions more closely"
+  "correct":
+  - "B"
+  "explanation": "A required action shouldn't depend on the model remembering it; a post-edit hook runs every time (B). Emphasis (A), examples (C) and more reasoning (D) all make the step more likely, and none makes it certain, which is what the requirement asks for."
+- "id": "AW-001"
+  "stem": "A ticket assistant handles two reliably identifiable categories: contract questions and incident reports. Tuning one shared prompt for contracts repeatedly harms incident responses. Each ticket belongs to exactly one category. Which architecture directly separates these competing instructions?"
+  "options":
+  - "Send every ticket through both prompts and concatenate the answers."
+  - "Classify the ticket, then route it to the appropriate specialized prompt."
+  - "Ask a worker to revise the shared prompt after every ticket."
+  - "Make the two specialists critique each other on every ticket."
+  "correct":
+  - "B"
+  "explanation": "Routing selects a specialized path for the identified category, avoiding competing task instructions in one prompt. Running both paths is unnecessary when each input needs only one."
+- "id": "AW-002"
+  "stem": "A release review must check licensing, accessibility, and localization. These checks use the same release bundle but do not depend on one another. All three findings are required, and elapsed time matters. Which design fits?"
+  "options":
+  - "Run each check after the preceding check completes."
+  - "Ask three workers to repeat the licensing check and take a majority vote."
+  - "Route each release to only one of the three checks."
+  - "Run one focused worker per check concurrently, then combine their findings."
+  "correct":
+  - "D"
+  "explanation": "Independent required subtasks support parallel sectioning. Voting repeats one task; it does not cover three different required checks."
+- "id": "AW-003"
+  "stem": "An evaluation experiment needs several independently prompted judgments of the SAME ambiguous passage, then an aggregate decision. It is not trying to divide the passage into sections. Which pattern implements this experiment?"
+  "options":
+  - "Parallel voting: repeat the judgment and aggregate the results."
+  - "Prompt chaining: each judge rewrites the previous judge’s response."
+  - "Routing: choose one specialist and discard the other judgments."
+  - "Sectioning: assign each judge a different paragraph and never show the whole passage."
+  "correct":
+  - "A"
+  "explanation": "Voting gathers multiple attempts at the same task. Chaining introduces dependence, while sectioning distributes different subtasks."
+- "id": "AW-004"
+  "stem": "A document migration pipeline initially launches the same three workers for every input. New document types require different combinations of transformations that can only be identified after inspecting each document. The team wants a coordinator to discover those transformations and allocate workers accordingly. What architectural change addresses this requirement?"
+  "options":
+  - "Increase the number of identical fixed workers."
+  - "Use majority voting among workers running the old transformation."
+  - "Use an orchestrator that derives and delegates input-specific subtasks."
+  - "Keep fixed tasks but shuffle their execution order."
+  "correct":
+  - "C"
+  "explanation": "Orchestrator-workers supports subtasks determined from the specific input. Adding or reordering fixed workers does not provide that decomposition."
+- "id": "AW-005"
+  "stem": "A drafting experiment has a concrete rubric, a critic that reliably identifies rubric failures, and evidence that revision using those critiques improves scores. Which workflow uses that evidence most directly?"
+  "options":
+  - "Route each draft to a random topic specialist once."
+  - "Alternate generation with rubric-based critique and revision, with a stopping condition."
+  - "Run the generator repeatedly but hide all critiques from it."
+  - "Give the critic sole control over changing the rubric until each draft passes."
+  "correct":
+  - "B"
+  "explanation": "An evaluator-optimizer loop uses actionable feedback to refine a candidate against stable criteria. The stated evidence supports iteration rather than unrelated reruns."
+- "id": "AW-006"
+  "stem": "A proposal system needs an agent to investigate an unfamiliar problem adaptively. Once research is complete, every proposal must pass a fixed format validator before delivery. Which design preserves both requirements?"
+  "options":
+  - "Let the agent decide whether the validator is needed."
+  - "Force every research query into a predetermined list."
+  - "Use only the format validator, without research."
+  - "Use an adaptive research agent followed by an enforced validation step."
+  "correct":
+  - "D"
+  "explanation": "Agent and workflow patterns can be combined. Adaptive investigation can feed a deterministic gate that every deliverable must pass."
+- "id": "AW-007"
+  "stem": "A fixed-format text transformation already meets every measured acceptance criterion with one Claude call. A proposal adds a planner and three workers but shows no quality improvement and exceeds the latency ceiling. Which decision follows the supplied evidence?"
+  "options":
+  - "Retain the validated single-call design."
+  - "Adopt the workers because delegation necessarily improves reliability."
+  - "Use the larger workflow only for short inputs without measuring them."
+  - "Remove the latency criterion to make the new design acceptable."
+  "correct":
+  - "A"
+  "explanation": "Additional orchestration must justify its cost and latency. Here it fails a binding limit while adding no measured benefit."
+- "id": "AW-008"
+  "stem": "A routed assistant has two specialized downstream workflows. On labeled tests, each workflow answers at 97% accuracy when given the correct category, but the router assigns the correct category only 62% of the time. Production errors concentrate on misrouted requests. Which investigation most directly targets the demonstrated architecture bottleneck?"
+  "options":
+  - "Increase the depth of both specialized workflows while preserving every routing decision."
+  - "Tune the shared response style of the specialists without examining category assignments."
+  - "Analyze the router’s category errors against labeled inputs and improve that decision boundary."
+  - "Add workers behind each existing route while preserving the same misclassified assignments."
+  "correct":
+  - "C"
+  "explanation": "Routing depends on selecting the appropriate specialized path. The evidence identifies category assignment as the failure point, so inspect and improve the router against labeled inputs before changing already-validated downstream behavior."
+- "id": "AW-009"
+  "stem": "A two-stage writing workflow first chooses an outline, then expands it. Expansion is expensive, and an outline missing any mandatory section must not proceed. The required section list is machine-checkable. Where should the check run?"
+  "options":
+  - "Only after the entire document has been expanded."
+  - "Between outline generation and expansion, branching on the check result."
+  - "Only inside the instruction asking the writer to remember the sections."
+  - "Only on a randomly sampled subset of completed documents."
+  "correct":
+  - "B"
+  "explanation": "A programmatic intermediate gate can stop an invalid outline before downstream generation. A prompt request alone does not enforce the transition."
+- "id": "AW-010"
+  "stem": "A repair agent claims its patch solved a failure immediately after proposing an edit, without executing the edit or checking tests. Which missing part of the control loop most directly explains this unsupported conclusion?"
+  "options":
+  - "A larger set of repair hypotheses generated before any tool execution."
+  - "An internal critic that checks whether the proposed patch sounds consistent."
+  - "A planner that expands the same unexecuted patch into smaller proposed edits."
+  - "Environmental feedback from actual execution and verification."
+  "correct":
+  - "D"
+  "explanation": "An agent needs observations from tools or execution to assess progress. A proposed action is not evidence that the environment changed successfully."
+- "id": "AW-011"
+  "stem": "An exploratory agent sometimes revisits the same hypothesis indefinitely. The product requires control even when Claude never declares completion. Select TWO architectural controls that directly address that requirement."
+  "options":
+  - "Enforce a maximum iteration count in the harness."
+  - "Allow only Claude’s self-reported completion to stop the run."
+  - "Provide a checkpoint path for human judgment when the agent is blocked."
+  - "Increase the number of autonomous workers without adding limits."
+  - "Treat an unfinished run as completed once its output looks confident."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "A harness stopping condition bounds execution independently of model decisions. A blocker checkpoint allows human judgment instead of endless autonomous cycling."
+- "id": "AW-012"
+  "stem": "An orchestrator has four specialties available, but only a subset is relevant to each request. Each specialty needs lengthy procedural guidance that should govern that specialist’s work, without making every other worker follow it. Which design fits?"
+  "options":
+  - "Put every specialty’s procedure into one undifferentiated instruction block for all workers."
+  - "Have workers infer the missing procedures from their names."
+  - "Give each specialist its own task-specific system prompt and delegate relevant work to it."
+  - "Move all procedures into the user’s request and treat every one as mandatory."
+  "correct":
+  - "C"
+  "explanation": "Subagents support specialized instructions for focused subtasks. Separate prompts avoid imposing unrelated procedures on every worker."
+- "id": "AW-013"
+  "stem": "A documentation reviewer subagent should inspect Markdown files but has no task requiring commands, file edits, or calls to external services. You are defining the capabilities it will be given. Which configuration most directly expresses that narrow capability set?"
+  "options":
+  - "Grant it only the file-reading and search capabilities its review work requires."
+  - "Grant no explicit capability list and assume the reviewer's name prevents mutating actions."
+  - "Add a sentence saying \"read-only\" while leaving every capability available."
+  - "Give it a general-purpose shell capability so it can carry out whatever it needs."
+  "correct":
+  - "A"
+  "explanation": "The capabilities a subagent is actually granted are what bound it, so a narrow role should receive only the ones its work requires. Naming or describing a role removes nothing, and a general-purpose shell restores exactly the reach the restriction was meant to prevent."
+- "id": "AW-014"
+  "stem": "A Python service must run inside the team’s own process environment and use Claude Code’s built-in file tools and agent loop. The team does not want to implement repeated model/tool round trips. Which interface matches?"
+  "options":
+  - "The Client SDK with only messages.create and no tool-loop implementation."
+  - "A static MCP resource containing task instructions."
+  - "The Claude Agent SDK."
+  - "A Message Batch containing one unrelated request per possible tool."
+  "correct":
+  - "C"
+  "explanation": "The Agent SDK provides the Claude Code loop and tools as a library. Direct Client SDK model calls leave loop orchestration to the application."
+- "id": "AW-015"
+  "stem": "A coding-assistant integration must guarantee that a destructive shell command is blocked before it runs, regardless of what the model decides, rather than merely being discouraged in the system prompt. Which Claude Agent SDK / Claude Code mechanism directly provides that guarantee?"
+  "options":
+  - "A stronger system-prompt instruction asking the model not to run destructive commands"
+  - "A PreToolUse hook that inspects the proposed command and can block it before execution"
+  - "Increasing the model's reasoning effort so it double-checks itself"
+  - "A PostToolUse hook that logs the command after it runs"
+  "correct":
+  - "B"
+  "explanation": "Hooks give deterministic, code-level control over tool execution. A PreToolUse hook can inspect and block a proposed action before it runs; approaches that depend on the model's own judgment, such as prompt wording or reasoning effort, provide no such guarantee."
+- "id": "AW-016"
+  "stem": "A team wants an agent that can inspect a repository, edit files, run tests, and iterate until the task is complete. The team is prepared to host the runtime itself and wants direct control over filesystem access and tool permissions. Which implementation path best fits?"
+  "options":
+  - "Use Message Batches because batch jobs provide an interactive filesystem."
+  - "Use a single stateless Messages API call with no tool loop."
+  - "Put the repository contents in an MCP resource and assume that performs edits automatically."
+  - "Use the Claude Agent SDK in the team's controlled runtime."
+  "correct":
+  - "D"
+  "explanation": "The Agent SDK is designed for hosted agent loops with tools and local working state. A single Messages call does not itself provide the iterative coding loop, while Message Batches target asynchronous independent requests rather than interactive repository work."
+- "id": "AW-017"
+  "stem": "A service already has a mature execution engine that validates every proposed action, invokes internal tools, records audit logs, and controls retries. It needs Claude only to decide which tool to call next. Which approach gives the application the clearest ownership of that loop?"
+  "options":
+  - "Give Claude direct access to the internal tools and keep only a prompt-level instruction describing the old validation policy."
+  - "Convert every tool into prompt text and ask Claude to simulate the results."
+  - "Use the Messages API and keep the tool-execution loop in the application."
+  - "Replace the execution engine with Message Batches."
+  "correct":
+  - "C"
+  "explanation": "When an application already needs to own action validation, execution, retries, and logging, a manual Messages tool loop preserves that control. Higher-level agent runtimes are useful when the application wants them to own more of the loop."
+- "id": "AW-018"
+  "stem": "An agent integration marks a task successful as soon as it sees any assistant message containing text. In a failing run, that text said \"I will inspect the error\" and the agent then made further tool calls. What should determine the loop outcome instead?"
+  "options":
+  - "Whether the first assistant text is grammatical."
+  - "Whether the agent requested any tool at all."
+  - "The run's terminal result and whether it reported success or an error."
+  - "Whether the run's start-up event included a session identifier."
+  "correct":
+  - "C"
+  "explanation": "Assistant messages are emitted throughout a run, so a statement of intent is progress commentary rather than evidence of completion. Only the run's terminal result reports whether it finished successfully or stopped on an error or a limit."
+- "id": "AW-019"
+  "stem": "A tool-using agent must stop after a configured number of model and tool round trips, even when every individual response is short. Which setting controls that boundary?"
+  "options":
+  - "A harness-level cap on how many model and tool round trips the loop may run."
+  - "A lower maximum output-token budget for each individual model response."
+  - "A smaller allowed-tool list that still contains the repeatedly called tool."
+  - "A shorter timeout on each individual tool execution, reset for every call."
+  "correct":
+  - "A"
+  "explanation": "Bounding iterations requires a limit on the loop itself. Per-response output budgets, narrower tool lists, and per-call timeouts each constrain a single step while leaving the number of repetitions unbounded."
+- "id": "AW-020"
+  "stem": "An agent can take several minutes to investigate a repository. Users need visible progress while it works, but the application must not mistake progress text for a completed task. What is the best integration design?"
+  "options":
+  - "Hide all progress and declare success after a fixed number of seconds."
+  - "Treat the first assistant text as the final result."
+  - "Surface intermediate progress separately and declare completion only when the agent run reaches its actual terminal outcome."
+  - "Mark the task complete whenever any tool starts."
+  "correct":
+  - "C"
+  "explanation": "Long-running agents can emit intermediate messages while still using tools or reasoning. The UI should distinguish progress from the terminal result so it neither appears frozen nor reports success prematurely."
+- "id": "AW-021"
+  "stem": "A customer-facing agent streams progress while using tools. The product team wants the UI to remain responsive without showing the same generated text twice. Which TWO principles should guide the implementation? Select TWO."
+  "options":
+  - "Treat incremental output and the final assembled response as representations of the same generation rather than independent answers."
+  - "Append every partial update and then append the complete final text again."
+  - "Maintain enough state to reconcile streamed content with the completed message."
+  - "Start a new agent run for every streamed fragment."
+  - "Discard the terminal result whenever streaming was enabled."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Streaming gives incremental views of a response that is later complete. A client should reconcile those views rather than blindly append both copies, while still retaining the terminal outcome for correctness."
+- "id": "AW-022"
+  "stem": "A team needs customer agents with stateful sessions, isolated runtime environments, and persistent execution history. They prefer Anthropic to operate that agent infrastructure rather than running agent containers themselves. Which direction best matches the requirement?"
+  "options":
+  - "Use a local stdio MCP server as the complete hosting platform."
+  - "Use a managed agent runtime intended to provide hosted sessions and execution infrastructure."
+  - "Use prompt caching as a replacement for persistent session state."
+  - "Use one synchronous Messages request per customer and assume server-side memory."
+  "correct":
+  - "B"
+  "explanation": "The deciding requirement is who operates the stateful agent runtime. A managed agent service fits when the provider should own sessions and execution infrastructure; Messages and prompt caching do not create durable agent sessions."
+- "id": "AW-023"
+  "stem": "An agent helps an analyst over several follow-up turns. The analyst expects each follow-up to build on the previous investigation. What must the application preserve?"
+  "options":
+  - "Only the model name used on the first turn."
+  - "A prompt-cache key, because a cache is a durable conversation store."
+  - "Only the most recent user sentence, because agent runtimes reconstruct the rest automatically."
+  - "A way to continue the intended agent session or otherwise restore the relevant prior state."
+  "correct":
+  - "D"
+  "explanation": "Multi-turn agent work requires continuity of the relevant session or state. Model selection and prompt caching do not by themselves preserve the prior investigation."
+- "id": "AW-024"
+  "stem": "A team is comparing two versions of an agent configuration. During the experiment, engineers continue editing the default configuration. What practice makes the comparison defensible?"
+  "options":
+  - "Change the prompt and model between cases to increase variation."
+  - "Record only the final answers and ignore which configuration produced them."
+  - "Run each evaluation against an explicitly identified, stable configuration version."
+  - "Use the mutable default configuration for every run but record only the date each case was executed."
+  "correct":
+  - "C"
+  "explanation": "Evaluation requires knowing what was actually tested. Pinning or otherwise identifying the agent configuration prevents an evolving default from contaminating the comparison."
+- "id": "AW-025"
+  "stem": "A one-off SDK job writes a report into its container’s working directory. The container is destroyed at completion. The product must let the user download the report tomorrow. Which action is required before teardown?"
+  "options":
+  - "Keep only the model’s response-token count."
+  - "Store only the session ID in the browser."
+  - "Assume the SDK transcript automatically contains the report file’s bytes."
+  - "Export the report to durable artifact storage."
+  "correct":
+  - "D"
+  "explanation": "Working-directory artifacts need their own persistence strategy. A session identifier or transcript is not a durable copy of every generated file."
+- "id": "AW-026"
+  "stem": "A headless production agent may propose actions that sometimes require human approval. There is no interactive terminal operator watching the process. Which TWO design choices are appropriate? Select TWO."
+  "options":
+  - "Automatically approve every action so the process never blocks."
+  - "Define what should happen when approval cannot be obtained, such as deny or escalate."
+  - "Provide an application-level approval path that can pause and decide on a concrete proposed action."
+  - "Assume the runtime will always open a terminal prompt when approval is needed."
+  - "Move the approval rule into generated prose after the action executes."
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "A headless service needs an explicit programmatic approval and fallback path. Human-in-the-loop control must exist in the application flow before consequential execution, not depend on an unattended terminal."
+- "id": "AW-027"
+  "stem": "A lead agent delegates research to several subagents. The team caps the cost of each user request, but its dashboard counts only the lead agent's visible response tokens. Why is that accounting insufficient?"
+  "options":
+  - "Subagents are free whenever their outputs are summarized."
+  - "Include delegated model usage in the request-level cost budget."
+  - "A budget applies only to the text displayed to the user."
+  - "Only tool calls are billable in multi-agent systems."
+  "correct":
+  - "B"
+  "explanation": "Delegation isolates context but does not eliminate inference work. Production budgeting should include the model usage caused by the complete orchestration, not merely the lead agent's final prose."
+- "id": "AW-028"
+  "stem": "An agent calls a flaky read-only inventory tool. When the tool returns an explicit transient error, the agent currently invents an inventory value and continues. What should the system encourage instead?"
+  "options":
+  - "Remove the failed tool call from the history."
+  - "Return the tool failure as an observation so the agent can recover appropriately."
+  - "Convert transient failures into an empty normal result so the loop can continue without an error branch."
+  - "Replace every tool error with an empty successful result."
+  "correct":
+  - "B"
+  "explanation": "Tool failures are part of the environment the agent must reason about. Hiding or fabricating results breaks the agent loop; exposing the failure enables an appropriate recovery strategy."
+- "id": "AW-029"
+  "stem": "A self-hosted SDK agent can read local files but cannot reach Claude or its configured remote MCP service after deployment. The container has no outbound network routes. Select TWO destinations its hosting design must allow, subject to the organization’s network controls."
+  "options":
+  - "Every Internet domain without restriction."
+  - "Only localhost, regardless of the configured services."
+  - "The configured model-provider API endpoint."
+  - "The configured remote MCP endpoint."
+  - "An inbound public port for every local file tool."
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "The hosted SDK needs outbound access to its model provider and any remote tools it uses. Local file access alone does not establish either connection."
+- "id": "AW-030"
+  "stem": "A service runs isolated one-off investigations. After exporting each result, it must destroy that task’s runtime; no follow-up conversation is required. Which documented SDK hosting pattern most closely matches?"
+  "options":
+  - "Keep every task container alive permanently."
+  - "Put all tasks into one continuing conversation."
+  - "Use one permanent agent definition as the task’s filesystem."
+  - "Create an ephemeral container per task and remove it after completion."
+  "correct":
+  - "D"
+  "explanation": "Ephemeral sessions tie a container’s lifetime to one task. They fit one-off work whose results are exported before teardown."
+- "id": "AW-031"
+  "stem": "During a repository task, the agent says, “I found the likely bug and will run the tests next.” The application immediately reports the task as successful. What is wrong with that completion rule?"
+  "options":
+  - "The application should report success as soon as the agent sounds confident."
+  - "Agents should never communicate progress before completion."
+  - "Any text emitted before a tool call is necessarily an error."
+  - "An intermediate statement of intent is not evidence that the required action and verification finished."
+  "correct":
+  - "D"
+  "explanation": "Production agent completion should be tied to the run's actual completion and required verification, not to an intermediate natural-language statement that may precede further tool use."
+- "id": "AW-032"
+  "stem": "An agent framework reports only a high-level “research failed” error. The team cannot see the prompts, tool requests, or responses that led to it. What should they expose before changing the model or adding workers?"
+  "options":
+  - "Compare only aggregate success rates across framework versions."
+  - "The underlying model calls and tool interactions hidden by the abstraction."
+  - "Add more workers to the same opaque graph and compare final answer lengths."
+  - "Rewrite the final error message to include a likely cause inferred from the task name."
+  "correct":
+  - "B"
+  "explanation": "Framework abstractions can hide the prompts and responses needed for debugging. Inspecting the underlying interactions reveals which assumption failed."
+- "id": "AW-033"
+  "stem": "A support service runs many independent customer conversations. A returning customer must continue their own prior investigation, not whichever session happened to run most recently. What is the safest design?"
+  "options":
+  - "Maintain an authorized customer-to-session mapping and resume the specifically associated state."
+  - "Let Claude infer the customer from unrelated conversation history."
+  - "Use one shared session for every customer so context is easier to manage."
+  - "Continue the most recently active session globally."
+  "correct":
+  - "A"
+  "explanation": "Session continuity in a multi-user service must be explicitly scoped to the authenticated user or task. A global 'most recent' session risks both incorrect context and cross-customer disclosure."
+- "id": "AW-034"
+  "stem": "An analyst wants to explore a contrary hypothesis without losing the original line of investigation. Both paths should start from the same established evidence. What is the best conceptual approach?"
+  "options":
+  - "Run both hypotheses in the same undifferentiated context and accept whichever answer appears last."
+  - "Delete the earlier evidence so the new hypothesis is not biased."
+  - "Create an isolated branch or new agent context seeded with the relevant established state, while preserving the original."
+  - "Overwrite the original history and rely on memory to reconstruct it later."
+  "correct":
+  - "C"
+  "explanation": "When two lines of reasoning may diverge, isolating them preserves the original state and prevents one path from contaminating the other. The important principle is deliberate context branching, not a particular SDK method."
+- "id": "AW-035"
+  "stem": "Two coding agents investigate different approaches in separate conversation contexts but write to the same checkout at the same time. Their edits interfere with one another. What did the architecture fail to isolate?"
+  "options":
+  - "The answer format, because JSON would prevent file conflicts."
+  - "The prompt cache, because caching automatically merges files."
+  - "The model family, because separate agents require different models."
+  - "The shared execution environment, not merely the model context."
+  "correct":
+  - "D"
+  "explanation": "Separate conversational contexts do not automatically isolate external state such as a shared filesystem. Parallel agents that mutate the same resources need execution isolation or coordination as well as context isolation."
+- "id": "AW-036"
+  "stem": "An SDK job records its session ID, then its ephemeral host is destroyed. A fresh host has no transcript files and no external session store. Passing the ID alone cannot restore the conversation. Select TWO valid continuity designs."
+  "options":
+  - "Mirror session transcripts to shared storage supported by the SDK and restore or load them for resumption."
+  - "Save only the session ID in a durable table and resume it on an empty host."
+  - "Enable prompt caching on the next call and use its cache as the transcript store."
+  - "Persist the required findings as application state and supply them to a fresh session."
+  - "Use continue on the new host without restoring any earlier session files."
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Cross-host continuity requires available state. You can retain transcripts for resumption or preserve the needed task state and seed a new conversation; an ID alone contains neither."
+- "id": "AW-037"
+  "stem": "A customer-support agent serves many customers. It should remember a customer's preferred contact method across future sessions, but one customer's information must never appear in another customer's conversation.\n\nWhich TWO design choices best satisfy the requirement? Select TWO."
+  "options":
+  - "Store the durable preference in application-managed state associated with the authenticated customer"
+  - "Keep every customer's complete conversation permanently in one shared agent context"
+  - "Retrieve only the relevant customer's stored preference when constructing that customer's active context"
+  - "Put all customer preferences in the agent's global system prompt so they survive new sessions"
+  - "Rely on the model to remember the preference after the original conversation is no longer supplied"
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Durable information that must survive sessions should be persisted outside the transient model context. Its scope should match the entity it belongs to—in this case the authenticated customer—and only relevant state should be brought back into that customer's active context."
+- "id": "AW-038"
+  "stem": "A coding agent makes a sequence of risky edits. The team wants a recoverable point before the refactor so it can restore known-good file state if later verification fails. Which pattern best supports that?"
+  "options":
+  - "Rely on the agent to remember the original files from conversation history."
+  - "Increase the model's context window instead of recording file state."
+  - "Wait until after a failure, then ask Claude to recreate the old files from memory."
+  - "Create a deliberate checkpoint or versioned recovery point before the risky changes."
+  "correct":
+  - "D"
+  "explanation": "Recoverability should be represented in durable system state such as version control or a checkpoint, not in model memory. This lets verification failures trigger a controlled rollback."
+- "id": "AW-039"
+  "stem": "An agent edits configuration files and also sends an external notification. The team later restores the files to an earlier checkpoint. What must it still account for?"
+  "options":
+  - "Restoring local files does not automatically undo external side effects such as a notification already sent."
+  - "The conversation history is necessarily deleted by the file rollback."
+  - "Every external side effect is rewound whenever files are restored."
+  - "The model provider automatically recalls all tool actions after a checkpoint restore."
+  "correct":
+  - "A"
+  "explanation": "Rollback scope matters. File-state recovery cannot be assumed to reverse independent external actions, so irreversible or compensating actions need their own controls."
+- "id": "AW-040"
+  "stem": "A parent SDK agent knows the failing test path and the exact error from earlier turns. It invokes a non-fork subagent with only “fix that failure.” The worker does not know which failure is meant. What should the parent change?"
+  "options":
+  - "Assume the worker automatically receives every parent tool result."
+  - "Increase the worker’s output limit without changing its task."
+  - "Include the relevant path, error, and task constraints in the delegation prompt."
+  - "Give the worker the parent’s session title only."
+  "correct":
+  - "C"
+  "explanation": "A non-fork subagent does not receive the parent’s conversation history. The delegation prompt must carry the specific facts needed for the subtask."
+- "id": "AW-041"
+  "stem": "A programmatic SDK subagent behaves correctly when explicitly invoked, but its description merely says “helper.” The parent rarely selects it for the intended database-review tasks. Which field most directly needs a clearer selection cue?"
+  "options":
+  - "The description explaining when the parent should use the subagent."
+  - "The prompt governing the worker’s analysis after it has already been selected."
+  - "The worker’s model setting while leaving its intended purpose unspecified."
+  - "The worker’s tool list, even though its current tools already support database review."
+  "correct":
+  - "A"
+  "explanation": "AgentDefinition.description tells the parent when to use the subagent. Its prompt governs the subagent’s behavior after selection."
+- "id": "AW-042"
+  "stem": "A team defines the same specialist agent in two places with different instructions. Engineers cannot reliably tell which definition a deployment is using. What is the best configuration-management fix?"
+  "options":
+  - "Increase the model's reasoning effort so configuration ambiguity no longer matters."
+  - "Establish one authoritative definition or make the effective source explicit and versioned."
+  - "Add a third copy so at least one is likely to be correct."
+  - "Keep both divergent definitions and let whichever loads first win."
+  "correct":
+  - "B"
+  "explanation": "Agent behavior should be reproducible. Multiple divergent sources of truth create hidden configuration drift; consolidating or explicitly versioning the effective definition makes evaluation and deployment defensible."
+- "id": "AW-043"
+  "stem": "A long-running agent will continue tomorrow in a fresh runtime. It has completed three of eight required tasks and discovered a constraint that affects the remaining work. What should be persisted for the handoff?"
+  "options":
+  - "Only the final sentence the agent generated today."
+  - "Nothing; a fresh agent can infer all prior progress from the original goal."
+  - "The verified progress, unresolved work, and the discovered constraint in durable application state."
+  - "Only the model name and temperature."
+  "correct":
+  - "C"
+  "explanation": "Long-running work needs durable task state when active context or runtime state will disappear. Persisting verified progress and unresolved constraints preserves continuity without retaining every raw interaction."
+- "id": "AW-044"
+  "stem": "A fresh agent resumes a multi-day implementation from a durable handoff. Which TWO checks help it avoid building on stale assumptions? Select TWO."
+  "options":
+  - "Verify relevant current state, such as the repository or service condition, before taking dependent actions."
+  - "Read the persisted task state and remaining constraints."
+  - "Mark every previously attempted task complete without verification."
+  - "Discard all handoff information and restart discovery from zero."
+  - "Assume the handoff proves the current external environment is unchanged."
+  "correct":
+  - "A"
+  - "B"
+  "explanation": "A durable handoff explains intended state, while a fresh observation verifies the environment still matches it. Both are needed when work spans sessions and external state may have changed."
+- "id": "AW-045"
+  "stem": "An agent tracks a multi-step migration against an approved acceptance checklist. To make progress reporting trustworthy, which rule should the application enforce?"
+  "options":
+  - "The checklist should contain only the steps already finished."
+  - "A successful model response automatically marks every checklist item complete."
+  - "Require evidence before changing completion status, while keeping approved requirements fixed."
+  - "The agent may remove any requirement it finds difficult."
+  "correct":
+  - "C"
+  "explanation": "Durable task tracking is useful only if the success criteria remain stable. Progress should update from evidence rather than by redefining the target."
+- "id": "AW-046"
+  "stem": "A parent agent delegates a large repository investigation to a subagent. The parent needs to continue efficiently after the worker finishes. Which TWO handoff properties are most useful? Select TWO."
+  "options":
+  - "Include unresolved uncertainties that could affect the parent's next decision."
+  - "Return the decision-relevant findings and evidence rather than every raw file read."
+  - "Copy the worker's entire context into the parent regardless of relevance."
+  - "Hide all caveats so the handoff is shorter."
+  - "Return only 'done' with no findings."
+  "correct":
+  - "A"
+  - "B"
+  "explanation": "Subagents help context management when they compress substantial work into relevant findings while preserving important uncertainty. Dumping the entire worker context defeats the isolation benefit."
+- "id": "AW-047"
+  "stem": "A long-running agent must compact old conversation history. One old message contains an unresolved legal constraint needed later. What should the compaction process optimize for?"
+  "options":
+  - "Keeping only the most recent message."
+  - "Preserve decision-relevant constraints needed to continue the task."
+  - "Keeping every raw token forever so no summarization is ever needed."
+  - "Minimizing summary length regardless of lost requirements."
+  "correct":
+  - "B"
+  "explanation": "Context compaction is useful only if it preserves the information required to continue the task. Relevant constraints outrank maximum compression."
+- "id": "AW-048"
+  "stem": "A lead agent can launch many independent workers, but the deployment has a strict cost ceiling and limited external API capacity. Which TWO controls should the orchestration layer provide? Select TWO."
+  "options":
+  - "A bound on concurrent delegated work."
+  - "A rule that every worker must use the most expensive model."
+  - "A run-level budget or stopping condition tied to the product limits."
+  - "A larger final answer token limit as the only control."
+  - "Unlimited worker creation because parallelism always lowers total cost."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Parallel agents can improve elapsed time but also multiply model and tool usage. Concurrency limits and explicit budgets bound resource consumption independently of model enthusiasm."
+- "id": "AW-049"
+  "stem": "A specialist subagent completed a deep investigation and produced a concise summary. Later, a follow-up question depends on details that were not included in that summary. What is the best design if such follow-ups are an expected requirement?"
+  "options":
+  - "Assume the parent model permanently remembers details it never received."
+  - "Retain scoped access to the specialist's detailed state for expected follow-ups."
+  - "Put every specialist's full history into every future parent request."
+  - "Discard the specialist state and rerun only the final summary prompt when a detailed follow-up arrives."
+  "correct":
+  - "B"
+  "explanation": "Summaries are efficient but lossy. If detailed follow-ups are part of the product, the architecture needs durable, scoped access to the relevant specialist state without bloating every parent context."
+- "id": "LEGACY-005"
+  "stem": "A regulated workflow always performs these steps:\n\n1. Validate an account number\n2. Read the corresponding record\n3. Apply a fixed calculation\n4. Produce a prescribed report\n\nThe sequence never changes, no exploratory judgment is needed, and auditors require predictable execution.\n\nWhat is the best design?"
+  "options":
+  - "A fully autonomous agent that decides the next action after each step"
+  - "A deterministic workflow implementing the prescribed sequence"
+  - "A supervisor agent with four subagents"
+  - "An MCP server that decides which step comes next"
+  "correct":
+  - "B"
+  "explanation": "A fixed, predictable, auditable sequence is better represented as a deterministic workflow than an autonomous agent."
+- "id": "LEGACY-008"
+  "stem": "A lead agent must analyze 40 independent vendors. Each vendor requires reading a large set of documents, but the lead agent ultimately needs only a short risk assessment for each vendor.\n\nWhat is the strongest reason to delegate the vendor analyses to subagents?"
+  "options":
+  - "Subagents permanently increase the lead model's context window"
+  - "Subagents guarantee deterministic answers"
+  - "Each subagent can work in isolated context and return a concise result to the lead agent"
+  - "Subagents eliminate token usage for the delegated work"
+  "correct":
+  - "C"
+  "explanation": "Subagents allow large independent investigations to happen in isolated contexts while returning only concise findings to the lead context."
+- "id": "LEGACY-017"
+  "stem": "A team is building a customer-facing autonomous agent. They specifically want Anthropic to handle stateful sessions, persistent event history, sandbox/runtime infrastructure, and much of the agent execution lifecycle rather than hosting those pieces themselves.\n\nWhich approach best matches that requirement?"
+  "options":
+  - "A hand-written loop around the Messages API"
+  - "A self-hosted Claude Agent SDK deployment"
+  - "A local stdio MCP server"
+  - "Claude Managed Agents"
+  "correct":
+  - "D"
+  "explanation": "Claude Managed Agents are the fit when Anthropic is expected to provide stateful sessions, event history, runtime/sandbox infrastructure, and agent lifecycle management."
+- "id": "LEGACY-023"
+  "stem": "A service built with the Claude Agent SDK runs an investigation over several user turns. Each follow-up must continue from the previous conversation rather than start from fresh context.\n\nWhich approach best supports that?"
+  "options":
+  - "Start an unrelated fresh `query()` invocation without resume information for every turn"
+  - "Reuse an appropriate stateful client/session or resume the prior session"
+  - "Convert each follow-up into a Message Batch"
+  - "Raise temperature so Claude can reconstruct the missing history"
+  "correct":
+  - "B"
+  "explanation": "A multi-turn Agent SDK interaction should continue or resume an appropriate session rather than start unrelated fresh context every turn."
+- "id": "LEGACY-030"
+  "stem": "A large agent system has one component that:\n\n- receives the overall goal,\n- decomposes it,\n- assigns work to specialized workers,\n- monitors their progress,\n- and synthesizes their results.\n\nWhich architectural pattern does this most closely represent?"
+  "options":
+  - "Manager/supervisor orchestration"
+  - "Pure deterministic pipeline with no delegation"
+  - "Prompt caching"
+  - "Client-side rendering"
+  "correct":
+  - "A"
+  "explanation": "A component that decomposes work, delegates to workers, monitors them, and synthesizes results is a manager/supervisor pattern."
+- "id": "LEGACY-037"
+  "stem": "A research agent needs to continue over a long period. Some durable facts must survive even when old conversational material is compacted or no longer present in active context.\n\nWhat is the best conceptual design?"
+  "options":
+  - "Keep every raw tool result forever in the active context window"
+  - "Assume the model permanently remembers everything from previous sessions"
+  - "Persist durable state/memory separately and bring relevant information into active context when needed"
+  - "Increase `top_p` whenever information falls out of context"
+  "correct":
+  - "C"
+  "explanation": "Durable information that must survive context compaction should live in external persistent state/memory and be reintroduced when relevant."
+- "id": "LEGACY-043"
+  "stem": "A market-research task begins with a broad objective. The correct next search depends on what earlier searches reveal, useful sources cannot all be known in advance, and Claude must repeatedly decide what to investigate next.\n\nWhich design is most appropriate?"
+  "options":
+  - "Hard-code every possible search step in a fixed sequence"
+  - "Use a one-step synchronous transformation with no tools"
+  - "Use a fixed cron workflow that ignores intermediate results"
+  - "Use an agent that can choose and adapt its actions based on intermediate observations"
+  "correct":
+  - "D"
+  "explanation": "When the next action depends on intermediate observations and cannot be fully predetermined, an adaptive agent is appropriate."

@@ -1,0 +1,23 @@
+# Domain 6: Cost and Latency Optimization at Scale. Source: preporato/claude-certification-guide (MIT)
+"domain": 6
+"questions":
+- "id": "d6-023"
+  "stem": "To cut cost, a team plans to build a three-model cascade with a router that sends easy requests to the cheapest model. It has an eval set and per-request cost data, but hasn't measured any simpler configuration. What should it do first?"
+  "options":
+  - "Build the router and the cascade now, since a cascade across three models is always cheaper than sending everything to one model"
+  - "Move all traffic to the smallest model straight away and watch the user complaints to find the requests that need a larger one"
+  - "Evaluate simpler setups first, such as a cheaper tier alone or lower effort, and compare cost per correct answer"
+  - "Send all of the requests through the Message Batches API, since a 50% discount beats any savings that routing could deliver"
+  "correct":
+  - "C"
+  "explanation": "Measure the simplest options before building machinery: a single model at lower effort or a cheaper tier may reach the quality bar at lower cost, and caches don't carry across models in a cascade (C). Building first (A) assumes the outcome, a blind downgrade (B) uses customers as the eval, and batches (D) only fit work nobody is waiting on."
+- "id": "d6-024"
+  "stem": "A voice assistant already streams its responses, yet time to first token is about four seconds. Each request sends 30,000 tokens of stable instructions and product catalog, followed by a short user turn, and makes no tool calls. Which change most reduces time to first token?"
+  "options":
+  - "Run the assistant's tool calls in parallel so that the response begins while the tools finish"
+  - "Raise `max_tokens` so the model has more room and starts producing its reply more quickly"
+  - "Put a cache breakpoint after the stable instructions and catalog so that prefix is read from cache"
+  - "Stream the responses in smaller chunks so that the first words reach the user's speaker sooner"
+  "correct":
+  - "C"
+  "explanation": "With streaming already on and no tools, time to first token is dominated by processing the long prompt; reading the stable prefix from cache cuts it and the cost (C). Streaming is already in place (D), `max_tokens` (B) limits output length rather than speeding the start, and there are no tool calls to parallelize (A)."

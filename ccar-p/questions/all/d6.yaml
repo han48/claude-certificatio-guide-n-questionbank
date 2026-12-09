@@ -1,0 +1,180 @@
+# Domain 6: Stakeholder Communication and Lifecycle Management. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 6
+"questions":
+- "id": "d6-026"
+  "stem": "Stakeholders ask for a guarantee that the assistant 'never gives a wrong answer.' What is the appropriate response?"
+  "options":
+  - "Commit to measured targets: accuracy per slice, an error budget, escalation paths, and a remediation plan"
+  - "Refuse to set any accuracy target, since no LLM system can promise a specific level of quality"
+  - "Promise 100% accuracy to secure approval, then work toward it during the first months in production"
+  - "Commit only to 99.9% uptime, which the platform can guarantee, and leave accuracy out of the SLA"
+  "correct":
+  - "A"
+  "explanation": "Probabilistic systems get SLAs built on measured rates, such as at least 96% accuracy per slice on a held-out set, with error budgets, escalation paths and remediation, and stakeholders should hear that LLM outputs have a measurable error rate (A). C sets up a broken promise. B leaves stakeholders nothing to hold the system to. Uptime (D) says nothing about answer quality."
+- "id": "d6-027"
+  "stem": "Which TWO artifacts belong in the handoff to the team that will operate the system? (Select TWO)"
+  "options":
+  - "The kickoff slide deck that set out the project's goals and scope"
+  - "Eval baselines and an inventory of prompts and their versions"
+  - "The architect's personal working notes from the design phase"
+  - "Runbooks covering escalation paths and known failure modes"
+  - "A raw export of the project chat channel from start to finish"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Operators need to know how to respond to problems (D) and what normal looks like, along with what is deployed (B). Personal notes (C), kickoff slides (A) and raw chat (E) aren't operational documentation."
+- "id": "enk-049"
+  "stem": "A COO opens the first meeting with 'we want AI for operations.' What is the best opening move for the architect?"
+  "options":
+  - "Ask about current processes, volumes, the metrics the COO reports, the cost of errors, and constraints such as data, compliance, and budget."
+  - "Demo the newest model's capabilities to show what is possible."
+  - "Propose a multi-agent reference architecture to anchor the conversation."
+  - "Ask which vector database and cloud provider the company prefers."
+  "correct":
+  - "A"
+  "explanation": "Discovery starts from the business problem and its measures, so the design traces back to the business case."
+  "why_not":
+    "B": "Solution-first. Requirements are still unknown."
+    "C": "Architecture before requirements."
+    "D": "Technology questions before the problem is understood."
+- "id": "enk-050"
+  "stem": "The CFO must choose between two model configurations for a claims summarizer. How should the architect present the choice?"
+  "options":
+  - "Show public benchmark leaderboard scores for both models."
+  - "Explain the architectural differences between the two models."
+  - "For each option: cost per claim and per month, accuracy on the company's eval set and the risk of errors, latency against the SLA, and what reversing the decision would take, plus a recommendation."
+  - "Recommend the most capable model, since quality always matters most in claims."
+  "correct":
+  - "C"
+  "explanation": "Executives act on cost, risk, and reversibility in their own terms, with a clear recommendation."
+  "why_not":
+    "A": "Generic benchmarks don't reflect this workload."
+    "B": "Not decision-relevant for a CFO."
+    "D": "Over-engineering, and no trade-off is shown."
+- "id": "enk-051"
+  "stem": "Which SLA is most appropriate to agree with stakeholders for an AI drafting tool?"
+  "options":
+  - "AI responses will always be correct and complete."
+  - "p95 latency of 5 s or less; at least 92% of drafts accepted with minor edits in monthly sampled review; fallback to a human queue when degraded; a breach triggers review within two business days."
+  - "Accuracy will improve every month after launch."
+  - "No SLA, because LLM outputs are nondeterministic."
+  "correct":
+  - "B"
+  "explanation": "SLAs for probabilistic systems use measured thresholds with a defined breach response and fallback."
+  "why_not":
+    "A": "Promises determinism the system can't deliver."
+    "C": "Not measurable or enforceable."
+    "D": "Abdicates expectation alignment."
+- "id": "enk-052"
+  "stem": "Two months after launch, accuracy on a newly added product line is 15 points below the others. Other categories are stable. What should the team do?"
+  "options":
+  - "Re-architect to a multi-agent design with one agent per product line."
+  - "Switch to a different model vendor."
+  - "Pause the whole system until the issue is resolved."
+  - "Iterate locally: add the new line's documents and examples to retrieval and the eval set, tune, and verify. Re-architect only if the structure can't support it."
+  "correct":
+  - "D"
+  "explanation": "A local failure calls for local iteration with evals. Re-architecture is for structural failures."
+  "why_not":
+    "A": "Over-engineering for a content gap."
+    "B": "Unmeasured and unrelated to the gap."
+    "C": "Over-reaction. Other categories work."
+- "id": "enk-053"
+  "stem": "The architect leaves the project in three weeks. Which TWO items must the handoff include so the system survives their absence?"
+  "options":
+  - "Runbooks that map known failure symptoms to first actions and owners."
+  - "The architect's personal API keys so services keep running."
+  - "A slide deck summarizing the original vision."
+  - "The eval suite with thresholds and instructions to run it before any prompt or model change."
+  - "A recorded verbal walkthrough instead of written documentation."
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "The team must diagnose issues and ship changes safely without the architect. Runbooks and the eval gate make that possible."
+  "why_not":
+    "B": "Security failure. Credentials belong to service identities, not people."
+    "C": "Vision without operational detail."
+    "E": "Not searchable or maintainable."
+- "id": "enk-054"
+  "stem": "Anthropic announces the deprecation of the model snapshot your production system uses. What is the best response?"
+  "options":
+  - "Wait until the retirement date, then switch to the newest model alias."
+  - "Treat it as a review trigger: run the eval suite on the successor snapshot, fix regressions, migrate to a pinned snapshot ID before retirement, and inform stakeholders."
+  - "Switch to the successor immediately without testing, since newer models are better."
+  - "Take no action. Deprecated models keep working indefinitely."
+  "correct":
+  - "B"
+  "explanation": "Deprecations are planned lifecycle events. Evals gate the migration, and pinned snapshots keep behavior stable."
+  "why_not":
+    "A": "Last-minute and alias-based, so behavior can change without warning."
+    "C": "Skips the eval gate."
+    "D": "Retired models stop serving requests."
+- "id": "enk-055"
+  "stem": "An enterprise prospect requires every workload to run inside its AWS account, under its existing AWS commitment, with data-residency controls. Its team asks about the direct Claude API. What do you recommend?"
+  "options":
+  - "The direct Claude API, because new features usually arrive there first."
+  - "Wait until all access routes reach full feature parity before choosing."
+  - "Claude through Amazon Bedrock, because the procurement and residency constraints rule out other routes before latency or cost; flag any feature-availability differences."
+  - "Let each team pick its own route so they can compare later."
+  "correct":
+  - "C"
+  "explanation": "Governance and procurement constraints eliminate options before any other trade-off applies."
+  "why_not":
+    "A": "Ignores the hard constraint."
+    "B": "Stalls the project indefinitely."
+    "D": "Fragmented governance and duplicated security review."
+- "id": "enk-056"
+  "stem": "Midway through design, you learn the team assumed every document is in English. About 20% are in Spanish. What is the right practice?"
+  "options":
+  - "Proceed as planned, since the model handles Spanish."
+  - "Quietly add a translation step and mention it at launch."
+  - "Drop Spanish documents from scope to stay on schedule."
+  - "Record assumptions explicitly in the requirements, validate them with stakeholders, add Spanish cases to the eval set, and design for them."
+  "correct":
+  - "D"
+  "explanation": "Undocumented assumptions become unagreed requirements. Make them explicit, validate them, and test them."
+  "why_not":
+    "A": "Untested assumption. Quality in Spanish is unmeasured."
+    "B": "Hides a design change from stakeholders."
+    "C": "Silently cuts scope the business needs."
+- "id": "ameyamg-q13"
+  "stem": "A hotel chain's general manager asks a consulting architect for 'a chatbot on our website.' During discovery interviews, front-desk staff reveal that most of their overload comes from phone calls about changing existing reservations, something the website does not support at all. What is the BEST way for the architect to proceed?"
+  "options":
+  - "Deliver the website chatbot as requested, since the general manager is the economic buyer and defined the deliverable"
+  - "Add a voice bot on the phone line in addition to the website chatbot so both channels are covered"
+  - "Bring the findings back to the general manager and reframe the problem around reservation changes, since the stated request may not address the underlying pain"
+  - "Survey guests about which chatbot features they would find most useful before development begins"
+  "correct":
+  - "C"
+  "explanation": "Stakeholders often ask for a specific solution when what they need is relief from an underlying problem; the discovery evidence points to reservation changes as the real pain, which might be better solved by self-service functionality than by the requested chatbot. Building the chatbot as specified ignores that evidence, and layering on a voice bot expands scope without validating the root cause. A guest feature survey assumes the chatbot is already the right answer before the actual problem has been agreed with the sponsor."
+- "id": "ameyamg-q14"
+  "stem": "An architect has 15 minutes to brief a retail bank's executive committee on a proposed AI assistant for branch staff. Which TWO elements are MOST appropriate for this briefing? (Select TWO.)"
+  "options":
+  - "A comparison of the chunking strategies and embedding models evaluated for the retrieval layer"
+  - "The expected business impact, expressed in metrics the committee already tracks, such as handling time and branch capacity"
+  - "The main risks, the mitigation planned for each, and the specific decision or investment being requested"
+  - "A live walkthrough of the prompt templates, including guardrail instructions and output formatting"
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "An executive audience needs the business case expressed in metrics it already manages, plus a clear-eyed view of risks, mitigations, and the specific ask; together those enable a funding decision in 15 minutes. Chunking and embedding comparisons and prompt-template walkthroughs are engineering-level content that consumes scarce executive attention on details the committee is neither equipped nor required to judge."
+- "id": "ameyamg-q15"
+  "stem": "An airline is negotiating latency terms for a rebooking assistant used by airport agents during disruptions. The vendor proposes an SLA of 'average response time under 3 seconds.' During weather-driven surges, some responses have taken over 20 seconds. Which SLA formulation BEST protects the agent experience?"
+  "options":
+  - "Accept the average-latency target but require it to be recalculated monthly with surge days excluded as anomalies."
+  - "Replace the latency target with an uptime commitment, since availability matters more than speed during disruptions."
+  - "Require a hard maximum of 3 seconds for every individual response, with a contractual penalty per violation."
+  - "Set a percentile-based target, such as p95 latency under an agreed threshold, measured during peak usage periods."
+  "correct":
+  - "D"
+  "explanation": "Averages hide tail latency: a system can meet a 3-second average while a meaningful share of surge-time responses are unusably slow, and surges are precisely when agents depend on the tool. A percentile target (such as p95) measured during peak periods captures the experience most users actually get at the worst time. Excluding surge days removes the very periods the SLA exists to protect. An uptime commitment says nothing about slow responses, and a hard per-request maximum is unrealistic for variable-length generative workloads, putting the vendor in permanent breach without improving the typical experience."
+- "id": "ameyamg-q16"
+  "stem": "Three months after handing off a baggage-tracing assistant to an airline's operations team, the architect is still paged for the same recurring retrieval-staleness incident, which the architect resolves in about twenty minutes each time. Which response BEST reduces this dependency?"
+  "options":
+  - "Continue resolving it personally, since twenty minutes per occurrence is an acceptable ongoing cost."
+  - "Write a script the architect can run remotely when paged, cutting each resolution to five minutes."
+  - "Ask the operations manager to enroll the team in a general LLM-fundamentals training course."
+  - "Add the symptom-to-cause-to-action path to the runbook and walk the operations team through resolving the next occurrence themselves."
+  "correct":
+  - "D"
+  "explanation": "Support that lasts means teaching the diagnostic path, not repeating the fix: documenting the symptom, its cause, and the resolution steps in the runbook and then coaching the team through the next occurrence transfers the capability, so the architect is needed only for genuinely new problems. Continuing to fix it personally keeps the dependency permanent and does not scale across incidents or projects. A faster remote script optimizes the firefighting but still routes every page to the architect. Generic training is too slow and too broad to transfer this specific, already-understood diagnostic path."

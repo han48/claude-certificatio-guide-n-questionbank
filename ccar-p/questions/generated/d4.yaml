@@ -1,0 +1,396 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "A policy assistant passed an eval suite that scored only accuracy against labeled answers. In production it produced a fluent answer citing a rule that appears in none of the retrieved documents. Which metric did the suite lack?"
+    options:
+      - "Groundedness: whether every claim traces to retrieved text."
+      - "Latency percentiles, such as p95 and p99 response time."
+      - "Cost per request, measured in tokens per task."
+      - "Time to first token on streamed responses."
+    correct: [A]
+    explanation: "A suite that scored only accuracy can't catch a fluent, ungrounded answer. Groundedness measures whether answers are supported by the sources."
+    why_not:
+      B: "Latency percentiles measure speed, not unsupported claims."
+      C: "Cost metrics catch budget overruns, not ungrounded answers."
+      D: "Time to first token is a responsiveness metric."
+    source: "5.1 Coverage gaps: metrics match failures"
+
+  - id: "g-d4-002"
+    stem: "A support bot followed instructions hidden in a customer-uploaded PDF and revealed internal pricing. The eval suite never included hostile documents. Which measure was missing?"
+    options:
+      - "Accuracy against a labeled dataset of ordinary tickets."
+      - "Security test pass rate against known attacks, run on adversarial inputs."
+      - "Cost per request, tracked per customer for every customer and every model route."
+      - "Latency percentiles, tracked per step."
+    correct: [B]
+    explanation: "Injection and leakage are measured by the security test pass rate against known attacks. A suite that never ran adversarial inputs can't catch an injection."
+    why_not:
+      A: "Ordinary-ticket accuracy does not exercise attacks."
+      C: "Cost tracking does not detect leaked data."
+      D: "Latency is unrelated to injection."
+    source: "5.1 Coverage gaps: metrics match failures"
+
+  - id: "g-d4-003"
+    stem: "Users complain that a drafting assistant is slow at peak times, although average response time looks fine in reports. Which metric reveals the tail problem?"
+    options:
+      - "Accuracy against a labeled dataset on last month's tickets."
+      - "Groundedness of the claims in each answer."
+      - "Latency percentiles (p95/p99) and time to first token."
+      - "Safety violation rate on adversarial sets."
+    correct: [C]
+    explanation: "Slow responses are measured by latency percentiles (p95/p99) and time to first token, which expose tail behavior that averages hide."
+    why_not:
+      A: "Accuracy does not measure speed."
+      B: "Groundedness concerns source support."
+      D: "Safety violation rate measures harmful output."
+    source: "5.1 Coverage gaps: metrics match failures"
+
+  - id: "g-d4-004"
+    stem: "An architect designs an eval to decide whether to move a claims-processing system to a cheaper model. Where should the success criterion come from?"
+    options:
+      - "The benchmark scores that the model vendor publishes."
+      - "The score the engineering team feels is reasonable for the model."
+      - "Whatever criteria the judge model happens to propose in its first run."
+      - "The business outcome, such as claims processed correctly."
+    correct: [D]
+    explanation: "Derive the success criterion from the business outcome (claims processed correctly, tickets resolved without reopening) for the process the decision affects."
+    why_not:
+      A: "Vendor benchmarks do not reflect this business process."
+      B: "A feeling is not a defined criterion."
+      C: "Letting a judge invent the criteria detaches the eval from the decision."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-005"
+    stem: "A team tunes its extraction prompt while watching its eval cases. Scores rise to 98%, but live accuracy is far lower. What practice should have been followed?"
+    options:
+      - "Hold the eval set out of prompt development and refresh it as traffic drifts."
+      - "Add every failing eval case to the prompt as a new few-shot example whenever it fails."
+      - "Run the eval only once after the final prompt has been shipped."
+      - "Replace the eval set with a smaller one that is faster to run."
+    correct: [A]
+    explanation: "Hold the eval set out of prompt development and refresh it as traffic drifts. Tuning on the test set is a listed anti-pattern."
+    why_not:
+      B: "Pasting eval cases into the prompt leaks the test set into development."
+      C: "A single post-hoc run cannot guide releases."
+      D: "A smaller set reduces coverage."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-006"
+    stem: "An invoice-extraction eval is built from the 500 cleanest invoices the team had on hand. In production, 30% of invoices are scanned EU formats, and a few are adversarial. What is the flaw?"
+    options:
+      - "The set is too large, which slows down every release each time it is run."
+      - "It misses the deployed mix of hard and rare cases in known proportions."
+      - "The set uses labeled examples, which are inappropriate for extraction."
+      - "The set lacks a model-generated summary for each invoice."
+    correct: [B]
+    explanation: "The test set should cover the deployed distribution, including hard and rare cases in known proportions."
+    why_not:
+      A: "Size is not the flaw; coverage is."
+      C: "Labeled expected values are exactly what extraction evals use."
+      D: "Summaries are irrelevant to extraction accuracy."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-007"
+    stem: "An invoice eval reports 94% overall. A reviewer finds that the `eu-scanned` slice scores 61%, hidden because that slice is 8% of cases. What practice does the guide prescribe?"
+    options:
+      - "Report only the overall number, since it is above the 90% target."
+      - "Drop the `eu-scanned` slice from the set until the model improves."
+      - "Score per slice, since an aggregate can hide a failing one."
+      - "Double the size of the set and keep reporting a single number."
+    correct: [C]
+    explanation: "Score per slice; an aggregate can hide a failing one. The aggregate-metric trap is that per-slice evaluation is the professional answer."
+    why_not:
+      A: "The single number is what hides the failing slice."
+      B: "Removing the slice hides the failure rather than fixing it."
+      D: "A larger set would still be dominated by the other slices."
+    source: "5.2 Deriving evaluations from the business process"
+
+  - id: "g-d4-008"
+    stem: "A team must grade open-ended summaries for faithfulness, completeness, and tone, and also verify that every output is valid JSON with required fields. Which grader assignment is best?"
+    options:
+      - "An LLM judge for all criteria, including JSON validity and required-field checks on every response."
+      - "Code-based graders for all criteria, including tone."
+      - "Human review of every output, with no automated graders."
+      - "Code graders for JSON validity, plus a rubric-driven LLM judge for open-ended quality."
+    correct: [D]
+    explanation: "Use code-based graders for objective properties such as schema validity and required fields, and LLM-as-judge with a written rubric for open-ended quality."
+    why_not:
+      A: "Schema validity is objective and cheaper and more reliable with code."
+      B: "Tone and completeness are open-ended and not easily coded."
+      C: "Human review of everything does not scale; humans calibrate the judge."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-009"
+    stem: "A pairwise judge consistently prefers whichever answer is shown first, regardless of the content. Which correction fits?"
+    options:
+      - "Evaluate both orders and keep only the consistent verdicts."
+      - "Add a rubric criterion that rewards longer answers."
+      - "Switch to a judge from a different model family."
+      - "Recalibrate the judge on a fresh set of human-labeled samples."
+    correct: [A]
+    explanation: "Position bias is corrected by evaluating both orders and keeping only consistent verdicts."
+    why_not:
+      B: "Rewarding length introduces verbosity bias."
+      C: "A different family is the fix for self-preference."
+      D: "Recalibration addresses drift over time."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-010"
+    stem: "Judge scores rise with answer length, even when human reviewers rate the longer answers no better. Which correction fits?"
+    options:
+      - "Evaluate each pair in both orders and keep consistent verdicts only."
+      - "Rubric criteria that don't reward length, plus length-matched comparisons."
+      - "Use a judge from a different model family, and compare against humans."
+      - "Retire the judge and replace it with the code-based graders across all output types."
+    correct: [B]
+    explanation: "Verbosity bias is corrected with rubric criteria that don't reward length and with length-matched comparisons."
+    why_not:
+      A: "Both-order evaluation corrects position bias."
+      C: "A different family corrects self-preference."
+      D: "Code graders cannot assess open-ended quality."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-011"
+    stem: "A team grades its Claude outputs with a Claude judge, and the judge consistently rates Claude outputs above human-preferred alternatives from other vendors. Which correction fits?"
+    options:
+      - "Lengthen each answer so the judge has more evidence to score."
+      - "Present each pair in both orders, and then average the two scores."
+      - "A judge from a different model or family, checked against human labels."
+      - "Wait a month and retest, since biases tend to disappear with time on its own."
+    correct: [C]
+    explanation: "Self-preference, where a judge favors outputs from its own family, is corrected with a judge from a different model or family, checked against human labels."
+    why_not:
+      A: "Length has no bearing on self-preference and risks verbosity bias."
+      B: "Order swapping addresses position bias."
+      D: "Bias does not fade by waiting."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-012"
+    stem: "Two months after launch, judge scores rise steadily while customer complaints also rise. Humans now disagree with the judge more than at launch. What is the right response?"
+    options:
+      - "Raise the passing threshold on the judge, to push quality up."
+      - "Add more cases to the eval set and keep the same judge."
+      - "Switch from LLM judging to prompted reasoning in the system prompt."
+      - "Recalibrate the judge periodically on fresh human-labeled samples."
+    correct: [D]
+    explanation: "Judge drift, where agreement with humans falls over time, is corrected by periodic recalibration on fresh human-labeled samples."
+    why_not:
+      A: "A higher threshold on an uncalibrated judge does not restore agreement."
+      B: "More cases scored by the same drifting judge repeat the problem."
+      C: "Prompted reasoning in the system prompt is a technique for answers, not a judge correction."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-013"
+    stem: "A team compares two prompt versions on its eval set. Version A ran on one batch of cases from the held-out set, and Version B on a different batch drawn from the logs of an easier customer. What should change?"
+    options:
+      - "Run both versions on the same cases, drawn from the deployed distribution."
+      - "Run version B on more cases, to even out the batch sizes."
+      - "Choose the version whose answers read better to the reviewer."
+      - "Drop version A, since its batch was harder than version B's and rerun only B."
+    correct: [A]
+    explanation: "Experimental design uses the same cases for both arms (a paired comparison), drawn from the deployed distribution."
+    why_not:
+      B: "Sample size does not fix the difference in case difficulty."
+      C: "Choosing the version that 'feels better' is a tested anti-pattern."
+      D: "Dropping a version because its batch was harder is the bias that pairing avoids."
+    source: "5.4 Experimental design"
+
+  - id: "g-d4-014"
+    stem: "An engineer changes the prompt and the model tier in the same run, then reports a 6-point improvement. What is the problem with the experiment?"
+    options:
+      - "Two arms are not enough; at least four configurations are required."
+      - "More than one variable changed, so the effect cannot be attributed to either change."
+      - "The tier changed, which is never allowed during an experiment of any kind, on any model family."
+      - "The prompt must stay fixed in every experiment on the same model."
+    correct: [B]
+    explanation: "One variable per experiment. Change the prompt or the model, never both."
+    why_not:
+      A: "A two-arm comparison is fine; the issue is two changes at once."
+      C: "A model can be compared on its own, with the prompt held fixed."
+      D: "A prompt can be compared with the model held fixed."
+    source: "5.4 Experimental design"
+
+  - id: "g-d4-015"
+    stem: "A team runs each test case once per configuration and finds config B beats config A by 1.5 points. Outputs vary run to run. What is wrong with this design?"
+    options:
+      - "Each case should be run exactly once, to avoid contaminating results."
+      - "The cases should be rewritten for each arm, so each is tuned to its arm."
+      - "A single run can't separate effect from noise, so run each case several times."
+      - "The difference is large enough to ship, since 1.5 points is above zero without any further test runs."
+    correct: [C]
+    explanation: "Outputs vary run to run, so a single run per case can't separate the configuration effect from noise. Run each case enough times (often 3-5) and compare by more than the spread."
+    why_not:
+      A: "Single runs are the one-run-per-case trap."
+      B: "Different cases per arm break the paired comparison."
+      D: "Without a view of the spread, a 1.5-point gap may be noise."
+    source: "5.4 Experimental design"
+
+  - id: "g-d4-016"
+    stem: "A RAG assistant's traces show the correct policy passages were retrieved, yet the answer contradicts them. What is the likely cause and first fix?"
+    options:
+      - "Retrieval failure; rebuild the chunking and add a re-ranker."
+      - "Model mismatch; move straight to the largest tier available."
+      - "Prompt failure; rewrite the whole prompt so it handles every input type."
+      - "Weak grounding; tighten grounding and require citations to retrieved text."
+    correct: [D]
+    explanation: "Correct documents retrieved but answer still wrong points to hallucination or weak grounding. The first fix is to tighten grounding and require citations to retrieved text."
+    why_not:
+      A: "Retrieval is working here, so changing it fixes nothing."
+      B: "A tier change is for failures only on complex multi-step reasoning."
+      C: "A uniform failure across input types is what suggests a prompt failure; here the passages were right."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-017"
+    stem: "A trace shows the assistant answering from documents about the wrong product version. The right documents were never returned. Which cause and first fix does the guide give?"
+    options:
+      - "Retrieval failure; fix chunking and queries, and add re-ranking."
+      - "Hallucination; tighten grounding and require citations."
+      - "Model mismatch; test the same prompt on a higher tier."
+      - "Tool error; return errors to the agent in place of empty results."
+    correct: [A]
+    explanation: "Wrong or missing documents retrieved is a retrieval failure. The first fix is chunking, context, and query construction, plus re-ranking."
+    why_not:
+      B: "Hallucination is the diagnosis when the right documents were retrieved."
+      C: "A tier change is for failures only on complex reasoning."
+      D: "The scenario shows no tool error."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-018"
+    stem: "An agent handles simple lookups well but fails only on complex multi-step reasoning tasks, using the same prompt and good retrieval. What is the likely cause and first test?"
+    options:
+      - "Prompt failure; rewrite the criteria to be explicit and testable."
+      - "Model mismatch; test the same prompt on a higher tier."
+      - "Retrieval failure; add re-ranking to the retrieval pipeline."
+      - "Tool error; fix the tool that glossed over its own failure."
+    correct: [B]
+    explanation: "Failing only on complex multi-step reasoning points to a model mismatch (tier too low). The first fix is to test the same prompt on a higher tier."
+    why_not:
+      A: "Prompt failure shows up uniformly across input types."
+      C: "Retrieval was described as good."
+      D: "No tool error appears in the scenario."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-019"
+    stem: "A classifier misbehaves across all input types: short and long, formal and informal. Retrieval and tools are healthy. What is the likely cause and first fix?"
+    options:
+      - "Model mismatch; test the same prompt on a higher tier."
+      - "Retrieval failure; re-rank the candidate set before the prompt."
+      - "Prompt failure; rewrite the criteria to be explicit and testable."
+      - "Hallucination; require citations to retrieved passages."
+    correct: [C]
+    explanation: "Failing uniformly across input types points to a prompt failure. The first fix is to rewrite the criteria so they are explicit and testable."
+    why_not:
+      A: "A tier problem appears on complex multi-step reasoning, not uniformly."
+      B: "Retrieval was described as healthy."
+      D: "Grounding applies when the right documents were retrieved but the answer is wrong."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-020"
+    stem: "A finance team wants to reduce LLM spend on a multi-route assistant. Before changing anything, what should the architect do?"
+    options:
+      - "Switch every route to the cheapest tier and check quality afterwards across every product line and team."
+      - "Cut the system prompt in half across all routes, as a first step."
+      - "Disable caching, as caching complicates the analysis of spend."
+      - "Read telemetry: spend by route and step, cache hit rate, and where latency accumulates."
+    correct: [D]
+    explanation: "Read telemetry before optimizing: where spend is concentrated, the cache hit rate on routes that should cache, and where latency accumulates. Then apply a lever that holds the quality floor."
+    why_not:
+      A: "Cutting tiers everywhere risks the quality floor without evidence."
+      B: "Blind cuts may remove task-relevant content."
+      C: "Caching is a lever that reduces cost for repeated input."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-021"
+    stem: "A model version will retire in four months. The candidate replacement shows small regressions on two slices, and tests suggest prompt edits fix them. What is the right response?"
+    options:
+      - "Re-tune the prompts, then re-baseline the evals on the new model."
+      - "Defer migration to the retirement date and stay pinned until then."
+      - "Migrate immediately without changes and accept the regressions as the cost."
+      - "Skip evals for the new model, since the regressions are small."
+    correct: [A]
+    explanation: "Small, prompt-fixable regressions call for re-tuning prompts and then re-baselining the evals on the new model."
+    why_not:
+      B: "Deferral is for large regressions with time remaining."
+      C: "Accepting known regressions ignores that a prompt fix is available."
+      D: "Skipping evals removes the check that confirms the fix."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-022"
+    stem: "A model retires in two weeks. The candidate shows large regressions on several slices, and fixes are still in progress. What should the architect do?"
+    options:
+      - "Stay on the retiring model, since the candidate fails its evals."
+      - "Migrate with mitigations, such as a narrower rollout and more review."
+      - "Switch off the feature until the regressions have been fixed completely."
+      - "Declare the candidate passing, as the retirement date is binding."
+    correct: [B]
+    explanation: "When retirement is imminent, migrate with mitigations (narrower rollout, more review) rather than run on a model that is about to fail."
+    why_not:
+      A: "Staying pinned is for large regressions when time remains; this model is about to stop working."
+      C: "The guide's answer keeps service running with mitigations."
+      D: "Misreporting results does not fix regressions."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-023"
+    stem: "A team assigns graders for a new extraction-and-summary pipeline. Select TWO assignments that follow the guide."
+    options:
+      - "Use an LLM judge to check that each output's JSON validates against the schema."
+      - "Use code-based graders for schema validity and required fields."
+      - "Use a code-based exact-match grader for open-ended tone."
+      - "Use an LLM judge with a written rubric for open-ended quality."
+      - "Use no human review once the judge agrees with itself across runs."
+    correct: [B, D]
+    explanation: "Code-based graders check objective properties such as schema validity and required fields. LLM-as-judge with a written rubric grades open-ended quality, and humans calibrate the judge."
+    why_not:
+      A: "Schema validity is objective and belongs to code."
+      C: "Open-ended tone cannot be checked with exact match."
+      E: "Human review calibrates the judge; self-agreement is no substitute."
+    source: "5.3 Graders and judge bias"
+
+  - id: "g-d4-024"
+    stem: "A trace shows a subagent returned a timeout error, which the orchestrator ignored before it wrote a confident final answer. Select TWO actions that follow the root-cause table."
+    options:
+      - "Fix the tool or subagent that returned the error."
+      - "Rewrite the whole prompt, since every failure traces to prompting."
+      - "Upgrade every route to the largest tier, to improve reasoning."
+      - "Raise retrieval depth from 5 to 20 on all queries."
+      - "Surface errors instead of continuing past them."
+    correct: [A, E]
+    explanation: "A tool or subagent error that the agent glossed over is fixed by repairing the tool and by surfacing errors rather than continuing."
+    why_not:
+      B: "A prompt failure is uniform across input types; this is a specific tool error."
+      C: "A tier change is for failures on complex multi-step reasoning."
+      D: "Raising retrieval depth is the context-stuffing trap and unrelated to a timeout."
+    source: "5.5 Root-cause isolation"
+
+  - id: "g-d4-025"
+    stem: "A model has a published retirement date. The candidate fails the suite with large regressions, but five months remain. Select TWO sound actions."
+    options:
+      - "Migrate on schedule and pin to the new version, regardless of results."
+      - "Retire the old model's evals so the candidate is not compared to them."
+      - "Stay pinned and defer the move while the regressions are being fixed."
+      - "Plan the move to finish before the retirement date."
+      - "Skip the new version and wait for the old model to be extended."
+    correct: [C, D]
+    explanation: "Large regressions with time remaining: stay pinned and defer while fixing, and plan the move before the retirement date."
+    why_not:
+      A: "Migrating on schedule is for candidates that pass the suite."
+      B: "Removing evals hides the regressions."
+      E: "Waiting for an extension is not a plan against a published retirement date."
+    source: "5.6 Cost, latency, and model migration"
+
+  - id: "g-d4-026"
+    stem: "A team plans an A/B comparison of two system prompts within a fixed sample budget. Select TWO design choices that follow the guide."
+    options:
+      - "Define the success metric and the sample size before starting."
+      - "Pick the prompt that feels better after about ten spot checks."
+      - "Change the prompt and the model tier together to save budget."
+      - "Run each case once, and lean on the larger number of cases."
+      - "Run each case several times, and compare by more than the spread."
+    correct: [A, E]
+    explanation: "Predefine the success metric and sample size, and run several trials per case so that the comparison exceeds run-to-run spread."
+    why_not:
+      B: "Choosing by feel after spot checks is a tested anti-pattern."
+      C: "One variable per experiment."
+      D: "One run per case cannot separate effect from noise."
+    source: "5.4 Experimental design"

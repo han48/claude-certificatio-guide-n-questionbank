@@ -1,0 +1,456 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "A lead writes the team's coding standards in `~/.claude/CLAUDE.md`. New teammates say Claude ignores those standards in their sessions. What is the cause?"
+    options:
+      - "Claude loads only the first 50 lines of any CLAUDE.md file."
+      - "User-level config is personal and never ships with the repo."
+      - "The file needs a `paths:` list in frontmatter in order to load."
+      - "Standards in CLAUDE.md only apply after running `/compact` once."
+    correct: [B]
+    explanation: "`~/.claude/CLAUDE.md` is user-level, not version controlled, and loads only for that user. Team standards belong in the committed project-level file."
+    why_not:
+      A: "The guide describes no such line limit."
+      C: "`paths:` frontmatter belongs to `.claude/rules/` files and is not needed for CLAUDE.md."
+      D: "CLAUDE.md is loaded at start; `/compact` is not a precondition."
+    source: "5.1 The CLAUDE.md hierarchy"
+
+  - id: "g-d3-002"
+    stem: "Where should instructions that must apply to every developer on a repository be placed?"
+    options:
+      - "`~/.claude/CLAUDE.md`, loaded for each person who uses Claude on the machine."
+      - "`PROJECT_ROOT/CLAUDE.md` or `.claude/CLAUDE.md`, committed to version control."
+      - "A note in each developer's personal chat, repeated at the start of each session."
+      - "`CLAUDE.local.md`, which holds personal instructions for this project only."
+    correct: [B]
+    explanation: "The project-level file is version controlled and loaded for everyone, which makes it the home for team instructions."
+    why_not:
+      A: "The user file applies only to its owner."
+      C: "Chat instructions do not persist or reach teammates."
+      D: "`CLAUDE.local.md` is personal and belongs in `.gitignore`."
+    source: "5.1 The CLAUDE.md hierarchy"
+
+  - id: "g-d3-003"
+    stem: "A monorepo has a `payments/` directory with its own conventions that should only be considered when Claude is working there. Which placement fits?"
+    options:
+      - "A `payments/CLAUDE.md`, which loads only when working in that directory."
+      - "The user-level `~/.claude/CLAUDE.md`, with a heading for the payments rules."
+      - "A hook in `~/.claude/settings.json` that prints the conventions on every start."
+      - "The root CLAUDE.md, with every rule for every directory listed together."
+    correct: [A]
+    explanation: "A subdirectory CLAUDE.md is version controlled and loaded only when working in that directory."
+    why_not:
+      B: "User-level files are personal and would not reach teammates."
+      C: "A personal hook is not shared and is not the intended mechanism for conventions."
+      D: "This loads everything every time and bloats context with rules that are mostly irrelevant."
+    source: "5.1 The CLAUDE.md hierarchy"
+
+  - id: "g-d3-004"
+    stem: "An API-layer convention, 'validate input using zod', should apply only when Claude edits files under `src/api/`. Which mechanism does the guide point to?"
+    options:
+      - "A rule file in `.claude/rules/` with a `paths:` glob such as `src/api/**/*.ts`."
+      - "A line in the root CLAUDE.md that says 'when in src/api, use zod'."
+      - "A `PostToolUse` hook that rewrites every file to use zod after each edit."
+      - "A skill with `context: fork` that runs on every single edit in the repo."
+    correct: [A]
+    explanation: "`.claude/rules/` files with a `paths:` frontmatter list load only when Claude edits files that match the globs."
+    why_not:
+      B: "This loads always and relies on the model to apply the condition."
+      C: "A hook rewriting every file does not scope the guidance and is far too blunt."
+      D: "A skill runs when invoked and is not a path-scoped rule."
+    source: "5.2 Path-specific rules"
+
+  - id: "g-d3-005"
+    stem: "A skill that performs a verbose security review fills the main conversation with output. Which frontmatter setting isolates it?"
+    options:
+      - "`allowed-tools: [Read, Grep, Glob]`, which isolates output in a new window."
+      - "`argument-hint: \"file path\"`, which hides all output from the main session."
+      - "`name: \"review-security\"`, since named skills run in a separate context."
+      - "`context: fork`, which runs the skill in an isolated subagent."
+    correct: [D]
+    explanation: "`context: fork` isolates the skill in a subagent so that verbose output does not pollute the main conversation."
+    why_not:
+      A: "`allowed-tools` applies least privilege and does not isolate context."
+      B: "`argument-hint` only guides users on what argument to pass."
+      C: "The name does not change the execution context."
+    source: "5.3 Skills and slash commands"
+
+  - id: "g-d3-006"
+    stem: "A review skill should only read code and never modify it. Which frontmatter field enforces least privilege?"
+    options:
+      - "`description`, written as a sentence such as 'read-only review' in the skill's frontmatter."
+      - "`context: fork`, since forked skills cannot call any write tool, whatever the frontmatter says."
+      - "`argument-hint`, listing the files that the skill may read, shown to users at invocation."
+      - "`allowed-tools: [Read, Grep, Glob]`, which limits the tools the skill uses."
+    correct: [D]
+    explanation: "`allowed-tools` applies least privilege by restricting a skill to the listed tools."
+    why_not:
+      A: "A description is guidance and does not enforce anything."
+      B: "`context: fork` isolates output but does not restrict tools."
+      C: "`argument-hint` documents an argument and does not restrict tools."
+    source: "5.3 Skills and slash commands"
+
+  - id: "g-d3-007"
+    stem: "A team requires that formatting runs after every file edit, with no exceptions. Which choice meets the requirement?"
+    options:
+      - "A line in CLAUDE.md that says 'always run the formatter after you edit a file'."
+      - "A few-shot example in the system prompt that shows the formatter being run."
+      - "A reminder in the pull request template for reviewers to check formatting."
+      - "A `PostToolUse` hook with a matcher for `Edit|Write` that runs the formatter."
+    correct: [D]
+    explanation: "A hook is a mechanism that the model cannot bypass. `PostToolUse` fires after a tool completes and suits linters and formatters."
+    why_not:
+      A: "CLAUDE.md is guidance the model probably follows, not a guarantee."
+      B: "Few-shot examples are probabilistic."
+      C: "A reviewer reminder does not make Claude run the formatter."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-008"
+    stem: "A team wants to block `rm -rf` from ever running in Claude Code sessions. Which hook design fits?"
+    options:
+      - "A `PreToolUse` hook on `Bash` that exits with code 2 or returns a deny decision."
+      - "A `PostToolUse` hook on `Bash` that warns after the command has already run."
+      - "A `Stop` hook that reviews the session once Claude is about to finish."
+      - "A `SessionStart` hook that tells Claude not to use destructive commands."
+    correct: [A]
+    explanation: "`PreToolUse` fires before a tool executes and is the place to block dangerous operations. Exit 2, or a JSON `permissionDecision` of deny, blocks the action."
+    why_not:
+      B: "`PostToolUse` runs after the command has already executed."
+      C: "`Stop` fires when Claude is about to finish, far too late to prevent a deletion."
+      D: "A start-time message is an instruction, not enforcement."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-009"
+    stem: "A hook script for `PreToolUse` finishes with `exit 2` and writes a reason to stderr. What is the effect?"
+    options:
+      - "The action is allowed, and the stderr text is saved to the session log."
+      - "The action is blocked, and the stderr text explains why."
+      - "The hook is marked as failed, but the tool still runs as planned."
+      - "The session ends, and Claude must be restarted before continuing."
+    correct: [B]
+    explanation: "According to the guide, exit 0 allows, and exit 2 blocks the action, with the stderr text or a JSON `permissionDecision` explaining why."
+    why_not:
+      A: "Allowing is exit 0."
+      C: "Exit 2 blocks the action, so the tool does not run."
+      D: "The guide does not describe session termination; only the action is blocked."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-010"
+    stem: "A team asks for 'always run tests before committing'. Claude Code has no dedicated commit event. How is the requirement implemented?"
+    options:
+      - "A `Stop` hook that scans the finished session for a commit command."
+      - "A `PreCompact` hook that runs the tests whenever history is compacted."
+      - "A `PreToolUse` hook matching `Bash` with an `if` condition on `git commit`."
+      - "A `UserPromptSubmit` hook that rejects any prompt containing the word commit."
+    correct: [C]
+    explanation: "The guide says there is no commit event, so this is a `PreToolUse` hook matching `Bash` with an `if` on `git commit`."
+    why_not:
+      A: "`Stop` runs when Claude finishes, which is after the commit could already have happened."
+      B: "`PreCompact` concerns history compaction and has nothing to do with commits."
+      D: "Screening prompt text does not stop Claude from deciding to run a commit command."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-011"
+    stem: "In a `settings.json` hook definition, what do `matcher` and `if` do?"
+    options:
+      - "`matcher` filters by tool name, and `if` narrows to specific invocations."
+      - "`matcher` selects the lifecycle event, and `if` selects the exit code."
+      - "`matcher` picks the user who is affected, and `if` sets the timeout."
+      - "`matcher` names the script to run, and `if` selects the file path."
+    correct: [A]
+    explanation: "The matcher filters by tool name (exact, `|`-separated, or regex), and the `if` field narrows to specific invocations such as `Bash(rm *)`."
+    why_not:
+      B: "The event is the top-level key, and the exit code comes from the script."
+      C: "Neither field concerns users or timeouts."
+      D: "The script is named in the handler's `command` field."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-012"
+    stem: "A developer wants a hook to verify, just before Claude finishes, that required steps actually ran. Which event is designed for this?"
+    options:
+      - "`Stop`, which fires when Claude is about to finish."
+      - "`SessionStart`, which fires when the session begins."
+      - "`PostToolUse`, which fires after each tool completes."
+      - "`UserPromptSubmit`, which fires when the user submits a prompt."
+    correct: [A]
+    explanation: "`Stop` fires when Claude is about to finish and suits verifying that required steps ran."
+    why_not:
+      B: "`SessionStart` is for setup and logging."
+      C: "`PostToolUse` runs after every single tool, not at the end."
+      D: "`UserPromptSubmit` injects context or screens inputs at prompt time."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-013"
+    stem: "A developer wants to save critical state before Claude Code summarizes a long conversation. Which hook event fits?"
+    options:
+      - "`SessionEnd`, which fires once the session is over."
+      - "`PreCompact`, which fires before history compaction."
+      - "`SubagentStop`, which fires when a subagent finishes."
+      - "`PreToolUse`, which fires before a tool is executed."
+    correct: [B]
+    explanation: "`PreCompact` fires before history compaction and is used to preserve critical state."
+    why_not:
+      A: "`SessionEnd` comes after the whole session, not before compaction."
+      C: "`SubagentStop` validates subagent output."
+      D: "`PreToolUse` gates tool calls."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-014"
+    stem: "A hook that enforces testing before commit is saved in `~/.claude/settings.json`. Teammates still commit untested code. Why?"
+    options:
+      - "Hooks only run for developers who have completed the `/init` command in each repository and on each machine."
+      - "Hooks cannot block `git commit`, because commit is not a Bash command, so the matcher never fires on it."
+      - "The hook must be copied into CLAUDE.md before it takes effect for anybody."
+      - "User settings hooks are personal; the hook must be in the committed project `settings.json`."
+    correct: [D]
+    explanation: "Hooks in the committed project `settings.json` reach the whole team, while `~/.claude/settings.json` hooks are personal."
+    why_not:
+      A: "The guide ties no such requirement to `/init`."
+      B: "A `PreToolUse` hook on `Bash` with an `if` on `git commit` can block it."
+      C: "Hooks are configuration, and CLAUDE.md holds instructions."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-015"
+    stem: "A requirement says Claude must ALWAYS run a security check before editing files in `auth/`. Which approach does the Golden Rule favor?"
+    options:
+      - "Use a `PreToolUse` hook that gates edits under `auth/` behind the check."
+      - "Write the requirement prominently at the top of the root CLAUDE.md."
+      - "Add three examples in a rules file that show the check being run."
+      - "Ask in each prompt that Claude remember to do the security check first."
+    correct: [A]
+    explanation: "When a question asks how to guarantee a behavior, the answer is a hook. A CLAUDE.md instruction is guidance, while a hook is a mechanism the model cannot bypass."
+    why_not:
+      B: "It is guidance Claude probably follows, but no guarantee."
+      C: "Examples are probabilistic."
+      D: "Relying on prompts each time is not enforcement."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-016"
+    stem: "A CLAUDE.md imports other files with `@docs/git-instructions.md`. A developer expects this to reduce context use. What does the guide say?"
+    options:
+      - "Imports are lazy and load only when Claude opens the imported file."
+      - "Imports are skipped completely unless the file is placed in the project root."
+      - "Imports load at launch, so they organize content without saving context."
+      - "Imports are compressed automatically to a quarter of their original size."
+    correct: [C]
+    explanation: "Imported files load at launch, so imports organize content without saving context."
+    why_not:
+      A: "They load at launch rather than lazily."
+      B: "Imports resolve relative to the importing file, and root placement is not required."
+      D: "The guide describes no compression of imports."
+    source: "5.5 Imports, local files, and session commands"
+
+  - id: "g-d3-017"
+    stem: "How deep can `@path` imports nest in a CLAUDE.md, and where are they ignored?"
+    options:
+      - "Only one hop deep, and they are skipped in the headings of the file."
+      - "Unlimited depth, and they are skipped only in files that exceed 1,000 lines."
+      - "Up to four hops deep, and they are skipped inside backticks and code blocks."
+      - "Up to ten hops deep, and they are skipped in any file with a .local suffix."
+    correct: [C]
+    explanation: "Imports resolve relative to the importing file, recurse up to four hops deep, and are skipped inside backticks and code blocks."
+    why_not:
+      A: "The limit is four hops, and headings are not an exception."
+      B: "Depth is limited and there is no line-count rule."
+      D: "The depth is four, and no .local rule exists."
+    source: "5.5 Imports, local files, and session commands"
+
+  - id: "g-d3-018"
+    stem: "A developer has a sandbox URL and preferred test data that are true for them but wrong for the team, specific to one project. Where should they go?"
+    options:
+      - "The committed project CLAUDE.md, so that everyone is aware of the values."
+      - "`~/.claude/CLAUDE.md`, which applies to every project they open."
+      - "A `PreToolUse` hook that exports the values before each command runs."
+      - "`CLAUDE.local.md`, loaded with the project file and listed in `.gitignore`."
+    correct: [D]
+    explanation: "`CLAUDE.local.md` holds personal, project-specific instructions and belongs in `.gitignore`: personal-this-project."
+    why_not:
+      A: "The values are wrong for the team."
+      B: "That is personal-everywhere, while the values are specific to one project."
+      C: "A hook is the wrong tool for holding personal instructions."
+    source: "5.5 Imports, local files, and session commands"
+
+  - id: "g-d3-019"
+    stem: "After `/compact`, a rule the developer typed in chat is forgotten, but the project's root CLAUDE.md rules still apply. Why?"
+    options:
+      - "The root CLAUDE.md is re-read from disk and re-injected, while chat-only instructions are lost."
+      - "Compaction deletes chat messages one at a time at random, but never touches files."
+      - "Chat instructions are saved to `CLAUDE.local.md` automatically before compaction."
+      - "Claude re-asks the user for every instruction once compaction completes, so the user restates the rules each time."
+    correct: [A]
+    explanation: "Compaction summarizes history. The project-root CLAUDE.md survives because it is re-read from disk, whereas instructions given only in conversation do not survive. Durable rules belong in files."
+    why_not:
+      B: "Compaction summarizes rather than randomly deleting."
+      C: "No such automatic saving exists."
+      D: "The guide describes no re-asking."
+    source: "5.5 Imports, local files, and session commands"
+
+  - id: "g-d3-020"
+    stem: "Claude Code seems to ignore a rule in a CLAUDE.md file. What is the first debugging step the guide recommends?"
+    options:
+      - "Run `/init` again so that it regenerates the whole file from the codebase."
+      - "Run `/context` to see which files actually loaded into the current session."
+      - "Run `/memory` and delete every memory file to start from a clean state."
+      - "Add the rule to the system prompt of every API call as well."
+    correct: [B]
+    explanation: "`/context` shows which files actually loaded into the current session, the first debugging step when Claude ignores an instruction."
+    why_not:
+      A: "`/init` generates a starting file and could overwrite work."
+      C: "`/memory` opens memory files for editing, and deleting them is destructive and does not diagnose."
+      D: "This does not diagnose whether the file loaded."
+    source: "5.5 Imports, local files, and session commands"
+
+  - id: "g-d3-021"
+    stem: "A developer needs to restructure authentication across 25 files, and there are several valid architectural approaches. Which working mode does the guide suggest?"
+    options:
+      - "Direct execution, because the fastest path is to start editing straight away."
+      - "Direct execution, but with extra emphasis in the prompt on being careful."
+      - "Plan Mode, since it suits multi-file, architectural, cross-cutting changes."
+      - "Neither, because only single-file work is handled by Claude Code at all."
+    correct: [C]
+    explanation: "Plan Mode fits multi-file coordinated changes, multiple valid architectural approaches, and cross-cutting refactors."
+    why_not:
+      A: "Direct execution suits single-file, obvious changes."
+      B: "Emphasis in a prompt is no substitute for planning a large change."
+      D: "Claude Code handles multi-file changes, and Plan Mode exists for them."
+    source: "5.6 Plan Mode versus direct execution"
+
+  - id: "g-d3-022"
+    stem: "A stack trace points at a null dereference on one line of one file. Which approach is best?"
+    options:
+      - "Plan Mode, with a written architecture review of the whole repository first."
+      - "Plan Mode, with parallel subagents that each audit a separate directory."
+      - "Direct execution, because a clear stack trace on one file is a single-file fix."
+      - "A new CLAUDE.md that documents the null check before any edit is made."
+    correct: [C]
+    explanation: "Direct execution fits single-file fixes with a clear stack trace pointing at the bug."
+    why_not:
+      A: "A repository-wide review is excessive for an obvious single-file fix."
+      B: "Subagent audits add overhead for no benefit."
+      D: "Documenting the check does not fix the bug."
+    source: "5.6 Plan Mode versus direct execution"
+
+  - id: "g-d3-023"
+    stem: "A CI job runs `claude \"Review this PR\"` and hangs until it times out. What is the essential fix?"
+    options:
+      - "Add `--output-format json` so that the run produces machine-readable output."
+      - "Add `--allowedTools` so that every tool runs without a prompt."
+      - "Add `--resume` so that the job continues from the earlier session."
+      - "Add `-p` (`--print`) so that Claude runs non-interactively."
+    correct: [D]
+    explanation: "`-p` / `--print` is non-interactive mode; without it the pipeline hangs waiting for input. It is the essential CI flag."
+    why_not:
+      A: "The format flag changes output shape but does not prevent hanging for input."
+      B: "That pre-approves tools but does not make the invocation non-interactive."
+      C: "`--resume` continues a session and does not address the hang."
+    source: "5.8 CI/CD and headless mode"
+
+  - id: "g-d3-024"
+    stem: "A CI step must limit a review run to the built-in tools Read, Grep, and Glob. Which flag does the guide give for this?"
+    options:
+      - "`--allowedTools`, because it restricts the run to exactly the listed tools."
+      - "`--output-format json`, because the JSON mode disables all write tools."
+      - "`--tools \"Read,Grep,Glob\"`, which limits the run to those built-in tools."
+      - "`--resume`, because it restores the read-only tool set from the earlier session."
+    correct: [C]
+    explanation: "`--tools` limits the run to those built-in tools. `--allowedTools` is a different flag that pre-approves tools so they run without a permission prompt."
+    why_not:
+      A: "`--allowedTools` pre-approves rather than restricts."
+      B: "The output format controls output shape only."
+      D: "`--resume` continues a session and does not restrict the tools of a run."
+    source: "5.8 CI/CD and headless mode"
+
+  - id: "g-d3-025"
+    stem: "A CI review runs on every push to a pull request, and developers complain that it repeats comments they have already addressed. What does the guide suggest?"
+    options:
+      - "Disable the review on every push except the very first one for that pull request."
+      - "Include prior findings in the prompt so repeated reviews report only new issues."
+      - "Ask the reviewer to be conservative and report fewer comments each time."
+      - "Run the review inside the same session that generated the code under review."
+    correct: [B]
+    explanation: "The guide says to include prior findings in the prompt so repeated reviews report only new issues."
+    why_not:
+      A: "That loses coverage of later changes."
+      C: "Vague guidance such as 'be conservative' does not reduce repeats."
+      D: "Same-session review is biased toward approving the code it produced."
+    source: "5.8 CI/CD and headless mode"
+
+  - id: "g-d3-026"
+    stem: "A pipeline uses one Claude session to write code and then asks that same session to review it. The reviews almost always approve. What is the best change?"
+    options:
+      - "Ask the same session to review more strictly and to find at least five issues."
+      - "Run the review in an independent session that sees only the artifact."
+      - "Raise `max_tokens` so that the review has more room for finding problems."
+      - "Remove the review step because generated code is usually correct already."
+    correct: [B]
+    explanation: "A model reviewing code it just wrote retains the reasoning that produced it and is biased toward approving it. Independent review sessions fix this."
+    why_not:
+      A: "The same session keeps the same bias, and forcing a quota yields noise."
+      C: "Output length is not the cause of the bias."
+      D: "Removing review gives up a quality control the guide recommends."
+    source: "5.8 CI/CD and headless mode"
+
+  - id: "g-d3-027"
+    stem: "Select TWO. Which two placements make the requirement 'run tests before every commit' binding for everyone on a team?"
+    options:
+      - "The project's committed `.claude/CLAUDE.md`, for guidance that reaches the team."
+      - "A `PreToolUse` hook on `Bash` for `git commit` in the committed project `settings.json`."
+      - "Each developer's `~/.claude/CLAUDE.md`, typed in by hand on each laptop."
+      - "A personal `CLAUDE.local.md` that each developer keeps out of version control."
+      - "A hook in each developer's `~/.claude/settings.json`, installed by hand."
+    correct: [A, B]
+    explanation: "Project-level, version-controlled placement reaches the team (CLAUDE.md), and a committed hook turns the guidance into enforcement."
+    why_not:
+      C: "User-level files are personal and inconsistent across a team."
+      D: "`CLAUDE.local.md` is personal and git-ignored by design."
+      E: "Personal hooks do not reach teammates unless each person installs them."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-028"
+    stem: "Select TWO. Which two of the following are true of the CLAUDE.md hierarchy?"
+    options:
+      - "A subdirectory CLAUDE.md loads for every task in the whole repository."
+      - "`~/.claude/CLAUDE.md` is personal and is not version controlled."
+      - "`CLAUDE.local.md` is meant to be committed so that teammates can see it."
+      - "A secret key is safe to store in CLAUDE.md if the repository is private."
+      - "The project-level CLAUDE.md is version controlled and loaded for everyone."
+    correct: [B, E]
+    explanation: "User-level is personal and unversioned, while project-level is committed and always loaded. Directory files load only in that directory, and the guide says never to put secrets in CLAUDE.md."
+    why_not:
+      A: "A subdirectory file loads only when working in that directory."
+      C: "`CLAUDE.local.md` belongs in `.gitignore`."
+      D: "The guide says never to put secrets in it."
+    source: "5.1 The CLAUDE.md hierarchy"
+
+  - id: "g-d3-029"
+    stem: "Select TWO. Which two pairings of hook event and use are correct per the guide?"
+    options:
+      - "`SessionEnd` blocks dangerous Bash commands before they run."
+      - "`PreToolUse` runs formatters after a file is edited."
+      - "`PostToolUse` runs linters, formatters, or output validation after a tool completes."
+      - "`SubagentStop` blocks a user's prompt before Claude reads it."
+      - "`UserPromptSubmit` can inject context or screen inputs when a prompt is submitted."
+    correct: [C, E]
+    explanation: "`PostToolUse` suits linters and formatters, and `UserPromptSubmit` suits context injection or input screening."
+    why_not:
+      A: "Blocking dangerous commands is the job of `PreToolUse`."
+      B: "Formatters belong after the edit, in `PostToolUse`."
+      D: "`SubagentStop` validates a subagent's output when it finishes."
+    source: "5.4 Hooks"
+
+  - id: "g-d3-030"
+    stem: "Select TWO. A CI job needs a headless review that cannot hang and that is restricted to read-only tools. Which two flags or settings serve that goal?"
+    options:
+      - "`-p` / `--print`, for a non-interactive run."
+      - "`--resume`, so that the job asks for confirmation before each tool."
+      - "`--allowedTools` listing Write and Bash, to let the job run without prompts."
+      - "`--tools \"Read,Grep,Glob\"`, to limit the run to read-only built-in tools."
+      - "`/init`, to generate the review report in JSON format for the pipeline."
+    correct: [A, D]
+    explanation: "`-p` makes the run non-interactive, and `--tools` limits it to the listed built-in tools, which gives least privilege in automation."
+    why_not:
+      B: "`--resume` continues a session and does not add confirmations."
+      C: "That pre-approves write-capable tools, which is the opposite of read-only."
+      E: "`/init` generates a starting CLAUDE.md and has nothing to do with JSON output."
+    source: "5.8 CI/CD and headless mode"

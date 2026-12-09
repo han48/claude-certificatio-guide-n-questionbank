@@ -1,0 +1,179 @@
+# Domain 2: Claude Models, Prompting, and Context Engineering. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 2
+"questions":
+- "id": "d2-006"
+  "stem": "Which TWO workloads benefit most from prompt caching? (Select TWO)"
+  "options":
+  - "An agent loop that resends the same 12,000-token system prompt and tool definitions on every turn"
+  - "Requests whose first line is the current timestamp, followed by a long, stable policy text that never changes"
+  - "A weekly job that sends one unique 3,000-token prompt, different every time it runs"
+  - "Single requests shorter than the minimum cacheable length, sent thousands of times a day"
+  - "An endpoint where many users ask questions about the same 50-page policy within minutes of each other"
+  "correct":
+  - "A"
+  - "E"
+  "explanation": "Caching pays off when a long, stable prefix repeats within the cache lifetime (A, E). A weekly unique prompt (C) never repeats in time. A timestamp at the start (B) breaks the prefix on every request. Prompts under the minimum length (D) are never cached."
+- "id": "d2-007"
+  "stem": "An eligibility step must apply six interacting rules. Accuracy is the priority, and the latency budget is generous. Which prompting approach fits?"
+  "options":
+  - "A lower effort level, so that the model commits to an answer before it overthinks the interacting rules"
+  - "A zero-shot prompt kept as short as possible, so that the model isn't distracted by the detail of the six rules"
+  - "Few-shot examples alone, with no stated rules, so the model infers the logic from the cases"
+  - "Have the model reason through each rule, stated as an explicit criterion, before deciding, then validate the result"
+  "correct":
+  - "D"
+  "explanation": "Multi-step logic benefits from explicit reasoning before the answer, and the generous latency budget covers its cost (D). Zero-shot (B) suits simple, unambiguous tasks. Examples (C) teach format and edge cases, and six interacting rules still need to be stated. Lower effort (A) cuts the reasoning the task needs."
+- "id": "d2-008"
+  "stem": "An enterprise assistant's system prompt has grown to 60,000 tokens of procedures for 40 business processes, and most requests need one or two of them. Latency and cost are high, and instruction-following has slipped. What is the best restructuring?"
+  "options":
+  - "Move to a model with a larger context window, so that all 40 procedures fit with plenty of room to spare"
+  - "Mark the most important procedures in capitals so the model gives them priority over the rest"
+  - "Keep the system prompt to the core role and rules, and load each procedure as a Skill only when relevant"
+  - "Build 40 separate assistants, one per business process, and make users choose the right one"
+  "correct":
+  - "C"
+  "explanation": "Loading procedures on demand keeps the context small and focused, which improves attention, cost and latency together (C). Emphasis (B) doesn't shrink the prompt. A bigger window (A) holds more of the same dilution. D moves the routing problem onto users."
+- "id": "d2-009"
+  "stem": "Downstream systems consume the assistant's JSON, and occasional schema violations cause failed transactions. Which change addresses this at the source, and what still needs checking?"
+  "options":
+  - "A stronger instruction to follow the schema exactly, repeated at the end of the system prompt"
+  - "A retry loop that resends any request whose JSON fails validation, until a valid response arrives"
+  - "Structured outputs with the integration schema, plus semantic checks and handling of refusal and length stops"
+  - "A regex step that repairs broken JSON before it is passed on to the downstream systems"
+  "correct":
+  - "C"
+  "explanation": "Constrained decoding removes schema violations at the source, and semantic checks plus stop-reason handling cover what it doesn't guarantee (C). Retries (B) and instructions (A) reduce failures without eliminating them. Regex repair (D) guesses at intent and can corrupt data quietly."
+- "id": "enk-011"
+  "stem": "A triage system classifies 2 million tickets a month into 12 categories. The policy floor is 95% accuracy. On the eval set, the current large model scores 96.0%; a smaller model scores 95.6% at one-fifth the cost and three times the speed. What should the architect do?"
+  "options":
+  - "Keep the large model, since it is the most accurate option tested."
+  - "Switch to the smaller model and retire the eval suite to save on evaluation costs."
+  - "Switch to the smaller model, keep the eval suite as a CI gate, and route low-confidence tickets to the large model."
+  - "Keep the large model and enable extended thinking to push accuracy higher."
+  "correct":
+  - "C"
+  "explanation": "The smaller model clears the policy floor with large cost and latency gains. Evals stay as the gate, and routing handles the hard tail."
+  "why_not":
+    "A": "Over-engineering. It pays five times the cost for 0.4 points nobody requires."
+    "B": "Lossy shortcut. Removing the gate means the next regression ships unseen."
+    "D": "Over-engineering. It adds cost and latency to an already compliant task."
+- "id": "enk-012"
+  "stem": "A legal drafting assistant sends a 40,000-token firm style guide and 30 examples before each user question, several times a minute. Time to first token is 6 seconds. Which change most reduces both latency and cost without losing quality?"
+  "options":
+  - "Move the user question to the start of the prompt so Claude reads it first."
+  - "Keep the style guide and examples as an identical prefix on every request and place a cache breakpoint after them."
+  - "Summarize the style guide down to 2,000 tokens and keep only five examples."
+  - "Route all requests through the Message Batches API to get its 50% discount."
+  "correct":
+  - "B"
+  "explanation": "A stable prefix plus prompt caching lets repeated content be read from cache, cutting time to first token and input cost while keeping all context."
+  "why_not":
+    "A": "Putting dynamic content first breaks the cacheable prefix."
+    "C": "Lossy shortcut. The guide and examples are what make the drafts right."
+    "D": "Batch processing is asynchronous. It would make an interactive assistant slower."
+- "id": "enk-013"
+  "stem": "An invoice extractor formats dates inconsistently and confuses 'ship date' with 'invoice date' on unusual layouts. Which first change is most effective?"
+  "options":
+  - "Add 'BE EXTREMELY CAREFUL WITH DATES' in capital letters to the instructions."
+  - "Raise the temperature so the model explores alternative readings of each field."
+  - "Switch to the most capable model and keep the prompt unchanged."
+  - "Add three to five diverse examples covering unusual layouts with correct field mapping, and enforce the output format with a JSON schema."
+  "correct":
+  - "D"
+  "explanation": "Few-shot examples teach the mapping on hard layouts, and a schema fixes the format. Both target the observed failure."
+  "why_not":
+    "A": "Emphasis is not information. The model still lacks examples of the confusing layouts."
+    "B": "Wrong trigger. More randomness increases inconsistency."
+    "C": "Bigger model. Try the cheap, targeted fix first and let evals decide."
+- "id": "enk-014"
+  "stem": "A financial-analysis feature answers multi-step questions. Final answers are often wrong, yet when the model shows its steps the logic is usually right and the arithmetic sometimes slips. What is the best fix?"
+  "options":
+  - "Enable extended thinking or step-by-step reasoning before the final answer, and send calculations to a code or calculator tool."
+  - "Provide few-shot examples that show only final numeric answers for similar questions."
+  - "Lower max_tokens so the model answers concisely without working through steps."
+  - "Ask the model to state its confidence and suppress answers below 80%."
+  "correct":
+  - "A"
+  "explanation": "Reasoning before answering improves multi-step logic, and exact arithmetic belongs to a deterministic tool."
+  "why_not":
+    "B": "Answer-only examples remove the reasoning that helps."
+    "C": "Lossy shortcut. It suppresses the reasoning the task needs."
+    "D": "Self-reported confidence is not calibrated, so it is a weak filter."
+- "id": "enk-015"
+  "stem": "A support agent handles cases that run 200+ turns with many large tool results. Late in a case it forgets constraints the customer stated early, and cost per case keeps rising. What is the best approach?"
+  "options":
+  - "Move to a model with a larger context window and keep the full transcript in every request."
+  - "Delete the oldest half of the conversation whenever usage passes a threshold."
+  - "Keep a structured case-facts block (constraints, decisions, IDs) at the top, clear stale tool results, and compact older turns into a summary."
+  - "Restart the session every 20 turns with no carry-over to keep requests small."
+  "correct":
+  - "C"
+  "explanation": "Persisting critical facts outside the rolling history and trimming bulky, stale tool output keeps attention on what matters and controls cost."
+  "why_not":
+    "A": "Bigger model. A longer window still buries early facts and raises cost."
+    "B": "Lossy shortcut. It deletes exactly the early constraints that matter."
+    "D": "Lossy shortcut. Restarting loses the case state."
+- "id": "enk-016"
+  "stem": "A bank is designing the system prompt for a customer chatbot. Which TWO items belong in the system prompt?"
+  "options":
+  - "The rule that refunds over $200 need manager approval, enforced only through this instruction."
+  - "Role, scope, and tone guidance for customer conversations."
+  - "The customer's account number, so Claude can decide what they are authorized to see."
+  - "An instruction to say it does not know when the knowledge base lacks the answer."
+  - "The API key for the core banking system, so tools can authenticate."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "System prompts carry role, scope, tone, and behavioral guidance such as admitting uncertainty. Hard rules, authorization, and secrets live outside the model."
+  "why_not":
+    "A": "Prompt as policy. A refund limit must be enforced in the tool or a pre-tool check."
+    "C": "Authorization must come from the authenticated session, not from text the model reads."
+    "E": "Secrets never go into prompts. Tools authenticate server-side."
+- "id": "enk-017"
+  "stem": "Thirty teams each have procedural knowledge (brand rules, report templates, analysis scripts) that Claude should use across Claude apps and Claude Code. Loading all of it into every prompt wastes context. What is the best mechanism?"
+  "options":
+  - "Package each team's knowledge as an Agent Skill, so only its name and description load until the skill is needed."
+  - "Concatenate all teams' material into one shared system prompt and cache it."
+  - "Fine-tune a model per team on its templates and scripts."
+  - "Ask users to paste the relevant documents into each conversation."
+  "correct":
+  - "A"
+  "explanation": "Skills use progressive disclosure: metadata sits in context, and instructions, scripts, and references load only when relevant. They are reusable across surfaces."
+  "why_not":
+    "B": "Monolithic context. Caching lowers cost but every request still carries thirty teams' material."
+    "C": "Over-engineering. Fine-tuning is costly and can't carry executable scripts or templates."
+    "D": "Manual and inconsistent. It does not scale."
+- "id": "enk-018"
+  "stem": "A Q&A feature puts the user's question first, followed by a 120,000-token contract. Answers miss details in the middle of the document. What should change first?"
+  "options":
+  - "Switch to the largest model available and keep the prompt layout."
+  - "Split the contract into ten parts, ask the question of each, and concatenate the ten answers."
+  - "Raise the temperature so the model samples more of the document."
+  - "Place the contract first inside XML tags, put the question at the end, and ask Claude to quote the relevant passages before answering."
+  "correct":
+  - "D"
+  "explanation": "Anthropic's long-context guidance puts long documents at the top and the query at the end, and quote-then-answer focuses attention on the relevant text."
+  "why_not":
+    "A": "Bigger model before a free layout fix."
+    "B": "Lossy shortcut. Answers that span sections get fragmented."
+    "C": "Wrong trigger. Temperature does not control attention."
+- "id": "ameyamg-q03"
+  "stem": "A travel-booking platform is adding two features: instant one-line trip-note suggestions that must render as the agent types, and an itinerary planner that reconciles flight, hotel, and visa constraints across multi-city trips. Which model assignment is MOST defensible?"
+  "options":
+  - "One capable model for both features, because operating a single model simplifies monitoring and prompt maintenance"
+  - "The smallest tier for both features, because user-facing products should always prioritize latency above all else"
+  - "The smallest, fastest tier for the inline suggestions and a mid-tier model for the itinerary planner, each validated with its own evaluation set"
+  - "The most capable tier with extended thinking for both features, because trip-planning errors damage customer trust"
+  "correct":
+  - "C"
+  "explanation": "Model choice should follow each workload's binding constraint: the near-instant suggestion feature is latency-bound and well suited to the fastest tier, while multi-constraint itinerary reasoning justifies a more capable mid-tier model, and separate evaluation sets make both assignments defensible. A single model for both sacrifices one workload's constraint to the other, whichever direction you pick. The smallest tier everywhere risks reasoning failures on complex itineraries, and running the most capable tier with extended thinking on a sub-second suggestion feature makes its latency target unreachable while multiplying cost."
+- "id": "ameyamg-q04"
+  "stem": "A pharmaceutical company's regulatory-affairs assistant sends a 12,000-token block of standard operating procedures and a drug-safety glossary with every API request. The team placed each request's unique adverse-event report at the very top of the prompt so the model \"sees it first,\" followed by the SOPs and then the user's question. Prompt caching is enabled, but usage metrics show cache reads of zero on every call. Which change should the team make FIRST?"
+  "options":
+  - "Increase the cache's time-to-live so entries survive longer between requests"
+  - "Reorder the prompt so the static SOPs and glossary come first with a cache breakpoint at the end of that block, and place the per-request report and question after it"
+  - "Split the SOP block into several smaller segments and cache each segment independently"
+  - "Convert the adverse-event report into a few-shot example so it can be cached together with the instructions"
+  "correct":
+  - "B"
+  "explanation": "Prompt caching matches on an exact, stable prefix, so placing content that changes every request at the top makes every prompt's prefix unique and nothing downstream can ever be reused; putting static content first and dynamic content after the breakpoint restores cache hits. A longer time-to-live cannot help because no entry is ever matched in the first place. Splitting the SOPs into segments does not fix the varying content that precedes them. Recasting the per-request report as a few-shot example still changes the prompt's early bytes on every call, so the cache would continue to miss."

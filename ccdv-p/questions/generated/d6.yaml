@@ -1,0 +1,184 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 6
+questions:
+  - id: "g-d6-001"
+    stem: "Finance asks for a next-quarter cost forecast for a Claude-based feature. Which method does the guide describe?"
+    options:
+      - "Take last month's invoice and add a fixed percentage."
+      - "Multiply measured tokens per task by forecast volume, split by route and tenant."
+      - "Count the number of engineers on the team and scale by headcount."
+      - "Use the vendor's list price per request regardless of token usage."
+    correct: [B]
+    explanation: "Costs are modeled and forecast from tokens per task times volume, split by route and tenant. The same measurement drives capacity planning."
+    why_not:
+      A: "A flat percentage ignores task mix and volume change."
+      C: "Headcount does not drive token cost."
+      D: "Cost depends on tokens used, not a per-request price."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-002"
+    stem: "A team plans a complex cascade of three models to cut cost. Nobody has yet tested what the single capable model achieves at lower effort. What does the guide advise?"
+    options:
+      - "Measure the simpler option first: a capable model at lower effort may match an older one."
+      - "Buy a larger quota from the provider so that cost is no longer a concern."
+      - "Build the three-model cascade first, then measure whether it was needed."
+      - "Route all traffic to the cheapest model available, without measuring quality first."
+    correct: [A]
+    explanation: "Before building a cascade, measure the simpler option: a more capable model at lower effort can match an older model at high effort."
+    why_not:
+      B: "A larger quota raises limits but does not reduce cost."
+      C: "Building first is the listed anti-pattern of a cascade before measuring."
+      D: "Routing without measurement ignores the quality trade-off."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-003"
+    stem: "A system prompt is long and mostly stable, but a timestamp is inserted at its top for every request, and `cache_read_input_tokens` is always zero. Which caching practice does the guide point to?"
+    options:
+      - "Put stable content first, and set breakpoints according to how often content changes."
+      - "Add more than four cache breakpoints in the prompt to catch every variation."
+      - "Increase the number of retries on each request until the cache is hit."
+      - "Move the entire prompt into a single user message at the end of the request."
+    correct: [A]
+    explanation: "Caching strategy places stable content first with breakpoints by change cadence, up to 4 per request. A changing value at the top breaks the prefix, which shows up as zero `cache_read_input_tokens`."
+    why_not:
+      B: "The guide gives a limit of 4 breakpoints per request."
+      C: "Retries do not create cache hits."
+      D: "Moving content does not stabilize the prefix."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-004"
+    stem: "A team wonders whether 5-minute cache writes pay off. Based on the guide's pricing, which statement is correct?"
+    options:
+      - "Cache writes and reads both cost half of the base input price per token."
+      - "Cache writes cost one tenth of the input price and reads cost 2x that price."
+      - "Cache writes are free of charge and reads cost the full base input price."
+      - "Cache writes cost 1.25x (5-minute) or 2x (1-hour) the input price, and reads cost a tenth or less."
+    correct: [D]
+    explanation: "Cache writes cost 1.25x for the 5-minute cache or 2x for the 1-hour cache, while reads cost a tenth of the input price or less."
+    why_not:
+      A: "The guide does not give a flat half price."
+      B: "It reverses the write and read costs."
+      C: "Writes carry a premium and reads are the cheap side."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-005"
+    stem: "A cascade sends easy requests to a small model and escalates hard ones to a large model. Cached prefixes seem to give much less savings than before the cascade. Why?"
+    options:
+      - "Cache reads cost more on the large model than cache writes do on the small one."
+      - "Caches are scoped to a model, so a cascade across models gives up reuse between them."
+      - "Escalation to the large model always deletes the cache for that tenant."
+      - "Caches cannot be used on small models at all, so the savings were never there."
+    correct: [B]
+    explanation: "Caches are scoped to a model, so a cascade across models gives up reuse between them."
+    why_not:
+      A: "Reads are the cheaper side regardless of model."
+      C: "Escalation does not delete caches; the models simply don't share them."
+      D: "The guide does not exclude small models from caching."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-006"
+    stem: "A nightly job reclassifies 500,000 support tickets, and no one waits for the results. Which choice cuts the price of this workload?"
+    options:
+      - "Run it over streaming connections, which reduces the amount billed for each request."
+      - "Run it at peak hours, so that the model responds faster to each request."
+      - "Run it through the Message Batches API, which halves the price of work nobody waits on."
+      - "Raise effort on each request so that fewer of them need to be retried later."
+    correct: [C]
+    explanation: "The Message Batches API halves the price of everything nobody waits on."
+    why_not:
+      A: "Streaming changes perceived latency, not the price of unattended work."
+      B: "Timing does not change the price."
+      D: "More effort adds cost without a stated reason."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-007"
+    stem: "An autonomous agent loop ran all weekend because a tool kept returning a retriable error. The invoice is far above plan. Which control does the guide support?"
+    options:
+      - "Per-tenant spend caps in the gateway, with no limit on each individual run."
+      - "Larger caches for every tool response, so that the tool is called less often."
+      - "A token or dollar budget for each autonomous run, and per-tenant or per-workspace spend caps."
+      - "A manual review of the invoice on the first day of each month."
+    correct: [C]
+    explanation: "The guide calls for per-tenant budgets enforced in the gateway and a token or dollar cap on autonomous runs. Unlimited budgets on autonomous runs are a listed anti-pattern."
+    why_not:
+      A: "Tenant caps alone do not stop a single run from looping."
+      B: "Caching does not stop a runaway loop."
+      D: "Monthly review finds the problem after the money is spent."
+    source: "6.1 Cost architecture"
+
+  - id: "g-d6-008"
+    stem: "A nightly document pipeline is slow in total, and traces show each document needs eight independent tool calls made one after another. Which lever matches this latency profile?"
+    options:
+      - "Running independent tool calls in parallel."
+      - "Reducing the number of cache breakpoints."
+      - "Streaming the output of each document."
+      - "Moving the pipeline to a model with a longer window."
+    correct: [A]
+    explanation: "A slow total with many sequential tool calls points to parallelism. Parallel tool execution cuts the total time of tool-heavy turns."
+    why_not:
+      B: "Breakpoints affect cache reuse, not sequential tool time."
+      C: "Streaming improves perceived latency but leaves total time unchanged."
+      D: "Window length does not shorten sequential tool calls."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-009"
+    stem: "A team wants a batch ETL pipeline to finish sooner and proposes enabling streaming. The pipeline consumes only the final, complete result. What is wrong with the proposal?"
+    options:
+      - "Streaming lowers cache hit rates for repeated prefixes in the pipeline."
+      - "Streaming helps time to first token but not total time, which is what a pipeline needs."
+      - "Streaming raises the per-token price of the output that is produced."
+      - "Streaming cannot be used together with the Messages API for any workload."
+    correct: [B]
+    explanation: "Streaming improves perceived latency, not total time. Streaming to fix a pipeline's total latency is a listed anti-pattern."
+    why_not:
+      A: "Streaming does not affect caching."
+      C: "The guide does not say streaming costs more."
+      D: "Streaming is supported; it just does not fit the need."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-010"
+    stem: "A chat assistant with a long, stable 30,000-token system prompt shows slow time to first token on every request. Which lever fits this profile?"
+    options:
+      - "A higher effort level to produce better answers."
+      - "Batch processing of the chat requests."
+      - "Parallel tool execution."
+      - "Cache checkpoints on the long stable prefix."
+    correct: [D]
+    explanation: "A slow time to first token on a long prompt points to caching. Cache checkpoints on long stable prefixes improve TTFT and cost."
+    why_not:
+      A: "Higher effort tends to add latency."
+      B: "Batches are asynchronous and would worsen waiting for users."
+      C: "Parallel tools help tool-heavy total time and there are no tool calls here."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-011"
+    stem: "A chat product's users wait 9 seconds before any text appears. Select TWO changes that fit the guide's latency guidance for this."
+    options:
+      - "Raise effort on every route to improve answer depth."
+      - "Stream responses so users see text sooner."
+      - "Switch the chat route to the Message Batches API."
+      - "Add cache checkpoints on the long stable prefix to improve TTFT."
+      - "Add a retry on every request to hide slow responses."
+    correct: [B, D]
+    explanation: "Streaming improves perceived latency, and cache checkpoints on a long stable prefix improve time to first token and cost."
+    why_not:
+      A: "More effort tends to lengthen response times."
+      C: "Batches are asynchronous, which is wrong for a waiting user."
+      E: "Retries add load and do not reduce perceived delay."
+    source: "6.2 Latency engineering"
+
+  - id: "g-d6-012"
+    stem: "An analytics team wants to reduce fleet spend. Select TWO levers from the guide."
+    options:
+      - "Place frequently changing content at the start of the prompt."
+      - "Remove per-tenant budgets to simplify billing."
+      - "Route by task type, based on measurements, so a cheaper model handles what it can."
+      - "Move live chat traffic to the Message Batches API."
+      - "Cache stable content and monitor `cache_read_input_tokens` and hit rates."
+    correct: [C, E]
+    explanation: "Measured routing and cascades, and caching with diagnostics through `cache_read_input_tokens` and hit rates, are cost levers in the guide."
+    why_not:
+      A: "Stable content should come first for caching to work."
+      B: "Per-tenant budgets are a control the guide recommends."
+      D: "Batches suit work nobody waits on, not live chat."
+    source: "6.1 Cost architecture"

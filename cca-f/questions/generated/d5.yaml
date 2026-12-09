@@ -1,0 +1,335 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "In a long prompt, the account's critical constraints sit in the middle of 60 pages of tool output, and Claude often overlooks them. What does the guide recommend?"
+    options:
+      - "Move the key facts to the beginning of the prompt, in their own block."
+      - "Switch to a model with a larger context window and leave the layout as is."
+      - "Repeat the whole tool output twice so that the constraints appear twice."
+      - "Tell Claude in the prompt to pay extra attention to the middle section."
+    correct: [A]
+    explanation: "Models attend well to the beginning and end of the context and poorly to the middle, so critical information belongs at the beginning (or end), in a block extracted from the rest."
+    why_not:
+      B: "Increasing the window is a marked trap answer, since lost-in-the-middle persists."
+      C: "Duplicating bulk output adds more middle and more cost."
+      D: "A prompt request does not repair the attention curve."
+    source: "7.1 Lost-in-the-middle"
+
+  - id: "g-d5-002"
+    stem: "A team says Claude's answers degrade on very long inputs and proposes upgrading to a model with a bigger context window. How does the guide classify this proposal?"
+    options:
+      - "A marked trap; the fix is to restructure or split the work into focused passes."
+      - "The best fix, since more room always improves attention across the context."
+      - "Irrelevant, because context windows never affect the quality of answers."
+      - "Correct only if the window is more than doubled in size by the upgrade."
+    correct: [A]
+    explanation: "'Increase the context window' is not a fix for attention problems. The guide says to restructure: put key facts in a block at the top, or split into focused passes."
+    why_not:
+      B: "Lost-in-the-middle persists in larger windows."
+      C: "The guide treats attention within the context as a real concern."
+      D: "No size threshold changes the principle."
+    source: "7.1 Lost-in-the-middle"
+
+  - id: "g-d5-003"
+    stem: "A long-running agent appends full API responses to its history, and most fields are irrelevant to the next step. Which action fits the guide?"
+    options:
+      - "Keep everything, since removing data from history is always risky."
+      - "Trim tool outputs to the fields the next step needs before appending them."
+      - "Delete the entire history each turn and start every call from scratch."
+      - "Ask the user to paste the relevant fields back into the conversation."
+    correct: [B]
+    explanation: "To keep context lean, trim tool outputs to the fields that the next step needs before appending them to history."
+    why_not:
+      A: "Bloated history worsens cost and attention."
+      C: "Deleting all history loses the state the agent needs."
+      D: "This pushes agent work onto the user."
+    source: "7.2 Keeping context lean"
+
+  - id: "g-d5-004"
+    stem: "After every file write the tool returns 'file saved successfully', and hundreds of these lines pile up in history. Which technique targets this?"
+    options:
+      - "Subagent offloading, in which each message gets a context of its own."
+      - "Scratchpad files, in which each of those messages is written to disk."
+      - "Pruning ceremony, which drops irrelevant success messages from history."
+      - "Key-fact extraction, in which the line becomes part of a top block."
+    correct: [C]
+    explanation: "The guide lists pruning ceremony, such as 'file saved successfully' messages and other irrelevant successes, as a way to keep context lean."
+    why_not:
+      A: "Offloading is for large analysis work and not for removing noise."
+      B: "A scratchpad stores findings, not meaningless confirmations."
+      D: "Key facts are names, numbers, dates, and decisions, not success lines."
+    source: "7.2 Keeping context lean"
+
+  - id: "g-d5-005"
+    stem: "A coding assistant works for hours, and its early detailed history grows large. Every 20 tool calls the team replaces the detailed history with a summary. What is this technique called?"
+    options:
+      - "Idempotent replay."
+      - "Progressive summarization."
+      - "A circuit breaker."
+      - "Stratified sampling."
+    correct: [B]
+    explanation: "Progressive summarization means that every N tool calls, detailed history is replaced with a summary."
+    why_not:
+      A: "Idempotency means that replaying tool calls has no duplicate side effects."
+      C: "A circuit breaker stops retrying after repeated failures."
+      D: "Stratified sampling is a quality-assurance method."
+    source: "7.2 Keeping context lean"
+
+  - id: "g-d5-006"
+    stem: "A team uses a scratchpad file for findings, but each prompt loads the entire file. Context bloats again. What does the guide say the pattern's point is?"
+    options:
+      - "Whole-file loading, because the scratchpad is meant to be fully visible."
+      - "Deleting the scratchpad after each step so that it never grows large."
+      - "Moving the scratchpad into the system prompt so that it is always present."
+      - "Selective read-back; only the part the next step needs should be read."
+    correct: [D]
+    explanation: "A scratchpad dumped wholesale into every prompt reinvents the bloated context it was meant to prevent. The pattern's point is selective read-back."
+    why_not:
+      A: "That is the bloat the pattern is meant to avoid."
+      B: "Deleting it loses the persisted findings."
+      C: "Placing it in every prompt is the same problem."
+    source: "7.3 Position-aware input and scratchpads"
+
+  - id: "g-d5-007"
+    stem: "A prompt contains customer facts, a task, and 40 pages of supporting logs. Which layout follows the guide's position-aware design?"
+    options:
+      - "Supporting logs first, then the task, then the customer facts at the end."
+      - "The task first, then the logs, then the facts buried in the middle."
+      - "All parts interleaved paragraph by paragraph, in the order they were collected."
+      - "A case facts block first, then the task, then supporting material for reference."
+    correct: [D]
+    explanation: "The guide's example puts a CASE FACTS block first, then the TASK, and then SUPPORTING MATERIAL as reference only."
+    why_not:
+      A: "This buries the task under the bulk and puts the facts last."
+      B: "Facts in the middle fall into the weakest attention zone."
+      C: "Interleaving offers no deliberate position for the critical block."
+    source: "7.3 Position-aware input and scratchpads"
+
+  - id: "g-d5-008"
+    stem: "Mid-session, Claude begins to describe 'common patterns in codebases like this' instead of citing the files it read, and it re-runs searches already in the history. What is happening?"
+    options:
+      - "Context degradation; remedies include scratchpads, subagent offloading, and compaction."
+      - "Normal behavior that signals the task is finished and nearly complete, so no further steps remain."
+      - "A tool permission failure that requires the user to approve each search."
+      - "A schema validation error that a few retries will clear on their own without any other change."
+    correct: [A]
+    explanation: "The guide lists these behaviors as degradation signals: references to typical patterns instead of specific findings, and re-running tools whose results are already in history."
+    why_not:
+      B: "These behaviors are signs of lost context."
+      C: "Permission issues would be reported as errors."
+      D: "No schema is involved, and retries do not restore lost context."
+    source: "7.4 Detecting context degradation"
+
+  - id: "g-d5-009"
+    stem: "Which of these is listed as a signal that a model has lost the thread of a session?"
+    options:
+      - "It cites a source that was provided earlier in the conversation."
+      - "It gives inconsistent answers to the same question within one session."
+      - "It gives the same answer to the same question twice in one session."
+      - "It calls a tool for the first time with valid arguments."
+    correct: [B]
+    explanation: "Inconsistent answers to the same question within one session is the first signal listed. Others include citing information never provided."
+    why_not:
+      A: "Citing provided information is correct behavior."
+      C: "Consistency is healthy."
+      D: "A first, valid tool call is normal."
+    source: "7.4 Detecting context degradation"
+
+  - id: "g-d5-010"
+    stem: "A customer is clearly angry, but the request is a standard return that sits inside clear policy. What should the agent do?"
+    options:
+      - "Handle it within policy; frustration alone is not an escalation trigger."
+      - "Escalate immediately, since negative sentiment is a reliable trigger."
+      - "Ask the model to score its confidence and escalate if it is below 0.9."
+      - "Refuse the return until the customer is calm and has stopped being angry."
+    correct: [A]
+    explanation: "Do not escalate merely because the customer sounds frustrated. Complexity inside clear policy is the agent's job."
+    why_not:
+      B: "Sentiment is not a trigger."
+      C: "Confidence scores are poorly calibrated."
+      D: "Nothing in the guide supports withholding service based on tone."
+    source: "8.1 Escalation and human-in-the-loop"
+
+  - id: "g-d5-011"
+    stem: "A team wants to escalate whenever Claude's self-reported confidence falls below 70%. What does the guide say?"
+    options:
+      - "It works well, provided that the threshold is checked in code."
+      - "It is correct, since models know exactly how certain they are."
+      - "It is poorly calibrated; use deterministic thresholds and rule triggers instead."
+      - "It is correct only for refunds and incorrect for any other kind of request."
+    correct: [C]
+    explanation: "Self-reported confidence is poorly calibrated, and the exam tests this trap by name. The Calibration Check says to replace it with external validation and deterministic thresholds."
+    why_not:
+      A: "Checking the number in code does not make the number reliable."
+      B: "The guide says models do not report confidence reliably."
+      D: "The calibration problem does not depend on request type."
+    source: "8.1 Escalation and human-in-the-loop"
+
+  - id: "g-d5-012"
+    stem: "An agent has tried three different approaches to a billing dispute and made no progress. Which escalation basis applies?"
+    options:
+      - "Sentiment detection, because repeated failure always makes users upset."
+      - "Deterministic loop detection: no progress after multiple attempts."
+      - "Self-reported confidence, since the agent can tell that it is stuck."
+      - "No escalation, because complexity is always the agent's job to resolve."
+    correct: [B]
+    explanation: "The guide lists no progress after multiple attempts, found through deterministic loop detection, as an escalation trigger."
+    why_not:
+      A: "Sentiment is explicitly not a trigger."
+      C: "Self-reported confidence is poorly calibrated."
+      D: "Complexity inside clear policy is the agent's job, but a stuck agent with no progress is a trigger."
+    source: "8.1 Escalation and human-in-the-loop"
+
+  - id: "g-d5-013"
+    stem: "A multi-hour agent crashes and must restart without redoing finished work. What does the guide recommend as the checkpoint?"
+    options:
+      - "A summary typed by the user from memory at the moment of the restart, before the agent continues."
+      - "A fresh session that is expected to remember the former one's progress."
+      - "A larger context window that keeps everything in memory for longer, even after the process crashes."
+      - "A manifest file with completed steps, pending steps, intermediate results, and a timestamp."
+    correct: [D]
+    explanation: "Long-running agents checkpoint to a manifest file, and the coordinator loads it into the new prompt and resumes from the checkpoint."
+    why_not:
+      A: "This depends on human recollection and is not a durable mechanism."
+      B: "The API is stateless, so a new session remembers nothing."
+      C: "Memory does not survive a crash."
+    source: "8.3 Crash recovery"
+
+  - id: "g-d5-014"
+    stem: "An agent resumes from a checkpoint and re-executes a step that already sent an email, so the customer gets two. Which property was missing?"
+    options:
+      - "A circuit breaker, which stops retries after a series of consecutive failures."
+      - "Stratified sampling, which checks quality separately for each document type."
+      - "Idempotency, so tool calls are safe to replay without duplicate side effects."
+      - "A coverage annotation, which lists the files that were skipped in the audit."
+    correct: [C]
+    explanation: "Idempotent tool calls make re-executing from a checkpoint harmless, with no duplicate side effects."
+    why_not:
+      A: "A circuit breaker addresses repeated failures, not duplicates."
+      B: "Sampling is a quality-assurance technique for extraction."
+      D: "Annotations report coverage and do not prevent duplicate effects."
+    source: "8.3 Crash recovery"
+
+  - id: "g-d5-015"
+    stem: "A tool fails on five consecutive calls, and the agent keeps hammering it. Which mechanism does the guide give to stop this?"
+    options:
+      - "A longer system prompt that politely asks the agent to try fewer times."
+      - "A larger `max_tokens` value so the agent can plan more carefully, before it calls the tool."
+      - "A circuit breaker: stop retrying after N failures, use a fallback, and reset after cooldown."
+      - "Stratified sampling of the tool's outputs, to see which ones failed after the run ends."
+    correct: [C]
+    explanation: "After N consecutive failures of a tool, a circuit breaker stops retrying, switches to a fallback, and resets after a cooldown."
+    why_not:
+      A: "Politeness in a prompt does not enforce a limit."
+      B: "Output length does not bound retries."
+      D: "Sampling is for quality assurance of results."
+    source: "8.3 Crash recovery"
+
+  - id: "g-d5-016"
+    stem: "A report pipeline's optional security scan tool is unavailable. What does the guide suggest?"
+    options:
+      - "Abort the entire workflow, because one tool failed to respond."
+      - "Quietly leave the scan out, and report the results as if it had run."
+      - "Invent plausible scan results so that the report stays complete."
+      - "Narrow the output and state that the results exclude the unavailable scan."
+    correct: [D]
+    explanation: "Graceful degradation: a non-critical tool failing should narrow the output (for example 'results exclude the security scan, which was unavailable') and never abort the workflow."
+    why_not:
+      A: "Aborting is what graceful degradation avoids."
+      B: "Silence makes 'no issues' look like a complete audit."
+      C: "Fabricating results is never acceptable."
+    source: "8.3 Crash recovery"
+
+  - id: "g-d5-017"
+    stem: "An audit agent reports 'no issues found' but actually processed only 60% of the files. What does the guide require to prevent misreading this?"
+    options:
+      - "A coverage annotation listing reviewed files, skipped files with reasons, and coverage."
+      - "A cheerful summary that tells the reader the audit went well overall."
+      - "A larger model, since it would always process all the files in one pass."
+      - "A rule that audits must never contain more than 20 files in total, whatever the project size."
+    correct: [A]
+    explanation: "Without an annotation, 'no issues found in the audit' and 'no issues found in the 60% that ran' are indistinguishable. Coverage annotations list reviewed and skipped items and the coverage fraction."
+    why_not:
+      B: "A tone does not report what was covered."
+      C: "Model size does not remove the need to report coverage."
+      D: "An arbitrary size limit does not address the reporting gap."
+    source: "8.4 Coverage annotations"
+
+  - id: "g-d5-018"
+    stem: "Two sources give different revenue figures for the same company, and the synthesis agent quietly picks the newer one. What is the guide's verdict?"
+    options:
+      - "Correct, since recency is always the best way to settle a conflict between sources."
+      - "Wrong; it should annotate both values with their sources and surface the conflict."
+      - "Correct, since a single clean number is better for the final reader."
+      - "Wrong; it should drop the figure and leave revenue out of the report."
+    correct: [B]
+    explanation: "When sources conflict, annotate both values with attribution and surface the conflict. Silently picking one is the tested anti-pattern."
+    why_not:
+      A: "Recency is tracked as metadata, but it does not justify silent resolution."
+      C: "Hiding the conflict misleads the reader."
+      D: "Dropping the figure discards information that the reader could use."
+    source: "8.5 Provenance"
+
+  - id: "g-d5-019"
+    stem: "A system reports 97% extraction accuracy overall, but 90% of inputs are easy. Which method reveals whether the rare hard document type is failing?"
+    options:
+      - "Random sampling of 100 documents, which keeps the same proportions."
+      - "A second run of the same documents with the same accuracy metric."
+      - "Stratified sampling by document type and by field, with thresholds per stratum."
+      - "Asking Claude to rate how accurate it believes its own extractions were."
+    correct: [C]
+    explanation: "A 97% aggregate can hide complete failure on a rare type. Stratified sampling by type and field, with per-stratum thresholds and human review for low-confidence items, exposes it."
+    why_not:
+      A: "Random sampling mirrors the mix, so the rare type barely shows up."
+      B: "The same aggregate metric hides the same problem."
+      D: "Self-assessment is poorly calibrated."
+    source: "8.6 Quality assurance beyond the average"
+
+  - id: "g-d5-020"
+    stem: "Select TWO. Which two techniques keep a long agent's context lean, according to the guide?"
+    options:
+      - "Extract names, numbers, dates, and decisions into a structured block at the top."
+      - "Persist findings in a scratchpad file and read back only what is needed."
+      - "Keep every raw tool output in history, so that nothing is ever lost."
+      - "Place the critical facts in the middle, where they are surrounded by context."
+      - "Hold all ten documents in one context so that comparison is easier."
+    correct: [A, B]
+    explanation: "Key-fact extraction and scratchpad files with selective read-back are both listed methods for keeping context lean."
+    why_not:
+      C: "Retaining everything is the bloat being avoided."
+      D: "The middle is the weakest attention zone."
+      E: "Ten documents belong in ten focused subagent contexts."
+    source: "7.2 Keeping context lean"
+
+  - id: "g-d5-021"
+    stem: "Select TWO. Which two situations justify escalating to a human according to the guide?"
+    options:
+      - "The action is irreversible, such as a refund above a threshold."
+      - "The customer uses strong language, but the case is inside clear policy."
+      - "The task is long and complex, but a clear policy covers every step."
+      - "Sources conflict in a way that cannot be resolved programmatically."
+      - "The model reports low confidence on a routine request."
+    correct: [A, D]
+    explanation: "Irreversible actions and unresolvable source conflicts are listed triggers. Sentiment, low self-reported confidence, and complexity inside clear policy are not."
+    why_not:
+      B: "Sentiment is not a trigger."
+      C: "Complexity is the agent's job when the policy is clear."
+      E: "Confidence scores are poorly calibrated."
+    source: "8.1 Escalation and human-in-the-loop"
+
+  - id: "g-d5-022"
+    stem: "Select TWO. A coordinator runs four scans and one fails. Which two practices follow the guide's recovery rules?"
+    options:
+      - "Return an empty list for the failed scan so that the merge does not break."
+      - "Let the failure cascade into the unrelated subagents for consistency."
+      - "Preserve the partial results of the three successful scans."
+      - "Discard all four results so that the report is never partially complete."
+      - "Give the coordinator structured error context to make a recovery decision."
+    correct: [C, E]
+    explanation: "The orchestration-level rules are to preserve partial results, give the coordinator structured context for recovery decisions, and never let one failure cascade."
+    why_not:
+      A: "An empty result presented as success forecloses recovery."
+      B: "Cascading failure is an anti-pattern."
+      D: "Three successful scans are still valuable, so discarding them wastes work."
+    source: "8.2 Error propagation in chains"

@@ -1,0 +1,67 @@
+# Domain 2: Production Integration, Reliability, and Knowledge Grounding. Source: preporato/claude-certification-guide (MIT)
+"domain": 2
+"questions":
+- "id": "d2-006"
+  "stem": "A service calls the Claude API directly and fails over to a cloud platform deployment during outages. During last week's outage, every failed-over request returned a 400 error, because the requests used a feature that the fallback platform does not offer. What should the team do?"
+  "options":
+  - "Keep a per-platform feature list, adapt requests when failing over, and test the fallback with real requests"
+  - "Fail over to the cloud platform sooner, after a single error, so that the fallback takes the traffic earlier in an outage"
+  - "Raise the retry count on the primary endpoint so that fewer requests need the fallback path during an outage at all"
+  - "Send every request to both endpoints at the same time and use whichever one of the two responses arrives first"
+  "correct":
+  - "A"
+  "explanation": "Fallbacks must respect per-platform feature parity, and a fallback that has never been exercised with production requests fails exactly when it is needed (A). Failing over sooner (B) sends more traffic to a path that rejects it, more retries (C) pile load on an endpoint that is down, and duplicate requests (D) double cost and still hit the 400 on one side."
+- "id": "d2-007"
+  "stem": "A summarization service is getting 429 errors. Its dashboard shows requests at 30% of the requests-per-minute limit and input tokens at 98% of the input-tokens-per-minute limit. Every request re-sends the same 40,000-token policy document without caching. Which change addresses the binding constraint?"
+  "options":
+  - "Add more retries with backoff so that requests rejected with a 429 eventually complete successfully"
+  - "Ask for a higher requests-per-minute limit, since the service is the one producing the 429 errors"
+  - "Cache the policy document as a stable prefix, since cache reads don't count toward the input-token limit"
+  - "Split each request into two smaller requests so that each one sends fewer input tokens than before"
+  "correct":
+  - "C"
+  "explanation": "The binding constraint is input tokens (requests sit at 30% of their limit), and the repeated document is the bulk of them; on most models cache reads don't count toward the input-token limit, so caching raises throughput and cuts cost (C). More requests per minute (B) raises a limit the service isn't near, splitting (D) sends the same tokens in more requests, and retries (A) add load without changing the token volume."
+- "id": "d2-008"
+  "stem": "During a regional overload, Claude API calls return 529 errors and time out. The application's worker threads pile up waiting on those calls, and the whole site slows down, including pages that never use Claude. Which TWO changes contain the failure?"
+  "options":
+  - "More retries per request, so that each call has a better chance of landing between failures"
+  - "A circuit breaker that stops calling the API for a cooling-off period after sustained failures"
+  - "More worker threads on every server, so that waiting calls don't starve the other pages"
+  - "A degraded response for Claude-backed features, such as a cached answer or a try-again notice"
+  - "Longer timeouts on every Claude API call, so that more of the slow requests have time to eventually succeed"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "A circuit breaker stops a failing dependency from tying up resources (B), and graceful degradation keeps the feature usable while it is open (D). Longer timeouts (E) and more retries (A) hold threads longer during exactly the failure that is starving them, and more threads (C) delays the pile-up instead of preventing it."
+- "id": "d2-009"
+  "stem": "The team that owns a shared remote MCP server renames a tool's `customer_id` field to `account_id` in a routine deploy. Agents owned by three other teams start failing on their next runs. What practice would have prevented the breakage?"
+  "options":
+  - "Ask the three consuming teams to update their prompts whenever the server team announces a change on the team chat channel"
+  - "Have the consuming agents retry their failed tool calls a few times, since a deploy can briefly change how the server behaves"
+  - "Pin every consuming agent to a lower effort level so it follows the tool's description exactly instead of improvising its input"
+  - "Version tool schemas, keep the old version through a deprecation window, and run consumers' contract tests"
+  "correct":
+  - "D"
+  "explanation": "A renamed field is a breaking change for every client, so production MCP needs schema versioning, a deprecation window, and contract tests that catch breakage before release (D). Announcements (A) rely on every team noticing in time, retries (B) repeat a call that can't succeed, and effort (C) has nothing to do with a schema the agent no longer matches."
+- "id": "d2-010"
+  "stem": "A support assistant handles two million conversations a day. The team has a new system prompt that scored better offline and wants to release it. Which TWO practices make the release safe?"
+  "options":
+  - "Ship it together with this month's model upgrade, so that the team only has to plan, test, and run a single release"
+  - "Check it on five hand-picked conversations before the release, since the offline score was already higher"
+  - "Send a small share of traffic to the new prompt first and compare its quality and cost against the current version"
+  - "Release it to all traffic at once during the quietest hour of the night, when the fewest users are online"
+  - "Keep the previous prompt version deployable, so that a single step rolls the release back if the metrics turn"
+  "correct":
+  - "C"
+  - "E"
+  "explanation": "Progressive rollout with live comparison (C) and a one-step rollback (E) let a regression the offline suite missed touch a small share of users briefly. A quiet hour (D) still exposes everyone at once, five examples (B) prove little, and bundling a model upgrade (A) makes it impossible to tell which change caused a regression."
+- "id": "d2-011"
+  "stem": "A policy assistant gives wrong answers on about 6% of questions. In the failing cases, the top five retrieved passages contain the correct policy text 90% of the time, but the answer contradicts it. Where is the problem, and what is the fix?"
+  "options":
+  - "Generation: have answers quote or cite the passages, allow \"not found\", and measure groundedness"
+  - "Embedding: re-embed the whole corpus with a newer model so the passages match the questions better"
+  - "Retrieval: raise the number of retrieved passages from five to twenty so more context is available"
+  - "Chunking: split the documents into much smaller chunks so each retrieved passage is more precise"
+  "correct":
+  - "A"
+  "explanation": "Diagnose by stage: the right passage was retrieved, so retrieval worked and the failure is in how the answer uses it, which grounding practices and a groundedness metric address (A). More passages (C), new embeddings (B), and smaller chunks (D) all change a retrieval stage that is already finding the text."

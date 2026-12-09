@@ -1,0 +1,675 @@
+domain: 1
+questions:
+  - id: "d1-001"
+    task: "1.1"
+    scenario: 4
+    stem: "Một trợ lý hỏi đáp codebase nội bộ chạy vòng lặp thủ công trên `client.messages.create`. Tester nhận thấy khi một response chứa một khối text ngắn (\"Để tôi tìm trong repo xem\") theo sau là một khối `tool_use`, vòng lặp kết thúc và hiển thị đoạn text mà không bao giờ chạy lệnh tìm kiếm. Nguyên nhân là gì?"
+    options:
+      - "`max_tokens` được đặt quá thấp, nên lượt kết thúc trước khi Claude viết xong lệnh gọi tool."
+      - "`tool_result` thiếu `tool_use_id` tương ứng, nên Claude không ghép nó với yêu cầu được."
+      - "Vòng lặp coi bất kỳ text nào là hoàn tất, nhưng một response có thể chứa cả khối text lẫn khối `tool_use`."
+      - "Prompt chưa bảo Claude gọi tool một cách im lặng, nên nó chỉ thuật lại thay vì thực hiện yêu cầu."
+    correct: [C]
+    explanation: "`content` của một response có thể trộn lẫn các khối text và `tool_use`, nên việc có text không cho biết gì về việc đã hoàn tất hay chưa. Vòng lặp phải rẽ nhánh theo `stop_reason`, ở đây là `tool_use`: chạy tool, trả kết quả về, rồi tiếp tục."
+    why_not:
+      A: "Nếu bị cắt do `max_tokens` thì `stop_reason` sẽ là `max_tokens` và lệnh gọi sẽ dang dở; ở đây khối `tool_use` đã đến nguyên vẹn."
+      D: "Giải thích việc đang làm kèm theo lệnh gọi tool là bình thường; bắt nó im lặng chỉ xử lý triệu chứng và vòng lặp vẫn hiểu nhầm text là hoàn tất."
+    source: "1.1"
+    verified: "2026-11-18"
+  - id: "d1-002"
+    task: "1.1"
+    scenario: 6
+    stem: "Một agent trích xuất hóa đơn gọi tool `fetch_document`. Khi kho tài liệu bị timeout, harness trả về một `tool_result` có nội dung rỗng và không có gì khác, rồi Claude báo rằng hóa đơn không có dòng hàng nào. Thay vào đó harness nên trả về gì?"
+    options:
+      - "Một `tool_result` với `is_error: true` có nội dung nêu rõ kho tài liệu đã bị timeout."
+      - "Không trả `tool_result` nào cho lệnh gọi thất bại, để Claude không bao giờ thấy dữ liệu không đầy đủ."
+      - "Vẫn trả kết quả rỗng đó, kèm một dòng trong prompt nói rằng hóa đơn không có dòng hàng là hiếm."
+      - "Một exception làm hủy lượt chạy và khởi động lại việc trích xuất từ tài liệu đầu tiên trong lô."
+    correct: [A]
+    explanation: "Đặt `is_error: true` cùng thông báo nói rõ điều gì đã thất bại sẽ cho Claude biết tool đã lỗi, nhờ đó nó có thể suy luận về cách khôi phục. Một kết quả rỗng được trình bày như thành công sẽ âm thầm che giấu lỗi, và Claude coi dữ liệu thiếu là câu trả lời thật."
+    why_not:
+      B: "Kết quả tool phải tham chiếu đúng `tool_use_id` của từng lệnh gọi; bỏ sót một cái làm hỏng lượt trao đổi đó và vẫn che giấu lỗi khỏi Claude."
+      C: "Kết quả rỗng vẫn trông như thành công; gợi ý trong prompt chỉ hướng Claude đi, còn cờ lỗi cho nó biết tool thực sự đã thất bại."
+    source: "1.1"
+    verified: "2026-11-18"
+  - id: "d1-003"
+    task: "1.1"
+    scenario: 1
+    stem: "Một agent hỗ trợ khách hàng chạy trên Opus 5.5, gọi qua Claude API, thỉnh thoảng gửi cho khách hàng một phản hồi trống. Log cho thấy các response đó đến với HTTP 200 và `stop_reason: \"refusal\"`, còn code đọc `content` ngay lập tức. Nhóm nên thực hiện hai thay đổi nào? Chọn hai."
+    options:
+      - "Bọc lệnh gọi API trong một trình xử lý retry gửi lại yêu cầu bất cứ khi nào có exception."
+      - "Rẽ nhánh theo `stop_reason` trước khi đọc `content`, và coi `refusal` là kết thúc cho yêu cầu đó."
+      - "Retry yêu cầu bị từ chối trong vòng lặp giống cách agent retry một lệnh gọi tool thất bại."
+      - "Bật server-side fallback để các yêu cầu bị từ chối được tự động định tuyến lại theo loại từ chối."
+      - "Phân tích `stop_details.explanation` để chọn prompt diễn đạt lại nào sẽ gửi ở lần retry tiếp theo."
+    correct: [B, D]
+    explanation: "Một lần từ chối trả về như một HTTP 200 bình thường, nên vòng lặp phải kiểm tra `stop_reason` trước khi đụng tới `content` và coi `refusal` là kết thúc của yêu cầu đó. Trên Claude API, cách đơn giản nhất để vẫn có câu trả lời là server-side fallback (`fallbacks=\"default\"`): API sẽ thử lại yêu cầu bị từ chối trên model mà Anthropic khuyến nghị cho loại từ chối đó, thay vì ứng dụng chỉ ghi log."
+    why_not:
+      A: "Không có exception nào được ném ra: lần từ chối đến dưới dạng response HTTP 200, nên trình xử lý exception không bao giờ chạy."
+      C: "`refusal` là stop reason kết thúc cho yêu cầu đó, không phải lỗi tool có thể retry."
+    source: "1.1"
+    verified: "2026-11-18"
+  - id: "d1-004"
+    task: "1.1"
+    scenario: 3
+    stem: "Một agent nghiên cứu dùng tool `web_search` phía server. Với các truy vấn dài, response trả về `stop_reason: \"pause_turn\"`, và vòng lặp phía client, vốn chỉ tiếp tục khi gặp `tool_use`, trình bày các phát hiện dở dang như câu trả lời cuối cùng. Vòng lặp nên làm gì với response `pause_turn`?"
+    options:
+      - "Coi nó như `end_turn` và trình bày phần text thu thập được đến lúc đó làm câu trả lời cuối."
+      - "Tăng `max_tokens` và gửi lại yêu cầu gốc để lần tìm kiếm hoàn tất trong một response."
+      - "Chạy tìm kiếm trên client và gửi kết quả về trong một khối `tool_result`."
+      - "Gửi response ngược lại cho API để vòng lặp tool phía server có thể tiếp tục công việc."
+    correct: [D]
+    explanation: "`pause_turn` nghĩa là một vòng lặp tool phía server như `web_search` đã chạm giới hạn số lần lặp nội bộ; công việc chưa xong. Hành động được tài liệu hóa là gửi response ngược lại để nó tiếp tục."
+    why_not:
+      B: "Tăng giới hạn là cách xử lý cho `max_tokens`, một stop reason khác; `pause_turn` được giải quyết bằng cách gửi response ngược lại."
+      C: "`web_search` chạy trên server, nên không có lệnh gọi tool phía client nào để trả lời bằng `tool_result`."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-005"
+    task: "1.1"
+    scenario: 3
+    stem: "Vòng lặp của một coordinator nghiên cứu luôn dừng sau tám lần lặp. Báo cáo của nó thường không đầy đủ, và một kỹ sư đề xuất nâng giới hạn lên hai mươi. Thiết kế nào tốt hơn?"
+    options:
+      - "Nâng giới hạn lên hai mươi để hầu hết tác vụ hoàn tất trước khi chạm giới hạn."
+      - "Để `stop_reason` điều khiển vòng lặp, chỉ giữ một giới hạn rộng rãi làm lưới an toàn."
+      - "Dừng khi câu trả lời của Claude nói rằng nghiên cứu đã xong, giữ giới hạn làm phương án dự phòng."
+      - "Dừng ngay khi một response chứa khối text tóm tắt các phát hiện."
+    correct: [B]
+    explanation: "Giới hạn số lần lặp là lưới an toàn thì ổn nhưng sai nếu dùng làm cơ chế dừng chính. `stop_reason` điều khiển vòng lặp: tiếp tục khi `tool_use`, kết thúc khi `end_turn`. Nâng giới hạn chỉ dời điểm cắt tùy ý đi chỗ khác."
+    why_not:
+      C: "Phân tích ngôn ngữ tự nhiên để kết thúc vòng lặp là anti-pattern; Claude báo hiệu đã xong qua `stop_reason`, không phải qua cách diễn đạt."
+      D: "Một response có thể chứa đồng thời khối text và khối `tool_use`, nên khối text không phải tín hiệu hoàn tất."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-006"
+    task: "1.1"
+    scenario: 4
+    stem: "Một nhóm platform đang xây một trợ lý nội bộ lặp trên ba hàm Python mà họ đã viết: tra cứu ticket, lịch on-call và tìm runbook. Họ muốn viết ít code vòng lặp nhất có thể, không cần bước phê duyệt, và sẽ host nó trong service riêng, không có sandbox hay tool file tích hợp. Cách tiếp cận nào phù hợp?"
+    options:
+      - "Vòng lặp thủ công trên `client.messages.create`, vì chỉ vòng lặp tự viết mới gọi được các hàm riêng của nhóm."
+      - "Claude Agent SDK, vì nó cung cấp vòng lặp và có thể nhận custom tool bên cạnh tool của chính nó."
+      - "Tool Runner, vì SDK thông thường chạy vòng lặp trên các hàm riêng của nhóm thay họ."
+      - "Managed Agents, vì Anthropic cung cấp vòng lặp và dựng sandbox cho mỗi session."
+    correct: [C]
+    explanation: "Tool Runner đi kèm trong Anthropic SDK thông thường và chạy vòng lặp agentic trên các tool bạn định nghĩa, không có tool tích hợp hay sandbox, và bạn tự host. Điều đó khớp với một trợ lý tự host nhỏ không cần bước phê duyệt."
+    why_not:
+      B: "Agent SDK là Claude Code đóng gói thành thư viện, mang theo harness cùng các tool file và shell tích hợp, đúng thứ mà nhóm nói rõ là không muốn."
+      D: "Managed Agents thêm hạ tầng do Anthropic vận hành với sandbox cho mỗi session; nhóm không muốn sandbox và tự host trợ lý trong service của mình."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-007"
+    task: "1.1"
+    scenario: 5
+    stem: "Một nhóm platform đang chọn harness cho một CI agent, và hai kỹ sư cứ nhầm Tool Runner với Claude Agent SDK. Hai phát biểu nào là chính xác? Chọn hai."
+    options:
+      - "Tool Runner đi kèm trong Anthropic SDK thông thường và chỉ lặp trên các tool bạn định nghĩa."
+      - "Claude Agent SDK là Tool Runner kèm một sandbox được host do Anthropic vận hành cho bạn."
+      - "Cả hai đều cung cấp vòng lặp nhưng không cung cấp phần triển khai, nên nhóm tự host cái nào mình chọn."
+      - "Chỉ Claude Agent SDK mới cho phép model quyết định gọi tool nào tiếp theo và khi nào dừng."
+      - "Tool Runner cung cấp các tool Read, Edit và Bash tích hợp mà agent có thể dùng trên repo."
+    correct: [A, C]
+    explanation: "Tool Runner nằm trong SDK `anthropic` thông thường và lặp trên các hàm tool của riêng bạn, không có tool tích hợp, filesystem hay sandbox. Tool Runner và Agent SDK đều chỉ cung cấp harness, nên bạn tự host cái nào cũng vậy; Managed Agents mới là lựa chọn bổ sung phần triển khai."
+    why_not:
+      B: "Agent SDK là Claude Code đóng gói thành thư viện, và bạn tự host nó; vòng lặp được quản lý kèm sandbox là mô tả của Managed Agents."
+      D: "Ở mọi cách tiếp cận, model đều quyết định gọi tool nào và khi nào dừng; các lựa chọn khác nhau ở chỗ ai cung cấp harness và phần triển khai."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-008"
+    task: "1.1"
+    scenario: 1
+    stem: "Một nhóm hỗ trợ muốn mọi ticket đến được gắn một trong tám danh mục cố định trước khi vào hàng đợi. Các bước không bao giờ thay đổi, và một kỹ sư đề xuất một agent coordinator với một subagent cho mỗi danh mục. Kiến trúc sư nên khuyến nghị gì?"
+    options:
+      - "Một lệnh gọi model duy nhất cho mỗi ticket, vì tác vụ này dự đoán được chứ không mở."
+      - "Thiết kế coordinator, vì một subagent chuyên biệt cho mỗi danh mục giúp tăng độ chính xác."
+      - "Một session Managed Agents cho mỗi ticket, để Anthropic host vòng lặp và sandbox."
+      - "Một vòng lặp agentic với một tool cho mỗi danh mục, giới hạn một lần lặp để kiểm soát chi phí."
+    correct: [A]
+    explanation: "Hãy giữ ở tầng đơn giản nhất mà vẫn hiệu quả: một lệnh gọi đơn hoặc một workflow do code điều khiển xử lý được hầu hết tác vụ. Agent chỉ đáng đánh đổi độ trễ và chi phí khi tác vụ thực sự mở và do model điều khiển, còn gắn nhãn danh mục cố định thì không phải vậy."
+    why_not:
+      B: "Không có gì ở đây là mở; một coordinator với tám subagent thêm độ trễ và chi phí mà giá trị của tác vụ không biện minh được."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-009"
+    task: "1.1"
+    scenario: 3
+    stem: "Một hệ thống nghiên cứu chạy trên Managed Agents với multi-agent workflow. Tool `append_citation` của nó đôi khi ghi hai bản của cùng một trích dẫn vào báo cáo dùng chung, vì một lượt chạy workflow thỉnh thoảng tạo hai thread cho cùng một phần việc. Anthropic khuyến nghị gì?"
+    options:
+      - "Đặt `inline_agents` thành disabled để chỉ các agent định nghĩa sẵn mới nhận được việc nghiên cứu."
+      - "Để agent chính quét báo cáo tìm các trích dẫn lặp trước khi kết thúc lượt chạy."
+      - "Dặn mọi agent trong system prompt không bao giờ gọi `append_citation` quá một lần."
+      - "Làm cho `append_citation` an toàn khi gọi hai lần, ví dụ bằng cách bỏ qua các trích dẫn đã có."
+    correct: [D]
+    explanation: "Một lượt chạy workflow có thể tạo nhiều hơn một thread cho cùng một phần việc, nên hướng dẫn của Anthropic là làm cho các tool mà agent gọi an toàn khi gọi hai lần. Một tool chịu được lệnh gọi lặp sẽ loại bỏ trùng lặp dù có bao nhiêu thread đến được nó."
+    why_not:
+      A: "Tắt inline agent chỉ giới hạn agent nào được chạy; một lượt chạy vẫn có thể khởi động hai thread cho cùng một việc với các agent định nghĩa sẵn."
+      C: "Chỉ dẫn trong prompt chỉ là nỗ lực tối đa, và một agent không thấy được thread song song đã làm gì; bản thân tool phải chịu được lệnh gọi thứ hai."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-010"
+    task: "1.1"
+    scenario: 1
+    stem: "Một bot hỗ trợ nguyên mẫu trên Managed Agents tạo một agent hoàn toàn mới ở đầu mỗi cuộc hội thoại với khách hàng, rồi tạo một session trên đó. Tài khoản giờ chứa hàng nghìn agent gần như giống hệt nhau, và không ai biết một cuộc hội thoại trước đây đã dùng prompt nào. Cách khắc phục đúng là gì?"
+    options:
+      - "Xóa mỗi agent ngay khi session của nó kết thúc, để tài khoản chỉ chứa các agent đang hoạt động."
+      - "Tạo agent một lần, có đánh phiên bản, và bắt đầu một session cho mỗi cuộc hội thoại từ ID của nó."
+      - "Chuyển model, system prompt và tool sang từng session, để một agent phục vụ mọi cuộc chat."
+      - "Giữ một session sống lâu cho mọi khách hàng, để bot chỉ cần một agent và một session."
+    correct: [B]
+    explanation: "Luồng của Managed Agents là một agent, được tạo một lần, có phiên bản và được lưu bền, rồi một session cho mỗi lượt chạy tham chiếu nó bằng ID (có thể ghim vào một phiên bản), nhờ đó mỗi cuộc hội thoại truy được về cấu hình nó đã chạy. Mô tả agent trong các file của repository và chạy `ant apply` giúp các lượt chạy sau cập nhật cùng một agent thay vì tạo mới."
+    why_not:
+      C: "Session override dành cho thay đổi một lần như thử một model trong một session; bắt mọi session override agent khiến cấu hình thật nằm trong code ứng dụng, ngoài lịch sử phiên bản của agent."
+      D: "Luồng đúng là một session cho mỗi lượt chạy, mỗi session có workspace container riêng; một session dùng chung sẽ dồn công việc của mọi khách hàng vào một chỗ."
+    source: "1.1"
+    verified: "2026-11-18"
+
+  - id: "d1-011"
+    task: "1.2"
+    scenario: 3
+    stem: "Một coordinator nghiên cứu sắp giao việc \"việc áp dụng năng lượng tái tạo trên khắp châu Âu\". Ở những lượt chạy trước với các chủ đề rộng, nó chỉ liệt kê các chủ đề con nảy ra đầu tiên, nên cả mảng không bao giờ được nghiên cứu. Nó nên làm gì trước khi giao việc?"
+    options:
+      - "Vạch ra toàn bộ phạm vi của chủ đề, rồi đối chiếu danh sách subtask dự kiến với bản đồ đó."
+      - "Yêu cầu mỗi search subagent trả về nhiều kết quả hơn, để các nguồn rộng hơn đến được bước tổng hợp."
+      - "Bảo synthesis subagent tự bổ sung các mảng còn thiếu từ kiến thức của nó."
+      - "Cho các search subagent nhắn tin trực tiếp cho nhau để cùng phát hiện khoảng trống."
+    correct: [A]
+    explanation: "Cả mảng không được nghiên cứu vì việc phân rã quá hẹp, nên không subagent nào từng được hỏi về chúng. Cách khắc phục là phân rã ban đầu rộng hơn, kèm một bước kiểm tra độ phủ rõ ràng trước khi giao bất kỳ việc nào."
+    why_not:
+      B: "Nhiều kết quả hơn cho mỗi subtask không thể chạm tới những mảng chưa bao giờ được biến thành subtask."
+      D: "Hub-and-spoke định tuyến giao tiếp qua coordinator, bên sở hữu việc phân rã; các subagent so sánh ghi chú với nhau không thể phủ những mảng mà không ai trong số họ được giao."
+    source: "1.2"
+    verified: "2026-11-18"
+
+  - id: "d1-012"
+    task: "1.2"
+    scenario: 3
+    stem: "Trong một hệ thống nghiên cứu hub-and-spoke, analysis subagent thường cần thêm nguồn giữa chừng. Để giảm độ trễ, một kỹ sư đề xuất cho nó gọi trực tiếp search subagent. Kiến trúc sư nên khuyến nghị gì?"
+    options:
+      - "Cho phép gọi trực tiếp, nhưng ghi log để coordinator có thể kiểm toán các lượt trao đổi sau đó."
+      - "Đưa cho cả hai subagent toàn bộ lịch sử của coordinator để chúng tự phối hợp."
+      - "Để analysis subagent báo khoảng trống cho coordinator, coordinator quyết định có tìm kiếm thêm không."
+      - "Cho cả hai subagent dùng chung một file nháp mà mỗi bên đọc trước khi bắt đầu bất kỳ việc gì."
+    correct: [C]
+    explanation: "Thiết kế hub-and-spoke định tuyến mọi giao tiếp giữa các subagent qua coordinator thay vì để các subagent nói chuyện trực tiếp với nhau. Gửi khoảng trống về coordinator giữ việc giao việc, xử lý lỗi và đánh giá chất lượng ở một nơi."
+    why_not:
+      A: "Ghi log không thay đổi topology: các subagent vẫn nói chuyện trực tiếp, bỏ qua coordinator vốn phải định tuyến mọi lượt trao đổi."
+      B: "Subagent có context cô lập theo thiết kế; đưa lịch sử của coordinator cho chúng không tạo kênh nào giữa chúng và vẫn không giải quyết việc định tuyến."
+    source: "1.2"
+    verified: "2026-11-18"
+
+  - id: "d1-013"
+    task: "1.2"
+    scenario: 4
+    stem: "Coordinator của một trợ lý năng suất cho developer gửi mọi câu hỏi, kể cả \"`parse_config` trả về gì?\", qua một code-search subagent, một documentation-analysis subagent và một synthesis subagent. Các câu trả lời đơn giản mất một phút và tốn kém hơn nhiều so với mức cần thiết. Thay đổi nào khắc phục việc này?"
+    options:
+      - "Chạy ba subagent song song để toàn bộ pipeline hoàn tất nhanh hơn với mọi câu hỏi."
+      - "Thay coordinator bằng một chuỗi prompt cố định để các bước luôn chạy theo cùng một thứ tự."
+      - "Cache đầu ra gần nhất của mỗi subagent để các câu hỏi lặp lại có thể bỏ qua pipeline lần sau."
+      - "Để coordinator đánh giá mỗi truy vấn cần gì và chỉ gọi các subagent phù hợp."
+    correct: [D]
+    explanation: "Không phải truy vấn nào cũng cần mọi subagent. Coordinator nên đánh giá truy vấn thực sự cần gì và chỉ gọi các subagent liên quan thay vì định tuyến mọi thứ qua toàn bộ pipeline."
+    why_not:
+      A: "Chạy song song rút ngắn thời gian chờ nhưng vẫn chạy, và trả tiền cho, mọi subagent ở những câu hỏi chỉ cần một."
+      B: "Một chuỗi cố định vẫn chạy mọi bước cho mọi câu hỏi; sự lãng phí đến từ việc không chọn các bước mà truy vấn cần."
+    source: "1.2"
+    verified: "2026-11-18"
+
+  - id: "d1-014"
+    task: "1.2"
+    scenario: 3
+    stem: "Bản tổng hợp vòng đầu của một coordinator nghiên cứu phủ ba trong năm chủ đề con trong kế hoạch, và một search subagent đã thất bại do timeout. Hai hành động nào là việc của coordinator ở đây? Chọn hai."
+    options:
+      - "Yêu cầu synthesis subagent liên hệ search subagent đã thất bại để lấy kết quả một phần của nó."
+      - "Chạy lại toàn bộ pipeline từ đầu để mọi chủ đề con có một vòng nghiên cứu đầu mới."
+      - "Đánh giá bản tổng hợp so với kế hoạch và gửi các tìm kiếm có mục tiêu cho các chủ đề con còn thiếu."
+      - "Trả bản tổng hợp làm kết quả cuối, vì việc của coordinator kết thúc khi mọi subagent đã báo cáo."
+      - "Tự xử lý subagent thất bại, quyết định retry hay báo khoảng trống."
+    correct: [C, E]
+    explanation: "Coordinator xử lý lỗi do subagent thất bại và đánh giá chất lượng bản tổng hợp, giao lại việc khi có khoảng trống. Vòng tinh chỉnh chạy vòng hai có mục tiêu cho các khoảng trống, rồi tổng hợp lần cuối."
+    why_not:
+      A: "Trong hub-and-spoke, coordinator định tuyến mọi giao tiếp giữa các subagent thay vì để chúng liên hệ nhau."
+      B: "Vòng tinh chỉnh nhắm vào các khoảng trống đã xác định; lặp lại cả vòng đầu là làm lại công việc đã thành công."
+    source: "1.2"
+    verified: "2026-11-18"
+
+  - id: "d1-015"
+    task: "1.2"
+    scenario: 2
+    stem: "Đầu một session Claude Code, developer và Claude thống nhất giữ cách xử lý lỗi dựa trên `Result` hiện có của module. Sau đó Claude khởi tạo một subagent mới để refactor module, và patch của subagent ném exception khắp nơi. Nguyên nhân khả dĩ nhất là gì?"
+    options:
+      - "Subagent chạy ở mức effort thấp hơn session chính, nên nó bỏ qua các quyết định trước đó."
+      - "Subagent không kế thừa cuộc hội thoại chính, và quyết định đó không được đưa vào prompt của nó."
+      - "Context của subagent đã bị compact trước khi nó bắt đầu, làm mất quyết định trước đó."
+      - "Subagent được khởi tạo bằng `Agent` thay vì `Task`, tool truyền lịch sử đi cùng."
+    correct: [B]
+    explanation: "Subagent có context cô lập: chúng không kế thừa lịch sử hội thoại của coordinator và chỉ bắt đầu với những gì prompt của chúng cung cấp. Một quyết định mà subagent phải tuân theo, như quy ước xử lý lỗi này, phải được truyền đi một cách tường minh."
+    why_not:
+      A: "Effort thay đổi mức độ subagent suy luận, không phải nó biết gì; không mức effort nào cho nó một cuộc hội thoại mà nó chưa từng nhận."
+      D: "`Task` chỉ là tên cũ của cùng tool `Agent`; cả hai đều không truyền lịch sử hội thoại cho subagent mới."
+    source: "1.2"
+    verified: "2026-11-18"
+
+  - id: "d1-016"
+    task: "1.2"
+    scenario: 6
+    stem: "Một coordinator chia hợp đồng cung ứng 200 trang thành các phần, gửi từng phần cho một extraction subagent, rồi gộp kết quả. Trong bản ghi đã gộp, các trường từ hai phần bị thiếu vì các subagent đó trả về đầu ra một phần. Coordinator nên làm gì trước khi chốt?"
+    options:
+      - "Cho các subagent khác đọc các phần dở dang và điền các trường còn thiếu."
+      - "Chốt bản ghi ngay và để bước validation phía sau gắn cờ các trường thiếu."
+      - "Kiểm tra bản gộp so với các trường kỳ vọng và giao lại hai phần đó."
+      - "Chạy lại mọi extraction subagent trên toàn bộ hợp đồng để mỗi cái thấy toàn văn."
+    correct: [C]
+    explanation: "Coordinator tổng hợp kết quả, đánh giá chúng, và giao lại nơi có khoảng trống trước khi tổng hợp cuối. Một vòng hai có mục tiêu trên hai phần chưa đầy đủ lấp được khoảng trống mà không làm lại phần đã thành công."
+    why_not:
+      A: "Trong hub-and-spoke, coordinator định tuyến mọi công việc giữa các subagent, và mỗi subagent chỉ có context mà prompt của nó cung cấp."
+      D: "Chạy lại mọi thứ bỏ phí các phần đã trả về đầy đủ; tinh chỉnh chỉ nhắm vào các khoảng trống."
+    source: "1.2"
+    verified: "2026-11-18"
+
+  - id: "d1-017"
+    task: "1.3"
+    scenario: 3
+    stem: "Một coordinator nghiên cứu cần bốn lượt tìm tài liệu độc lập. Các subagent của nó chạy ở foreground: nó phát một lệnh gọi `Agent`, chờ kết quả, rồi phát lệnh tiếp theo ở lượt sau, nên công việc mất gấp bốn lần một lượt tìm kiếm. Nó nên khởi tạo các subagent như thế nào?"
+    options:
+      - "Phát cả bốn lệnh gọi tool `Agent` cùng nhau trong một response của coordinator."
+      - "Phát bốn lệnh gọi `Agent` trong bốn lượt coordinator liên tiếp nhanh."
+      - "Nâng giới hạn subagent đồng thời để các lượt riêng rẽ chồng lấn về thời gian."
+      - "Khởi tạo một subagent mà đến lượt nó khởi tạo ba subagent còn lại làm con của nó."
+    correct: [A]
+    explanation: "Subagent chạy song song khi coordinator phát nhiều lệnh gọi tool `Agent` trong một response duy nhất. Các lệnh gọi foreground trải ra nhiều lượt riêng sẽ chạy lần lượt."
+    why_not:
+      B: "Một lệnh gọi `Agent` foreground chặn cho đến khi subagent báo cáo, nên các lệnh gọi trải qua nhiều lượt riêng vẫn chạy lần lượt, dù các lượt đến nhanh đến đâu."
+      C: "Giới hạn này quy định bao nhiêu subagent được chạy cùng lúc; nó không làm các lệnh gọi foreground phát ở các lượt riêng chạy cùng nhau."
+    source: "1.3"
+    verified: "2026-11-18"
+
+  - id: "d1-018"
+    task: "1.3"
+    scenario: 4
+    stem: "Một nhóm xây dựng công cụ hỗ trợ code review trên Claude Agent SDK với hai `AgentDefinition` có description chỉ là \"Reviewer\" và \"Tester\". Khi được yêu cầu \"kiểm tra module auth trước khi release\", Claude không bao giờ giao việc và tự làm hết. Cách khắc phục khả dĩ nhất là gì?"
+    options:
+      - "Thêm `Agent` vào `allowed_tools`, vì tool không có trong danh sách đó thì Claude không dùng được."
+      - "Viết lại mỗi `description` để nêu khi nào subagent đó áp dụng, ví dụ sau khi thay đổi code."
+      - "Chuyển `description` của mỗi subagent vào `prompt` của nó để coordinator đọc khi khởi tạo."
+      - "Đổi tên tool thành `Task`, vì SDK chỉ đăng ký các định nghĩa dưới tên cũ hơn."
+    correct: [B]
+    explanation: "Claude quyết định khi nào giao việc dựa trên `description` của từng subagent, nên các description chỉ một từ không cho nó gì để đối chiếu với tác vụ; description rõ ràng, cụ thể (hoặc nêu tên subagent trong prompt) sẽ khắc phục được."
+    why_not:
+      A: "`allowed_tools` chỉ phê duyệt trước các tool nó liệt kê; tool không có trong danh sách vẫn dùng được, và các lệnh gọi `Agent` không cần phê duyệt ở chế độ `default`."
+      D: "`Task` là tên cũ của cùng cơ chế; tài liệu Claude Code và Agent SDK hiện tại dùng `Agent`."
+    source: "1.3"
+    verified: "2026-11-18"
+
+  - id: "d1-019"
+    task: "1.3"
+    scenario: 3
+    stem: "Các search subagent trả về phát hiện của chúng dưới dạng đoạn văn xuôi. Synthesis subagent không phân biệt được tuyên bố nào đến từ nguồn nào, nên không thể cân nhắc một bài blog so với một bài báo được bình duyệt. Thay vào đó các search subagent nên trả về gì?"
+    options:
+      - "Cùng đoạn văn xuôi đó, kèm một danh mục tài liệu tham khảo của mọi nguồn được trích dẫn ở cuối."
+      - "Toàn bộ transcript tool của chúng, để synthesis subagent tự truy vết từng tuyên bố."
+      - "Một bản tóm tắt văn xuôi ngắn hơn chỉ trích dẫn những nguồn mà subagent cho là đáng tin."
+      - "Các phát hiện có cấu trúc ghép mỗi tuyên bố với bằng chứng, nguồn, tiêu đề và ngày của nó."
+    correct: [D]
+    explanation: "Tách nội dung khỏi metadata, với mỗi tuyên bố mang theo bằng chứng, URL nguồn, tên tài liệu và ngày xuất bản, giữ được việc ghi nhận nguồn và cho phép agent nhận đánh giá chất lượng nguồn."
+    why_not:
+      A: "Danh mục tham khảo liệt kê các nguồn nhưng mất thông tin tuyên bố nào đến từ nguồn nào, nên việc ghi nhận nguồn vẫn mất."
+      C: "Lọc trong search subagent che giấu metadata mà bước tổng hợp cần để tự đánh giá chất lượng nguồn."
+    source: "1.3"
+    verified: "2026-11-18"
+
+  - id: "d1-020"
+    task: "1.3"
+    scenario: 2
+    stem: "Sau một session Claude Code dài đã xây dựng bức tranh chi tiết về một module thanh toán, developer muốn Claude thử song song hai hướng refactor khác nhau, mỗi hướng bắt đầu từ mọi thứ session đã thiết lập, và chỉ mang về kết quả của từng hướng, với chi phí rẻ nhất có thể. Cách giao việc nào phù hợp?"
+    options:
+      - "Hai subagent mới, mỗi cái được đưa một bản tóm tắt viết tay về những gì session đã thiết lập."
+      - "Hai subagent mới với prompt ngắn, vì chúng nhận được lịch sử của session."
+      - "Hai fork, kế thừa toàn bộ cuộc hội thoại và tái dùng prompt cache của parent."
+      - "Chạy `/branch` hai lần, để session chuyển vào cả hai bản sao cùng lúc."
+    correct: [C]
+    explanation: "Một fork kế thừa toàn bộ cuộc hội thoại, system prompt, tool và model, và dùng chung prompt cache của parent, nên rẻ hơn subagent mới; chỉ kết quả cuối của nó được trả về. Các nhánh phân kỳ từ một nền chung chính là mục đích của fork."
+    why_not:
+      A: "Cách này có thể chạy được, nhưng mỗi subagent mới bắt đầu với cache nguội và chỉ có những gì vừa trong bản tóm tắt, nên tốn hơn và có thể mất context."
+      D: "`/branch` chuyển bạn vào một bản sao của cuộc hội thoại để tự thử một hướng; nó không chạy hai nhánh song song và trả kết quả của chúng."
+    source: "1.3"
+    verified: "2026-11-18"
+
+  - id: "d1-021"
+    task: "1.3"
+    scenario: 4
+    stem: "Một nhóm xây dashboard trên Claude Agent SDK hiển thị tiến độ của từng lượt chạy subagent trong panel riêng, và muốn coordinator chỉ có thể khởi tạo các subagent `reviewer` và `tester` của nó. Hai lựa chọn thiết kế nào là đúng? Chọn hai."
+    options:
+      - "Gán mỗi message được stream cho lượt chạy subagent của nó qua trường `parent_tool_use_id`."
+      - "Gán mỗi message bằng cách khớp tên subagent ở bất kỳ chỗ nào nó xuất hiện trong text."
+      - "Để `Agent` không bị hạn chế và liệt kê hai loại được phép trong system prompt của coordinator."
+      - "Liệt kê `Agent(reviewer, tester)` trong `tools` của coordinator agent, để nó chỉ khởi tạo được hai loại đó."
+      - "Liệt kê `reviewer` và `tester` trong `tools` của chính mỗi subagent để coordinator kế thừa giới hạn."
+    correct: [A, D]
+    explanation: "Các message phát ra bên trong context của một subagent mang `parent_tool_use_id`, gán chúng cho đúng lượt thực thi subagent. Quyền truy cập tool `Agent` có thể được thu hẹp về các loại subagent cụ thể bằng dạng `Agent(worker, researcher)`. Danh sách loại áp dụng khi coordinator chạy như agent main-thread (tùy chọn `agent` của TypeScript Agent SDK, hoặc `claude --agent`); bên trong một định nghĩa subagent thì danh sách loại bị bỏ qua, và nếu là một mục trong `allowed_tools` thì nó chỉ phê duyệt trước các lệnh gọi."
+    why_not:
+      B: "Khớp tên trong text tự do là cách phân tích mong manh; SDK đã gắn thẻ mỗi message bằng `parent_tool_use_id`."
+      C: "Danh sách trong system prompt chỉ là nỗ lực tối đa; thu hẹp chính tool `Agent` mới giới hạn được loại nào có thể được khởi tạo."
+    source: "1.3"
+    verified: "2026-11-18"
+
+  - id: "d1-022"
+    task: "1.3"
+    scenario: 5
+    stem: "Một CI coordinator review thay đổi 60 file khởi tạo một review subagent cho mỗi file. Sau khi 20 cái bắt đầu, các lệnh gọi `Agent` còn lại thất bại với `Concurrent subagent limit reached`. Nhóm nên thay đổi gì?"
+    options:
+      - "Để coordinator retry mỗi lần khởi tạo thất bại trong một vòng lặp cho đến khi lệnh gọi `Agent` thành công."
+      - "Khởi tạo các review theo từng đợt tối đa 20, hoặc nâng `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`."
+      - "Để mỗi người trong 20 reviewer đầu khởi tạo các reviewer file còn lại làm con của chính nó."
+      - "Đưa cả 60 file vào prompt của một subagent, để việc review chỉ cần một lần khởi tạo."
+    correct: [B]
+    explanation: "Giới hạn đếm số subagent đang chạy cùng lúc, không phải tổng số đã khởi tạo trong một session: khi 20 cái đang chạy, một lệnh gọi `Agent` nữa sẽ thất bại, và việc khởi tạo hoạt động lại khi số đếm xuống dưới giới hạn. Phân tán theo từng đợt vừa với giới hạn, hoặc nâng `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, sẽ khắc phục được."
+    why_not:
+      A: "Lỗi này bảo Claude đừng retry; khi 20 subagent vẫn đang chạy, retry ngay sẽ chạm cùng giới hạn."
+      D: "Một subagent review cả 60 file đưa lại tình trạng loãng sự chú ý trong một lượt, với các phát hiện mỏng hơn và kém nhất quán hơn ở các file sau."
+    source: "1.3"
+    verified: "2026-11-18"
+
+  - id: "d1-023"
+    task: "1.4"
+    scenario: 6
+    stem: "Một extraction agent không được gọi `load_to_warehouse` cho đến khi `validate_batch` đã pass cho lô đó. PreToolUse hook của nhóm phát hiện đúng việc thiếu validation, rồi in cảnh báo và thoát với mã 1, nhưng các lần load vẫn đi qua. Hook nên phản hồi thế nào khi thiếu validation?"
+    options:
+      - "Tiếp tục thoát với mã 1, nhưng ghi toàn bộ báo cáo validation ra stderr để giải thích lỗi."
+      - "Trả về `permissionDecision: \"allow\"` kèm `additionalContext` cảnh báo lô chưa được validate."
+      - "In cảnh báo ra stdout và thoát với mã 0, để log chạy ghi lại việc validation bị bỏ qua."
+      - "Trả về `permissionDecision: \"deny\"` kèm lý do và `additionalContext` nêu tên bước còn thiếu."
+    correct: [D]
+    explanation: "Mã thoát 1 với cảnh báo dạng text thường là lỗi không chặn, nên tool vẫn chạy. Quyết định `deny` chặn lệnh gọi, `permissionDecisionReason` cho Claude biết lý do, và `additionalContext` chỉ cho nó bước đã bỏ qua, để nó có thể chạy `validate_batch` rồi thử lại."
+    why_not:
+      A: "Thông báo text thường với mã thoát 1 là lỗi không chặn: lần load vẫn đi tiếp dù báo cáo chi tiết đến đâu."
+      B: "`allow` cho phép lần load chạy; context bổ sung chỉ đến Claude sau khi quy tắc đã bị phá vỡ."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-024"
+    task: "1.4"
+    scenario: 1
+    stem: "Những người thiết kế một agent hỗ trợ liệt kê nhiều quy tắc cho nó. Hai quy tắc nào nên được thực thi theo cách lập trình bằng hook thay vì qua chỉ dẫn trong prompt? Chọn hai."
+    options:
+      - "Gọi khách hàng bằng tên riêng bất cứ khi nào tài khoản có tên."
+      - "Không bao giờ hoàn tiền lớn hơn số tiền gốc của đơn hàng."
+      - "Giữ mỗi phản hồi dưới khoảng 150 từ trừ khi khách hàng yêu cầu chi tiết."
+      - "Gợi ý một bài viết trong trung tâm trợ giúp phù hợp trước khi đóng cuộc hội thoại."
+      - "Không bao giờ đưa số thẻ đầy đủ của khách hàng vào bất cứ thứ gì agent gửi đi."
+    correct: [B, E]
+    explanation: "Thực thi theo cách lập trình dành cho các quy tắc có hậu quả tài chính hoặc an toàn, nơi tỷ lệ thất bại khác không là không chấp nhận được; giới hạn hoàn tiền và lộ số thẻ đều thuộc loại này. Lời chào, độ dài phản hồi và các gợi ý hữu ích chỉ là nỗ lực tối đa, nên chỉ dẫn trong prompt là đủ."
+    source: "1.4"
+    verified: "2026-11-18"
+
+  - id: "d1-025"
+    task: "1.4"
+    scenario: 1
+    stem: "Một agent hỗ trợ chuyển lên cấp trên các tranh chấp thanh toán mà nó không giải quyết được. Các nhân viên tiếp nhận phàn nàn rằng họ bắt đầu mà không biết gì đã xảy ra, vì console của họ không hiển thị cuộc hội thoại AI. Việc chuyển cấp nên bao gồm gì?"
+    options:
+      - "Một bản tóm tắt có cấu trúc: khách hàng, vấn đề, đơn hàng, nguyên nhân gốc, các hành động đã làm, đề xuất."
+      - "Một liên kết đến toàn bộ transcript hội thoại, để nhân viên đọc đầy đủ cuộc trao đổi."
+      - "Chỉ ID của khách hàng, để nhân viên tra tài khoản và dựng lại lịch sử."
+      - "Một ghi chú báo khách hàng rằng nhân viên sẽ liên hệ lại, được sao vào ghi chú nội bộ của case."
+    correct: [A]
+    explanation: "Nhân viên tiếp nhận thường không xem được transcript hội thoại, nên bản bàn giao phải mang một bản tóm tắt có cấu trúc: khách hàng là ai, vấn đề là gì, đã làm gì và đề xuất gì."
+    why_not:
+      B: "Nhân viên thường không có quyền truy cập toàn bộ transcript, đó là lý do bản bàn giao mang một bản tóm tắt có cấu trúc."
+      C: "Chỉ một ID khiến nhân viên phải dựng lại những gì agent đã xác lập, gồm cả các hành động nó đã thực hiện."
+    source: "1.4"
+    verified: "2026-11-18"
+
+  - id: "d1-026"
+    task: "1.4"
+    scenario: 4
+    stem: "Prompt của một agent năng suất cho developer nói \"Không bao giờ chạy database migration trên production.\" Trong 1.000 session thử nghiệm nó chưa từng phá quy tắc, nên nhóm đề xuất phát hành mà không có hook. Kiến trúc sư nên tư vấn gì?"
+    options:
+      - "Phát hành: một nghìn session sạch cho thấy chỉ dẫn đủ tin cậy cho production."
+      - "Phát hành, nhưng lặp lại chỉ dẫn ở cuối prompt để củng cố thêm."
+      - "Vẫn thêm hook: tỷ lệ thất bại của quy tắc trong prompt không bao giờ bằng không, dù test sạch đến đâu."
+      - "Chỉ thêm hook nếu một vi phạm xuất hiện trong log production, vì đến giờ chưa thấy vi phạm nào."
+    correct: [C]
+    explanation: "Thực thi dựa trên prompt mang tính xác suất, với tỷ lệ thất bại khác không, bất kể một lượt test cho thấy gì. Một quy tắc có hậu quả an toàn, như không bao giờ migrate production, cần thực thi theo cách lập trình: một hook chặn lệnh gọi, cấu hình để fail closed."
+    why_not:
+      A: "Một mẫu sạch không làm tỷ lệ thất bại bằng không, và với quy tắc như thế này, chạy đúng hầu hết thời gian là không chấp nhận được."
+      D: "Chờ một vi phạm nghĩa là thiệt hại xảy ra trước; một quy tắc an toàn cần cổng chặn trước lần thất bại đầu tiên."
+    source: "1.4"
+    verified: "2026-11-18"
+
+  - id: "d1-027"
+    task: "1.5"
+    scenario: 5
+    stem: "Một CI pipeline dùng PreToolUse hook kiểu `command` để ngăn Claude sửa các file dưới `infra/`. Sau một lần tổ chức lại repository, đường dẫn script của hook bị sai, và các chỉnh sửa vào `infra/` giờ đi qua mà không bị chặn. Điều gì giải thích việc này, và cách khắc phục là gì?"
+    options:
+      - "Chặn cần mã thoát 1, không phải 2; đổi mã thoát của script và sửa đường dẫn."
+      - "Hook thất bại không chặn theo mặc định; sửa đường dẫn và đặt `onFailure` thành `block`."
+      - "Hook trong `.claude/settings.json` bị bỏ qua trong CI; chuyển nó sang `.claude/settings.local.json`."
+      - "Hook `command` không chặn được chỉnh sửa; thay bằng hook `prompt` quyết định có hoặc không."
+    correct: [B]
+    explanation: "Theo mặc định, một hook không khởi động được, bị timeout, hoặc thoát với mã khác 0 hoặc 2 là lỗi không chặn, nên hành động vẫn đi tiếp. Đặt `onFailure` thành `block` khiến các thất bại như vậy hoạt động như mã thoát 2, nên cổng chặn fail closed."
+    why_not:
+      A: "Mã thoát 2 là mã chặn; mọi lần thoát lỗi khác được coi là lỗi không chặn."
+      D: "Hook `command` chặn bằng mã thoát 2; vấn đề là cách hook thất bại, không phải loại của nó."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-028"
+    task: "1.5"
+    scenario: 6
+    stem: "Một extraction agent lấy dữ liệu đơn hàng từ ba API của nhà cung cấp trả ngày dưới dạng epoch seconds, `MM/DD/YYYY` và ISO 8601. Đầu ra của Claude trộn lẫn các định dạng giữa các bản ghi. Cách khắc phục đáng tin cậy nhất là gì?"
+    options:
+      - "Thêm chỉ dẫn và ví dụ vào prompt yêu cầu Claude chuyển mọi ngày sang ISO 8601."
+      - "Thêm PreToolUse hook viết lại mỗi yêu cầu để các nhà cung cấp trả ngày ISO 8601."
+      - "Thêm hook `PostToolUseFailure` chuyển đổi ngày bất cứ khi nào một lệnh gọi nhà cung cấp trả về."
+      - "Thêm PostToolUse hook chuẩn hóa ngày trong kết quả tool trước khi Claude nhìn thấy."
+    correct: [D]
+    explanation: "PostToolUse hook chặn kết quả tool trước khi Claude xử lý, và chuẩn hóa timestamp cùng định dạng ngày là một trong các công dụng được liệt kê. Khi đó Claude chỉ luôn thấy một định dạng thay vì bị yêu cầu chuyển đổi một cách đáng tin."
+    why_not:
+      A: "Chỉ dẫn trong prompt chỉ là nỗ lực tối đa; hook thực hiện việc chuyển đổi bằng code, nên Claude chỉ luôn thấy một định dạng."
+      C: "`PostToolUseFailure` chỉ chạy khi chính tool gặp lỗi; các kết quả thành công đi qua PostToolUse."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-029"
+    task: "1.5"
+    scenario: 2
+    stem: "Một nhóm muốn có một PreToolUse hook chặn Claude Code sửa các file được sinh tự động, và nó phải áp dụng tự động cho mọi developer clone repository. Hook nên được cấu hình ở đâu?"
+    options:
+      - "Trong `.claude/settings.json`, được commit vào version control cùng dự án."
+      - "Trong `.claude/settings.local.json`, có phạm vi riêng cho dự án cụ thể này."
+      - "Trong `~/.claude/settings.json` của mỗi developer, bao phủ mọi dự án của họ."
+      - "Trong managed policy settings, mà quản trị viên áp dụng trên toàn tổ chức."
+    correct: [A]
+    explanation: "`.claude/settings.json` có phạm vi dự án và được chia sẻ qua version control, nên ai clone repository cũng có hook."
+    why_not:
+      B: "`.claude/settings.local.json` dành cho dự án này trên máy này và được gitignore, nên nó không bao giờ đến các developer khác."
+      D: "Managed policy settings áp dụng trên toàn tổ chức, vượt xa các file sinh tự động của một repository."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-030"
+    task: "1.5"
+    scenario: 2
+    stem: "Skill `commit` của một nhóm nên kiểm tra `cargo fmt` trước khi Claude chạy `git commit`, nhưng chỉ trong các session mà skill đó đã được gọi; nhóm không muốn đặt việc kiểm tra trong settings toàn dự án. Họ nên thực thi nó thế nào?"
+    options:
+      - "Thêm một PreToolUse hook trên `Bash` trong `.claude/settings.json` chạy việc kiểm tra trước mọi lệnh."
+      - "Khai báo hook trong frontmatter `hooks:` của `SKILL.md`, để nó được đăng ký khi skill chạy."
+      - "Thêm một dòng vào phần thân của `SKILL.md` bảo Claude chạy `cargo fmt --check` trước mỗi commit nó thực hiện."
+      - "Thêm một hook `UserPromptSubmit` trong user settings chạy việc kiểm tra khi prompt nhắc đến commit."
+    correct: [B]
+    explanation: "Các hook trong frontmatter `hooks:` của một skill được đăng ký khi skill được gọi và tiếp tục chạy trong phần còn lại của session đó (`once: true` gỡ một hook sau lần chạy thành công đầu tiên), nên việc kiểm tra chỉ áp dụng nơi skill được dùng và nằm ngoài settings toàn dự án."
+    why_not:
+      A: "Cách đó đặt việc kiểm tra vào settings toàn dự án cho mọi lệnh, đúng điều nhóm muốn tránh."
+      C: "Chỉ dẫn trong phần thân skill là thực thi dựa trên prompt, chỉ là nỗ lực tối đa; hook chạy việc kiểm tra bằng code thay vì dựa vào việc Claude nhớ."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-031"
+    task: "1.5"
+    scenario: 1
+    stem: "Một agent hỗ trợ chạy với một quy tắc permission deny khớp `close_account`, cùng một PreToolUse hook trả về `allow` cho nó khi khách hàng đã được xác minh. Với `issue_refund`, một PreToolUse hook trả về `ask` và một hook khác trả về `allow`. Hai kết quả nào xảy ra? Chọn hai."
+    options:
+      - "`close_account` vẫn bị từ chối, vì `allow` của hook không bao giờ ghi đè một quy tắc deny khớp."
+      - "`close_account` chạy với khách hàng đã xác minh, vì quyết định của hook có ưu tiên cao hơn quy tắc permission."
+      - "`issue_refund` chạy, vì một `allow` từ bất kỳ hook nào là đủ để lệnh gọi đi tiếp."
+      - "`issue_refund` bị từ chối, vì các quyết định hook mâu thuẫn luôn được giải quyết bằng cách fail closed."
+      - "`issue_refund` chờ phê duyệt, vì `ask` có ưu tiên hơn `allow` khi các hook bất đồng."
+    correct: [A, E]
+    explanation: "Các quy tắc permission deny và ask được đánh giá bất kể hook trả về gì, nên `allow` của hook không thể ghi đè một quy tắc deny khớp. Khi các PreToolUse hook bất đồng, thứ tự ưu tiên là `deny` rồi `defer` rồi `ask` rồi `allow`, nên lần hoàn tiền chờ phê duyệt."
+    why_not:
+      B: "Các quy tắc permission vẫn được đánh giá bất kể hook trả về gì, nên `allow` của nó không bao giờ ghi đè một quy tắc deny khớp."
+      D: "Các hook bất đồng được giải quyết theo thứ tự ưu tiên, không phải bằng fail closed; giữa `ask` và `allow`, `ask` thắng."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-032"
+    task: "1.5"
+    scenario: 4
+    stem: "Một nhóm platform muốn mọi lệnh gọi tool của các developer agent được ghi lại bởi dịch vụ kiểm toán trung tâm của công ty, dịch vụ này nhận sự kiện qua một endpoint HTTPS. Nhóm không muốn phải duy trì một script cho việc đó. Loại hook nào phù hợp?"
+    options:
+      - "Hook `prompt`, thực hiện một lệnh gọi model trả về quyết định có hoặc không."
+      - "Hook `agent`, chạy một subagent nhiều lượt có quyền truy cập tool ở mỗi lệnh gọi."
+      - "Hook `http`, POST từng sự kiện đến URL endpoint của dịch vụ kiểm toán."
+      - "Hook `mcp_tool`, gọi một tool do một MCP server đã cấu hình cung cấp."
+    correct: [C]
+    explanation: "Hook `http` POST đến một URL endpoint, và ghi log kiểm toán bên ngoài là công dụng điển hình của chúng; không cần script."
+    why_not:
+      D: "`mcp_tool` gọi một tool trên MCP server đã cấu hình; dịch vụ kiểm toán này là một endpoint HTTPS thuần, không phải một MCP tool."
+    source: "1.5"
+    verified: "2026-11-18"
+
+  - id: "d1-033"
+    task: "1.6"
+    scenario: 5
+    stem: "Một CI job đã review các pull request lớn từng file một, và mọi file đều được review với độ sâu nhất quán. Tuy nhiên khi một module đổi tên một trường mà ba module khác vẫn đọc bằng tên cũ, không review nào gắn cờ nó. Nhóm nên thêm gì?"
+    options:
+      - "Các lô theo file lớn hơn, để các file dùng chung một trường có nhiều khả năng rơi vào cùng một review."
+      - "Một lượt theo file thứ hai với prompt nghiêm ngặt hơn, chỉ giữ những gì cả hai lượt cùng gắn cờ."
+      - "Một model có context window lớn hơn, để mỗi review theo file chứa được nhiều text hơn."
+      - "Một lượt cross-file riêng có prompt tập trung vào các interface và luồng dữ liệu giữa các file."
+    correct: [D]
+    explanation: "Các lượt theo file cho độ sâu cục bộ nhất quán nhưng không thấy được các vấn đề trải qua nhiều file. Thiết kế nhiều lượt thêm một lượt tích hợp riêng với prompt riêng để bắt các sai lệch interface, vấn đề luồng dữ liệu và sự không nhất quán giữa các file."
+    why_not:
+      A: "Gom lô chỉ tăng khả năng các file liên quan gặp nhau; không lượt nào được giao nhiệm vụ kiểm tra cách các file tương tác."
+      C: "Mỗi review theo file chỉ thấy một file theo thiết kế; cửa sổ lớn hơn không thêm góc nhìn tích hợp."
+    source: "1.6"
+    verified: "2026-11-18"
+
+  - id: "d1-034"
+    task: "1.6"
+    scenario: 2
+    stem: "Một nhóm dùng Claude Code để review một refactor lớn thêm một lượt tích hợp cross-file riêng sau lượt theo file. Hai phát hiện nào mà lượt tích hợp sẽ bắt được còn lượt theo file nhiều khả năng bỏ sót? Chọn hai."
+    options:
+      - "Lỗi lệch một đơn vị trong vòng lặp phân trang nằm hoàn toàn trong một file tiện ích."
+      - "Một kiểu trả về bị đổi ở một file trong khi caller ở file khác vẫn mong đợi kiểu cũ."
+      - "Đầu vào được validate ở handler nhưng được chuyển tới database bởi một module bỏ qua kiểm tra."
+      - "Một tên biến cục bộ bị viết sai làm hỏng một assertion trong một file unit test duy nhất."
+      - "Một import không dùng còn sót ở đầu một module cấu hình sau lần dọn dẹp gần nhất."
+    correct: [B, C]
+    explanation: "Lượt cross-file xem xét cách các file tương tác, bắt các vấn đề luồng dữ liệu, sai lệch interface và vấn đề nhất quán giữa các file. Các vấn đề nằm gọn trong một file là việc của lượt theo file."
+    source: "1.6"
+    verified: "2026-11-18"
+
+  - id: "d1-035"
+    task: "1.6"
+    scenario: 4
+    stem: "Một developer hỏi trợ lý vì sao dịch vụ checkout chậm kể từ lần deploy tuần trước. Chưa ai biết nguyên nhân nằm ở database, code hay hạ tầng. Cuộc điều tra nên được phân rã thế nào?"
+    options:
+      - "Một cách động: để mỗi phát hiện quyết định bước tiếp theo, nên các subtask xuất hiện khi nguyên nhân thu hẹp dần."
+      - "Như một chuỗi prompt cố định: profile, rồi review truy vấn, rồi báo cáo, tất cả quyết định từ đầu."
+      - "Như một review nhiều lượt: phân tích mọi file trong dịch vụ, rồi chạy một lượt cross-file trên chúng."
+      - "Như một fan-out cố định: một subagent cho mỗi hệ thống con, tất cả được giao việc từ đầu với một checklist."
+    correct: [A]
+    explanation: "Phân rã thích ứng động phù hợp với điều tra mở, nơi các subtask được sinh ra từ những gì mỗi bước tiết lộ. Một chuỗi định sẵn phù hợp với các tác vụ dự đoán được có các bước biết trước, mà tình trạng chậm với nguyên nhân chưa rõ thì không phải vậy."
+    why_not:
+      B: "Prompt chaining dành cho các tác vụ dự đoán được, nhiều khía cạnh; ở đây bước tiếp theo đúng phụ thuộc vào các phát hiện chưa tồn tại."
+    source: "1.6"
+    verified: "2026-11-18"
+
+  - id: "d1-036"
+    task: "1.6"
+    scenario: 6
+    stem: "Một pipeline hóa đơn xử lý mọi tài liệu theo cùng một cách: trích xuất các dòng hàng, kiểm tra chúng cộng lại đúng tổng đã nêu, rồi ghi một bản ghi tóm tắt. Cách phân rã nào phù hợp?"
+    options:
+      - "Phân rã thích ứng động, để model chọn bước tiếp theo của mỗi hóa đơn khi đang chạy."
+      - "Một coordinator với một subagent cho mỗi trường của hóa đơn, mỗi cái trích xuất và kiểm tra giá trị của nó."
+      - "Prompt chaining: một chuỗi bước cố định trong đó đầu ra của mỗi bước nuôi bước kế tiếp."
+      - "Một vòng lặp agentic giữ mọi tool, với model chọn thứ tự mới cho mỗi hóa đơn."
+    correct: [C]
+    explanation: "Prompt chaining phù hợp với các tác vụ dự đoán được, nhiều khía cạnh có các bước biết trước: chuỗi được định sẵn và đầu ra của mỗi bước nuôi bước kế tiếp. Không có gì ở đây là mở, nên cách đơn giản nhất mà vẫn chạy được là cách đúng."
+    why_not:
+      A: "Phân rã thích ứng dành cho điều tra mở nơi các subtask xuất hiện từ các khám phá; các bước này không bao giờ thay đổi."
+    source: "1.6"
+    verified: "2026-11-18"
+
+  - id: "d1-037"
+    task: "1.7"
+    scenario: 2
+    stem: "Một developer có một session Claude Code có tên từ công việc trước. Trong hai tình huống nào họ nên bắt đầu session mới kèm một bản tóm tắt có cấu trúc về các phát hiện trước đó thay vì resume nó? Chọn hai."
+    options:
+      - "Họ đang giữa chừng một cuộc điều tra, và các file mà session đã đọc không thay đổi."
+      - "Họ đang lặp lại trên cùng tính năng mà họ đang xây trong session đó một giờ trước."
+      - "Họ muốn thử cách tiếp cận thứ hai từ cùng điểm mà không đụng đến bản gốc."
+      - "Các dịch vụ mà session đã truy vấn nay đã được khởi động lại với cấu hình mới."
+      - "Session đã đi qua nhiều tác vụ không liên quan và lệch khỏi công việc hôm nay."
+    correct: [D, E]
+    explanation: "Hãy bắt đầu mới khi kết quả tool đã cũ, ví dụ sau khi các dịch vụ khởi động lại, hoặc khi context đã lệch quá xa khỏi tác vụ hiện tại, và truyền một bản tóm tắt có cấu trúc về các phát hiện trước đó. Resume phù hợp với công việc đang tiếp diễn mà kết quả tool vẫn còn hợp lệ."
+    why_not:
+      C: "Trường hợp đó cần `--fork-session`, resume dưới một session ID mới và để nguyên bản gốc trong khi giữ điểm xuất phát chung."
+    source: "1.7"
+    verified: "2026-11-18"
+
+  - id: "d1-038"
+    task: "1.7"
+    scenario: 4
+    stem: "Một developer đang resume một session có tên đã đi được nửa đường trong việc lần theo một lỗi thanh toán. Từ đó họ chuyển `payments/client.py` từ polling sang webhook; không có gì khác thay đổi, và các phát hiện còn lại của session vẫn đúng. Cách tốt nhất để tiếp tục là gì?"
+    options:
+      - "Resume mà không nói gì; Claude sẽ nhận ra file đã sửa vào lần tiếp theo nó đọc."
+      - "Bắt đầu session mới và làm lại toàn bộ việc lần theo, vì mọi thay đổi file đều làm hỏng session."
+      - "Resume với `--fork-session`, vì session ID mới khiến Claude đọc lại mọi file."
+      - "Resume, nói cho Claude biết điều gì đã thay đổi trong file client, và yêu cầu nó kiểm tra lại luồng đó."
+    correct: [D]
+    explanation: "Cuộc điều tra vẫn còn hợp lệ nên resume là đúng, nhưng các kết quả tool trước đó của session phản ánh file cũ. Khi resume sau một thay đổi, hãy nói rõ cho Claude biết điều gì đã thay đổi thay vì giả định nó sẽ tự nhận ra."
+    why_not:
+      A: "Đừng giả định một session được resume sẽ tự nhận ra thay đổi: các kết quả tool trước đó của nó vẫn hiển thị nội dung file cũ."
+      B: "Bắt đầu mới dành cho trường hợp kết quả cũ trên diện rộng hoặc context đã lệch; một thay đổi đã biết có thể đơn giản được giải thích trong session được resume."
+    source: "1.7"
+    verified: "2026-11-18"
+
+  - id: "d1-039"
+    task: "1.7"
+    scenario: 2
+    stem: "Một developer có một session có tên, `orm-migration`, đã lập bản đồ lớp dữ liệu của codebase. Từ shell, họ muốn khám phá một cách migrate dựa trên adapter và một lần viết lại hoàn toàn thành hai session riêng từ cùng điểm đó, trong khi giữ nguyên `orm-migration`. Họ nên chạy gì?"
+    options:
+      - "`claude --resume orm-migration` ở hai terminal, mỗi cái cho một cách tiếp cận."
+      - "`claude --resume orm-migration --fork-session` một lần cho mỗi cách tiếp cận."
+      - "`claude --bg` hai lần, mô tả một cách tiếp cận trong mỗi tác vụ nền mới."
+      - "`claude --teleport` hai lần, kéo session vào hai terminal riêng."
+    correct: [B]
+    explanation: "`--fork-session` resume một session hiện có dưới một session ID mới, nên bản gốc không bị đụng đến và mỗi nhánh khám phá cách tiếp cận của mình mà không làm nhiễm nhánh kia."
+    why_not:
+      A: "`--resume` thường tiếp tục cùng một session, nên cả hai cách tiếp cận sẽ ghi vào `orm-migration` và làm nhiễm lẫn nhau."
+      C: "Một session nền mới bắt đầu mà không có context đã lập bản đồ, mất điểm xuất phát chung."
+    source: "1.7"
+    verified: "2026-11-18"
+
+  - id: "d1-040"
+    task: "1.7"
+    scenario: 2
+    stem: "Trước một chuyến bay dài, một developer muốn Claude Code làm một lần refactor logging của repository kéo dài nhiều giờ, và công việc phải tiếp tục chạy trong khi laptop đóng trong túi. Họ nên bắt đầu nó thế nào?"
+    options:
+      - "Chạy `claude --cloud \"Refactor logging to structured output\"` để bắt đầu nó trong một cloud session."
+      - "Chạy `claude --bg \"Refactor logging to structured output\"` để bắt đầu nó như một background session."
+      - "Bắt đầu trong terminal, rồi chạy `/desktop` để chuyển session sang ứng dụng desktop."
+      - "Chạy `claude --resume logging --fork-session` để công việc tiếp tục dưới một session ID mới."
+    correct: [A]
+    explanation: "Một cloud session chạy trên hạ tầng cloud thay vì trên máy của developer, nên nó tiếp tục chạy sau khi laptop đóng; `claude --cloud \"<task>\"` bắt đầu một session từ terminal. Một background session, hoặc một session được chuyển sang ứng dụng desktop, vẫn chạy trên chính laptop."
+    why_not:
+      B: "Một session `--bg` chạy trên máy của developer dưới một supervisor cục bộ, nên nó tạm dừng khi laptop ngủ và dừng nếu tắt máy."
+      C: "`/desktop` chuyển session sang ứng dụng desktop trên cùng laptop để review diff trực quan; nó vẫn chạy cục bộ."
+    source: "1.7"
+    verified: "2026-11-18"

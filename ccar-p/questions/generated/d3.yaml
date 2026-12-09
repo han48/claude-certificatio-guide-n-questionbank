@@ -1,0 +1,472 @@
+# Generated from ccar-p/guide.md; not from an external question bank.
+domain: 3
+questions:
+  - id: "g-d3-001"
+    stem: "Three product teams need the same internal pricing lookup in Claude Code, a desktop assistant, and a customer-facing agent. Which connection mechanism fits?"
+    options:
+      - "One MCP server exposing the lookup to all three clients and surfaces."
+      - "Three separate direct API integrations, one maintained by each team."
+      - "Agent-to-agent hand-off from each surface to a pricing agent."
+      - "A shared prompt template that each team pastes into its own system prompt."
+    correct: [A]
+    explanation: "When multiple teams and clients need the same capability, the answer is MCP, an open protocol exposing tools to any compliant client."
+    why_not:
+      B: "Three copies triple maintenance for a capability meant to be reused."
+      C: "Agent-to-agent delegation is for distinct responsibility domains, not a shared lookup tool."
+      D: "A prompt template describes logic but cannot expose a tool to multiple clients."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-002"
+    stem: "A single internal application needs to call a shipping-rate service. Latency matters, only this application will ever use it, and the team wants full control. Which mechanism is best?"
+    options:
+      - "An MCP server in front of the service, in case other apps need it."
+      - "A direct API integration from the application to the service."
+      - "An agent-to-agent hand-off to a dedicated shipping agent."
+      - "A Skills package that wraps the shipping rates in a procedure."
+    correct: [B]
+    explanation: "A one-off inside a single product means a direct integration: lowest latency, full control, no reuse need. Wrapping it in a protocol layer adds maintenance without benefit."
+    why_not:
+      A: "A protocol layer on a one-off integration is an anti-pattern."
+      C: "Delegation between autonomous systems adds hops and state for no responsibility split."
+      D: "Skills package procedures; they do not call an external service."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-003"
+    stem: "A bank's fraud-detection system and its customer-dispute system each have their own tools and reasoning. They must operate, scale, and fail independently, yet hand cases to each other. Which mechanism fits?"
+    options:
+      - "A shared MCP server holding all tools from both of the systems."
+      - "A single direct API call from the dispute system into the fraud database."
+      - "Agent-to-agent hand-off between the two systems."
+      - "One combined agent that owns the tools from both of the systems."
+    correct: [C]
+    explanation: "Agent-to-agent hand-off fits distinct responsibility domains that must operate, scale, and fail independently."
+    why_not:
+      A: "Pooling tools in one server couples the two systems' responsibilities."
+      B: "A direct call to a database does not let two reasoning systems stay independent."
+      D: "A combined agent is a mega-agent with a wider blast radius."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-004"
+    stem: "An architect compares a direct call, an MCP server, and an agent hand-off for a time-critical path. Which statement about the trade-offs is accurate?"
+    options:
+      - "Every added hop is free, so latency is not a differentiator among the three."
+      - "Security concerns depend only on the model tier and not on the mechanism."
+      - "Statefulness is irrelevant, since each of the three is stateless by default."
+      - "Every hop adds time, and a direct call is the fastest of the three."
+    correct: [D]
+    explanation: "Weigh latency (every hop adds time; a direct call is fastest), security (who authenticates to what), and statefulness (whether the other side keeps state across calls)."
+    why_not:
+      A: "The guide says every hop adds time."
+      B: "Who authenticates to what is a mechanism-level security question."
+      C: "Whether the other side keeps state is one of the three factors to weigh."
+    source: "3.1 Choosing the connection mechanism"
+
+  - id: "g-d3-005"
+    stem: "An agent ships with 45 tools. Invocation logs show 38 never used, several have near-identical descriptions, and a few grant write access 'just in case.' What should the architect do?"
+    options:
+      - "Remove the unused tools and scope down or merge the overlapping ones."
+      - "Keep all tools but add prompt text telling the model which ones to prefer."
+      - "Upgrade to a larger tier so tool selection works across all 45 tools."
+      - "Add more tools with narrower descriptions so each case has an exact match."
+    correct: [A]
+    explanation: "This is capability bloat. For each connection, decide to remove it, scope it down, or replace it with a context-efficient pattern."
+    why_not:
+      B: "Prompt hints leave the bloat and the write permissions in place."
+      C: "A bigger tier does not remove unnecessary permissions or overlap."
+      D: "Adding tools makes the bloat worse."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-006"
+    stem: "A reporting agent needs customer data to build summaries, but it currently holds read-write access across all tenants. It never changes records. What is the correct least-privilege change?"
+    options:
+      - "Keep the access and rely on the system prompt to forbid any edits."
+      - "Scope the tool down to read-only access for the single tenant in use."
+      - "Remove the data tool and rely on the agent's general knowledge instead."
+      - "Give the agent a shared admin account so it can reach data when needed."
+    correct: [B]
+    explanation: "Scope down: read-only, one resource, one tenant. Permissions should match what the task requires."
+    why_not:
+      A: "A prompt instruction is probabilistic; the permission would still exist."
+      C: "Removing the tool would break the summaries; the task needs the data."
+      D: "A shared admin account widens privileges, the opposite of the goal."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-007"
+    stem: "An internal agent exposes 40 separate tools, one for each endpoint of a ticketing API. Selection accuracy is poor, and the tool definitions fill much of the context. Which change does the guide recommend?"
+    options:
+      - "Raise the effort level so the model considers each tool description carefully."
+      - "Give each endpoint a longer description so the tools are clearer."
+      - "Replace them with one search tool, or code execution over the API."
+      - "Split the 40 tools alphabetically across 4 identical agents."
+    correct: [C]
+    explanation: "Replace a bloated set with a context-efficient access pattern, such as one search tool instead of forty endpoint tools, or code execution over an API."
+    why_not:
+      A: "Effort does not shrink the definitions or fix overlap."
+      B: "Longer descriptions add tokens to a context that is already full."
+      D: "An alphabetical split is arbitrary; scoped subagents split by capability, not by name."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-008"
+    stem: "One agent has tools for billing, HR records, deployment pipelines, and customer email. Its blast radius is wide, and selection is unreliable. What is the structural fix?"
+    options:
+      - "Keep one agent and add a rule that it should not use unrelated tools."
+      - "Give it the same tools under one shared service-account credential."
+      - "Add a second copy of the same agent as a backup for failures."
+      - "Split it into scoped subagents, each with only the tools its task needs."
+    correct: [D]
+    explanation: "Oversized agents split into scoped subagents. The mega-agent trap: capability bloat degrades selection and widens the blast radius."
+    why_not:
+      A: "A rule in the prompt leaves every permission in place."
+      B: "A shared credential removes per-user boundaries and does not narrow the tools."
+      C: "A copy has the same breadth and the same blast radius."
+    source: "3.2 Least-privilege tool configuration"
+
+  - id: "g-d3-009"
+    stem: "An agent can reach 300 internal tools and a large Skills library. Loading every definition up front has made requests slow and costly, and the model picks wrong tools. Which approach fits?"
+    options:
+      - "Progressive discovery, loading definitions and Skills on demand as the agent narrows in."
+      - "Monolithic loading, since having every definition visible improves selection accuracy."
+      - "Cutting the system prompt to one line so the tool definitions have more room."
+      - "Duplicating the tool list in both the system prompt and the first message."
+    correct: [A]
+    explanation: "Progressive discovery wins when the toolset or corpus is large: lower token cost, better attention, higher selection accuracy, at the price of an extra discovery step."
+    why_not:
+      B: "Front-loading everything is what causes the cost and degraded selection."
+      C: "Shortening the prompt does not address hundreds of definitions."
+      D: "Duplication increases tokens further."
+    source: "3.3 Progressive discovery versus monolithic context"
+
+  - id: "g-d3-010"
+    stem: "A latency-sensitive voice agent uses six stable tools and a short reference table. An engineer proposes tool search with deferred loading. What is the right assessment?"
+    options:
+      - "Adopt it, since progressive discovery is always better than loading definitions up front."
+      - "Keep monolithic loading: six stable tools avoid an extra discovery step."
+      - "Adopt it, since a discovery step lowers latency on every request."
+      - "Replace the six tools with a single agent-to-agent hand-off."
+    correct: [B]
+    explanation: "Monolithic loading is fine for a small, stable toolset in a latency-sensitive path. Progressive discovery costs an extra discovery step."
+    why_not:
+      A: "Progressive discovery wins for large toolsets; it is not universal."
+      C: "A discovery step adds time rather than reducing it."
+      D: "Hand-off adds hops and does not suit six simple tools."
+    source: "3.3 Progressive discovery versus monolithic context"
+
+  - id: "g-d3-011"
+    stem: "A company's support agent calls its CRM through one service account that has access to all customer records. Any user's request can therefore reach any customer, and audit logs show only the service account. What is the core defect?"
+    options:
+      - "The model tier is too low to respect the account boundaries that the CRM defines for each record."
+      - "The CRM should be exposed through MCP in place of a service account."
+      - "It does not act with the calling user's permissions, which erases per-user boundaries."
+      - "The audit logs should be kept for a longer period of time."
+    correct: [C]
+    explanation: "Agents act with the calling user's permissions. One over-privileged shared service account erases per-user boundaries and audit trails."
+    why_not:
+      A: "Permission boundaries are enforced by the system, not by the tier."
+      B: "Moving the same shared credential behind MCP does not restore per-user permissions."
+      D: "Longer retention preserves logs that still cannot attribute actions to users."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-012"
+    stem: "A security review finds an API key embedded in the browser-side code of a Claude-powered chat widget. What is the right mitigation?"
+    options:
+      - "Obfuscate the key in the client bundle so it is harder to read."
+      - "Add a line to the system prompt telling the model not to reveal the key."
+      - "Rotate the key monthly and keep embedding it in the client application."
+      - "Use a secret manager and short-lived scoped tokens issued server-side."
+    correct: [D]
+    explanation: "Credential exposure calls for secrets in a secret manager and short-lived scoped tokens, with the call made outside the client app."
+    why_not:
+      A: "Obfuscation does not remove the key from the client."
+      B: "A prompt line does nothing to a key readable in the client bundle."
+      C: "Rotation shortens exposure but the key is still embedded in client code."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-013"
+    stem: "An HR assistant lets any employee ask for 'a summary of the team file.' A junior employee used it to read salary data they could not open directly. Which control closes this privilege escalation?"
+    options:
+      - "A per-user authorization check inside the tool itself."
+      - "A system prompt telling the model to avoid discussing salaries."
+      - "A switch to a stronger model that is better at refusing requests."
+      - "A longer audit-log retention period for the assistant's tool calls."
+    correct: [A]
+    explanation: "Privilege escalation is a tool letting a low-privilege user reach high-privilege data through the agent. The mitigation is a per-user authorization check in the tool itself."
+    why_not:
+      B: "A prompt rule is probabilistic and does not enforce access."
+      C: "Refusal behavior is not an access control."
+      D: "Retaining logs records the leak but does not prevent it."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-014"
+    stem: "After an incident, auditors ask who triggered a deletion made by an agent tool, under which permissions, and on which resource. Which design property was needed beforehand?"
+    options:
+      - "A higher temperature for the model in order to vary the tool choices."
+      - "Attribution of every tool invocation to the user, permissions, and resource."
+      - "A single shared credential so all actions appear under one name."
+      - "A longer system prompt describing who is allowed to delete records."
+    correct: [B]
+    explanation: "Every tool invocation should be attributable: who triggered it, with which permissions, against which resource."
+    why_not:
+      A: "Temperature has no bearing on accountability."
+      C: "A shared credential hides who acted."
+      D: "A prompt can describe policy but does not record actual invocations."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-015"
+    stem: "During a traffic spike, traces show bursts of 429 errors from the API. What control should the team apply first?"
+    options:
+      - "Retry each failed request immediately in a tight loop until it succeeds without any pause."
+      - "Add idempotency keys to every read request in the application."
+      - "Client-side rate limiting and queueing, with backoff that honors `retry-after`."
+      - "Move all traffic permanently to a larger model tier."
+    correct: [C]
+    explanation: "Bursts of 429 rate-limit errors call for client-side rate limiting and queueing, with backoff honoring `retry-after`."
+    why_not:
+      A: "Immediate retries deepen the burst."
+      B: "Idempotency keys protect side effects and do not reduce rate-limit errors."
+      D: "A larger tier does not remove request-rate limits."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-016"
+    stem: "An overnight batch sees sporadic transient 500 and 529 responses that succeed when repeated moments later. Which control fits?"
+    options:
+      - "Switch to a different region permanently after the first error occurs."
+      - "Drop the failed items and note them in a monthly report."
+      - "Add idempotency keys to the batch, and no retry logic."
+      - "Retry with capped exponential backoff and jitter."
+    correct: [D]
+    explanation: "Transient 500 / 529 errors call for retry with exponential backoff and jitter, capped."
+    why_not:
+      A: "Permanent failover for transient errors is a heavy response; fallback routing is for persistent unavailability."
+      B: "Dropping items loses work that a retry would recover."
+      C: "Idempotency makes retries safe but does not itself retry the failed calls."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-017"
+    stem: "A payment tool executed a charge, but the client timed out before seeing the result. The retry created a second charge. Which fix addresses the cause?"
+    options:
+      - "An idempotency key on the side-effecting tool, so a retry returns the original result."
+      - "A prompt line telling the model to check for earlier charges before charging."
+      - "A longer timeout, which guarantees the client always sees the result."
+      - "Retries disabled altogether, with every failure left for manual follow-up each business morning."
+    correct: [A]
+    explanation: "When a tool executed but the client timed out, every retry repeats a completed action. An idempotency key makes a retry safe."
+    why_not:
+      B: "The retry happens in the client where the model never sees the earlier result."
+      C: "A longer timeout makes the situation rarer without making retries safe."
+      D: "Disabling retries gives up resilience on all other failures."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-018"
+    stem: "A team argues that duplicate ticket creation after retries can be fixed with a system prompt: 'Always check whether the ticket exists before creating it.' Why does this fall short?"
+    options:
+      - "Prompts cannot contain instructions about tool use in any form in a system prompt."
+      - "The client issues the retry, and the model never sees the earlier result."
+      - "Ticket systems reject all instructions that arrive through a model."
+      - "The prompt must be placed after the user's message to take effect."
+    correct: [B]
+    explanation: "A 'check first' prompt can't fix duplicates, because the retry happens in your client, where the model never sees the earlier result."
+    why_not:
+      A: "Prompts can carry tool guidance; the issue is where the retry occurs."
+      C: "The claim about ticket systems is invented."
+      D: "Prompt position is not the issue."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-019"
+    stem: "One region serving a model has been persistently unavailable for several hours. Which control does the guide match to this pattern?"
+    options:
+      - "Increase the retry count on every request to that region."
+      - "Add a longer timeout to each call and wait for recovery of the affected region."
+      - "Fallback routing to another model or surface, trade-off accepted in advance."
+      - "Add idempotency keys to all calls going through that region."
+    correct: [C]
+    explanation: "A model or region persistently unavailable calls for fallback routing, with the quality trade-off accepted in advance."
+    why_not:
+      A: "Retries do not help when the region is persistently down."
+      B: "Waiting leaves users with no service."
+      D: "Idempotency makes retries safe and does not provide availability."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-020"
+    stem: "A document Q&A system's binding constraint is accuracy. First-stage retrieval has good recall but poor precision, and the latency budget has some room. Which candidate change relieves the constraint at least cost to the other?"
+    options:
+      - "Retrieve three times as many chunks and put them all in the prompt."
+      - "Upgrade the model tier, buying accuracy with both cost and latency."
+      - "Cache the system prompt, which mostly cuts cost rather than raising accuracy."
+      - "Add a re-ranker, which buys accuracy with some latency."
+    correct: [D]
+    explanation: "Pick the change that relieves the binding constraint at least cost to the other. Re-ranking buys accuracy with latency, which the budget can absorb, and it addresses precision directly."
+    why_not:
+      A: "More chunks add noise and cost without improving precision."
+      B: "A tier upgrade costs both latency and spend and does not fix the retrieval issue."
+      C: "Caching helps latency and cost, not accuracy."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-021"
+    stem: "A chat assistant's binding constraint is latency and cost. Its 8,000-token policy preamble is identical on every call, and calls are frequent. Which change relieves the constraint at the least cost to accuracy?"
+    options:
+      - "Prompt caching of the stable prefix, which buys latency and cost with nothing."
+      - "Dropping to a cheaper tier, which buys speed with accuracy."
+      - "Adding a re-ranking stage, which buys accuracy with latency and some extra cost."
+      - "Making the system prompt longer so the model needs fewer follow-ups."
+    correct: [A]
+    explanation: "Caching buys latency and cost with nothing, so it relieves the binding constraint without trading away the other."
+    why_not:
+      B: "A lower tier trades away accuracy."
+      C: "Re-ranking adds latency, which is the constraint being relieved."
+      D: "A longer prompt adds tokens and latency."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-022"
+    stem: "A summarization service's quality for one language slipped for three weeks before a customer complained. Dashboards showed healthy average latency and error rates. Which monitoring signal would have surfaced the problem?"
+    options:
+      - "Average latency across all requests, reported hourly."
+      - "Per-slice quality sampling, with scoring broken out by language."
+      - "Total request count per day, as a measure of overall traffic."
+      - "Cache hit rate, reported for the system prompt on its own."
+    correct: [B]
+    explanation: "When 'nobody noticed for three weeks,' ask which signal would have surfaced it. Per-slice quality sampling detects a quality drop in one slice that aggregate numbers hide."
+    why_not:
+      A: "Latency says nothing about quality in a slice."
+      C: "Request volume does not reflect output quality."
+      D: "Cache hit rate does not measure answer quality."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-023"
+    stem: "A small team has a 60-page, rarely changing product manual that fits comfortably in the context budget. Queries arrive at modest volume. Which retrieval architecture is simplest and sufficient?"
+    options:
+      - "A pre-built RAG pipeline with chunking, embeddings, and a re-ranker."
+      - "Agentic search with grep and fetch tools over the manual's files."
+      - "Full-corpus context: place the manual in the prompt and cache it."
+      - "Fine-tuning a model on the manual before the first query is answered."
+    correct: [C]
+    explanation: "Full-corpus context fits small, stable corpora within the context budget, and the corpus can be cached."
+    why_not:
+      A: "RAG machinery suits large corpora and adds components this one does not need."
+      B: "Agentic search suits exploratory, multi-hop questions and changing corpora."
+      D: "Fine-tuning is not among the guide's retrieval architectures and is heavier than needed."
+    source: "4.1 Choosing the retrieval architecture"
+
+  - id: "g-d3-024"
+    stem: "A company has 2 million support articles, most queries are predictable lookups, and there is a tight latency budget. Which retrieval architecture fits?"
+    options:
+      - "Full-corpus context, with all articles placed in every prompt."
+      - "Agentic search where the agent explores the articles freely for each query."
+      - "A person who looks up each article and pastes it into the chat."
+      - "A pre-built RAG pipeline that chunks, embeds, and indexes in advance."
+    correct: [D]
+    explanation: "A pre-built RAG pipeline fits large corpora, predictable lookup-style queries, and tight latency."
+    why_not:
+      A: "The corpus is far beyond the context budget."
+      B: "Free exploration adds latency variance that the tight budget does not allow."
+      C: "Manual lookup does not scale and removes the system's purpose."
+    source: "4.1 Choosing the retrieval architecture"
+
+  - id: "g-d3-025"
+    stem: "Analysts ask exploratory, multi-hop questions over a repository that changes constantly through the day. Which retrieval architecture fits best?"
+    options:
+      - "Agentic search with tools to search, read, and refine as it goes."
+      - "A nightly-built RAG index that is rebuilt each evening only."
+      - "Full-corpus context with the entire repository placed in each prompt."
+      - "A static FAQ of answers to the questions asked last quarter."
+    correct: [A]
+    explanation: "Agentic search with tools suits exploratory, multi-hop questions and corpora that change constantly."
+    why_not:
+      B: "A pre-built index goes stale while the corpus changes all day."
+      C: "A changing, large repository will not fit and would waste tokens."
+      D: "Past answers cannot cover new multi-hop questions."
+    source: "4.1 Choosing the retrieval architecture"
+
+  - id: "g-d3-026"
+    stem: "A contracts index contains a chunk saying only 'the fee rises 3%.' A query about the 2026 vendor renewal fails to find it. Which index-time change addresses this?"
+    options:
+      - "Make all chunks larger so that every chunk covers a whole contract."
+      - "Contextual retrieval: prepend each chunk with its document and section before indexing it."
+      - "Raise `k` from 5 to 25 so the chunk is more likely to be included."
+      - "Delete the short chunks, since they are the ones carrying too little information."
+    correct: [B]
+    explanation: "Contextual retrieval prepends each chunk with a short description of where it sits in its document and indexes for both embeddings and keyword (BM25) search, so such a chunk is found."
+    why_not:
+      A: "Whole-contract chunks dilute relevance scoring and inflate token cost."
+      C: "Raising `k` is the marked retrieve-more trap and does not fix missing context."
+      D: "Deleting chunks loses the contract's facts."
+    source: "4.2 Index quality: chunking, contextual retrieval, and fallbacks"
+
+  - id: "g-d3-027"
+    stem: "A parts-lookup assistant fails on exact SKUs and error codes, and it answers confidently when retrieval scores are low. Select TWO fallback configurations that apply."
+    options:
+      - "Use only semantic search, since exact identifiers always embed well."
+      - "Answer from the best available passage even when its score is weak."
+      - "Add hybrid keyword-plus-semantic search for exact identifiers."
+      - "Raise the number of chunks sent to the prompt for every query."
+      - "Fall back to broader or agentic search when retrieval scores are low."
+    correct: [C, E]
+    explanation: "Configure fallbacks: hybrid search for exact identifiers such as error codes and SKUs, and a fallback to broader or agentic search when retrieval scores are low, rather than answering from weak passages."
+    why_not:
+      A: "Semantic-only search is what misses exact identifiers."
+      B: "Answering from weak passages is the behavior to avoid."
+      D: "Sending more chunks feeds the model more noise."
+    source: "4.2 Index quality: chunking, contextual retrieval, and fallbacks"
+
+  - id: "g-d3-028"
+    stem: "A new agent launches with only a latency dashboard. Select TWO signals the guide lists that would surface quality and cost problems."
+    options:
+      - "Tool error rates per tool, to see which tool is failing."
+      - "Total number of users logged in, as the headline health metric."
+      - "Cost per task, to catch runaway loops or token creep."
+      - "The model's own statement that it feels confident in its answers."
+      - "The length of the system prompt, tracked after each deployment."
+    correct: [A, C]
+    explanation: "Monitoring should cover per-slice quality sampling, tool error rates per tool, refusal and truncation rates, cost per task, latency percentiles per step, and traces linking answers to sources."
+    why_not:
+      B: "A count of logged-in users says nothing about quality or cost."
+      D: "Self-reported confidence is not a monitoring signal in the guide."
+      E: "Prompt length is not a health signal for quality or cost."
+    source: "3.6 Relieving the binding constraint, and monitoring"
+
+  - id: "g-d3-029"
+    stem: "A coding agent runs with a database token committed to its repository, and one tool lets any user run queries against all schemas. Select TWO mitigations that match the guide."
+    options:
+      - "Keep the token in a secret manager and issue short-lived, scoped tokens."
+      - "Tell the model in the system prompt to avoid sensitive schemas."
+      - "Make the token's name harder to guess before committing it."
+      - "Share the token across users so any problem is handled in one place."
+      - "Add a per-user authorization check inside the tool itself."
+    correct: [A, E]
+    explanation: "Specify a mitigation for each risk: secrets in a secret manager with short-lived scoped tokens for credential exposure, and per-user authorization checks in the tool for privilege escalation."
+    why_not:
+      B: "A prompt instruction is not an enforced access control."
+      C: "Renaming a committed token does not remove the exposure."
+      D: "A shared token erases per-user boundaries."
+    source: "3.4 Authentication and authorization"
+
+  - id: "g-d3-030"
+    stem: "A refunds tool timed out on several calls, and the client retried each one. Select TWO statements about idempotency that are accurate."
+    options:
+      - "Fewer retries make duplicate effects rarer, and an idempotency key makes retries safe."
+      - "A key returns a new result for each retry so the effect can be repeated."
+      - "Idempotency keys apply to side-effecting tools such as payments and ticket creation."
+      - "A key is needed for read-only lookups, as they change state if repeated."
+      - "A key lets the model decide on its own whether the refund already happened."
+    correct: [A, C]
+    explanation: "Idempotency keys go on side-effecting tools so a retried request returns the original result. Fewer retries only make duplicates rarer; the key makes retries safe."
+    why_not:
+      B: "A retried request returns the original result."
+      D: "Read-only lookups have no side effect to duplicate."
+      E: "The key works in the client or server layer where the retry happens, not in the model's judgment."
+    source: "3.5 Production reliability controls"
+
+  - id: "g-d3-031"
+    stem: "Answers from a RAG assistant are often wrong because the retrieved chunks are off-topic, and the corpus partitions cleanly by product, region, and document status. Select TWO changes that fit the guide."
+    options:
+      - "Increase the number of retrieved chunks from 5 to 20."
+      - "Filter by metadata such as product and document status before semantic search."
+      - "Add a re-ranker that reorders a broad candidate set so only the best reach the prompt."
+      - "Switch to the largest model tier before changing any retrieval step."
+      - "Remove all keyword search and rely on embeddings alone."
+    correct: [B, C]
+    explanation: "Fix retrieval quality before stuffing context: filter by metadata when the corpus partitions cleanly, and re-rank a high-recall candidate set for precision."
+    why_not:
+      A: "Retrieving more feeds the model more noise at higher cost."
+      D: "The wrong documents arrive, so a tier upgrade misdiagnoses the problem."
+      E: "Hybrid keyword search is part of the recommended index configuration."
+    source: "4.3 The retrieval quality rules"

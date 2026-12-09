@@ -1,0 +1,827 @@
+# Source: NiravRVaghasiya/Claude-Developer-Foundations content/quiz.json (MIT), part 2 of 3
+"questions":
+- "id": "nirav-q56"
+  "domain": "Security and Safety"
+  "stem": "You are hardening an agent that can call a file-deletion tool and a payments tool. Which measures are genuine guardrails that reduce blast radius? (Select all that apply.)"
+  "options":
+  - "Scope each tool with least privilege so the agent only gets the narrow capabilities a task needs"
+  - "Require human-in-the-loop approval before irreversible actions (deletion, payments)"
+  - "Add a sentence to the system prompt asking the model to 'be careful' and rely on it as the control"
+  - "Run high-risk tools with a deterministic hook that validates arguments before execution"
+  "correct":
+  - "A"
+  - "B"
+  - "D"
+  "explanation": "Correct. Least privilege limits what the agent can do at all, shrinking the damage any single misstep can cause. Correct. Gating irreversible actions behind human approval is a core guardrail for high-consequence operations. Correct. A deterministic pre-execution hook validates or blocks dangerous calls regardless of the model's choices."
+  "why_not":
+    "C": "A polite prompt request is a hope, not an enforceable control; it can be overridden and must not be relied on as the guardrail."
+- "id": "nirav-q57"
+  "domain": "Applications and Integration"
+  "stem": "Which parameter is REQUIRED on every Messages API request and caps the number of tokens Claude may generate in its response?"
+  "options":
+  - "max_tokens"
+  - "stop_sequences"
+  - "temperature"
+  - "top_p"
+  "correct":
+  - "A"
+  "explanation": "Correct. max_tokens is required and bounds the length of the generated completion."
+  "why_not":
+    "B": "stop_sequences is optional; it defines custom strings that end generation but is not required."
+    "C": "temperature is optional and controls sampling randomness, not response length, and has a default."
+    "D": "top_p is optional nucleus-sampling control and is not required."
+- "id": "nirav-q58"
+  "domain": "Applications and Integration"
+  "stem": "You are building a multi-turn chat feature. On the third user turn, what must your request contain for Claude to have the full conversation context?"
+  "options":
+  - "Only the newest user message; the server remembers prior turns by session id"
+  - "The full messages[] array including all prior user and assistant turns plus the new user message"
+  - "A conversation_id that points to server-side history"
+  - "Only the previous assistant message and the new user message"
+  "correct":
+  - "B"
+  "explanation": "Correct. Because the API is stateless, you resend the entire prior conversation in messages[] each turn."
+  "why_not":
+    "A": "The Messages API is stateless; there is no server-side session memory keyed by an id."
+    "C": "There is no conversation_id parameter that restores server-side history."
+    "D": "Dropping earlier turns loses context; you must resend the whole history."
+- "id": "nirav-q59"
+  "domain": "Applications and Integration"
+  "stem": "A developer wants to set persistent instructions like \"You are a terse SQL assistant.\" Where should these go in a Messages API request?"
+  "options":
+  - "As the first element of messages[] with role \"system\""
+  - "In the top-level system parameter"
+  - "As a developer role message at the end of messages[]"
+  - "Inside metadata.system"
+  "correct":
+  - "B"
+  "explanation": "Correct. System instructions are passed via the top-level system parameter, separate from messages[]."
+  "why_not":
+    "A": "The Messages API does not accept a \"system\" role inside messages[]; roles are user and assistant."
+    "C": "There is no \"developer\" role in the Messages API."
+    "D": "metadata is for tracking fields like user_id, not system instructions."
+- "id": "nirav-q60"
+  "domain": "Applications and Integration"
+  "stem": "Your app concatenates two consecutive user messages into messages[] without an assistant turn between them and the request fails. What is the most appropriate fix?"
+  "options":
+  - "Merge the two user messages into a single user turn (or interleave an assistant turn) so roles alternate"
+  - "Add a system role message between them"
+  - "Set max_tokens higher so both messages fit"
+  - "Move the second user message into the system parameter"
+  "correct":
+  - "A"
+  "explanation": "Correct. Messages must alternate between user and assistant roles; combine the user turns or insert an assistant turn."
+  "why_not":
+    "B": "A system role is not valid inside messages[]; this does not resolve alternation."
+    "C": "max_tokens governs output length, not role structure."
+    "D": "System is for instructions, not for holding a user conversational turn; it would change intent."
+- "id": "nirav-q61"
+  "domain": "Applications and Integration"
+  "stem": "Which stop_reason indicates that Claude wants to call a tool and is pausing for the client to return a tool result?"
+  "options":
+  - "end_turn"
+  - "stop_sequence"
+  - "tool_use"
+  - "max_tokens"
+  "correct":
+  - "C"
+  "explanation": "Correct. tool_use signals the response contains a tool_use block awaiting a tool_result."
+  "why_not":
+    "A": "end_turn means Claude finished naturally with no pending tool call."
+    "B": "stop_sequence means a configured stop string was emitted."
+    "D": "max_tokens means the output hit the token cap, not a tool request."
+- "id": "nirav-q62"
+  "domain": "Applications and Integration"
+  "stem": "A long generation returns with stop_reason \"max_tokens\" and the JSON in the text is clearly truncated mid-object. What should you do FIRST to recover the complete output correctly?"
+  "options":
+  - "Parse the partial JSON and hope the missing keys are optional"
+  - "Increase max_tokens (or continue the response by resending the truncated assistant turn) and regenerate before parsing"
+  - "Lower temperature to 0 and re-run once"
+  - "Switch to a smaller model to make the output shorter"
+  "correct":
+  - "B"
+  "explanation": "Correct. max_tokens means the cap was hit; raise the limit or continue generation, then parse valid output."
+  "why_not":
+    "A": "Truncated JSON is invalid; parsing it risks silent data loss or exceptions."
+    "C": "Temperature affects sampling, not the token cap that caused truncation."
+    "D": "A smaller model does not guarantee a shorter answer and does not address the cap."
+- "id": "nirav-q63"
+  "domain": "Applications and Integration"
+  "stem": "A single user message needs to include both explanatory text and an image. How is this represented in the Messages API?"
+  "options":
+  - "Two separate user messages, one text and one image"
+  - "One user message whose content is an array of content blocks (a text block and an image block)"
+  - "A user message with a top-level image parameter alongside content"
+  - "The image must be uploaded first and referenced only from the system parameter"
+  "correct":
+  - "B"
+  "explanation": "Correct. A message's content can be an array of typed content blocks, mixing text and image blocks."
+  "why_not":
+    "A": "That breaks role alternation and separates content that belongs to one turn."
+    "C": "There is no top-level image parameter on a message; images are content blocks."
+    "D": "Images belong in message content blocks, not the system parameter."
+- "id": "nirav-q64"
+  "domain": "Applications and Integration"
+  "stem": "You want a hard guarantee that Claude's reply is a schema-shaped object your code can consume, on the current model lineup (Fable/Mythos/Opus 5, Sonnet 5, Haiku 4.5). Which technique uses the Messages API structure itself, not just prompt text?"
+  "options":
+  - "Force a tool with an input_schema via tool_choice (or use native structured outputs) and read the validated object"
+  - "Set stop_sequences to the opening brace"
+  - "Prefill a trailing assistant turn with the desired opening text"
+  - "Raise top_p so the first token is deterministic"
+  "correct":
+  - "A"
+  "explanation": "Correct. A forced tool with an input_schema (or native structured outputs) makes the model emit a schema-validated object — a structural guarantee, not a formatting request."
+  "why_not":
+    "B": "stop_sequences ends generation at a string; it does not force a starting token or validate structure."
+    "C": "Assistant-message prefill is no longer supported on the current model lineup (4.6+ and the 5-family return a 400), so it is not a valid technique here."
+    "D": "top_p adjusts sampling breadth and does not pin a specific opening or guarantee structure."
+- "id": "nirav-q65"
+  "domain": "Applications and Integration"
+  "stem": "After a response with stop_reason \"tool_use\", how should the client continue the conversation so Claude can incorporate the tool output? (Select all that apply.)"
+  "options":
+  - "Append the assistant turn that contains the tool_use block, unchanged, to messages[]"
+  - "Add a new user turn containing a tool_result block whose tool_use_id matches the tool_use block"
+  - "Discard the tool_use block and send only the raw tool output as plain text"
+  - "Send the tool output in the system parameter"
+  "correct":
+  - "A"
+  - "B"
+  "explanation": "Correct. The assistant tool_use turn must remain in history so the follow-up result correlates to it. Correct. The tool result is a tool_result content block in a user turn, linked by matching tool_use_id."
+  "why_not":
+    "C": "Dropping the tool_use block breaks correlation; plain text is not a tool_result and loses the linkage."
+    "D": "System is for instructions; tool results must be tool_result blocks in a user turn."
+- "id": "nirav-q66"
+  "domain": "Applications and Integration"
+  "stem": "In a streaming Messages response, which SSE event carries the incremental text tokens as they are generated?"
+  "options":
+  - "message_start"
+  - "content_block_delta with a text_delta"
+  - "message_stop"
+  - "ping"
+  "correct":
+  - "B"
+  "explanation": "Correct. content_block_delta events carry text_delta payloads with the streamed text."
+  "why_not":
+    "A": "message_start announces the response envelope and initial metadata, not text chunks."
+    "C": "message_stop signals the end of the stream."
+    "D": "ping is a keep-alive event and carries no content."
+- "id": "nirav-q67"
+  "domain": "Applications and Integration"
+  "stem": "Which event in a streaming response conveys top-level changes to the final message such as the stop_reason and final usage?"
+  "options":
+  - "content_block_start"
+  - "message_delta"
+  - "content_block_delta"
+  - "message_start"
+  "correct":
+  - "B"
+  "explanation": "Correct. message_delta carries top-level updates like stop_reason and cumulative output usage."
+  "why_not":
+    "A": "content_block_start opens an individual content block, not message-level fields."
+    "C": "content_block_delta streams the incremental content of a block."
+    "D": "message_start carries the initial message shell before generation."
+- "id": "nirav-q68"
+  "domain": "Applications and Integration"
+  "stem": "A chat UI feels sluggish because users stare at a spinner until the whole answer arrives. Which change most directly improves PERCEIVED latency (time to first token) without changing the model?"
+  "options":
+  - "Enable streaming and render text_delta chunks as they arrive"
+  - "Increase max_tokens so the answer is longer"
+  - "Batch several requests together"
+  - "Raise temperature for faster sampling"
+  "correct":
+  - "A"
+  "explanation": "Correct. Streaming shows tokens as they generate, cutting time-to-first-byte and perceived wait."
+  "why_not":
+    "B": "Larger max_tokens tends to increase total latency, not improve responsiveness."
+    "C": "Batching is for async throughput, not interactive perceived latency."
+    "D": "Temperature affects randomness, not latency."
+- "id": "nirav-q69"
+  "domain": "Applications and Integration"
+  "stem": "Your streaming client sometimes stops receiving deltas mid-response with no message_stop, and the connection eventually drops. What is the most appropriate handling strategy?"
+  "options":
+  - "Assume the last rendered text is complete and mark the turn finished"
+  - "Treat the stream as interrupted: detect the missing terminal event, surface a partial state, and retry the request"
+  - "Ignore it because streaming never fails once started"
+  - "Switch every request to non-streaming permanently"
+  "correct":
+  - "B"
+  "explanation": "Correct. Detect the absence of the terminal event, expose a partial/interrupted state, and retry."
+  "why_not":
+    "A": "Without message_stop the response may be incomplete; treating it as final can corrupt output."
+    "C": "Streams can be interrupted by network or server conditions; robust clients handle this."
+    "D": "Disabling streaming discards its latency benefit and is an overreaction to a recoverable case."
+- "id": "nirav-q70"
+  "domain": "Applications and Integration"
+  "stem": "You must reconstruct the full assistant message from a stream. Which combination correctly frames the reconstruction? (Select all that apply.)"
+  "options":
+  - "Accumulate text from content_block_delta text_delta events within each content block"
+  - "Use message_start to initialize the message shell and message_stop to know when it is complete"
+  - "Rely solely on ping events to assemble the text"
+  - "Read the entire body only after the socket closes, ignoring event types"
+  "correct":
+  - "A"
+  - "B"
+  "explanation": "Correct. Text is assembled by concatenating text_delta payloads per content block. Correct. message_start seeds the object and message_stop marks completion."
+  "why_not":
+    "C": "ping events are keep-alives and carry no content."
+    "D": "Ignoring event types loses block boundaries, stop_reason, and completion signals."
+- "id": "nirav-q71"
+  "domain": "Applications and Integration"
+  "stem": "After a successful cache write, what is the cost multiplier (relative to base input price) for reading cached tokens on subsequent requests?"
+  "options":
+  - "1.25x"
+  - "0.1x"
+  - "2.0x"
+  - "1.0x"
+  "correct":
+  - "B"
+  "explanation": "Correct. Cache reads are billed at 0.1x of base input token price."
+  "why_not":
+    "A": "1.25x is the 5-minute cache WRITE multiplier, not the read multiplier."
+    "C": "2.0x is the 1-hour cache write multiplier."
+    "D": "1.0x is base input price, which applies to normal uncached input, not cache reads."
+- "id": "nirav-q72"
+  "domain": "Applications and Integration"
+  "stem": "You have a large stable system prompt plus a short volatile user question that changes every call. To maximize cache hits, where should the cache breakpoint go?"
+  "options":
+  - "After the stable system content, keeping the volatile question outside the cached prefix"
+  - "After the volatile user question so everything is cached"
+  - "It does not matter; caching hashes the whole request regardless of order"
+  - "Before the system content so nothing stable is cached"
+  "correct":
+  - "A"
+  "explanation": "Correct. Cache the stable prefix and leave volatile content after the breakpoint so the prefix hash stays constant."
+  "why_not":
+    "B": "Including the volatile question in the cached region changes the hash every call, causing misses."
+    "C": "Caching depends on an exact, stable prefix; order and placement matter."
+    "D": "Placing the breakpoint before stable content caches nothing useful."
+- "id": "nirav-q73"
+  "domain": "Applications and Integration"
+  "stem": "A team embeds the current wall-clock time inside a block marked with cache_control at the top of the prompt. Metrics show almost no cache reads. What is the root cause and best fix?"
+  "options":
+  - "The dynamic timestamp changes the cached prefix each call; move volatile values after the cached prefix"
+  - "Caching is disabled for their account; open a support ticket"
+  - "Reads require a 1-hour TTL; switch the tier and the timestamp will cache"
+  - "The model strips timestamps automatically, so the metric is wrong"
+  "correct":
+  - "A"
+  "explanation": "Correct. A per-call timestamp in the cached prefix breaks the exact-match hash, forcing writes; keep volatile data outside the cached region."
+  "why_not":
+    "B": "The symptom is a prefix-stability problem, not an account setting."
+    "C": "A longer TTL cannot help when the cached content itself changes every call."
+    "D": "Content is not auto-stripped; the changing bytes are what break caching."
+- "id": "nirav-q74"
+  "domain": "Applications and Integration"
+  "stem": "Which statement about the extended (1-hour) cache tier is correct relative to the default 5-minute tier?"
+  "options":
+  - "Its write multiplier is higher (2.0x) than the 5-minute write (1.25x)"
+  - "Its write multiplier is lower than the 5-minute write"
+  - "It removes read costs entirely"
+  - "It has the same write multiplier as the 5-minute tier"
+  "correct":
+  - "A"
+  "explanation": "Correct. The 1-hour tier costs more to write (2.0x) in exchange for a longer time-to-live than the 5-minute tier (1.25x)."
+  "why_not":
+    "B": "A longer-lived cache costs more to write, not less."
+    "C": "Reads still incur the reduced read multiplier; they are not free."
+    "D": "The two tiers have different write multipliers."
+- "id": "nirav-q75"
+  "domain": "Applications and Integration"
+  "stem": "In a RAG assistant, which items are the BEST candidates to place inside the cached prefix for repeated queries against the same corpus? (Select all that apply.)"
+  "options":
+  - "A large, stable system prompt with fixed instructions"
+  - "A reference document set that is identical across many queries"
+  - "The end-user's unique per-request question"
+  - "A per-request random request id string"
+  "correct":
+  - "A"
+  - "B"
+  "explanation": "Correct. A stable system prompt is reused verbatim and benefits from caching. Correct. A fixed corpus reused across queries is an ideal cached prefix."
+  "why_not":
+    "C": "The unique question changes every call and belongs after the cached prefix."
+    "D": "A random per-request id would break the prefix hash and defeat caching."
+- "id": "nirav-q76"
+  "domain": "Applications and Integration"
+  "stem": "Which are valid ways to supply an image in a Messages API image content block? (Select all that apply.)"
+  "options":
+  - "A base64-encoded image with a declared media type"
+  - "A URL source pointing to the image"
+  - "A file_id referencing an image uploaded via the Files API"
+  - "A local filesystem path on Anthropic's servers"
+  "correct":
+  - "A"
+  - "B"
+  - "C"
+  "explanation": "Correct. Base64 image data with a media_type is a supported image source. Correct. A URL source is supported for image blocks. Correct. Images uploaded through the Files API can be referenced by file_id."
+  "why_not":
+    "D": "There is no server-side local path source; the API cannot read arbitrary local paths."
+- "id": "nirav-q77"
+  "domain": "Applications and Integration"
+  "stem": "You will send the SAME large image across many separate requests. Which approach is most appropriate to avoid re-uploading the bytes each time?"
+  "options":
+  - "Upload once via the Files API and reference the returned file_id in each request"
+  - "Inline the full base64 image in every request"
+  - "Put the image bytes in the system parameter"
+  - "Convert the image to a stop_sequence"
+  "correct":
+  - "A"
+  "explanation": "Correct. The Files API lets you upload once and reuse the file via its file_id across requests."
+  "why_not":
+    "B": "Re-inlining base64 every call wastes bandwidth and repeats the payload unnecessarily."
+    "C": "The system parameter holds text instructions, not image bytes."
+    "D": "stop_sequences are text markers and cannot carry image data."
+- "id": "nirav-q78"
+  "domain": "Applications and Integration"
+  "stem": "A pipeline sends very high-resolution photos and costs are climbing. Reasoning about how images are billed, what is the most appropriate FIRST optimization that preserves the needed detail?"
+  "options":
+  - "Downscale images to the smallest resolution that still contains the details the task needs, since larger images consume more tokens"
+  - "Send each image twice to improve accuracy"
+  - "Raise max_tokens so the image is processed fully"
+  - "Move the image into the system parameter to avoid image billing"
+  "correct":
+  - "A"
+  "explanation": "Correct. Image token cost scales with size; sending the smallest sufficient resolution reduces tokens while keeping needed detail."
+  "why_not":
+    "B": "Duplicating images increases cost without improving results."
+    "C": "max_tokens caps output tokens and does not change image input cost."
+    "D": "The system parameter cannot hold image data and does not bypass image token accounting."
+- "id": "nirav-q79"
+  "domain": "Applications and Integration"
+  "stem": "You want Claude to compare two screenshots and answer a question about the differences. What is the most appropriate request structure?"
+  "options":
+  - "One user message containing both image blocks and a text block posing the question"
+  - "Two user messages back to back, one per image, with no assistant turn"
+  - "Put both images in the system parameter and the question in messages[]"
+  - "Send the question first, wait for a reply, then send images in a new request without context"
+  "correct":
+  - "A"
+  "explanation": "Correct. A single user turn can carry multiple image blocks plus a text block, giving Claude all context at once."
+  "why_not":
+    "B": "Consecutive user messages break role alternation and split related content."
+    "C": "System holds instructions/text, not image data."
+    "D": "Splitting into a contextless second request loses the conversation state needed to compare."
+- "id": "nirav-q80"
+  "domain": "Applications and Integration"
+  "stem": "Which pair correctly maps HTTP status to error type for the Claude API?"
+  "options":
+  - "429 = rate_limit_error; 529 = overloaded_error"
+  - "429 = overloaded_error; 529 = rate_limit_error"
+  - "429 = invalid_request_error; 529 = authentication_error"
+  - "429 = overloaded_error; 500 = rate_limit_error"
+  "correct":
+  - "A"
+  "explanation": "Correct. 429 is rate_limit_error (your limits/spend), and 529 is overloaded_error (service capacity)."
+  "why_not":
+    "B": "The mapping is reversed."
+    "C": "invalid_request_error is 400 and authentication_error is 401; neither matches these codes."
+    "D": "429 is not overloaded_error, and 500 is a generic server error, not rate limiting."
+- "id": "nirav-q81"
+  "domain": "Applications and Integration"
+  "stem": "Your service gets intermittent 529 overloaded_error responses under load. What should you do FIRST for well-behaved recovery?"
+  "options":
+  - "Retry with exponential backoff and jitter, treating 529 as transient"
+  - "Immediately retry in a tight loop with no delay"
+  - "Treat it like a 400 and stop retrying permanently"
+  - "Rotate to a different API key on every 529"
+  "correct":
+  - "A"
+  "explanation": "Correct. 529 is a transient capacity signal; backoff with jitter avoids thundering-herd retries."
+  "why_not":
+    "B": "Tight retry loops amplify load and worsen overload."
+    "C": "529 is retryable and unlike a 4xx client error; stopping forever is wrong."
+    "D": "Rotating keys does not address service-wide capacity and is not the correct response to 529."
+- "id": "nirav-q82"
+  "domain": "Applications and Integration"
+  "stem": "Which responses should your retry layer NOT automatically retry because they indicate a client-side problem? (Select all that apply.)"
+  "options":
+  - "400 invalid_request_error"
+  - "401 authentication_error"
+  - "403 permission_error"
+  - "529 overloaded_error"
+  "correct":
+  - "A"
+  - "B"
+  - "C"
+  "explanation": "Correct. A 400 is a malformed request; retrying the same payload just fails again. Correct. A 401 means bad credentials; blind retries will not authenticate. Correct. A 403 is a permissions problem; retrying without fixing access is futile."
+  "why_not":
+    "D": "529 is a transient server-capacity error and IS appropriate to retry with backoff."
+- "id": "nirav-q83"
+  "domain": "Applications and Integration"
+  "stem": "Your retries all key off the retry-after header, but requests keep failing with 429 and there is NO retry-after present. What is the most likely cause and the appropriate response?"
+  "options":
+  - "A usage-tier spend cap was reached; back off is pointless until spend/access resets, so alert and pause rather than hammer retries"
+  - "The header was dropped in transit; keep retrying every 100 ms until it appears"
+  - "It is actually a 529; ignore it"
+  - "The model version is wrong; change the model id"
+  "correct":
+  - "A"
+  "explanation": "Correct. A spend-cap 429 has no retry-after and keeps failing until access resumes; the right move is to alert and stop hammering."
+  "why_not":
+    "B": "A missing retry-after here is expected for spend-cap 429, not a transit glitch; rapid retries make things worse."
+    "C": "A 429 is rate_limit_error, not a 529; misclassifying it hides the real cause."
+    "D": "A spend cap is unrelated to the model id; changing it does not restore access."
+- "id": "nirav-q84"
+  "domain": "Applications and Integration"
+  "stem": "When a request times out and you are unsure whether it was processed, what practice most safely prevents duplicate side effects on retry?"
+  "options":
+  - "Send a stable idempotency key so a retried request is de-duplicated rather than processed twice"
+  - "Always assume it failed and resend immediately with a new key"
+  - "Increase max_tokens so the retry completes faster"
+  - "Disable retries entirely to avoid duplicates"
+  "correct":
+  - "A"
+  "explanation": "Correct. An idempotency key lets the server recognize a retry and avoid processing the same operation twice."
+  "why_not":
+    "B": "A new key on every retry defeats de-duplication and can cause duplicates."
+    "C": "max_tokens affects output length, not duplicate protection."
+    "D": "Disabling retries harms reliability for genuinely transient failures."
+- "id": "nirav-q85"
+  "domain": "Applications and Integration"
+  "stem": "You must classify 500,000 archived documents overnight with no interactive user waiting. Which approach is the most appropriate?"
+  "options":
+  - "The Message Batches API, which processes large volumes asynchronously at reduced cost"
+  - "Real-time synchronous Messages calls, one per document, as fast as possible"
+  - "Streaming responses to lower total latency"
+  - "Prompt caching alone with synchronous calls, no batching"
+  "correct":
+  - "A"
+  "explanation": "Correct. Bulk, non-latency-sensitive workloads fit the Batch API's asynchronous, higher-throughput, lower-cost model."
+  "why_not":
+    "B": "Firing hundreds of thousands of synchronous calls invites rate limits and higher cost with no latency benefit needed."
+    "C": "Streaming improves perceived latency for interactive use, not bulk offline throughput."
+    "D": "Caching helps repeated prefixes but does not provide the async bulk throughput a batch job needs."
+- "id": "nirav-q86"
+  "domain": "Applications and Integration"
+  "stem": "Compared with equivalent synchronous requests, what cost advantage does the Message Batches API generally provide?"
+  "options":
+  - "Roughly 50% lower cost in exchange for asynchronous (non-immediate) processing"
+  - "Roughly 10% lower cost with the same latency guarantees"
+  - "No cost difference; only convenience"
+  - "Higher cost but guaranteed sub-second responses"
+  "correct":
+  - "A"
+  "explanation": "Correct. Batch processing trades immediacy for about a 50% cost reduction on eligible workloads."
+  "why_not":
+    "B": "The discount is substantial (~50%), and batch does not offer real-time latency guarantees."
+    "C": "There is a real cost reduction, not merely convenience."
+    "D": "Batch is asynchronous and cheaper, not more expensive with sub-second latency."
+- "id": "nirav-q87"
+  "domain": "Applications and Integration"
+  "stem": "A product manager wants to move a live customer-facing chat onto the Batch API purely to save money. Analyzing the tradeoff, what is the best response?"
+  "options":
+  - "Keep chat on real-time requests; the Batch API is asynchronous and unsuitable for interactive, latency-sensitive responses"
+  - "Move it to batch; users will not notice the difference"
+  - "Move it to batch and enable streaming on the batch results"
+  - "Batch guarantees instant responses, so it is strictly better"
+  "correct":
+  - "A"
+  "explanation": "Correct. Interactive chat needs low latency; batch is designed for non-latency-sensitive async work, so keep chat real-time."
+  "why_not":
+    "B": "Batch results are not immediate; interactive users would experience unacceptable delays."
+    "C": "Streaming is a real-time delivery mechanism and does not make batch suitable for live chat."
+    "D": "Batch does not guarantee instant responses; that claim is false."
+- "id": "nirav-q88"
+  "domain": "Applications and Integration"
+  "stem": "For a nightly job scoring millions of records, which factors most justify choosing the Batch API over synchronous calls? (Select all that apply.)"
+  "options":
+  - "The workload is not latency-sensitive and can complete asynchronously"
+  - "Lower per-token cost improves the economics at scale"
+  - "Each record must return within 200 ms to a waiting user"
+  - "High aggregate throughput matters more than immediate per-request responses"
+  "correct":
+  - "A"
+  - "B"
+  - "D"
+  "explanation": "Correct. Asynchronous tolerance is a core reason batch fits. Correct. The reduced cost is a primary driver at large volume. Correct. Batch optimizes for aggregate throughput rather than immediate single-request latency."
+  "why_not":
+    "C": "A hard 200 ms interactive requirement points to real-time, not batch."
+- "id": "nirav-q89"
+  "domain": "Applications and Integration"
+  "stem": "For a regulated production service that must produce reproducible behavior across deploys, what is the most appropriate model configuration practice?"
+  "options":
+  - "Pin an explicit, dated model version and roll it forward deliberately after testing"
+  - "Use a floating alias so you always get the newest model automatically in production"
+  - "Hard-code no model and let the API pick"
+  - "Randomly rotate between models per request for resilience"
+  "correct":
+  - "A"
+  "explanation": "Correct. Pinning a specific version keeps behavior stable and lets you validate upgrades before promoting them."
+  "why_not":
+    "B": "Floating aliases can change model behavior underneath you without a test cycle, undermining reproducibility."
+    "C": "The model id is required for control; omitting deliberate selection removes reproducibility."
+    "D": "Random rotation maximizes behavioral variance, the opposite of what a regulated service needs."
+- "id": "nirav-q90"
+  "domain": "Applications and Integration"
+  "stem": "A newer model version is available and you plan to migrate from your pinned version. What should you do FIRST before switching production traffic?"
+  "options":
+  - "Evaluate the new pinned version against your existing prompts/tests and compare outputs before rollout"
+  - "Switch all production traffic immediately and watch for complaints"
+  - "Delete the old version id from your config right away"
+  - "Change to a floating alias so migrations happen for you"
+  "correct":
+  - "A"
+  "explanation": "Correct. Validate the new version with your evals/prompts first, then roll forward deliberately."
+  "why_not":
+    "B": "A blind cutover risks regressions with no baseline comparison."
+    "C": "Removing the working version before validating the new one eliminates your fallback."
+    "D": "Floating aliases remove the controlled, tested migration the scenario requires."
+- "id": "nirav-q91"
+  "domain": "Applications and Integration"
+  "stem": "A request that inlines several large base64 images fails with a 413 request_too_large. Analyzing the cause, what is the most appropriate remedy?"
+  "options":
+  - "Reduce the payload below the maximum request size (e.g., downscale images or upload via the Files API and reference by file_id)"
+  - "Retry the identical oversized request with exponential backoff"
+  - "Raise max_tokens so the large request is accepted"
+  - "Split the JSON body across two TCP packets manually"
+  "correct":
+  - "A"
+  "explanation": "Correct. A 413 means the request exceeds the maximum allowed size; shrink the payload or reference files by id instead of inlining bytes."
+  "why_not":
+    "B": "413 is a client-side size problem; retrying the same oversized body just fails again."
+    "C": "max_tokens controls output length and does not change the request size limit."
+    "D": "Packet-level splitting does not change the total request body size the API measures."
+- "id": "nirav-q92"
+  "domain": "Model Selection and Optimization"
+  "stem": "A team is prototyping a high-volume classification microservice where each request is short and simple, and per-request cost and latency matter far more than deep reasoning. Which family tier is the natural starting point?"
+  "options":
+  - "The Haiku tier, optimized for speed and low cost on simple tasks"
+  - "The Opus tier, because it is the most capable overall"
+  - "The Sonnet tier, because balanced models are always safest"
+  - "Whichever model has the largest context window"
+  "correct":
+  - "A"
+  "explanation": "Correct. Haiku-tier models are positioned for fast, inexpensive handling of simple, high-volume work, which matches short classification requests where cost and latency dominate."
+  "why_not":
+    "B": "Opus is the most capable tier but also the most expensive and slower; using it for trivial classification wastes cost and latency budget."
+    "C": "Sonnet is a reasonable balanced default, but for simple high-volume work the cheaper, faster Haiku tier is the better fit for the stated constraints."
+    "D": "Context window size is irrelevant here because each request is short; selecting on that dimension ignores the actual cost and latency requirements."
+- "id": "nirav-q93"
+  "domain": "Model Selection and Optimization"
+  "stem": "You need reliable multi-step reasoning over a moderately complex support workflow, but you are constrained by a per-request cost ceiling and a p95 latency target that rules out the slowest tier. Which choice best fits the requirement given the constraints?"
+  "options":
+  - "Start with a Sonnet-tier model and only escalate to Opus if evals show it cannot meet the quality bar"
+  - "Use an Opus-tier model everywhere because more capability never hurts"
+  - "Use a Haiku-tier model and accept lower reasoning quality to guarantee the cheapest cost"
+  - "Pick the model with the newest release date regardless of tier"
+  "correct":
+  - "A"
+  "explanation": "Correct. Sonnet balances capable reasoning against cost and latency; starting there and escalating only if evals prove it insufficient respects the constraints while protecting quality."
+  "why_not":
+    "B": "Opus maximizes capability but violates the cost ceiling and likely the latency target; capability you do not need is wasted spend."
+    "C": "Haiku minimizes cost but the task explicitly requires reliable multi-step reasoning, so defaulting to the cheapest tier risks failing the quality requirement."
+    "D": "Recency is not a selection criterion; the decision must be driven by the task's capability need weighed against the cost and latency constraints."
+- "id": "nirav-q94"
+  "domain": "Model Selection and Optimization"
+  "stem": "A pipeline runs one hard planning step followed by many simple formatting steps. Currently every step uses the same Opus-tier model, and both cost and latency are over budget. Which change most directly reduces cost and latency while protecting the quality of the step that actually needs it?"
+  "options":
+  - "Route the hard planning step to the capable tier and the many simple steps to a Haiku-tier model"
+  - "Move every step, including planning, to a Haiku-tier model"
+  - "Keep every step on Opus but lower temperature to speed things up"
+  - "Keep every step on Opus but increase max_tokens so fewer calls are needed"
+  "correct":
+  - "A"
+  "explanation": "Correct. Matching each step to the cheapest tier that can do it — capable tier for the one hard step, Haiku for the many trivial ones — cuts aggregate cost and latency without degrading the step that needs reasoning."
+  "why_not":
+    "B": "Downgrading the planning step too risks failing the one part of the pipeline that genuinely needs capability, trading a quality regression for savings."
+    "C": "Temperature controls sampling randomness, not throughput or price; it does not meaningfully change cost or latency."
+    "D": "Raising max_tokens only sets an upper bound on output length; it does not reduce the number of steps and tends to increase, not decrease, cost and latency."
+- "id": "nirav-q95"
+  "domain": "Model Selection and Optimization"
+  "stem": "Two candidate models both pass your accuracy evals for a task. Model A is a larger, more capable tier; Model B is a smaller tier that is cheaper and faster. What is the most defensible way to decide between them?"
+  "options":
+  - "Choose the smaller tier (B) since both meet the quality bar, reserving the larger tier for tasks that actually require it"
+  - "Choose the larger tier (A) because headroom in capability is always worth the extra cost"
+  - "Choose whichever model you already use elsewhere, to keep things uniform"
+  - "Choose model A because larger models are inherently more reliable in production"
+  "correct":
+  - "A"
+  "explanation": "Correct. When both candidates clear the quality bar, the cheaper, faster tier is the rational pick; capability beyond what the task needs is unrecovered cost and latency."
+  "why_not":
+    "B": "Paying for capability headroom you have already proven unnecessary is exactly the waste model selection is meant to avoid."
+    "C": "Uniformity for its own sake ignores the measured tradeoff; the decision should follow evals plus cost and latency, not habit."
+    "D": "Larger does not automatically mean more reliable for a task both models already pass; this reasoning contradicts the eval evidence."
+- "id": "nirav-q96"
+  "domain": "Model Selection and Optimization"
+  "stem": "Select all that apply. A chat feature must feel responsive to users, while a nightly report-generation job only needs to finish by morning and should be as cheap as possible. Which techniques correctly match these two very different requirements?"
+  "options":
+  - "For the interactive chat, stream the response so users see tokens as they are produced"
+  - "For the nightly job, submit the work through the Batch API to trade immediacy for lower cost"
+  - "For the interactive chat, route it through the Batch API to reduce its latency"
+  - "For the nightly job, keep output concise since shorter completions cost less and finish sooner"
+  "correct":
+  - "A"
+  - "B"
+  - "D"
+  "explanation": "Correct. Streaming improves perceived responsiveness for interactive use by delivering output incrementally rather than after the full completion. Correct. Batch processing is designed for asynchronous, non-urgent workloads and trades immediate results for reduced cost, which fits the overnight job. Correct. Shorter outputs reduce output-token cost and generation time, which suits a cost-minimizing overnight job."
+  "why_not":
+    "C": "Incorrect. Batch is asynchronous and not intended for real-time chat; routing interactive traffic through it would harm, not help, responsiveness."
+- "id": "nirav-q97"
+  "domain": "Model Selection and Optimization"
+  "stem": "A user-facing endpoint meets its quality bar but its end-to-end latency is too high. The output is currently long and verbose. Which combination of changes most directly targets latency without switching providers?"
+  "options":
+  - "Move to a faster (smaller) tier if it still passes evals, shorten the required output, and stream the response"
+  - "Raise temperature so the model commits to answers faster"
+  - "Increase max_tokens so the model does not have to stop and continue"
+  - "Add more few-shot examples so the model needs fewer reasoning tokens"
+  "correct":
+  - "A"
+  "explanation": "Correct. Latency is driven largely by model speed and output length; a faster tier that still passes evals, shorter outputs, and streaming all attack that directly."
+  "why_not":
+    "B": "Temperature changes sampling randomness, not generation speed; it does not reduce latency."
+    "C": "A higher max_tokens raises the output ceiling and tends to allow longer, slower generations rather than reducing latency."
+    "D": "More few-shot examples enlarge the input and typically add latency and cost rather than reducing time to a response."
+- "id": "nirav-q98"
+  "domain": "Model Selection and Optimization"
+  "stem": "In the context of a language model, what is a token?"
+  "options":
+  - "The unit of text the model reads and generates, often a word fragment rather than a whole word"
+  - "Exactly one English word"
+  - "A single character of input"
+  - "An API credential used to authenticate requests"
+  "correct":
+  - "A"
+  "explanation": "Correct. Text is split into tokens, which are commonly sub-word fragments; the model consumes and produces text in these units."
+  "why_not":
+    "B": "Tokens are not one-to-one with words; a single word can be several tokens and common words may be one token."
+    "C": "A token is generally larger than a single character; tokenization groups characters into sub-word units."
+    "D": "That describes an API key. In this context 'token' refers to a unit of text, not authentication."
+- "id": "nirav-q99"
+  "domain": "Model Selection and Optimization"
+  "stem": "A request packs a large document into the prompt and requests a long structured completion, but the call fails because the requested output plus the input cannot both fit. How should you reason about the budget?"
+  "options":
+  - "Input tokens and the requested output tokens must together fit within the model's context window, so trim the input or reduce max_tokens"
+  - "Only input tokens count toward the context window, so output length is unconstrained"
+  - "The context window resets after each tool call, so splitting into tool calls removes the limit"
+  - "Increasing max_tokens automatically expands the context window to fit"
+  "correct":
+  - "A"
+  "explanation": "Correct. The context window bounds input plus generated output together; when they cannot coexist you must shrink the input or lower the requested output."
+  "why_not":
+    "B": "Output tokens also consume the window; treating output as free is exactly what causes this failure."
+    "C": "Tool calls do not reset or expand the window; the accumulated conversation still counts against it."
+    "D": "max_tokens is a cap on output length, not a lever that grows the context window."
+- "id": "nirav-q100"
+  "domain": "Model Selection and Optimization"
+  "stem": "A teammate claims that setting temperature to 0 guarantees byte-for-byte identical outputs for the same prompt on every call. What is the most accurate correction?"
+  "options":
+  - "Temperature 0 makes sampling greedy and far more deterministic, but identical output is not strictly guaranteed across calls"
+  - "Temperature 0 disables the model entirely, so it returns an empty response"
+  - "Temperature 0 has no effect; only top_p controls determinism"
+  - "Temperature 0 maximizes randomness, producing the most varied outputs"
+  "correct":
+  - "A"
+  "explanation": "Correct. Temperature 0 selects the highest-probability token (greedy) and greatly reduces variation, but exact, guaranteed-identical output across calls is not promised."
+  "why_not":
+    "B": "Temperature 0 does not disable generation; the model still produces a normal response."
+    "C": "Temperature is a real sampling control; it is not inert, and top_p is not the sole determinant of determinism."
+    "D": "Higher temperature increases randomness; 0 is the least random setting, not the most varied."
+- "id": "nirav-q101"
+  "domain": "Model Selection and Optimization"
+  "stem": "Select all that apply. A team wants more consistent, focused outputs for an extraction task and is tuning sampling parameters. Which statements are accurate?"
+  "options":
+  - "Lowering temperature reduces randomness and tends to make outputs more focused and repeatable"
+  - "top_p (nucleus sampling) restricts sampling to the smallest set of tokens whose cumulative probability meets the threshold"
+  - "Even at low temperature, outputs are not guaranteed to be bit-identical across requests"
+  - "Tuning temperature changes the model's pricing per token"
+  "correct":
+  - "A"
+  - "B"
+  - "C"
+  "explanation": "Correct. Lower temperature narrows the distribution toward high-probability tokens, yielding more focused and repeatable output. Correct. top_p limits sampling to the nucleus — the smallest set of tokens whose probabilities sum to the threshold. Correct. Reduced randomness increases consistency but does not provide a strict guarantee of identical bytes across calls."
+  "why_not":
+    "D": "Incorrect. Sampling parameters affect output selection, not per-token pricing, which depends on the model and token counts."
+- "id": "nirav-q102"
+  "domain": "Model Selection and Optimization"
+  "stem": "You call the token-counting endpoint before sending a request that will hit a prompt cache. What does it report?"
+  "options":
+  - "The number of input tokens the message would use, without applying any prompt-caching discount"
+  - "The final billed cost in USD after cache reads are applied"
+  - "The combined input and output token totals for the eventual response"
+  - "Only the output tokens the model is expected to generate"
+  "correct":
+  - "A"
+  "explanation": "Correct. The endpoint returns the input token count for the message and does not model cache reads/writes or discounts."
+  "why_not":
+    "B": "It returns a token count, not a dollar figure, and it does not apply caching economics."
+    "C": "Output tokens are not known in advance; the endpoint reports input tokens only."
+    "D": "It reports input tokens, not a prediction of output tokens."
+- "id": "nirav-q103"
+  "domain": "Model Selection and Optimization"
+  "stem": "Select all that apply. An application has a large, stable system prompt reused on every request, plus a large volume of non-urgent scoring jobs. Which cost-optimization moves are appropriate?"
+  "options":
+  - "Apply prompt caching to the stable, repeated portion so it is not re-billed at full input price each call"
+  - "Send the non-urgent scoring jobs through the Batch API for a lower rate in exchange for asynchronous results"
+  - "Trim unnecessary tokens from prompts, since fewer input tokens directly lowers cost"
+  - "Place cache_control on a block that includes a per-request unique id to maximize cache hits"
+  "correct":
+  - "A"
+  - "B"
+  - "C"
+  "explanation": "Correct. Caching a large stable prefix lets repeated requests read it at a reduced rate instead of paying full input price every time. Correct. Batch processing offers lower cost for asynchronous, non-urgent workloads, which fits bulk scoring. Correct. Cost scales with tokens, so removing unnecessary input tokens directly reduces spend."
+  "why_not":
+    "D": "Incorrect. A per-request unique value changes the cached prefix hash every call, causing cache misses and repeated writes — the opposite of the goal."
+- "id": "nirav-q104"
+  "domain": "Model Selection and Optimization"
+  "stem": "A workload is dominated by short, simple, latency-tolerant requests, and the primary goal is to cut monthly spend. Two options are on the table: keep the capable tier but cache the prompt, or move to a smaller, cheaper tier that still passes evals. Which reasoning is soundest?"
+  "options":
+  - "For simple tasks, moving to a smaller tier that still passes evals attacks the base per-token rate, which caching alone cannot lower; combine with trimming if needed"
+  - "Caching always beats changing tiers, so tier selection is irrelevant to cost"
+  - "Only raising temperature reduces cost for simple tasks"
+  - "Cost cannot be reduced without reducing request volume"
+  "correct":
+  - "A"
+  "explanation": "Correct. For simple tasks a cheaper tier lowers the fundamental per-token price; caching helps repeated prefixes but does not change a model's base rate, and prompt trimming can compound the savings."
+  "why_not":
+    "B": "Caching only discounts repeated cached portions; it does not override the fact that a cheaper tier has a lower base rate, so tier choice still matters."
+    "C": "Temperature affects sampling, not price; it is not a cost lever."
+    "D": "Cost can be reduced by lowering per-token price, caching, batching, and trimming — not only by cutting volume."
+- "id": "nirav-q105"
+  "domain": "Model Selection and Optimization"
+  "stem": "During a migration to a newer model, your cost projections assume the exact same token counts as the old model for identical prompts. Why is this assumption risky?"
+  "options":
+  - "Tokenization can differ between models, so the same text may produce a different token count; recount on the target model rather than reusing old numbers"
+  - "Token counts are fixed constants defined by the text, so they never change between models"
+  - "Newer models always produce fewer tokens, so the old numbers are a safe upper bound"
+  - "Token counts only matter for output, so input assumptions are irrelevant to cost"
+  "correct":
+  - "A"
+  "explanation": "Correct. Different models can tokenize the same text differently, so token counts — and thus cost — should be re-measured against the target model instead of carried over."
+  "why_not":
+    "B": "Token counts are not universal constants; they depend on the tokenizer the model uses."
+    "C": "There is no guarantee newer tokenizers emit fewer tokens; assuming the old count is an upper bound is unsafe."
+    "D": "Input tokens are billed and consume the context window, so input assumptions directly affect cost."
+- "id": "nirav-q106"
+  "domain": "Model Selection and Optimization"
+  "stem": "For a production service where you want to control exactly when a model version changes, how should the model be referenced?"
+  "options":
+  - "Pin a specific, dated model version so upgrades happen only when you deliberately change it"
+  - "Always use a floating alias so you automatically get the newest version at any time"
+  - "Omit the model field and let the API pick"
+  - "Reference the model by its marketing name only, with no version identifier"
+  "correct":
+  - "A"
+  "explanation": "Correct. Pinning a specific, dated version gives deterministic behavior in production and ensures model changes are intentional rather than surprise upgrades."
+  "why_not":
+    "B": "A floating alias can shift under you, changing behavior without a deliberate rollout — risky for production stability."
+    "C": "The model must be specified; omitting it is not a valid way to guarantee a stable version."
+    "D": "A marketing name without a version identifier does not pin behavior and can map to different versions over time."
+- "id": "nirav-q107"
+  "domain": "Model Selection and Optimization"
+  "stem": "Select all that apply. You are planning a migration from a pinned current model to a newer version for a production feature. Which practices reduce the risk of the migration?"
+  "options":
+  - "Re-run your evaluation suite on the new version before switching production traffic"
+  - "Roll out gradually with a shadow or canary phase and define explicit rollback triggers"
+  - "Recount tokens and re-check prompt behavior, since prompts may need adjustment on the new model"
+  - "Switch all production traffic at once with no fallback, to finish the migration quickly"
+  "correct":
+  - "A"
+  - "B"
+  - "C"
+  "explanation": "Correct. Re-running evals on the target version verifies the new model meets your quality bar before it serves users. Correct. A shadow/canary rollout with predefined rollback triggers limits blast radius and lets you revert quickly if metrics regress. Correct. Tokenization and prompt sensitivity can differ across versions, so recounting tokens and re-checking prompts is part of a safe migration."
+  "why_not":
+    "D": "Incorrect. A big-bang switch with no fallback maximizes risk; if the new model regresses, there is no safe path back."
+- "id": "nirav-q108"
+  "domain": "Model Selection and Optimization"
+  "stem": "Before pointing production at a new model version, a team wants a compatibility checklist. Which item belongs on it?"
+  "options":
+  - "Confirm that features the app relies on (such as tool use, streaming, and structured output) behave as expected on the new version"
+  - "Confirm the new model has a higher marketing tier number than the old one"
+  - "Confirm the migration is done during business hours for visibility"
+  - "Confirm the new model uses the same random seed as the old one"
+  "correct":
+  - "A"
+  "explanation": "Correct. A compatibility check verifies that the capabilities your application depends on continue to work correctly on the target version before cutover."
+  "why_not":
+    "B": "A higher tier number is not a compatibility guarantee and is not the basis for a migration checklist."
+    "C": "Timing the change during business hours is an operational preference, not a compatibility verification."
+    "D": "There is no shared user-controlled random seed to match across models; this is not a real compatibility item."
+- "id": "nirav-q109"
+  "domain": "Model Selection and Optimization"
+  "stem": "A canary rollout of a new model version is live at 5% of traffic. Which condition is the most appropriate predefined rollback trigger?"
+  "options":
+  - "A measurable regression against a baseline metric — for example a drop in eval pass rate or a rise in error/latency beyond a set threshold"
+  - "Any change in the exact wording of responses, even when quality metrics are unchanged"
+  - "The new version being more expensive per token, regardless of measured quality or budget impact"
+  - "A single user complaint, independent of aggregate metrics"
+  "correct":
+  - "A"
+  "explanation": "Correct. Rollback triggers should be tied to objective, pre-agreed thresholds on quality, error rate, or latency so the decision to revert is measurable and repeatable."
+  "why_not":
+    "B": "Response wording naturally varies between versions; wording changes alone, without a quality regression, are not a sound rollback trigger."
+    "C": "Price differences are a planning input, not an automatic rollback trigger; a costlier model may still be acceptable within budget."
+    "D": "A single complaint is anecdotal; rollback decisions should rest on aggregate metrics rather than one report."
+- "id": "nirav-q110"
+  "domain": "Agents and Workflows"
+  "stem": "What is the core distinction between a workflow and an agent as described by Anthropic?"
+  "options":
+  - "A workflow follows predefined code paths orchestrating steps, while an agent dynamically directs its own process and tool use"
+  - "A workflow uses tools while an agent never uses tools"
+  - "A workflow runs on the client while an agent must run on Anthropic's servers"
+  - "A workflow is always more expensive than an agent"
+  "correct":
+  - "A"
+  "explanation": "Correct. Workflows orchestrate LLMs and tools along predefined code paths; agents dynamically decide their own steps and tool usage."
+  "why_not":
+    "B": "Both can use tools; tool use is not what separates them."
+    "C": "Where code runs is an implementation detail and is not the defining difference between the two patterns."
+    "D": "Cost is not the defining distinction; in fact deterministic workflows are often cheaper than open-ended agents."

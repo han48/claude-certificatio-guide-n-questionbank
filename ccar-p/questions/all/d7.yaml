@@ -1,0 +1,129 @@
+# Domain 7: Developer Productivity and Operational Enablement. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 7
+"questions":
+- "id": "d7-028"
+  "stem": "Claude Code runs in your CI pipeline, and the team agrees it must never run git push or curl anywhere the repository is used. Where should this restriction live?"
+  "options":
+  - "A `CLAUDE.md` instruction at the top of the repository saying never to run git push or call curl"
+  - "Deny rules in the committed project settings, such as `Bash(git push *)` and `Bash(curl *)`"
+  - "A wiki page listing the commands that Claude Code must never run in any pipeline"
+  - "Each developer's `~/.claude/settings.json`, set up during onboarding for the team"
+  "correct":
+  - "B"
+  "explanation": "Permission rules in version-controlled project settings apply everywhere the repository runs, CI included, and the client enforces them (B). User settings (D) don't reach CI or other developers. `CLAUDE.md` (A) is guidance the model weighs. A wiki (C) is invisible to the tooling."
+- "id": "d7-029"
+  "stem": "A platform team built a code-review subagent and a release-notes skill that every repository in the company should use, in the same version. What is the best way to distribute them?"
+  "options":
+  - "Post the prompt text in a chat channel for developers to copy into their own setups"
+  - "Ask each developer to copy the files into their own `~/.claude/` folder during onboarding"
+  - "Paste both definitions into every repository's `CLAUDE.md`, so each project carries them"
+  - "Package them as a plugin, or deploy them through managed settings, so everyone gets one version"
+  "correct":
+  - "D"
+  "explanation": "Plugins bundle skills and subagents for distribution, and managed settings can push them to the whole organization, which keeps one maintained version (D). Copy-and-paste distribution (A, B) drifts as soon as the originals change. `CLAUDE.md` (C) holds always-on instructions and can't define a subagent or an on-demand skill."
+- "id": "d7-030"
+  "stem": "A team adopting Claude Code configured its repository so that pull requests written by Claude merge automatically once CI passes. A production incident traces back to one of those merges, and nobody on the team can explain the change. Which control restores human ownership of the code?"
+  "options":
+  - "Have a second Claude session review each pull request before it merges into the main branch"
+  - "Label AI-written pull requests so that they are easy to find after any later incident"
+  - "Require a named human reviewer to approve every pull request, AI-written ones included"
+  - "Raise the test coverage threshold for AI-written pull requests before they can merge"
+  "correct":
+  - "C"
+  "explanation": "Ownership means a person approves and answers for each change before it merges (C). An AI reviewer (A) adds a check without adding accountability. More coverage (D) catches more defects but still leaves nobody owning the change. A label (B) helps after an incident and does nothing before one."
+- "id": "enk-057"
+  "stem": "Security requires that no developer can run Claude Code in bypass-permissions mode or connect unapproved MCP servers. Where should this be configured?"
+  "options":
+  - "In each repository's CLAUDE.md file."
+  - "In managed (enterprise) settings deployed to every machine."
+  - "In each developer's ~/.claude/settings.json."
+  - "In the team wiki's onboarding checklist."
+  "correct":
+  - "B"
+  "explanation": "Managed settings take precedence and can't be overridden by users or projects."
+  "why_not":
+    "A": "Guidance, not enforcement."
+    "C": "Developers can change their own files."
+    "D": "Documentation is not enforcement."
+- "id": "enk-058"
+  "stem": "New hires' Claude Code sessions ignore the repo's testing conventions, while veterans' sessions follow them. Veterans keep the conventions in ~/.claude/CLAUDE.md. What is the fix?"
+  "options":
+  - "Ask each new hire to copy a veteran's personal CLAUDE.md file."
+  - "Move new hires to a more capable model."
+  - "Add the conventions to each developer's local settings file."
+  - "Move the conventions into the project CLAUDE.md committed to the repository."
+  "correct":
+  - "D"
+  "explanation": "Team conventions belong at the shared project scope so every session in the repo gets them."
+  "why_not":
+    "A": "Manual and drifts over time."
+    "B": "Bigger model. It can't follow conventions it never sees."
+    "C": "Personal scope again."
+- "id": "enk-059"
+  "stem": "A team wants Claude to review every pull request automatically, with structured output that a bot posts as comments. What is the best setup?"
+  "options":
+  - "Run Claude Code in headless mode in CI (for example through the GitHub Action) with JSON output and a scoped tool allowlist. Humans still approve merges."
+  - "Ask developers to paste each diff into a chat session and copy the review back."
+  - "Let the session that wrote the code review and merge its own pull request."
+  - "Run an interactive Claude Code session on a shared server that the team takes turns using."
+  "correct":
+  - "A"
+  "explanation": "Headless mode is built for CI. Structured output feeds the bot, and human approval keeps review discipline."
+  "why_not":
+    "B": "Manual and inconsistent."
+    "C": "The author shares its own blind spots. Use an independent reviewer."
+    "D": "Not automated."
+- "id": "enk-060"
+  "stem": "A production agent's answers degrade overnight, and on-call engineers page the architect every time. What is the best long-term fix?"
+  "options":
+  - "Keep the architect on the on-call rotation permanently."
+  - "Move the agent to a more capable model."
+  - "Build runbooks that map symptoms to architectural causes (retrieval, prompt version, model change, tool errors), with traces, dashboards, and an eval command the team can run."
+  - "Disable the agent automatically whenever quality drops."
+  "correct":
+  - "C"
+  "explanation": "Connecting symptoms to causes and giving the team tools builds self-sufficiency."
+  "why_not":
+    "A": "The system stays dependent on one person."
+    "B": "Bigger model without a diagnosis."
+    "D": "Over-reaction, and it builds no capability."
+- "id": "ameyamg-q17"
+  "stem": "A 12-person mobile-app studio has adopted Claude Code, but each engineer maintains a personal setup: coding conventions differ from session to session, and the assistant's output follows different patterns depending on who runs it. The tech lead wants every session to start from the same project context. Which approach is BEST?"
+  "options":
+  - "Publish the team's conventions on the internal wiki and ask engineers to paste the relevant sections into each prompt"
+  - "Commit a project-level CLAUDE.md to the repository capturing conventions and standing instructions, so every session loads the same baseline"
+  - "Upgrade the whole team to the most capable model so output quality no longer depends on individual setup"
+  - "Have each engineer keep refining their personal global configuration until their outputs converge"
+  "correct":
+  - "B"
+  "explanation": "CLAUDE.md is a markdown file loaded at the start of every Claude Code session, so a project-level file checked into the repository gives every engineer the same standing instructions and conventions — a baseline the team can review, version, and improve once for everyone. A wiki page depends on each person remembering to paste it and drifts immediately. A more capable model cannot supply project conventions it was never given. Personal configurations are exactly the drifting individual setups causing the inconsistency in the first place."
+- "id": "ameyamg-q18"
+  "stem": "An on-call SRE is paged: p95 latency on a Claude-backed internal assistant has tripled since yesterday, with no deployment in that window. Which action should the SRE take FIRST?"
+  "options":
+  - "Fail over to a faster model tier to restore latency, then investigate the cause later"
+  - "Restart the assistant's services and wait to see whether latency recovers on its own"
+  - "Pull request traces and telemetry to find the slowest span — checking token counts per request, the slowest tool call, and cache hit behavior"
+  - "Add retries with exponential backoff so users are shielded from the slow requests"
+  "correct":
+  - "C"
+  "explanation": "A latency spike with no deployment typically traces to context size growth, a downstream tool that got slow, or a cache that stopped hitting, and request traces localize which span actually slowed before anything is changed. Swapping model tiers treats an unconfirmed cause and does nothing if the bottleneck is a slow tool call. Restarting is a guess that destroys the chance to observe the failing state. Retries address errors, not uniformly slow requests, and add load on top of the problem."
+- "id": "ameyamg-q19"
+  "stem": "A healthtech team's policy requires that a PHI-scrubbing script runs before any commit Claude Code makes. The rule is written prominently in CLAUDE.md, yet audits keep finding occasional commits where the script never ran. What is the BEST fix?"
+  "options":
+  - "Enforce a protected, fail-closed pre-commit check covering every allowed commit path, using an appropriate hook where supported and preventing the agent from bypassing or changing the gate"
+  - "Move the instruction to the top of CLAUDE.md and rewrite it in stronger, unambiguous language"
+  - "Switch the team to a more capable model that follows standing instructions more reliably"
+  - "Ask developers to watch each commit and run the scrubber manually whenever Claude forgets"
+  "correct":
+  - "A"
+  "explanation": "A mandatory check belongs in an enforcing execution boundary before the commit, not only in standing instructions. A hook can run the check, but coverage, failure handling and protection from bypass or modification must be verified; the existence of a hook alone is not a guarantee. Stronger prose, a different model and manual vigilance do not make the check mandatory. Even a reliably executed scrubber still needs validation for the PHI patterns it is intended to detect."
+- "id": "ameyamg-q20"
+  "stem": "A telecom release-engineering team runs Claude Code headlessly in CI to draft release notes and write the result to one approved artifact path. Security requires no interactive approval and prohibits execution outside an explicitly approved tool/command set. Which permission-policy design BEST satisfies both requirements?"
+  "options":
+  - "Disable permission checks because the CI environment is trusted"
+  - "Use an interactive approval policy and have an operator answer prompts"
+  - "Use a read-only policy that cannot write the required artifact"
+  - "Enforce the explicit allowed tool/command set and output path, deny out-of-scope operations without prompting, and protect the policy from modification by the job"
+  "correct":
+  - "D"
+  "explanation": "CI needs both non-interactive handling and an enforced capability boundary. Explicit scoped permissions, denial of other operations and protected policy provide that design. Disabling checks removes the boundary; interactive approval violates the headless requirement; and read-only access cannot write the artifact explicitly required here. Merely denying actions that would prompt is not proof that every implicitly permitted action has also been excluded. Verify installed-client behavior rather than infer complete confinement from a mode name."

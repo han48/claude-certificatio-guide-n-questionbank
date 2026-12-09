@@ -1,0 +1,45 @@
+# Domain 3: Observability and Production Monitoring. Source: preporato/claude-certification-guide (MIT)
+"domain": 3
+"questions":
+- "id": "d3-012"
+  "stem": "A healthcare customer's deployment runs under zero data retention, and the engineering team wants traces to debug a tool-using agent. What content-capture configuration fits?"
+  "options":
+  - "Store full content in the traces but delete it automatically after 30 days, which keeps the data mostly short-lived"
+  - "Disable tracing for this customer altogether, since any trace of a healthcare conversation is a privacy problem"
+  - "Log full prompts and responses to the APM tool, because the zero-retention commitment covers only the API provider"
+  - "Capture metadata such as tokens, latency, stop reasons, and request IDs, with content omitted or redacted"
+  "correct":
+  - "D"
+  "explanation": "Instrumentation must serve debugging within the privacy constraint: metadata explains most failures, and content stays out unless it can be redacted and handled as the commitment allows (D). Logging full content (C) breaks the customer's retention commitment in your own systems, no tracing (B) gives up debuggability that metadata provides safely, and 30-day storage (A) is still retention."
+- "id": "d3-013"
+  "stem": "A contract-summary service meets its 99.9% availability SLO every month, yet customers say the summaries have become unreliable since a model update. Which TWO indicators should the team add?"
+  "options":
+  - "Burn-rate alerts on the existing 99.9% availability SLO"
+  - "Uptime measured from several more regions around the world, every minute"
+  - "The p99 latency of every request, reported once a week"
+  - "A quality score from sampled online evaluation of live summaries"
+  - "Refusal and truncation rates, tracked by model version and route"
+  "correct":
+  - "D"
+  - "E"
+  "explanation": "Availability can't see confident wrong answers; a sampled quality score does (D), and refusal and truncation rates by model version catch behavioral shifts after an update (E). More uptime probes (B) and burn-rate alerts on availability (A) measure the metric that is already fine, and latency (C) doesn't measure correctness."
+- "id": "d3-014"
+  "stem": "A platform records about 50,000 agent traces a minute and keeps a 1% random sample. A failure that affects 0.05% of runs but costs the most per run almost never appears in the sample. Which sampling strategy fixes this?"
+  "options":
+  - "A larger random sample of 5% of traces, so that the rare failures show up five times as often"
+  - "Head-based sampling that keeps only the first request of each session from start to finish"
+  - "Tail-based sampling: keep every error, slow trace, and costly trace, plus a random baseline"
+  - "Aggregate metrics only, with no traces, since the dashboards already show the overall error rate"
+  "correct":
+  - "C"
+  "explanation": "Tail-based sampling decides after a trace completes, so rare, expensive, and failing traces are always kept while a random baseline preserves the overall picture (C). A bigger random sample (A) still misses most rare cases at five times the storage, head-based sampling (B) decides before anyone knows a trace is interesting, and aggregates alone (D) can't show what the failing runs share."
+- "id": "d3-015"
+  "stem": "After Tuesday's deploy, cost per request rose 60%. In the usage data, `cache_read_input_tokens` fell to almost zero while `cache_creation_input_tokens` rose on nearly every request. What is the most likely cause?"
+  "options":
+  - "The cache time-to-live is too short for this traffic and should be switched from 5 minutes to the 1-hour option instead"
+  - "The `max_tokens` setting is too low, which causes responses to be cut short and forces the cache to be written again"
+  - "The deploy put changing content, such as a timestamp, early in the prompt, so the prefix never matches"
+  - "The prompt needs more cache breakpoints, since a single breakpoint can't cover a prompt as long as this service sends"
+  "correct":
+  - "C"
+  "explanation": "Writes on every request with no reads mean the cached prefix differs each time, and a deploy that put something variable near the start of the prompt is the usual cause; move volatile content after the breakpoint (C). A longer TTL (A) or more breakpoints (D) can't help when the prefix never repeats, and `max_tokens` (B) limits output and has no effect on caching."

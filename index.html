@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Certification Study Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="questions-data.js"></script>
+  <script src="guides-data.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <button type="button" id="homeLink" class="font-semibold text-slate-900 hover:text-indigo-600">Claude Certification</button>
+      <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="en" class="px-3 py-1.5">EN</button>
+        <button type="button" data-lang-btn="vi" class="px-3 py-1.5 border-l border-slate-300">VI</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="max-w-5xl mx-auto px-4 py-10"></main>
+  <footer id="footer" class="border-t border-slate-200 py-6 text-center text-xs text-slate-500"></footer>
+
+  <script>
+    const STORAGE_KEY = 'lang';
+    const SUPPORTED = ['en', 'vi'];
+    const EXAM_SIZE = 60;
+    const PASS_SCALED = 720;
+
+    const T = {
+      en: {
+        title: 'Claude Certification Study Hub',
+        intro: "Guides and practice tests for Anthropic's Claude certification exams. Each guide covers the material by topic, re-indexes it by exam domain, and ends with exam strategy, worked questions and a checklist.",
+        guidesTitle: 'Guides',
+        guidesDesc: 'Open a guide in English or Vietnamese.',
+        practiceTitle: 'Practice questions',
+        practiceDesc: 'Take a timed-free test with scoring and a pass/fail result. Each attempt uses up to 60 random questions.',
+        footer: 'Study material based on public exam guides. Not affiliated with Anthropic.',
+        read: 'Read guide', otherLang: 'Tiếng Việt',
+        practical: 'Practical', all: 'All',
+        generated: 'Guide-based', generatedHint: 'Generated from the guide, by domain',
+        practicalHint: 'Scenario-based sets',
+        allHint: 'Question bank by domain',
+        soon: 'Coming soon', qLang: 'Question language',
+        guideError: 'Could not load this guide. Make sure guides-data.js sits next to index.html (regenerate it with build-questions-js.py).',
+        refsTitle: 'Official references', refsDesc: 'Documentation and specifications that the exam material draws on.',
+        coursesTitle: 'Free Anthropic courses', coursesDesc: '13 free courses and certificates from Anthropic Academy.',
+        chooseTest: 'Choose a test', allDomains: 'ALL (all domains)', weighted: 'Random by exam domain weights', questions: 'questions', close: 'Close',
+        loading: 'Loading questions…',
+        loadError: 'Could not load the questions. Make sure questions-data.js sits next to index.html (regenerate it with build-questions-js.py).',
+        question: 'Question', of: 'of', answered: 'answered',
+        selectOne: 'Select 1 answer', selectN: n => `Select ${n} answers (no partial credit)`,
+        prev: 'Previous', next: 'Next', submit: 'Submit test', quit: 'Quit',
+        confirmSubmit: n => `${n} question(s) unanswered. Submit anyway?`,
+        confirmQuit: 'Quit this test? Your answers will be lost.',
+        result: 'Result', pass: 'PASS', fail: 'FAIL',
+        score: 'Scaled score', correct: 'Correct', passMark: `Pass mark: ${PASS_SCALED} on a 100-1000 scale`,
+        byDomain: 'By domain', domain: 'Domain', review: 'Review answers',
+        onlyWrong: 'Show only incorrect', showAll: 'Show all',
+        yourAnswer: 'Your answer', correctAnswer: 'Correct answer', none: 'None',
+        explanation: 'Explanation', retake: 'New attempt', backHome: 'Back to home',
+        certs: {
+          'cca-f': ['Claude Certified Architect - Foundations', 'Architecture, agentic design, tool integration and Claude Code.'],
+          'ccao-f': ['Claude Certified Associate - Foundations', 'Non-technical: prompting, output evaluation, workflows and governance.'],
+          'ccar-p': ['Claude Certified Architect - Professional', 'Professional-tier architect exam.'],
+          'ccdv-f': ['Claude Certified Developer - Foundations', 'Developer certification covering the Claude API and Claude Code.'],
+          'ccdv-p': ['Claude Certified Developer - Professional', 'Professional-tier developer exam.']
+        }
+      },
+      vi: {
+        title: 'Trung tâm ôn thi chứng chỉ Claude',
+        intro: 'Hướng dẫn và bài thi thử cho các kỳ thi chứng chỉ Claude của Anthropic. Mỗi hướng dẫn trình bày kiến thức theo chủ đề, hệ thống lại theo từng domain thi, và kết thúc bằng chiến lược làm bài, câu hỏi mẫu và checklist.',
+        guidesTitle: 'Hướng dẫn',
+        guidesDesc: 'Mở hướng dẫn bằng tiếng Anh hoặc tiếng Việt.',
+        practiceTitle: 'Câu hỏi luyện tập',
+        practiceDesc: 'Làm bài test có chấm điểm và kết quả đạt/không đạt. Mỗi lượt làm lấy tối đa 60 câu ngẫu nhiên.',
+        footer: 'Tài liệu học dựa trên hướng dẫn thi công khai. Không liên kết với Anthropic.',
+        read: 'Đọc hướng dẫn', otherLang: 'English',
+        practical: 'Practical', all: 'All',
+        generated: 'Theo guide', generatedHint: 'Tạo từ hướng dẫn, theo domain',
+        practicalHint: 'Bộ câu hỏi theo tình huống',
+        allHint: 'Ngân hàng câu hỏi theo domain',
+        soon: 'Sắp ra mắt', qLang: 'Ngôn ngữ câu hỏi',
+        guideError: 'Không tải được hướng dẫn này. Hãy chắc chắn guides-data.js nằm cạnh index.html (tạo lại bằng build-questions-js.py).',
+        refsTitle: 'Tài liệu tham khảo chính thức', refsDesc: 'Tài liệu và đặc tả mà nội dung thi dựa vào.',
+        coursesTitle: 'Khóa học Anthropic miễn phí', coursesDesc: '13 khóa học và chứng chỉ miễn phí từ Anthropic Academy.',
+        chooseTest: 'Chọn đề', allDomains: 'ALL (tất cả domain)', weighted: 'Ngẫu nhiên theo tỉ lệ domain của kỳ thi', questions: 'câu', close: 'Đóng',
+        loading: 'Đang tải câu hỏi…',
+        loadError: 'Không tải được câu hỏi. Hãy chắc chắn questions-data.js nằm cạnh index.html (tạo lại bằng build-questions-js.py).',
+        question: 'Câu', of: '/', answered: 'đã trả lời',
+        selectOne: 'Chọn 1 đáp án', selectN: n => `Chọn ${n} đáp án (không tính điểm một phần)`,
+        prev: 'Câu trước', next: 'Câu sau', submit: 'Nộp bài', quit: 'Thoát',
+        confirmSubmit: n => `Còn ${n} câu chưa trả lời. Vẫn nộp bài?`,
+        confirmQuit: 'Thoát bài test? Các câu trả lời sẽ bị mất.',
+        result: 'Kết quả', pass: 'ĐẠT', fail: 'KHÔNG ĐẠT',
+        score: 'Điểm quy đổi', correct: 'Số câu đúng', passMark: `Điểm đạt: ${PASS_SCALED} trên thang 100-1000`,
+        byDomain: 'Theo domain', domain: 'Domain', review: 'Xem lại đáp án',
+        onlyWrong: 'Chỉ hiện câu sai', showAll: 'Hiện tất cả',
+        yourAnswer: 'Bạn chọn', correctAnswer: 'Đáp án đúng', none: 'Chưa chọn',
+        explanation: 'Giải thích', retake: 'Làm lại', backHome: 'Về trang chủ',
+        certs: {
+          'cca-f': ['Claude Certified Architect - Foundations', 'Kiến trúc, thiết kế agentic, tích hợp công cụ và Claude Code.'],
+          'ccao-f': ['Claude Certified Associate - Foundations', 'Phi kỹ thuật: viết prompt, đánh giá đầu ra, quy trình và quản trị.'],
+          'ccar-p': ['Claude Certified Architect - Professional', 'Kỳ thi kiến trúc sư cấp Professional.'],
+          'ccdv-f': ['Claude Certified Developer - Foundations', 'Chứng chỉ lập trình viên, gồm Claude API và Claude Code.'],
+          'ccdv-p': ['Claude Certified Developer - Professional', 'Kỳ thi lập trình viên cấp Professional.']
+        }
+      }
+    };
+
+    const CERTS = ['cca-f', 'ccao-f', 'ccar-p', 'ccdv-f', 'ccdv-p'];
+    // All question data and exam config come from questions-data.js (generated by build-questions-js.py).
+    const availableSets = cert => Object.keys((window.QUESTION_DATA || {})[cert] || {}).filter(s => (window.QUESTION_DATA[cert][s] || []).length);
+    const countQuestions = (cert, set) => window.QUESTION_DATA[cert][set].reduce((s, d) => s + (d.questions || []).length, 0);
+    const weightsFor = cert => ((window.CERT_CONFIG || {})[cert] || {}).weights;
+    const domainNum = q => { const m = String(q.domain || '').match(/\d+/); return m ? +m[0] : null; };
+    const DOMAIN_SETS = ['all', 'generated']; // sets made of one file per domain
+    const setLabel = (t, set) => set === 'practical' ? t.practical : set === 'generated' ? t.generated : t.all;
+    const weightedAvailable = (cert, set) => DOMAIN_SETS.includes(set) && !!weightsFor(cert) && window.QUESTION_DATA[cert][set].every(d => d.domain != null);
+
+    const REFS = [
+      ['Anthropic Partner Academy', 'Claude Certified Architect - Foundations certification page and public exam guide', 'https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification'],
+      ['Claude Platform', 'Structured outputs', 'https://platform.claude.com/docs/en/build-with-claude/structured-outputs'],
+      ['Claude Code', 'Agent SDK overview', 'https://code.claude.com/docs/en/agent-sdk/overview'],
+      ['Claude Code', 'Subagents in the SDK', 'https://code.claude.com/docs/en/agent-sdk/subagents'],
+      ['Claude Code', 'Use Claude Code features in the SDK', 'https://code.claude.com/docs/en/agent-sdk/claude-code-features'],
+      ['Claude Code', 'Agent Skills in the SDK', 'https://code.claude.com/docs/en/agent-sdk/skills'],
+      ['Claude Code', 'Structured output from agents', 'https://code.claude.com/docs/en/agent-sdk/structured-outputs'],
+      ['Claude Code', 'Run Claude Code programmatically', 'https://code.claude.com/docs/en/headless'],
+      ['Model Context Protocol', 'Tools specification', 'https://modelcontextprotocol.io/specification/2026-07-28/server/tools'],
+      ['MCP TypeScript SDK', 'Error semantics', 'https://ts.sdk.modelcontextprotocol.io/v2/servers/errors.html'],
+      ['JSON Schema', 'JSON Schema', 'https://json-schema.org/'],
+      ['Pydantic', 'Pydantic documentation', 'https://docs.pydantic.dev/latest/']
+    ].map(([group, title, url]) => ({ group, title, url }));
+
+    const COURSES = [
+      ['claude-101', 'Claude 101', 'Learn Claude for everyday work. Core features and best practices.', 'Học dùng Claude cho công việc hằng ngày. Tính năng cốt lõi và thực hành tốt nhất.'],
+      ['ai-fluency-framework-foundations', 'AI Fluency: Framework & Foundations', 'The foundational thinking course.', 'Khóa học tư duy nền tảng.'],
+      ['introduction-to-agent-skills', 'Introduction to Agent Skills', 'Build, configure, and share Skills in Claude Code.', 'Xây dựng, cấu hình và chia sẻ Skills trong Claude Code.'],
+      ['claude-with-the-anthropic-api', 'Building with the Claude API', 'Function calling, tool use, streaming, SDKs, and production patterns.', 'Function calling, tool use, streaming, SDK và các mẫu triển khai production.'],
+      ['claude-code-in-action', 'Claude Code in Action', 'Integrate Claude Code into your dev workflow.', 'Tích hợp Claude Code vào quy trình phát triển của bạn.'],
+      ['introduction-to-model-context-protocol', 'Intro to Model Context Protocol', 'Build MCP servers and clients from scratch in Python.', 'Xây dựng MCP server và client từ đầu bằng Python.'],
+      ['model-context-protocol-advanced-topics', 'MCP: Advanced Topics', 'Sampling, notifications, file system access, and transport for production MCP servers.', 'Sampling, notifications, truy cập hệ thống tệp và transport cho MCP server production.'],
+      ['ai-fluency-for-students', 'AI Fluency for Students', 'AI skills for learning, career planning, and academic success.', 'Kỹ năng AI cho học tập, định hướng nghề nghiệp và thành công trong học thuật.'],
+      ['ai-fluency-for-educators', 'AI Fluency for Educators', 'For faculty and instructional designers applying AI Fluency into teaching.', 'Dành cho giảng viên và nhà thiết kế bài giảng áp dụng AI Fluency vào giảng dạy.'],
+      ['teaching-ai-fluency', 'Teaching AI Fluency', 'Teach and assess AI Fluency in instructor-led settings.', 'Giảng dạy và đánh giá AI Fluency trong các lớp có giảng viên.'],
+      ['ai-fluency-for-nonprofits', 'AI Fluency for Nonprofits', 'Increase organizational impact while staying mission-true.', 'Tăng tác động của tổ chức mà vẫn đúng sứ mệnh.'],
+      ['claude-in-amazon-bedrock', 'Claude with Amazon Bedrock', 'The full AWS accreditation course, now open to everyone.', 'Khóa học chứng nhận AWS đầy đủ, nay mở cho mọi người.'],
+      ['claude-with-google-vertex', "Claude with Google Cloud's Vertex AI", "Work with Claude through Google Cloud's Vertex AI, from setup to production.", 'Làm việc với Claude qua Vertex AI của Google Cloud, từ thiết lập đến production.']
+    ].map(([slug, title, en, vi]) => ({ url: `https://anthropic.skilljar.com/${slug}`, title, en, vi }));
+
+    let lang = getLang();
+    let state = { view: 'home' };
+
+    function getLang() {
+      let l = null;
+      try { l = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+      if (SUPPORTED.includes(l)) return l;
+      return (navigator.language || 'en').toLowerCase().startsWith('vi') ? 'vi' : 'en';
+    }
+    function setLang(l) {
+      lang = l;
+      try { localStorage.setItem(STORAGE_KEY, l); } catch (e) {}
+      if (state.view === 'guide') state.guide.lang = l;
+      render();
+    }
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-slate-100 text-[0.9em]">$1</code>');
+    const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    /* ---------- question loading and normalizing ---------- */
+    function normalize(q, file, domainDefault) {
+      let options, correct, why = {}, explanation = '';
+      if (Array.isArray(q.options)) {
+        options = q.options;
+        correct = q.correct || [];
+        why = q.why_not || {};
+        explanation = q.explanation || '';
+      } else {
+        const keys = Object.keys(q.options);
+        options = keys.map(k => q.options[k].text);
+        correct = keys.filter(k => q.options[k].correct);
+        keys.forEach(k => { if (q.options[k].why) why[k] = q.options[k].why; });
+        explanation = q.why_correct || '';
+      }
+      let domain = q.domain ?? domainDefault;
+      if (typeof domain === 'number') domain = `Domain ${domain}`;
+      domain = domain ? String(domain) : '';
+      return {
+        id: q.id || `${file}-${q.number}`,
+        domain,
+        scenario: typeof q.scenario === 'string' ? q.scenario : '',
+        stem: [q.stem, q.question].filter(Boolean).join('\n\n'),
+        options, correct: [...correct].sort(), why, explanation
+      };
+    }
+
+    function getDocs(cert, set) {
+      const docs = window.QUESTION_DATA && window.QUESTION_DATA[cert] && window.QUESTION_DATA[cert][set];
+      if (!docs) throw new Error('questions-data.js missing or incomplete');
+      return docs;
+    }
+    function paperList(cert, set) {
+      return getDocs(cert, set).map((doc, i) => ({
+        i,
+        label: set === 'practical' ? `Practical ${i + 1}` : `Domain ${doc.domain ?? i + 1}`,
+        count: (doc.questions || []).length
+      }));
+    }
+    // paper: index of a single paper (file order) or 'random' (mix everything, take EXAM_SIZE)
+    function loadSet(cert, set, paper) {
+      const docs = getDocs(cert, set);
+      const viDocs = (window.QUESTION_DATA_VI && window.QUESTION_DATA_VI[cert] && window.QUESTION_DATA_VI[cert][set]) || [];
+      const norm = n => (docs[n].questions || []).map((q, k) => {
+        const item = normalize(q, `${set}${n}`, docs[n].domain);
+        const vq = viDocs[n] && viDocs[n].questions && viDocs[n].questions[k];
+        if (vq) { item.vi = normalize(vq, `${set}${n}`, viDocs[n].domain); item.vi.correct = item.correct; }
+        return item;
+      });
+      if (paper === 'all') return docs.flatMap((_, n) => norm(n));
+      if (paper === 'weighted') {
+        // random sample per domain in proportion to the exam weights (largest remainder rounding)
+        const w = weightsFor(cert);
+        const total = w.reduce((a, b) => a + b, 0);
+        const raw = w.map(x => EXAM_SIZE * x / total);
+        const counts = raw.map(Math.floor);
+        let left = EXAM_SIZE - counts.reduce((a, b) => a + b, 0);
+        raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => counts[i]++);
+        const byDomain = {};
+        docs.forEach((_, n) => norm(n).forEach(q => { const d = domainNum(q); (byDomain[d] = byDomain[d] || []).push(q); }));
+        return shuffle(counts.flatMap((c, i) => shuffle(byDomain[i + 1] || []).slice(0, c)));
+      }
+      return norm(+paper);
+    }
+    // question language is independent of the UI language and is not persisted
+    const LQ = q => (state.qlang === 'vi' && q.vi) ? q.vi : q;
+    const hasVi = () => !!(state.questions && state.questions.some(q => q.vi));
+    function qLangToggle(t) {
+      if (!hasVi()) return '';
+      const btn = (v, label) => `<button data-qlang="${v}" class="px-2.5 py-1 ${state.qlang === v ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'} ${v === 'vi' ? 'border-l border-slate-300' : ''}">${label}</button>`;
+      return `<span class="inline-flex items-center gap-2 text-xs text-slate-500" title="${t.qLang} (L)">${t.qLang} <kbd class="px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 font-mono text-[10px]">L</kbd>
+        <span class="inline-flex rounded-md border border-slate-300 overflow-hidden">${btn('en', 'EN')}${btn('vi', 'VI')}</span></span>`;
+    }
+    function shuffle(a) {
+      a = [...a];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    function startQuiz(cert, set, paper) {
+      state = { view: 'loading' };
+      render();
+      try {
+        const questions = loadSet(cert, set, paper);
+        state = { view: 'quiz', cert, set, paper, questions, answers: questions.map(() => []), idx: 0, qlang: 'en' };
+      } catch (e) {
+        console.error(e);
+        state = { view: 'error' };
+      }
+      render();
+    }
+
+    /* ---------- scoring ---------- */
+    const isRight = (q, a) => a.length === q.correct.length && [...a].sort().every((x, i) => x === q.correct[i]);
+    function grade() {
+      const { questions, answers } = state;
+      const flags = questions.map((q, i) => isRight(q, answers[i]));
+      const correct = flags.filter(Boolean).length;
+      const scaled = Math.round(100 + 900 * correct / questions.length);
+      const domains = {};
+      questions.forEach((q, i) => {
+        const d = q.domain || '-';
+        domains[d] = domains[d] || { total: 0, correct: 0 };
+        domains[d].total++;
+        if (flags[i]) domains[d].correct++;
+      });
+      return { flags, correct, scaled, pass: scaled >= PASS_SCALED, domains };
+    }
+
+    /* ---------- views ---------- */
+    function viewHome(t) {
+      const guides = CERTS.map(id => {
+        const [name, desc] = t.certs[id];
+        const primary = lang === 'vi' ? 'guide-vi.md' : 'guide.md';
+        const other = lang === 'vi' ? 'guide.md' : 'guide-vi.md';
+        return `<div class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col">
+          <span class="text-xs font-mono font-semibold text-indigo-600">${id.toUpperCase()}</span>
+          <h3 class="mt-1 font-semibold text-slate-900">${name}</h3>
+          <p class="mt-2 text-sm text-slate-600 flex-1">${desc}</p>
+          <div class="mt-4 flex gap-2 text-sm">
+            <button data-guide="${id}|${lang}" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.read}</button>
+            <button data-guide="${id}|${lang === 'vi' ? 'en' : 'vi'}" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100">${t.otherLang}</button>
+          </div></div>`;
+      }).join('');
+
+      const practice = CERTS.map(id => {
+        const [name, desc] = t.certs[id];
+        const sets = availableSets(id);
+        const has = sets.length > 0;
+        const btn = (set, label, hint, cls, hintCls) => `<button data-start="${id}|${set}" class="px-3 py-2 rounded-lg ${cls} text-left">
+                <span class="font-medium">${label}</span><span class="block text-xs ${hintCls}">${hint} · ${countQuestions(id, set)} ${t.questions}</span></button>`;
+        const body = has
+          ? `<div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+              ${sets.includes('practical') ? btn('practical', t.practical, t.practicalHint, 'bg-indigo-600 text-white hover:bg-indigo-700', 'text-indigo-100') : ''}
+              ${sets.includes('all') ? btn('all', t.all, t.allHint, 'border border-slate-300 hover:bg-slate-100', 'text-slate-500') : ''}
+              ${sets.includes('generated') ? btn('generated', t.generated, t.generatedHint, 'border border-amber-300 bg-amber-50 hover:bg-amber-100', 'text-amber-700') : ''}
+            </div>`
+          : `<div class="mt-4"><span class="inline-block px-3 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-sm">${t.soon}</span></div>`;
+        return `<div class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col ${has ? '' : 'opacity-70'}">
+          <span class="text-xs font-mono font-semibold text-indigo-600">${id.toUpperCase()}</span>
+          <h3 class="mt-1 font-semibold text-slate-900">${name}</h3>
+          <p class="mt-2 text-sm text-slate-600 flex-1">${desc}</p>${body}</div>`;
+      }).join('');
+
+      return `<div class="space-y-12">
+        <section><h1 class="text-3xl font-bold text-slate-900">${t.title}</h1>
+          <p class="mt-3 text-slate-600 max-w-3xl">${t.intro}</p></section>
+        <section><h2 class="text-xl font-semibold text-slate-900">${t.guidesTitle}</h2>
+          <p class="mt-1 text-sm text-slate-500">${t.guidesDesc}</p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${guides}</div></section>
+        <section><h2 class="text-xl font-semibold text-slate-900">${t.practiceTitle}</h2>
+          <p class="mt-1 text-sm text-slate-500">${t.practiceDesc}</p>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${practice}</div></section>
+        <section><h2 class="text-xl font-semibold text-slate-900">${t.refsTitle}</h2>
+          <p class="mt-1 text-sm text-slate-500">${t.refsDesc}</p>
+          <ul class="mt-4 grid gap-2 sm:grid-cols-2">${REFS.map(r => `<li><a href="${r.url}" target="_blank" rel="noopener noreferrer"
+            class="block h-full rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-indigo-300 hover:bg-indigo-50">
+            <span class="block text-xs font-semibold text-indigo-600">${esc(r.group)}</span>
+            <span class="text-sm text-slate-800">${esc(r.title)}</span></a></li>`).join('')}</ul></section>
+        <section><h2 class="text-xl font-semibold text-slate-900">${t.coursesTitle}</h2>
+          <p class="mt-1 text-sm text-slate-500">${t.coursesDesc}</p>
+          <ol class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${COURSES.map((c, i) => `<li><a href="${c.url}" target="_blank" rel="noopener noreferrer"
+            class="block h-full rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-300 hover:bg-indigo-50">
+            <span class="text-xs font-mono text-slate-400">${i + 1}</span>
+            <span class="block font-semibold text-slate-900">${esc(c.title)}</span>
+            <span class="block mt-1 text-sm text-slate-600">${esc(c[lang])}</span></a></li>`).join('')}</ol></section>
+      </div>`;
+    }
+
+    function viewModal(t) {
+      const m = state.modal;
+      if (!m) return '';
+      const papers = paperList(m.cert, m.set);
+      if (DOMAIN_SETS.includes(m.set)) {
+        const sum = papers.reduce((s, p) => s + p.count, 0);
+        if (weightedAvailable(m.cert, m.set)) papers.unshift({ i: 'weighted', label: t.weighted, count: EXAM_SIZE });
+        papers.unshift({ i: 'all', label: t.allDomains, count: sum });
+      }
+      const items = papers.map(p =>
+        `<button data-paper="${p.i}" class="w-full flex justify-between items-center px-4 py-3 rounded-lg border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 text-left">
+          <span class="font-medium">${esc(p.label)}</span><span class="text-sm text-slate-500">${p.count} ${t.questions}</span></button>`).join('');
+      return `<div data-close-modal class="fixed inset-0 z-20 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col p-6 gap-3" role="dialog" aria-modal="true">
+          <div class="flex justify-between items-start">
+            <div><h3 class="font-semibold text-slate-900">${t.chooseTest}</h3>
+              <p class="text-xs text-slate-500">${m.cert.toUpperCase()} · ${setLabel(t, m.set)}</p></div>
+            <button data-close-modal class="text-slate-400 hover:text-slate-700 text-xl leading-none" aria-label="${t.close}">×</button></div>
+          <div class="space-y-2 overflow-y-auto min-h-0 flex-1 pr-1">${items}
+</div>
+        </div></div>`;
+    }
+
+    function viewQuiz(t) {
+      const { questions, answers, idx } = state;
+      const q = LQ(questions[idx]);
+      const multi = q.correct.length > 1;
+      const answeredCount = answers.filter(a => a.length).length;
+      const opts = q.options.map((o, i) => {
+        const L = LETTERS[i], on = answers[idx].includes(L);
+        return `<label class="flex gap-3 items-start p-3 rounded-lg border cursor-pointer ${on ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+          <input type="${multi ? 'checkbox' : 'radio'}" name="opt" value="${L}" class="mt-1" ${on ? 'checked' : ''}>
+          <span><span class="font-semibold mr-1">${L}.</span>${fmt(o)}</span></label>`;
+      }).join('');
+      const nav = questions.map((_, i) => {
+        const cls = i === idx ? 'bg-indigo-600 text-white' : answers[i].length ? 'bg-indigo-100 text-indigo-800' : 'bg-white text-slate-600 border border-slate-300';
+        return `<button data-goto="${i}" class="w-8 h-8 text-xs rounded ${cls}">${i + 1}</button>`;
+      }).join('');
+      return `<div class="space-y-5">
+        <div class="flex items-center justify-between text-sm text-slate-500">
+          <span>${t.question} ${idx + 1} ${t.of} ${questions.length} · ${answeredCount} ${t.answered}</span>
+          <span class="flex items-center gap-4">${qLangToggle(t)}
+          <button data-quit class="text-slate-500 hover:text-red-600">${t.quit}</button></span></div>
+        <div class="h-1.5 bg-slate-200 rounded"><div class="h-1.5 bg-indigo-600 rounded" style="width:${(answeredCount / questions.length) * 100}%"></div></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div class="flex flex-wrap gap-2 text-xs">
+            ${q.domain ? `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${esc(q.domain)}</span>` : ''}
+            ${q.scenario ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">${esc(q.scenario)}</span>` : ''}</div>
+          <p class="whitespace-pre-line leading-relaxed">${fmt(q.stem)}</p>
+          <p class="text-sm text-slate-500">${multi ? t.selectN(q.correct.length) : t.selectOne}</p>
+          <div id="opts" class="space-y-2">${opts}</div></div>
+        <div class="flex justify-between">
+          <button data-prev class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-40" ${idx === 0 ? 'disabled' : ''}>${t.prev}</button>
+          ${idx < questions.length - 1
+            ? `<button data-next class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.next}</button>`
+            : `<button data-submit class="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">${t.submit}</button>`}
+        </div>
+        <div class="flex flex-wrap gap-1.5">${nav}</div>
+        <div><button data-submit class="text-sm text-emerald-700 hover:underline">${t.submit}</button></div>
+      </div>`;
+    }
+
+    function viewResult(t) {
+      const g = state.graded, { questions, answers } = state;
+      const rows = Object.entries(g.domains).sort().map(([d, v]) => {
+        const pct = Math.round(100 * v.correct / v.total);
+        return `<tr><td class="px-4 py-2">${esc(d)}</td><td class="px-4 py-2">${v.correct}/${v.total}</td><td class="px-4 py-2">${pct}%</td></tr>`;
+      }).join('');
+      const items = questions.map((q, i) => ({ q, i })).filter(({ i }) => !state.onlyWrong || !g.flags[i]).map(({ q: q0, i }) => {
+        const q = LQ(q0);
+        const ok = g.flags[i];
+        const optHtml = q.options.map((o, k) => {
+          const L = LETTERS[k], isC = q.correct.includes(L), isU = answers[i].includes(L);
+          const cls = isC ? 'border-emerald-400 bg-emerald-50' : isU ? 'border-red-300 bg-red-50' : 'border-slate-200';
+          const mark = isC ? '✓' : isU ? '✗' : '';
+          const w = q.why[L] ? `<span class="block mt-1 text-xs text-slate-500">${fmt(q.why[L])}</span>` : '';
+          return `<div class="p-2 rounded border text-sm ${cls}"><span class="font-semibold">${L}.</span> ${fmt(o)} <span class="font-bold">${mark}</span>${w}</div>`;
+        }).join('');
+        return `<div class="rounded-xl border ${ok ? 'border-emerald-200' : 'border-red-200'} bg-white p-5 space-y-3">
+          <div class="flex justify-between text-xs"><span class="font-semibold">${t.question} ${i + 1}</span>
+            <span class="${ok ? 'text-emerald-700' : 'text-red-700'}">${ok ? '✓' : '✗'}</span></div>
+          <p class="whitespace-pre-line">${fmt(q.stem)}</p>
+          <div class="space-y-1.5">${optHtml}</div>
+          <p class="text-sm"><span class="font-semibold">${t.yourAnswer}:</span> ${answers[i].join(', ') || t.none}
+            · <span class="font-semibold">${t.correctAnswer}:</span> ${q.correct.join(', ')}</p>
+          ${q.explanation ? `<p class="text-sm text-slate-600"><span class="font-semibold">${t.explanation}:</span> ${fmt(q.explanation)}</p>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="space-y-8">
+        <div class="rounded-xl border ${g.pass ? 'border-emerald-300 bg-emerald-50' : 'border-red-300 bg-red-50'} p-6 text-center">
+          <p class="text-sm text-slate-500">${t.result}</p>
+          <p class="text-4xl font-bold mt-1 ${g.pass ? 'text-emerald-700' : 'text-red-700'}">${g.pass ? t.pass : t.fail}</p>
+          <p class="mt-3">${t.score}: <span class="font-semibold">${g.scaled}</span> / 1000 · ${t.correct}: <span class="font-semibold">${g.correct}/${questions.length}</span></p>
+          <p class="mt-1 text-xs text-slate-500">${t.passMark}</p></div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-600"><tr><th class="px-4 py-2">${t.byDomain}</th><th class="px-4 py-2">${t.correct}</th><th class="px-4 py-2">%</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${rows}</tbody></table></div>
+        <div class="flex flex-wrap gap-2">
+          <button data-retake class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.retake}</button>
+          <button data-home class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">${t.backHome}</button></div>
+        <div class="space-y-4"><div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">${t.review}</h2>${qLangToggle(t)}
+          <button data-toggle-wrong class="text-sm text-indigo-600 hover:underline">${state.onlyWrong ? t.showAll : t.onlyWrong}</button></div>${items}</div>
+      </div>`;
+    }
+
+    /* ---------- render and events ---------- */
+    function render() {
+      const t = T[lang];
+      document.documentElement.lang = lang;
+      document.getElementById('footer').textContent = t.footer;
+      document.querySelectorAll('[data-lang-btn]').forEach(b => {
+        const on = b.dataset.langBtn === lang;
+        b.className = 'px-3 py-1.5 ' + (b.dataset.langBtn === 'vi' ? 'border-l border-slate-300 ' : '') +
+          (on ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100');
+        b.setAttribute('aria-pressed', on);
+      });
+      const app = document.getElementById('app');
+      if (state.view === 'home') app.innerHTML = viewHome(t) + viewModal(t);
+      else if (state.view === 'loading') app.innerHTML = `<p class="text-slate-500">${t.loading}</p>`;
+      else if (state.view === 'error') app.innerHTML = `<p class="text-red-700">${t.loadError}</p><button data-home class="mt-4 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">${t.backHome}</button>`;
+      else if (state.view === 'quiz') app.innerHTML = viewQuiz(t);
+      else if (state.view === 'result') app.innerHTML = viewResult(t);
+      else if (state.view === 'guide') app.innerHTML = viewGuide(t);
+    }
+
+    /* ---------- markdown guide viewer ---------- */
+    const slugify = s => s.toLowerCase().trim().replace(/[^\p{L}\p{N}\- _]/gu, '').replace(/ /g, '-');
+    function renderMarkdown(md) {
+      const seen = {};
+      const renderer = new marked.Renderer();
+      renderer.heading = (text, level, raw) => {
+        let id = slugify(raw.replace(/<[^>]+>/g, ''));
+        const n = seen[id] = (seen[id] ?? -1) + 1;
+        if (n) id += '-' + n;
+        return `<h${level} id="${esc(id)}">${text}</h${level}>`;
+      };
+      renderer.link = (href, title, text) => {
+        const ext = /^https?:/i.test(href);
+        return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''}${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>`;
+      };
+      renderer.table = (header, body) => `<div class="overflow-x-auto"><table><thead>${header}</thead><tbody>${body}</tbody></table></div>`;
+      return marked.parse(md, { renderer, gfm: true });
+    }
+    function viewGuide(t) {
+      const g = state.guide;
+      const md = window.GUIDE_DATA && window.GUIDE_DATA[g.cert] && window.GUIDE_DATA[g.cert][g.lang];
+      const back = `<button data-home class="text-sm text-indigo-600 hover:underline">← ${t.backHome}</button>`;
+      if (!md) return `${back}<p class="mt-4 text-red-700">${t.guideError}</p>`;
+      return `<div class="space-y-4">${back}
+        <article id="guideBody" class="prose prose-slate max-w-none prose-pre:bg-slate-900 prose-code:before:content-none prose-code:after:content-none prose-code:bg-slate-100 prose-code:px-1 prose-code:rounded">${renderMarkdown(md)}</article>
+        ${back}</div>`;
+    }
+    function openGuide(cert, glang) {
+      state = { view: 'guide', guide: { cert, lang: glang } };
+      render();
+      window.scrollTo(0, 0);
+    }
+    document.addEventListener('click', e => {
+      const a = e.target.closest('#guideBody a');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (/^https?:/i.test(href)) return; // external: default (new tab)
+      e.preventDefault();
+      e.stopPropagation();
+      if (href.startsWith('#')) {
+        const id = decodeURIComponent(href.slice(1));
+        const target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      const m = href.match(/(?:\.\.\/)?(cca-f|ccao-f|ccar-p|ccdv-f|ccdv-p)\/(guide(?:-vi)?)\.md/);
+      if (m) openGuide(m[1], m[2] === 'guide-vi' ? 'vi' : 'en');
+    }, true);
+
+    function goHome() { state = { view: 'home' }; render(); window.scrollTo(0, 0); }
+
+    // Hotkey "L": toggle the question language while taking or reviewing a test
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'l') return;
+      if (state.view !== 'quiz' && state.view !== 'result') return;
+      if (!hasVi()) return;
+      e.preventDefault();
+      state.qlang = state.qlang === 'vi' ? 'en' : 'vi';
+      render();
+    });
+
+    document.addEventListener('click', e => {
+      const t = T[lang];
+      const el = e.target.closest('button, input, [data-close-modal]');
+      if (!el) return;
+      if (el.tagName === 'DIV' && el !== e.target) return; // click inside dialog, not on backdrop
+      const d = el.dataset;
+      if (d.langBtn) return setLang(d.langBtn);
+      if (d.qlang) { state.qlang = d.qlang; return render(); }
+      if (d.guide) { const [c, l] = d.guide.split('|'); return openGuide(c, l); }
+      if (el.id === 'homeLink' || 'home' in d) return goHome();
+      if (d.start) { const [c, s] = d.start.split('|'); state.modal = { cert: c, set: s }; return render(); }
+      if (d.paper !== undefined) { const m = state.modal; return startQuiz(m.cert, m.set, d.paper); }
+      if ('closeModal' in d || d.closeModal === '') { state.modal = null; return render(); }
+      if (state.view === 'quiz') {
+        if (el.name === 'opt') {
+          const L = el.value, cur = state.answers[state.idx];
+          const multi = state.questions[state.idx].correct.length > 1;
+          state.answers[state.idx] = multi ? (cur.includes(L) ? cur.filter(x => x !== L) : [...cur, L]) : [L];
+          return render();
+        }
+        if ('prev' in d) { state.idx--; render(); return window.scrollTo(0, 0); }
+        if ('next' in d) { state.idx++; render(); return window.scrollTo(0, 0); }
+        if (d.goto !== undefined) { state.idx = +d.goto; render(); return window.scrollTo(0, 0); }
+        if ('quit' in d) { if (confirm(t.confirmQuit)) goHome(); return; }
+        if ('submit' in d) {
+          const left = state.answers.filter(a => !a.length).length;
+          if (left && !confirm(t.confirmSubmit(left))) return;
+          state.graded = grade(); state.view = 'result'; state.onlyWrong = false;
+          render(); return window.scrollTo(0, 0);
+        }
+      }
+      if (state.view === 'result') {
+        if ('retake' in d) return startQuiz(state.cert, state.set, state.paper);
+        if ('toggleWrong' in d) { state.onlyWrong = !state.onlyWrong; return render(); }
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

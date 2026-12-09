@@ -1,0 +1,466 @@
+# Domain 8: Tools and MCP. Sources: preporato/claude-certification-guide (MIT); StackdropCO/ccdv-f-mock-exam (CC BY 4.0)
+"domain": 8
+"questions":
+- "id": "d8-028"
+  "stem": "Which statement about server-side tools such as web search is correct?"
+  "options":
+  - "They're available only through MCP, so each one needs an MCP server configured for it"
+  - "Your application must implement and execute them, then return their results as `tool_result` blocks"
+  - "They run on Anthropic's infrastructure, so your code doesn't execute them or return `tool_result` blocks"
+  - "They work only in the Batch API, because their results take longer to produce than a normal request allows"
+  "correct":
+  - "C"
+  "explanation": "Server tools execute on Anthropic's side, and their results come back inside the response (C). Client tools are the ones your code runs (B). Server tools are declared in the tools parameter like any other tool (A), and they work in regular requests (D)."
+- "id": "d8-029"
+  "stem": "Your company's quarterly-report procedure is 12 steps with templates and formatting rules. Teams want Claude to follow it in claude.ai, Claude Code and the API. No new external system is involved. Which mechanism fits?"
+  "options":
+  - "A fine-tuned model trained on the past quarterly reports and on their templates"
+  - "A custom tool that returns the procedure's steps when Claude calls it"
+  - "An MCP server that serves the templates to Claude, claude.ai, and the API"
+  - "A Skill: packaged instructions and templates that load when the task matches"
+  "correct":
+  - "D"
+  "explanation": "The need is know-how and workflow steps, which is what Skills package (D). Tools (B) and MCP servers (C) add actions or data access, and nothing here needs a new action or data source. Fine-tuning (A) is heavy machinery for a procedure that fits in a document."
+- "id": "d8-030"
+  "stem": "An agent calls `create_shipment` with inputs that sometimes have the wrong type (weight as a string) or miss required fields, which breaks your handler. Which API feature addresses this at the source?"
+  "options":
+  - "A higher effort level, so the model checks its tool inputs more carefully"
+  - "`strict: true` on the tool definition, so tool inputs follow the `input_schema`"
+  - "A longer, more detailed tool description that explains each of the fields and its type"
+  - "`tool_choice` set to `auto`, so the model decides when to call the tool"
+  "correct":
+  - "B"
+  "explanation": "Strict tool use applies schema validation to the tool's inputs (B). A better description (C) helps the model pick and fill the tool and still guarantees nothing. `auto` (D) is the default and changes nothing. More effort (A) changes how much the model reasons and still can't guarantee types."
+- "id": "TM-001"
+  "stem": "A shipping tool accepts `weight` as a number in kilograms. Claude repeatedly supplies the customer’s pound value unchanged. The tool is selected correctly and all calls pass type validation. Which change addresses the missing contract most directly?"
+  "options":
+  - "Mark the existing numeric parameter as required without specifying its unit"
+  - "Explain the unit and conversion requirement in the parameter description"
+  - "Change the parameter to an unrestricted string"
+  - "Add strict type validation while keeping the same unit-free numeric schema"
+  "correct":
+  - "B"
+  "explanation": "The missing information is the meaning of the numeric parameter. Documenting kilograms and the conversion requirement addresses an error that numeric type validation alone cannot detect."
+- "id": "TM-002"
+  "stem": "A tool requires a `customer_id` string, but its description says only 'Look up customer information' and the schema does not mark the field as required. Claude often omits it. What should the developer improve?"
+  "options":
+  - "Add unrelated examples to the system prompt while leaving the tool contract ambiguous."
+  - "Increase max_tokens."
+  - "Encode the required input and type clearly in the tool schema and describe what the parameter means."
+  - "Make the handler infer a missing customer from other request context instead of fixing the declared contract."
+  "correct":
+  - "C"
+  "explanation": "Tool reliability starts with a clear contract: required fields, types, and descriptions should match what the handler actually needs. Prompt tricks should not compensate for an incomplete schema."
+- "id": "TM-003"
+  "stem": "An application normally exposes several tools, but one compliance-sensitive turn must be answered without any tool execution. What should enforce that requirement?"
+  "options":
+  - "Increase temperature so tool selection becomes less likely."
+  - "Remove tool validation from the application."
+  - "Leave all tools unrestricted and assume Claude will remember the compliance rule."
+  - "Enforce a no-tool policy through the application's tool controls for that turn."
+  "correct":
+  - "D"
+  "explanation": "When tool use itself is disallowed by policy, the application should enforce that constraint through the tool-control surface, not merely ask the model to comply."
+- "id": "TM-004"
+  "stem": "Claude requests two client-side tools in one turn. The application executes them and one fails. Which TWO properties must the results preserve when they are sent back? Select TWO."
+  "options":
+  - "The application should replace the failure with the most likely value."
+  - "Each result must remain associated with the specific tool call it answers."
+  - "The failed call should be deleted from history."
+  - "The failed call should be represented honestly as an error observation rather than fabricated success."
+  - "Both results should be merged under a new invented call identifier."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "A correct tool loop preserves correlation between calls and results and exposes failures as observations. That lets Claude reason about what actually happened."
+- "id": "TM-005"
+  "stem": "Claude emits two calls to the same user-defined lookup tool for different invoices. They finish in reverse order. Which field must the application use to associate each result with its original request?"
+  "options":
+  - "The position in which execution finishes"
+  - "The tool name, since both calls use one handler"
+  - "The unique `tool_use` ID echoed as `tool_use_id`"
+  - "The common conversation message ID"
+  "correct":
+  - "C"
+  "explanation": "Each call has its own identifier even when names repeat. Result correlation follows that identifier, not completion order."
+- "id": "TM-006"
+  "stem": "One assistant response proposes two custom client tools: change a record, then read that record. The application requires the read to observe the completed write. What is the correct execution policy?"
+  "options":
+  - "Run both concurrently because a shared assistant response guarantees dependency ordering"
+  - "Execute the write successfully before running the read"
+  - "Run the read first to reduce perceived latency"
+  - "Submit the read result before executing either call"
+  "correct":
+  - "B"
+  "explanation": "The harness chooses execution order; the API does not impose it for custom client tools. The stated read-after-write dependency requires sequential execution."
+- "id": "TM-007"
+  "stem": "Claude proposes three tool calls in one turn as a parallel batch, each with its own `tool_use` id. The application executes all three and returns their results. Which requirement must the returned `tool_result` blocks satisfy?"
+  "options":
+  - "Each `tool_result` must reference the `tool_use_id` of the specific call it answers, matching one-to-one"
+  - "A single combined `tool_result` may answer all three calls if concatenated in order"
+  - "Results may be spread across multiple later turns, as long as the total count eventually matches"
+  - "The application may reuse one call's `tool_use_id` for multiple results if the calls are related"
+  "correct":
+  - "A"
+  "explanation": "Every tool_use block in a parallel batch needs its own matching tool_result, correlated by tool_use_id. Combining results, deferring them to later turns, or reusing an ID breaks Claude's ability to match a result back to the call that produced it."
+- "id": "TM-008"
+  "stem": "A payment workflow must run a deterministic validation check before Claude is allowed to propose a transfer. Several other tools are also available. What is the strongest design?"
+  "options":
+  - "Make validation a deterministic workflow step before Claude may propose the transfer."
+  - "Run the transfer first and validate afterward."
+  - "Describe the validator as 'important' and leave execution optional."
+  - "Increase reasoning effort so the tool is probably selected."
+  "correct":
+  - "A"
+  "explanation": "Hard workflow requirements belong in deterministic orchestration. Tool choice is useful for model-directed work, but mandatory policy gates should not depend on probabilistic selection."
+- "id": "TM-009"
+  "stem": "A diagnostic tool returns an entire month of raw traces. The agent needs only errors for one request ID; the backend already supports that exact filter. The output is routinely truncated before the matching trace appears. Which tool redesign addresses this failure?"
+  "options":
+  - "Accept the request ID and filter in the backend before returning relevant traces"
+  - "Return the same traces with shorter field names only"
+  - "Sort the full unfiltered response by newest timestamp and keep the same truncation"
+  - "Add another tool that returns the same unfiltered month"
+  "correct":
+  - "A"
+  "explanation": "Filtering through the tool avoids spending context on irrelevant records. The backend can locate the required data before the response is truncated."
+- "id": "TM-010"
+  "stem": "A search tool returns compact issue summaries, but omits the stable issue IDs required by the update tool. Claude must make extra lookup calls to act on each result. Which output change directly removes those calls while keeping responses concise?"
+  "options":
+  - "Return every database column"
+  - "Include each matching issue’s stable ID alongside its summary"
+  - "Remove summaries and return only a success boolean"
+  - "Ask the update tool to guess the intended issue from its title"
+  "correct":
+  - "B"
+  "explanation": "Include the identifier the next action requires with the relevant summary. This supports reliable follow-up without a full database dump."
+- "id": "TM-011"
+  "stem": "A tool handler requires a string `project_id`, but its schema is `{\"type\":\"object\",\"properties\":{\"project_id\":{\"description\":\"Mandatory project identifier\"}}}`. Which TWO additions correctly encode the required contract? Select TWO."
+  "options":
+  - "Remove the property because the handler can infer it"
+  - "Declare `project_id` with `type: \"string\"`"
+  - "List `project_id` in `required`"
+  - "Put the mandatory requirement only in the tool name"
+  - "Set `project_id` to an unrestricted object"
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "The property type defines the expected value, and `required` establishes presence. Description text alone is not the schema’s required-field constraint."
+- "id": "TM-012"
+  "stem": "A client parser finds tool calls by matching the sentence “I will call lookup now” in assistant text. A model update uses a different sentence, although the structured response still contains valid calls. What should the parser use?"
+  "options":
+  - "A longer regular expression over introductory prose"
+  - "The first assistant text block regardless of type"
+  - "A fixed phrase required through examples"
+  - "The structured `tool_use` blocks and their `name` and `input` fields"
+  "correct":
+  - "D"
+  "explanation": "Tool calls are represented structurally. Assistant commentary can vary and is not a reliable dispatch protocol."
+- "id": "TM-013"
+  "stem": "Claude proposes two custom client calls that read unrelated services. They have no side effects or data dependencies. The application wants lower wall-clock latency without dropping either observation. Which TWO actions fit? Select TWO."
+  "options":
+  - "Execute the independent calls concurrently"
+  - "Return only whichever call completes first"
+  - "Require a new model turn between executions"
+  - "Collect both results and return them with their respective call IDs"
+  - "Combine both observations under a newly invented call ID"
+  "correct":
+  - "A"
+  - "D"
+  "explanation": "Independent reads can run concurrently. Both observations must still be returned and correlated to their original calls."
+- "id": "TM-014"
+  "stem": "A team builds an MCP connection to its internal issue tracker.\n\nEvery developer working on the repository should load the same server configuration, but each developer must authenticate with their own credentials. No credential may be committed to Git.\n\nWhich design best fits these requirements?"
+  "options":
+  - "Commit the shared MCP server configuration to the project, while keeping authentication credentials outside the repository"
+  - "Commit one shared API token with the MCP configuration so every developer gets identical access"
+  - "Configure the server separately in each developer’s personal global configuration and do not version the shared connection details"
+  - "Put the API token in `CLAUDE.md` and instruct Claude not to reveal it"
+  "correct":
+  - "A"
+  "explanation": "The connection definition is team-shared configuration, while credentials are user- or environment-specific secrets. Sharing the server configuration without sharing the secret gives the team reproducibility without leaking credentials."
+- "id": "TM-015"
+  "stem": "A developer is building an MCP server used only as a child process by a local desktop client. Which transport is the natural fit?"
+  "options":
+  - "stdio between the client and the locally spawned server."
+  - "Use Streamable HTTP even though the server is always spawned and owned by the local client process."
+  - "A model prompt that contains the server code."
+  - "A public internet HTTP endpoint solely because MCP requires networking."
+  "correct":
+  - "A"
+  "explanation": "stdio is suited to a local process spawned and controlled by its client. Remote/shared deployments generally use a network transport instead."
+- "id": "TM-016"
+  "stem": "An MCP server exposes a living policy document that clients should read as context. Reading it has no side effect. Which MCP primitive best represents it?"
+  "options":
+  - "A destructive tool."
+  - "A resource."
+  - "A permission mode."
+  - "A transport."
+  "correct":
+  - "B"
+  "explanation": "MCP resources expose retrievable data/context. Tools represent callable actions or computations, while prompts package reusable prompt templates."
+- "id": "TM-017"
+  "stem": "An MCP server should offer a reusable 'review this incident' prompt template that accepts the service name as an argument. No external action occurs when the template is retrieved. Which primitive fits?"
+  "options":
+  - "A prompt."
+  - "A server credential."
+  - "A transport connection."
+  - "A tool that deletes incidents."
+  "correct":
+  - "A"
+  "explanation": "MCP prompts are reusable prompt/instruction templates that clients can discover and retrieve with arguments. This is distinct from tools and resources."
+- "id": "TM-018"
+  "stem": "An MCP reservation tool receives a syntactically valid request, but the requested date violates the business's booking policy. How should the server expose the outcome to the agent?"
+  "options":
+  - "Return an explicit tool-level error with enough information to choose a valid next step."
+  - "Pretend the reservation succeeded."
+  - "Drop the connection so the client cannot distinguish the cause."
+  - "Report that the MCP protocol itself is unsupported."
+  "correct":
+  - "A"
+  "explanation": "Expected business failures are useful tool observations. They should be represented explicitly and actionably rather than fabricated as success or confused with transport/protocol failure."
+- "id": "TM-019"
+  "stem": "An MCP tool promises to return a structured object containing a numeric `total`, but one implementation path returns `\"twelve\"` as a string. What should the server do?"
+  "options":
+  - "Validate that successful structured results conform to the tool's advertised output contract."
+  - "Ask Claude to rewrite the returned object after every call."
+  - "Assume clients will infer the intended type."
+  - "Remove all output contracts because only inputs matter."
+  "correct":
+  - "A"
+  "explanation": "Tool output contracts are useful only when the implementation honors them. Server-side validation catches representation drift before it becomes an agent or client failure."
+- "id": "TM-020"
+  "stem": "A team already has a working MCP connection to its case-management system. Claude can read cases, but needs the team’s reusable escalation procedure to interpret them. No new remote operation is required. What should the team add?"
+  "options":
+  - "A second MCP server exposing the identical tools"
+  - "A reusable skill explaining the escalation procedure and how to use the existing tools"
+  - "A static export replacing the live case connection"
+  - "A new transport for the same server without procedure instructions"
+  "correct":
+  - "B"
+  "explanation": "MCP supplies system access; a skill supplies reusable workflow knowledge. The missing capability is procedural guidance, not another connection."
+- "id": "TM-021"
+  "stem": "An Agent SDK application has a deterministic domain calculation already implemented inside its process. Claude needs to invoke it, but the organization does not want to expose a new public service. What architecture is appropriate?"
+  "options":
+  - "Expose the calculation as an application-local custom tool through the agent's supported tool integration."
+  - "Store the function name in a Skill without any executable handler."
+  - "Publish the function source in the system prompt and ask Claude to simulate it."
+  - "Create a public internet endpoint solely so Claude can call it."
+  "correct":
+  - "A"
+  "explanation": "Existing deterministic application logic can be wrapped as a local/custom tool. The important distinction is executable capability versus instructional knowledge."
+- "id": "TM-022"
+  "stem": "Claude can analyze a CSV in a sandboxed code-execution environment, but the data needed for the analysis must first be fetched from a private authenticated API. What design is safest?"
+  "options":
+  - "Assume every sandbox can access private networks directly."
+  - "Let the sandbox call the private API directly and place the production credential in its environment."
+  - "Fetch authorized data through trusted integration infrastructure, then provide it to the sandbox."
+  - "Put the API credential inside the CSV."
+  "correct":
+  - "C"
+  "explanation": "Separate retrieval from computation according to each environment's permissions. Credentials and private network access should remain in the trusted integration layer, while the sandbox receives only the data it needs."
+- "id": "TM-023"
+  "stem": "A skill’s main instructions include a long catalog of rarely used file-format details. Every invocation loads the catalog even when only a short checklist is needed. Which organization preserves access while reducing unnecessary context?"
+  "options":
+  - "Keep the checklist in SKILL.md and link separate reference files with guidance on when to read them"
+  - "Copy the catalog into CLAUDE.md so it loads every session"
+  - "Remove the catalog without leaving any access path"
+  - "Rename the catalog without changing what the main file contains"
+  "correct":
+  - "A"
+  "explanation": "Skills can link supporting files that are read when needed. The main instructions can remain concise while preserving access to detailed material."
+- "id": "TM-024"
+  "stem": "A research agent can search the public web, but a later step must create a ticket in the company's authenticated issue tracker. No existing tool can perform that action. What customization should the team add?"
+  "options":
+  - "A longer system prompt describing the issue tracker without connecting to it."
+  - "A few-shot example showing what a completed ticket looks like, with no executable integration."
+  - "A reusable authenticated tool or MCP integration exposing the specific issue-creation capability with scoped permissions."
+  - "More web-search calls, because search results can create the ticket indirectly."
+  "correct":
+  - "C"
+  "explanation": "Search provides information, not access to an authenticated business action. The missing capability should be exposed through a scoped executable integration rather than simulated through prompting."
+- "id": "TM-025"
+  "stem": "An agent can use a local shell tool and a provider-hosted code-execution tool in the same workflow. Which TWO assumptions should the application avoid? Select TWO."
+  "options":
+  - "Treating the two environments as separate unless data is deliberately transferred."
+  - "Assuming environment variables or secrets present locally are automatically present in the hosted sandbox."
+  - "Documenting which environment owns each artifact."
+  - "Assuming both tools automatically share the same filesystem."
+  - "Explicitly passing required nonsensitive data between environments."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Tools that run in different environments have separate state and trust boundaries. Data, files, and credentials should be transferred only through deliberate application mechanisms."
+- "id": "TM-026"
+  "stem": "A developer adds a custom tool name to an allow list but never actually registers or connects the tool implementation. Claude cannot call it. What concept did they confuse?"
+  "options":
+  - "Tool availability/registration is separate from permission to use the tool."
+  - "Any Skill containing the tool name registers it."
+  - "Tool names automatically create implementations."
+  - "A permission rule downloads missing MCP servers."
+  "correct":
+  - "A"
+  "explanation": "Availability and authorization are separate layers. A tool must first be exposed/registered, then its use can be governed by permissions."
+- "id": "TM-027"
+  "stem": "A reusable Skill has a short core procedure plus a 200-page reference manual needed only for rare cases. What is the best organization?"
+  "options":
+  - "Move the manual into every user's system prompt."
+  - "Keep the Skill concise and load supporting reference material only when needed."
+  - "Paste the entire manual into the core Skill so every invocation loads it."
+  - "Delete the manual and rely on model memory."
+  "correct":
+  - "B"
+  "explanation": "Skills can package supporting resources while keeping always-loaded instructions focused. This improves context efficiency without losing access to detailed material."
+- "id": "TM-028"
+  "stem": "A Skill is technically valid but Claude rarely chooses it for the intended task because its description says only 'helper'. What should be improved?"
+  "options":
+  - "Make the directory name longer without changing the description."
+  - "Describe clearly what the Skill does and when it should be used."
+  - "Remove all task-specific guidance."
+  - "Add secrets to the Skill so it appears more capable."
+  "correct":
+  - "B"
+  "explanation": "Discovery depends on useful descriptions. A Skill should communicate its purpose and trigger conditions so Claude can select it appropriately."
+- "id": "TM-029"
+  "stem": "A release Skill contains a step that can publish externally. The team wants users to invoke the Skill freely for preparation, but publishing must still require approval. What is the correct security design?"
+  "options":
+  - "Hide the publish capability from the user while allowing Claude to call it unrestricted."
+  - "Publish first and ask for approval afterward."
+  - "Treat permission to invoke the Skill as blanket approval for every side effect it may trigger."
+  - "Keep invocation convenience separate from authorization and gate the concrete publish action before execution."
+  "correct":
+  - "D"
+  "explanation": "Skill invocation is not an authorization boundary for consequential tools. Side effects should retain their own least-privilege and approval controls."
+- "id": "TM-030"
+  "stem": "A reusable release-review Skill is currently hard-coded to one repository and one release tag. What makes it genuinely reusable?"
+  "options":
+  - "Ask Claude to infer the target from unrelated files."
+  - "Expose the changing repository/tag as documented inputs or invocation arguments while keeping the shared procedure stable."
+  - "Maintain one copied Skill per repository and release tag instead of parameterizing the shared workflow."
+  - "Edit the Skill source manually before each invocation."
+  "correct":
+  - "B"
+  "explanation": "Reusable workflows separate stable logic from engagement-specific parameters. This is a core accelerator/Skill design principle independent of one placeholder syntax."
+- "id": "TM-031"
+  "stem": "A document-processing skill repeatedly asks Claude to recreate the same checksum routine. The team already has a tested local script implementing the required algorithm, and the skill’s environment can execute it. What should the skill instruct Claude to do?"
+  "options":
+  - "Regenerate the routine each time to encourage diversity"
+  - "Bundle or reference the tested script and execute it for the checksum step"
+  - "Read the script and estimate its output without running it"
+  - "Replace the exact checksum requirement with a prose summary"
+  "correct":
+  - "B"
+  "explanation": "Reusable utility scripts provide consistent deterministic operations without regenerating code. The skill should clearly request execution rather than merely reference reading."
+- "id": "TM-032"
+  "stem": "A review skill must help choose among several valid database designs. The decision depends on each project’s latency, consistency, and operational requirements; no single design is always required. Which instruction style matches this task?"
+  "options":
+  - "Hard-code one design and forbid considering the project requirements"
+  - "Require the same ordered sequence of implementation commands for every project"
+  - "Use decision criteria and contextual guidance that let Claude compare the valid approaches"
+  - "Select a design solely from the project’s name to make the procedure reproducible"
+  "correct":
+  - "C"
+  "explanation": "Context-dependent decisions with multiple valid solutions need room for judgment guided by criteria. Rigid implementation instructions would impose a solution before evaluating the requirements."
+- "id": "TM-033"
+  "stem": "A Messages API application needs MCP tools, resources, and prompts from the same enterprise server. A convenient connector supports only part of that capability set. What should the developer do?"
+  "options":
+  - "Assume any MCP-compatible label guarantees every primitive is available through every interface."
+  - "Copy all enterprise data into the system prompt."
+  - "Use an MCP integration path that supports all primitives the application requires."
+  - "Rename resources as tools without changing their semantics."
+  "correct":
+  - "C"
+  "explanation": "MCP defines a protocol, while individual integration surfaces may expose subsets. Architecture should be chosen from the capabilities the application actually needs."
+- "id": "TM-034"
+  "stem": "A Skill lists a tool as convenient to use without prompting. The author assumes this also removes every other tool from the agent. What distinction should they understand?"
+  "options":
+  - "Preapproving a tool and defining the complete set of available tools are separate controls."
+  - "Skills cannot influence tool permissions at all."
+  - "Tool availability is determined only by the model's context window."
+  - "Any tool mentioned in a Skill automatically disables all others."
+  "correct":
+  - "A"
+  "explanation": "Authorization shortcuts for selected tools should not be confused with capability restriction. Tool availability and permission policy need to be configured deliberately."
+- "id": "LEGACY-002"
+  "stem": "Your application defines a **user-created client tool** called `get_order_status`. Claude responds with:\n\n```json\n{\n  \"stop_reason\": \"tool_use\",\n  \"content\": [\n    {\n      \"type\": \"tool_use\",\n      \"id\": \"toolu_123\",\n      \"name\": \"get_order_status\",\n      \"input\": {\"order_id\": \"A42\"}\n    }\n  ]\n}\n```\n\nWhat should your application do next?"
+  "options":
+  - "Call Claude again with the same user message so Claude can execute the tool"
+  - "Execute `get_order_status` in application code and send its result back in a `tool_result` associated with `toolu_123`"
+  - "Display the `tool_use` block directly to the user as Claude's final response"
+  - "Execute the tool and send its result as a new assistant message with a new tool ID"
+  "correct":
+  - "B"
+  "explanation": "For a user-defined/client tool, Claude proposes the tool call; the application executes it and returns a tool_result tied to the original tool_use ID."
+- "id": "LEGACY-011"
+  "stem": "A company has an internal inventory REST API. Four separate Claude applications need live access to the same inventory operations, and the integration should be maintained independently from any one application.\n\nWhat is the best fit?"
+  "options":
+  - "Paste a current inventory snapshot into every system prompt"
+  - "Reimplement the REST integration separately in each application"
+  - "Create a Claude Skill containing the inventory data"
+  - "Build an MCP server exposing the reusable inventory capabilities"
+  "correct":
+  - "D"
+  "explanation": "MCP is appropriate for exposing a reusable external capability to multiple Claude applications through a shared integration."
+- "id": "LEGACY-021"
+  "stem": "Claude has access to two tools, but frequently chooses the wrong one:\n\n- `lookup_customer`\n- `lookup_order`\n\nTheir descriptions currently both say: `\"Search for information.\"`\n\nWhat should the developer improve first?"
+  "options":
+  - "Increase `max_tokens`"
+  - "Increase temperature"
+  - "Add ten more search tools"
+  - "Make the tool names, descriptions, intended use cases, and input schemas clear and distinct"
+  "correct":
+  - "D"
+  "explanation": "Clear, distinct tool names, descriptions, use cases, and schemas help Claude select the appropriate tool."
+- "id": "LEGACY-028"
+  "stem": "Which THREE statements correctly describe core MCP primitives?"
+  "options":
+  - "**Tools** expose callable actions or computations"
+  - "**Resources** expose data/context that clients can retrieve"
+  - "**Prompts** expose reusable prompt/instruction templates"
+  - "**Resources** are specifically the mechanism for destructive side-effecting actions"
+  - "**Prompts** are a network transport used to connect remote MCP servers"
+  "correct":
+  - "A"
+  - "B"
+  - "C"
+  "explanation": "MCP tools are callable actions/computations; resources expose retrievable context/data; prompts expose reusable prompt templates."
+- "id": "LEGACY-036"
+  "stem": "Which TWO MCP transport choices are appropriate?"
+  "options":
+  - "A local MCP server spawned as a child process on the same machine → **stdio**"
+  - "A remotely hosted team MCP server → **stdio only**"
+  - "A remotely hosted/shared MCP server → **Streamable HTTP**"
+  - "A new remote deployment should prefer legacy HTTP+SSE over Streamable HTTP"
+  - "The transport determines whether something is a tool, resource, or prompt"
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "stdio is appropriate for a locally spawned MCP process. Streamable HTTP is appropriate for a remotely hosted/shared MCP server."
+- "id": "LEGACY-044"
+  "stem": "Your application needs web search, and the Claude platform already provides an appropriate built-in/server-side web-search capability. There is no custom internal API or special shared integration to maintain.\n\nWhat should you generally consider first?"
+  "options":
+  - "Build a new MCP server that reimplements web search"
+  - "Manually paste search-engine results into every prompt"
+  - "Use the existing built-in/server-side tool when it satisfies the requirements"
+  - "Create a Skill whose only content is “search the web”"
+  "correct":
+  - "C"
+  "explanation": "If an existing built-in/server-side tool already satisfies the requirement, prefer it over reimplementing the same capability unnecessarily."
+- "id": "LEGACY-048"
+  "stem": "Claude requests a user-defined client tool. Your application attempts to execute it, but the underlying inventory service fails.\n\nWhich behavior best preserves a correct agent loop?"
+  "options":
+  - "Return an empty successful result so Claude can continue without being distracted by the failure"
+  - "Return a `tool_result` associated with the original tool call that explicitly represents the tool error so Claude can react appropriately"
+  - "Pretend the tool returned the most likely inventory value"
+  - "Delete the tool-use turn from the conversation and continue as if it never happened"
+  "correct":
+  - "B"
+  "explanation": "A failed client tool should return an error tool_result associated with the original tool call so Claude can reason about the failure."
+- "id": "LEGACY-049"
+  "stem": "A team considers using the SDK's automated tool runner. However, their application requires custom logic that:\n\n- inspects each side-effecting tool call;\n- pauses for human approval based on its actual arguments;\n- conditionally rejects it;\n- records custom execution logs.\n\nWhich approach provides the clearest control?"
+  "options":
+  - "Let the automated runner execute everything and ask for approval afterward"
+  - "Remove tool schemas and ask Claude to describe the actions in prose"
+  - "Implement/control the manual tool loop so the application can intercept calls before execution"
+  - "Increase reasoning effort and trust Claude to self-approve"
+  "correct":
+  - "C"
+  "explanation": "A manual tool loop gives the application explicit control to inspect, approve/reject, execute, and log tool calls before execution."

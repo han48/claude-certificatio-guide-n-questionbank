@@ -1,0 +1,623 @@
+# Generated from cca-f/guide.md; not from an external question bank.
+domain: 1
+questions:
+  - id: "g-d1-001"
+    stem: "A team's agent loop calls `client.messages.create` repeatedly. A developer proposes ending the loop whenever the reply text contains the phrase 'task complete'. What is the best objection?"
+    options:
+      - "Natural-language parsing is fragile; the loop should branch on `stop_reason`, ending on `end_turn`."
+      - "The phrase is too short, so the check should look for a longer sentence before the loop ends."
+      - "Text checks run too slowly, so a counter of completed tool calls should decide the stop instead."
+      - "Claude never writes completion phrases, so the loop would simply run until the token cap is hit."
+    correct: [A]
+    explanation: "The guide names prose parsing for termination as a heavily tested anti-pattern. `stop_reason` is the contract: `end_turn` means done, `tool_use` means run the tool and continue."
+    why_not:
+      B: "A longer phrase is still prose parsing and just as fragile."
+      C: "A tool-call counter is an arbitrary cap, not a semantic completion signal."
+      D: "This is a false claim; the issue is fragility, not that Claude never writes such phrases."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-002"
+    stem: "An agent loop has `max_loops = 10` as its only stopping rule besides `end_turn`. A reviewer says it is misused. Which description of the cap's proper role matches the guide?"
+    options:
+      - "It is the primary termination mechanism, with `stop_reason` used only for logging purposes."
+      - "It replaces token budgets, because the number of iterations tracks cost closely enough."
+      - "It should be removed, since any limit on iterations risks cutting off valid work."
+      - "It is a safety net, while semantic completion via `stop_reason` remains the primary stop."
+    correct: [D]
+    explanation: "The guide calls an arbitrary iteration cap a safety net, never the primary termination mechanism. Semantic completion through `stop_reason` is primary."
+    why_not:
+      A: "This inverts the guide: the cap is a backstop, not the main mechanism."
+      B: "History grows every iteration, so iteration count is a poor proxy for cost; budgets use the `usage` field."
+      C: "The guide treats a cap as a legitimate backstop, so removing it is not recommended."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-003"
+    stem: "A batch summarizer stores `response.content[0].text` as the final answer. In production some summaries end mid-sentence and downstream parsing fails. Which check is missing?"
+    options:
+      - "A check that `usage.input_tokens` stays below the context window before each call is made."
+      - "A branch on `stop_reason` so that `max_tokens` is treated as truncation, not as completion."
+      - "A check that the first content block is always a `tool_use` block before reading its text."
+      - "A retry of every call three times and then picking the response that happens to be longest."
+    correct: [B]
+    explanation: "`max_tokens` means the output cap cut the response off. Treating it as complete silently corrupts downstream processing; retry with a higher cap, stream, or split the task."
+    why_not:
+      A: "Input size does not explain output cut off by the output cap."
+      C: "Text answers are not `tool_use` blocks, so this check makes no sense for a summarizer."
+      D: "Choosing the longest response is arbitrary and does not detect or handle truncation."
+    source: "1.4 Handling truncation and refusal"
+
+  - id: "g-d1-004"
+    stem: "A support bot occasionally crashes on `response.content[0].text`. The logs show some of those responses have `stop_reason: \"refusal\"`. Which change fits the guide?"
+    options:
+      - "Wrap the access in a try/except that returns an empty string to the customer on any failure."
+      - "Handle `refusal` as its own branch, treating it as a decline rather than as an answer."
+      - "Lower `max_tokens` so that responses are shorter and less likely to be declined by Claude."
+      - "Add a system prompt line telling Claude never to decline requests from customers in support."
+    correct: [B]
+    explanation: "A refusal means Claude declined. Code that reads the first block unconditionally crashes or mishandles it, so branch on `stop_reason` and handle the decline explicitly."
+    why_not:
+      A: "Swallowing the error shows the customer a blank reply and hides the decline."
+      C: "Output length has no bearing on refusals."
+      D: "A prompt cannot guarantee that Claude never declines; the code must handle the case."
+    source: "1.4 Handling truncation and refusal"
+
+  - id: "g-d1-005"
+    stem: "A research agent uses a server-side web search tool. A response arrives with `stop_reason: \"pause_turn\"`. What should the loop do?"
+    options:
+      - "Treat it as `end_turn` and show the partial text to the user as the final answer."
+      - "Discard the response and restart the conversation from the original user message."
+      - "Append a user message asking Claude to summarize what it found so far and stop."
+      - "Send the response back as-is so Claude can continue its server-side tool loop."
+    correct: [D]
+    explanation: "The guide says `pause_turn` marks a paused server-side tool loop; send the response back as-is to let Claude continue."
+    why_not:
+      A: "Treating unknown values as completion is exactly what the guide warns against."
+      B: "Restarting throws away the work done and is not the documented handling."
+      C: "Injecting a stop request is not the documented handling; the paused loop should simply continue."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-006"
+    stem: "A developer says the model remembers earlier questions in a long-running assistant, so each request only sends the newest user message. Users report that the assistant forgets context. What is the cause?"
+    options:
+      - "The model's context window shrinks over the course of a session as more calls are made."
+      - "The `system` prompt is too long, which makes the model drop earlier conversation turns."
+      - "The API is stateless, so every request must carry the full history the model needs."
+      - "The `max_tokens` value is being applied to the whole conversation instead of each reply."
+    correct: [C]
+    explanation: "The guide's most important API fact is statelessness: the history you send is the memory, including prior tool results."
+    why_not:
+      A: "The window does not shrink; the code simply stops sending history."
+      B: "A long system prompt does not delete turns; nothing is remembered unless it is sent."
+      D: "`max_tokens` limits a single response and has no effect on memory."
+    source: "1.1 Requests, roles, and statelessness"
+
+  - id: "g-d1-007"
+    stem: "A long-running agent loop must never exceed 100,000 tokens in total. Which design follows the guide?"
+    options:
+      - "Ask Claude in the system prompt to stop on its own once it believes it has used too many tokens."
+      - "Count only output tokens, since input tokens are cached and do not add to the cost of later calls."
+      - "Sum `usage` per response, add a wrap-up warning near 80%, and break the loop programmatically at 100%."
+      - "Cap the number of iterations at ten and assume that this keeps the token total under the budget."
+    correct: [C]
+    explanation: "The guide enforces budgets from outside the model: track cumulative input plus output tokens from `usage`, inject a soft warning at about 80%, and hard stop at 100%."
+    why_not:
+      A: "Never rely on Claude to self-terminate; the budget must be enforced outside the model."
+      B: "History grows every iteration, so input tokens must be counted along with output tokens."
+      D: "Iteration count is not a token measure; later calls cost more as history grows."
+    source: "1.3 Token budgets"
+
+  - id: "g-d1-008"
+    stem: "In a token-budget design, what is the difference between the 80% mark and the 100% mark?"
+    options:
+      - "At 80% a wrap-up instruction is injected; at 100% the code breaks the loop."
+      - "At 80% the loop breaks; at 100% Claude is asked politely to summarize its findings."
+      - "At 80% the model is switched to Haiku; at 100% the conversation history is erased."
+      - "Both marks inject the same reminder, and Claude decides itself when to stop the loop."
+    correct: [A]
+    explanation: "The guide distinguishes a soft warning (an instruction to wrap up) from a hard stop (a programmatic break). The hard stop never depends on the model."
+    why_not:
+      B: "This reverses the two mechanisms."
+      C: "The guide does not describe model switching or erasing history at these thresholds."
+      D: "The point is that the hard stop is enforced by code, not by Claude's choice."
+    source: "1.3 Token budgets"
+
+  - id: "g-d1-009"
+    stem: "A coordinator spawns a document-analysis subagent and assumes it knows the customer's case history that the coordinator has read. The subagent produces generic output. What is the cause and fix?"
+    options:
+      - "Subagents have isolated context windows; the coordinator must pass the needed facts in the prompt."
+      - "Subagents share the coordinator's history but lose it after a timeout; raise the subagent timeout."
+      - "Subagents read each other's output directly; run the sibling subagent first so it can pass facts."
+      - "Subagents inherit context only when given more than five tools; add more tools to the subagent."
+    correct: [A]
+    explanation: "Hub-and-spoke subagents run with isolated context windows and do not inherit coordinator history. Anything they need must be passed explicitly in the prompt."
+    why_not:
+      B: "Subagents never inherit the history in the first place, so timeouts are irrelevant."
+      C: "Subagents never talk to each other directly; the coordinator mediates all communication."
+      D: "Tool count has no relation to context inheritance, and 4-5 tools is the recommended range."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-010"
+    stem: "In a multi-agent research system, a search subagent has found a list of sources that the synthesis subagent needs. How should the data reach the synthesis subagent?"
+    options:
+      - "The search subagent calls the synthesis subagent directly and shares its context window."
+      - "Both subagents write to the same hidden chat history that each one reads on startup."
+      - "The synthesis subagent infers the sources by re-running the same web search from scratch."
+      - "The coordinator receives the findings and includes them explicitly in the synthesis prompt."
+    correct: [D]
+    explanation: "In hub-and-spoke, the coordinator manages all communication. Subagents never talk directly and inherit nothing, so the coordinator passes results explicitly."
+    why_not:
+      A: "Subagents never communicate directly with each other."
+      B: "There is no shared history; each subagent has an isolated context window."
+      C: "Re-running work wastes tokens and is not how the coordinator pattern passes data."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-011"
+    stem: "A coordinator has three independent repository scans to run. What is the best execution pattern?"
+    options:
+      - "Run them sequentially so each scan can read the previous scan's notes in its context."
+      - "Emit the three subagent invocations in one response so they run in parallel."
+      - "Merge the three repositories into one prompt so that a single agent scans them all."
+      - "Run one scan, wait for its result, and decide on the next scan only after seeing it."
+    correct: [B]
+    explanation: "The guide says the coordinator can emit multiple subagent invocations in one response for parallel execution, and parallel fits independent steps such as scanning several repositories."
+    why_not:
+      A: "Sequential is for steps where one output feeds the next, which is not the case here."
+      C: "One agent holding everything is the flat design, with the larger blast radius and context load."
+      D: "Waiting between independent scans adds latency without any dependency to justify it."
+    source: "3.3 Parallel, sequential, hybrid"
+
+  - id: "g-d1-012"
+    stem: "A workflow must outline a document, then draft sections using that outline. Which execution pattern and data flow is correct?"
+    options:
+      - "Run outline and draft in parallel; the draft subagent inherits the outline from the coordinator."
+      - "Run outline first, then draft, passing the outline explicitly in the draft subagent's prompt."
+      - "Run draft first, then outline, since the outline can be created from the finished draft."
+      - "Run both in one subagent and ask it to skip any intermediate output to save tokens."
+    correct: [B]
+    explanation: "The draft depends on the outline, so the pattern is sequential, and per the guide the outline is passed explicitly because nothing is inherited."
+    why_not:
+      A: "Parallel suits independent steps, and nothing is inherited by subagents."
+      C: "This reverses the dependency in the task."
+      D: "Combining the two removes the isolation and does not follow the guide's single-responsibility advice."
+    source: "3.6 Orchestration in code"
+
+  - id: "g-d1-013"
+    stem: "A pipeline runs five scans in parallel, merges the findings, and then writes one final report. Which term describes this pattern?"
+    options:
+      - "A hybrid, with parallel scans, a sequential merge, and a final report."
+      - "A purely sequential pipeline, because the report comes last."
+      - "A purely parallel pipeline, because five scans run at once."
+      - "A flat all-in-one design, since a single report is produced."
+    correct: [A]
+    explanation: "The guide gives this exact shape as hybrid: parallel scans, then a sequential merge, then the final report."
+    why_not:
+      B: "Part of the work runs in parallel, so it is not purely sequential."
+      C: "The merge and report depend on earlier outputs and so run in sequence."
+      D: "Flat means one agent holds everything, which is not the case here."
+    source: "3.3 Parallel, sequential, hybrid"
+
+  - id: "g-d1-014"
+    stem: "A coordinator launches four subagents in parallel and one crashes. The coordinator code has `merged = merge_findings([r for r in results if r is not None])`. What principle does this code reflect?"
+    options:
+      - "Subagent failure should cascade, so that no partial report is ever delivered to the user."
+      - "Subagents should be retried forever until each one returns a non-empty result."
+      - "Failure is isolated; a failed subagent is tolerated so that sibling results are preserved."
+      - "Results should be replaced by empty lists so that the merge step never sees a `None`."
+    correct: [C]
+    explanation: "The guide shows a failed subagent becoming a `None` to tolerate, not an exception that destroys sibling work. Failure is isolated to one subagent."
+    why_not:
+      A: "Cascading failure is listed as an anti-pattern."
+      B: "Infinite retries contradict per-subagent timeouts and the circuit-breaker idea."
+      D: "Substituting empty lists is the empty-result-as-success anti-pattern."
+    source: "3.6 Orchestration in code"
+
+  - id: "g-d1-015"
+    stem: "A team splits a single 30-line function review across six specialized subagents. Latency and token cost rise with no quality gain. Which guide concept explains this?"
+    options:
+      - "Over-decomposition, where overhead is added without any isolation benefit."
+      - "Under-decomposition, which always wastes tokens on repeated model calls."
+      - "Dynamic decomposition, which should always be replaced by a fixed pipeline."
+      - "Result normalization, which is not needed when the subagents return JSON."
+    correct: [A]
+    explanation: "The guide names over-decomposition as a tested trap: splitting trivially small work across subagents adds orchestration overhead with no isolation benefit."
+    why_not:
+      B: "The problem is too many subagents for small work, not too few."
+      C: "The guide does not say dynamic decomposition must be replaced; the problem is the size of the work."
+      D: "Result normalization is about a common return format and does not explain the extra cost."
+    source: "3.4 Task decomposition"
+
+  - id: "g-d1-016"
+    stem: "A coordinator investigates an unfamiliar legacy system and must decide which subtasks to run based on what it finds. Which decomposition approach fits, and what cost comes with it?"
+    options:
+      - "Dynamic decomposition, which suits open-ended work but costs more tokens and needs budgets."
+      - "A fixed pipeline, because it costs fewer tokens even when the stages are unknown."
+      - "A fixed pipeline, because it adapts its stages at runtime to whatever the agent discovers."
+      - "Dynamic decomposition, which is cheaper than a fixed pipeline and needs no budget at all."
+    correct: [A]
+    explanation: "Open-ended investigations suit dynamic decomposition, where the coordinator plans subtasks at runtime. The guide notes it costs more tokens and needs tighter budgets."
+    why_not:
+      B: "A fixed pipeline fits known workflows, not discovery-driven work."
+      C: "A fixed pipeline is predetermined and does not change its stages at runtime."
+      D: "The guide says dynamic decomposition costs more, not less."
+    source: "3.4 Task decomposition"
+
+  - id: "g-d1-017"
+    stem: "A nightly workflow always runs the same stages in the same order: extract, validate, enrich, format. Which decomposition style fits best?"
+    options:
+      - "Dynamic decomposition, so the coordinator can reinvent the stages on each run, with a fresh plan every night."
+      - "A flat single agent holding all the tools, to avoid any orchestration at all, so that stages are never defined."
+      - "A random order of stages, so that no single stage can become a bottleneck."
+      - "A fixed pipeline, because the sequence is known in advance and is predictable and testable."
+    correct: [D]
+    explanation: "Fixed pipelines are the right choice when the workflow is known in advance, being predictable and testable."
+    why_not:
+      A: "Runtime replanning adds cost and variability where none is needed."
+      B: "A flat agent with all tools raises selection errors and widens the failure blast radius."
+      C: "Stage order matters because each stage feeds the next."
+    source: "3.4 Task decomposition"
+
+  - id: "g-d1-018"
+    stem: "A long-running agent crashes at step 7 of 12. The team wants to resume cheaply and safely. Which design does the guide recommend?"
+    options:
+      - "Restart from step 1 and rely on Claude to skip work that it remembers from the earlier run."
+      - "Keep all state in the system prompt of the first call so that it survives the crash."
+      - "Persist workflow state, such as a manifest of completed steps, and resume from it on restart."
+      - "Lower the temperature so that the agent follows the same path again after a restart."
+    correct: [C]
+    explanation: "The guide models workflows as state machines whose state is persisted, and long-running agents checkpoint to a manifest file listing completed and pending steps."
+    why_not:
+      A: "The API is stateless, so Claude remembers nothing across a restart."
+      B: "A prompt that was lost in the crash cannot carry the state; it must be persisted outside."
+      D: "Temperature does not restore progress."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-019"
+    stem: "A developer wants to try a risky refactor from a shared analysis baseline without affecting the original session. Which mechanism fits?"
+    options:
+      - "`--resume`, because it creates an independent copy of the session for experiments."
+      - "`/compact`, because it creates a separate branch that can be discarded later."
+      - "`--resume` followed by deleting the transcript once the experiment is over."
+      - "`fork_session`, which branches an independent copy; changes never propagate back."
+    correct: [D]
+    explanation: "`fork_session` branches an independent copy from a shared baseline, and fork changes do not propagate back. `--resume` continues the same session."
+    why_not:
+      A: "`--resume` continues the same session with history intact rather than branching."
+      B: "`/compact` summarizes history to reclaim context and creates no branch."
+      C: "Deleting a transcript is not a branching mechanism and is destructive."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-020"
+    stem: "A coder returns to yesterday's debugging session and wants the full history intact so they can continue the same line of work. Which option applies?"
+    options:
+      - "`fork_session`, since it merges the continuation back into the original session."
+      - "`--resume <session>`, which continues the prior session with full history intact."
+      - "Starting a new session and pasting a short summary from memory into the first prompt."
+      - "`/init`, because it regenerates the earlier conversation from the codebase."
+    correct: [B]
+    explanation: "The guide states that `--resume <session>` continues a prior session with full history intact."
+    why_not:
+      A: "A fork creates an independent branch and never merges back."
+      C: "A summary from memory loses the intact history the developer wants."
+      D: "`/init` generates a starting CLAUDE.md and does not restore conversations."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-021"
+    stem: "A refund agent must never issue a refund above $500 without human approval. Where should this rule be implemented?"
+    options:
+      - "In the system prompt as a line that says to always escalate large refunds to humans."
+      - "In a few-shot example that shows a $600 refund being escalated correctly to a human."
+      - "In a programmatic gate that checks the amount before the refund tool is allowed to run."
+      - "In the refund tool's description, which Claude reads when choosing a tool."
+    correct: [C]
+    explanation: "The Golden Rule: programmatic enforcement beats prompt-based guidance. A gate in code is deterministic and cannot be skipped when the rule must always hold."
+    why_not:
+      A: "A prompt instruction is probabilistic and can fail silently."
+      B: "Few-shot examples demonstrate behavior but do not enforce it."
+      D: "A description guides tool selection but cannot enforce a threshold."
+    source: "The Golden Rule and five mental models"
+
+  - id: "g-d1-022"
+    stem: "A team wants the agent to always call `get_customer` before `process_refund`. They add three few-shot examples that show the right order, but occasionally the order is wrong. What is the best fix?"
+    options:
+      - "Enforce the order with a programmatic prerequisite gate that blocks `process_refund` until `get_customer` has run."
+      - "Add ten more examples, because more examples make the correct order more likely to be followed, and re-run the evaluation set afterward."
+      - "Rename the tools so that `get_customer` sorts alphabetically before `process_refund`, and update every prompt to match."
+      - "Move the examples to the middle of the prompt, where the model reads them more carefully, and keep the rest of the prompt unchanged."
+    correct: [A]
+    explanation: "Ordering is a compliance requirement, and few-shot examples cannot enforce it. The guide's answer is hooks, gates, or orchestration."
+    why_not:
+      B: "More examples remain probabilistic; this is a named trap pattern."
+      C: "Tool names are not the routing mechanism and do not control order."
+      D: "The middle of the context is where attention is weakest, so this makes things worse."
+    source: "6.2 Few-shot examples: what they can and cannot do"
+
+  - id: "g-d1-023"
+    stem: "A coordinator needs to hand a case to a human agent. Which handoff shape does the guide recommend?"
+    options:
+      - "The full raw transcript of every tool call, pasted without any summary or reason attached."
+      - "A single sentence such as 'customer unhappy, please help', to keep the handoff brief."
+      - "A structured record with the reason, a summary, what was attempted, and the blocking question."
+      - "A prose paragraph that the human has to parse for the state of the case."
+    correct: [C]
+    explanation: "The guide says handoffs carry state rather than prose: handoff reason, conversation summary, what was attempted, the blocking question, sentiment, and urgency."
+    why_not:
+      A: "A raw dump has no explicit reason or blocking question for the human."
+      B: "This omits the state, attempts, and reason the human needs."
+      D: "Prose forces parsing; the guide asks for structured state."
+    source: "3.6 Orchestration in code"
+
+  - id: "g-d1-024"
+    stem: "A security-scanning subagent is given a prompt that covers dependency checks, code style, and performance tuning. Which guide principle is violated?"
+    options:
+      - "Single responsibility, which gives each subagent one job such as security scanning."
+      - "Explicit contracts, which require that every subagent return plain prose for coordinators."
+      - "Timeouts, which require that each subagent be limited to one tool call at most."
+      - "Isolation, which requires that every subagent receive the full coordinator history."
+    correct: [A]
+    explanation: "Subagent design principles include single responsibility per subagent, such as security scanning, dependency analysis, or code quality, each with its own scoped tools."
+    why_not:
+      B: "Contracts define what goes in and comes back, and the guide asks for a standardized format rather than prose."
+      C: "Timeouts bound how long the coordinator waits; they do not limit tool calls."
+      D: "Passing the full history contradicts the isolation principle and is listed as an anti-pattern."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-025"
+    stem: "A coordinator merges results from many subagents and needs custom parsing for each one's output format. Which design principle would remove this burden?"
+    options:
+      - "Letting each subagent choose its own format so it can express findings freely."
+      - "Result normalization, where all subagents return one standardized format."
+      - "Giving the coordinator all subagent tools so it can reproduce each result itself."
+      - "Running the subagents sequentially so that their outputs arrive in a stable order."
+    correct: [B]
+    explanation: "The guide lists result normalization: subagents return one standardized format so the coordinator merges without per-agent parsing."
+    why_not:
+      A: "Free-form formats are what forces per-agent parsing."
+      C: "Loading all tools onto the coordinator degrades tool selection."
+      D: "Order does not fix differing formats."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-026"
+    stem: "A coordinator waits on a subagent that hangs on a slow web request, and the whole report stalls. Which guide practice prevents this?"
+    options:
+      - "A larger `max_tokens` value for the coordinator's own responses."
+      - "A few-shot example that shows the subagent finishing quickly with a short answer."
+      - "A per-subagent timeout so that the coordinator never waits indefinitely."
+      - "A system prompt line asking the subagent to answer within a reasonable time."
+    correct: [C]
+    explanation: "The guide lists timeouts per subagent so the coordinator never waits indefinitely."
+    why_not:
+      A: "`max_tokens` limits output length and has no effect on a hung request."
+      B: "Examples do not control wall-clock behavior."
+      D: "A prompt cannot enforce time limits; a mechanism is needed."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-027"
+    stem: "A team compares a single flat agent holding every tool with a hub-and-spoke design. Which is a true advantage of hub-and-spoke according to the guide?"
+    options:
+      - "Every subagent holds the whole shared context, which makes answers more consistent."
+      - "Subagents can message each other directly, which removes the coordinator bottleneck."
+      - "It is the best fit for simple single-domain tasks because it adds no overhead."
+      - "A failure is contained to one subagent, and each agent has only 4-5 scoped tools."
+    correct: [D]
+    explanation: "The comparison table gives hub-and-spoke a small failure blast radius (one subagent) and 4-5 scoped tools per agent, whereas the flat design loads everything."
+    why_not:
+      A: "Each subagent gets only what it needs, not the whole context."
+      B: "Subagents never talk to each other directly."
+      C: "The flat design fits simple single-domain tasks, while hub-and-spoke fits complex multi-domain work."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-028"
+    stem: "A team has an agent with 22 tools and sees frequent misrouted calls. What does the guide recommend?"
+    options:
+      - "Raise the context window so that all 22 tool descriptions fit more comfortably."
+      - "Rename the tools with longer names so that Claude can distinguish them by name."
+      - "Add a system prompt table listing which tool to use for each type of request."
+      - "Split the work into subagents that each have a scoped set of about 4-5 tools."
+    correct: [D]
+    explanation: "Selection accuracy degrades as tool count grows, and by about 18+ tools Claude begins misrouting. The fix is splitting into subagents with scoped tool sets."
+    why_not:
+      A: "The descriptions already fit; the degradation comes from the number of choices, not the window size."
+      B: "Descriptions, not names, are the routing mechanism."
+      C: "A prompt table still leaves 22 tools loaded in one agent."
+    source: "2.2 How many tools"
+
+  - id: "g-d1-029"
+    stem: "A simple, high-volume ticket router must classify millions of short messages with low latency and cost. Which model tier does the guide suggest?"
+    options:
+      - "Claude Opus, because the most capable model is always the safest production choice."
+      - "Claude Haiku, because it is the fastest and cheapest for simple high-volume tasks."
+      - "Claude Sonnet, because it is the workhorse for every workload without exception."
+      - "No model tier applies, since classification must be done in code, not by Claude."
+    correct: [B]
+    explanation: "The model selection table lists Haiku for simple, high-volume, latency-sensitive tasks such as classification and routing."
+    why_not:
+      A: "Top-tier models are the wrong answer for routine workloads where cost discipline matters."
+      C: "Sonnet is the default for standard workloads, but this one is simple and high-volume, which points to Haiku."
+      D: "The guide names classification and routing as a Haiku use case."
+    source: "1.5 Model selection"
+
+  - id: "g-d1-030"
+    stem: "A team builds an agent for hard, multi-step, long-horizon reasoning across a large codebase, where capability matters more than cost. Which tier does the guide point to?"
+    options:
+      - "Claude Haiku, since cheaper tiers reach the same quality when given more iterations."
+      - "Claude Sonnet, since it is always correct regardless of how hard the task becomes."
+      - "Claude Opus, the most capable tier for the hardest reasoning and long-horizon agentic work."
+      - "A different tier for every iteration of the loop, chosen at random to spread cost."
+    correct: [C]
+    explanation: "The guide says that when a question describes genuinely hard multi-step reasoning, capability wins, and Opus is the tier for the hardest reasoning and long-horizon agentic work."
+    why_not:
+      A: "Haiku targets simple, high-volume tasks, not the hardest reasoning."
+      B: "Sonnet is the default for standard workloads, not for the hardest ones where capability beats cost."
+      D: "Random tier choice is not a pattern in the guide."
+    source: "1.5 Model selection"
+
+  - id: "g-d1-031"
+    stem: "A coordinator subagent returns a tool timeout after scanning 47 of 120 files. Which return value best supports recovery in an orchestrated chain?"
+    options:
+      - "An empty findings list, so that the coordinator treats the scan as clean and moves on."
+      - "A generic message saying 'scan failed', with no further details attached to it."
+      - "A structured partial failure with the completed work, the timeout, and retry alternatives."
+      - "An exception that aborts the audit and discards the findings from sibling scans."
+    correct: [C]
+    explanation: "The guide's structured error shows the failure type, what was attempted, partial results (47 of 120 files), and alternatives, so the coordinator can decide how to recover."
+    why_not:
+      A: "An empty result presented as success forecloses recovery."
+      B: "A generic message gives the coordinator nothing to decide with."
+      D: "Aborting discards valuable partial results from successful siblings."
+    source: "2.5 Designing error responses"
+
+  - id: "g-d1-032"
+    stem: "A user-facing agent loop's state machine has states such as planning, executing, waiting_for_tool, escalating, complete and failed. What drives the transitions, according to the guide?"
+    options:
+      - "Claude's own statement of which state it believes it is currently in, reported at the end of every turn."
+      - "A timer that moves the machine to the next state after a fixed delay, regardless of what the tools returned."
+      - "The user, who has to type the name of the next state after each step, before the workflow may proceed."
+      - "`stop_reason` values, tool results, and validation outcomes, with programmatic guards."
+    correct: [D]
+    explanation: "Transitions are driven by `stop_reason` values, tool results, and validation outcomes, and guards are programmatic preconditions."
+    why_not:
+      A: "Self-reports are probabilistic; the guide uses programmatic signals."
+      B: "A fixed timer ignores what actually happened in the loop."
+      C: "The state machine is automatic and not driven by user typing."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-033"
+    stem: "An agent has handled a tool call and must continue the loop. Which sequence of messages does the guide's canonical loop append?"
+    options:
+      - "Only a `user` message with the tool output, leaving out the assistant's own content."
+      - "An `assistant` message with `response.content`, then a `user` message with the tool result."
+      - "Two `assistant` messages in a row, the first with the call and the second with its result."
+      - "A new `system` prompt that embeds the tool output in place of the earlier messages."
+    correct: [B]
+    explanation: "The canonical loop appends the assistant's content, then a `user` turn with the tool result, so the `messages` array keeps alternating roles and carries the full history."
+    why_not:
+      A: "Dropping the assistant turn loses the `tool_use` request that the result belongs to."
+      C: "The API expects alternating `user` and `assistant` turns."
+      D: "Replacing history with a system prompt discards the conversation that the model needs."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-034"
+    stem: "A coordinator runs ten document analyses and its context window fills with raw findings, degrading later answers. Which approach fits best?"
+    options:
+      - "Load all ten documents in one context so that the model can compare them freely."
+      - "Offload to ten focused subagent contexts that each return a summary to the coordinator."
+      - "Ask the user to restart the session after each document to clear the window."
+      - "Raise the context window limit so that all ten raw analyses fit side by side."
+    correct: [B]
+    explanation: "The guide's subagent offloading rule: ten files to analyze means ten focused subagent contexts returning summaries, never one context holding all ten."
+    why_not:
+      A: "One context holding everything is the pattern being warned against."
+      C: "Restarting loses state and is not a described remedy."
+      D: "A bigger window is a marked trap; it does not fix attention problems."
+    source: "7.2 Keeping context lean"
+
+  - id: "g-d1-035"
+    stem: "A planner agent must guarantee that every plan is reviewed by a compliance step before execution. Which mental model from the guide applies, and what should be built?"
+    options:
+      - "The Determinism Test, so the review should be a programmatic gate that cannot be skipped."
+      - "The Isolation Principle, so the review step should receive as much context as possible."
+      - "The Calibration Check, so Claude should rate its own confidence in each plan."
+      - "The Attention Budget, so the review instruction should be placed in the middle."
+    correct: [A]
+    explanation: "The Determinism Test asks whether a solution can fail silently; if so, it needs programmatic enforcement, such as a gate before execution."
+    why_not:
+      B: "Isolation is about giving subagents minimum necessary context, not about enforcing a step."
+      C: "Self-confidence is poorly calibrated, so it is the wrong tool."
+      D: "The middle of the context is where attention is weakest."
+    source: "The Golden Rule and five mental models"
+
+  - id: "g-d1-036"
+    stem: "Select TWO. An agent loop suddenly ends after a response that has a short text block followed by a `tool_use` block. Which two statements about the correct loop design are supported by the guide?"
+    options:
+      - "Text in a response means that Claude has finished, so the loop should end on any text."
+      - "A single response can contain both text and `tool_use`, so the code must check `stop_reason`."
+      - "The loop should end on the first response, since later calls only repeat earlier work."
+      - "The loop should parse the text for the word 'done' before it decides what to do next."
+      - "On `tool_use`, the loop runs the tool, appends the result to `messages`, and continues."
+    correct: [B, E]
+    explanation: "The guide's loop branches on `stop_reason`: `tool_use` means run the tool, append the result, and continue; `end_turn` ends. Content can mix block types."
+    why_not:
+      A: "Text does not mean completion; that is the exact bug in the scenario."
+      C: "Loops continue for as long as Claude requests tools."
+      D: "Parsing prose is the named anti-pattern."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-037"
+    stem: "Select TWO. A coordinator delegates to subagents in a hub-and-spoke design. Which two rules hold according to the guide?"
+    options:
+      - "Subagents inherit the coordinator's full history so that no data has to be passed."
+      - "Subagents message one another directly to avoid routing through the coordinator."
+      - "One subagent crashing takes down the coordinator and every one of its siblings."
+      - "Subagents run with isolated context windows, so needed data goes in the prompt."
+      - "The coordinator manages all communication; subagents never talk to each other."
+    correct: [D, E]
+    explanation: "The guide's hub-and-spoke rules: the coordinator mediates all communication, and subagents have isolated contexts that receive explicit data. Failure is isolated."
+    why_not:
+      A: "Subagents do not inherit history."
+      B: "Direct subagent-to-subagent messaging is ruled out."
+      C: "Failure is isolated to the one subagent."
+    source: "3.1 Hub-and-spoke"
+
+  - id: "g-d1-038"
+    stem: "Select TWO. Which two behaviors are anti-patterns for terminating or controlling an agent loop?"
+    options:
+      - "Deciding to stop by checking if the reply text says the work is finished."
+      - "Ending the loop on `end_turn` and continuing on `tool_use`."
+      - "Using an iteration cap as a safety net on top of `stop_reason`."
+      - "Using `max_loops` as the primary way the loop ends, instead of semantic completion."
+      - "Enforcing a token hard stop from code outside the model."
+    correct: [A, D]
+    explanation: "The guide calls out prose parsing and a primary iteration cap as anti-patterns. `stop_reason` is the contract, with a cap acting only as a backstop."
+    why_not:
+      B: "This is the canonical correct design."
+      C: "A cap as a backstop is legitimate."
+      E: "Programmatic hard stops are the recommended mechanism."
+    source: "1.2 stop_reason controls everything"
+
+  - id: "g-d1-039"
+    stem: "Select TWO. A research system's subagents must scale and recover well. Which two design choices follow the guide?"
+    options:
+      - "Give each subagent a scoped set of about 4-5 tools suited to its single job."
+      - "Set a timeout per subagent and keep partial results when one of them fails."
+      - "Give every subagent all available tools to maximize flexibility at runtime."
+      - "Have the coordinator wait for each subagent for as long as it needs to finish."
+      - "Let subagents share a common memory that all of them can read and write."
+    correct: [A, B]
+    explanation: "The guide advises scoped tools, timeouts so the coordinator never waits indefinitely, and preserving partial results so that failure does not cascade."
+    why_not:
+      C: "All tools on one agent degrades selection, which is an anti-pattern."
+      D: "The coordinator should never wait indefinitely."
+      E: "Subagents have isolated contexts and communicate only through the coordinator."
+    source: "3.2 Subagent design principles"
+
+  - id: "g-d1-040"
+    stem: "Select TWO. Which two statements about session mechanics are correct according to the guide?"
+    options:
+      - "`fork_session` branches a copy whose changes later merge back into the original."
+      - "`--resume` always starts with an empty history to keep the context small."
+      - "`--resume <session>` continues a prior session with its full history intact."
+      - "`fork_session` branches an independent copy from a shared baseline."
+      - "`/compact` creates a parallel branch that keeps the full history of the session."
+    correct: [C, D]
+    explanation: "`--resume` continues the same session with history intact, and `fork_session` creates an independent branch whose changes never propagate back."
+    why_not:
+      A: "Fork changes never propagate back to the original."
+      B: "Resume keeps the history rather than clearing it."
+      E: "`/compact` summarizes history to reclaim context; it does not branch."
+    source: "3.5 State machines and session management"
+
+  - id: "g-d1-041"
+    stem: "Select TWO. A support agent must escalate in certain situations. Which two situations are valid escalation triggers according to the guide?"
+    options:
+      - "The customer sounds frustrated but the request is clearly inside policy."
+      - "Claude's self-reported confidence for its answer is below a chosen threshold."
+      - "The customer explicitly asks to speak to a human agent."
+      - "The task is complex but sits entirely inside a clear and documented policy."
+      - "The policy is ambiguous and no clear rule applies to the request."
+    correct: [C, E]
+    explanation: "The guide lists explicit human requests and policy ambiguity as triggers. Sentiment, self-reported confidence, and complexity inside clear policy are not triggers."
+    why_not:
+      A: "Sentiment alone is not a trigger."
+      B: "Confidence scores are poorly calibrated."
+      D: "Complexity is the agent's job; ambiguity is a human's."
+    source: "8.1 Escalation and human-in-the-loop"

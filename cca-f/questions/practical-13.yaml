@@ -1,0 +1,519 @@
+# Practical set "barbaraosa" (part 2/2). Converted from public sources (not written by us): barbaraosa-git
+source: barbaraosa
+questions:
+- id: barbaraosa-158
+  domain: Evaluation
+  scenario: Safety Evaluation
+  stem: How should you evaluate the safety of a Claude deployment before going to production?
+  options:
+  - Measure retrieval quality independently while evaluating complete end-to-end system performance
+  - Optimize only the language model because retrieval contributes little to response accuracy
+  - Benchmark embedding throughput instead of retrieval precision and recall
+  - Use vector database storage growth as the primary quality indicator
+  correct:
+  - B
+  explanation: Safety evaluation requires adversarial red-teaming with systematic test cases covering known attack patterns. Measuring both refusal rate (safety) and false positive rate (usefulness) ensures the system isn't over-refusing legitimate requests. Internal colleague testing lacks systematic coverage.
+- id: barbaraosa-159
+  domain: Evaluation
+  scenario: Model Mismatch
+  stem: A Claude Haiku deployment for complex financial analysis is producing shallow, inaccurate outputs. What is the most likely root cause?
+  options:
+  - Balance chunk size, overlap, and semantic boundaries to maximize retrieval effectiveness
+  - Apply a fixed chunk size to every document regardless of its content or structure
+  - Avoid chunk overlap because duplicated text always reduces retrieval quality
+  - Index entire documents whenever vector databases support large context sizes
+  correct:
+  - B
+  explanation: Model-task mismatch is a primary failure mode. Haiku is designed for high-volume, simple tasks — not complex multi-step reasoning. The fix is to evaluate task requirements against model capability tiers and select the appropriate model. This is a design decision, not a prompt fix.
+- id: barbaraosa-160
+  domain: Evaluation
+  scenario: Iterative Improvement
+  stem: After deploying a Claude integration, you implement a systematic improvement process. What is the correct sequence?
+  options:
+  - Continuously monitor retrieval quality using realistic production-style evaluation datasets
+  - Increase embedding dimensions whenever application latency exceeds target thresholds
+  - Focus exclusively on improving the language model because retrieval rarely limits accuracy
+  - Measure retrieval success only through vector database storage utilization
+  correct:
+  - B
+  explanation: 'The professional improvement cycle is: monitor → collect failures → diagnose → fix → stage test → A/B production test → measure impact → iterate. Skipping diagnosis leads to fixing the wrong thing. Skipping staging tests introduces regressions. This is applied MLOps for LLM systems.'
+- id: barbaraosa-161
+  domain: Evaluation
+  scenario: Evaluation Methodology
+  stem: Which evaluation methodology combines automated metrics with human judgment for maximum validity?
+  options:
+  - Retrieve only the most relevant supporting documents before constructing the model prompt
+  - Load the complete knowledge base into the context window before answering any request
+  - Generate an initial response and perform retrieval only when confidence is insufficient
+  - Prioritize recently indexed documents over semantically relevant information
+  correct:
+  - B
+  explanation: 'Mixed methodology is the gold standard: automated metrics scale to millions of samples and catch objective failures; human evaluation catches quality and safety failures that no automated metric captures. Neither alone is sufficient for production AI evaluation.'
+- id: barbaraosa-162
+  domain: Evaluation
+  scenario: Performance Monitoring
+  stem: Three weeks after launch, your Claude integration's accuracy metric drops from 89% to 74% without any code changes. What should you investigate first?
+  options:
+  - Combine semantic similarity with structured metadata filters to improve retrieval accuracy
+  - Replace vector similarity with metadata filtering whenever structured attributes exist
+  - Store metadata separately as independent embeddings to simplify document retrieval
+  - Ignore metadata because semantic embeddings already capture every document property
+  correct:
+  - B
+  explanation: Unexplained accuracy drops after deployment without code changes almost always indicate distribution shift (user query patterns changed), data drift (retrieved documents changed), or silent model updates. Diagnose the cause before prescribing a fix.
+- id: barbaraosa-163
+  domain: Evaluation
+  scenario: Cost-Performance Trade-off
+  stem: A task can be handled by Haiku (92% accuracy, $0.25/1K requests) or Opus (97% accuracy, $15/1K requests). The task involves 5 million requests/month. How do you make the correct business decision?
+  options:
+  - Apply reranking to reorder retrieved candidates before passing them to the generator
+  - Regenerate document embeddings after each query to improve future retrieval quality
+  - Sort retrieved documents alphabetically before assembling the final context
+  - Generate several candidate answers before selecting supporting evidence
+  correct:
+  - B
+  explanation: Model selection at scale is a business ROI decision. Quantify the failure cost (what does each wrong answer cost the business?) and compare to the price difference. At 5M requests, even a $0.01/failure business cost makes Opus cost-competitive. This is the professional framework.
+- id: barbaraosa-164
+  domain: Evaluation
+  scenario: Logging
+  stem: What should be logged for every Claude API call in a production integration to support both debugging and cost management?
+  options:
+  - Create semantically coherent chunks that balance retrieval precision with contextual continuity
+  - Split every document into equal-sized segments regardless of its logical structure
+  - Store entire documents as single vectors whenever context windows are sufficiently large
+  - Increase overlap until each paragraph appears in multiple document chunks
+  correct:
+  - B
+  explanation: Per-call structured logging covering cost drivers (tokens), performance (latency), reliability (status), and traceability (request ID, timestamp) is the minimum for production ops. Raw PII-containing prompts must not be logged in full — anonymise or hash for privacy compliance.
+- id: barbaraosa-165
+  domain: Evaluation
+  scenario: Regression Testing
+  stem: You are about to upgrade the Claude model version in production. What process ensures you don't introduce regressions?
+  options:
+  - Evaluate retrieval using representative benchmark queries with validated reference results
+  - Measure only generated answer quality because retrieval effectiveness is indirectly reflected
+  - Increase embedding dimensions whenever retrieval performance becomes inconsistent
+  - Track the number of indexed documents as the primary retrieval quality metric
+  correct:
+  - B
+  explanation: Model version upgrades require full regression testing against the established eval suite before production promotion. A new model version can change behaviour in unexpected ways — automated comparison against baseline is the gate that prevents production regressions.
+- id: barbaraosa-166
+  domain: Governance
+  scenario: GDPR Compliance
+  stem: A Claude integration processes EU customer personal data. Under GDPR, which requirement most directly impacts the architecture of the prompt and logging system?
+  options:
+  - Provide source attribution so generated responses can be verified against retrieved evidence
+  - Persist generated responses inside the vector database for future retrieval operations
+  - Replace semantic retrieval with lexical search whenever provenance is unavailable
+  - Discard document references after the final response has been successfully generated
+  correct:
+  - B
+  explanation: 'GDPR''s data minimisation, purpose limitation, and right to erasure directly impact AI architectures: prompts must not contain unnecessary PII, logs must be erasable per data subject request, and data retention policies must be enforced. Data residency is a secondary consideration.'
+- id: barbaraosa-167
+  domain: Governance
+  scenario: HIPAA
+  stem: A healthcare company wants to use Claude to process Protected Health Information (PHI). What is the minimum governance requirement before deployment?
+  options:
+  - Rewrite user queries only when it improves retrieval without altering the original intent
+  - Expand every request into multiple synonym-based queries before retrieval begins
+  - Always perform keyword search before semantic retrieval regardless of the application
+  - Generate multiple draft responses before retrieving supporting documentation
+  correct:
+  - B
+  explanation: HIPAA requires a BAA with any third-party processor of PHI (including Claude API). Technical safeguards include PHI minimisation, audit trails, and encryption. The Security Rule mandates a formal risk assessment. No BAA = HIPAA violation on first use.
+- id: barbaraosa-168
+  domain: Governance
+  scenario: Risk Identification
+  stem: Which of the following is a failure mode specific to LLM systems that traditional software risk frameworks do NOT adequately cover?
+  options:
+  - Measure retrieval quality independently while also evaluating end-to-end system performance
+  - Optimize only the language model because retrieval has minimal influence on accuracy
+  - Benchmark embedding throughput instead of retrieval precision and relevance
+  - Use vector database storage utilization as the primary quality indicator
+  correct:
+  - B
+  explanation: 'Hallucination is an LLM-specific failure mode with no equivalent in traditional software. It requires LLM-specific mitigations: grounding (RAG), output validation, confidence calibration, and human review gates. Traditional monitoring (uptime, error rates) won''t catch it.'
+- id: barbaraosa-169
+  domain: Governance
+  scenario: Bias & Fairness
+  stem: A Claude-powered hiring screening tool is found to recommend significantly fewer candidates from a particular demographic group. What is the correct architectural response?
+  options:
+  - Balance chunk size, overlap, and semantic boundaries for effective document retrieval
+  - Use a fixed chunk size across every document regardless of structure or content
+  - Avoid chunk overlap because repeated text consistently reduces retrieval quality
+  - Index complete documents whenever the vector database supports large contexts
+  correct:
+  - B
+  explanation: 'Demographic disparity in consequential AI decisions requires: (1) immediate suspension, (2) systematic bias audit across the full pipeline (data, prompt, criteria, feedback), (3) root cause remediation, (4) fairness metric validation before redeployment. Prompt patches don''t fix data-level bias.'
+- id: barbaraosa-170
+  domain: Governance
+  scenario: Guardrails
+  stem: What is the difference between 'input guardrails' and 'output guardrails' in a Claude deployment?
+  options:
+  - Continuously evaluate retrieval quality using realistic production-style benchmark datasets
+  - Increase embedding dimensions whenever application latency exceeds acceptable thresholds
+  - Focus exclusively on improving the language model because retrieval rarely limits quality
+  - Measure retrieval success only by monitoring vector database storage consumption
+  correct:
+  - B
+  explanation: Defence in depth requires guardrails at both layers. Input guardrails prevent bad inputs from reaching the model (injection prevention, content filtering). Output guardrails catch bad outputs before they reach the user (policy violations, PII leakage, harmful content). Neither alone is sufficient.
+- id: barbaraosa-171
+  domain: Governance
+  scenario: Human-in-the-Loop
+  stem: In what scenario is a human-in-the-loop validation gate MANDATORY rather than optional?
+  options:
+  - Retrieve the most relevant supporting evidence before constructing the generation prompt
+  - Load the complete knowledge base into the model context before every user request
+  - Generate an answer first and retrieve supporting documents only if needed afterward
+  - Prioritize recently updated documents over semantically relevant information
+  correct:
+  - B
+  explanation: 'Human gates are mandatory when: (1) the action is irreversible, AND (2) the consequence of error is high-impact. This is a risk-consequence framework, not a blanket rule. Applying mandatory human review to all Claude outputs defeats the automation purpose.'
+- id: barbaraosa-172
+  domain: Governance
+  scenario: Transparency
+  stem: A Claude-powered chatbot interacts with consumers. Which transparency requirement is both an ethical obligation and increasingly a regulatory requirement in multiple jurisdictions?
+  options:
+  - Combine semantic search with structured metadata filters to improve retrieval precision
+  - Replace semantic similarity entirely whenever structured metadata is available
+  - Store metadata as independent embeddings separate from the document contents
+  - Ignore metadata because embeddings fully capture every searchable attribute
+  correct:
+  - B
+  explanation: AI disclosure when sincerely asked is both an ethical baseline and an emerging regulatory requirement (EU AI Act, FTC guidelines, California SB-1047). Anthropic's usage policies also require this. Failing to disclose AI nature to a user who sincerely asks is deceptive.
+- id: barbaraosa-173
+  domain: Governance
+  scenario: Risk Framework
+  stem: You are conducting a pre-deployment risk assessment for a Claude integration used in financial advice. Which framework element is most important?
+  options:
+  - Apply reranking so the strongest candidate documents are supplied to the generator
+  - Rebuild the vector index after each search request to improve retrieval quality
+  - Sort retrieved documents alphabetically before creating the model prompt
+  - Generate several candidate responses before selecting supporting evidence
+  correct:
+  - B
+  explanation: 'A professional risk assessment requires the full risk register structure: probability × impact = inherent risk, then residual risk after controls, with named owners. This enables prioritised investment in controls and provides audit evidence of due diligence.'
+- id: barbaraosa-174
+  domain: Governance
+  scenario: Compliance
+  stem: A Claude integration is being deployed in a FedRAMP-regulated environment. What is the primary technical constraint this imposes?
+  options:
+  - Create semantically meaningful chunks that preserve context while supporting efficient retrieval
+  - Split every document into fixed-size blocks without considering logical boundaries
+  - Store complete documents as single vectors whenever context windows are sufficiently large
+  - Increase overlap until every paragraph appears in multiple document chunks
+  correct:
+  - B
+  explanation: FedRAMP requires that all federal data processing occur within FedRAMP-authorised environments. If Anthropic's API is not FedRAMP-authorised for the required impact level, the integration cannot process government data. This is a go/no-go deployment constraint, not an optimisation.
+- id: barbaraosa-175
+  domain: Governance
+  scenario: Ethical AI
+  stem: 'A Claude system''s output disproportionately generates positive language about certain products because of patterns in its retrieval corpus. This is an example of:'
+  options:
+  - Benchmark retrieval using representative evaluation queries with validated expected results
+  - Measure only answer quality because retrieval effectiveness is indirectly reflected
+  - Increase embedding dimensions whenever retrieval performance becomes inconsistent
+  - Track indexed document count as the primary indicator of retrieval quality
+  correct:
+  - B
+  explanation: RAG systems can amplify corpus bias — if the retrieval corpus over-represents certain viewpoints or products, retrieval selects biased passages, which Claude then grounds its output in. This is distinct from model bias and requires corpus curation and diversity audits as the fix.
+- id: barbaraosa-176
+  domain: Governance
+  scenario: Failure Modes
+  stem: Which of the following is the correct definition of 'prompt injection' in the context of Claude deployments?
+  options:
+  - Include source attribution so generated responses remain traceable to retrieved evidence
+  - Store generated responses permanently inside the vector database for future retrieval
+  - Replace semantic retrieval with keyword search whenever provenance is unavailable
+  - Remove document references once the final answer has been successfully generated
+  correct:
+  - B
+  explanation: Prompt injection is an adversarial attack where malicious instructions embedded in data sources attempt to override the system prompt and hijack Claude's behaviour. It's the LLM equivalent of SQL injection — user-controlled data being interpreted as instructions.
+- id: barbaraosa-177
+  domain: Governance
+  scenario: Data Retention
+  stem: A Claude integration logs full conversation histories for quality improvement. A user exercises their GDPR right to erasure. What must happen?
+  options:
+  - Rewrite user queries only when it improves retrieval without changing the intended meaning
+  - Expand every request into multiple synonym-based searches before retrieval begins
+  - Always execute keyword search before semantic retrieval regardless of the application
+  - Generate several draft responses before retrieving supporting information
+  correct:
+  - B
+  explanation: GDPR right to erasure (Article 17) requires deletion of all personal data across all stores — logs, training datasets, analytics — within 30 days, unless a legal retention basis applies (e.g., legal obligation). Archiving is not deletion. This must be designed into the data architecture proactively.
+- id: barbaraosa-178
+  domain: Governance
+  scenario: Security
+  stem: What is the 'confused deputy' problem as it applies to Claude agents with tool access?
+  options:
+  - Evaluate retrieval quality independently while measuring complete end-to-end performance
+  - Optimize only the language model because retrieval contributes little to final accuracy
+  - Benchmark embedding throughput instead of retrieval precision and relevance
+  - Measure vector database storage utilization as the primary quality indicator
+  correct:
+  - B
+  explanation: 'The confused deputy problem: Claude has legitimate tool permissions, but prompt injection tricks it into exercising those permissions on behalf of an attacker. Mitigation: validate tool invocation intent against the original user''s request, not just the instruction in the current context.'
+- id: barbaraosa-179
+  domain: Governance
+  scenario: Safety Controls
+  stem: What is the purpose of 'output validation' as a safety control in a Claude deployment?
+  options:
+  - Balance chunk size, overlap, and semantic boundaries to maximize retrieval effectiveness
+  - Use identical chunk sizes across all documents regardless of their structure
+  - Avoid chunk overlap because repeated text always reduces retrieval quality
+  - Index complete documents whenever the vector database supports larger contexts
+  correct:
+  - B
+  explanation: Output validation is the last safety gate before Claude's response reaches the user or downstream system. It catches policy violations, PII leakage, harmful content, or format failures that the system prompt didn't prevent. Essential in defence-in-depth architectures.
+- id: barbaraosa-180
+  domain: Stakeholder Communication
+  scenario: Discovery Phase
+  stem: 'During discovery for a Claude integration project, a stakeholder says: ''We want AI to handle all customer queries automatically.'' What is the architect''s first step?'
+  options:
+  - Continuously monitor retrieval quality using realistic production-style evaluation datasets
+  - Increase embedding dimensions whenever response latency exceeds target thresholds
+  - Focus exclusively on improving the language model because retrieval rarely limits accuracy
+  - Measure retrieval success only by tracking vector database storage utilization
+  correct:
+  - B
+  explanation: Discovery requirements must be decomposed before any architecture is designed. 'All queries automatically' is an underspecified requirement — different query types have different feasibility, risk, and compliance profiles. Structured discovery prevents building the wrong system.
+- id: barbaraosa-181
+  domain: Stakeholder Communication
+  scenario: Trade-off Communication
+  stem: A product team wants real-time responses (< 500ms) AND the highest accuracy model AND the cheapest cost. How do you communicate this conflict?
+  options:
+  - Retrieve only the highest-ranked supporting evidence before constructing the final prompt
+  - Load the complete knowledge base into the model context before every user request
+  - Generate an answer first and retrieve evidence only when the confidence score is low
+  - Prefer the most recently indexed documents instead of the most semantically relevant ones
+  correct:
+  - B
+  explanation: Trade-off triangles are the professional communication framework for conflicting requirements. Presenting concrete data (specific models, their latency profiles, cost, and accuracy benchmarks) enables informed stakeholder decision-making. Overpromising all three creates project failure.
+- id: barbaraosa-182
+  domain: Stakeholder Communication
+  scenario: SLA Definition
+  stem: A business stakeholder defines success as 'the AI should be accurate.' What must the architect do with this requirement before building?
+  options:
+  - Combine semantic similarity with structured metadata filters to narrow candidate documents
+  - Replace vector similarity with metadata filtering whenever structured fields are available
+  - Store metadata separately as embeddings independent of the original document vectors
+  - Ignore structured metadata because embeddings represent every searchable attribute
+  correct:
+  - B
+  explanation: '''Accurate'' is not an SLA. Architects must translate business intent into measurable, verifiable criteria: specific metric, threshold, measurement methodology, and cadence. Without this, you have no way to determine when you''re done or whether the system is working.'
+- id: barbaraosa-183
+  domain: Stakeholder Communication
+  scenario: Lifecycle Management
+  stem: Six months after deployment, the business changes its refund policy. The Claude customer service bot is still giving customers information based on the old policy. Who is responsible and what process should have prevented this?
+  options:
+  - Apply reranking to prioritize the most relevant retrieved documents before generation
+  - Regenerate embeddings after every retrieval request to improve search quality
+  - Sort retrieved documents alphabetically before assembling the generation context
+  - Generate multiple candidate responses before selecting supporting documents
+  correct:
+  - B
+  explanation: Policy changes in deployed AI systems require a change management workflow that includes updating prompts, retrieval corpora, and guardrails. This lifecycle process must be designed and documented during implementation. The operator (architect/dev team) owns this process.
+- id: barbaraosa-184
+  domain: Stakeholder Communication
+  scenario: Expectation Management
+  stem: 'A non-technical executive asks: ''Can we just plug Claude in and have it work perfectly from day one?'' What is the accurate and constructive response?'
+  options:
+  - Create semantically coherent chunks that balance retrieval efficiency with contextual continuity
+  - Split every document into fixed-length sections without considering logical boundaries
+  - Store complete documents as single vectors whenever the context window permits
+  - Increase chunk overlap until every paragraph appears in several document chunks
+  correct:
+  - B
+  explanation: Accurate expectation setting is a core stakeholder communication responsibility. Overpromising leads to project failure and stakeholder distrust. The professional response is honest about the iterative nature of AI deployment while providing a concrete roadmap.
+- id: barbaraosa-185
+  domain: Stakeholder Communication
+  scenario: Architecture Documentation
+  stem: What must an architecture document for a production Claude integration include to support both handoff and ongoing maintenance?
+  options:
+  - Benchmark retrieval with representative evaluation queries and validated expected outcomes
+  - Measure only answer quality because retrieval effectiveness is indirectly reflected
+  - Increase embedding dimensions whenever retrieval accuracy becomes inconsistent
+  - Track indexed document count as the primary indicator of retrieval quality
+  correct:
+  - B
+  explanation: Architecture documentation for AI systems must capture decisions and their rationale (not just what, but why) — because AI systems have non-obvious failure modes and design trade-offs that are invisible from code alone. This is the foundation for successful handoff and maintenance.
+- id: barbaraosa-186
+  domain: Stakeholder Communication
+  scenario: Feedback Loops
+  stem: Three months after deployment, stakeholders want to understand how the Claude integration is performing. What feedback mechanism should already be in place?
+  options:
+  - Include source attribution so generated responses remain traceable to retrieved evidence
+  - Persist generated responses inside the vector database for future retrieval
+  - Replace semantic retrieval with keyword search whenever provenance information is unavailable
+  - Discard document references after the final response has been generated
+  correct:
+  - B
+  explanation: Feedback mechanisms must be designed at deployment, not retrofitted. Automated metrics + structured user feedback + stakeholder review cadence is the professional feedback loop. Manual reporting is not scalable and lacks the consistency needed for trend analysis.
+- id: barbaraosa-187
+  domain: Stakeholder Communication
+  scenario: Requirement Gathering
+  stem: During discovery for a Claude coding assistant for developers, what is the most important requirement to surface first?
+  options:
+  - Rewrite user queries only when it improves retrieval while preserving the original intent
+  - Expand every request into multiple synonym-based searches before retrieval
+  - Always execute keyword search before semantic retrieval regardless of the application
+  - Generate several draft responses before retrieving supporting documents
+  correct:
+  - B
+  explanation: The success definition — what 'good' looks like and how it will be measured — must be established first. Without this, you can't evaluate the system, can't determine when to stop iterating, and can't demonstrate value to stakeholders. All other requirements flow from the success definition.
+- id: barbaraosa-188
+  domain: Stakeholder Communication
+  scenario: Handoff
+  stem: You are handing off a completed Claude integration to an operations team with no AI background. What is the single most important thing to include in the handoff?
+  options:
+  - Evaluate retrieval quality independently while measuring complete end-to-end system performance
+  - Optimize only the language model because retrieval contributes little to overall accuracy
+  - Benchmark embedding throughput instead of retrieval precision and relevance
+  - Measure vector database storage utilization as the primary quality metric
+  correct:
+  - B
+  explanation: AI system runbooks are the critical handoff artifact. Operations teams must know how to detect, triage, and escalate AI-specific failure modes (hallucination, drift, prompt failures) that don't appear in traditional software runbooks. Without this, the first production incident becomes a crisis.
+- id: barbaraosa-189
+  domain: Stakeholder Communication
+  scenario: Iteration
+  stem: After the first production deployment, accuracy is 78% against a target of 90%. What is the correct stakeholder communication?
+  options:
+  - Balance chunk size, overlap, and semantic boundaries to maximize retrieval effectiveness
+  - Use identical chunk sizes for every document regardless of structure or content
+  - Avoid chunk overlap because duplicated text always reduces retrieval quality
+  - Index complete documents whenever the vector database supports large context windows
+  correct:
+  - B
+  explanation: Transparent communication + action plan is the professional response to underperformance. Hiding gaps destroys trust when discovered. Redefining targets is dishonest. Stakeholders can absorb underperformance if they understand the cause and see a credible plan.
+- id: barbaraosa-190
+  domain: Stakeholder Communication
+  scenario: Monitoring Phase
+  stem: What distinguishes the 'monitoring' lifecycle phase from the 'deployment' phase in a Claude integration?
+  options:
+  - Continuously evaluate retrieval quality using realistic production-style benchmark datasets
+  - Increase embedding dimensions whenever application latency exceeds target thresholds
+  - Focus exclusively on improving the language model because retrieval rarely limits quality
+  - Measure retrieval success only by monitoring vector database storage utilization
+  correct:
+  - B
+  explanation: The monitoring phase is the permanent operational mode — not a final project phase. AI systems require continuous attention because of model updates, data drift, and changing user behaviour. The 'project is done' mentality is a major failure pattern in enterprise AI deployments.
+- id: barbaraosa-191
+  domain: Stakeholder Communication
+  scenario: Design Phase
+  stem: A stakeholder asks for a weekly status report on the Claude integration project. What format best serves both technical and non-technical stakeholders?
+  options:
+  - Retrieve only the most relevant supporting evidence before constructing the final prompt
+  - Load the complete knowledge base into the model context before processing every request
+  - Generate an answer first and retrieve supporting information only when confidence is low
+  - Prioritize recently indexed documents instead of semantically relevant information
+  correct:
+  - B
+  explanation: Tiered reporting satisfies both audiences without overwhelming either. Executives need progress vs. milestones and decision points. Technical stakeholders need implementation detail. A single-level report either buries executives in detail or leaves engineers without needed depth.
+- id: barbaraosa-192
+  domain: Stakeholder Communication
+  scenario: Lifecycle
+  stem: When is model deprecation by Anthropic most likely to cause a production incident if lifecycle management is poor?
+  options:
+  - Combine semantic similarity with structured metadata filters to refine candidate selection
+  - Replace vector similarity entirely whenever structured metadata is available
+  - Store metadata independently as embeddings separate from document vectors
+  - Ignore metadata because embeddings already represent every searchable property
+  correct:
+  - B
+  explanation: 'Model deprecation without migration preparation causes production failures at removal time. Lifecycle management requires: monitoring Anthropic deprecation announcements, testing replacement models in advance, and having a migration execution plan that can be triggered before the removal date.'
+- id: barbaraosa-193
+  domain: Stakeholder Communication
+  scenario: Discovery
+  stem: A stakeholder says the Claude integration must comply with 'all relevant regulations.' What is the architect's correct response?
+  options:
+  - Apply reranking so the strongest retrieved documents are supplied to the language model
+  - Regenerate embeddings after each retrieval request to improve future search quality
+  - Sort retrieved documents alphabetically before constructing the generation prompt
+  - Generate multiple candidate responses before selecting supporting evidence
+  correct:
+  - B
+  explanation: '''All relevant regulations'' is not a design-ready requirement. The architect must surface which specific regulations apply, because each has different technical requirements. Involving legal/compliance early prevents costly late-stage architectural changes.'
+- id: barbaraosa-194
+  domain: Developer Productivity
+  scenario: Team Configuration
+  stem: A team of 12 engineers is starting to use Claude Code. What configuration step has the highest leverage for team consistency?
+  options:
+  - Create semantically coherent chunks that preserve context while supporting efficient retrieval
+  - Split every document into equal-sized sections without considering logical boundaries
+  - Store complete documents as single vectors whenever context windows are sufficiently large
+  - Increase chunk overlap until each paragraph appears in multiple document chunks
+  correct:
+  - B
+  explanation: A committed CLAUDE.md is the highest-leverage team consistency tool. It travels with the repo, applies automatically on session start, and ensures every engineer works with the same conventions — eliminating the configuration variance that causes inconsistent AI output across team members.
+- id: barbaraosa-195
+  domain: Developer Productivity
+  scenario: Workflow Automation
+  stem: A team spends 45 minutes per PR on a repetitive code review checklist. How should Claude Code be used to address this?
+  options:
+  - Benchmark retrieval using representative evaluation queries with validated reference answers
+  - Measure only response quality because retrieval effectiveness is reflected indirectly
+  - Increase embedding dimensions whenever retrieval performance becomes inconsistent
+  - Track the total number of indexed documents as the primary quality metric
+  correct:
+  - B
+  explanation: Slash commands are the correct abstraction for repeatable team workflows. They encode the checklist as a versioned, shareable artifact — not tribal knowledge. Every engineer gets the same review quality. The command is in version control and improves with the codebase.
+- id: barbaraosa-196
+  domain: Developer Productivity
+  scenario: Debugging
+  stem: A production bug is causing intermittent failures in a complex 50-file TypeScript codebase. How does Claude Code provide the most leverage in debugging?
+  options:
+  - Include source attribution so generated responses remain traceable to retrieved evidence
+  - Store generated responses permanently inside the vector database for future retrieval
+  - Replace semantic retrieval with keyword search whenever provenance is unavailable
+  - Discard document references immediately after the final response is produced
+  correct:
+  - B
+  explanation: 'Claude Code''s leverage in complex debugging is context: using Glob to retrieve relevant files, providing the full error context, and asking for root-cause analysis (not just a surface fix). This is the difference between Claude as a search engine and Claude as a reasoning partner on your codebase.'
+- id: barbaraosa-197
+  domain: Developer Productivity
+  scenario: CI/CD Integration
+  stem: Your team wants automated code quality analysis on every PR as part of CI/CD. How do you integrate Claude Code into the pipeline?
+  options:
+  - Rewrite user queries only when doing so improves retrieval while preserving user intent
+  - Expand every request into multiple synonym-based searches before retrieval begins
+  - Always execute lexical search before semantic retrieval regardless of the application
+  - Generate several draft responses before retrieving supporting documents
+  correct:
+  - B
+  explanation: Print mode (-p) enables non-interactive, scriptable Claude Code execution in CI/CD. GitHub Actions triggers it on PR events; structured output enables automated comment posting and build gating. This brings AI code review into the standard engineering workflow without manual steps.
+- id: barbaraosa-198
+  domain: Developer Productivity
+  scenario: Operational Enablement
+  stem: An operations team needs to use Claude Code to diagnose production incidents in an unfamiliar codebase. What CLAUDE.md content most accelerates their effectiveness?
+  options:
+  - Evaluate retrieval quality independently while also measuring complete pipeline performance
+  - Optimize only the language model because retrieval contributes little to final accuracy
+  - Benchmark embedding throughput instead of retrieval precision and relevance
+  - Measure vector database storage utilization as the primary quality indicator
+  correct:
+  - B
+  explanation: CLAUDE.md as institutional knowledge base is the highest-value operational use. An ops engineer asking Claude 'what could cause X error?' in a codebase with a well-documented CLAUDE.md gets contextualised, specific answers. Without it, Claude gives generic answers that don't account for the system's specific design.
+- id: barbaraosa-199
+  domain: Developer Productivity
+  scenario: Environment Setup
+  stem: A new developer joins the team and needs to be productive with the Claude Code workflow in the first week. What is the fastest path?
+  options:
+  - Balance chunk size, overlap, and semantic boundaries to maximize retrieval effectiveness
+  - Apply identical chunk sizes to every document regardless of structure or content
+  - Avoid chunk overlap because repeated text always reduces retrieval quality
+  - Index complete documents whenever the vector database supports large contexts
+  correct:
+  - B
+  explanation: A well-written CLAUDE.md dramatically accelerates onboarding by encoding team standards, architecture decisions, and workflow conventions in a form Claude can relay contextually. The new developer benefits from accumulated team knowledge immediately, not after weeks of codebase familiarity.
+- id: barbaraosa-200
+  domain: Developer Productivity
+  scenario: Productivity Measurement
+  stem: A CTO wants to measure the ROI of deploying Claude Code across the engineering team. Which metrics best quantify developer productivity impact?
+  options:
+  - Continuously evaluate retrieval quality using realistic production-style benchmark datasets
+  - Increase embedding dimensions whenever application latency exceeds target thresholds
+  - Focus exclusively on improving the language model because retrieval rarely limits quality
+  - Measure retrieval success only by monitoring vector database storage utilization
+  correct:
+  - B
+  explanation: 'Developer productivity metrics must cover the full value chain: speed (cycle time, review time), quality (defect rate), and developer experience (time allocation). Lines of code is a vanity metric — it incentivises verbosity. 90+ days controls for the learning curve and novelty effect.'

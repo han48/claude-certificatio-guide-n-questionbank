@@ -1,0 +1,229 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 8
+questions:
+  - id: "g-d8-001"
+    stem: "A team wants to refactor forty services with parallel coding agents. In a first trial, agents overwrite each other's edits to shared files. What isolation does the guide recommend?"
+    options:
+      - "Run parallel agents on isolated git worktrees."
+      - "Run the agents one at a time overnight."
+      - "Give each agent a larger context window to track the others' edits."
+      - "Run the agents in a single shared directory with a lock file."
+    correct: [A]
+    explanation: "Parallel agents run on isolated git worktrees so they do not trample each other's files. Parallel agents in one working tree is a listed anti-pattern."
+    why_not:
+      B: "Serial runs give up the parallelism the task was meant to gain."
+      C: "Context size does not prevent file collisions."
+      D: "A shared directory is the one-working-tree anti-pattern."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-002"
+    stem: "To fan out a large change, a lead splits work into units. Which decomposition does the guide suggest?"
+    options:
+      - "Units divided by the length of each file."
+      - "One unit per agent, drawn at random from the repository."
+      - "A single unit containing every file in the change."
+      - "Independent units such as per module, per service, or per failing test."
+    correct: [D]
+    explanation: "Fan out by decomposing into independent units such as per module, per service, or per failing test."
+    why_not:
+      A: "File length is not a boundary of independence."
+      B: "Random units can be dependent and overlap."
+      C: "One large unit has no parallelism."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-003"
+    stem: "Six parallel agents finish their changes, and the team starts merging with no plan. Conflicts pile up and two agents have rewritten the same function. Which practice was missing?"
+    options:
+      - "A longer timeout for each of the agents that were started in parallel."
+      - "A merge strategy planned up front: small changes, a merge order, and an integration owner."
+      - "A faster model for resolving the conflicts after the agents have finished."
+      - "A single large pull request that contains all the agents' changes at once."
+    correct: [B]
+    explanation: "The guide says to plan the merge and conflict strategy up front, with small separable changes, a merge order, and an integration agent or person resolving conflicts."
+    why_not:
+      A: "A timeout does not prevent conflicts."
+      C: "Model speed does not replace a strategy."
+      D: "One large pull request increases conflicts and review burden."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-004"
+    stem: "Fleet telemetry shows 14 agents all failing on the same flaky integration test, and three runaway sessions account for most of the week's spend. What does this illustrate?"
+    options:
+      - "Fleet-level failure modes that telemetry is meant to surface."
+      - "Evidence that the agents need larger context windows."
+      - "A normal result that needs no action."
+      - "A problem that only occurs with git worktrees."
+    correct: [A]
+    explanation: "Fleet telemetry surfaces failure modes such as many agents failing on the same flaky test, duplicated work, and cost concentrated in a few runaway sessions."
+    why_not:
+      B: "Window size is not suggested by the evidence."
+      C: "These are problems the guide expects the team to act on."
+      D: "Nothing here is specific to worktrees."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-005"
+    stem: "A team introduces AI code review because human reviewers cannot keep up. What should the first stage be?"
+    options:
+      - "Run it only on pull requests with no tests."
+      - "Replace human review for agent-written code."
+      - "Shadow mode, where it comments but nothing is blocked."
+      - "Gate merges on its verdict from day one."
+    correct: [C]
+    explanation: "AI code review is introduced in shadow mode: it comments, but nothing is blocked."
+    why_not:
+      A: "Limiting to untested pull requests is not part of the guide's rollout."
+      B: "A person owns and approves changes, and AI review does not replace accountability."
+      D: "Gating before calibration is a listed anti-pattern."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-006"
+    stem: "After a month of shadow mode, the team wants to know whether its AI reviewer is any good. What does the guide say to do?"
+    options:
+      - "Ask the AI reviewer itself to rate its own accuracy over the past month."
+      - "Compare it with the previous year's average review times for the team."
+      - "Compare it with human review on the same pull requests: catches, misses, false alarms."
+      - "Count how many comments it wrote and how many of them were resolved."
+    correct: [C]
+    explanation: "Calibration compares the AI reviewer with human review on the same pull requests, covering catches, misses, and error rate."
+    why_not:
+      A: "Self-rating is not evidence."
+      B: "Review times do not measure correctness."
+      D: "Comment volume says nothing about accuracy."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-007"
+    stem: "The calibration shows that the AI reviewer is reliable on dependency-version checks but poor on concurrency bugs. How should it be given authority?"
+    options:
+      - "Let it gate only concurrency bugs, where it is needed most."
+      - "Let it gate merges for the categories where it proved reliable only."
+      - "Keep it advisory forever, regardless of results."
+      - "Let it gate every category, since the average is positive."
+    correct: [B]
+    explanation: "Only after calibration does AI review gate merges, and only for the categories where it proved reliable."
+    why_not:
+      A: "That is the category where it proved unreliable."
+      C: "The guide allows gating once reliability is shown."
+      D: "An average hides the weak category."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-008"
+    stem: "A manager proposes that, since agents write the code, AI review should approve it and no human needs to sign off. What does the guide say?"
+    options:
+      - "Human sign-off is needed only for security-related changes to the code."
+      - "This is acceptable once the AI review has passed its calibration period."
+      - "This is acceptable for changes that are below a certain size in lines."
+      - "A person still owns and approves changes, since AI review does not replace accountability."
+    correct: [D]
+    explanation: "Keep human oversight where it matters. A person owns and approves changes; AI review raises the floor but does not replace accountability."
+    why_not:
+      A: "The guide does not limit human ownership to security changes."
+      B: "Calibration earns gating for categories, not removal of ownership."
+      C: "The guide does not give a size exemption."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-009"
+    stem: "A scheduled Claude Code job in CI regularly runs until the pipeline timeout and produces no output. Logs show it was waiting for a response. What is the usual cause and fix?"
+    options:
+      - "It waits on a permission prompt no one can answer; set the permission mode and tools explicitly."
+      - "The model is too slow for the task, so the team should switch to a faster tier."
+      - "The job's context is full, so the team should compact it before each run."
+      - "The network is down, so the team should add retries on the CI runner."
+    correct: [A]
+    explanation: "A run that hangs until the CI timeout is usually waiting on a permission prompt nobody can answer. Set the permission mode (for example `dontAsk`) and allowed tools explicitly."
+    why_not:
+      B: "Model speed does not cause an indefinite wait for input."
+      C: "A full context would cause an error or compaction, not a silent wait."
+      D: "Network retries do not answer a permission prompt."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-010"
+    stem: "An unattended agent loops on a failing command overnight and incurs a large bill. Which setting in the guide limits this?"
+    options:
+      - "A spend or token cap per run, such as the maximum budget that `claude -p` accepts."
+      - "A faster model for retries when the failing command is run again."
+      - "A longer pipeline timeout so that the job can finish its work."
+      - "A higher effort level so that the agent solves the failing command."
+    correct: [A]
+    explanation: "Unattended runs need budgets: a spend or token cap per run, and `claude -p` accepts a maximum budget, so a loop cannot run up a bill overnight."
+    why_not:
+      B: "A faster model does not stop an endless loop."
+      C: "A longer timeout lets the loop run longer."
+      D: "Effort does not cap spend."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-011"
+    stem: "A scripted pipeline step runs `claude -p` on a build server where developers have installed various personal hooks, plugins, and MCP servers. Results differ from machine to machine. What does the guide suggest?"
+    options:
+      - "Run the step as an administrator so that local configuration is overridden."
+      - "Increase the number of retries of the step until the results agree."
+      - "Ask each developer to uninstall their personal hooks, plugins, and MCP servers."
+      - "Use `claude -p --bare` to skip locally discovered hooks, plugins, MCP servers, and CLAUDE.md."
+    correct: [D]
+    explanation: "Scripted runs should load only the configuration the pipeline intends, and `claude -p --bare` skips locally discovered hooks, plugins, MCP servers, and CLAUDE.md files."
+    why_not:
+      A: "Elevated privileges do not remove local configuration and increase risk."
+      B: "Retries do not make configuration consistent."
+      C: "Manual cleanup does not guarantee consistent configuration."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-012"
+    stem: "A team wants an agent to triage failing CI pipelines overnight and propose fixes, without a person watching. Which design principle applies?"
+    options:
+      - "Disable notifications so that engineers are not woken during the night."
+      - "Give it explicit permissions and a budget, and escalate anything outside its mandate."
+      - "Allow all tools, since no one is there to approve them during the run."
+      - "Run it without a budget, since pipeline failures are rare in practice."
+    correct: [B]
+    explanation: "Event-driven runs such as CI/CD incident first response need explicit permissions, budgets, checkpointing, notification, and escalation for anything outside their mandate."
+    why_not:
+      A: "Notification when a run finishes or fails is part of the design."
+      C: "Allowing everything removes safety checks."
+      D: "Unattended runs without budgets are a listed trap."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-013"
+    stem: "A team wants to publish a prompt, a Skill, and an MCP server for use across all teams. What does the guide say should come first?"
+    options:
+      - "A rule that each team must adopt them within a week of publication."
+      - "A company-wide email announcing them, with links to each repository."
+      - "A quality and safety bar such as review, tests, owners, and versions."
+      - "Installation on every developer's machine by default, before any review."
+    correct: [C]
+    explanation: "Governance for sharing sets a quality and safety bar (review, tests, owners, versions) before sharing, usually through versioned plugins in an internal marketplace. Sharing unreviewed Skills and MCP servers is a listed anti-pattern."
+    why_not:
+      A: "Mandatory adoption does not address safety."
+      B: "An announcement does not ensure quality."
+      D: "Default installation spreads unreviewed content."
+    source: "8.4 Organization-wide coding agent configuration"
+
+  - id: "g-d8-014"
+    stem: "A platform team sets up organization-wide policy for coding agents. Select TWO items the guide lists as centrally managed."
+    options:
+      - "Managed settings that users cannot override, such as denied commands and effort caps."
+      - "The wording of each developer's commit messages."
+      - "Each developer's choice of editor theme."
+      - "The personal notes in each developer's home directory."
+      - "An MCP allowlist so only approved servers can be connected."
+    correct: [A, E]
+    explanation: "Organization-wide configuration includes managed settings (denied commands, permission defaults, effort caps, sandbox requirements, telemetry) and MCP allowlists."
+    why_not:
+      B: "Commit message wording is not a managed agent setting."
+      C: "Editor themes are not part of agent policy."
+      D: "Personal notes are not centrally managed policy."
+    source: "8.4 Organization-wide coding agent configuration"
+
+  - id: "g-d8-015"
+    stem: "A team designs a long-running unattended agent job. Select TWO practices that the guide lists for such runs."
+    options:
+      - "Relying on a person to check the job manually each hour."
+      - "Running with the broadest possible permissions for convenience."
+      - "Removing every limit so that the job can finish."
+      - "Checkpointing so a long run can resume."
+      - "Notification when the run finishes or fails."
+    correct: [D, E]
+    explanation: "Unattended runs need checkpointing so long runs resume, notification on finish or failure, and escalation to a person for anything outside their mandate, along with explicit permissions and budgets."
+    why_not:
+      A: "Manual hourly checks defeat the point of an unattended run."
+      B: "Broad permissions remove safety limits."
+      C: "Unlimited runs are the unattended-without-limits trap."
+    source: "8.3 Unattended and event-driven runs"

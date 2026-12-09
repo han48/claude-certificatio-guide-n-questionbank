@@ -1,0 +1,43 @@
+# Domain 5: Evaluation Engineering and Quality Assurance. Source: preporato/claude-certification-guide (MIT)
+"domain": 5
+"questions":
+- "id": "d5-019"
+  "stem": "A team copied ten examples from its golden set into the production prompt as few-shot examples. The next evaluation run scored 12 points higher than the last one. What should the team conclude?"
+  "options":
+  - "More golden-set examples should be copied into the prompt to raise the score even further"
+  - "The pass threshold should go up by 12 points to match the higher level of quality shown"
+  - "The suite is contaminated: remove the overlap and score on cases the prompt has never seen"
+  - "The prompt improved substantially, and the new score is the baseline for the next release"
+  "correct":
+  - "C"
+  "explanation": "When test cases leak into the prompt, the suite rewards recall of its own answers, so the jump is contamination (C). Treating it as a real gain (D), raising the threshold on it (B), or leaking more cases (A) all build on a broken measurement."
+- "id": "d5-020"
+  "stem": "A candidate prompt raises the average eval score from 86 to 88, but scores on Japanese-language tickets, 8% of traffic, fall from 84 to 71. The release criteria say no slice may regress by more than 3 points. What should the gate do?"
+  "options":
+  - "Pass the release and open a ticket to improve the Japanese slice in a later version"
+  - "Pass the release, since the average across all of the tickets went up by two points"
+  - "Block the release, because the Japanese slice regressed far beyond the 3-point limit"
+  - "Remove the Japanese slice from the suite, because it covers only 8% of the traffic"
+  "correct":
+  - "C"
+  "explanation": "Release criteria by slice exist because averages hide regressions on smaller groups; a 13-point drop breaks the rule, so the gate blocks (C). Passing on the average (B) or with a follow-up ticket (A) ignores the rule, and dropping the slice (D) removes the coverage that caught the problem."
+- "id": "d5-021"
+  "stem": "An LLM judge grades support replies as pass or fail. It agrees with human raters on 85% of items, but 85% of the items are passes, and the judge marks almost everything as a pass. What should the team do before trusting the judge?"
+  "options":
+  - "Switch to a larger judge model, because a stronger model will agree with the human raters more of the time"
+  - "Measure chance-corrected agreement, such as Cohen's kappa, and agreement on the fail class"
+  - "Accept the judge as it is, because 85% agreement with human raters is generally a high level of reliability"
+  - "Grade a much larger set of replies, because 85% agreement on more items gives a more confident estimate"
+  "correct":
+  - "B"
+  "explanation": "A judge that says pass to everything matches 85% of labels by chance alone; a chance-corrected statistic and agreement on the fail class show whether it can catch failures at all, and calibration on failing cases follows (B). Raw agreement (C) hides the problem, a bigger model (A) may help later but doesn't establish calibration, and more items (D) estimate the same misleading number more precisely."
+- "id": "d5-022"
+  "stem": "An extraction service pulls 12 fields from each invoice. The team plans to measure online quality with an LLM judge's 1-to-5 helpfulness rating on a sample of live responses. What metric fits the task better?"
+  "options":
+  - "The average helpfulness rating, but from two judges instead of only a single one"
+  - "The average response length, compared week over week to detect any quality drift"
+  - "The share of finance users who click thumbs-up on each of the extracted invoices"
+  - "Field-level accuracy against human-verified values on a sample of live invoices"
+  "correct":
+  - "D"
+  "explanation": "Match the metric to the task type: extraction has right and wrong values per field, so field-level accuracy against verified data measures it directly (D). Thumbs-up rates (C) are sparse and biased, a second helpfulness judge (A) still measures the wrong thing, and length (B) says nothing about whether the fields are correct."

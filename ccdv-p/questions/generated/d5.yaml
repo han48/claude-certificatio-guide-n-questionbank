@@ -1,0 +1,275 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "A team builds a golden set for a support assistant by writing 100 friendly, easy questions by hand. Production failures involve unusual phrasing and rare account states that the set never covers. How should the golden set be built?"
+    options:
+      - "From the shortest questions, to keep evaluation runs fast."
+      - "From model-generated questions that the current prompt already answers well."
+      - "From real traffic, including rare and hard cases in known proportions."
+      - "From the questions that the product manager finds most important."
+    correct: [C]
+    explanation: "Golden sets should be drawn from real traffic, including rare and hard cases in known proportions."
+    why_not:
+      A: "Shortness is not representative of real inputs."
+      B: "Questions the prompt already handles will not expose weaknesses."
+      D: "Stakeholder priorities do not reflect actual traffic."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-002"
+    stem: "A team runs its evaluation suite only before major releases. A small tool-description edit last week broke tool selection for one workflow and nobody noticed for days. When should the regression suite run?"
+    options:
+      - "Only after a change to the model version."
+      - "Only when users report a regression."
+      - "Once a quarter, together with a manual review."
+      - "On every prompt, model, tool, or agent change."
+    correct: [D]
+    explanation: "Regression suites run on every prompt, model, tool, or agent change."
+    why_not:
+      A: "Tool and prompt edits can cause regressions as well."
+      B: "Waiting for reports detects regressions after harm."
+      C: "A quarterly run would miss week-to-week regressions."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-003"
+    stem: "An extraction agent is tested only on whether its final text looks good. In production it sometimes returns JSON that fails the downstream schema, or calls the wrong tool. Which kind of checks should be added to the offline suite?"
+    options:
+      - "A comparison against the previous month's average score."
+      - "A longer rubric that rates style and tone."
+      - "Behavioral checks such as schema validity and the right tool called."
+      - "A count of the characters in each response."
+    correct: [C]
+    explanation: "Behavioral checks cover schema validity, the right tool called, citations present, and refusals where expected."
+    why_not:
+      A: "A score comparison does not verify specific behaviors."
+      B: "Style ratings do not detect schema or tool failures."
+      D: "Length is not a behavioral correctness check."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-004"
+    stem: "A grounded Q&A system gives correct-sounding answers, but reviewers cannot tell whether they come from the retrieved documents. Which measures should the evaluation include?"
+    options:
+      - "Response length and reading level, measured for each answer in the suite."
+      - "Retrieval precision and recall, and groundedness of answers."
+      - "Token cost per answer, measured across all of the cases in the suite."
+      - "Latency percentiles per route, measured over all of the cases in the suite."
+    correct: [B]
+    explanation: "Offline evaluation includes retrieval precision and recall and the groundedness of answers."
+    why_not:
+      A: "These describe style, not grounding."
+      C: "Cost does not show whether an answer is supported."
+      D: "Latency is not a quality measure for grounding."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-005"
+    stem: "A new prompt raises the average eval score from 88 to 90, but the slice of billing questions drops from 91 to 70. The team's gate checks only the average. What does the guide recommend?"
+    options:
+      - "Release criteria where no slice may regress beyond a threshold, whatever the average does."
+      - "Removal of the billing slice from the suite, since it is a minority of traffic."
+      - "A higher overall average target, such as 92, that every release must reach."
+      - "A manual check of five random outputs by an engineer before each release."
+    correct: [A]
+    explanation: "CI/CD gates need release criteria where no slice regresses beyond a threshold, whatever the average does. Averages that hide a failing slice are a listed anti-pattern."
+    why_not:
+      B: "Dropping the slice hides the regression instead of preventing it."
+      C: "A higher average target can still hide a failing slice."
+      D: "A five-output spot check is not a systematic gate."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-006"
+    stem: "A team pastes several of its eval questions with ideal answers into the production prompt as few-shot examples. Scores jump but production quality is unchanged. What suite validity problem is this?"
+    options:
+      - "A coverage gap, because new input types have no cases in the suite."
+      - "Contamination, because test cases have leaked into prompts or examples."
+      - "Judge drift, because the judge model was changed between two releases."
+      - "Saturation, because every case in the suite passes on every release."
+    correct: [B]
+    explanation: "Contamination is test cases leaking into prompts or examples, which inflates scores without improving real behavior."
+    why_not:
+      A: "A coverage gap is about missing cases for new features."
+      C: "Nothing in the scenario changed the judge."
+      D: "Saturation describes everything scoring at the ceiling so the suite stops discriminating."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-007"
+    stem: "An eval suite has scored 100% on each of the last ten releases, yet engineers believe quality varies between them. What is the most likely problem?"
+    options:
+      - "Saturation: the suite no longer discriminates between good and bad versions."
+      - "Contamination: the judge has already seen the answers to the suite's cases."
+      - "Position bias: the judge prefers whichever answer is shown to it first."
+      - "Judge drift: the judge model was replaced by a newer version of itself."
+    correct: [A]
+    explanation: "Saturation is everything scoring 100%, so the suite no longer discriminates. The remedy is to refresh it with harder cases."
+    why_not:
+      B: "Contamination is a separate leak of cases into prompts, and the evidence here is only the ceiling."
+      C: "Position bias applies to pairwise comparisons."
+      D: "Nothing in the evidence points to a judge change."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-008"
+    stem: "A company launches a new voice-input feature, and its eval suite has no voice transcripts. Scores stay high while voice users report problems. Which issue is this, and what fixes it?"
+    options:
+      - "Contamination, fixed by hiding the suite from engineers."
+      - "Saturation, fixed by deleting the easiest cases."
+      - "A coverage gap, fixed by adding cases for new features and input types."
+      - "Judge drift, fixed by recalibrating on a new model."
+    correct: [C]
+    explanation: "Coverage gaps are new features and input types with no cases. Refresh and extend the suite as the product changes."
+    why_not:
+      A: "No leak of test cases is described."
+      B: "Deleting cases does not add voice coverage."
+      D: "The judge has not changed in this scenario."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-009"
+    stem: "A team wants a number that shows how well its LLM judge agrees with human labels while correcting for the agreement that would occur by chance. Which measure does the guide name?"
+    options:
+      - "Mean response length of the judge."
+      - "Inter-run latency variance."
+      - "Raw percent agreement."
+      - "Cohen's kappa."
+    correct: [D]
+    explanation: "Agreement with human labels is measured with an inter-rater reliability statistic such as Cohen's kappa, which corrects for chance agreement."
+    why_not:
+      A: "Length says nothing about agreement."
+      B: "Latency variance is not a measure of judge reliability."
+      C: "Raw agreement does not correct for chance."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-010"
+    stem: "A judge returns a bare score from 1 to 10 with no explanation, and scores seem arbitrary. Which rubric design practices does the guide recommend?"
+    options:
+      - "Specific criteria, an explicit scale, an evidence sentence per score, and reasoning first."
+      - "Remove the scale entirely so that the judge picks its own range of scores."
+      - "Increase the number of possible scores to a hundred points for finer detail."
+      - "Ask for a single holistic impression so as to avoid over-constraining the judge."
+    correct: [A]
+    explanation: "Rubric design uses specific criteria, an explicit scale, an evidence sentence per score, and a grader that reasons before scoring."
+    why_not:
+      B: "An undefined scale increases arbitrariness."
+      C: "A finer scale does not add evidence or criteria."
+      D: "A single impression is the vague design to avoid."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-011"
+    stem: "In a pairwise comparison, the judge picks the first answer 70% of the time regardless of quality. How should the team control this?"
+    options:
+      - "Tell the judge in the prompt to ignore ordering."
+      - "Always show the new version first for consistency."
+      - "Choose the verdict that the judge gave on its first run."
+      - "Randomize or swap the order and keep only consistent verdicts."
+    correct: [D]
+    explanation: "For position effects in pairwise comparisons, randomize or swap the order and keep only consistent verdicts."
+    why_not:
+      A: "A prompt request does not remove the bias."
+      B: "A fixed order bakes the bias into every result."
+      C: "The first run carries the same position effect."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-012"
+    stem: "A team is replacing its judge model with a newer one. Existing calibration showed good agreement with human labels. What should happen?"
+    options:
+      - "Skip calibration, because newer models are always more accurate."
+      - "Calibrate only if scores drop after the switch."
+      - "Re-calibrate the judge against human labels when the judge model changes."
+      - "Reuse the old calibration, since the rubric is unchanged."
+    correct: [C]
+    explanation: "Judge drift across versions means you re-calibrate when the judge model changes."
+    why_not:
+      A: "Newer is not proof of agreement with your labels."
+      B: "Waiting for a drop may miss a shifted but plausible-looking scoring."
+      D: "The old calibration measured a different judge."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-013"
+    stem: "A new judge has just been built and has not yet been compared with human labels. A team member wants it to block releases starting tomorrow. What does the guide say?"
+    options:
+      - "Let it gate after it has run on 10 releases without crashing."
+      - "Give it gating authority only once its agreement with people is acceptable."
+      - "Let it gate immediately, because a judge is cheaper than reviewers."
+      - "Let it gate only for the least important features."
+    correct: [B]
+    explanation: "Gating authority waits until agreement is acceptable. A gate driven by an uncalibrated judge passes everything or nothing for the wrong reasons."
+    why_not:
+      A: "Running without crashes says nothing about agreement."
+      C: "Cost is not a measure of validity."
+      D: "Being less important does not make an uncalibrated verdict reliable."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-014"
+    stem: "A team wants to compare two prompts on live traffic and decide with confidence which is better. Which design does the guide describe?"
+    options:
+      - "Pick the prompt that scored higher on the offline suite."
+      - "Ship both prompts to everyone and ask support which they prefer."
+      - "An A/B test with a predefined metric and sample size."
+      - "Compare the two prompts' token costs only."
+    correct: [C]
+    explanation: "Online quality measurement uses A/B tests with a predefined metric and sample size, together with sampled grading and feedback loops."
+    why_not:
+      A: "Offline suites miss what real users do."
+      B: "Anecdotal preference is not a controlled comparison."
+      D: "Cost does not show quality."
+    source: "5.3 Online quality measurement"
+
+  - id: "g-d5-015"
+    stem: "A team has three products: an invoice field extractor, a marketing copy generator, and a retrieval-grounded FAQ bot. Which pairing of product and online metric follows the guide?"
+    options:
+      - "Extractor: rubric score; copy generator: field-level accuracy; FAQ bot: step count."
+      - "All three: mean response length."
+      - "Extractor: groundedness; copy generator: task success; FAQ bot: field-level accuracy."
+      - "Extractor: field-level accuracy; copy generator: rubric scores; FAQ bot: groundedness."
+    correct: [D]
+    explanation: "Match the metric to the task: field-level accuracy for extraction, rubric scores for generation, task success and steps for agents, groundedness for grounded answers."
+    why_not:
+      A: "It swaps the metrics for extraction and generation and applies agent steps to a FAQ bot."
+      B: "Length is not an appropriate metric for any of them."
+      C: "It assigns groundedness to extraction and field accuracy to a FAQ bot."
+    source: "5.3 Online quality measurement"
+
+  - id: "g-d5-016"
+    stem: "A team controls for judge bias in pairwise comparisons. Select TWO practices from the guide."
+    options:
+      - "Control for verbosity, since longer answers can score higher."
+      - "Always present the baseline answer first."
+      - "Use the same model as both the generator and the judge."
+      - "Prefer a judge from a different model than the one being graded."
+      - "Hide the rubric from the judge so it is unbiased."
+    correct: [A, D]
+    explanation: "The guide advises controlling for verbosity and preferring a judge from a different model than the one being graded, along with order swapping."
+    why_not:
+      B: "A fixed order entrenches position bias."
+      C: "Using the same model for both is what the guide advises against."
+      E: "A specific rubric is part of good judge design."
+    source: "5.2 LLM-as-judge engineering"
+
+  - id: "g-d5-017"
+    stem: "A team reviews why its eval suite stopped being useful after a year. Select TWO suite validity problems the guide names."
+    options:
+      - "Excessive use of real traffic in the golden set."
+      - "Use of schema checks as behavioral checks."
+      - "Too many human reviewers labelling cases."
+      - "Saturation, where every case scores 100% and nothing discriminates."
+      - "Coverage gaps, where new features and input types have no cases."
+    correct: [D, E]
+    explanation: "The guide names contamination, saturation, and coverage gaps as suite validity problems."
+    why_not:
+      A: "Real traffic is the recommended source for golden sets."
+      B: "Schema checks are listed as legitimate behavioral checks."
+      C: "More human labelling is not a validity problem."
+    source: "5.1 Offline evaluation systems"
+
+  - id: "g-d5-018"
+    stem: "A team wants to measure quality on live traffic after launch. Select TWO practices from the guide."
+    options:
+      - "Sample production traffic for grading."
+      - "Grade only the cases from the original golden set."
+      - "Wire feedback signals such as thumbs, corrections, and escalations into the eval set."
+      - "Wait to measure until after the next model upgrade."
+      - "Measure only the average response length."
+    correct: [A, C]
+    explanation: "Online quality uses sampled production traffic for grading, A/B tests, and feedback loops that feed the eval set."
+    why_not:
+      B: "The original golden set cannot reflect what live users do."
+      D: "Delaying leaves quality unmeasured."
+      E: "Length is not a quality measure."
+    source: "5.3 Online quality measurement"

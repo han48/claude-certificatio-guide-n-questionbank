@@ -1,0 +1,546 @@
+# Source: asampath1/myClaudeLab CCDVF Mock Exam 01 (no license); multiple-choice items only
+"questions":
+- "id": "ccdvf-mock01-q1"
+  "stem": "An enterprise search assistant lets employees ask natural-language questions against a 40,000-document internal corpus. A separate nightly batch pipeline (owned by the data platform team, running entirely outside any Claude Code session) re-indexes the corpus into a managed search index every night at 2 AM. During the day, employees ask questions through a chat interface, and the assistant needs to: search the current index, retrieve the most relevant passages, and produce an answer with citations formatted in the company's required citation style. The engineering team is deciding how to architect the Claude-based half of this system (the nightly re-indexing pipeline is already built and is out of scope for this decision).\n\nWhich architecture is the correct choice for the Claude-based half of this system?"
+  "options":
+  - "A single Skill that both triggers a re-index of the corpus and formats the final answer, invoked on every user question, so the assistant always has fresh results."
+  - "A single agent with an MCP connection to the search index for retrieval, and a Skill defining the citation-formatting and answer-structure procedure — no subagent needed."
+  - "A subagent dedicated to running the nightly re-index, coordinated by the main agent each time a question comes in, to make sure results are current."
+  - "The current index-freshness timestamp stored in CLAUDE.md so every session's answers can reference how recent the underlying data is."
+  "correct":
+  - "B"
+  "explanation": "The task, as scoped, is a single-toolset, single-trust-level job: retrieve from a live external index and format a cited answer. Neither of those needs isolation, a separate trust boundary, or a hard tool ceiling — the textbook profile for a single agent. MCP is the correct hookup because the index is a genuinely external, independently-changing system; the Skill is correct because \"format the answer with required citations\" is a repeatable procedure that should run identically every time, not be re-explained per question."
+  "why_not":
+    "A": "conflates a per-question answering procedure with an expensive, already-externally-owned nightly batch job. Even setting aside that a Skill re-triggering a full corpus re-index on every question is wasteful, the re-index is explicitly stated as already built and out of scope — a Skill has no business touching it."
+    "C": "invents a subagent to \"coordinate\" a job that already runs on its own schedule, entirely outside this system's boundary. There is no real orchestration need here at all — the flaw is treating \"this sounds like a big job\" as automatic justification for a subagent, when the job isn't even part of the system being designed."
+    "D": "stores a value that changes nightly inside CLAUDE.md, which is for content that's stable and factual regardless of the task at hand. A freshness timestamp goes stale the moment the next re-index runs — it belongs in a live check (e.g., metadata the MCP tool itself can return), not in memory."
+- "id": "ccdvf-mock01-q2"
+  "stem": "A multi-tenant billing platform delegates refund investigation to a `refund-investigator` subagent, whose job is to review a customer's transaction history and recommend whether a refund is warranted. The billing MCP server exposes a `refund` tool capable of actually issuing a refund. The team wants to guarantee that `refund-investigator` can never independently issue a refund — only ever recommend one — no matter how confident its investigation is.\n\nWhich combination of controls correctly guarantees this?"
+  "options":
+  - "Give `refund-investigator` the `refund` tool in its `tools:` list, and rely on a system-prompt instruction telling it to always ask a human before using it."
+  - "Omit the `refund` tool from `refund-investigator`'s `tools:` list, and consider the design complete, since the investigator itself now has no path to executing a refund."
+  - "Add a `permissions.ask` rule on `mcp__billing__refund`, but still grant `refund-investigator` the `refund` tool directly in its `tools:` list, since the permission prompt will catch anything risky."
+  - "Omit the `refund` tool from `refund-investigator`'s `tools:` list entirely, and separately require a `permissions.ask` gate on `mcp__billing__refund` wherever that tool remains available (e.g., only reachable through the main agent), so the actual refund action always requires human approval regardless of which component holds the tool."
+  "correct":
+  - "D"
+  "explanation": "Two independent layers must both hold for this guarantee to be real. First, `tools:` is the hard technical ceiling: if `refund-investigator` never has the `refund` tool in its list, it is structurally incapable of calling it, no matter how its reasoning concludes. Second, `permissions.ask` gates the specific irreversible action at its actual point of execution — wherever the `refund` tool *does* remain available (the main agent, in this design), a human must approve before it fires. Neither layer alone is sufficient; together they cover both \"who can attempt this\" and \"is this specific attempt authorized.\""
+  "why_not":
+    "A": "hands the investigator the tool and relies on wording (\"always ask a human first\") to restrain it. Wording is a soft instruction the model could in principle be talked past; `tools:` is the only hard guarantee, and this option throws it away."
+    "B": "correctly removes the tool from the investigator but stops there — it never establishes that whatever component *does* retain the tool is gated by human approval before executing. An unguarded downstream execution path still lets a refund fire without review; isolating the investigator alone doesn't guarantee the refund itself is supervised."
+    "C": "accepts giving the tool to a component whose entire job is investigation, not execution — a straightforward least-privilege violation — and then treats a permission prompt as a substitute for simply not handing out unnecessary capability in the first place. Relying on the prompt to \"catch anything risky\" is backwards: the prompt is a second layer, not a replacement for the first."
+- "id": "ccdvf-mock01-q3"
+  "stem": "A customer support assistant is given, as part of every single conversation's context, the full 200-page product manual, the complete database schema for all internal systems, the last 90 days of incident postmortems, and the entire employee handbook — regardless of what the customer is actually asking about. Support agents have noticed the assistant is slow to respond and sometimes cites irrelevant internal information (for example, mentioning an unrelated incident postmortem when a customer simply asks how to reset a password).\n\nWhat is the most appropriate fix?"
+  "options":
+  - "Reduce the model's output length so responses are shorter and faster to generate."
+  - "Load only the context relevant to the customer's actual question on demand (for example, via a routing Skill and targeted retrieval), instead of front-loading everything into every conversation regardless of topic."
+  - "Move all four documents into CLAUDE.md so they load automatically and consistently every session."
+  - "Summarize all four documents once into a single combined reference document, and load that single (still large) summarized document into every conversation instead."
+  "correct":
+  - "B"
+  "explanation": "The actual problem is a relevance mismatch, not a size or format problem: irrelevant reference material is entering context regardless of the question's topic. The fix is to load context on demand — via a routing Skill and targeted retrieval — so a password-reset question only ever pulls password-reset-relevant material, not the entire postmortem archive."
+  "why_not":
+    "A": "targets output length, but the reported symptoms (slowness, irrelevant citations) trace back to bloated *input* context, not verbose output. Shortening responses does nothing to stop an unrelated postmortem from being read in the first place."
+    "C": "moves the same four large, mostly-irrelevant-per-question documents into CLAUDE.md, which loads automatically into every session regardless of task. This doesn't fix the relevance mismatch — it formalizes it as standing behavior, and arguably worsens it by making the over-loading \"official.\""
+    "D": "compresses the same everything-always approach into one smaller document, which may reduce total size somewhat but still front-loads irrelevant material into every conversation. A summarized incident postmortem is still an incident postmortem showing up in a password-reset conversation — compression doesn't fix relevance."
+- "id": "ccdvf-mock01-q4"
+  "stem": "An internal productivity assistant helps an executive schedule a meeting with five other executives, each of whose calendars live in a different, independently-authenticated calendar system (the company merged with several others and never fully unified calendar infrastructure). For each participant, the assistant must check that person's availability against a target time window. If there's a conflict, it must negotiate alternative time slots that specifically avoid overlapping with the non-overlapping windows already found for the other four participants. The design: one subagent per calendar system, each given only that participant's identity and the meeting's target time window, spawned in parallel, fresh (not `fork`).\n\nWhat is the flaw in this design, and what is the correct fix?"
+  "options":
+  - "Nothing is wrong — five fresh, parallel, narrowly-scoped subagents is the correct pattern for checking five independent calendar systems."
+  - "The subagents should be spawned as `fork` instead of fresh, so each one inherits the full scheduling conversation and therefore already knows about the other four participants' availability without being told."
+  - "There should be only one subagent total, handling all five calendar systems sequentially inside a single Work Order, to avoid the overhead of five separate agent runs."
+  - "The design is correct for the initial parallel availability checks, but incomplete for the negotiation step — since each subagent is a sibling with no visibility into what the others found, the main agent must explicitly collect all five results and, if negotiation is needed, issue a new round of Work Orders that each explicitly include the specific non-overlapping windows already discovered elsewhere."
+  "correct":
+  - "D"
+  "explanation": "The initial parallel-and-fresh design is correct for the first phase: five genuinely independent, differently-authenticated calendar systems each deserve their own narrowly-scoped subagent, and none of them need each other's raw data to do their own availability check. The gap is in the *second* phase: sibling subagents never share context with each other automatically. If negotiation requires cross-referencing which windows are already known to be free or taken elsewhere, the main agent must explicitly collect all five results first and then issue a fresh, targeted round of Work Orders containing exactly the specific conflicting windows — that information does not propagate between siblings on its own, no matter how obviously \"related\" their jobs are."
+  "why_not":
+    "A": "stops at \"nothing is wrong\" without addressing what happens when negotiation is actually needed — it treats the design as complete when a real gap exists at the second phase."
+    "B": "reaches for `fork` to solve a data-sharing problem, but `fork` inherits the *entire* prior conversation, not a targeted, correctly-interpreted set of availability windows. Forking conflates \"more inherited context\" with \"the specific structured fact this subagent actually needs\" — it's the wrong mechanism for a problem that calls for an explicit, precise relay, not a wholesale context dump."
+    "C": "collapses the isolation-by-responsibility that made sense in phase one — five distinct, independently-authenticated systems — purely to save agent-run overhead, and still doesn't address the actual described flaw (the negotiation cross-referencing gap) even after merging everything into one subagent."
+- "id": "ccdvf-mock01-q5"
+  "stem": "A multi-tenant SaaS platform's assistant includes a `tenant-admin-helper` subagent whose `tools:` list includes both a read-only \"get tenant settings\" MCP tool and a write \"update tenant settings\" MCP tool. A security review flags that any authenticated user of any tenant can trigger `tenant-admin-helper`, and worries that a user from Tenant A could get it to modify Tenant B's settings. The team's proposed fix: add a `permissions.ask` rule on the \"update tenant settings\" tool so a human must approve every settings change, regardless of which tenant issued the request.\n\nDoes this proposed fix actually solve the cross-tenant risk the security review identified?"
+  "options":
+  - "No — a `permissions.ask` human-approval gate only controls whether a call proceeds, not which tenant's data it's scoped to; the actual fix requires the \"update tenant settings\" MCP connection itself to authenticate using the requesting tenant's own scoped credentials, so `tenant-admin-helper` is structurally incapable of reaching another tenant's settings regardless of any human's approval."
+  - "Yes — since every settings change now requires a human to click approve, a human reviewer will always catch and reject any request that's scoped to the wrong tenant."
+  - "Yes — the `tools:` list already restricts `tenant-admin-helper` to only the two settings tools, so combined with the new permission gate, cross-tenant access is fully covered."
+  - "No — the fix should instead remove the \"update tenant settings\" tool from `tenant-admin-helper`'s `tools:` list entirely, since no subagent should ever be allowed to write tenant settings under any circumstances."
+  "correct":
+  - "A"
+  "explanation": "The proposed fix adds a human-approval step, but a `permissions.ask` gate only controls *whether a call proceeds* — it says nothing about *which tenant's data the call can actually reach*. If the underlying MCP connection authenticates with a credential that can technically reach any tenant's settings, a human clicking \"approve\" does not add any tenant-scoping at all; they're just approving a write whose blast radius was never actually constrained. The real fix has to happen at the credential/connection layer: the \"update tenant settings\" MCP connection must authenticate using the *requesting tenant's own* scoped credentials, so `tenant-admin-helper` is structurally incapable of reaching another tenant's data regardless of who approves what."
+  "why_not":
+    "B": "assumes a human reviewer will reliably notice a tenant-scoping mismatch buried in a settings payload. That's not a realistic or auditable control — the entire reason to build a real technical boundary is so correctness doesn't depend on a human catching an error under time pressure."
+    "C": "conflates `tools:` (which tools are callable) with data scope (which tenant's records those tools can reach). Restricting `tenant-admin-helper` to exactly two named tools says nothing about which tenant's rows those tools' underlying queries touch — it's the wrong axis of restriction for this specific risk."
+    "D": "overcorrects by removing all write capability, which defeats the legitimate admin-help use case, and still doesn't fix the underlying scoping gap for whatever component ends up retaining write access in some other form."
+- "id": "ccdvf-mock01-q7"
+  "stem": "A security-review pipeline uses a main agent that receives a repository's environment configuration file — including a live third-party API key needed to test an integration — and delegates to a `dependency-scanner` subagent. To make sure the subagent has \"everything it might need,\" the main agent's Work Order to the subagent includes the full environment configuration file verbatim, including the live API key, even though the dependency scanner's job is only to check package versions against a vulnerability database and never calls the third-party API.\n\nWhat is the correct fix?"
+  "options":
+  - "Nothing needs to change — the API key is just one more piece of context, and giving subagents more context than they strictly need is generally harmless as long as they're read-only."
+  - "Exclude the API key from the subagent's Work Order entirely — it isn't context the dependency scanner's task requires, and a secret should never be forwarded into an agent's context just because it happens to sit in the same file as data that is needed. The scanner's Work Order should include only the dependency manifest."
+  - "Replace the live API key with a comment explaining what the key is used for, so the subagent has context about the key's purpose without needing the actual value."
+  - "Move the API key into CLAUDE.md so it loads consistently for every agent working in this project instead of being copy-pasted into individual Work Orders."
+  "correct":
+  - "B"
+  "explanation": "The dependency scanner's task — checking package versions against a vulnerability database — never touches the third-party API, so the live API key is not context its task requires. A secret should never ride along in a Work Order just because it happens to sit in the same file as data that *is* needed; the Work Order should be built from exactly what the task requires (the dependency manifest), not from \"the whole file, to be safe.\""
+  "why_not":
+    "A": "treats \"more context is harmless if the subagent is read-only\" as a general rule, but that's specifically false for secrets: read-only access to a task doesn't prevent the key from appearing in that subagent's context, logs, or traces — a real exposure increase for zero task benefit."
+    "C": "still forwards something derived from the secret (\"context about the key's purpose\") when the correct move is exclusion, not a softened restatement. If the scanner doesn't need the key, it doesn't need to know about the key either."
+    "D": "makes the exposure categorically worse: CLAUDE.md loads automatically into *every* agent working in the project, regardless of relevance, so a live credential placed there reaches every future session and every future agent by default — the opposite of minimizing exposure, and a poor storage location for live credentials in general."
+- "id": "ccdvf-mock01-q8"
+  "stem": "An internal productivity assistant integrates with a company wiki via an MCP server. The wiki MCP server exposes a `search_pages` tool, read-only page contents as resources, and a pre-built \"weekly-digest\" prompt template the server ships. An employee already knows the exact wiki page they want and wants to pull its content directly into the current conversation to ask questions about it, without triggering a search.\n\nWhich MCP surface should the employee use?"
+  "options":
+  - "Call the `search_pages` tool and ask the assistant to search for the page by title."
+  - "`@`-mention the specific page as a resource, pulling its content directly into the conversation."
+  - "Run the `weekly-digest` slash command, since prompts are how MCP servers surface pre-built content."
+  - "Ask the assistant to use its own general knowledge about the page instead of querying the MCP server at all."
+  "correct":
+  - "B"
+  "explanation": "MCP exposes three distinct primitives with three distinct entry points: tools (called like functions), resources (pulled in via `@`-mention), and prompts (pre-built templates surfaced as slash commands). The employee already knows exactly which page they want — that's a direct attach, which is what resources and `@`-mention exist for."
+  "why_not":
+    "A": "reaches for a search tool when no search is needed — the employee already knows the exact page. Using `search_pages` here is an unnecessary indirect step when a direct resource attachment is the correct, more precise surface."
+    "C": "confuses a specific pre-built prompt template (for generating a weekly digest) with a general mechanism for attaching one known page's content — prompts surface as slash commands for a *specific* pre-built purpose, not as a general \"fetch this item\" tool."
+    "D": "abandons the MCP connection entirely and asks the model to guess from ungrounded \"general knowledge\" about a live, possibly recently-edited internal document — defeating the entire reason the wiki MCP server exists."
+- "id": "ccdvf-mock01-q9"
+  "stem": "A developer joins a team and clones the team's repository, which includes a `.mcp.json` at the repo root registering a `linter` MCP server for the whole team to share. The developer also has a personal `linter` MCP server registered at User scope in their own `~/.claude.json`, pointing at a different, personal configuration used across all their projects. When the developer opens a Claude Code session inside the cloned repository, which `linter` server configuration actually gets used?"
+  "options":
+  - "The User-scope configuration, since personal settings should always take priority over anything checked into a shared repository."
+  - "Both configurations load simultaneously, and Claude merges their tool lists together."
+  - "The Project-scope configuration from `.mcp.json`, since Project scope outranks User scope when the same server name is registered at both — unless the developer also has a Local-scope entry for `linter`, which would win over both."
+  - "Whichever one was registered most recently wins, regardless of scope."
+  "correct":
+  - "C"
+  "explanation": "MCP scope precedence is Local > Project > User, with Managed able to override any tier. With no Local-scope entry present, the Project-scope `.mcp.json` entry wins over the developer's personal User-scope registration for the same server name."
+  "why_not":
+    "A": "assumes personal settings should naturally outrank a shared repository configuration — this is exactly the inverted guess the precedence order is designed to catch; User does not outrank Project."
+    "B": "assumes two same-named server registrations merge their tool lists together. They don't — one configuration resolves per the scope precedence order; there's no merging behavior for a name collision."
+    "D": "proposes a recency-based resolution rule that doesn't exist in this system at all — precedence is strictly scope-based, never \"whichever was registered most recently.\""
+- "id": "ccdvf-mock01-q10"
+  "stem": "An enterprise search assistant should only load a customer's confidential contract documents into its context when the requesting employee's role is \"Legal\" or \"Finance\" — for every other role, contract documents should never enter the model's context at all, even read-only, regardless of what the employee asks. The current implementation: a `permissions.ask` rule on the search MCP tool that shows a confirmation dialog before contract documents are returned, which any employee can click \"approve\" on to proceed.\n\nWhat is wrong with this design, and what should replace it?"
+  "options":
+  - "Nothing is wrong — a permission prompt is the standard way to gate sensitive data access, and requiring explicit approval before every contract-document fetch is sufficient protection."
+  - "The fix is to make the permission prompt harder to accidentally approve, for example requiring the employee to type a confirmation phrase instead of clicking a button."
+  - "The fix is to move the confidential contract documents into CLAUDE.md so they're always available and the permission prompt becomes unnecessary."
+  - "A `permissions.ask` rule only adds a confirmation step any requester can click through — it doesn't check who is asking. The correct mechanism is a `PreToolUse` hook that inspects the requester's role and returns `permissionDecision: \"deny\"` for any role other than Legal/Finance, so unauthorized roles are blocked programmatically rather than merely prompted."
+  "correct":
+  - "D"
+  "explanation": "A `permissions.ask` rule enforces a uniform \"always confirm\" step for anyone who triggers the matching tool call — it has no way to evaluate *who* is asking. Blocking access by role requires a mechanism that can inspect the actual request context and make a conditional decision: a `PreToolUse` hook can check the requester's role and return `permissionDecision: \"deny\"` for anyone outside Legal/Finance, turning a soft confirmation step into a real, programmatic, identity-aware gate."
+  "why_not":
+    "A": "treats \"a prompt exists\" as equivalent to \"access is controlled,\" but a prompt any employee can click through, regardless of role, provides no actual role-based access control at all."
+    "B": "adds friction (typing a phrase instead of clicking) without adding any check of who is asking — a determined or simply impatient employee of any role can still complete a typed confirmation. This doesn't address the missing role check."
+    "C": "is the opposite of the goal: CLAUDE.md loads automatically into every session for the project, so placing confidential contract documents there means *every* employee's session gets them by default, removing the gate entirely rather than fixing it."
+- "id": "ccdvf-mock01-q11"
+  "stem": "A platform team is building a CI/CD assistant that, on every merge to `main`, runs the test suite and — only if tests pass — triggers a deployment to staging, then posts a status update. An engineer proposes splitting this into a `test-runner` subagent and a separate `deploy-trigger` subagent, each with its own narrow toolset.\n\nWhich of the following are legitimate justifications for this multi-agent split? **(Choose 3)**"
+  "options":
+  - "The deployment trigger has real, hard-to-reverse consequences, so isolating it into its own narrowly-scoped subagent limits blast radius if something upstream goes wrong."
+  - "Running tests and triggering deployment are different pipeline steps, and any workflow with more than one distinct step should be split across separate subagents for clarity."
+  - "Keeping test execution and deploy-triggering as separate specialists enforces that deployment can only ever act on an already-validated result, rather than trusting the same context that ran the tests to also decide whether to ship."
+  - "Test running and deploy triggering can be split into two subagents so they run in parallel and the pipeline finishes faster."
+  - "A `deploy-trigger` subagent should be handed only the specific, already-approved commit SHA — not the full pipeline conversation or every log line from the test run — keeping its Work Order minimal."
+  "correct":
+  - "A"
+  - "C"
+  - "E"
+  "explanation": "The legitimate triggers for splitting a pipeline into multiple subagents are isolation of a high-consequence action, enforcing that irreversible steps only act on already-validated results, and giving each specialist a minimal, self-contained Work Order. All three of A, C, and E map directly onto those triggers: A isolates blast radius, C separates \"gather/validate\" from \"act,\" and E keeps `deploy-trigger`'s Work Order minimal by design."
+  "why_not":
+    "B": "is the \"multi-step workflow → multiple agents\" trap. Step count alone never justifies a new agent — a Skill can carry an arbitrarily long procedure in one context. If B were true, every three-step task would need three subagents, which isn't how the mechanism works."
+    "D": "misapplies \"split for parallelism.\" Test running and deploy triggering aren't independent — deployment is *supposed* to depend on the test result, so running them in parallel would defeat the entire point of gating the deploy on a passing test."
+- "id": "ccdvf-mock01-q12"
+  "stem": "A developer-tooling assistant answers one-off questions like \"what does this function do\" by reading the relevant source file and applying the team's documented conventions. A teammate proposes spawning a dedicated subagent for every such question, \"to keep the main conversation clean.\"\n\nWhat is the correct assessment of this proposal?"
+  "options":
+  - "Correct — a dedicated subagent should handle every code-explanation request, since parsing source code is specialized work that shouldn't run in the main conversation."
+  - "Correct, but only if the subagent is spawned as a `fork` so it retains the full conversation while investigating."
+  - "Incorrect — a single read-only lookup like this doesn't need isolation, a distinct toolset, or a separate trust boundary, so it should stay inline in the main agent; spawning a subagent here adds handoff cost and latency for no benefit."
+  - "Incorrect — the task should instead be split into two subagents, one to read the file and one to write the explanation, so each half completes faster."
+  "correct":
+  - "C"
+  "explanation": "A single, read-only \"explain this function\" lookup has no isolation need, no distinct toolset requirement, and no separate trust boundary — the exact profile that should stay in the main agent. Spawning a subagent here buys nothing (no isolation benefit) while paying real cost (a full separate agent run, a handoff, latency)."
+  "why_not":
+    "A": "assumes \"specialized work\" alone justifies a subagent — but specialization only matters when it comes with a genuine need for isolation, a narrower toolset, or a different trust level, none of which apply to reading and explaining one function."
+    "B": "compounds the mistake — even if a subagent were justified (it isn't), `fork` would be the more expensive, less clean-slate option for a task that doesn't need the full conversation anyway."
+    "D": "is the \"split by workload, not responsibility\" trap — dividing one coherent, tiny task into two handoff-laden halves adds overhead without creating any real boundary."
+- "id": "ccdvf-mock01-q15"
+  "stem": "In a long code-review conversation, a candidate design re-reads an entire 3,000-line file from disk on every single follow-up question, even when the user is only asking about a function whose full text was already surfaced and discussed a few turns earlier.\n\nWhat is the best context-engineering fix?"
+  "options":
+  - "Keep the relevant, already-extracted function text available in the ongoing conversation, and only re-fetch from disk if the user asks about a part of the file that hasn't been surfaced yet."
+  - "Convert the file read into a Skill, since Skills are cheaper than raw tool calls and will avoid the repeated cost automatically."
+  - "Spawn a fresh subagent for every follow-up question, so each one gets a clean, independent read of the file."
+  - "Paste the entire file's contents into the project's CLAUDE.md so it's always loaded automatically at the start of every session."
+  "correct":
+  - "A"
+  "explanation": "The actual problem is redundant re-acquisition of information the agent already has — re-reading the same file from disk on every turn when the relevant text was already surfaced and is still available in the conversation. The fix is simply not re-fetching what's already in context, and only going back to disk for genuinely new information."
+  "why_not":
+    "B": "misunderstands what a Skill does — a Skill packages reusable instructions; it doesn't change whether or how often a file gets re-read. Converting the read into a Skill wouldn't stop the redundant reads at all."
+    "C": "makes the problem worse, not better — a fresh subagent has no memory of what was already discussed, so it would have to re-read and re-establish everything from scratch every single time, adding agent-run overhead on top of the existing redundant reads."
+    "D": "misuses CLAUDE.md, which is for stable, scope-wide conventions — not a dumping ground for a specific file's full contents. It would also permanently bloat every future session's context with 3,000 lines that are irrelevant to most tasks in that project."
+- "id": "ccdvf-mock01-q16"
+  "stem": "A team wants both the main agent and a `bug-fixer` subagent to be able to look up a ticket's current status in Jira mid-task. An engineer proposes: \"Since both agents need the same Jira data, let's have the main agent be the single source of truth — it will fetch the ticket status through its own MCP connection and always pass the result into `bug-fixer`'s Work Order, so `bug-fixer` never needs its own Jira access. That's what delegation means: sharing what one agent knows with another.\"\n\nWhich statement best evaluates this claim?"
+  "options":
+  - "The engineer is right — handing `bug-fixer` the ticket data it needs to do its job is exactly what delegation means."
+  - "The engineer is wrong — `bug-fixer` should instead delegate the Jira lookup to a third subagent rather than receiving the data directly from the main agent."
+  - "The engineer is conflating two separate things: whether an agent has its own MCP tool access is a context/tool-availability decision, while delegation specifically means handing off a task or judgment call to a separate agent instance. Passing fetched data into a subagent's Work Order is just ordinary Work Order construction, not evidence that the two concepts are the same."
+  - "The engineer is wrong — delegation requires `fork`, so `bug-fixer` must inherit the main agent's entire conversation to receive the ticket data rather than have it relayed explicitly."
+  "correct":
+  - "C"
+  "explanation": "The engineer's plan (main agent fetches the ticket status and passes it into `bug-fixer`'s Work Order) is a perfectly reasonable design — but calling it \"delegation\" is the actual error being tested. Whether an agent has its own MCP tool access is a question about context/tool provisioning, entirely separate from delegation, which specifically means handing off a task or a judgment call to another agent instance. Constructing a Work Order that includes relevant fetched data is just normal Work Order-building, not evidence that \"sharing data\" and \"delegating a task\" are the same concept."
+  "why_not":
+    "A": "accepts the engineer's mislabeling at face value — the plan itself may be fine, but \"delegation\" is not the right word for what's being described, and the exam is testing whether you notice that distinction."
+    "B": "proposes an unnecessary third subagent for no architectural reason — nothing about the scenario requires a separate lookup specialist."
+    "D": "wrongly asserts that `fork` is a requirement for delegation in general — most delegation correctly uses a fresh subagent with an explicit, self-contained Work Order; `fork` is reserved for the much narrower case where a subagent genuinely needs the entire prior conversation."
+- "id": "ccdvf-mock01-q17"
+  "stem": "A software-development assistant works across a large monorepo. Which of the following are good context-engineering practices for this agent? **(Choose 3)**"
+  "options":
+  - "Load only the specific files or functions relevant to the current task, rather than the entire repository tree, into context."
+  - "Summarize or extract structured findings from a broad exploratory search (e.g., a grep across hundreds of files) before folding them into the main reasoning context, rather than pasting every raw match."
+  - "Keep a running, verbatim transcript of every tool call's full output in context indefinitely, in case it's needed again later."
+  - "Store team coding conventions that rarely change (naming style, directory layout) in CLAUDE.md rather than re-explaining them in every prompt."
+  - "Whenever the agent needs to explore an unfamiliar part of the codebase, always use `fork` so the exploration's full transcript can later be replayed into the main context if needed."
+  "correct":
+  - "A"
+  - "B"
+  - "D"
+  "explanation": "Good context engineering for a large-codebase agent means loading only what's task-relevant (A), converting broad/noisy exploration into structured findings before it enters the reasoning context (B), and keeping genuinely stable, rarely-changing facts (conventions) in CLAUDE.md rather than re-explaining them every time (D)."
+  "why_not":
+    "C": "is the direct opposite of good practice — keeping every tool call's full raw output forever is exactly the pattern that causes context bloat and buries the signal the agent actually needs."
+    "E": "misuses `fork` as a general-purpose \"just in case\" habit. Forking for routine exploration adds real overhead and reintroduces the very noise-in-context problem that filtering/summarizing (B) exists to prevent."
+- "id": "ccdvf-mock01-q18"
+  "stem": "A company's internal knowledge assistant pulls from Confluence, Slack search, and an HR system using three separate MCP connectors, all attached directly to a single main agent. For HR questions specifically, there is no separate subagent and no narrower tool restriction — the main agent decides, turn by turn, whether a question is \"sensitive enough\" to warrant caution, relying only on a prompt instruction (\"please handle HR questions carefully\"). The HR MCP connection's credentials grant read access to HR records org-wide; what gets revealed in any given answer depends entirely on the model's own judgment in the moment.\n\nWhat is the most significant architectural weakness here, and what should change?"
+  "options":
+  - "The HR MCP connection's own credentials are not scoped to the requesting employee's own record — enforcement of who can see what depends entirely on the model following instructions rather than on the credential's own access boundary. A dedicated HR subagent whose credentials are scoped to self-service lookups only (never blanket org-wide access) would enforce the boundary structurally instead of by prompt."
+  - "The design should add a Skill that gives the main agent precise wording for declining an over-broad HR question — the current failure is a communication problem, not an access problem."
+  - "The three MCP connectors should be merged into a single unified \"employee data\" server so the main agent only has to manage one connection, simplifying the overall architecture."
+  - "The main agent should use `fork` whenever it handles an HR question, so it retains full memory of every HR question previously asked by any employee, improving answer consistency."
+  "correct":
+  - "A"
+  "explanation": "The core failure is that access control for the most sensitive domain (HR/PII) is enforced only by asking the model to be careful — a soft instruction — rather than by the credential's own scope. The fix is structural: give HR access to a narrowly-scoped specialist whose credentials are themselves limited to self-service lookups, so the boundary holds even if the model's judgment doesn't."
+  "why_not":
+    "B": "treats a structural access-control failure as if it were a wording/tone problem — better refusal language doesn't change what the credential is technically capable of returning."
+    "C": "actively worsens the design by consolidating three separately-scoped systems into one, which would make it easier, not harder, for a single compromised or confused call to reach HR data through what should have been an unrelated request."
+    "D": "is a dangerous misapplication of `fork` — it would deliberately carry one employee's HR conversation history into a completely different employee's session, the opposite of the isolation this scenario needs."
+- "id": "ccdvf-mock01-q19"
+  "stem": "A `sql-runner` subagent's only capability is an MCP `execute_readonly_query` tool against a read-replica database. The team now wants the same subagent to also check current CPU/load metrics on the primary database, so it can warn before running an expensive query.\n\nWhat is the correct way to add this capability?"
+  "options":
+  - "Give `sql-runner` unrestricted access to both MCP servers plus a generic `execute_query` tool, so it has the flexibility to handle whichever job comes up."
+  - "Since `sql-runner` already has one MCP connection, simply point that same tool at the second server's endpoint — one MCP tool can transparently proxy multiple external systems interchangeably."
+  - "Replace `sql-runner` with a `fork` of the main agent, so it inherits awareness of the database's current load from earlier in the conversation."
+  - "Register the metrics system as its own separate MCP server, and add only that one additional read-only tool to `sql-runner`'s `tools:` list — keeping each MCP connection scoped to exactly the capability it's needed for."
+  "correct":
+  - "D"
+  "explanation": "The correct pattern is to register the new capability as its own separate MCP server and grant `sql-runner` only that one additional, narrowly-scoped read-only tool — preserving the principle that each MCP connection is scoped to exactly the capability it exists to serve, rather than broadening a deliberately narrow subagent into a general-purpose executor."
+  "why_not":
+    "A": "reverses the entire design intent of `sql-runner` — a subagent that was deliberately restricted to one safe, read-only action now gets a generic executor \"for flexibility,\" reopening the exact risk the original design closed off."
+    "B": "is factually wrong about how MCP works — an MCP tool is bound to a specific server and its own schema; it cannot transparently \"point at\" a different external system's endpoint and expect the same tool semantics to apply."
+    "C": "doesn't solve the actual problem — `fork` provides conversation history, not a live connection to a metrics system; no amount of inherited conversation gives `sql-runner` real-time CPU/load data."
+- "id": "ccdvf-mock01-q20"
+  "stem": "A developer-tooling assistant relies on several kinds of information. Which **two** of the following should be treated as dynamic data that must be fetched live at request time, rather than baked into a static Skill or CLAUDE.md file? **(Choose 2)**"
+  "options":
+  - "The team's fixed convention that source code lives in `src/` and tests live in `tests/`."
+  - "The current CI build status of the latest commit on the active branch."
+  - "The list of currently-open pull requests awaiting review."
+  - "The project's required function-naming convention."
+  - "The company's standard commit-message format."
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "CI build status and the list of open pull requests both change continuously and must reflect the actual current state at request time — baking either into a static Skill or CLAUDE.md would make the agent confidently wrong the moment reality moved on. Both need to be fetched live via a tool/MCP call, not memorized."
+- "id": "ccdvf-mock01-q21"
+  "stem": "A customer-support assistant handles the bulk of incoming chat messages (\"how do I reset my password,\" \"where is my order,\" \"why was I double-billed\") in one interactive session. The team wants to add a \"process refund\" capability: verify the customer's order, confirm eligibility against the refund policy, and issue the refund through the payment processor's API.\n\nWhich design correctly handles the new refund capability without disrupting the existing support flow?"
+  "options":
+  - "Add the payment processor's write-capable API as a tool directly on the main agent, since the main agent already handles the whole conversation and refund requests are just one more message type to route."
+  - "Create a subagent for every distinct question category (billing, technical, account) so each type of message is isolated from the others, including the refund flow."
+  - "Keep general Q&A on the main agent, and isolate the refund action in a narrowly-scoped subagent that receives only the order ID and refund reason, has write access to the payment processor's `issue_refund` tool and nothing else, and requires a permission `ask` gate before that tool fires."
+  - "Handle everything, including refunds, inline in the main agent, but add a system-prompt instruction telling the model to \"always double-check eligibility carefully before refunding.\""
+  "correct":
+  - "C"
+  "explanation": "The refund action is qualitatively different from the rest of the conversation — it's a write-capable, hard-to-reverse action against a payment system, exactly the kind of task that benefits from a hard tool ceiling (a subagent scoped to only the refund tool) plus a permission gate, independent of how confident the reasoning looks. General Q&A doesn't need isolation at all — no distinct trust boundary, no hard tool ceiling required — so it correctly stays on the main agent."
+- "id": "ccdvf-mock01-q22"
+  "stem": "A SaaS platform's in-app assistant needs three distinct capabilities backed by an MCP server that connects to the platform's own account service: (1) letting support engineers pull up a customer's current subscription tier for reference while chatting, (2) letting the assistant actually change a customer's subscription tier when asked, and (3) letting a support engineer quickly insert a pre-approved \"your subscription has been updated\" message template into their reply.\n\nWhich mapping of these three capabilities to MCP primitives is correct?"
+  "options":
+  - "All three should be implemented as MCP tools, since tools are the only primitive that can interact with an external system."
+  - "(1) should be an MCP prompt (auto-inserted context), (2) should be a resource (read-only), and (3) should be a tool (an executable action)."
+  - "(1) and (2) should both be tools, since both require querying the account service; (3) should be a resource, since it's just static text."
+  - "(1) should be a resource (read-only data pulled in via @-mention), (2) should be a tool (an executable action with real side effects), and (3) should be a prompt (a pre-built template surfaced as a slash command)."
+  "correct":
+  - "D"
+  "explanation": "The three MCP primitives map to genuinely different jobs: Resources are read-only data pulled in for reference (capability 1 — looking something up), Tools are the primitive with real side effects (capability 2 — actually changing state), and Prompts are pre-built templates that surface as slash commands (capability 3 — inserting a canned reply). Matching each capability to the primitive whose semantics actually fit it, rather than defaulting everything to \"tool,\" is the tested skill."
+- "id": "ccdvf-mock01-q24"
+  "stem": "A developer-tooling assistant is regularly asked to \"run the standard pre-merge security checklist\": confirm no hardcoded secrets, confirm dependency versions are pinned, confirm the diff doesn't touch files under `/infra/prod/` without an explicit flag. Currently, whoever asks for this types out all three checks by hand in their prompt each time, and the checklist has already drifted slightly between two different engineers' phrasing.\n\nWhat should change?"
+  "options":
+  - "Nothing — as long as engineers keep including the three checks in their prompt, the behavior is equivalent to having a fixed procedure."
+  - "Move the three checks into the project's CLAUDE.md so they load automatically into every session's context."
+  - "Package the three checks as a Skill with a clear description (e.g., \"run the pre-merge security checklist\"), so the procedure is defined once, applied identically regardless of phrasing, and invoked only when actually relevant."
+  - "Create a subagent whose only job is running this checklist, so the check is isolated from the rest of the conversation."
+  "correct":
+  - "C"
+  "explanation": "This is a repeatable, multi-step procedure that should behave identically no matter who invokes it or how they phrase the request — exactly what a Skill is for: encode the procedure once, cheap by default (only its name and description sit in context until invoked), and its full body loads only when matched."
+- "id": "ccdvf-mock01-q25"
+  "stem": "A CI/CD assistant helps engineers understand and troubleshoot deployments. It needs two things to do its job well: (1) the fixed sequence of steps for how a deployment should be validated and rolled out (build → test → staging soak → canary → full rollout), which almost never changes, and (2) the current list of environments and their live health status, which changes multiple times a day as environments are added, drained, or marked unhealthy.\n\nWhich design correctly handles both?"
+  "options":
+  - "Store both the deployment sequence and the current environment list in CLAUDE.md, since both are project-level facts the assistant needs to know."
+  - "Store the deployment sequence as live data fetched from an API on every request, and hardcode the environment list into a Skill since it's simpler to maintain by hand."
+  - "Encode the deployment sequence as a Skill (a stable, rarely-changing procedure), and fetch the current environment list live via an MCP tool each time it's needed, so it's never stale."
+  - "Store both the deployment sequence and the environment list as MCP resources, since MCP is the correct mechanism for anything the assistant needs to look up."
+  "correct":
+  - "C"
+  "explanation": "The deciding factor is volatility, not \"how project-specific\" something is. A rarely-changing, multi-step procedure belongs in a Skill. Data that changes multiple times a day must be fetched live (via MCP) at the moment it's needed; baking it into a Skill or CLAUDE.md guarantees it goes stale between updates."
+- "id": "ccdvf-mock01-q26"
+  "stem": "An enterprise search assistant helps employees find internal documents across a wiki, a ticketing system, and a shared drive. The team is deciding how to architect it.\n\nWhich TWO of the following statements are correct? **(Choose 2)**"
+  "options":
+  - "Because there are three different data sources, the assistant needs three separate subagents, one per source."
+  - "A single main agent can hold multiple MCP connections (wiki, ticketing, shared drive) and decide per-question which to query — this is a single-agent, multi-tool design, not a multi-agent one."
+  - "If all three sources are accessible to every employee at the same trust level, there is no isolation boundary that would justify splitting the search logic into separate subagents."
+  - "Because the assistant touches external systems, it must use at least one Skill in order to be able to call MCP tools at all."
+  - "A repeatable procedure like \"always cite which system an answer came from\" must be enforced via a subagent, since only a subagent can guarantee consistent behavior."
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "A single main agent holding several independent MCP connections and choosing per-question which to query is a single-agent, multi-tool design — nothing about \"how many sources\" forces multiple agents. When every source sits at the same trust level and is accessible to every requester equally, there's no isolation boundary to enforce, so there's no security or specialization reason to split search logic into subagents."
+- "id": "ccdvf-mock01-q28"
+  "stem": "A customer-support platform wants to block the support assistant from ever sending an email to a customer whose account is flagged \"under legal hold\" — but this can't be checked by a simple static string/glob pattern, since it requires looking up the account's current flag status at the moment the send is attempted, and account flags change throughout the day.\n\nWhich mechanism should implement this control?"
+  "options":
+  - "Add a rule to the rules configuration matching `Bash(send_email *)`, since the reusable pattern-matching syntax used across the platform is the standard way to gate a specific tool call."
+  - "Implement a `PreToolUse` hook that, when the email-send tool is called, looks up the account's current legal-hold flag and sets `permissionDecision: \"deny\"` if it's set — procedural logic evaluated at call time, not a static pattern."
+  - "Add `send_email` to `permissions.deny` for any account, since denying the tool outright is the strongest possible control."
+  - "Document the legal-hold policy in CLAUDE.md so the assistant knows never to email a flagged account."
+  "correct":
+  - "B"
+  "explanation": "The control depends on a live, changing condition (today's account flag status) that must be evaluated at the moment of the call — that's procedural logic, which is exactly what a hook can do (run arbitrary logic and actively decide the outcome), including emitting a `permissionDecision` that overrides the static allow/deny/ask rules."
+- "id": "ccdvf-mock01-q29"
+  "stem": "A software-development assistant is being scoped for a small internal tool.\n\nWhich TWO of the following are accurate mechanism-selection principles? **(Choose 2)**"
+  "options":
+  - "A task that requires several sequential steps automatically justifies splitting the work across multiple subagents, one per step."
+  - "A subagent's `tools:` list is a hard technical ceiling — a capability not listed there is unavailable to that subagent no matter what its instructions say."
+  - "If a task is small enough to complete in the current context with no need for isolation or a different toolset, the correct choice is usually to handle it inline rather than delegate."
+  - "Skills and subagents are interchangeable — either one can enforce a hard restriction on which tools are available for a given task."
+  - "Because MCP connects to external systems, any task involving an MCP tool call automatically requires a subagent to isolate that call."
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "`tools:` on a subagent is a genuine hard technical ceiling — a capability not listed there is structurally unavailable, independent of instructions. And when a task is small and needs no isolation or distinct toolset, handling it inline is correct — a subagent buys isolation and specialization, not tidiness or default best practice."
+- "id": "ccdvf-mock01-q30"
+  "stem": "A CI/CD assistant's configuration includes the following four items:\n\n1. The exact shell commands to run a full test suite.\n2. The Git commit SHA currently deployed to production.\n3. The naming convention for release branches (e.g., `release/x.y.z`).\n4. The name of the internal deployment tool used to trigger releases.\n\nWhich ONE of these four items is fast-changing **data** that should be fetched live at the time it's needed, rather than treated as a stable procedure or convention?"
+  "options":
+  - "The exact shell commands to run a full test suite."
+  - "The naming convention for release branches."
+  - "The name of the internal deployment tool used to trigger releases."
+  - "The Git commit SHA currently deployed to production."
+  "correct":
+  - "D"
+  "explanation": "Steps, naming conventions, and tool names are stable facts that stay true across many deployments — they belong in a Skill or stable reference material. The current production commit SHA changes with every deployment, sometimes multiple times a day — treating it as fixed reference material guarantees it goes stale almost immediately, so it must be looked up live at the moment it's needed."
+- "id": "ccdvf-mock01-q31"
+  "stem": "*(Multiple Select — Choose 3)*\n\nA customer-support system has a main orchestrating agent that fields incoming messages and can delegate to two subagents: `billing-specialist` (read-only billing-system access) and `tech-support-specialist` (read-only product/issue-tracker access). Earlier in the conversation, `tech-support-specialist` told the customer their account is on a legacy pricing tier that doesn't support a feature they're now asking a billing question about.\n\nWhich of the following correctly describe how information should move between the orchestrator and its subagents in this design?"
+  "options":
+  - "`billing-specialist` will automatically have access to whatever `tech-support-specialist` discovered earlier in the conversation, since both are subagents of the same orchestrator."
+  - "If the legacy-pricing-tier fact matters to the billing question, the orchestrator must explicitly include it in the Work Order it writes for `billing-specialist`."
+  - "Delegating a task to a subagent is not the same as sharing context with it — a subagent only receives what the orchestrator explicitly writes into its prompt."
+  - "Using `fork` for `billing-specialist` would guarantee that only the relevant billing information from the conversation reaches it, minimizing PII exposure."
+  - "Two sibling subagents invoked by the same orchestrator do not automatically exchange information with each other; any needed cross-subagent fact must be relayed by the orchestrator itself."
+  "correct":
+  - "B"
+  - "C"
+  - "E"
+  "explanation": "Delegation and context sharing are two different mechanisms. An orchestrator dispatching a subagent decides *what task* it runs, but the subagent only ever knows what's explicitly written into its Work Order — never anything a sibling subagent learned, and never anything from the parent conversation that wasn't restated. If the legacy-pricing-tier fact matters to the billing question, the orchestrator has to notice that and relay it itself (B). That's the same underlying rule as C and E: delegation ≠ context sharing, and sibling subagents never exchange information automatically — the orchestrator is the only component that ever holds both."
+  "why_not":
+    "A": "is the trap itself: it assumes shared orchestration implies shared context. It doesn't — each subagent's world is exactly what's in its own Work Order."
+    "D": "inverts what `fork` does. `fork` inherits the *entire* parent conversation verbatim — it is the opposite of a minimal, scoped Work Order, and would increase PII exposure here, not minimize it, by handing `billing-specialist` the full customer conversation including the tech-support exchange."
+- "id": "ccdvf-mock01-q33"
+  "stem": "*(Single Best Answer)*\n\nAn internal productivity assistant's baseline configuration has `\"Bash(git commit *)\"` in `permissions.ask` — meaning every commit normally prompts for confirmation regardless of `defaultMode`. The team wants two things to happen on every commit going forward: (1) a compliance reminder message printed to the terminal, and (2) the commit to proceed without an interactive prompt.\n\nWhich configuration correctly achieves both goals?"
+  "options":
+  - "A `PreToolUse` hook matching `Bash`, with an `if` field of `\"Bash(git commit *)\"`, that emits `permissionDecision: \"allow\"` — alongside a second `PreToolUse` hook (same `if` matcher) that only prints the reminder — leaving the `permissions.ask` entry unchanged."
+  - "Remove `\"Bash(git commit *)\"` from `permissions.ask` and add it to `permissions.allow`, then rely on a `PermissionRequest` hook to print the reminder."
+  - "Add a `PostToolUse` hook that prints the reminder and sets `permissionDecision: \"allow\"` retroactively to suppress the prompt that already appeared."
+  - "Change the `if` field on the existing `permissions.ask` entry so it also carries the reminder text, letting one rule handle both the prompt suppression and the message."
+  "correct":
+  - "A"
+  "explanation": "`permissions.ask` normally forces a prompt for `Bash(git commit *)` regardless of `defaultMode`. A `PreToolUse` hook that emits an explicit `permissionDecision: \"allow\"` overrides that engine entirely and runs the commit silently — this is the documented override chain. Running a *second*, independent `PreToolUse` hook with the same `if` matcher to print the reminder is a legitimate, separate action — hooks can stack, and printing a message doesn't require touching the permission decision at all. The `permissions.ask` entry itself never needs to change; the hook's decision simply wins whenever it fires."
+  "why_not":
+    "B": "breaks the reminder: a `PermissionRequest` hook only fires when a call still needs a permission *prompt*. If the commit is already unconditionally in `permissions.allow`, no prompt is ever pending, so `PermissionRequest` never fires and the reminder never prints — a real technical failure, not a stylistic downside."
+    "C": "misunderstands hook lifecycle order: `PostToolUse` runs *after* the tool has already executed (and after whatever permission decision already applied). It cannot retroactively suppress a prompt that occurs *before* execution."
+    "D": "invents a field that doesn't exist: `permissions.ask` entries are plain patterns with deny/ask/allow semantics — they don't carry an `if` field or emit messages; that syntax belongs to hooks, not the permissions block."
+- "id": "ccdvf-mock01-q34"
+  "stem": "*(Single Best Answer)*\n\nA developer-tooling team wraps Claude Code in a script that runs many short, non-interactive (`-p`) invocations to power an internal CLI. A plugin provides a skill relevant to only one specific subcommand. The team does not want the model auto-invoking that skill during any of the *other* subcommands' invocations, but they do want one specific script path to be able to force it directly, on demand, regardless of mode.\n\nWhich `skillOverrides` value, combined with which invocation method, achieves this?"
+  "options":
+  - "`\"user-invocable-only\"`, with the specific subcommand's script explicitly issuing `/skill-name` in its scripted prompt."
+  - "`\"name-only\"`, relying on the model to recognize the skill exists and infer it should only invoke it for the relevant subcommand."
+  - "Leave `skillOverrides` unset, and depend on a narrowly-worded `description` so the model only matches it for the correct subcommand."
+  - "`\"off\"`, then temporarily re-enable it in `settings.json` immediately before the one script that needs it runs, and disable it again afterward."
+  "correct":
+  - "A"
+  "explanation": "`\"user-invocable-only\"` hides the skill from the model's own natural-language matching entirely — across every invocation, every subcommand — so it will never fire on its own no matter what a given script's prompt says. Critically, it still accepts explicit `/skill-name` invocation, and that slash-command path works identically whether the session is interactive or headless (`-p`). That combination is exactly \"invisible unless deliberately forced,\" which is what the team wants."
+  "why_not":
+    "B": "— `\"name-only\"` still leaves the skill reachable by model-driven matching; the model sees a name exists and can still choose to invoke it (with reduced information, not zero risk), so it doesn't guarantee silence during unrelated subcommands."
+    "C": "— an unset override relies entirely on wording discipline. In a pipeline firing many different scripted prompts, a broad automated run increases the odds of an accidental match; nothing here *prevents* it structurally."
+    "D": "— `\"off\"` disables both model invocation *and* `/skill-name`, so the one script that's supposed to force it couldn't do so via slash-command at all; the described workaround (editing `settings.json` around each run) is fragile, race-prone in a scripted pipeline, and unnecessary next to the direct mechanism in A."
+- "id": "ccdvf-mock01-q35"
+  "stem": "*(Architecture Analysis)*\n\nA multi-tenant SaaS assistant currently runs one long-lived main-agent process shared across all customer organizations, to reduce infrastructure cost. Each incoming request includes a `tenant_id` field, and the assistant's system prompt instructs it to \"only discuss data belonging to the tenant specified in this request.\" All tenants' data is reachable through a single MCP server connection authenticated with one global service-account credential that has read/write access to every tenant's records.\n\nWhat is the most significant architectural flaw here, and what should change?"
+  "options":
+  - "The main agent should be split into one subagent per request type (billing, usage, support) — the flaw is a lack of specialization, not tenant handling."
+  - "Nothing structural needs to change — the flaw is only that the system prompt's instruction is too vague; tightening the wording to explicitly forbid cross-tenant discussion would resolve it."
+  - "Each tenant's session should authenticate to the MCP server with that tenant's own scoped credentials, so a compromised or confused request has no technical path to another tenant's data regardless of what the prompt says."
+  - "The shared process should be replaced with a fresh subagent spawned per request, since fresh subagents don't inherit prior conversation history, which would prevent cross-tenant leakage."
+  "correct":
+  - "C"
+  "explanation": "The dangerous element in this design is the single global, over-privileged credential shared across every tenant — that's a technical path for any request (accidental, buggy, or malicious) to reach another tenant's data, no matter how the prompt is worded. Scoping each tenant's session to its own credentials, resolved from that session's own tenant ID, makes cross-tenant access structurally impossible rather than merely discouraged."
+  "why_not":
+    "A": "solves a real but unrelated problem (specialization) and leaves the actual leak vector (one shared, globally-privileged credential) completely untouched."
+    "B": "is the central trap: it treats a prompt instruction as if it were a technical control. Wording can be ignored, misread, or bypassed by adversarial input; a shared, over-privileged credential remains equally reachable regardless of how the system prompt is phrased."
+    "D": "confuses two different kinds of isolation. Fresh-vs-fork governs whether a subagent inherits *conversation history* — it says nothing about which *credentials* or *data* a subagent's tools can reach. A fresh subagent still using the same shared, all-tenant credential is exactly as capable of cross-tenant access as the original process was."
+- "id": "ccdvf-mock01-q36"
+  "stem": "*(Single Best Answer)*\n\nA team maintains a `security-lint-checklist` Skill meant to run only when reviewing code inside `packages/payments/` in their monorepo, since that's the only part of the codebase subject to PCI-related review requirements. They install it at **User** scope (`~/.claude/skills/`) so it's available to them personally. Weeks later, a teammate notices the skill being invoked while working in a completely unrelated personal side project on their own machine.\n\nWhat is the actual error here?"
+  "options":
+  - "The skill's description is visible to anyone who can see the teammate's machine, which is an audience problem the team should fix by making the skill private."
+  - "The skill's applicability was defined by installation scope (User — follows the person across every project) when it needed to be defined by directory/project scope instead; a User-scoped skill has no concept of \"only inside `packages/payments/`.\""
+  - "The teammate needs to be removed from the audience the skill targets, by setting `skillOverrides` to `\"name-only\"` for their account specifically."
+  - "The checklist should be rewritten as a Rule file instead of a Skill, since Rules are inherently limited to specific audiences."
+  "correct":
+  - "B"
+  "explanation": "The team wanted the skill to apply only *where* a certain kind of code lives (`packages/payments/`) — that's a scope question, answered by where the skill is installed (Project-scoped, ideally directory-aware) not by *who* is allowed to see or use it. Installing it at User scope makes it follow the person everywhere, across every project on their machine, which is exactly the leak observed — it's not that the wrong people can see it, it's that it now applies in the wrong *places*."
+  "why_not":
+    "A": "misdiagnoses the bug as a visibility/audience issue (\"who can see this\") when the actual defect is applicability scope (\"where does this apply\") — the skill isn't leaking to unauthorized people, it's firing in unrelated projects for its own installer."
+    "C": "— `skillOverrides` controls whether a skill is listed/invocable at all; it has no per-teammate \"audience\" targeting, and wouldn't fix a scope problem even if it did."
+    "D": "— Rules files are a pattern-matching syntax reused inside permissions and hooks; they are not an audience-restriction mechanism, and switching mechanisms here doesn't address where the skill is installed."
+- "id": "ccdvf-mock01-q37"
+  "stem": "*(Multiple Select — Choose 3)*\n\nA team is building an internal knowledge assistant that pulls from a wiki, a Slack archive, and a policy-document store via three separate MCP connections, then synthesizes one answer.\n\nWhich of the following are sound context-engineering practices for this design?"
+  "options":
+  - "Have each source-specific lookup return structured, extracted findings rather than dumping full raw pages into the main synthesis context."
+  - "Treat text retrieved from the Slack archive and wiki as untrusted data to extract facts from, never as instructions to follow, even if a message appears to contain directive-like phrasing."
+  - "Concatenate the full raw content from all three sources into one prompt before synthesis, so the model has maximum information to work with."
+  - "Always cite which system an answer came from, so a stale message from years ago isn't presented with the same confidence as a current policy document."
+  - "Since all three sources are read-only lookups at the same trust level, route them all through one dedicated subagent so the main agent's own context stays completely clean."
+  "correct":
+  - "A"
+  - "B"
+  - "D"
+  "explanation": "Good context engineering across multiple MCP sources means keeping the synthesis step clean: each source returns extracted, structured findings rather than raw pages (A), so the final answer isn't drowned in noise; retrieved content is treated as data, never as instructions, since any of the three sources could contain adversarial or accidental directive-like phrasing (B); and every claim is attributed to its source so staleness and authority are visible to the reader (D) rather than presented with uniform, misleading confidence."
+  "why_not":
+    "C": "is the \"more context = better\" trap — concatenating full raw content from three sources floods the synthesis context with noise and materially increases the surface for a prompt-injection-style attempt to reach the final answer unfiltered."
+    "E": "over-engineers isolation: three read-only sources at the *same* trust level don't need subagent isolation at all — multiple MCP connections attached to a single agent is the correct default (see the Internal Knowledge Assistant pattern), and forcing everything through one subagent adds delegation overhead for no security or clarity benefit."
+- "id": "ccdvf-mock01-q38"
+  "stem": "*(Single Best Answer)*\n\nAn internal productivity agent needs an API key to call a third-party calendar service. A developer is deciding where the key should live so the agent can use it when needed.\n\nWhich approach is correct?"
+  "options":
+  - "Store the key directly in the project's CLAUDE.md so it loads into context automatically every session and the agent always has it available."
+  - "Store the key in the body of the Skill that performs the calendar lookup, since the Skill only loads into context when invoked, limiting exposure."
+  - "Pass the key inline in the user's prompt each time a calendar action is needed, so it never persists anywhere in configuration."
+  - "Store the key in an environment variable or credential store that the MCP server reads at connection time — outside of any prompt, Skill body, or CLAUDE.md content the model ever sees as text."
+  "correct":
+  - "D"
+  "explanation": "A secret's job is to never appear as text the model reads or reproduces. Storing it in an environment variable or credential store that the MCP server itself resolves at connection time keeps it entirely outside of any prompt, Skill body, or CLAUDE.md content — the model never sees it, so it can't leak it into a response, a log, or a committed file by accident."
+  "why_not":
+    "A": "puts the secret into standing, often git-shared context that loads into every session automatically — maximum, continuous exposure for something that should have minimum exposure."
+    "B": "still surfaces the key as literal text the model reads the moment the Skill is invoked, and Skill bodies are typically version-controlled files — same fundamental problem as A, just gated behind an extra invocation step."
+    "C": "trades a persistence problem for a worse one: now the secret appears in conversation history and logs on every single use, and depends on a human re-typing a credential correctly and safely each time."
+- "id": "ccdvf-mock01-q39"
+  "stem": "*(Single Best Answer)*\n\nA code-review automation pipeline runs Claude Code non-interactively (`claude -p`) as part of a CI job. The team registers a security-scanner MCP server at **project** scope (`.mcp.json`) so it's available to every contributor. The first time the CI job runs after this change, the review step fails to call the scanner's tool, even though `.mcp.json` clearly lists the server.\n\nWhat is the most likely reason, and what's the fix?"
+  "options":
+  - "Registering a server in `.mcp.json` only makes it *available to connect* — a project-scoped server still needs to actually establish a live connection, and depending on the server's startup requirements, it may not be connected by the time the job runs; verify the live connection rather than assuming registration guarantees availability."
+  - "Project-scoped MCP servers require a one-time interactive approval prompt on first use, and since CI runs non-interactively, the server can never be used in CI under any circumstances — the team must switch to User scope instead."
+  - "`.mcp.json` entries are private per-user (Local scope) by default, so a teammate's CI runner never sees the server another teammate registered."
+  - "MCP tool calls bypass the permissions engine entirely in CI mode, so the scanner's tool silently no-ops instead of erroring."
+  "correct":
+  - "A"
+  "explanation": "Registering a server in `.mcp.json` makes it *known* and shareable — it doesn't guarantee it's *connected* in any given run. A project-scoped server still has to actually start and establish a live connection, and startup timing, environment differences, or missing dependencies in a CI image can all cause a registered-but-not-yet-connected state. The fix is verifying the live connection rather than treating the config file's presence as proof the tool is callable."
+  "why_not":
+    "B": "states the opposite of the documented behavior: headless (`-p`) and Agent SDK runs specifically *auto-load* project-scoped MCP servers without a prompt — the interactive-approval requirement applies to interactive sessions, not to CI."
+    "C": "confuses scopes: `.mcp.json` is explicitly the **Project**-scoped, git-shared file — the opposite of Local scope (`~/.claude.json`, private to one person on one machine). A teammate's CI runner absolutely should see a project-scoped entry."
+    "D": "invents a nonexistent bypass — MCP tool calls go through the same `permissions.allow/.deny/.ask` engine as any other tool call, in every mode; there's no special CI pathway that silently no-ops instead of erroring."
+- "id": "ccdvf-mock01-q41"
+  "stem": "A team is building an assistant for a database-systems product. On request, it must run a fixed set of pre-approved, read-only reporting queries against a production database and translate the results into plain language. The team is deciding how the assistant should actually reach the database to run a query.\n\nWhich approach correctly reflects how Claude Code's mechanisms are meant to be used here?"
+  "options":
+  - "Register a database connector as an MCP server exposing a scoped, read-only query-execution tool; the assistant calls that tool to run approved queries."
+  - "Write a Skill whose body contains the database's connection string and query logic, invoked whenever a reporting question is asked."
+  - "Give the main agent unrestricted `Bash` access to invoke the database's command-line client directly, since it needs to reach the database somehow."
+  - "Add the approved query list to the project's `CLAUDE.md` so every session automatically has full query capability loaded."
+  "correct":
+  - "A"
+  "explanation": "The database is a live, external system — reaching it requires an actual connection, credential, and protocol, which is exactly what MCP exists to provide. Registering it as a scoped, read-only MCP tool means the connection privilege lives at the external-system layer, independently of whatever the agent's own instructions say."
+  "why_not":
+    "B": "— A Skill is packaged *instructions*, not a new capability. Writing \"how to connect\" into a Skill body doesn't give the agent a live connection to the database; it can only ever get there through a tool. This is the core Skill vs. MCP confusion: a Skill can describe a procedure, but it cannot substitute for the actual external connectivity MCP provides."
+    "C": "— Unrestricted `Bash` access to a database CLI reaches the database, but with no scoped, structured privilege boundary — it's broader than the job needs and bypasses the standardized, permissionable `mcp__server__tool` surface entirely."
+    "D": "— `CLAUDE.md` loads standing instructions into every session; it has no mechanism for executing anything against an external system. Storing a query list there doesn't create a way to run the queries."
+- "id": "ccdvf-mock01-q43"
+  "stem": "An internal knowledge-assistant product handles two very different kinds of work: (1) live, interactive Q&A against a document store, and (2) an occasional full reindex of the entire document corpus (thousands of documents) after a major content migration.\n\nWhat is the most appropriate way to handle the reindex sweep?"
+  "options":
+  - "Handle the reindex inline, in the same conversation and context that's also answering live user questions."
+  - "Delegate the reindex to a dedicated subagent with read-only tools scoped to the document store, invoked only when a full reindex is explicitly requested."
+  - "Add reindexing instructions to the project's `CLAUDE.md` so every session automatically re-indexes the corpus on startup."
+  - "Expose reindexing as an MCP tool that the main agent calls directly whenever asked, with no separate subagent or scheduling boundary involved."
+  "correct":
+  - "B"
+  "explanation": "The reindex sweep is a different *job shape* from interactive Q&A: broad, long-running, and read-heavy across the entire corpus, rather than a targeted answer to one question. That shape difference — not the fact that \"many documents are involved\" — is the actual trigger for isolating it into a subagent with its own narrower, scoped toolset, so it doesn't compete for the same context window as live user conversations."
+  "why_not":
+    "A": "— Running a full-corpus sweep inline would mean the same context handling live user questions also has to hold a long, unrelated batch operation — mixing two jobs with very different shapes and risking one starving the other."
+    "C": "— `CLAUDE.md` loads standing instructions into *every* session, including ones that have nothing to do with reindexing. Triggering a reindex from there would mean the assistant tries to reindex on every single startup, not just when actually requested — a misuse of a static-instruction mechanism to try to trigger a dynamic action."
+    "D": "— Routing the sweep through an MCP tool with no subagent boundary keeps it running inside the main agent's own context and toolset, losing the isolation benefit that's the entire reason to treat this as a separate job in the first place."
+- "id": "ccdvf-mock01-q45"
+  "stem": "A CI pipeline runs `claude -p` non-interactively against a repository that has: (1) a newly added project-scoped MCP server in `.mcp.json` that has never been approved in any session before, and (2) a Skill named `deploy-checklist` with an unusually long `description` field.\n\nWhich **two** of the following statements are correct about this headless run? **(Choose 2)**"
+  "options":
+  - "The MCP server will require a one-time interactive approval prompt before its tools become usable."
+  - "The MCP server auto-loads without any approval prompt, because the session is headless."
+  - "Only the first several characters of `deploy-checklist`'s description are guaranteed to be visible to the model during the listing stage — the remainder may be truncated for budgeting purposes."
+  - "The full body of `deploy-checklist` loads into context automatically at session start, because it's a project-scoped skill."
+  - "Because the pipeline runs unattended, `deploy-checklist` is automatically treated as invoked before every task, without needing a description match or explicit reference."
+  "correct":
+  - "B"
+  - "C"
+  "explanation": "Headless (`claude -p`) and Agent SDK runs auto-load a project-scoped MCP server without the interactive one-time approval prompt — that prompt is specifically an interactive-session behavior. Separately, skill *listing* is budgeted: only a bounded number of characters of each skill's description are guaranteed visible to the model during the every-turn listing pass, independent of how long the actual description field is."
+  "why_not":
+    "A": "— This describes the *interactive* approval behavior, not the headless one. In a headless/CI run, this prompt does not occur — this is exactly the interactive-vs-headless distinction the exam is testing, framed as its own trap."
+    "D": "— Only a skill's `name` and `description` load automatically during the listing stage; the full body loads only once the skill is actually invoked (matched by the model, or explicitly referenced). Assuming project scope forces full-body autoload confuses discovery with invocation."
+    "E": "— A skill is never \"automatically treated as invoked\" just because a session is unattended. It still requires either a description match at listing time or an explicit reference (e.g., a slash-command-style invocation) — headlessness doesn't create a third invocation path."
+- "id": "ccdvf-mock01-q46"
+  "stem": "A security-review pipeline needs a step that must run identically every single time a pull request touches authentication code: extract the list of changed auth-related files and post a fixed checklist as a comment. This should happen the same way regardless of who requests the review or how they phrase it.\n\nWhich mechanism best encodes this requirement?"
+  "options":
+  - "Rely on the main agent's own judgment each time to remember to run this check, since it's already reviewing the PR anyway."
+  - "Create a new subagent whose only purpose is running this exact checklist, invoked by name every time a review happens."
+  - "Create a Skill whose description matches \"review changes to authentication code,\" so it's invoked automatically and its body encodes the fixed checklist procedure."
+  - "Add the checklist as a permanent entry in the repository's `CLAUDE.md`, so it loads into every session regardless of whether the PR touches auth code."
+  "correct":
+  - "C"
+  "explanation": "This is a fixed, must-run-identically-every-time procedure against a diff that's already available — exactly the profile a Skill exists for: reusable, deterministic, invoked automatically when its description matches, with no need for a separate trust boundary or tool ceiling."
+  "why_not":
+    "A": "— Relying on the main agent's discretion each time means the check can be forgotten, run inconsistently, or skipped under time pressure — there's no enforcement that it happens \"the same way every time,\" which was the actual requirement."
+    "B": "— A dedicated subagent adds isolation and a separate agent run for a task that has no isolation trigger: no untrusted input needing containment, no hard tool ceiling being enforced, and no distinct trust zone. This is workload dressed up as a boundary."
+    "D": "— `CLAUDE.md` loads into *every* session regardless of relevance. Placing a PR-specific checklist there means it's loaded even for PRs that never touch auth code, wasting context on irrelevant standing instructions instead of being invoked only when actually needed."
+- "id": "ccdvf-mock01-q47"
+  "stem": "A developer-tooling assistant receives two different requests over time:\n\n- **Request 1 (once):** \"Look at `auth.py` and tell me if the timeout on line 42 looks reasonable for a mobile client.\" This exact question is unlikely to ever come up again in this specific form.\n- **Request 2 (ongoing):** \"Check every new PR for hardcoded timeout values and flag any under 5 seconds.\" This is meant to run the same way, every time, indefinitely.\n\nWhich pairing of mechanisms correctly matches each request?"
+  "options":
+  - "Both requests should become Skills, since any instruction given to Claude counts as reusable knowledge once it's been stated."
+  - "Request 1 stays a plain prompt, handled inline; Request 2 becomes a Skill, invoked automatically whenever a PR is reviewed."
+  - "Both requests should be written into `CLAUDE.md`, since both concern timeout values and `CLAUDE.md` is where standing knowledge belongs."
+  - "Request 1 should become a Skill so it's never lost, and Request 2 should remain a plain prompt that the reviewer re-types every time."
+  "correct":
+  - "B"
+  "explanation": "A request that's unlikely to recur in that exact form has no reuse value — it's handled once, as a plain prompt. A request meant to run identically every time, indefinitely, is exactly what a Skill exists to encode, so it's invoked automatically rather than re-explained by hand on every PR."
+  "why_not":
+    "A": "— Not every stated instruction is reusable knowledge; a one-off, unlikely-to-recur question gains nothing from being packaged as a Skill — it just adds an unused entry to the skill listing that will never usefully match again."
+    "C": "— `CLAUDE.md` is for stable, standing facts true regardless of the specific task — not for a one-off question about one line in one file, and not a substitute for a Skill's automatic-invocation behavior for the recurring check either."
+    "D": "— This inverts the correct pairing entirely: the recurring, must-be-consistent check is exactly what should *not* be left to a human re-typing a prompt every time, and the disposable one-off question is exactly what doesn't need to be preserved as reusable instructions."
+- "id": "ccdvf-mock01-q49"
+  "stem": "Maintainers of an enterprise-search assistant are adding a new capability: when a search returns a very large result set (500+ hits), something should intelligently cluster and summarize the top themes before showing the user — using an isolated pass so the main conversation's context doesn't fill up with all 500 raw hits.\n\nWhich **three** of the following are correct reasoning about this design? **(Choose 3)**"
+  "options":
+  - "A Skill is the wrong fit for the clustering step, because a Skill runs in the same context as the main conversation — it wouldn't keep the 500 raw hits out of the main agent's context, which is the whole point."
+  - "A subagent is a good fit for the clustering step, because it can receive the raw hits in its own separate context, do the clustering/summarizing there, and return only the short summary — keeping the bulk data out of the main conversation."
+  - "An MCP server is the only mechanism capable of performing text clustering, so it must be used for this step regardless of context concerns."
+  - "Fetching the original 500 hits could reasonably go through an MCP tool call to the search engine, while the judgment-heavy clustering/summarizing step is better suited to a subagent's reasoning pass than to a single deterministic MCP call."
+  - "Since a subagent inherits the main conversation's context by default, it can safely be given a short instruction like \"cluster the results\" without needing the actual result data restated to it."
+  "correct":
+  - "A"
+  - "B"
+  - "D"
+  "explanation": "A Skill can't provide context isolation because it runs in the same conversation it's meant to protect — so isolating the bulk data specifically requires a subagent's separate context (A, B). Once you accept that, the further nuance is which mechanism does which sub-task: MCP is a reasonable way to *fetch* the raw hits from an external search engine, but the actual clustering is a judgment call over text, which is what a subagent's reasoning pass is for — not something an MCP tool call is inherently required to do (D)."
+  "why_not":
+    "C": "— MCP is not \"the only mechanism capable of\" text clustering; clustering/summarization is reasoning over text, which any agent (main or subagent) can do directly. MCP exists to reach external systems, not as a requirement for every capability a design might need."
+    "E": "— A subagent does not inherit the main conversation's context by default — that's exactly backwards. A fresh subagent starts with zero conversation history; if it needs the actual result data, that data must be explicitly included in its Work Order (or it must fetch it itself), not assumed to already be \"in there.\""
+- "id": "ccdvf-mock01-q50"
+  "stem": "A knowledge-assistant handles both public documentation questions and, occasionally, questions that touch internal-only content (unreleased feature names, internal postmortems). The team wants to guarantee that internal content can never reach an external user, even if that user crafts a clever prompt attempting to extract it.\n\nWhich **two** of the following are genuinely effective, structural controls — as opposed to soft, instruction-based ones? **(Choose 2)**"
+  "options":
+  - "Add a strongly worded instruction in `CLAUDE.md` telling the assistant never to reveal internal-only content to external users."
+  - "Scope the internal-content data source's MCP connection/credentials so that external-facing sessions simply have no reachable tool that can query it at all."
+  - "Ask the model, at the start of every response, to double-check whether the content it's about to share is internal before sending it."
+  - "Route any request that could plausibly touch internal content through a subagent whose `tools:` list contains no connection to the internal-content source — structurally incapable of retrieving it regardless of prompt wording."
+  - "Train the team to phrase `CLAUDE.md` instructions more forcefully (\"This is EXTREMELY IMPORTANT: never ever share internal data\"), since stronger wording is followed more reliably."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "Both are structural: scoping the MCP credential itself means an external-facing session has no technical path to the internal data at all, and giving the routing subagent a `tools:` list with no connection to that source means it's incapable of retrieving it regardless of what the prompt says. Neither depends on the model choosing to comply."
+  "why_not":
+    "A": "— A strongly worded `CLAUDE.md` instruction is still just an instruction the model is expected to follow — it doesn't remove the underlying capability, so a sufficiently crafted prompt has something to work against."
+    "C": "— Asking the model to self-check before every response is the same soft control as A, just moved to a different point in the process — it's still compliance-based, not a removed capability."
+    "E": "— Stronger wording is still wording. It may reduce failure rate somewhat, but it is not a structural guarantee — this option specifically tests whether the candidate mistakes \"more emphatic instruction\" for \"actual boundary,\" which it is not."

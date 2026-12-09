@@ -1,0 +1,109 @@
+# Domain 4: Eval, Testing, and Debugging. Sources: preporato/claude-certification-guide (MIT); StackdropCO/ccdv-f-mock-exam (CC BY 4.0)
+"domain": 4
+"questions":
+- "id": "d4-014"
+  "stem": "Your test suite checks that the model's summary exactly equals a stored 'golden' string, and the tests keep flaking. What is a better approach?"
+  "options":
+  - "Set temperature to 0 and keep exact string matching, since that makes the model's outputs fully deterministic"
+  - "Assert on structure and key facts (valid schema, required fields, must-have figures) or grade with a rubric"
+  - "Delete the flaky tests and rely on manual review of a few outputs before each release"
+  - "Retry each test until the output matches the golden string, then record a pass"
+  "correct":
+  - "B"
+  "explanation": "Sampled outputs vary between runs, so tests should check what matters about an output instead of its exact wording (B). Temperature 0 (A) is not a plan: the newest models reject sampling parameters with a 400, and where temperature 0 was accepted it reduced variation without guaranteeing identical text. Retrying until a pass (D) hides real regressions, and deleting tests (C) removes the safety net."
+- "id": "d4-015"
+  "stem": "After you add a new tool named `get order status`, every request returns 400 `invalid_request_error`. What is the first move?"
+  "options":
+  - "Switch to a different model that supports more flexible tool names in its requests"
+  - "Retry with exponential backoff, since a newly added tool can take a few minutes to register"
+  - "Rewrite the system prompt to explain the new tool and when the agent should call it"
+  - "Fix the request: tool names can't contain spaces, so rename it (for example, `get_order_status`)"
+  "correct":
+  - "D"
+  "explanation": "A 400 is a client error caused by the request itself, and a tool name with spaces breaks the documented pattern `^[a-zA-Z0-9_-]{1,128}$` (D). Retries (B) repeat the same invalid request. The model (A) and the prompt (C) play no part in request validation."
+- "id": "d4-016"
+  "stem": "A team grades chatbot replies with an LLM judge on a 1-5 helpfulness rubric. Compared with 200 human-labeled replies, the judge agrees with people on short replies but rates long replies about a point higher than they do. What should the team do before trusting the scores?"
+  "options":
+  - "Replace the rubric with an exact-match comparison against stored reference answers"
+  - "Revise the rubric and judge prompt to score what matters regardless of length, then re-measure agreement"
+  - "Average the judge's scores with those of a second judge model, so that the length bias is diluted"
+  - "Switch the judge to a larger, more capable model and start using its scores in the release gate right away"
+  "correct":
+  - "B"
+  "explanation": "The human labels expose a length bias, so the fix is a calibrated judge: change the rubric, then check agreement again (B). Averaging two judges (C) can average the same bias. A larger model (D) may still be biased, and skipping the re-measure means nobody knows. Exact match (A) can't grade helpfulness, because good replies vary in wording."
+- "id": "ET-001"
+  "stem": "An integration records a streaming API call as successful as soon as HTTP 200 arrives. Later, the SSE stream reports an error and the user sees a partial answer. Which diagnosis is correct?"
+  "options":
+  - "Treat the HTTP success status as the sole completion criterion"
+  - "Mark completion after the first content block starts"
+  - "The integration conflates accepted stream headers with successful completion and must handle stream errors"
+  - "Record success whenever any text was generated before the connection ended"
+  "correct":
+  - "C"
+  "explanation": "An SSE error can occur after HTTP 200 has been returned. Success accounting must include the stream outcome instead of treating headers or a partial delta as completed generation."
+- "id": "ET-002"
+  "stem": "Support is investigating one failing direct Claude API request among thousands. They need its unique API correlation identifier and the service’s specific error category/detail, beyond the HTTP status alone. Which TWO response fields supply these? Select TWO."
+  "options":
+  - "The HTTP status code alone as a unique request locator"
+  - "The response request-id identifier"
+  - "The model identifier alone as proof of the failure category"
+  - "The structured error type and message"
+  - "The retry attempt count alone as the service-side request identifier"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "The request-id identifies the API request for support correlation, while the structured error type and message describe the failure category and details."
+- "id": "ET-003"
+  "stem": "A direct Messages request is rejected with 413 request_too_large before inference. The team proposes adjusting the prompt’s tone. What should it investigate instead?"
+  "options":
+  - "The serialized request’s byte size and the endpoint’s request-size limit"
+  - "The remaining output-token budget, assuming 413 means generation exhausted it"
+  - "The organization’s requests-per-minute quota, assuming 413 means throttling"
+  - "The client’s response timeout, assuming the request failed while waiting for generation"
+  "correct":
+  - "A"
+  "explanation": "A 413 request_too_large indicates that request bytes exceed the endpoint limit. Diagnose the payload size rather than model output or instruction style."
+- "id": "ET-004"
+  "stem": "An agent answers a research task correctly, but production traces show that it sometimes calls an expensive search tool several times when the supplied documents already contain the answer.\n\nThe existing evaluation checks only whether the final answer is correct. The product also has strict cost and latency requirements.\n\nWhat is the most useful improvement to the evaluation?"
+  "options":
+  - "Require the final answer to use exactly the same wording on every run"
+  - "Evaluate the agent’s tool-use trace as well as the final answer, including whether unnecessary calls were made"
+  - "Increase the model’s reasoning effort so the existing final-answer evaluation becomes sufficient"
+  - "Mark the run successful whenever every tool call returned HTTP 200"
+  "correct":
+  - "B"
+  "explanation": "Final-answer quality alone does not show whether the agent reached that answer efficiently. If tool selection, latency, and cost are part of the production requirements, evaluations should inspect the relevant execution trace as well as the outcome."
+- "id": "ET-005"
+  "stem": "A valid API key can call one permitted resource, but a different requested resource returns 403 permission_error. Which TWO checks target the documented cause? Select TWO."
+  "options":
+  - "Treat the working key as expired and rotate it without checking resource access"
+  - "Tune rate-limit backoff before checking any authorization settings"
+  - "Check the key’s permission to the requested resource"
+  - "Inspect the relevant organization and workspace access configuration"
+  - "Debug only the generated output schema before inspecting resource authorization"
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "A 403 permission_error means the key lacks permission for the specified resource. Investigate resource authorization and organization/workspace access, rather than prompt generation behavior."
+- "id": "LEGACY-003"
+  "stem": "A team runs the same valid Claude prompt repeatedly. The answers are semantically correct but vary slightly in wording.\n\nWhich testing strategy is most appropriate?"
+  "options":
+  - "Set temperature to zero and require byte-for-byte identical output"
+  - "Treat any wording difference as a failed generation"
+  - "Assert that every response uses exactly the same number of tokens"
+  - "Test the properties that must hold, such as required values, structure, and semantic correctness"
+  "correct":
+  - "D"
+  "explanation": "LLM wording is nondeterministic, so tests should validate required structure, semantics, values, or properties rather than byte-for-byte output."
+- "id": "LEGACY-026"
+  "stem": "Two requests fail:\n\n- Request X returns HTTP **429** with a `retry-after` header.\n- Request Y returns HTTP **400** because a required field is invalid.\n\nWhich TWO handling strategies are correct?"
+  "options":
+  - "Retry Y indefinitely with exponential backoff"
+  - "Honor `retry-after` for X and retry according to an appropriate capped backoff policy"
+  - "Treat X as a malformed request and rewrite its JSON"
+  - "Fix Y before resending rather than repeatedly sending the identical invalid request"
+  - "Treat both as successful responses and ask Claude to interpret them"
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "429 is retryable according to server guidance/backoff. A malformed 400 request should be fixed rather than retried unchanged."

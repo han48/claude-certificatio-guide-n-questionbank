@@ -1,0 +1,393 @@
+domain: 5
+questions:
+  - id: "d5-001"
+    task: "5.1"
+    scenario: 5
+    stem: "Một job CI/CD chia các diff lớn thành các yêu cầu review, mỗi yêu cầu có kích thước dưới ngưỡng token cho mỗi request. Các kích thước này được hiệu chỉnh bằng `tiktoken` trên một model Claude trước phiên bản 4.7. Kể từ khi job chuyển sang Claude Opus 5.5, số liệu usage của API cho thấy một số request vượt ngưỡng dù các diff không hề lớn hơn. Nhóm nên làm gì?"
+    options:
+      - "Đo lại kích thước chunk bằng `messages.count_tokens` trên model mới, vì tokenizer của nó tạo ra nhiều hơn khoảng 30% token"
+      - "Tiếp tục hiệu chỉnh bằng `tiktoken` nhưng thêm một biên an toàn cố định, vì số đếm vẫn đúng và chỉ có giới hạn của model thay đổi"
+      - "Ngừng chia chunk và gửi nguyên từng diff, vì cửa sổ 1M token của các model hiện tại khiến ngưỡng theo từng request không còn cần thiết"
+      - "Biểu diễn ngưỡng theo số từ bằng tỷ lệ cũ khoảng 750k từ trên 1M token, để nó không còn phụ thuộc vào tokenizer"
+    correct: [A]
+    explanation: "Opus 4.7 giới thiệu một tokenizer mà Opus 5.5 kế thừa, và nó tạo ra nhiều hơn khoảng 30% token cho cùng một văn bản. Mọi kích thước chunk hay ngưỡng được hiệu chỉnh trên model cũ hơn đều phải được thiết lập lại bằng `messages.count_tokens`, không bao giờ dùng `tiktoken`."
+    why_not:
+      C: "Cửa sổ lớn hơn không miễn phí: mọi token trong đó đều bị tính phí ở mỗi lượt, và hiệu ứng lost-in-the-middle còn tệ hơn khi độ dài tăng, nên lấp đầy nó chỉ vì có thể là sự thụt lùi về chi phí và chất lượng."
+      D: "Con số 750k từ thuộc về tokenizer cũ; với tokenizer mới thì 1M token tương đương khoảng 555k từ, nên ngưỡng giữ nguyên theo tỷ lệ cũ vẫn bị hiệu chỉnh sai."
+    source: "5.1"
+    verified: "2026-11-18"
+  - id: "d5-002"
+    task: "5.1"
+    scenario: 3
+    stem: "Một coordinator nối mười hai báo cáo của subagent thành một đầu vào dài cho bước tổng hợp. Một phát hiện quan trọng, luôn nằm ở một trong các báo cáo ở giữa, thường bị thiếu trong bản tổng hợp cuối, trong khi các phát hiện từ báo cáo đầu và cuối xuất hiện ổn định. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Xáo trộn thứ tự các báo cáo ở mỗi lần chạy, để không có báo cáo nào luôn bị kẹt ở vị trí giữa"
+      - "Mở đầu input đã gộp bằng bản tóm tắt các phát hiện chính, và cho mỗi báo cáo một tiêu đề section rõ ràng riêng"
+      - "Thêm vào system prompt một chỉ dẫn yêu cầu bước tổng hợp cân nhắc cả mười hai báo cáo như nhau"
+      - "Đưa toàn bộ các báo cáo vào input gộp hai lần, để mỗi báo cáo có cơ hội được đọc lần thứ hai"
+    correct: [B]
+    explanation: "Model xử lý phần đầu và phần cuối của một input dài đáng tin cậy hơn phần giữa, nên cách giảm thiểu mang tính cấu trúc: đặt bản tóm tắt các phát hiện chính ở đầu các input tổng hợp và dùng tiêu đề section rõ ràng để tạo cấu trúc điều hướng."
+    why_not:
+      A: "Xáo trộn chỉ chuyển vấn đề sang báo cáo nào rơi vào giữa ở lần chạy đó; nội dung ở giữa vẫn bị bỏ sót."
+      D: "Nhân đôi mọi thứ làm input dài hơn, mà hiệu ứng lost-in-the-middle còn tệ hơn khi độ dài tăng; bookending dành cho những phần quan trọng, không phải toàn bộ input."
+    source: "5.1"
+    verified: "2026-11-18"
+  - id: "d5-003"
+    task: "5.1"
+    scenario: 2
+    stem: "Trong một monorepo, `src/billing/CLAUDE.md` quy định tiền phải được xử lý bằng số nguyên cent. Muộn trong một phiên Claude Code dài, sau một lần `/compact`, Claude viết một helper billing trong `src/shared/` dùng số float, và chỉ tuân theo quy tắc lại khi nó mở một file dưới `src/billing/`. Thay đổi nào giúp quy tắc còn hiệu lực sau khi compaction?"
+    options:
+      - "Biến nó thành một file rules với frontmatter `paths: src/billing/**`, để nó được nạp lại mỗi khi code billing xuất hiện"
+      - "Đặt `\"idleCompaction\": false` trong settings, để phiên không bao giờ compact và file lồng nhau luôn được nạp"
+      - "Chuyển nó vào CLAUDE.md ở gốc dự án, file mà Claude Code nạp lại từ đĩa sau mỗi lần compaction"
+      - "Sao chép nó vào một CLAUDE.md trong mỗi thư mục con của `src/billing/`, để luôn có một bản sao của quy tắc ở gần"
+    correct: [C]
+    explanation: "CLAUDE.md ở gốc dự án và các rules không giới hạn phạm vi được nạp lại từ đĩa sau `/compact`, trong khi các file CLAUDE.md lồng nhau bị tóm tắt đi và chỉ được nạp lại khi Claude tiếp theo đọc, ghi hoặc sửa một file trong thư mục của chúng. Một quy tắc phải tồn tại qua compaction thì thuộc về file ở gốc."
+    why_not:
+      A: "Một rule giới hạn bằng `paths:` bị `/compact` tóm tắt đi giống hệt CLAUDE.md lồng nhau và chỉ được nạp lại khi Claude chạm vào một file khớp; lời khuyên là bỏ frontmatter `paths:`, không phải thêm nó."
+      B: "Setting đó chỉ tắt idle compaction chạy trước khi prompt cache hết hạn; `/compact` thủ công và compaction tự động gần giới hạn vẫn làm mất file lồng nhau."
+    source: "5.1"
+    verified: "2026-11-18"
+  - id: "d5-004"
+    task: "5.1"
+    scenario: 1
+    stem: "Tool `get_order` của một support agent trả về toàn bộ bản ghi của hệ thống đơn hàng, khoảng 40 trường gồm mã kho và metadata kiểm toán, trong khi agent chỉ dựa vào trạng thái, ngày giao, tổng tiền và các mặt hàng. Các cuộc hội thoại dài nhanh chóng làm đầy context. Cách khắc phục tốt nhất là gì?"
+    options:
+      - "Chuyển agent sang model có cửa sổ 1M token, để các bản ghi đầy đủ vừa trong suốt cuộc hội thoại"
+      - "Dặn Claude trong system prompt bỏ qua mọi trường đơn hàng không cần khi nó đọc kết quả tra cứu"
+      - "Sao chép mỗi bản ghi đầy đủ vào khối case-facts một lần, để agent không bao giờ phải lặp lại việc tra cứu"
+      - "Cắt phản hồi của tool xuống còn vài trường quan trọng trước khi kết quả được trả về cho Claude"
+    correct: [D]
+    explanation: "Kết quả tool dài dòng tiêu tốn context một cách vô ích. Cắt kết quả xuống các trường liên quan trước khi nó tới Claude nghĩa là mỗi lần tra cứu tốn vài dòng thay vì bốn mươi trường ở mọi lượt sau đó."
+    why_not:
+      B: "Một chỉ dẫn bỏ qua trường không loại bỏ chúng: bản ghi đầy đủ vẫn nằm trong context và bị tính phí ở mỗi lượt."
+      C: "Khối case-facts chứa vài giá trị giao dịch quan trọng phải sống sót qua việc tóm tắt; nhồi cả bản ghi vào đó cũng tiêu tốn context theo cùng cách."
+    source: "5.1"
+    verified: "2026-11-18"
+
+  - id: "d5-005"
+    task: "5.1"
+    scenario: 1
+    stem: "Các cuộc hội thoại của một support agent thường dài đến mức bị compact, nên nhóm thêm một khối `CASE FACTS (do not summarize)`. Trong một ca hoàn tiền cho hàng bị hỏng, hai chi tiết nào cần đưa vào nó nhất? Chọn hai."
+    options:
+      - "Tổng tiền hoàn `$212.40` do hệ thống đơn hàng báo"
+      - "Nội dung chính sách hoàn tiền mà system prompt cung cấp cho agent"
+      - "Sự bực bội của khách hàng về việc giao hàng trễ"
+      - "Mã ủy quyền trả hàng `RMA-55871` từ kho"
+      - "Bản ghi đơn hàng đầy đủ 40 trường từ lần tra cứu gần nhất của agent"
+    correct: [A, D]
+    explanation: "Việc tóm tắt biến các số tiền chính xác thành xấp xỉ và làm mất số đơn hàng và mã tham chiếu, nên các giá trị giao dịch như tổng tiền hoàn và mã ủy quyền trả hàng được đưa vào khối case-facts, vốn sống sót qua việc tóm tắt."
+    why_not:
+      B: "System prompt vốn đã sống sót qua compaction, nên nội dung chính sách không cần được bảo vệ."
+      E: "Khối này chứa vài giá trị quan trọng, không phải cả bản ghi; kết quả tool dài dòng nên được cắt xuống các trường quan trọng."
+    source: "5.1"
+    verified: "2026-11-18"
+
+  - id: "d5-006"
+    task: "5.2"
+    scenario: 1
+    stem: "Một khách hàng đang xử lý một vấn đề thanh toán với support agent, và agent cho rằng thêm một lần tra cứu tài khoản nữa sẽ giải quyết được. Sau đó khách viết: \"Tôi muốn nói chuyện với một người thật.\" Agent nên làm gì?"
+    options:
+      - "Chạy nốt lần tra cứu còn lại trước, vì giải quyết vấn đề ngay nhanh hơn với khách so với phải xếp hàng"
+      - "Escalate ngay lập tức, chuyển cho nhân viên con người một bản tóm tắt có cấu trúc về ca này và các hành động đã làm"
+      - "Hỏi xem agent đã làm sai điều gì, rồi đề nghị thử thêm một lần nữa trước khi chuyển ca cho ai đó"
+      - "Chỉ escalate nếu kiểm tra sentiment cho thấy khách bực bội, vì một yêu cầu bình tĩnh có thể được giải quyết ngay trong kênh"
+    correct: [B]
+    explanation: "Yêu cầu rõ ràng được gặp người thật là trigger escalation tức thì: tôn trọng quyền tự quyết của khách hàng nghĩa là escalate mà không điều tra thêm. Bản bàn giao mang theo tóm tắt có cấu trúc vì nhân viên con người thường không thấy được bản ghi hội thoại."
+    why_not:
+      A: "Việc sắp giải quyết xong không lấn át một yêu cầu rõ ràng; trigger đòi hỏi escalate ngay lập tức, không điều tra thêm."
+      D: "Sentiment không phải là trigger escalation hợp lệ theo cả hai chiều; chính yêu cầu rõ ràng mới quyết định."
+    source: "5.2"
+    verified: "2026-11-18"
+
+  - id: "d5-007"
+    task: "5.2"
+    scenario: 1
+    stem: "Để quyết định khi nào support agent chuyển một ca cho người thật, một nhóm đề xuất cho Claude gắn điểm tin cậy tự đánh giá từ 0 đến 1 vào mỗi phản hồi và escalate bất cứ khi nào nó xuống dưới 0.6. Kiến trúc sư nên khuyến nghị gì?"
+    options:
+      - "Áp dụng nó, nhưng tinh chỉnh ngưỡng theo một tuần bản ghi hội thoại để tỷ lệ escalation khớp với nhân sự"
+      - "Kết hợp nó với điểm sentiment, để một ca được escalate bất cứ khi nào khách khó chịu hoặc độ tin cậy thấp"
+      - "Thay nó bằng giới hạn số lượt, vì độ dài hội thoại là tín hiệu khách quan mà model không thể báo sai"
+      - "Bác bỏ nó; escalate dựa trên các trigger rõ ràng như ngoại lệ chính sách hoặc không có tiến triển sau những nỗ lực hợp lý"
+    correct: [D]
+    explanation: "Độ tin cậy do chính Claude báo cáo được hiệu chỉnh kém: một phản hồi tin cậy thấp có thể đúng và một phản hồi tin cậy cao có thể sai. Escalation nên dựa trên các trigger rõ ràng: yêu cầu gặp người thật, thiếu sót hoặc ngoại lệ chính sách, hoặc không có tiến triển sau những nỗ lực hợp lý."
+    why_not:
+      A: "Tinh chỉnh ngưỡng theo nhân sự chỉ thay đổi tần suất một con số hiệu chỉnh kém được kích hoạt; nó không làm con số đó phản ánh việc agent có đúng hay không."
+      C: "Độ dài không cho biết nhu cầu escalation; một số vấn đề hợp lý cần nhiều lượt."
+    source: "5.2"
+    verified: "2026-11-18"
+
+  - id: "d5-008"
+    task: "5.2"
+    scenario: 1
+    stem: "Một khách hàng chỉ cung cấp tên, và tool `lookup_customer` của support agent trả về ba tài khoản tên Maria Lopez. Một trong số đó đã đặt một đơn hàng hôm qua phù hợp với khiếu nại. Agent nên làm gì tiếp theo?"
+    options:
+      - "Hỏi khách địa chỉ email hoặc bốn số cuối của số điện thoại để tìm đúng tài khoản"
+      - "Tiếp tục với tài khoản có đơn hàng hôm qua, vì nó khớp với khiếu nại, và xác nhận chi tiết sau"
+      - "Escalate cho nhân viên con người, vì support agent không nên tự giải quyết một vấn đề về danh tính"
+      - "Cho Claude đánh giá độ tin cậy của từng tài khoản trong ba tài khoản và tiếp tục với tài khoản có điểm cao nhất"
+    correct: [A]
+    explanation: "Khi một lần tra cứu trả về nhiều kết quả khớp, agent hỏi khách thêm thông tin định danh để phân biệt; chọn kết quả khớp có khả năng nhất bằng heuristic có nguy cơ thao tác trên tài khoản của người khác."
+    why_not:
+      B: "Chọn kết quả khớp có khả năng nhất bằng heuristic chính là đáp án sai được nêu tên, dù đơn hàng trông khớp đến đâu."
+      C: "Việc phân biệt nằm trong khả năng của agent; sự mơ hồ không phải là thiếu sót chính sách cũng không phải thiếu tiến triển, nên nó không phải trigger escalation."
+    source: "5.2"
+    verified: "2026-11-18"
+
+  - id: "d5-009"
+    task: "5.3"
+    scenario: 1
+    stem: "Trong khi một khách hàng hỏi về chính sách đổi trả, việc tìm kiếm knowledge base của support agent trả về `{\"failure_type\": \"timeout\", \"is_retryable\": true, \"retry_after_ms\": 5000, \"alternative_approaches\": [\"Check the FAQ section directly\"]}`. Quy tắc hiện tại của agent chuyển ca cho người thật ngay khi bất kỳ tool nào báo lỗi. Thay vào đó agent nên làm gì?"
+    options:
+      - "Escalate ngay cho người thật, vì một lần tìm kiếm thất bại nghĩa là agent không thể trả lời từ các nguồn của chính nó"
+      - "Nói với khách rằng không có bài viết nào bao quát câu hỏi, vì việc tìm kiếm không trả về bài viết nào"
+      - "Thử lại sau khoảng trễ hoặc thử một phương án thay thế được liệt kê, và nói với khách rằng việc tìm kiếm không chạy được"
+      - "Lịch sự đóng cuộc hội thoại và nhờ khách quay lại khi knowledge base hoạt động trở lại"
+    correct: [C]
+    explanation: "Lỗi có cấu trúc cho biết việc tìm kiếm đã không chạy, rằng thử lại sau một khoảng trễ ngắn là đáng làm, và còn có thể thử gì khác: đúng những gì agent cần để tự phục hồi. Một lần thất bại có thể thử lại không phải là \"không có tiến triển sau những nỗ lực hợp lý\", nên agent thử lại hoặc dùng phương án thay thế và nói với khách rằng nó không tìm kiếm được, chứ không phải rằng không có gì tồn tại."
+    why_not:
+      A: "Escalation dành cho yêu cầu rõ ràng gặp người thật, thiếu sót chính sách, hoặc không có tiến triển sau những nỗ lực hợp lý; một timeout có thể thử lại đi kèm phương án thay thế không thuộc loại nào trong đó."
+      D: "Kết thúc cuộc hội thoại vì một bước thất bại là anti-pattern workflow-termination; hãy tiếp tục, ghi nhận khoảng trống, và đưa ra phương án thay thế."
+    source: "5.3"
+    verified: "2026-11-18"
+
+  - id: "d5-010"
+    task: "5.3"
+    scenario: 6
+    stem: "Một coordinator trích xuất giao mỗi hợp đồng trong 40 hợp đồng nhà cung cấp cho một subagent gọi `fetch_contract`. Khi kho tài liệu trả lời HTTP 503, subagent chuyển nguyên lỗi trần cho coordinator, rồi coordinator chạy lại cả 40 subagent. Nhóm nên thực hiện hai thay đổi nào? Chọn hai."
+    options:
+      - "Cho coordinator chạy lại mọi subagent bất cứ khi nào một subagent báo lỗi, để lô được nhất quán"
+      - "Cho subagent thử lại cục bộ các lỗi tạm thời, kèm backoff, trước khi báo bất cứ điều gì lên trên"
+      - "Tăng timeout của kho tài liệu để một lỗi 503 chờ đủ lâu thì biến thành thành công"
+      - "Cho coordinator đánh dấu bất kỳ hợp đồng nào fetch thất bại là đã hoàn tất, để lô có thể kết thúc"
+      - "Cho subagent báo các lỗi chưa phục hồi được kèm những gì nó đã thử, kết quả một phần và khả năng thử lại"
+    correct: [B, E]
+    explanation: "Subagent nên tự phục hồi cục bộ từ các lỗi tạm thời như 503 và chỉ chuyển lên những gì nó không giải quyết được, nêu rõ đã thử gì, có kết quả một phần nào, lỗi là gì, và có thể thử lại hay không, để coordinator giao lại một hợp đồng thay vì khởi động lại cả lô."
+    why_not:
+      A: "Chạy lại cả lô vì một lần fetch thất bại là anti-pattern workflow-termination; coordinator nên xử lý đúng hợp đồng bị lỗi."
+      D: "Đánh dấu một lần fetch thất bại là hoàn tất là che giấu âm thầm: các bước sau sẽ coi một hợp đồng bị thiếu như đã được xử lý."
+    source: "5.3"
+    verified: "2026-11-18"
+
+  - id: "d5-011"
+    task: "5.3"
+    scenario: 4
+    stem: "Một trợ lý nội bộ cho developer trả lời câu hỏi bằng cách truy vấn chỉ mục tìm kiếm code, một MCP server tài liệu và hệ thống theo dõi ticket. Khi server tài liệu timeout, trợ lý bỏ đi các kết quả code và ticket đã có và chỉ trả lời \"Something went wrong.\" Thiết kế nào tốt hơn?"
+    options:
+      - "Thử lại toàn bộ workflow ba bước từ đầu, bao nhiêu lần cũng được, cho đến khi mọi bước thành công"
+      - "Âm thầm bỏ qua bước tài liệu và trả lời từ code và ticket như thể tài liệu không có gì"
+      - "Vẫn hủy khi timeout, nhưng thêm `is_retryable: true` để developer biết hỏi lại sau"
+      - "Trả lời từ các kết quả code và ticket, nói rằng không tìm kiếm được tài liệu, và gợi ý phương án thay thế"
+    correct: [D]
+    explanation: "Hủy cả workflow vì một bước bị timeout là vứt đi những kết quả tốt. Mẫu tốt hơn là tiếp tục với kết quả một phần, ghi nhận khoảng trống và đưa ra phương án thay thế."
+    why_not:
+      B: "Che giấu bước thất bại khiến câu trả lời trông như đầy đủ; một lỗi truy cập phải được báo là lỗi, không được cho qua như một kết quả rỗng."
+      C: "Khả năng thử lại giúp cho quyết định phục hồi, nhưng workflow vẫn vứt bỏ những kết quả nó đã có."
+    source: "5.3"
+    verified: "2026-11-18"
+
+  - id: "d5-012"
+    task: "5.4"
+    scenario: 2
+    stem: "Ba giờ vào một phiên Claude Code trên một module thanh toán lạ, Claude bắt đầu mô tả logic retry \"điển hình\" thay vì đoạn code nó tìm thấy tại `src/payments/retry.ts:41`, và mâu thuẫn với câu trả lời trước đó của nó về giới hạn retry. Hai thực hành nào, nếu dùng từ đầu, sẽ giữ phiên đáng tin cậy? Chọn hai."
+    options:
+      - "Giữ một file scratchpad ghi các phát hiện kèm đường dẫn file và số dòng để Claude đọc lại sau compaction"
+      - "Để compaction tự động xử lý gần giới hạn, vì nó giữ nguyên kết quả tool chính xác từ các lượt trước"
+      - "Chạy `/compact` chủ động trong phiên với một bản tóm tắt có cấu trúc, trước khi context suy giảm"
+      - "Tắt idle compaction, để phiên giữ mọi kết quả tool ban đầu trong suốt phần còn lại của nó"
+      - "Thêm một chỉ dẫn yêu cầu Claude trích dẫn đường dẫn file chính xác thay vì mô tả các pattern code điển hình"
+    correct: [A, C]
+    explanation: "Một file scratchpad lưu các phát hiện bên ngoài cuộc hội thoại, nên Claude có thể đọc lại sau khi context bị nén, và compact chủ động với bản tóm tắt có cấu trúc tốt hơn việc để nén tự động làm mất thông tin một cách khó đoán."
+    why_not:
+      B: "Nén tự động làm mất thông tin một cách khó đoán; các kết quả tool cụ thể và chi tiết chính xác từ các lượt đầu nằm trong số những thứ có thể không sống sót."
+      E: "Một chỉ dẫn không thể mang lại các phát hiện đã rơi khỏi context; Claude cần một file có thể đọc lại."
+    source: "5.4"
+    verified: "2026-11-18"
+
+  - id: "d5-013"
+    task: "5.4"
+    scenario: 4
+    stem: "Một developer nhờ Claude Code tìm mọi nơi đọc một config key đã deprecated trong một monorepo lớn rồi lập kế hoạch migration. Hàng chục kết quả Grep và Read chất đống trong cuộc hội thoại chính, và đến lúc bắt đầu lập kế hoạch thì context chật cứng output thô. Developer nên làm khác đi điều gì?"
+    options:
+      - "Chạy các tìm kiếm trong cuộc hội thoại chính như trước, rồi `/compact` sau mỗi lô để lấy chỗ trống"
+      - "Giao việc tìm kiếm cho một Explore subagent thực hiện việc đọc và trả về một danh sách vị trí ngắn gọn"
+      - "Nạp toàn bộ monorepo vào context ngay từ đầu, vì cửa sổ 1M token có chỗ cho tất cả"
+      - "Giao việc tìm kiếm cho một subagent, nhưng bắt nó trả lại toàn bộ output Grep và Read thô, không chỉnh sửa và đầy đủ"
+    correct: [B]
+    explanation: "Việc giao cho subagent cô lập phần khám phá dài dòng: Explore subagent làm công việc Glob, Grep và Read ồn ào trong context riêng của nó và trả về một bản tóm tắt ngắn gọn, nên cuộc hội thoại chính vẫn sạch để lập kế hoạch."
+    why_not:
+      A: "Compact sau mỗi lô có nguy cơ làm mất các kết quả tool cụ thể, tức các vị trí chính xác, mà kế hoạch phụ thuộc vào."
+      D: "Trả về output thô làm mất ý nghĩa của việc giao việc: cuộc hội thoại chính vẫn đầy lên y như cũ."
+    source: "5.4"
+    verified: "2026-11-18"
+
+  - id: "d5-014"
+    task: "5.4"
+    scenario: 3
+    stem: "Một workflow nghiên cứu multi-agent chạy nhiều giờ qua năm subagent. Khi host process bị crash ở giờ thứ ba, toàn bộ lần chạy phải bắt đầu lại từ đầu. Thiết kế nào cho phép lần chạy tiếp theo tiếp tục từ chỗ đã dừng?"
+    options:
+      - "Mỗi agent lưu state của nó vào một đường dẫn đã biết, và coordinator giữ một manifest về trạng thái của mọi agent"
+      - "Coordinator giữ toàn bộ tiến độ subagent trong lịch sử hội thoại của chính nó và đọc lại khi khởi động lại"
+      - "Mỗi lần chạy bị giới hạn ở một số bước cố định để nó kết thúc trước khi crash trở nên có khả năng xảy ra"
+      - "Mỗi subagent khởi động lại từ đầu sau một lần crash, nhưng cả năm chạy song song để bù thời gian"
+    correct: [A]
+    explanation: "Trong mẫu crash recovery, mỗi agent export state của nó ra một vị trí đã biết và coordinator duy trì một manifest gồm trạng thái và đường dẫn state; khi resume, coordinator nạp manifest và tiếp tục từ đó."
+    why_not:
+      B: "State cần được lưu bền thuộc về các file bên ngoài cuộc hội thoại; lịch sử của coordinator biến mất cùng process bị crash, và cũng không thể trông cậy một cuộc hội thoại sống sót qua compaction."
+      C: "Một giới hạn tùy ý không làm cho crash có thể phục hồi; nó chỉ rút ngắn lần chạy vẫn phải khởi động lại từ con số không."
+    source: "5.4"
+    verified: "2026-11-18"
+
+  - id: "d5-015"
+    task: "5.5"
+    scenario: 6
+    stem: "Một pipeline trích xuất xử lý hợp đồng (rủi ro cao), hóa đơn (rủi ro trung bình) và biên lai (rủi ro thấp). Người review kiểm tra một mẫu ngẫu nhiên đồng đều 5% của mọi output, nhưng biên lai chiếm 80% khối lượng, nên hầu hết các mục được review là biên lai. Việc lấy mẫu nên thay đổi thế nào?"
+    options:
+      - "Tăng mẫu ngẫu nhiên đồng đều lên 15% của mọi output, để nhiều hợp đồng hơn được đưa vào review"
+      - "Chỉ review những output mà model mô tả là không chắc chắn trong bản tóm tắt trích xuất của chính nó"
+      - "Lấy mẫu mỗi danh mục theo tỷ lệ riêng, cao nhất cho hợp đồng và thấp nhất cho biên lai"
+      - "Review mọi output từ một giờ được chọn ngẫu nhiên mỗi ngày, trên tất cả các loại tài liệu"
+    correct: [C]
+    explanation: "Stratified sampling đặt một tỷ lệ riêng cho từng danh mục rủi ro, ví dụ 20%, 10% và 5%, giúp tập trung công sức review của con người vào những khu vực dễ có lỗi nhất thay vì chạy theo khối lượng."
+    why_not:
+      A: "Mẫu đồng đều lớn hơn vẫn phản ánh khối lượng, nên biên lai vẫn chiếm ưu thế trong review; nó tốn kém hơn mà không tập trung công sức vào các output rủi ro cao."
+      B: "Cảm nhận không chắc chắn của chính model không được hiệu chỉnh, nên nó không phải cơ sở đúng đắn để chọn những gì con người review."
+    source: "5.5"
+    verified: "2026-11-18"
+
+  - id: "d5-016"
+    task: "5.5"
+    scenario: 6
+    stem: "Một pipeline trích xuất hóa đơn giờ trả về giá trị confidence cho từng trường. Nhóm muốn tự động chấp nhận mọi trường từ 0.9 trở lên và gửi phần còn lại cho người review. Điều gì phải có sẵn trước khi ngưỡng đó có ý nghĩa?"
+    options:
+      - "Hiệu chỉnh các điểm số theo một tập validation đã gán nhãn, để 0.9 thực sự có nghĩa là đúng khoảng 90%"
+      - "Một chỉ dẫn trong prompt yêu cầu model thận trọng và làm tròn các giá trị confidence xuống"
+      - "Thêm điểm confidence ở cấp tài liệu, để mỗi trường được kiểm tra đối chiếu với điểm tổng thể"
+      - "Một ngưỡng được chỉnh sao cho khối lượng gửi cho người review khớp với số giờ mà nhóm review có"
+    correct: [A]
+    explanation: "Confidence cấp trường chỉ hữu ích khi nó được hiệu chỉnh theo dữ liệu validation đã gán nhãn, để 0.9 nghĩa là trường đó đúng khoảng 90% số lần. Không có hiệu chỉnh thì các điểm số vô nghĩa, bất kể ngưỡng nào."
+    why_not:
+      B: "Yêu cầu các con số thận trọng chỉ đổi cách chúng được báo cáo, không đổi việc chúng có phản ánh độ chính xác hay không; chỉ việc đo chúng với dữ liệu đã gán nhãn mới làm được điều đó."
+      D: "Định cỡ hàng đợi theo giờ làm việc của nhân sự không nói lên điều gì về việc các trường được tự động chấp nhận có thực sự đúng hay không."
+    source: "5.5"
+    verified: "2026-11-18"
+
+  - id: "d5-017"
+    task: "5.5"
+    scenario: 6
+    stem: "Một hệ thống trích xuất đã báo cáo độ chính xác theo loại tài liệu. Ghi chú viết tay đạt 71%, và nhóm dự định xây lại toàn bộ pipeline ghi chú viết tay. Họ nên xem xét điều gì trước khi quyết định xây lại phần nào?"
+    options:
+      - "Một mẫu ghi chú viết tay lớn hơn, để xác nhận con số 71% đáng tin cậy về mặt thống kê"
+      - "Độ chính xác theo từng trường trên tất cả các loại tài liệu gộp lại, để tìm các trường yếu nhất nói chung"
+      - "Độ chính xác của ghi chú viết tay so với quý trước, để xem xu hướng có cải thiện không"
+      - "Độ chính xác theo từng trường trong ghi chú viết tay, để xem trường nào thất bại và trường nào ổn"
+    correct: [D]
+    explanation: "Báo cáo độ chính xác cho từng loại tài liệu và cho từng trường trong loại đó cho thấy hệ thống thực sự cần cải thiện ở đâu; con số 71% ở cấp loại có thể trộn lẫn các trường gần như ổn với một vài lỗi nghiêm trọng, chẳng hạn tổng tiền và các dòng hàng."
+    why_not:
+      B: "Gộp các trường trên mọi loại làm quay lại vấn đề số liệu tổng hợp: các hóa đơn chuẩn tốt sẽ che đi các trường viết tay bị lỗi."
+    source: "5.5"
+    verified: "2026-11-18"
+
+  - id: "d5-018"
+    task: "5.6"
+    scenario: 3
+    stem: "Agent tổng hợp của một hệ thống nghiên cứu viết một bản tóm lược công ty kết hợp doanh thu bốn quý từ hồ sơ SEC, một loạt vụ lãnh đạo rời đi được báo chí đưa tin, và các ước tính mâu thuẫn của ba nhà phân tích về chi phí của một đợt thu hồi sản phẩm. Bản nháp trình bày tất cả thành một danh sách gạch đầu dòng. Agent nên trình bày bản tóm lược thế nào?"
+    options:
+      - "Một bảng với cột nguồn cho mọi phát hiện, để cả ba loại nội dung dùng chung một định dạng"
+      - "Doanh thu dưới dạng bảng có nguồn, các vụ rời đi dưới dạng văn xuôi theo thời gian, và các ước tính chi phí đặt cạnh nhau"
+      - "Văn xuôi theo thời gian xuyên suốt, để doanh thu, tin tức và các ước tính đọc như một câu chuyện liền mạch"
+      - "Doanh thu dưới dạng văn xuôi, các vụ rời đi dưới dạng bảng, và chỉ ước tính chi phí có nguồn tốt nhất"
+    correct: [B]
+    explanation: "Output tổng hợp được trình bày theo loại nội dung: dữ liệu tài chính dưới dạng bảng kèm ghi nguồn, tin tức và sự kiện dưới dạng văn xuôi theo thời gian, và các khẳng định tranh cãi dưới dạng so sánh cạnh nhau, để mỗi loại phát hiện có hình thức phù hợp với nó."
+    why_not:
+      A: "Bảng phù hợp với các con số tài chính, nhưng sự kiện đọc tốt nhất dưới dạng văn xuôi theo thời gian, và các ước tính mâu thuẫn cần một so sánh cạnh nhau."
+      D: "Chỉ giữ một ước tính là âm thầm chọn phe trong một khẳng định tranh cãi, và doanh thu cùng các vụ rời đi đều bị đặt vào định dạng của cái kia."
+    source: "5.6"
+    verified: "2026-11-18"
+
+  - id: "d5-019"
+    task: "5.6"
+    scenario: 3
+    stem: "Một báo cáo nghiên cứu đánh dấu một mâu thuẫn: một nguồn nêu tỷ lệ thất nghiệp của một quốc gia là 3.9%, nguồn khác là 4.1%. Khi kiểm tra, cả hai đều chính xác; chúng mô tả các tháng khác nhau. Output của các subagent nên ngăn báo động giả này thế nào?"
+    options:
+      - "Lấy trung bình hai con số thành 4.0% và trích dẫn cả hai nguồn, để báo cáo hiển thị một giá trị nhất quán"
+      - "Chỉ giữ con số từ nguồn xuất bản gần đây hơn và bỏ con số cũ hơn khỏi báo cáo"
+      - "Gắn vào mỗi con số ngày mà dữ liệu của nó áp dụng, cùng với thời điểm xuất bản và thời điểm truy xuất"
+      - "Đánh dấu con số là có tranh cãi và trình bày cả hai giá trị cạnh nhau để người đọc tự đánh giá"
+    correct: [C]
+    explanation: "Ghi lại thời điểm dữ liệu áp dụng, thời điểm nguồn xuất bản và thời điểm truy xuất giúp hai con số từ các kỳ khác nhau không trông như mâu thuẫn khi cả hai đều đúng trong thời kỳ của chúng."
+    why_not:
+      D: "Cách trình bày cạnh nhau dành cho các khẳng định thực sự bất đồng; ở đây không có gì tranh cãi, và nếu không có ngày thì báo cáo vẫn không thể cho thấy vì sao các giá trị khác nhau."
+      B: "Âm thầm chọn một giá trị làm mất thông tin, và con số cũ hơn vẫn đúng cho kỳ của nó."
+    source: "5.6"
+    verified: "2026-11-18"
+
+  - id: "d5-020"
+    task: "5.6"
+    scenario: 3
+    stem: "Một agent tổng hợp viết: \"Công ty nắm giữ khoảng 15% thị phần và dự định thực hiện một vụ mua lại.\" Các nguồn của nó đưa ra thị phần là 12%, 15% và 18% theo các phương pháp luận khác nhau, và chỉ một báo cáo đề cập đến vụ mua lại. Hai thay đổi nào đưa output đạt chuẩn? Chọn hai."
+    options:
+      - "Lấy trung bình ba ước tính và báo cáo 15% kèm trích dẫn cả ba nguồn"
+      - "Bỏ khẳng định về vụ mua lại, vì một báo cáo duy nhất không đủ để đề cập đến nó"
+      - "Trình bày các ước tính thị phần cạnh nhau như là có tranh cãi, ghi chú từng phương pháp"
+      - "Gắn nhãn khẳng định về vụ mua lại là single-source, nêu tên báo cáo duy nhất đưa ra nó"
+      - "Viết lại các khẳng định của ba nguồn bằng cách diễn đạt đồng nhất để bản tóm tắt đọc trôi chảy"
+    correct: [C, D]
+    explanation: "Tổng hợp tốt phân biệt các mức độ chắc chắn: các ước tính thay đổi theo phương pháp luận là có tranh cãi và nên được đặt cạnh nhau cùng nguồn của chúng, còn một khẳng định chỉ một báo cáo đưa ra thì được gắn nhãn single-source thay vì được nêu như sự thật đã định."
+    why_not:
+      B: "Các khẳng định single-source được gắn nhãn như vậy, không bị loại bỏ; người đọc có thể cân nhắc một khẳng định được đánh dấu rõ ràng."
+      A: "Lấy trung bình che giấu sự bất đồng mà người đọc cần thấy; các ước tính có tranh cãi nên cho thấy khoảng giá trị và phương pháp của chúng."
+    source: "5.6"
+    verified: "2026-11-18"
+
+  - id: "d5-021"
+    task: "5.7"
+    scenario: 4
+    stem: "Một agent năng suất cho developer chạy trên Claude Opus 5.5 thực hiện các phiên dài chất đống hàng chục kết quả tool đọc file và chạy test dài dòng. Nó cũng cần nhớ các quy ước dự án mà nó học được trong một phiên khi phiên tiếp theo bắt đầu. Hai cơ chế nào phù hợp với các nhu cầu này? Chọn hai."
+    options:
+      - "Compaction, để các quy ước nó học được được mang sang các phiên của tuần sau"
+      - "Context editing với `clear_tool_uses_20250919`, để xóa các kết quả tool cũ"
+      - "Xóa các kết quả tool cũ khỏi `messages` ở phía client trước mỗi request"
+      - "Memory tool, để các quy ước đã học nằm trong các file bên ngoài cuộc hội thoại"
+      - "Tùy chọn `compaction_control` của tool runner, để tóm tắt lịch sử ở phía client"
+    correct: [B, D]
+    explanation: "Context editing với `clear_tool_uses_20250919` phù hợp với một agentic loop có hàng chục kết quả tool dài dòng, và memory tool giữ các phát hiện bên ngoài cuộc hội thoại, nên chúng sống sót qua các phiên chứ không chỉ qua các lượt. Các cơ chế này bổ sung cho nhau, không phải là phương án thay thế."
+    why_not:
+      A: "Compaction thay context trước đó bằng một bản tóm tắt bên trong cuộc hội thoại; nó không mang bất cứ thứ gì sang một phiên mới."
+      C: "Trên Opus 5.5, xóa các kết quả tool trước đó ở phía client làm vô hiệu mọi thinking block về sau; context editing phía server không được tính là một chỉnh sửa."
+    source: "5.7"
+    verified: "2026-11-18"
+
+  - id: "d5-022"
+    task: "5.7"
+    scenario: 4
+    stem: "Một trợ lý nội bộ cho developer xây dựng trên Claude Opus 5.5 có các cuộc hội thoại phân tích kiến trúc dài phải giữ được mạch kể. Nhóm sản phẩm muốn giữ nguyên văn vài lượt trao đổi gần nhất, và không muốn developer phải chờ trong khi lịch sử cũ hơn được tóm tắt. Cách tiếp cận nào phù hợp?"
+    options:
+      - "Threshold compaction qua một edit `compact_20260112`, mặc định giữ nguyên văn các lượt mới nhất"
+      - "Context editing với `clear_tool_uses_20250919`, thu nhỏ lịch sử mà không viết lại bất kỳ lượt nào"
+      - "On-demand compaction, gửi các lượt cần giữ sau block được trả về trong khi phiên vẫn tiếp tục"
+      - "Một bản tóm tắt do client viết và thay vào chỗ các lượt cũ hơn, giữ nguyên các lượt gần đây"
+    correct: [C]
+    explanation: "On-demand compaction phù hợp khi ứng dụng phải giữ nguyên văn các lượt cuối hoặc tiếp tục làm việc trong khi bản tóm tắt được viết: các lượt được giữ lại được gửi sau block được trả về, và bản tóm tắt được tạo ở chế độ nền."
+    why_not:
+      A: "Threshold compaction chạy bên trong request chạm trigger, và nó chỉ giữ nguyên văn các lượt gần đây nếu bạn tạm dừng sau compaction và chèn lại chúng."
+      D: "Với bản tóm tắt do client viết, các lượt assistant được giữ lại vẫn mang thinking được tạo dựa trên lịch sử gốc, nên trên Opus 5.5 các block đó bị lỗi trừ khi chúng được strip hoặc bỏ đi."
+    source: "5.7"
+    verified: "2026-11-18"
+
+  - id: "d5-023"
+    task: "5.8"
+    scenario: 5
+    stem: "Một pipeline CI/CD dùng Claude Haiku 5.5 để gắn nhãn các báo cáo bảo mật đến, và một vài request kết thúc với `stop_reason: \"refusal\"`. Các job Opus 5.5 của nhóm có refusal được chuyển hướng lại bằng cách đặt `fallbacks=\"default\"` cùng beta server-side fallback. Nhóm nên làm gì cho pipeline Haiku 5.5?"
+    options:
+      - "Định tuyến các refusal của nó qua middleware fallback của SDK, hoặc qua cơ chế retry riêng trên một model khác"
+      - "Gửi cùng thiết lập `fallbacks=\"default\"` và beta header mà các job Opus 5.5 đang dùng"
+      - "Gửi lại từng request bị từ chối cho Haiku 5.5 cho đến khi nó trả về một nhãn, vì mỗi lần gọi thêm tốn rất ít"
+      - "Tăng `max_tokens` cho các request này, vì nhãn bị cắt trước khi có bất kỳ output nào được viết"
+    correct: [A]
+    explanation: "Haiku 5.5 không có server-side fallback và không có fallback credit, nên các refusal của nó đi qua middleware của SDK hoặc cơ chế retry riêng của ứng dụng trên một model khác, và lần retry đó trả giá đầy đủ để ghi cache của model fallback."
+    why_not:
+      B: "Server-side fallback là thứ các job Opus 5.5 dựa vào, nhưng Haiku 5.5 không cung cấp nó, nên sao chép thiết lập của chúng không cho các request này fallback nào."
+      C: "Gửi lại cho cùng một model không phải là fallback: refusal của Haiku 5.5 thuộc về middleware hoặc một retry trên model khác, và mỗi lần thử bị từ chối vẫn được tính vào rate limit."
+    source: "5.8"
+    verified: "2026-11-18"

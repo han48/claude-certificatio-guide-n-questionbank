@@ -1,0 +1,563 @@
+# Practical set "jaysevak" (part 2/3). Converted from public sources (not written by us): jaysevak
+source: jaysevak
+questions:
+- id: jaysevak-074
+  stem: Structured Data Extraction - Semantic Errors and Reviewer Allocation After deployment, you find that 12% of extractions contain semantic errors that pass JSON schema validation (e.g., a duration like “30 minutes” incorrectly placed in an ingredient quantity field). Human reviewers have capacity to check only 20% of extractions. Which approach most effectively allocates reviewer attention?
+  options:
+  - Prioritize review of all extractions where required fields are empty or explicitly marked as not found.
+  - Randomly sample 20% of extractions for review, using corrections to track accuracy and identify error patterns.
+  - Have the model output field-level confidence scores, then calibrate review thresholds using a labeled validation set.
+  - Review all extractions from documents with formatting anomalies such as unusual layouts or mixed content types.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-075
+  stem: Structured Data Extraction - Pydantic Validation Failures Monitoring shows 12% of extractions fail Pydantic validation with specific errors like “expected float for quantity, got ‘2 to 3’”. Retrying these requests without modification produces identical failures. What’s the most effective approach to recover from these validation failures?
+  options:
+  - Implement a secondary pipeline using a larger model tier to reprocess documents that fail validation.
+  - Set temperature to 0 to eliminate output variability and ensure consistent formatting.
+  - Pre-process source documents to standardize problematic formats before sending them for extraction.
+  - Send a follow-up request including the validation error, asking the model to correct its output.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-077
+  stem: Claude Code - Iterating on Data Migration Script You’ve asked Claude to write a data migration script, but the initial output doesn’t correctly handle records with null values in required fields. What’s the most effective way to iterate toward a working solution?
+  options:
+  - Provide a test case with example input containing null values and the expected output, then ask Claude to fix it.
+  - Describe the null value problem in detail and ask Claude to regenerate the entire script with improved edge case handling.
+  - Add “think harder about edge cases” to your prompt and request a complete rewrite of the migration logic.
+  - Manually edit the generated code to fix the null handling, then continue working with Claude on other parts.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-078
+  stem: Claude Code - Critical Bug Fix Approach A critical bug is affecting production users. Error logs show exceptions in the OrderProcessing module with a clear stack trace pointing to a specific function. You haven’t worked with this module before. What’s the most effective approach?
+  options:
+  - Use direct execution to examine the stack trace, read the relevant code, and implement a fix once you identify the root cause.
+  - Start with direct execution to gather initial information, then switch to plan mode to design a comprehensive solution before implementing any changes.
+  - Use plan mode to analyze the error in context of the module’s design, enumerate potential root causes, and prioritize fixes systematically.
+  - Enter plan mode to explore the module’s architecture and dependencies before attempting any fixes.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-079
+  stem: Claude Code - Inconsistent Error Handling Conventions You’ve documented API error handling conventions in a CLAUDE.md file at your project root, specifying that endpoint handlers should use a custom ApiError class. After several sessions, you notice Claude Code sometimes follows these conventions and sometimes uses generic try/catch blocks with string messages. The inconsistency appears random across different coding sessions. What’s the most efficient first diagnostic step?
+  options:
+  - Add more detailed code examples to your CLAUDE.md showing the exact ApiError usage pattern for different endpoint types.
+  - Run /memory to check which memory files are loaded and verify your CLAUDE.md is included.
+  - Search for conflicting instructions in ~/.claude/CLAUDE.md or ~/.claude/rules/ that might override your project conventions.
+  - Create path-specific rules in .claude/rules/handlers.md with YAML frontmatter scoping the error handling instructions to your API handler files.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-080
+  stem: Claude Code - CLAUDE.md Organization for Multi-File-Type Repository Your infrastructure-as-code repository includes Terraform modules (/terraform/), Kubernetes manifests (/kubernetes/), and CI/CD pipeline scripts (/pipelines/). Each requires different conventions, but your single root CLAUDE.md has grown to 500+ lines. When developers work on Kubernetes files, Terraform-specific rules load into context unnecessarily, consuming tokens. What is the best approach to reorganize to only relevant guidance loads when editing specific file types?
+  options:
+  - Split content into subdirectory CLAUDE.md files (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md, etc.) so Claude loads directory-specific guidance.
+  - Keep the root CLAUDE.md and use @imports/import syntax to modularly include tool-specific guidance files from separate documents.
+  - Restructure the root CLAUDE.md into clearly labeled sections with headers (e.g., “## Terraform Conventions”), improving organization and readability.
+  - 'Create files in .claude/rules/ with YAML frontmatter path-scoping (e.g., path: /terraform/**), loading rules only when editing matching files.'
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-081
+  stem: Claude Code - MCP Server Prompts Your team has connected a custom MCP server that provides DevOps workflow templates. The server exposes several MCP prompts (such as deploy_checklist and incident_response) in addition to tools. How do these MCP prompts become accessible within Claude Code?
+  options:
+  - They appear as slash commands (e.g., /mcp_servername_deploy_checklist) that you can invoke, with arguments passed after the command name.
+  - They are surfaced as @-mentionable resources alongside files, fetched and attached to your message when referenced.
+  - They are added to Claude Code’s tool registry alongside the server’s tools, invoked automatically by the model when relevant to the task.
+  - They are automatically prepended to every conversation as additional system-level context, influencing Claude’s behavior throughout the session.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-082
+  stem: 'Claude Code - Configuration Mechanisms for Team Requirements Your team has three requirements for Claude Code’s behavior in your project: 1. Claude must never modify files in the db/migrations/ directory 2. Claude should prefer your custom logging module over console.log 3. All TypeScript files must be auto-formatted with Prettier after every edit All three are currently written as instructions in your project’s CLAUDE.md. During a complex refactoring session, a developer discovers that Claude edited a migration file, violating requirement #1. How should you restructure these requirements across Claude Code’s configuration mechanisms?'
+  options:
+  - Rewrite all three requirements in CLAUDE.md using stronger directive language and add few-shot examples that demonstrate Claude refusing to edit migration files and running Prettier after edits.
+  - 'Configure hooks for all three: a PreToolUse hook script that blocks Edit calls targeting db/migrations/, a PreToolUse hook script that adds logging convention context before edits, and a PostToolUse hook that runs Prettier after TypeScript edits.'
+  - Add Edit:!/db/migrations/** to permissions.deny in the project settings, keep the logging preference in CLAUDE.md, and add a PostToolUse hook on the Edit tool that runs Prettier on changed TypeScript files.
+  - 'Move all three requirements into .claude/rules/ as path-scoped rules: one targeting db/migrations/** that forbids editing those files, and others targeting **/*.ts for the logging convention and formatting instruction.'
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-083
+  stem: Claude Code - Shared Skill File Placement Your team frequently migrates React components to Vue. You’ve written a step-by-step workflow for Claude Code to follow during each migration, and you want every developer on the team to invoke it by typing /migrate-component. The workflow should stay in sync as the team iterates on it. Where should you place the skill file?
+  options:
+  - In .claude/skills/migrate-component/SKILL.md at the project root, committed to version control.
+  - In the project’s .claude/settings.json using a skillOverrides entry to register and define the workflow.
+  - As a detailed instruction block in the project’s root CLAUDE.md file.
+  - In ~/.claude/skills/migrate-component/SKILL.md on each developer’s machine.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-084
+  stem: 'Claude Code - Following Existing Patterns for New Module You’re implementing a new payment processing module that must follow your project’s established patterns for database transactions, error handling, and audit logging. You’ve identified three existing modules that exemplify these patterns: db_utils.py, error_handlers.py, and audit_logger.py. This is a one-off integration task—these patterns are well-documented in your team wiki and don’t need additional project-level documentation. What’s the most effective approach?'
+  options:
+  - Add documentation of each pattern to your CLAUDE.md file, establishing them as project conventions that Claude will apply automatically.
+  - Ask Claude to explore your codebase to find and understand the transaction, error handling, and logging patterns before generating the new module.
+  - Describe the patterns from the three modules in natural language in your prompt, explaining the transaction handling approach, error format, and logging conventions Claude should follow.
+  - Use @ references to include the three modules directly in your prompt, giving Claude concrete code examples of the patterns to follow.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-085
+  stem: 'Claude Code - Code Review Checklist Workflow Your team wants Claude to follow a detailed code review checklist (8 items covering API changes, test coverage, documentation, security, etc.) when reviewing pull requests. The team also uses Claude extensively for other tasks: writing new features, debugging production issues, and generating documentation. Currently, developers paste the checklist at the start of each review session. Which approach best addresses this workflow need?'
+  options:
+  - Create a /review slash command containing the checklist, invoked when starting reviews.
+  - Add the checklist to the project’s CLAUDE.md file under a “Code Review” section.
+  - Create a dedicated review subagent with the checklist embedded in its configuration.
+  - Configure plan mode as the default for code review sessions.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-086
+  stem: Claude Code - Iterative Caching Implementation You’re implementing a caching layer for API responses to speed up the /products endpoint. You have a rough idea—Redis with a 5-minute TTL—but you’re new to production caching and aren’t sure what other considerations a robust implementation requires. What’s the most effective way to start your iterative workflow?
+  options:
+  - Write a specification with your known requirements and “TBD” markers for uncertain areas, having Claude propose solutions for each TBD as it implements.
+  - Use plan mode to analyze the current /products endpoint implementation, then provide your caching requirements once Claude explains how the existing code is structured.
+  - Ask Claude to interview you about the caching requirements before implementing, surfacing considerations like invalidation strategies, cache layers, consistency guarantees, and failure modes.
+  - 'Start with a minimal request: “Add Redis caching to /products with 5-minute TTL.” Add features and fix issues through follow-up prompts as problems surface during testing.'
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-087
+  stem: 'Claude Code - Iterating on PDF Report Formatting Issues You’ve asked Claude Code to build a PDF report generation feature. The initial implementation queries the database correctly, but the output has formatting issues: table columns are too narrow causing content truncation, dates display without proper formatting, and page break handling is incorrect. You’ve noticed these issues interact—changing column widths affects how dates render, and page breaks depend on content height. What’s the most effective approach for iterating toward a working solution?'
+  options:
+  - Start fresh with a detailed prompt specifying all formatting requirements upfront.
+  - Provide all three issues in a single detailed message with exact specifications for each, allowing Claude to address them together in one update.
+  - Show Claude an example of a correctly formatted report and ask it to match that output, rather than listing the specific technical issues.
+  - Address the column width issue first with specific measurements, verify it works, then fix date formatting within the corrected columns, then adjust page breaks—testing after each change.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-088
+  stem: 'Claude Code - Authentication Library Migration A security audit requires updating your authentication library from v2 to v3. The migration guide documents breaking changes: authenticate() now returns a Promise instead of accepting a callback, the user type has restructured fields, and three deprecated methods were removed. Grep shows the library is imported in 45 files across several modules. What’s the most effective approach?'
+  options:
+  - Update the dependency version, run the test suite, and use Claude Code to fix each failure as it appears.
+  - Create a custom slash command encapsulating the migration transformations, then execute it against each file without prior codebase exploration.
+  - Enter plan mode to explore library usage across modules, map affected code paths, then create a migration strategy before implementing.
+  - Paste the migration guide’s breaking changes into your prompt and use direct execution to update all usages across the 45 files.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-089
+  stem: 'Claude Code - Enforcing Consistent Code Formatting Your team’s CLAUDE.md includes a rule: “Use 4-space indentation and always run Prettier formatting.” Despite this, code reviews reveal that roughly 30% of files Claude Code generates use inconsistent formatting—sometimes 2-space indentation, sometimes missing trailing commas. Adding emphasis (“IMPORTANT: You MUST use Prettier formatting”) reduces violations to about 15%, but doesn’t eliminate them. What is the most effective way to ensure all generated code is consistently formatted?'
+  options:
+  - Extract the formatting rules into a dedicated skill that Claude loads automatically when generating code, with more detailed examples of correct formatting.
+  - Add a Stop hook with a prompt-based check that evaluates whether generated code follows formatting standards and prompts Claude to fix violations.
+  - Configure a PostToolUse hook with an Edit/Write matcher that automatically runs Prettier on each file Claude modifies.
+  - Split the formatting rules into path-scoped .claude/rules/ files that load when Claude works on matching file types.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-090
+  stem: Claude Code - Complex Graph Traversal Algorithm Implementation You’re implementing a complex graph traversal algorithm with specific performance requirements and edge cases to handle (disconnected nodes, cycles, weighted edges). You want to structure your workflow for efficient iterative refinement with Claude. What approach will most effectively enable progressive improvement across multiple iterations?
+  options:
+  - Write a test suite covering expected behavior, edge cases, and performance requirements before implementation. Ask Claude to write code that passes the tests, then iterate by sharing test failures with each refinement request.
+  - Provide Claude with a detailed natural language specification of the algorithm, including all requirements and edge cases. Review each output manually and provide descriptive feedback on what behavior needs to change.
+  - Have Claude extensively research the algorithm and create a detailed implementation plan using extended thinking, then implement the complete solution based on that plan.
+  - Provide Claude with a reference implementation from documentation, then ask it to rewrite the code to match your codebase style and add the required edge case handling, comparing outputs against the reference.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-091
+  stem: Claude Code - Real-Time Updates Architecture Decision You’re tasked with adding real-time updates to the application. This could be implemented using WebSockets, Server-Sent Events, or polling, each with different complexity, browser support, and infrastructure requirements. What’s the most effective way to begin this task?
+  options:
+  - Use direct execution to implement polling first, then evaluate whether to upgrade to WebSockets later.
+  - Enter plan mode to explore the architecture, evaluate trade-offs, and present options for team approval before implementing.
+  - Start direct execution with WebSockets, then refactor if infrastructure issues arise.
+  - Use direct execution with a prompt asking Claude to analyze all approaches and implement the one it determines is best.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-092
+  stem: Agentic Patterns - Agent Loop Turn Limit and Billing Disputes Production logs show that when the agent handles complex billing disputes requiring 6+ tool calls, it sometimes exhausts its max_turns limit after gathering data but before completing resolution or escalating. The team’s goal is to guarantee that every customer interaction ends with either a completed resolution or a human handoff, regardless of how the agent loop terminates. Which approach achieves this guarantee?
+  options:
+  - Implement a pre-tool-use hook that counts tool invocations and terminates the loop with an automatic escalation once the agent reaches 80% of its max_turns limit.
+  - Add system prompt instructions telling the agent to call escalate_to_human with a summary of its findings whenever it determines it cannot complete resolution within its remaining actions.
+  - Split the workflow into two sequential agent invocations—a first agent gathers information via get_customer and lookup_order, then a second agent receives that data and handles process_refund or escalate_to_human, each with separate turn budgets.
+  - Add orchestration-layer code that checks the agent’s outcome after each loop termination—if the loop ended without a completed resolution or escalation, programmatically call escalate_to_human with the accumulated conversation context and tool results.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-093
+  stem: 'Agentic Patterns - Tool Error Handling and Recovery Anthropic’s tool use documentation states: “Write instructive error messages. Instead of generic errors like ‘failed’, include what went wrong and what Claude should try next.” A billing dispute agent uses lookup_order, which catches all exceptions and returns a tool_result with is_error: true and the message “Tool execution failed”. Monitoring shows two failure modes: the agent retries the identical call until hitting the turn limit, or it immediately calls escalate_to_human without trying alternative tools. Which change follows the documented recommendation and gives Claude the information it needs to select the correct recovery action for each error type?'
+  options:
+  - Implement retry logic with exponential backoff inside each tool implementation so transient errors are resolved transparently within the tool before any failure result is surfaced to Claude in the agent loop.
+  - 'Remove is_error: true and return the error details as normal tool content, so Claude reasons about the response as data rather than treating it as a flagged failure condition that biases retry behavior.'
+  - 'Return error-type-specific messages with is_error: true, e.g., “Order not found—try get_customer to search by phone” for data errors and “Database timeout (transient)—retry should succeed” for infrastructure errors.'
+  - Add an error classification step in the agentic loop that intercepts tool errors before Claude sees them, tags each as “retry,” “try_alternative,” or “escalate,” and appends that recommendation to the tool result.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-099
+  stem: 'Agentic Patterns - Agent Loop Termination Mechanism A customer contacts the agent about a warranty claim on a power drill. Resolving this requires multiple sequential tool calls: get_customer to look up their account, lookup_order to find the purchase details, and then either process_refund or escalate_to_human depending on warranty eligibility. You’re implementing the agentic loop that orchestrates these steps using the Claude API. What is the primary mechanism your application uses to determine whether to continue the loop or stop?'
+  options:
+  - You manually set the tool_choice parameter to “none” after the final expected tool call to force Claude to stop requesting tools.
+  - You check whether Claude’s response contains a text content block—if text is present, the agent has produced its final answer and the loop should exit.
+  - You track the number of tool calls made and exit the loop once a preconfigured maximum is reached.
+  - You check the stop_reason field in each API response—the loop continues while it equals “tool_use” and exits when it changes to “end_turn” or another terminal value.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-100
+  stem: 'Agentic Patterns - Distinguishing Retriable vs Non-Retriable Tool Errors Your process_refund tool returns two types of errors: technical errors (“503 Service Unavailable”, “Connection timeout”) that are transient (~5% of calls), and business errors (“Order exceeds 30-day return window”, “Item already refunded”) that are permanent (~12% of calls). Monitoring shows the agent wastes 3-4 turns retrying business errors that can never succeed. Currently, both error types return only a plain text message to Claude. What’s the most effective way to reduce wasted retries while improving customer-facing response quality?'
+  options:
+  - 'Return structured error responses with retriable: false for business errors and a customer-friendly explanation for Claude to use.'
+  - Add a check_refund_eligibility tool that must be called before process_refund to prevent business rule violations.
+  - Implement automatic retry logic at the tool level for technical errors only, passing business errors to Claude without retries.
+  - Add few-shot examples showing how to distinguish retriable from non-retriable errors by parsing error message text.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-101
+  stem: Agentic Patterns - Tool Selection Accuracy with Semantically Overlapping Tools After expanding the agent’s MCP tools with delivery-specific capabilities (check_delivery_status, contact_driver, issue_credit, apply_promo_code, update_delivery_address, reschedule_delivery), the total tool count has grown from 4 to 10. Your evaluation suite shows tool selection accuracy has dropped from 88% to 71%. Log analysis reveals the majority of errors involve the agent selecting between semantically overlapping tools—calling issue_credit when process_refund was correct, and calling check_delivery_status when lookup_order already returns the needed data. Which approach structurally eliminates the semantic overlap identified in the logs as the error source?
+  options:
+  - Split the tools across two sub-agents—a “financial resolution” agent with process_refund, issue_credit, and apply_promo_code, and a “delivery operations” agent with the remaining delivery tools—with a coordinator routing between them.
+  - Enable the tool search tool with defer_loading on the six new tools, keeping the original four always loaded, so the agent dynamically discovers specialized tools only when needed.
+  - Consolidate semantically overlapping tools—merge issue_credit and process_refund into a single resolve_compensation tool with an action parameter, and fold check_delivery_status into lookup_order with an optional include_tracking flag.
+  - Add few-shot examples to the system prompt demonstrating correct selection for each ambiguous tool pair, such as showing when issue_credit applies versus when process_refund is appropriate.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-107
+  stem: 'Agentic Patterns - Multi-MCP Server Context Exhaustion Your productivity agent connects to three MCP servers: an issue tracker (search_issues, get_issue, create_comment), a documentation wiki (search_docs, get_page, list_spaces), and a database explorer (run_query, get_schema, list_databases). When engineers ask cross-system questions like “What database tables are affected by the authentication refactor in PROJ-1234?”, monitoring shows the agent makes 8-10 sequential tool calls, frequently issues exploratory calls because it lacks visibility into what content each server contains, and exhausts context space before completing complex investigations. What architectural change best leverages MCP capabilities to address these issues?'
+  options:
+  - Add a prepare_investigation tool to each server that accepts a natural language question and returns relevant content summaries.
+  - Add an orchestrator that routes questions to a single server based on keywords.
+  - Expose each server’s content catalog as MCP resources—issue summaries, documentation hierarchy, database schemas.
+  - Consolidate all three servers into a unified MCP server with cross-referencing capabilities.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-110
+  stem: 'Agentic Patterns - MCP Server Tool Access You’ve configured your Claude agent with three MCP servers: one for git operations, one for Jira ticket management, and one for documentation search. When a user asks the agent to “create a branch for JIRA-23 and add documentation links to the ticket,” how does the agent access tools across these servers?'
+  options:
+  - You must specify which MCP server to use for each turn, and the agent can only access one server’s tools at a time.
+  - The agent queries each server sequentially to determine which handles each tool, routing calls based on tool name prefixes.
+  - Tools from all configured MCP servers are discovered at connection time and available simultaneously to the agent.
+  - The agent automatically selects the most relevant server based on the request and loads only that server’s tools.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-112
+  stem: Claude Code - Task Decomposition for Intermittent API Errors A developer asks the agent to investigate why a specific API endpoint intermittently returns 500 errors. The codebase has 200+ files and the developer doesn’t know which components are involved. The agent must trace the error through routing, middleware, business logic, and database layers. What task decomposition approach would be most effective?
+  options:
+  - Have the agent first create a comprehensive plan mapping all code paths through the endpoint before beginning any file exploration or code reading.
+  - Run parallel worker agents that simultaneously investigate all four layers, then synthesize their findings to identify where the error originates.
+  - Define a fixed sequence of investigation steps upfront—grep for error patterns, then read error handlers, then check database queries, then examine middleware—executing each step regardless of intermediate findings.
+  - Have the agent dynamically generate investigation subtasks based on what it discovers at each step, adapting its exploration plan as new information about the error path emerges.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-113
+  stem: Claude Code - Finding Import Dependencies in Monorepo An engineer asks the agent to find all files in the monorepo that import the @company/auth package to understand how authentication is used across services. Which built-in tool is most appropriate for this task?
+  options:
+  - Read, starting with package.json files to trace dependency declarations.
+  - Bash, to execute find --type d --name "*auth*" and explore matching directories.
+  - Grep, to search for the import statement pattern across file contents.
+  - Glob, to find files with “auth” in their filename or path.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-119
+  stem: 'Agentic Patterns - Code Review Task Decomposition Your code review assistant needs to analyze pull requests and provide feedback on three aspects: code style compliance, potential security issues, and documentation completeness. Each aspect requires reading files, running analysis tools, and generating a report section. The review process follows the same three-step workflow for every PR. Which task decomposition pattern is most appropriate for this workflow?'
+  options:
+  - Prompt chaining—break the review into sequential steps where each aspect (style, security, documentation) is analyzed separately, with outputs combined in a final synthesis step.
+  - Single comprehensive prompt—include all instructions in one prompt and let the model handle all three aspects simultaneously.
+  - Routing—classify each PR by type (feature, bugfix, refactor) first, then route to different review prompts optimized for that category.
+  - Orchestrator-workers—have a central LLM analyze each PR to dynamically determine which checks are needed, then delegate to specialized worker LLMs for each identified subtask.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-120
+  stem: Claude Code - Integrating Jira Ticket Data Engineers frequently ask the agent to cross-reference code changes with Jira tickets during reviews—checking ticket descriptions, acceptance criteria, and recent comments. This currently requires manually copy-pasting content into conversations. The team wants the agent to access this standard Jira ticket data directly. What’s the most effective approach?
+  options:
+  - Build a custom MCP server wrapping Jira’s API with tools designed specifically for this team’s code review workflow.
+  - Integrate an existing Jira MCP server that exposes tickets, comments, and metadata through discoverable tool interfaces.
+  - Use the Bash tool with curl to call Jira’s REST API, including authentication headers and parsing JSON responses inline.
+  - Export Jira tickets to markdown files in the repository that the agent accesses using the Read tool.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-124
+  stem: Structured Data Extraction - Reliable JSON Schema Compliance Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. Downstream systems reject any malformed or non-conformant JSON. What approach provides the most reliable schema compliance?
+  options:
+  - Append instructions like “Output only valid JSON matching the schema exactly” and implement retry logic to re-prompt when JSON parsing fails.
+  - Define a tool with your target schema as input parameters and have Claude call it with the extracted data.
+  - Include detailed JSON formatting instructions and the target schema in your prompt, then parse Claude’s text response as JSON.
+  - Pre-fill Claude’s response with an opening brace to force JSON output, then complete and parse the response.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-127
+  stem: Structured Data Extraction - Message Batches API Batching Strategy Documents arrive continuously throughout business hours and need structured data extracted. To reduce costs, you want to use the Message Batches API (50% discount, up-to-24-hour processing window). Your SLA specifies that extraction results must be available within 30 hours of document arrival with 99.9% reliability. Which batching strategy is most appropriate?
+  options:
+  - Submit batches every 4 hours containing documents from that window.
+  - Submit a single batch at end of day containing all documents from that day.
+  - Use the real-time API for all documents instead of batch processing.
+  - Submit batches every 6 hours containing documents from that window.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-128
+  stem: Structured Data Extraction - Ensuring Metadata Extraction Before Enrichment Your pipeline uses a tool called extract_metadata with a JSON schema for paper details. You’ve also defined lookup_citations and verify_doi tools for enrichment. During testing, you notice that when users include requests like “extract the metadata and tell me how cited it is,” Claude sometimes calls lookup_citations first, which fails because it needs the DOI that extract_metadata would provide. What’s the most effective way to ensure structured metadata extraction happens first?
+  options:
+  - Set tool_choice to “auto” and reorder the tool definitions so extract_metadata appears first in the tools array, since Claude prioritizes earlier-listed tools.
+  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} and process the enrichment requests in subsequent turns after receiving the extracted metadata.'
+  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} for every API call in the pipeline, ensuring Claude always extracts metadata before any enrichment can occur.'
+  - Set tool_choice to “any” so Claude must use a tool, combined with system prompt instructions prioritizing extract_metadata.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-129
+  stem: 'Structured Data Extraction - Schema Design to Prevent Hallucinated Values Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy your schema’s required fields. For example, a document mentioning only dimensions receives a fabricated “weight: 2.3 kg” in the extraction output. What schema design change most effectively addresses this hallucination behavior?'
+  options:
+  - Add explicit instructions to the prompt stating “only extract information explicitly stated in the document; use placeholder text for missing values.”
+  - Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
+  - Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
+  - Add a “confidence” field alongside each specification where the model self-reports its certainty, then filter out low-confidence extractions.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-130
+  stem: Structured Data Extraction - Human Review Routing Strategy Your extraction pipeline validates outputs against JSON schemas, but you need to implement human review given limited reviewer capacity (they can handle approximately 5% of total extraction volume). What’s the most effective basis for selecting which extractions to route for human review?
+  options:
+  - Route extractions where the model indicates low confidence or where source documents contain ambiguous or contradictory information.
+  - Route extractions for review only when downstream systems report data quality issues or processing failures.
+  - Randomly sample 5% of extractions for review.
+  - Route extractions containing specific high-priority entity types (e.g., financial figures, dates) for human review, regardless of extraction confidence.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-131
+  stem: 'Structured Data Extraction - Handling Evolving Enum Values Your extraction uses tool use with a JSON schema where property_type is defined as an enum: ["house", "apartment", "condo", "townhouse"]. After deployment, 8% of extractions fail schema validation. Investigation reveals listings mention many uncommon property types—“studio”, “loft”, “duplex”, “mobile home”, “tiny house”, “converted warehouse”—and new types continue appearing regularly. What’s the most effective long-term solution?'
+  options:
+  - Change property_type from an enum to a free-form string and implement a normalization step in post-processing.
+  - Continuously expand the enum to include newly observed property types and add monitoring for additional edge cases.
+  - Add few-shot examples to your prompt demonstrating how to map unexpected property types to the closest existing enum value.
+  - Add an “other” value to your enum with a separate property_type_detail string field for specifics when “other” is selected.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-132
+  stem: 'Structured Data Extraction - Schema Modification for Ambiguous Reviews The system processes product reviews using tool use with a defined schema: rating (integer 1-5), pros (string array), cons (string array), and overall_sentiment (enum: positive, negative, mixed). Testing reveals two issues with brief or ambiguous reviews (~20% of the dataset): (1) for reviews like “Great product!”, Claude fabricates specific pros and cons rather than indicating this information isn’t explicitly stated, and (2) for sarcastic reviews like “Well that was… interesting”, Claude picks sentiment arbitrarily since there’s no option for ambiguous cases. What schema modification best addresses both issues?'
+  options:
+  - Allow empty arrays for pros/cons as valid output, and add “unclear” to the sentiment enum.
+  - Make pros and cons optional fields, and add “neutral” and “unclear” to the sentiment enum.
+  - Allow null values for pros/cons, and add “unclear” to the sentiment enum.
+  - Add an extraction_confidence field (0.0-1.0) for each value, and filter outputs where any confidence falls below a threshold.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-135
+  stem: Structured Data Extraction - Ensuring Valid JSON Output Your extraction pipeline occasionally receives responses that don’t parse as valid JSON, causing downstream processing failures. The current implementation prompts Claude to return JSON in the response text and then parses it. What is the most reliable approach to ensure Claude returns valid, schema-compliant structured data?
+  options:
+  - Implement a retry loop that catches JSON parse errors and re-prompts Claude with the error details, asking it to correct the malformed output.
+  - Add explicit formatting instructions to the prompt with JSON examples, emphasizing that Claude must return only valid JSON with no surrounding text.
+  - Use regular expressions to locate and extract JSON from the response text, handling cases where Claude includes explanatory text around the JSON block.
+  - Define a tool with a JSON schema specifying the expected structure, using tool use to constrain Claude’s output to schema-compliant JSON.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-137
+  stem: Claude Code - Debugging Unfamiliar Module with Clear Stack Trace A critical bug is affecting production users. Error logs show exceptions in the OrderProcessing module with a clear stack trace pointing to a specific function. You haven’t worked with this module before. What’s the most effective approach?
+  options:
+  - Use plan mode to analyze the error in context of the module’s design, enumerate potential root causes, and prioritize fixes systematically.
+  - Start with direct execution to gather initial information, then switch to plan mode to design a comprehensive solution before implementing any changes.
+  - Enter plan mode to explore the module’s architecture and dependencies before attempting any fixes.
+  - Use direct execution to examine the stack trace, read the relevant code, and implement a fix once you identify the root cause.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-138
+  stem: 'Claude Code - Following Established Patterns for New Module You’re implementing a new payment processing module that must follow your project’s established patterns for database transactions, error handling, and audit logging. You’ve identified three existing modules that exemplify these patterns: db_utils.py, error_handlers.py, and audit_logger.py. This is a one-off integration task—these patterns are well-documented in your team wiki and don’t need additional project-level documentation. What’s the most effective approach?'
+  options:
+  - Describe the patterns from the three modules in natural language in your prompt, explaining the transaction handling approach, error format, and logging conventions Claude should follow.
+  - Use @ references to include the three modules directly in your prompt, giving Claude concrete code examples of the patterns to follow.
+  - Add documentation of each pattern to your CLAUDE.md file, establishing them as project conventions that Claude will apply automatically.
+  - Ask Claude to explore your codebase to find and understand the transaction, error handling, and logging patterns before generating the new module.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-139
+  stem: 'Claude Code - Restructuring Configuration Mechanisms Your team has three requirements for Claude Code’s behavior in your project: 1. Claude must never modify files in the db/migrations/ directory 2. Claude should prefer your custom logging module over console.log 3. All TypeScript files must be auto-formatted with Prettier after every edit All three are currently written as instructions in your project’s CLAUDE.md. During a complex refactoring session, a developer discovers that Claude edited a migration file, violating requirement #1. How should you restructure these requirements across Claude Code’s configuration mechanisms?'
+  options:
+  - Add !db/migrations/** to permissions.deny in the project settings, keep the logging preference in CLAUDE.md, and add a PostToolUse hook on the Edit tool that runs Prettier on changed TypeScript files.
+  - Rewrite all three requirements in CLAUDE.md using stronger directive language and add few-shot examples that demonstrate Claude refusing to edit migration files and running Prettier after edits.
+  - 'Move all three requirements into .claude/rules/ as path-scoped rules: one targeting db/migrations/** that forbids editing those files, and others targeting **/*.ts for the logging convention and formatting.'
+  - 'Configure hooks for all three: a PreToolUse hook script that blocks Edit calls targeting db/migrations/, a PreToolUse hook script that adds logging convention context before edits, and a PostToolUse hook that runs Prettier after TypeScript edits.'
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-140
+  stem: Claude Code - Simple Conditional Addition Approach You need to add a date validation check ensuring event dates are in the future. This requires adding a conditional statement to one existing function in a single file. What is the most appropriate approach?
+  options:
+  - Enter plan mode to analyze how the validation might impact other parts of the reservation flow.
+  - Enter plan mode first to create a detailed implementation strategy before making the change.
+  - Use direct execution to make the change.
+  - Start with extended thinking mode enabled to ensure thorough reasoning about the validation logic.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-142
+  stem: Claude Code - MCP Server Configuration Scopes Your team is configuring MCP servers in Claude Code. You want to add a shared venue lookup server that all team members should have access to, and you personally want to add an experimental music playlist server that only you are testing. Which configuration approach correctly applies MCP server scopes?
+  options:
+  - Add both servers to your local ~/.claude.json
+  - Add venue server to ~/.claude.json and playlist server to .mcp.json
+  - Add both servers to the project-level .mcp.json file
+  - Add venue server to .mcp.json and playlist server to ~/.claude.json
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-147
+  stem: 'Claude Code - Monorepo CLAUDE.md Standards Organization Your monorepo contains shared coding standards in /docs/standards/: security-rules.md (for services handling user data), testing-patterns.md (for all packages), and api-conventions.md (for API-facing services). Your 15 packages are organized by feature domain (/packages/auth/, /packages/billing/, /packages/notifications/, etc.) without naming conventions indicating which handle user data or expose APIs. Package maintainers are expected to configure their own local development settings, as they understand their package’s domain requirements. Currently, all package CLAUDE.md files duplicate all three standards, applying irrelevant guidance. What’s the most effective approach?'
+  options:
+  - Use @imports in each package’s CLAUDE.md to reference only the specific standard files relevant to that package, based on the maintainer’s domain knowledge.
+  - Create a shared-standards.md that uses @imports to combine all three standards, then have each package’s CLAUDE.md import that combined file.
+  - Put all standards in the root CLAUDE.md with override instructions like “ignore security-rules.md when working in packages that don’t handle user data.”
+  - Create .claude/rules/ files for each standard with YAML frontmatter paths listing every package directory where that standard should apply.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-148
+  stem: Claude Code - Starting Iterative Workflow for Caching Implementation You’re implementing a caching layer for API responses to speed up the /products endpoint. You have a rough idea—Redis with a 5-minute TTL—but you’re new to production caching and aren’t sure what other considerations a robust implementation requires. What’s the most effective way to start your iterative workflow?
+  options:
+  - Write a specification with your known requirements and “TBD” markers for uncertain areas, having Claude propose solutions for each TBD as it implements.
+  - Ask Claude to interview you about the caching requirements before implementing, surfacing considerations like invalidation strategies, cache layers, consistency guarantees, and failure modes.
+  - 'Start with a minimal request: “Add Redis caching to /products with 5-minute TTL.” Add features and fix issues through follow-up prompts as problems surface during testing.'
+  - Use plan mode to analyze the current /products endpoint implementation, then provide your caching requirements once Claude explains how the existing code is structured.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-151
+  stem: Claude Code - Path-Scoped Rules for Infrastructure Repo Your infrastructure-as-code repository includes Terraform modules (/terraform/), Kubernetes manifests (/kubernetes/), and CI/CD pipeline scripts (/pipelines/). Each requires different conventions, but your single root CLAUDE.md has grown to 500+ lines. When developers work on Kubernetes files, Terraform-specific rules load into context unnecessarily, consuming tokens. What is the best approach to reorganize so only relevant guidance loads when editing specific file types?
+  options:
+  - Keep the root CLAUDE.md and use @path/to/import syntax to modularly include tool-specific guidance files from separate documents.
+  - Split content into subdirectory CLAUDE.md files (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md), so Claude loads directory-specific guidance.
+  - Restructure the root CLAUDE.md into clearly labeled sections with headers (e.g., “## Terraform Conventions”), improving organization and readability.
+  - 'Create files in .claude/rules/ with YAML frontmatter path scoping (e.g., paths: ["terraform/**/*"]), loading rules only when editing matching files.'
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-152
+  stem: Agentic Patterns - Addressing Depth Gaps in Research Pipeline Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting “the retrieved sources discuss API authentication but lack details on token refresh patterns”—but under the current strict pipeline, this insight isn’t actionable since search has already completed. What’s the most effective architectural change?
+  options:
+  - Add a research planning agent before the search phase that decomposes topics into specific sub-questions.
+  - Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.
+  - Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.
+  - Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-153
+  stem: Agentic Patterns - Coordinator Not Spawning Subagents The coordinator agent has AgentDefinitions configured for all four specialized subagents, each with appropriate descriptions, prompts, and tool restrictions. During testing, you notice the coordinator correctly reasons about when to delegate—it generates messages like “I’ll ask the web search agent to find sources on this topic”—but no subagent execution ever occurs. The coordinator then proceeds as if the delegation happened and continues with incomplete information. Logs show no errors. What is the most likely cause?
+  options:
+  - The AgentDefinitions are configured correctly, but the coordinator’s system prompt doesn’t explicitly list the available subagent types, preventing the model from knowing they can be invoked.
+  - The coordinator’s max_tokens setting is too low, causing the Task tool invocation to be truncated before the subagent type parameter can be specified.
+  - The coordinator’s allowedTools configuration doesn’t include “Task”, so while it can reason about delegation, it cannot invoke the tool required to spawn subagents.
+  - Subagent context isolation means task descriptions from the coordinator don’t automatically reach subagents; you need to configure explicit context forwarding in ClaudeAgentOptions.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-154
+  stem: 'Agentic Patterns - Improving Subagent Adaptability The coordinator provides detailed step-by-step instructions to the web search subagent, specifying exact search queries, source priorities, and date filters. Production monitoring reveals three issues: (1) the subagent reports “insufficient results” rather than trying alternative approaches when pre-specified searches fail, (2) research quality drops for emerging topics that don’t match expected patterns, and (3) the subagent rarely surfaces valuable tangential sources. What’s the most effective way to improve subagent adaptability?'
+  options:
+  - Specify research goals and quality criteria (coverage breadth, source diversity, recency) rather than procedural steps, letting the subagent determine its search strategy.
+  - Implement a topic classification step where the coordinator categorizes requests as “well-defined” or “exploratory” and uses different instruction styles for each category.
+  - Remove procedural details entirely, delegating with simple goals like “research X thoroughly” and relying on the subagent’s general capabilities.
+  - 'Add explicit fallback directives to the detailed instructions: “If specified searches yield fewer than N results, attempt alternative query formulations before reporting failure.”'
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-155
+  stem: Agentic Patterns - Improving Tool Reliability with Ambiguous Instructions The document analysis agent has a single analyze_document tool that takes a document and a free-text instruction parameter. During evaluation, requests like “extract the key financial metrics” often return narrative summaries, while “summarize the methodology” sometimes returns raw data tables. The synthesis agent reports that 35% of analysis results require re-requests with clarified instructions. What’s the most effective way to improve reliability?
+  options:
+  - Enhance the tool description with detailed examples showing how different instruction phrasings should map to different output formats.
+  - Have the coordinator pre-classify each analysis request before passing instructions to the document analysis agent.
+  - Keep the single tool but add an analysis_type enum parameter requiring explicit selection between extraction, summarization, and verification modes.
+  - Split the generic tool into purpose-specific tools—extract_data_points, summarize_content, verify_claim_against_source—each with defined input/output contracts.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-156
+  stem: Agentic Patterns - State Management for Crashed Multi-Agent Pipeline Your multi-agent research pipeline crashed after processing 12 of 28 documents. The web search agent had identified relevant sources, the document analyzer had partially completed extraction, and the synthesizer had begun pattern identification. You need to resume processing without repeating work or losing fidelity of prior findings. What state management approach best balances information fidelity with context efficiency when restoring agent state?
+  options:
+  - Index all agent outputs in a shared vector store. When resuming, each agent queries the store using semantic search to retrieve relevant prior findings.
+  - Have each agent maintain its own persistent state file and reload it independently at the start of each session.
+  - Persist the coordinator’s conversation log containing all task delegations and responses, providing this to agents when resuming.
+  - Have each agent persist a structured export to a known location. On resume, the coordinator loads the manifest and injects relevant state into agent prompts.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-157
+  stem: Agentic Patterns - Passing Information Between Subagents After the web search and document analysis subagents complete their tasks, the coordinator needs to spawn the synthesis subagent to synthesize the findings. What is the correct approach for providing the synthesis subagent with the information it needs?
+  options:
+  - Pass reference identifiers and configure the subagent with read access to a shared memory store where other subagents deposited their results.
+  - Provide the subagent with tool definitions that allow it to request outputs from other subagents via callbacks.
+  - Include the complete findings from both subagents directly in the synthesis subagent’s prompt.
+  - Spawn the subagent with only a brief task description, relying on automatic context inheritance from the coordinator.
+  correct:
+  - C
+  explanation: ''
+- id: jaysevak-158
+  stem: Agentic Patterns - Improving Research Completeness with Feedback Loop The synthesis agent completes its initial pass but flags that three key research questions remain unanswered because the web search and document analysis agents didn’t find relevant information on those specific subtopics. The coordinator currently proceeds directly to report generation, producing reports with incomplete coverage. What change would most effectively improve research completeness?
+  options:
+  - Have the report generation agent note which research questions couldn’t be answered, so users understand the limitations of the final output.
+  - Give the synthesis agent direct access to web search tools so it can autonomously fill knowledge gaps without returning control to the coordinator.
+  - Increase the initial breadth of queries sent to web search and document analysis to reduce the probability of missing relevant information.
+  - Have the coordinator evaluate synthesis output for gaps, then re-delegate to web search and document analysis with targeted queries before invoking synthesis again.
+  correct:
+  - D
+  explanation: ''
+- id: jaysevak-159
+  stem: Agentic Patterns - Information Flow Between Subagents The web search agent has gathered several relevant sources for a research topic. The document analysis agent now needs to examine these sources. How does information typically flow between these two specialized subagents?
+  options:
+  - The coordinator receives the web search agent’s output and includes relevant findings in the prompt when invoking the document analysis agent.
+  - Both agents access a shared memory store where the web search agent writes findings and the document analysis agent reads them.
+  - The agents communicate through an event-driven message queue, with the document analysis agent subscribing to web search completion events.
+  - The web search agent directly invokes the document analysis agent, passing the discovered sources as parameters.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-160
+  stem: Agentic Patterns - Improving Briefing Quality with Mixed Content Types A user is expanding the research system beyond its single web search agent by adding specialized data sources. They add a financial API agent that returns structured JSON with revenue, margins, and growth rates; a news monitoring agent that returns prose summaries of recent developments; and a patent analysis agent that returns structured lists of technology areas. The synthesis agent combines these into executive briefings. Currently, it converts everything to bullet points, causing financial comparisons to lose tabular clarity and news summaries to lose narrative flow. What change would most improve briefing quality?
+  options:
+  - Update the synthesis agent to render each content type appropriately—financial data as tables, news as prose.
+  - Add a format conversion layer between subagents and synthesis that transforms all outputs to a common intermediate representation.
+  - Standardize all subagent outputs to JSON with fields for claim, evidence, source, and confidence.
+  - Standardize all subagent outputs to prose summaries with inline citations.
+  correct:
+  - A
+  explanation: ''
+- id: jaysevak-165
+  stem: 'Agentic Patterns - Temporal Data Interpretation in Synthesis When researching “renewable energy adoption,” the web search agent returns recent statistics (2024: 35% adoption) while the document analysis agent extracts data from internal reports (2021: 18% adoption). The synthesis agent incorrectly flags these as contradictory sources rather than recognizing the data shows growth over time. What change would best enable the synthesis agent to correctly interpret such temporal differences?'
+  options:
+  - Add a conflict resolution agent that automatically discards older data when newer data exists for the same metric.
+  - Require subagents to include publication or data collection dates in their structured outputs.
+  - Configure the web search agent to only return results from the past 6 months.
+  - Instruct the synthesis agent to always treat the most recent data as authoritative and place older findings in a separate historical appendix.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-166
+  stem: Agentic Patterns - Poor Tool Selection with Shared Tool Access You’ve configured the system so that all four subagents have access to the complete set of 18 tools. During testing, agents frequently call tools outside their specialization—the synthesis agent attempts web searches, and the report generator tries to analyze documents. What is the primary cause of this poor tool selection behavior?
+  options:
+  - The tool definitions consume too much context window space, leaving insufficient room for task content.
+  - Choosing from 18 tools instead of 4-5 relevant ones increases decision complexity beyond reliable selection thresholds.
+  - The agents’ role descriptions in their system prompts conflict with having access to tools outside that role.
+  - The coordinator cannot track which capabilities each subagent has, leading to misrouted tasks.
+  correct:
+  - B
+  explanation: ''
+- id: jaysevak-168
+  stem: Prompt Caching - Cache Misses in Message Batches API Your pipeline reviews approximately 200 database migration scripts daily using the Message Batches API. Each batch request includes a shared 8,000-token system prompt containing migration review guidelines and schema documentation, followed by the individual migration script. You’ve added cache_control breakpoints on the shared system prompt in every request, but monitoring shows cache hit rates of only 32%, with cache misses concentrated on requests processed later in the batch window. Which change will address the root cause of these cache misses without adding sequential processing latency?
+  options:
+  - 'Add pre-warming requests with max_tokens: 0 at the beginning of each batch to seed the cache before the review requests execute.'
+  - Split the 200 requests into 10 sequential batches of 20, submitting each only after the previous completes, to keep requests temporally close enough for cache reuse.
+  - Use the extended 1-hour cache TTL instead of the default 5-minute TTL on your cache breakpoints.
+  - Move the cache_control breakpoints from the system prompt to the individual migration script content to cache similar code patterns across reviews.
+  correct:
+  - C
+  explanation: ''

@@ -1,0 +1,275 @@
+# Generated from ccdv-f/guide.md; not from an external question bank.
+domain: 5
+questions:
+  - id: "g-d5-001"
+    stem: "After moving to a newer model, every request that sets `temperature` and `top_p` returns a 400. What is the cause, and what should the team do?"
+    options:
+      - "The values are slightly out of range, so lowering both by 0.1 will fix the error."
+      - "Newest models reject `temperature`, `top_p`, `top_k`; remove them."
+      - "The 400 is transient, so the calls should be retried with exponential backoff."
+      - "Sampling parameters now require a beta header that the team forgot to send."
+    correct: [B]
+    explanation: "The newest models reject `temperature`, `top_p`, and `top_k` with a 400, and from API version 2026-10-21 every model does. Design tests for variation instead."
+    why_not:
+      A: "The parameters are rejected altogether, not because of their values."
+      C: "A 400 is a request error that retries cannot fix."
+      D: "The guide describes rejection by the model, not a header requirement."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-002"
+    stem: "A request to a recent model sets `thinking: {\"type\": \"enabled\", \"budget_tokens\": 8000}` and is rejected. Which form should the team use?"
+    options:
+      - "Keep the fixed budget but lower it below 4,000 tokens, which is accepted."
+      - "Set `thinking: {\"type\": \"adaptive\"}` and control depth with effort."
+      - "Move the budget into `max_tokens` and remove the `thinking` field."
+      - "Add `temperature` 1 to the request so that thinking is permitted."
+    correct: [B]
+    explanation: "Current models think adaptively, enabled with `thinking: {\"type\": \"adaptive\"}`. The fixed `budget_tokens` form belongs to older models and is rejected by the newest."
+    why_not:
+      A: "The fixed form is rejected whatever the number is."
+      C: "`max_tokens` is an output cap, not a thinking control."
+      D: "Sampling parameters are rejected by the newest models."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-003"
+    stem: "A high-volume route classifies short messages. Responses are accurate but spend more on reasoning than the task needs. Which setting is the main control?"
+    options:
+      - "Set `top_k` to a small number so that fewer candidates are considered."
+      - "Switch on fast mode, which lowers the cost of every token generated."
+      - "Raise `max_tokens` so the model has no reason to cut its reasoning short."
+      - "Set `output_config.effort` to `low` for simple, high-volume routes."
+    correct: [D]
+    explanation: "Effort (`output_config.effort`) is the main control for how much the model reasons and spends. Low effort suits simple and high-volume routes."
+    why_not:
+      A: "The newest models reject `top_k`, and it does not control reasoning."
+      B: "Fast mode raises output speed at premium pricing, not lower cost."
+      C: "A larger cap does not reduce reasoning spend."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-004"
+    stem: "A latency-critical path on a supported model needs faster output tokens, and the team accepts paying more per token. Which option fits?"
+    options:
+      - "Switch to the Message Batches API, which returns the output sooner."
+      - "Move the route to `effort: max`, which speeds up output tokens."
+      - "Disable adaptive thinking on every model, which guarantees faster generation."
+      - "Use fast mode: the same model at higher output speed for premium pricing."
+    correct: [D]
+    explanation: "Fast mode serves the same model at higher output speed for premium pricing, on supported models, for latency-critical paths."
+    why_not:
+      A: "Batches are asynchronous and cost less, and they are not for latency-critical paths."
+      B: "Higher effort increases reasoning and spend rather than speed."
+      C: "Not every model allows thinking to be turned off, and the guide ties speed to fast mode."
+    source: "Chapter 5.1 Generation mechanics"
+
+  - id: "g-d5-005"
+    stem: "A classifier routes 2 million short support messages a day into six fixed categories, and it hits its accuracy target on the lowest tier. Which tier should it stay on?"
+    options:
+      - "Haiku class, because high-volume bounded tasks belong there."
+      - "Opus class, because a larger model always scores higher on everything."
+      - "Sonnet class, because it is the only tier that is allowed in production."
+      - "Opus class, as long as caching is turned on to cover the extra cost."
+    correct: [A]
+    explanation: "High-volume bounded task means Haiku class. Moving up needs evaluation evidence, not a feeling of headroom."
+    why_not:
+      B: "Flagship-everywhere is a named trap."
+      C: "Sonnet is the common default, but the measured workload justified the lower tier."
+      D: "Caching reduces repeated-input cost, but it does not justify a tier the task doesn't need."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-006"
+    stem: "A team is building a voice assistant that must answer within 800 ms, and a more capable model misses this ceiling. How should the team choose a tier?"
+    options:
+      - "Pick the most capable tier and accept slower replies, since quality always wins."
+      - "Ignore the ceiling until the end, then add caching to speed up replies."
+      - "Pick the cheapest tier for every request, whatever the quality results show."
+      - "Treat the latency ceiling as the binding constraint and respect it first."
+    correct: [D]
+    explanation: "Respect the binding constraint a scenario names (a latency ceiling, a budget) before optimizing anything else."
+    why_not:
+      A: "The ceiling is a hard constraint and cannot be traded away."
+      B: "Constraints come first, and caching does not guarantee a latency target."
+      C: "Cost alone is not the constraint; evaluation evidence must still support the tier."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-007"
+    stem: "Traffic is a mix: most requests are easy and a small slice is hard. Running everything on the top tier is expensive. What approach does the guide describe at scale?"
+    options:
+      - "Send everything to the lowest tier and accept the errors on the hard slice."
+      - "Keep one model for everything, because routing adds too much complexity."
+      - "Send a random half of the traffic to each tier and compare the invoices."
+      - "Have the fast tier triage requests and escalate only the hard slice."
+    correct: [D]
+    explanation: "At scale, routing beats one model: the fast tier triages and escalates only the hard slice, backed by evals."
+    why_not:
+      A: "Skipping the hard slice sacrifices quality without evidence."
+      B: "One model is the flagship-everywhere or cheapest-everywhere pattern."
+      C: "Random splitting ignores which requests are actually hard."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-008"
+    stem: "A provider announces a new model and the team wants to adopt it safely. Select TWO release-planning steps from the guide."
+    options:
+      - "Switch the alias on the first day and watch the dashboards for complaints."
+      - "Delete the regression suite, since the new model was tested by its vendor."
+      - "Run the regression suite against the new model before switching."
+      - "Pin the model ID and watch the deprecation schedule for retirements."
+      - "Raise `temperature` so the new model matches the old model's style."
+    correct: [C, D]
+    explanation: "Plan for model change: pin the model ID, keep a regression suite, run it against a new model before switching, and watch the deprecation schedule."
+    why_not:
+      A: "A model change is a release that needs testing before it ships."
+      B: "The regression suite is what catches behavior differences."
+      E: "The newest models reject `temperature`, and it is not a compatibility tool."
+    source: "Chapter 5.2 Tier selection and release planning"
+
+  - id: "g-d5-009"
+    stem: "A team plans to cache a 10,000-token prefix with the default 5-minute cache. How are writes and reads priced relative to the base input rate?"
+    options:
+      - "Writes cost the base rate, and reads cost twice the base rate for the prefix."
+      - "Writes cost 1.25x the base rate; reads cost a tenth of it or less."
+      - "Writes and reads both cost half the base rate, as with batches."
+      - "Writes cost 2x the base rate, and reads are always free."
+    correct: [B]
+    explanation: "Cache reads bill at a tenth of the base input rate or less, depending on the model. Writes cost 1.25x for the default 5-minute cache and 2x for the 1-hour cache."
+    why_not:
+      A: "Reads are cheaper than base rate, not more expensive."
+      C: "The half-price figure belongs to the Message Batches API."
+      D: "2x applies to the 1-hour cache, and reads are discounted rather than free."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-010"
+    stem: "Cache reads are zero. The prompt begins with a timestamp, and the tool definitions are serialized in a different order on each call. Select TWO changes that restore cache hits."
+    options:
+      - "Move volatile content such as the timestamp after the stable prefix."
+      - "Add more breakpoints so that some part is cached despite the timestamp."
+      - "Put the breakpoint after the per-request question to cover everything."
+      - "Shorten the system prompt below the cacheable minimum length."
+      - "Keep tool definitions in a stable order with deterministic serialization."
+    correct: [A, E]
+    explanation: "Caching is a prefix match, so volatile content early invalidates everything after it. Keep the stable parts first and tool definitions deterministic."
+    why_not:
+      B: "More breakpoints cannot rescue a prefix that changes at position zero."
+      C: "A breakpoint after the per-request question makes every prefix unique."
+      D: "Prefixes below the minimum length silently never cache."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-011"
+    stem: "A request places `cache_control` on the last block of the user message, which contains the customer's question. Cache reads are always zero. What is wrong?"
+    options:
+      - "The tools are listed before the system prompt, which is the wrong order."
+      - "The request uses only one breakpoint, but at least four are required."
+      - "The system prompt is too stable, so the cache sees nothing new to store."
+      - "The breakpoint follows per-request content, so every prefix is unique."
+    correct: [D]
+    explanation: "A breakpoint placed after the per-request question makes every prefix unique, a classic cache breaker. Put it at the end of the stable prefix."
+    why_not:
+      A: "The request renders tools, then system, then messages, which is the expected order."
+      B: "Up to four breakpoints are allowed; none are required beyond one."
+      C: "Stability is what makes a prefix cacheable."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-012"
+    stem: "A prompt has rules that never change and a per-customer policy document that changes a few times a day, followed by the user's question. Where should the breakpoints go?"
+    options:
+      - "One breakpoint, after the user's question at the end of the request."
+      - "Both breakpoints before the rules, so that nothing else gets cached."
+      - "One breakpoint after the rules and a second after the policy document."
+      - "No breakpoints, since automatic caching is not available for documents."
+    correct: [C]
+    explanation: "Layered breakpoints put one breakpoint per change cadence: the never-changing rules first, the document that changes a few times a day second, and the volatile question after both."
+    why_not:
+      A: "A breakpoint after the question makes every prefix unique."
+      B: "Breakpoints before the rules would cache nothing useful."
+      D: "Documents can be cached through breakpoints placed by change cadence."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-013"
+    stem: "In a long chat, each turn appends a message, and the team wants every turn to read all earlier turns from cache. Which approach does this?"
+    options:
+      - "A single breakpoint fixed at the end of the system prompt."
+      - "Removing every breakpoint and relying on the 1-hour timer."
+      - "Reordering the tool definitions on each call to refresh the entry."
+      - "A rolling breakpoint that moves forward with the last message."
+    correct: [D]
+    explanation: "A rolling breakpoint moves forward with the last message in a growing conversation, so each turn reads everything before it from cache. Top-level automatic caching does this for you."
+    why_not:
+      A: "A fixed breakpoint caches only the system prompt, not the growing history."
+      B: "Without breakpoints the prefix is not marked for caching."
+      C: "Reordering tools is a classic cache breaker."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-014"
+    stem: "A team believes caching is working, yet costs have not dropped. What does the guide say to check?"
+    options:
+      - "`usage.cache_read_input_tokens`: caching must be verified, not assumed."
+      - "The value of `max_tokens`, since a high cap blocks the cache."
+      - "The number of tools, since more than ten tools disables caching."
+      - "The `stop_reason` of each response, which shows whether a cache hit occurred."
+    correct: [A]
+    explanation: "Verify with `usage.cache_read_input_tokens`, never assume. Also remember that prefixes below a model-dependent minimum silently never cache."
+    why_not:
+      B: "`max_tokens` does not affect the input prefix."
+      C: "The guide gives no tool-count limit for caching."
+      D: "`stop_reason` says why generation ended, not whether the cache was hit."
+    source: "Chapter 5.3 Prompt caching"
+
+  - id: "g-d5-015"
+    stem: "Usage data shows the cost driver is a 6,000-token system prompt, plus tool definitions, sent unchanged on every request. Which lever fits?"
+    options:
+      - "Lower effort, since repeated input is mostly reasoning spend."
+      - "Message Batches, since the content never changes."
+      - "Caching, with breakpoints placed by change cadence."
+      - "Moving every request to the top tier to reduce retries."
+    correct: [C]
+    explanation: "Repeated input such as the same system prompt, tools, and documents calls for caching, with breakpoints placed by change cadence."
+    why_not:
+      A: "Effort affects reasoning and output, not repeated input."
+      B: "Batches fit bulk work nobody waits on and don't address repeated input on interactive traffic."
+      D: "A higher tier raises cost and does not address the repeated prefix."
+    source: "Chapter 5.4 Diagnosing cost"
+
+  - id: "g-d5-016"
+    stem: "Cost is high, and a manager suggests moving straight to a cheaper tier. Select TWO levers that the guide says to try first because they do not change behavior."
+    options:
+      - "Moving all traffic to the lowest tier at once."
+      - "Prompt caching for repeated input."
+      - "Cutting `max_tokens` on every call until costs fall."
+      - "Dropping the regression suite to save evaluation spend."
+      - "Message Batches for work nobody is waiting on."
+    correct: [B, E]
+    explanation: "Downgrading the tier comes last, and only with evaluation evidence, because it changes behavior while caching and batching don't."
+    why_not:
+      A: "A tier downgrade changes behavior and needs evaluation evidence first."
+      C: "Cutting the cap truncates outputs and changes results."
+      D: "Removing the regression suite hides behavior changes."
+    source: "Chapter 5.4 Diagnosing cost"
+
+  - id: "g-d5-017"
+    stem: "A team wants to know how many tokens a large prompt will use before sending it. What does the guide recommend?"
+    options:
+      - "Estimate by dividing the character count by four, then add a margin."
+      - "Use the token counting endpoint rather than estimating."
+      - "Send the request and read the usage afterward, then adjust."
+      - "Count the words and multiply by the model's context window."
+    correct: [B]
+    explanation: "Measure prompts with the token counting endpoint rather than estimating."
+    why_not:
+      A: "The guide asks for measuring and warns against estimating."
+      C: "Sending the request first incurs the cost you wanted to predict."
+      D: "That calculation has no basis in how tokens are counted."
+    source: "Chapter 5.4 Diagnosing cost"
+
+  - id: "g-d5-018"
+    stem: "A team plans to make its tests deterministic by setting `temperature` to 0 on all calls. What is the problem with this plan?"
+    options:
+      - "Temperature 0 makes the model refuse more often than other settings."
+      - "Temperature 0 is only valid on batch requests and fails on realtime calls."
+      - "Output stays non-deterministic, and the newest models reject the parameter anyway."
+      - "Temperature 0 doubles the token cost of each call that uses it."
+    correct: [C]
+    explanation: "Sampling makes output non-deterministic, and on the newest models you cannot dial that away. They reject `temperature`, and from API version 2026-10-21 every model does. Temperature 0 as a determinism plan is a named anti-pattern."
+    why_not:
+      A: "The guide makes no link between temperature and refusals."
+      B: "No such restriction on batch versus realtime exists."
+      D: "Temperature does not affect pricing."
+    source: "Chapter 5.1 Generation mechanics"

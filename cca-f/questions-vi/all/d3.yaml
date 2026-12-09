@@ -1,0 +1,516 @@
+# Domain 3 — Cấu hình & Quy trình làm việc của Claude Code. Nguồn: domains/d3-claude-code-config.md
+domain: 3
+questions:
+  # ---- 3.0 Surfaces ----
+  - id: "d3-001"
+    task: "3.0"
+    scenario: 4
+    stem: "Một lập trình viên muốn Claude Code chạy mỗi đêm trên các log dịch vụ chỉ truy cập được từ máy trạm của cô ấy trong mạng riêng của công ty, rồi lưu bản tóm tắt vào một thư mục trên ổ đĩa của cô. Cơ chế lập lịch nào phù hợp?"
+    options:
+      - "Một cloud scheduled task tạo bằng `/schedule`, tiếp tục chạy ngay cả khi máy của cô đã tắt"
+      - "`/loop` khởi chạy trong một phiên terminal, bỏ trống khoảng thời gian để Claude tự điều chỉnh nhịp"
+      - "Một desktop scheduled task, chạy trên máy của cô với quyền truy cập tệp và công cụ cục bộ"
+      - "Một cloud session khởi chạy bằng `claude --cloud`, để công việc không còn phụ thuộc vào laptop của cô"
+    correct: [C]
+    explanation: "Câu hỏi quyết định là công việc chạy ở đâu. Desktop scheduled task chạy trên chính máy của lập trình viên với quyền truy cập tệp và công cụ cục bộ, đúng thứ mà một công việc cần khi đọc từ mạng riêng và ghi vào hệ thống tệp cục bộ."
+    why_not:
+      A: "Cloud scheduled task (trước đây gọi là routines) chạy trên cloud từ một bản clone mới, đó là điểm mạnh của chúng khi máy đã tắt, nên chúng không thể truy cập các log chỉ tồn tại trong mạng riêng của cô."
+      B: "`/loop` chạy bên trong phiên CLI hiện tại và dành cho việc polling nhanh trong một lần ngồi làm việc, không phải cho công việc chạy hằng đêm."
+    source: "3.0"
+    verified: "2026-11-18"
+  - id: "d3-002"
+    task: "3.0"
+    scenario: 2
+    stem: "Các lập trình viên của một nhóm chia thời gian giữa terminal CLI, tiện ích mở rộng VS Code và ứng dụng desktop. Tech lead định giữ một bản sao riêng của CLAUDE.md, skills và cấu hình MCP server của nhóm cho từng surface. Kiến trúc sư nên khuyên gì?"
+    options:
+      - "Giữ một bản duy nhất trong repo: mọi surface chạy cùng một engine nên áp dụng giống hệt nhau"
+      - "Giữ các bản riêng, vì các tiện ích mở rộng IDE đọc cài đặt của trình soạn thảo thay vì CLAUDE.md"
+      - "Dùng chung CLAUDE.md giữa các surface nhưng đăng ký skills ở từng surface, vì skills được theo dõi theo từng surface"
+      - "Chuyển các quy ước vào CLAUDE.md của managed policy, tệp duy nhất mà mọi surface đều đọc"
+    correct: [A]
+    explanation: "Mọi surface của Claude Code đều kết nối tới cùng một engine, nên các tệp CLAUDE.md, settings, skills và MCP server hoạt động giống nhau trong terminal, các tiện ích mở rộng IDE và ứng dụng desktop. Cấu hình có tính di động, còn các bản sao riêng cho từng surface chỉ lệch dần nhau."
+    why_not:
+      D: "Managed policy là lớp rộng nhất của hệ phân cấp CLAUDE.md, không phải giải pháp cho tính di động; CLAUDE.md và skills của chính repo đã được nạp trên mọi surface."
+    source: "3.0"
+    verified: "2026-11-18"
+  # ---- 3.1 CLAUDE.md hierarchy ----
+  - id: "d3-003"
+    task: "3.1"
+    scenario: 2
+    stem: "`CLAUDE.md` ở thư mục gốc của một repository ghi là dùng named exports. `CLAUDE.local.md` của một lập trình viên trong cùng thư mục, được viết từ vài tháng trước, ghi là dùng default exports. Giờ Claude chuyển qua lại giữa hai kiểu từ tệp này sang tệp khác. Cách sửa đúng là gì?"
+    options:
+      - "Diễn đạt lại quy tắc cục bộ mạnh hơn, vì `CLAUDE.local.md` được đọc sau `CLAUDE.md` và sẽ thắng"
+      - "Chuyển quy tắc cá nhân vào `~/.claude/CLAUDE.md`, tệp được ưu tiên hơn các tệp của project"
+      - "Đánh dấu quy tắc dùng chung là có thể ghi đè để tệp cục bộ cụ thể hơn được ưu tiên"
+      - "Hòa giải hai tệp để chỉ một chỉ dẫn về kiểu export được nạp vào context"
+    correct: [D]
+    explanation: "Các tệp CLAUDE.md được nối lại vào context chứ không ghi đè nhau, nên hai chỉ dẫn mâu thuẫn khiến Claude phải chọn một mỗi lần. Cách sửa là giải quyết xung đột thay vì dựa vào thứ tự ưu tiên."
+    why_not:
+      A: "Được đọc sau chỉ thay đổi vị trí của văn bản trong context; cả hai chỉ dẫn vẫn còn đó, đó chính là lý do Claude chuyển qua lại."
+      B: "CLAUDE.md cấp user là lớp rộng hơn và được nạp trước tệp của project, nên mâu thuẫn vẫn còn trong context."
+    source: "3.1"
+    verified: "2026-11-18"
+  - id: "d3-004"
+    task: "3.1"
+    scenario: 4
+    stem: "Một tech lead đang phân loại các chỉ dẫn cho Claude Code. Phần lớn là quy ước của nhóm mà mọi người phải tuân theo; một chỉ dẫn là cài đặt cá nhân của một lập trình viên, URL của database sandbox riêng của cô, chỉ dùng trong repository này. Hai cách đặt nào là đúng? Chọn hai."
+    options:
+      - "Các quy ước của nhóm trong auto memory của Claude, để Claude giữ chúng luôn cập nhật khi học thêm"
+      - "Các quy ước của nhóm trong `CLAUDE.md` của project, được commit vào git để cả nhóm dùng chung"
+      - "URL sandbox của cô trong `CLAUDE.md` của project, để nó được nạp trong mọi phiên cô bắt đầu ở đó"
+      - "URL sandbox của cô trong `CLAUDE.local.md` ở thư mục gốc repo, được giữ ngoài git bằng `.gitignore`"
+      - "Các quy ước của nhóm trong `~/.claude/CLAUDE.md` của từng lập trình viên, để áp dụng cho mọi project"
+    correct: [B, D]
+    explanation: "`CLAUDE.md` cấp project được commit vào git và chia sẻ với nhóm, đó là nơi các quy ước của nhóm thuộc về. `CLAUDE.local.md` là của cá nhân theo từng project và bị gitignore, phù hợp với một cài đặt mà một lập trình viên dùng trong một repository."
+    why_not:
+      A: "Auto memory nằm cục bộ trên máy và không được quản lý phiên bản, nên không có gì Claude ghi ở đó đến được với đồng đội."
+      E: "CLAUDE.md cấp user mang tính cá nhân và cục bộ: bản của mỗi lập trình viên tự lệch đi, và nó áp dụng cho mọi project của họ thay vì project này."
+    source: "3.1"
+    verified: "2026-11-18"
+
+  - id: "d3-005"
+    task: "3.1"
+    scenario: 2
+    stem: "Một repository không có `CLAUDE.md`; các quy ước nằm trong `AGENTS.md`, dùng chung với các coding agent khác, và Claude Code vẫn tuân theo chúng. Sau khi một lập trình viên thêm `CLAUDE.local.md` với vài tùy chọn cá nhân, Claude ngừng tuân theo các quy ước trong `AGENTS.md` trong các phiên của cô. Điều gì giải thích việc này?"
+    options:
+      - "`AGENTS.md` chỉ được `/init` đọc khi dựng khung một project, không bao giờ được đọc trong các phiên thông thường"
+      - "`CLAUDE.local.md` được tính là đã có một `CLAUDE.md`, nên cơ chế dự phòng `AGENTS.md` không còn áp dụng"
+      - "`CLAUDE.local.md` được nạp sau cùng trong thư mục của nó và ghi đè mọi tệp chỉ dẫn được đọc trước đó"
+      - "Thêm một tệp chỉ dẫn cá nhân chuyển cài đặt Project instructions sang `managed-only`"
+    correct: [B]
+    explanation: "Claude Code chỉ đọc `AGENTS.md` như một phương án dự phòng khi project không có `CLAUDE.md`, và một `CLAUDE.md`, `.claude/CLAUDE.md` hoặc `CLAUDE.local.md` trong thư mục làm việc hoặc cao hơn được tính là đã có. Import `@AGENTS.md` từ `CLAUDE.md` của project giữ một nguồn sự thật duy nhất và tránh được cái bẫy này."
+    why_not:
+      A: "`/init` có đọc `AGENTS.md` khi dựng khung, nhưng các phiên cũng dự phòng sang nó bất cứ khi nào không có `CLAUDE.md`, đó là lý do Claude đã tuân theo nó cho đến khi tệp cục bộ xuất hiện."
+    source: "3.1"
+    verified: "2026-11-18"
+
+  - id: "d3-006"
+    task: "3.1"
+    scenario: 6
+    stem: "Trong monorepo của một nhóm extraction, `packages/invoices/CLAUDE.md` chứa dòng `@docs/field-rules.md`. Cả `packages/invoices/docs/field-rules.md` và `docs/field-rules.md` ở gốc repo đều tồn tại, và lập trình viên khởi chạy Claude Code từ gốc repo. Import này nạp tệp nào?"
+    options:
+      - "`packages/invoices/docs/field-rules.md`, vì import tương đối được phân giải từ tệp thực hiện import"
+      - "`docs/field-rules.md` ở gốc repo, vì import tương đối được phân giải từ thư mục khởi chạy"
+      - "Cả hai tệp, vì import `@` nạp mọi tệp khớp giữa gốc repo và tệp thực hiện import"
+      - "Không tệp nào, vì import `@` chỉ hoạt động trong `CLAUDE.md` cấp project ở gốc repo"
+    correct: [A]
+    explanation: "Đường dẫn tương đối trong import `@` được phân giải tương đối với tệp chứa import, không phải thư mục mà Claude được khởi chạy, nên `CLAUDE.md` của mỗi package có thể kéo vào tài liệu của chính nó."
+    why_not:
+      B: "Phân giải từ thư mục khởi chạy là cách đoán theo trực giác, nhưng import được phân giải tương đối với tệp chứa chúng."
+    source: "3.1"
+    verified: "2026-11-18"
+
+  - id: "d3-007"
+    task: "3.1"
+    scenario: 4
+    stem: "Trong một monorepo lớn, một `CLAUDE.md` lồng nhau do nhóm mobile sở hữu cứ được nạp vào các phiên của nhóm platform và mâu thuẫn với quy ước của họ. Nhóm platform không thể sửa tệp đó. Họ nên cấu hình gì?"
+    options:
+      - "Bắt đầu mọi phiên với `--bare`, bỏ qua việc khám phá CLAUDE.md cho toàn bộ lần chạy"
+      - "Đặt `omitClaudeMd: true` trong settings của họ để các tệp CLAUDE.md lồng nhau bị bỏ qua"
+      - "Liệt kê đường dẫn của tệp trong cài đặt `claudeMdExcludes`, một danh sách glob các tệp cần bỏ qua"
+      - "Khởi chạy với `--add-dir` trỏ tới các package của họ để các thư mục khác bị bỏ qua"
+    correct: [C]
+    explanation: "`claudeMdExcludes` là danh sách glob các tệp CLAUDE.md cần bỏ qua, được tạo ra đúng cho trường hợp monorepo này, khi tệp lồng nhau của nhóm khác được nạp ở nơi không nên. Nó loại đúng tệp đó trong khi chỉ dẫn của chính nhóm platform vẫn được nạp."
+    why_not:
+      A: "`--bare` bỏ qua mọi auto-discovery, gồm CLAUDE.md, skills, hooks và plugins, nên nó cũng vứt bỏ luôn quy ước của chính nhóm platform."
+      B: "`omitClaudeMd` là frontmatter của subagent, bỏ qua CLAUDE.md cấp user, project và local cho subagent đó; nó không phải bộ lọc cho một tệp lồng nhau."
+    source: "3.1"
+    verified: "2026-11-18"
+
+  # ---- 3.2 Skills ----
+  - id: "d3-008"
+    task: "3.2"
+    scenario: 2
+    stem: "Một nhóm đang viết skill `/db-migrate`. Nó chỉ được chạy khi lập trình viên gõ `/db-migrate`, không bao giờ vì Claude thấy migration có vẻ hữu ích, và output dài, nhiễu của nó nên nằm ngoài cuộc hội thoại chính. Hai thiết lập frontmatter nào đạt được điều này? Chọn hai."
+    options:
+      - "`disable-model-invocation: true`"
+      - "`user-invocable: false`"
+      - "`context: fork`"
+      - "`allowed-tools: Bash(npm run migrate *)`"
+      - "`paths: [\"db/migrations/**\"]`"
+    correct: [A, C]
+    explanation: "Với `disable-model-invocation: true`, chỉ người dùng mới gọi được skill qua `/name`, nên Claude không thể tự kích hoạt nó. `context: fork` chạy skill trong một subagent tách biệt, giúp các thao tác nhiễu không làm bẩn context chính."
+    why_not:
+      B: "`user-invocable: false` làm ngược lại: nó ẩn skill khỏi menu `/` trong khi Claude vẫn có thể gọi nó."
+      D: "`allowed-tools` phê duyệt trước các công cụ cho lượt gọi skill; nó không ngăn Claude kích hoạt skill cũng không cô lập output của skill."
+    source: "3.2"
+    verified: "2026-11-18"
+
+  - id: "d3-009"
+    task: "3.2"
+    scenario: 4
+    stem: "Giữa phiên, một lập trình viên gọi skill `/release-notes` của nhóm, phát hiện lỗi trong chỉ dẫn của nó và sửa `SKILL.md` trên đĩa. Trong vài lượt tiếp theo, Claude vẫn làm theo chỉ dẫn cũ. Điều gì giải thích việc này?"
+    options:
+      - "Skill của một plugin cùng tên có thứ hạng cao hơn skill của project mà cô đã sửa trên đĩa"
+      - "Nội dung skill được dựng vào system prompt khi khởi động, nên các chỉnh sửa phải chờ phiên mới"
+      - "Các chỉnh sửa skill bị bỏ qua cho đến khi `/skill-doctor` lập chỉ mục lại thư mục skills của project"
+      - "Nội dung skill đã render chỉ vào cuộc hội thoại một lần khi được gọi; tệp không được đọc lại"
+    correct: [D]
+    explanation: "Khi một skill được gọi, nội dung đã render của nó vào cuộc hội thoại như một tin nhắn duy nhất và ở lại đó; Claude Code không đọc lại tệp ở các lượt sau. Đó cũng là lý do nội dung skill nên được viết như các chỉ dẫn thường trực thay vì các bước dùng một lần."
+    why_not:
+      B: "Nội dung của skill không được nạp khi khởi động; nó vào cuộc hội thoại như một tin nhắn vào lúc skill được gọi."
+      A: "Skill của plugin được đặt namespace dạng `plugin-name:skill-name`, nên skill plugin cùng tên được nạp song song với skill của project thay vì che khuất nó."
+    source: "3.2"
+    verified: "2026-11-18"
+
+  - id: "d3-010"
+    task: "3.2"
+    scenario: 2
+    stem: "Tệp `.claude/skills/release/SKILL.md` của một project vừa có thêm một bước changelog bắt buộc, và phần lớn nhóm đã thấy nó. `/release` của một lập trình viên vẫn bỏ qua bước này, kể cả trong phiên mới trên commit mới nhất. Nguyên nhân khả dĩ nhất là gì?"
+    options:
+      - "Bản clone của cô vẫn còn tệp legacy `.claude/commands/release.md`, có thứ hạng cao hơn skill cùng tên"
+      - "Cô có một skill cá nhân tại `~/.claude/skills/release/`, và skill cá nhân có thứ hạng cao hơn skill của project"
+      - "Một plugin đang bật cung cấp skill `release` riêng, và skill plugin có thứ hạng cao hơn skill của project"
+      - "Skill của project chỉ được nạp sau khi `/init` đã chạy một lần trên máy của từng lập trình viên"
+    correct: [B]
+    explanation: "Khi skill enterprise, cá nhân và project trùng tên, thứ tự là Enterprise > Personal > Project, và vị trí có ưu tiên cao hơn sẽ thắng. Một skill `release` cá nhân trong thư mục home của cô che khuất skill project đã cập nhật, chỉ riêng trên máy cô."
+    why_not:
+      A: "Khi một skill và một command legacy trùng tên, skill thắng, nên một tệp command cũ không thể che mất bản cập nhật."
+      C: "Skill của plugin được đặt namespace dạng `plugin-name:skill-name`, nên skill plugin cùng tên được nạp song song với skill của project thay vì có thứ hạng cao hơn nó."
+    source: "3.2"
+    verified: "2026-11-18"
+
+  - id: "d3-011"
+    task: "3.2"
+    scenario: 2
+    stem: "Một nhóm muốn Claude Code chạy công thức build-và-smoke-test của riêng họ ngay trước mỗi commit mà Claude thực hiện, mà không cần viết hook. Thiết lập nào đạt được điều này?"
+    options:
+      - "Dựa vào skill `/verify` đi kèm, tự động chạy trước mọi commit mà Claude thực hiện"
+      - "Thêm một skill `verify` với `disable-model-invocation: true` để chỉ luồng commit mới chạy được nó"
+      - "Thêm một skill project tên `verify` mà Claude có thể gọi, chứa công thức của nhóm"
+      - "Xuất bản công thức dưới dạng skill plugin tên `verify` để mọi repo có cùng một bước kiểm tra commit"
+    correct: [C]
+    explanation: "Khi một phiên bắt đầu với một skill project, cá nhân hoặc enterprise tên `verify` (hoặc `simplify`) mà Claude có thể gọi, chỉ dẫn commit của Claude Code bảo Claude chạy nó ngay trước mỗi commit. Đó là câu trả lời ở cấp skill cho việc kiểm tra công việc trước mỗi commit mà không cần hook."
+    why_not:
+      A: "`/verify` đi kèm chỉ chạy khi được gọi; các skill đi kèm và skill plugin không kích hoạt chỉ dẫn trước commit."
+      B: "`disable-model-invocation: true` ngăn Claude gọi skill hoàn toàn, mà hành vi trước commit cần một skill Claude có thể gọi."
+    source: "3.2"
+    verified: "2026-11-18"
+
+  - id: "d3-012"
+    task: "3.2"
+    scenario: 1
+    stem: "Một nhóm xây dựng customer support resolution agent dùng Claude Code hằng ngày. Một platform engineer đề xuất một cơ chế cho từng yêu cầu của nhóm. Hai đề xuất nào ghép đúng yêu cầu với cơ chế? Chọn hai."
+    options:
+      - "Lập trình viên cứ dán đi dán lại cùng một checklist chính sách hoàn tiền vào prompt → viết một MCP server"
+      - "Claude cần truy vấn hệ thống ticket nội bộ trong các phiên → viết một skill"
+      - "Mọi `git push` lên nhánh release phải bị chặn bởi một script → thêm một settings hook"
+      - "Claude nên tuân theo quy ước escalation của nhóm trong các handler mới → xây dựng một mod"
+      - "Lập trình viên muốn một khung bên cạnh chat hiển thị độ sâu hàng đợi ticket theo thời gian thực → xây dựng một mod"
+    correct: [C, E]
+    explanation: "Settings hook là lựa chọn khi bạn muốn chặn, cho phép hoặc ghi log một sự kiện bằng script, còn mod là lựa chọn khi bạn cần một khung, một lệnh tùy chỉnh hoặc viết lại một sự kiện. Checklist được dán lại cần một skill và hệ thống ticket cần một MCP server."
+    why_not:
+      A: "Các chỉ dẫn cứ bị dán đi dán lại là trường hợp điển hình của skill; một MCP server cung cấp cho Claude công cụ để truy cập hệ thống bên ngoài."
+      B: "Skill thay đổi những gì Claude biết và làm, nhưng truy cập một hệ thống bên ngoài như dịch vụ ticket cần một MCP server."
+    source: "3.2"
+    verified: "2026-11-18"
+
+  - id: "d3-013"
+    task: "3.2"
+    scenario: 4
+    stem: "Một nhóm platform duy trì các skills, hai subagents và vài hooks mã hóa quy ước của họ. Họ muốn triển khai chúng tới hàng chục repository và bắt các hồi quy trong skills trước mỗi lần phát hành. Cách tốt nhất là gì?"
+    options:
+      - "Đóng gói thành một plugin, bật theo từng repo và kiểm thử skills của nó bằng `claude plugin eval`"
+      - "Sao chép thư mục `.claude/` vào từng repository và diff các bản sao trong CI để bắt sự lệch"
+      - "Đưa trực tiếp các quy ước vào CLAUDE.md của managed policy để mọi phiên đều đọc chúng"
+      - "Bọc các quy ước trong một MCP server mà mọi repository đăng ký trong `.mcp.json` của mình"
+    correct: [A]
+    explanation: "Plugin là gói có thể phân phối cho skills, subagents, hooks và MCP servers, được cài từ marketplace và bật theo từng project. Plugin cũng là đơn vị mà `claude plugin eval` kiểm thử, nên gói phát hành các quy ước cũng mang theo bộ kiểm thử hồi quy của chúng."
+    why_not:
+      B: "Các thư mục được sao chép cho mỗi repo một bản riêng để lệch dần, và diff các bản sao chỉ cho thấy tệp khớp nhau, không cho thấy skills vẫn hoạt động đúng."
+      D: "MCP server cung cấp cho Claude công cụ để truy cập hệ thống bên ngoài; nó không thể chứa skills, subagents hay hooks."
+    source: "3.2"
+    verified: "2026-11-18"
+
+  # ---- 3.1 (cont.) Auto memory ----
+  - id: "d3-014"
+    task: "3.1"
+    scenario: 4
+    stem: "Một lập trình viên đã dùng auto memory của Claude Code trên một repository trong nhiều tháng, và `MEMORY.md` của nó giờ dài 600 dòng ghi chú chi tiết. Claude vẫn áp dụng các ghi chú cũ gần đầu tệp nhưng hành xử như chưa từng thấy những ghi chú thêm gần đây ở cuối. Cần thay đổi gì?"
+    options:
+      - "Viết lại các ghi chú thành ít dòng hơn nhưng dài hơn để tất cả vừa trong giới hạn 200 dòng"
+      - "Đặt `autoMemoryDirectory` sang một thư mục mới để Claude nạp toàn bộ tệp từ đó"
+      - "Rải các ghi chú qua các worktree của repo, vì mỗi worktree nạp memory riêng của nó"
+      - "Giữ `MEMORY.md` là một chỉ mục ngắn và chuyển phần chi tiết vào các tệp chủ đề được nạp theo yêu cầu"
+    correct: [D]
+    explanation: "Chỉ 200 dòng đầu hoặc 25 KB đầu của `MEMORY.md`, tùy mốc nào đến trước, được nạp khi bắt đầu phiên, nên các ghi chú vượt quá điểm đó không bao giờ đến được Claude. Các tệp chủ đề bên cạnh được nạp theo yêu cầu và giới hạn chỉ áp dụng cho chính `MEMORY.md`, đó là lý do bố cục hiện tại giữ `MEMORY.md` là chỉ mục mỗi memory một dòng."
+    why_not:
+      A: "Giới hạn nạp là 200 dòng hoặc 25 KB, tùy mốc nào đến trước, nên nhồi ghi chú vào các dòng dài hơn chỉ khiến bạn đụng giới hạn kích thước."
+      C: "Mọi worktree của cùng một git repository dùng chung một thư mục memory, nên không có bản sao theo từng worktree để rải ghi chú ra."
+    source: "3.1"
+    verified: "2026-11-18"
+
+  # ---- 3.3 Path-specific rules ----
+  - id: "d3-015"
+    task: "3.3"
+    scenario: 1
+    stem: "Một nhóm xây dựng support resolution agent đã thêm `.claude/rules/refunds.md` với `paths: [\"src/refunds/**\"]` trong frontmatter. Một lập trình viên bắt đầu phiên, hỏi Claude về README của project và nhận thấy các quy tắc hoàn tiền không nằm trong context. Chuyện gì đang xảy ra?"
+    options:
+      - "Các rule có phạm vi theo đường dẫn chỉ được nạp khi phiên được khởi chạy từ bên trong `src/refunds/`"
+      - "Không có gì sai; nó được nạp khi Claude đọc, ghi hoặc chỉnh sửa một tệp trong `src/refunds/`"
+      - "Các tệp trong `.claude/rules/` chỉ được nạp khi `CLAUDE.md` gốc import chúng bằng một dòng `@`"
+      - "Rule cần đặt `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` trước khi có thể được nạp"
+    correct: [B]
+    explanation: "Các rule có frontmatter `paths` được nạp có điều kiện: chúng vào context khi Claude đọc, ghi hoặc chỉnh sửa một tệp khớp. Một phiên chưa đụng tới `src/refunds/` thì đúng là không có chúng."
+    why_not:
+      A: "Thư mục khởi chạy không quan trọng; việc nạp được kích hoạt bởi việc Claude làm việc trên một tệp khớp."
+      D: "Biến đó làm Claude nạp CLAUDE.md và rules từ các thư mục thêm bằng `--add-dir`; nó không liên quan tới các rule có phạm vi theo đường dẫn bên trong project."
+    source: "3.3"
+    verified: "2026-11-18"
+
+  - id: "d3-016"
+    task: "3.3"
+    scenario: 6
+    stem: "Tệp `.claude/rules/schemas.md` của một nhóm extraction có frontmatter `paths: [\"schemas/*.schema.json\"]`. Claude tuân theo các quy ước của nó khi chỉnh sửa `schemas/invoice.schema.json`, nhưng không tuân theo trong `schemas/vendors/acme/invoice.schema.json` hay `packages/receipts/schemas/receipt.schema.json`. Các quy ước nên được nạp bất cứ khi nào Claude làm việc trên bất kỳ tệp schema nào, và chỉ khi đó. Thay đổi nào khắc phục việc này?"
+    options:
+      - "Mở rộng pattern thành `schemas/**/*.schema.json` để các thư mục vendor lồng nhau cũng khớp"
+      - "Bỏ frontmatter `paths` để rule được nạp ở đầu mọi phiên"
+      - "Đổi pattern thành `**/*.schema.json`, khớp các tệp schema ở mọi độ sâu"
+      - "Liệt kê từng thư mục mà rule không được nạp như một pattern `paths` bổ sung riêng"
+    correct: [C]
+    explanation: "Các pattern tương đối với thư mục gốc của rule, ở đây là gốc project, và một pattern có thư mục trong đó, như `schemas/*.schema.json`, chỉ khớp các tệp nằm trực tiếp trong thư mục đó, không khớp trong thư mục con. `**/*.schema.json` khớp các tệp schema ở bất kỳ đâu dưới thư mục gốc, nên rule được nạp cho tất cả chúng mà vẫn chỉ khi Claude làm việc trên một tệp như vậy."
+    why_not:
+      A: "`schemas/**/*.schema.json` chạm tới các thư mục vendor lồng nhau nhưng vẫn bỏ sót các tệp schema nằm ngoài `schemas/`, như tệp dưới `packages/receipts/`."
+      B: "Không có frontmatter `paths`, rule được nạp vô điều kiện khi bắt đầu phiên, nên nó sẽ nằm trong context ngay cả khi Claude không bao giờ đụng tới tệp schema."
+      D: "Thêm một pattern cho mỗi thư mục chỉ bao phủ bố cục hiện tại; thư mục schema tiếp theo lại bỏ sót rule, trong khi `**/*.schema.json` khớp tất cả."
+    source: "3.3"
+    verified: "2026-11-18"
+
+  # ---- 3.4 Plan mode vs direct execution ----
+  - id: "d3-017"
+    task: "3.4"
+    scenario: 2
+    stem: "Một lập trình viên có năm tác vụ xếp hàng cho Claude Code chiều nay. Hai tác vụ nào nên bắt đầu ở plan mode thay vì thực thi trực tiếp? Chọn hai."
+    options:
+      - "Chuyển lưu trữ session sang Redis xuyên suốt auth middleware và hàng chục route handler"
+      - "Sửa lỗi off-by-one trong `paginate()` mà stack trace của test thất bại chỉ tới"
+      - "Thêm trường `archivedAt` vào model `Project`, đúng như ticket mô tả"
+      - "Sửa một từ sai chính tả trong một thông báo lỗi mà endpoint đăng nhập trả về cho người dùng"
+      - "\"Làm cho tìm kiếm có cảm giác nhanh hơn\" — chưa ai profile nó, và chưa có mục tiêu nào được thống nhất"
+    correct: [A, E]
+    explanation: "Plan mode phù hợp với các thay đổi nhiều tệp có nhiều cách tiếp cận hợp lệ, và các yêu cầu chưa rõ cần điều tra trước. Một bản sửa một tệp có stack trace, một trường được chỉ định rõ và một lỗi chính tả đều là các tác vụ nhỏ, khép kín dành cho thực thi trực tiếp."
+    why_not:
+      C: "Thêm một trường vào model nghe có vẻ mang tính cấu trúc, nhưng chỉ dẫn rõ ràng và phạm vi hiển nhiên, nên nó thuộc về thực thi trực tiếp."
+    source: "3.4"
+    verified: "2026-11-18"
+
+  - id: "d3-018"
+    task: "3.4"
+    scenario: 5
+    stem: "Một job CI chạy Claude Code headless trên mọi pull request. Nó chỉ được chạy các công cụ mà nhóm đã phê duyệt trước, và mọi lệnh gọi khác phải bị từ chối thay vì chờ một sự phê duyệt mà không ai có thể đưa ra. Permission mode nào phù hợp?"
+    options:
+      - "`dontAsk`, kết hợp với một danh sách `--allowedTools` chính xác"
+      - "`bypassPermissions`, giới hạn trong container CI dùng một lần"
+      - "`auto`, để một classifier xem xét từng lệnh gọi công cụ"
+      - "`acceptEdits`, để việc chỉnh sửa tệp không bao giờ cần phê duyệt"
+    correct: [A]
+    explanation: "Ở chế độ `dontAsk`, chỉ việc đọc tệp trong các thư mục làm việc và các công cụ được phê duyệt trước mới chạy, còn mọi thứ cần hỏi đều bị từ chối. Đó là chế độ cho CI khóa chặt với danh sách `--allowedTools` chính xác."
+    why_not:
+      B: "`bypassPermissions` chạy mọi lệnh gọi mà không hỏi, nên các công cụ nhóm chưa từng phê duyệt cũng sẽ chạy; container dùng một lần giới hạn thiệt hại nhưng không từ chối gì cả."
+      C: "`auto` để một classifier quyết định cho từng công cụ có nên hỏi hay không, đó là một phán đoán chứ không phải một danh sách cố định các công cụ đã duyệt."
+    source: "3.4"
+    verified: "2026-11-18"
+
+  - id: "d3-019"
+    task: "3.4"
+    scenario: 4
+    stem: "`CLAUDE.md` của một repository bảo bỏ qua thư mục `vendor/` được sinh tự động. Khi Claude Code giao một tìm kiếm codebase cho subagent Explore tích hợp sẵn, bản tóm tắt nó trả về đầy các kết quả khớp từ `vendor/`. Cách sửa tốt nhất là gì?"
+    options:
+      - "Giao cho một subagent tùy chỉnh có `omitClaudeMd: true` để tìm kiếm chạy với context nhẹ hơn"
+      - "Chuyển quy tắc vào `CLAUDE.local.md`, tệp mà mọi subagent đều nạp kể cả khi CLAUDE.md bị bỏ qua"
+      - "Tăng `bashOutputMaxChars` để Explore trả về mọi kết quả khớp và phiên chính lọc chúng"
+      - "Nêu lại việc loại trừ `vendor/` trong prompt giao việc, vì Explore khởi động mà không có CLAUDE.md"
+    correct: [D]
+    explanation: "Các subagent Explore và Plan tích hợp sẵn khởi động mà không có các tệp CLAUDE.md và ảnh chụp git status của bạn, nên một quy tắc chỉ viết trong CLAUDE.md không bao giờ đến được chúng. Một quy tắc mà tìm kiếm phải tuân theo, như bỏ qua `vendor/`, phải được nêu lại trong prompt Claude đưa cho subagent khi giao việc."
+    why_not:
+      A: "`omitClaudeMd: true` khiến một subagent tùy chỉnh cũng bỏ qua CLAUDE.md, nên nó sẽ bỏ sót quy tắc đúng như cách Explore làm."
+      B: "`CLAUDE.local.md` thuộc cùng hệ phân cấp CLAUDE.md mà Explore bỏ qua, nên chuyển quy tắc vào đó không đưa nó tới subagent."
+    source: "3.4"
+    verified: "2026-11-18"
+
+  - id: "d3-020"
+    task: "3.4"
+    scenario: 5
+    stem: "Một job CI hằng đêm chạy Claude Code với `bypassPermissions` bên trong một container dùng một lần. Nó giao việc kiểm tra schema cho một subagent tùy chỉnh `schema-inspector` có frontmatter đặt `permissionMode: plan`, vậy mà subagent vẫn chạy một migration qua Bash. Tại sao?"
+    options:
+      - "`permissionMode` trong frontmatter chỉ áp dụng khi subagent được @-mention theo tên"
+      - "Permission mode truyền xuống: nó thừa hưởng `bypassPermissions` và không thể ghi đè"
+      - "Plan mode chỉ áp dụng cho phiên chính; các subagent luôn chạy ở chế độ `default`"
+      - "Các subagent tùy chỉnh bỏ qua frontmatter của chúng trừ khi phiên bắt đầu với `--agent`"
+    correct: [B]
+    explanation: "Permission mode truyền xuống: khi phiên cha chạy `bypassPermissions`, `acceptEdits` hoặc `auto`, subagent thừa hưởng chế độ đó và không thể ghi đè. Một dòng `permissionMode: plan` không bảo vệ được gì khi phiên cha bỏ qua các quyền."
+    why_not:
+      A: "Một @-mention đảm bảo một agent cụ thể sẽ chạy; nó không thay đổi permission mode nào được áp dụng."
+    source: "3.4"
+    verified: "2026-11-18"
+
+  - id: "d3-021"
+    task: "3.4"
+    scenario: 3
+    stem: "Một nhóm xây dựng hệ thống nghiên cứu multi-agent dùng Claude Code để chạy lại một cuộc kiểm toán chất lượng nguồn trên 250 bộ tài liệu mỗi quý. Họ muốn bản thân việc điều phối có thể review và chạy lại được thay vì nằm trong bộ nhớ của một agent điều phối. Cơ chế nào phù hợp?"
+    options:
+      - "Các subagent do phiên chính sinh ra, với Claude chọn lô tiếp theo theo từng lượt"
+      - "Một agent team, với một phiên lead giám sát các phiên ngang hàng qua một danh sách tác vụ dùng chung"
+      - "Một dynamic workflow: một script do Claude viết mà runtime thực thi ở chế độ nền"
+      - "Một phiên dài chạy `/loop` trên các bộ tài liệu cho đến khi mọi cuộc kiểm toán hoàn tất"
+    correct: [C]
+    explanation: "Trong dynamic workflow, script quyết định cái gì chạy tiếp theo, mở rộng tới hàng chục hay hàng trăm agent mỗi lần chạy và có thể được tiếp tục. Mã hóa việc điều phối biến kế hoạch thành một script có thể review và chạy lại thay vì bộ nhớ của một coordinator."
+    why_not:
+      B: "Trong một agent team, lead agent quyết định cái gì chạy tiếp theo, nên kế hoạch vẫn nằm trong một agent điều phối thay vì trong một script mà ai đó có thể review."
+    source: "3.4"
+    verified: "2026-11-18"
+
+  - id: "d3-022"
+    task: "3.4"
+    scenario: 3
+    stem: "Trong khi xây dựng bộ kiểm tra trích dẫn của một hệ thống nghiên cứu, một lập trình viên bảo Claude Code ghi nhớ 'chỉ dùng nguồn đã qua bình duyệt, không dùng preprint', và Claude lưu quy tắc vào auto memory của nó. Phiên chính tuân theo quy tắc, nhưng subagent tùy chỉnh `citation-auditor` mà Claude giao việc cho vẫn chấp nhận preprint. Nguyên nhân là gì?"
+    options:
+      - "Subagent không nạp auto memory của phiên chính; một quy tắc chúng cần thì thuộc về CLAUDE.md"
+      - "`model` của nó được đặt là một model nhỏ hơn, không thể giữ quy tắc cùng với các bài báo nó kiểm tra"
+      - "Auto memory chỉ đến subagent sau khi phiên kết thúc và `MEMORY.md` được lập chỉ mục lại"
+      - "Nó đã nạp quy tắc, nhưng subagent xếp prompt giao việc cao hơn mọi thứ trong memory"
+    correct: [A]
+    explanation: "Một subagent tùy chỉnh khởi động với system prompt riêng, prompt giao việc, hệ phân cấp CLAUDE.md, một ảnh chụp git status và các skill được nạp sẵn, nhưng không có auto memory của phiên chính. Chuyển quy tắc vào `CLAUDE.md` của project, hoặc nêu lại nó trong prompt giao việc, đặt nó vào nơi subagent có thể thấy."
+    why_not:
+      C: "Auto memory không bao giờ chảy tới subagent; một subagent chỉ giữ memory riêng của nó thông qua trường `memory`."
+    source: "3.4"
+    verified: "2026-11-18"
+
+  # ---- 3.5 Iterative refinement ----
+  - id: "d3-023"
+    task: "3.5"
+    scenario: 1
+    stem: "Một lập trình viên trong nhóm support-agent muốn Claude Code thêm chức năng hủy đơn hàng vào các công cụ của agent. Cô chưa quyết định những trạng thái đơn hàng nào có thể bị hủy, có cho phép hủy một phần hay không, và khi nào một con người phải phê duyệt. Cách tốt nhất để bắt đầu là gì?"
+    options:
+      - "Để Claude chọn các mặc định hợp lý, xây dựng tính năng, rồi sửa diff của nó khi review"
+      - "Cho Claude xây hai phiên bản thay thế để nhóm so sánh và chọn một"
+      - "Đưa cho Claude hai hoặc ba yêu cầu hủy mẫu cùng kết quả mà mỗi yêu cầu nên nhận"
+      - "Yêu cầu Claude phỏng vấn cô về các lựa chọn còn bỏ ngỏ trước, rồi xây dựng từ các câu trả lời"
+    correct: [D]
+    explanation: "Khi người yêu cầu chưa chốt được điều mình muốn, mẫu phỏng vấn để Claude đặt câu hỏi làm rõ trước khi triển khai, đi qua các lựa chọn còn bỏ ngỏ cho đến khi các câu trả lời hợp lại thành một spec. Xây trước sẽ khiến Claude phải đoán các quyết định mà chỉ nhóm mới đưa ra được."
+    why_not:
+      A: "Các mặc định do Claude chọn là đoán các quy tắc nghiệp vụ mà nhóm chưa đặt ra; chốt chúng từ đầu tốn vài câu hỏi thay vì một lần làm lại."
+      C: "Ví dụ sửa output không nhất quán khi mục tiêu đã biết; ở đây bản thân mục tiêu chưa được quyết định, nên chưa có gì để ví dụ thể hiện."
+    source: "3.5"
+    verified: "2026-11-18"
+
+  - id: "d3-024"
+    task: "3.5"
+    scenario: 2
+    stem: "Claude Code đang triển khai một date-range parser với nhiều edge case. Mỗi phiên bản trông hợp lý khi review, vậy mà lỗi cứ xuất hiện sau đó ở staging. Kỹ thuật lặp nào siết chặt vòng phản hồi tốt nhất?"
+    options:
+      - "Yêu cầu Claude, trong cùng phiên, review parser của nó và liệt kê các edge case đã bỏ sót"
+      - "Viết trước các test edge case, chạy chúng và chia sẻ từng lỗi với Claude cho đến khi xanh"
+      - "Chuyển sang plan mode để Claude thiết kế toàn bộ parser trước khi viết thêm code"
+      - "Mô tả mọi edge case trong một đặc tả văn xuôi dài hơn và yêu cầu viết lại cẩn thận"
+    correct: [B]
+    explanation: "Lặp theo TDD viết test trước và đưa các lỗi cụ thể quay lại cho Claude, lặp lại cho đến khi bộ test xanh. Các test thất bại cho phản hồi chính xác, kiểm chứng được, trong khi một bản review trông hợp lý thì không."
+    why_not:
+      A: "Tự review trong cùng phiên là một anti-pattern đã biết: phiên đã viết code vẫn giữ context suy luận của nó và ít có khả năng nghi ngờ các quyết định của chính mình."
+    source: "3.5"
+    verified: "2026-11-18"
+
+  - id: "d3-025"
+    task: "3.5"
+    scenario: 1
+    stem: "Một nhóm xây dựng support resolution agent nhờ Claude Code sửa ba vấn đề: công cụ hoàn tiền không kiểm tra ngày mua so với thời hạn hoàn tiền; cùng công cụ đó trả về success rỗng khi bước kiểm tra ném lỗi; và một template FAQ không liên quan có liên kết hỏng. Hai phương án nào mô tả đúng cách sắp xếp thứ tự công việc? Chọn hai."
+    options:
+      - "Sửa cả ba trong một tin nhắn để Claude thấy toàn cảnh cùng lúc"
+      - "Sửa bước kiểm tra thời hạn và lỗi success rỗng cùng nhau, trong một tin nhắn"
+      - "Sửa liên kết FAQ như một thay đổi riêng biệt, trước hoặc sau công việc hoàn tiền"
+      - "Sửa bước kiểm tra thời hạn và lỗi success rỗng trong các phiên riêng để giữ diff nhỏ"
+      - "Sửa cả ba, rồi để Claude review công việc của chính nó trong cùng phiên"
+    correct: [B, C]
+    explanation: "Các vấn đề tương tác với nhau thuộc về cùng một tin nhắn vì các bản sửa của chúng có thể xung đột, và cả hai lỗi hoàn tiền đều nằm trong cùng một bước kiểm tra. Các vấn đề độc lập được sửa tuần tự để mỗi thay đổi sạch và dễ review."
+    why_not:
+      D: "Tách các bản sửa có tương tác có nguy cơ khiến thay đổi này xung đột với thay đổi kia; các vấn đề tương tác được xử lý cùng nhau."
+      A: "Gộp một bản sửa độc lập với công việc không liên quan khiến thay đổi khó review hơn; các vấn đề độc lập đi từng cái một."
+    source: "3.5"
+    verified: "2026-11-18"
+
+  # ---- 3.6 CI/CD integration ----
+  - id: "d3-026"
+    task: "3.6"
+    scenario: 5
+    stem: "Một bước CI chạy Claude Code để review từng pull request, và một bước sau biến các phát hiện thành chú thích PR. Parser cứ hỏng vì cách diễn đạt và bố cục của bản review thay đổi giữa các lần chạy. Thay đổi nào làm output đáng tin cậy?"
+    options:
+      - "Thêm 'Chỉ trả lời bằng JSON hợp lệ' vào prompt và loại bỏ mọi văn bản bao quanh đối tượng JSON"
+      - "Thêm `--include-partial-messages` để parser có thể theo dõi bản review khi nó đang được sinh ra"
+      - "Dùng `--output-format json` với `--json-schema` mô tả các phát hiện mà parser mong đợi"
+      - "Chuyển sang `--output-format stream-json` và lấy tin nhắn cuối cùng ra từ luồng sự kiện"
+    correct: [C]
+    explanation: "`--output-format json` cho output máy có thể parse, và `--json-schema` xác thực output cuối cùng theo một JSON Schema ở print mode, nên các phát hiện đến đúng dạng parser mong đợi trong mọi lần chạy."
+    why_not:
+      A: "Một chỉ dẫn trong prompt chỉ là cố gắng hết sức; cờ schema thực thi hình dạng output của CI thay vì hy vọng model tuân thủ."
+      D: "`stream-json` làm phong bì sự kiện parse được, nhưng văn bản review bên trong vẫn thay đổi; chỉ có schema mới ràng buộc các phát hiện."
+    source: "3.6"
+    verified: "2026-11-18"
+
+  - id: "d3-027"
+    task: "3.6"
+    scenario: 5
+    stem: "Một pipeline cho Claude Code sinh bản sửa cho một build thất bại, rồi tiếp tục phiên đó bằng `--continue` để review thay đổi trước khi merge. Các bản review gần như không bao giờ tìm ra vấn đề, nhưng reviewer là người sau đó lại tìm ra. Cần thay đổi gì?"
+    options:
+      - "Chạy review như một lệnh `claude -p` mới chỉ được cung cấp diff, không có `--continue`"
+      - "Nâng `--effort` lên `max` cho bước review trong khi giữ phiên được tiếp tục"
+      - "Yêu cầu phiên được tiếp tục cho điểm tin cậy và làm build thất bại nếu dưới một ngưỡng"
+      - "Tiếp tục với `--fork-session` thay thế, để review chạy dưới một session ID mới"
+    correct: [A]
+    explanation: "Phiên đã viết code vẫn giữ context suy luận của nó, nên nó đã biết vì sao mình đưa ra từng lựa chọn và ít có khả năng nghi ngờ chúng. Một lần chạy `-p` mới chỉ thấy diff review thay đổi mà không có context đó."
+    why_not:
+      D: "`--fork-session` cấp cho cuộc hội thoại được tiếp tục một ID mới nhưng giữ toàn bộ lịch sử của nó, gồm cả suy luận lúc sinh code."
+      C: "Điểm tin cậy tự báo cáo đến từ cùng một context thiên lệch, nên nó chia sẻ điểm mù mà nó định bắt."
+    source: "3.6"
+    verified: "2026-11-18"
+
+  - id: "d3-028"
+    task: "3.6"
+    scenario: 5
+    stem: "Một job `claude -p` hằng đêm tự cố sửa các test flaky. Hai lần trong tháng này, một lần chạy bị kẹt thử lại cùng một test thất bại suốt nhiều giờ và tạo ra hóa đơn API lớn. Bên cạnh logic dừng thông thường của job, nhóm muốn có các chốt chặn giới hạn mọi lần chạy đơn lẻ. Hai cờ nào cung cấp chúng? Chọn hai."
+    options:
+      - "`--max-turns 40`"
+      - "`--fallback-model sonnet`"
+      - "`--no-session-persistence`"
+      - "`--max-budget-usd 15`"
+      - "`--exclude-dynamic-system-prompt-sections`"
+    correct: [A, D]
+    explanation: "`--max-turns` giới hạn số lượt agentic mà một lần chạy có thể thực hiện, và `--max-budget-usd` dừng một lần chạy print-mode khi chi phí API ước tính đạt mức đã đặt, nên một job bị kẹt bị giới hạn cả về độ dài lẫn chi phí. Chúng là các chốt chặn đứng sau logic dừng của chính job, không thay thế nó."
+    why_not:
+      E: "Chuyển các phần theo từng máy ra khỏi system prompt cải thiện việc tái sử dụng prompt cache giữa các runner, làm mỗi request rẻ hơn nhưng không đặt trần cho một lần chạy không bao giờ dừng."
+      B: "`--fallback-model` là cài đặt độ tin cậy khi model chính quá tải; nó đổi model nào trả lời, không đổi một lần chạy kéo dài bao lâu hay tốn kém ra sao."
+    source: "3.6"
+    verified: "2026-11-18"
+
+  - id: "d3-029"
+    task: "3.6"
+    scenario: 3
+    stem: "Một nhóm xây dựng hệ thống nghiên cứu multi-agent chạy Claude Code headless mỗi đêm: một phiên `claude -p` giao việc nghiên cứu chủ đề cho nhiều subagent tùy chỉnh. Báo cáo của mỗi subagent phải trích dẫn nguồn theo cùng một định dạng, và nhóm muốn quy tắc đó được đặt từ pipeline thay vì chỉnh vào định nghĩa của từng subagent. Cờ nào phù hợp?"
+    options:
+      - "`--append-system-prompt` với các quy tắc trích dẫn, mở rộng system prompt của phiên"
+      - "`--forward-subagent-text`, để phiên chính thấy và sửa các trích dẫn của từng báo cáo"
+      - "`--json-schema` với một schema định nghĩa các trường trích dẫn mà output cuối cùng cần"
+      - "`--append-subagent-system-prompt` với các quy tắc trích dẫn, được thêm vào prompt của mọi subagent"
+    correct: [D]
+    explanation: "Trong các lần chạy không tương tác, `--append-subagent-system-prompt` thêm cùng một đoạn văn bản vào prompt của mọi subagent trừ các fork, đúng thứ mà các quy tắc trích dẫn hay định dạng nhất quán xuyên suốt công việc được giao cần. Mỗi subagent khởi động từ system prompt riêng của nó, nên văn bản thêm vào prompt của phiên chính không đến được nó."
+    why_not:
+      A: "`--append-system-prompt` mở rộng system prompt của phiên chính; một subagent khởi động từ system prompt riêng và prompt giao việc, nên các quy tắc sẽ không đến được nó."
+      C: "`--json-schema` xác thực output cuối cùng của lần chạy ở print mode; nó không định hình các báo cáo mà subagent giao lại trên đường đi."
+    source: "3.6"
+    verified: "2026-11-18"
+
+  - id: "d3-030"
+    task: "3.6"
+    scenario: 5
+    stem: "Các lần chạy Claude Code theo script của một nhóm hành xử khác nhau giữa các runner vì mỗi runner nhặt bất kỳ hooks, skills, plugins và tệp CLAUDE.md nào nó tìm thấy. Nhóm thêm `--bare` để khởi động nhanh và tái lập được, và job lập tức thất bại xác thực. Điều gì khắc phục?"
+    options:
+      - "Thêm `--permission-prompt-tool` để một công cụ MCP có thể trả lời lời nhắc đăng nhập ở chế độ headless"
+      - "Đặt `ANTHROPIC_API_KEY` trong job, vì `--bare` không bao giờ đọc OAuth hay keychain"
+      - "Chạy `claude --init-only` trước để các Setup hooks khôi phục thông tin xác thực của runner"
+      - "Đổi `--bare` thành `--no-session-persistence`, bỏ qua việc khám phá nhưng giữ đăng nhập đã lưu"
+    correct: [B]
+    explanation: "`--bare` bỏ qua auto-discovery của hooks, skills, plugins, MCP servers, auto memory và CLAUDE.md để có các lần khởi động theo script tái lập được, và nó không bao giờ đọc OAuth hay keychain. Các script dùng nó đặt `ANTHROPIC_API_KEY`."
+    why_not:
+      D: "`--no-session-persistence` chỉ ngăn phiên được lưu xuống đĩa; nó không bỏ qua auto-discovery, nên sự lệch giữa các runner sẽ quay lại."
+      A: "`--permission-prompt-tool` ủy thác các lời nhắc quyền cho một công cụ MCP; nó không liên quan gì tới cách CLI xác thực."
+    source: "3.6"
+    verified: "2026-11-18"
