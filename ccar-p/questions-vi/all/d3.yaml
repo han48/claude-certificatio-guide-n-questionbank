@@ -1,0 +1,255 @@
+# Domain 3: Integration. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 3
+"questions":
+- "id": "d3-010"
+  "stem": "Một procurement agent cần lấy báo giá từ AI agent của chính nhà cung cấp, chạy trên hệ thống của nhà cung cấp với các tool, chính sách và cơ chế suy luận riêng. Cơ chế tích hợp nào phù hợp?"
+  "options":
+  - "Ủy quyền agent-to-agent qua một giao thức được định nghĩa, với hợp đồng yêu cầu/phản hồi và xác thực"
+  - "Một system prompt dùng chung mà cả hai công ty cùng chỉnh sửa, để hai agent tuân theo cùng chỉ dẫn"
+  - "Một lần gọi API trực tiếp tới Claude với bảng giá của nhà cung cấp được dán vào prompt cho mỗi báo giá"
+  - "Một MCP server cấp cho agent của bạn quyền truy cập trực tiếp vào cơ sở dữ liệu giá hiện tại của nhà cung cấp"
+  "correct":
+  - "A"
+  "explanation": "Hai hệ thống tự trị với chủ sở hữu, tool và chính sách riêng biệt đòi hỏi ủy quyền giữa các agent, với hợp đồng và cách ly để mỗi bên có thể thất bại độc lập (A). D bỏ qua agent và chính sách của nhà cung cấp, và giả định quyền truy cập mà bạn sẽ không có được. C chỉ hoạt động nếu bạn đã có giá hiện tại, trong khi đó chính là thứ bạn đang yêu cầu. B gộp quyền kiểm soát của hai tổ chức vào một prompt."
+- "id": "d3-011"
+  "stem": "Một ứng dụng nội bộ gửi ticket hỗ trợ tới Claude để gắn thẻ. Một nhóm sở hữu nó và không có kế hoạch tái sử dụng. Một platform engineer đề xuất xây dựng MCP server trước. Đánh giá nào là đúng?"
+  "options":
+  - "Dùng tích hợp API trực tiếp hiện tại, và xem xét lại MCP nếu về sau các surface khác cần tính năng này"
+  - "Xây dựng MCP server ngay bây giờ, vì mọi tích hợp đều nên đi qua MCP theo chuẩn chung"
+  - "Fine-tune một model gắn thẻ thay thế, để ứng dụng không còn cần gọi Claude nữa"
+  - "Dùng ủy quyền agent-to-agent giữa ứng dụng ticket và một tagging agent chuyên dụng"
+  "correct":
+  - "A"
+  "explanation": "MCP mang lại lợi ích khi một tính năng phục vụ nhiều client hoặc surface, còn một ứng dụng với một chủ sở hữu là trường hợp dùng API trực tiếp (A). B thêm bảo trì cho một lợi ích chưa tồn tại. D thêm bộ máy hệ thống tự trị vào một lần gọi đơn. C bỏ qua một lựa chọn đơn giản hơn mà hoạt động tốt."
+- "id": "d3-012"
+  "stem": "Hai dấu hiệu nào là biểu hiện của capability bloat trong một production agent? (Chọn HAI)"
+  "options":
+  - "Mô tả tool nêu rõ khi nào không nên dùng mỗi tool"
+  - "Reporting agent dùng thông tin xác thực chỉ đọc cho các cơ sở dữ liệu nó truy vấn"
+  - "Nó expose 45 tool, nhưng log gọi tool cho thấy chỉ 9 tool từng được dùng"
+  - "Hai tool có mô tả trùng lặp, và cả hai đều có thể xử lý yêu cầu 'tìm một khách hàng'"
+  - "Tool của mỗi subagent được giới hạn phạm vi theo trách nhiệm đơn lẻ của nó trong hệ thống"
+  "correct":
+  - "C"
+  - "D"
+  "explanation": "Các tool không được dùng nhưng vẫn được gửi theo mỗi yêu cầu (C) và các tool trùng lặp làm mờ việc lựa chọn (D) là dấu hiệu điển hình của bloat. Bộ tool có phạm vi (E), thông tin xác thực chỉ đọc cho công việc chỉ đọc (B) và câu nêu giới hạn trong mô tả (A) là cách khắc phục."
+- "id": "d3-013"
+  "stem": "Một agent kết nối với sáu MCP server expose 300 tool, và mỗi yêu cầu tải trước toàn bộ định nghĩa của chúng. Việc chọn tool kém và chi phí cao. Cách khắc phục tốt nhất là gì?"
+  "options":
+  - "Chuyển sang model có cửa sổ context lớn hơn để tất cả 300 định nghĩa đều vừa thoải mái"
+  - "Rút ngắn mỗi mô tả tool xuống còn một dòng để định nghĩa chiếm ít token hơn"
+  - "Thêm nhiều ví dụ vào system prompt chỉ ra cần chọn tool nào cho mỗi loại yêu cầu phổ biến"
+  - "Tải định nghĩa tool theo nhu cầu, chẳng hạn qua tìm kiếm tool, và chỉ cấp cho mỗi agent các server nó cần"
+  "correct":
+  - "D"
+  "explanation": "Tải tool khi agent thu hẹp phạm vi sẽ giảm token và cải thiện độ chính xác khi chọn tool, còn việc giới hạn server theo trách nhiệm loại bỏ các tool chưa bao giờ thuộc về đây (D). Cửa sổ lớn hơn (A) vẫn chứa cùng lượng nhiễu. Mô tả một dòng (B) làm việc lựa chọn kém hơn. Các ví dụ (C) thêm token mà không giảm số lượng tool."
+- "id": "d3-014"
+  "stem": "Một company assistant trả lời câu hỏi về kho tài liệu dùng service account có thể đọc mọi thư mục, bao gồm cả HR và legal. Một contractor hỏi về mức lương và nhận được câu trả lời. Cách khắc phục gốc rễ là gì?"
+  "options":
+  - "Thêm quy tắc vào system prompt, 'Không bao giờ thảo luận về mức lương', và lặp lại vào đầu mỗi lượt"
+  - "Chạy retrieval và tool với danh tính và quyền của người dùng đang gọi, và ghi log mỗi lần truy cập"
+  - "Xóa các tài liệu HR khỏi chỉ mục để assistant không còn có thể truy xuất chúng nữa"
+  - "Lọc bỏ mọi phản hồi có chứa từ 'salary' trước khi hiển thị trên màn hình của contractor"
+  "correct":
+  - "B"
+  "explanation": "Service account dùng chung với quá nhiều quyền đã xóa bỏ phân quyền theo từng người dùng và làm mọi truy cập không thể quy trách nhiệm, nên cách khắc phục là hành động với tư cách người gọi (B). A là bản vá xác suất, C phá vỡ việc dùng HR hợp lệ, và D dễ bị qua mặt và chặn cả những câu trả lời hợp lệ."
+- "id": "d3-015"
+  "stem": "Kỹ sư tìm kiếm trong knowledge base nội bộ bằng các mã lỗi chính xác như 'E-4031.' Tìm kiếm ngữ nghĩa trả về các tài liệu có liên quan về mặt khái niệm nhưng là về các lỗi khác. Cách khắc phục tốt nhất là gì?"
+  "options":
+  - "Model embedding lớn hơn, giúp nắm bắt ý nghĩa của từng mã lỗi riêng lẻ chính xác hơn"
+  - "Truy xuất thêm chunk mỗi truy vấn để tài liệu đúng có nhiều khả năng được đưa vào hơn"
+  - "Tìm kiếm kết hợp: khớp từ khóa cho các định danh chính xác cộng với tìm kiếm ngữ nghĩa, rồi xếp hạng lại"
+  - "Fine-tune model tạo sinh trên các mã lỗi để nó nhận ra từng mã ngay lập tức"
+  "correct":
+  - "C"
+  "explanation": "Các định danh chính xác như mã lỗi và SKU cần khớp từ khóa, mà tìm kiếm kết hợp bổ sung bên cạnh retrieval ngữ nghĩa (C). Embedding tốt hơn (A) vẫn xử lý mã như nghĩa mờ. Thêm chunk (B) gây nhiễu. Model tạo sinh (D) không thể khắc phục khi tài liệu chưa bao giờ được truy xuất."
+- "id": "enk-019"
+  "stem": "Một internal agent kết nối với bảy MCP server expose 52 tool. Nó chọn sai tool 18% thời gian, và định nghĩa tool dùng khoảng 30.000 token mỗi yêu cầu. Thay đổi tốt nhất là gì?"
+  "options":
+  - "Chuyển sang model có năng lực hơn để xử lý catalog tool lớn tốt hơn."
+  - "Thêm vào system prompt 'chọn tool cẩn thận và đọc kỹ mỗi mô tả'."
+  - "Giới hạn tool của mỗi agent theo tác vụ của nó (định tuyến tới sub-agent với bộ tool nhỏ) và tải các tool ít dùng theo nhu cầu qua tìm kiếm tool."
+  - "Ghi log mọi lần chọn sai tool và xem xét log hàng tuần cùng nhóm."
+  "correct":
+  - "C"
+  "explanation": "Capability bloat làm giảm độ chính xác khi chọn tool và tiêu tốn context. Ít tool hơn, giới hạn theo tác vụ, cộng với khám phá theo nhu cầu sẽ giải quyết cả hai vấn đề."
+  "why_not":
+    "A": "Model lớn hơn. Chính catalog mới là vấn đề."
+    "B": "Nhấn mạnh trong prompt không thu nhỏ catalog hay giảm chi phí token."
+    "D": "Theo dõi mà không khắc phục. Nó đo lường vấn đề nhưng không giải quyết."
+- "id": "enk-020"
+  "stem": "Một MCP server CRM xác thực bằng một service account duy nhất. Agent truyền tham số `user_email`, lấy từ những gì người dùng gõ trong chat, để quyết định trả về bản ghi của ai. Lỗ hổng cốt lõi và cách khắc phục là gì?"
+  "options":
+  - "Phân quyền dựa vào danh tính do model cung cấp. Hãy xác thực người dùng qua SSO, gọi CRM bằng delegated token theo từng người dùng được ràng buộc với session, và phân quyền phía server."
+  - "Thêm vào system prompt rằng agent chỉ được truy cập bản ghi thuộc về người dùng hiện tại."
+  - "Mã hóa tham số `user_email` trong quá trình truyền giữa agent và MCP server."
+  - "Ghi log mọi lần gọi CRM với giá trị `user_email` để xem xét truy cập hàng tháng."
+  "correct":
+  - "A"
+  "explanation": "Danh tính phải đến từ xác thực, không phải từ văn bản mà model có thể bị thuyết phục thay đổi. Hệ thống downstream thực thi quyền truy cập theo từng người dùng."
+  "why_not":
+    "B": "Dùng prompt làm chính sách. Một prompt injection hoặc một lời nói dối trong chat là đủ để qua mặt."
+    "C": "Mã hóa truyền tải không liên quan. Chính giá trị mới là thứ không đáng tin."
+    "D": "Theo dõi mà không khắc phục. Vi phạm vẫn xảy ra."
+- "id": "enk-021"
+  "stem": "Khi review thiết kế một remote MCP server, HAI phát hiện nào là lỗ hổng bảo mật?"
+  "options":
+  - "Server chuyển thẳng token mà client gửi tới API downstream (token passthrough)."
+  - "Server kiểm tra xem mỗi token có được phát hành cho nó không trước khi sử dụng."
+  - "Server nắm giữ thông tin xác thực admin read-write mặc dù chỉ expose các tool chỉ đọc."
+  - "Server dùng OAuth với PKCE để phân quyền người dùng."
+  - "Phản hồi tool chỉ bao gồm các trường mà mỗi tác vụ cần."
+  "correct":
+  - "A"
+  - "C"
+  "explanation": "Token passthrough phá vỡ xác thực audience và tạo điều kiện cho các cuộc tấn công confused-deputy. Thông tin xác thực với quá nhiều quyền vi phạm nguyên tắc tối thiểu đặc quyền."
+  "why_not":
+    "B": "Xác thực audience là kiểm soát bắt buộc."
+    "D": "OAuth với PKCE là luồng phân quyền được khuyến nghị."
+    "E": "Data minimization là thực hành tốt."
+- "id": "enk-022"
+  "stem": "Một customer chat có p95 latency toàn phản hồi là 9 giây so với SLA 4 giây. Độ chính xác đạt 94% so với mục tiêu 90%. Nó dùng model lớn với effort cao và gửi 20 chunk được truy xuất hàng đầu. Cách tiếp cận nào giải quyết tốt nhất vấn đề này?"
+  "options":
+  - "Chuyển chat sang Message Batches API để giảm chi phí và giải phóng tài nguyên."
+  - "Đánh giá model nhanh hơn hoặc effort thấp hơn, và top-5 chunk được xếp hạng lại, trên bộ eval. Áp dụng cấu hình đáp ứng 4 giây với ít nhất 90% độ chính xác."
+  - "Bỏ retrieval để model trả lời từ kiến thức của chính nó nhanh hơn."
+  - "Bật streaming và báo cáo SLA đạt được dựa trên time to first token."
+  "correct":
+  - "B"
+  "explanation": "Có dư địa độ chính xác để đánh đổi lấy độ trễ. Các cấu hình ứng viên được so sánh trên bộ eval và quyết định được biện minh bằng số liệu."
+  "why_not":
+    "A": "Batch là bất đồng bộ. Nó làm chat chậm hơn."
+    "C": "Lối tắt có mất mát. Độ chính xác sẽ sụt giảm dưới mục tiêu."
+    "D": "Streaming chỉ cải thiện độ trễ cảm nhận. SLA tính trên toàn bộ phản hồi."
+- "id": "enk-023"
+  "stem": "Một hệ thống multi-agent trong production đôi khi đưa ra câu trả lời sai mà nhóm không thể tái hiện. Log chỉ ghi lại câu trả lời cuối. Chiến lược giám sát nào phù hợp?"
+  "options":
+  - "Lưu giữ log câu trả lời cuối trong hai năm thay vì 30 ngày để tích lũy thêm ví dụ."
+  - "Nâng cấp mọi agent lên model có năng lực hơn để giảm tỷ lệ lỗi."
+  - "Thêm nút phản hồi và chỉ điều tra các hội thoại mà người dùng báo cáo."
+  - "Distributed tracing với một request ID xuyên suốt orchestrator và các subagent, ghi lại phiên bản prompt, context được truy xuất, lần gọi tool và kết quả, token và latency, với PII được ẩn danh và trace được lấy mẫu để chấm điểm bởi LLM judge."
+  "correct":
+  - "D"
+  "explanation": "Lỗi agent xảy ra ở các bước trung gian. Trace end-to-end giúp tái hiện và đo lường chúng ở quy mô."
+  "why_not":
+    "A": "Nhiều log hơn với cùng nội dung vẫn ẩn đi các bước thất bại."
+    "B": "Model lớn hơn mà không có chẩn đoán."
+    "C": "Người dùng chỉ báo cáo một phần nhỏ lỗi, và trace vẫn sẽ không tồn tại."
+- "id": "enk-024"
+  "stem": "Một hệ thống RAG trên các hướng dẫn thiết bị dùng chunk cố định 500 token. Các bảng và quy trình nhiều bước bị cắt giữa chừng, và câu trả lời bỏ sót các bước. Cách khắc phục tốt nhất là gì?"
+  "options":
+  - "Tăng top-k từ 5 lên 50 để tất cả các phần của một quy trình đều có khả năng được truy xuất."
+  - "Dùng model lớn hơn có thể suy luận ra các bước còn thiếu từ các chunk không đầy đủ."
+  - "Phân đoạn theo ranh giới section và heading, giữ nguyên các bảng và quy trình, và lưu đường dẫn heading làm metadata và context của chunk."
+  - "Thu nhỏ chunk xuống còn 100 token để retrieval chính xác hơn."
+  "correct":
+  - "C"
+  "explanation": "Phân đoạn nhận thức cấu trúc giữ các đơn vị ngữ nghĩa lại với nhau, và context heading cải thiện retrieval và grounding."
+  "why_not":
+    "A": "Lối tắt có mất mát theo chiều ngược lại: nó làm ngập context bằng nhiễu và chi phí mà không khôi phục thứ tự."
+    "B": "Model lớn hơn. Nó sẽ đoán các bước còn thiếu, đó là ảo giác."
+    "D": "Chunk nhỏ hơn làm phân mảnh quy trình hơn nữa."
+- "id": "enk-025"
+  "stem": "Kỹ thuật viên tìm kiếm bằng số bộ phận như 'XR-7741-B' và mã lỗi. Retrieval chỉ dùng embedding trả về các bộ phận tương tự nhưng sai. Thay đổi nào phù hợp với kiểu truy vấn này?"
+  "options":
+  - "Thêm retrieval từ khóa (BM25) trong thiết lập kết hợp với bộ lọc khớp chính xác trên các định danh, rồi xếp hạng lại."
+  - "Chuyển sang model embedding lớn hơn để các định danh được mã hóa chính xác hơn."
+  - "Tăng kích thước chunk để mỗi chunk bao phủ nhiều số bộ phận hơn."
+  - "Hướng dẫn model kiểm tra lại xem số bộ phận có khớp không trước khi trả lời."
+  "correct":
+  - "A"
+  "explanation": "Các định danh chính xác là bài toán khớp từ vựng. Retrieval kết hợp với tìm kiếm từ khóa và bộ lọc giải quyết được; embedding nắm bắt ý nghĩa, không phải chuỗi chính xác."
+  "why_not":
+    "B": "Model lớn hơn. Độ tương đồng ngữ nghĩa vẫn làm mờ các mã gần giống nhau."
+    "C": "Chunk lớn hơn làm loãng mức độ liên quan."
+    "D": "Dùng prompt làm chính sách. Model không thể xác minh những gì retrieval chưa bao giờ trả về."
+- "id": "enk-026"
+  "stem": "Quản lý đặt câu hỏi kiểu như 'Doanh số Q3 theo vùng của dòng sản phẩm X là bao nhiêu?' Dữ liệu nằm trong một data warehouse bán hàng. Chiến lược retrieval nào phù hợp?"
+  "options":
+  - "Nhúng mọi hàng trong warehouse vào cơ sở dữ liệu vector và truy xuất top-k hàng tương tự nhất."
+  - "Cấp cho Claude một công cụ truy vấn chỉ đọc, có tham số (hoặc text-to-SQL được xác thực) trên warehouse."
+  - "Xuất toàn bộ warehouse vào cửa sổ context mỗi yêu cầu."
+  - "Tóm tắt warehouse thành các tài liệu văn xuôi mỗi đêm và truy xuất chúng bằng RAG."
+  "correct":
+  - "B"
+  "explanation": "Dữ liệu có cấu trúc, có thể tổng hợp đòi hỏi engine truy vấn. Tìm kiếm tương đồng không thể cộng hay nhóm các hàng đúng cách."
+  "why_not":
+    "A": "Tương đồng vector không thể tính toán các phép tổng hợp."
+    "C": "Có mất mát và không khả thi ở quy mô warehouse."
+    "D": "Các bản tóm tắt tạo sẵn trở nên lỗi thời và không thể trả lời các slice tùy ý."
+- "id": "enk-027"
+  "stem": "Một pipeline backend cố định gọi một internal pricing service tại một bước đã biết. Không có client nào khác cần nó. Nhóm muốn bọc service thành MCP server trước. Bạn khuyến nghị gì?"
+  "options":
+  - "Xây dựng MCP server ngay bây giờ để các nhóm khác có thể tái sử dụng sau này."
+  - "Dùng giao thức agent-to-agent để pricing service có thể thương lượng với pipeline."
+  - "Gọi pricing API trực tiếp từ code pipeline."
+  - "Đóng gói logic định giá thành Agent Skill mà Claude tải khi cần."
+  "correct":
+  - "C"
+  "explanation": "Một lần gọi xác định tại một bước đã biết trong code là tích hợp API thuần túy. MCP mang lại lợi ích khi nhiều client hoặc model cần khám phá tính năng."
+  "why_not":
+    "A": "Over-engineering cho một nhu cầu tương lai mang tính suy đoán."
+    "B": "A2A dành cho các agent độc lập, không phải một lần gọi service xác định."
+    "D": "Chuyển một bước xác định vào phán đoán của model mà không có lợi ích gì."
+- "id": "enk-028"
+  "stem": "Một công ty muốn data platform của mình có thể dùng được từ Claude Desktop, Claude Code, và ba custom agent do các nhóm khác nhau xây dựng. Tích hợp nào phù hợp?"
+  "options":
+  - "Mỗi nhóm viết định nghĩa tool và API wrapper riêng bên trong ứng dụng của mình."
+  - "Một giao thức agent-to-agent giữa mỗi client và một data-platform agent mới."
+  - "Xuất CSV hàng đêm mà mỗi nhóm tải lên công cụ của họ."
+  - "Một remote MCP server với OAuth expose các tool và tài nguyên của platform tới mọi MCP client."
+  "correct":
+  - "D"
+  "explanation": "MCP chuẩn hóa một tích hợp duy nhất cho nhiều client. Xây dựng một lần và mọi host có khả năng MCP đều tái sử dụng với xác thực nhất quán."
+  "why_not":
+    "A": "Các tích hợp trùng lặp bị lệch nhau và tăng gánh nặng review bảo mật."
+    "B": "Over-engineering. Không có agent độc lập nào cần thương lượng ở đây."
+    "C": "Dữ liệu cũ và không có kiểm soát truy cập."
+- "id": "enk-029"
+  "stem": "AI agent kho hàng của nhà cung cấp và AI agent thu mua của nhà bán lẻ, được xây dựng bởi các công ty khác nhau trên các tech stack khác nhau, cần thương lượng đặt giữ hàng. Mỗi bên sở hữu tool, trạng thái và chính sách riêng. Cơ chế nào phù hợp?"
+  "options":
+  - "Một giao thức agent-to-agent với hợp đồng tác vụ được định nghĩa giữa hai agent."
+  - "Expose cơ sở dữ liệu kho hàng của nhà cung cấp cho agent của nhà bán lẻ qua MCP server."
+  - "Gộp cả hai agent thành một hệ thống multi-agent do nhà bán lẻ vận hành."
+  - "Trao đổi email giữa hai công ty và để Claude phân tích chúng ở mỗi phía."
+  "correct":
+  - "A"
+  "explanation": "Các agent độc lập xuyên ranh giới tổ chức cần một giao thức ngang hàng giữ tool và chính sách riêng của mỗi bên."
+  "why_not":
+    "B": "Cấp cho công ty khác quyền truy cập dữ liệu trực tiếp và bỏ qua chính sách riêng của nhà cung cấp."
+    "C": "Không công ty nào sẽ giao agent, dữ liệu và chính sách của mình đi."
+    "D": "Không có cấu trúc và không đáng tin cậy cho các cam kết giao dịch."
+- "id": "enk-030"
+  "stem": "Một agent có thể gọi bất kỳ trong số 400 internal API endpoint. Tải mọi schema tốn khoảng 150.000 token mỗi yêu cầu, và hầu hết tác vụ chỉ dùng ba đến bốn endpoint. Chiến lược nào phù hợp?"
+  "options":
+  - "Tải tất cả 400 schema mỗi yêu cầu và dựa vào prompt caching để hấp thụ chi phí."
+  - "Khám phá lũy tiến: để agent tìm kiếm hoặc liệt kê endpoint và chỉ tải schema mà tác vụ cần."
+  - "Cắt bỏ vĩnh viễn catalog xuống còn 20 endpoint được dùng nhiều nhất."
+  - "Chuyển sang model có cửa sổ context lớn nhất để tất cả schema đều vừa thoải mái."
+  "correct":
+  - "B"
+  "explanation": "Catalog lớn với mức sử dụng thưa thớt mỗi tác vụ ưu tiên khám phá lũy tiến. Context giữ nhỏ và việc lựa chọn giữ chính xác."
+  "why_not":
+    "A": "Context nguyên khối. Caching giúp về chi phí, nhưng sự chú ý và lựa chọn vẫn bị ảnh hưởng."
+    "C": "Lối tắt có mất mát. Các tác vụ thực tế cần phần đuôi dài."
+    "D": "Model lớn hơn. Không khắc phục việc lựa chọn trên 400 tool."
+- "id": "ameyamg-q05"
+  "stem": "Một công ty luật phân đoạn hợp đồng thành các đoạn 500 token cố định không có phần chồng lấp cho trợ lý phân tích điều khoản. Luật sư nhận thấy các câu trả lời về nghĩa vụ bồi thường thường dựa trên các điều khoản bị cắt đứt giữa câu tại ranh giới chunk. Nhóm nên làm gì TRƯỚC TIÊN?"
+  "options":
+  - "Tăng top-k retrieval để nhiều mảnh của mỗi điều khoản được trả về cùng nhau hơn"
+  - "Dùng ranh giới nhận thức điều khoản, với phần chồng lấp được đo lường hoặc truy xuất parent-context khi cần, và xác thực rằng các điều khoản đầy đủ đều có sẵn để trả lời"
+  - "Thay thế model embedding bằng một model được đào tạo đặc biệt trên văn bản pháp lý"
+  - "Hướng dẫn model tạo sinh bỏ qua các câu không hoàn chỉnh trong context được truy xuất"
+  "correct":
+  - "B"
+  "explanation": "Hãy khắc phục biểu diễn trước khi tinh chỉnh retrieval: giữ nguyên ranh giới điều khoản khi vừa đủ và cung cấp đủ phần chồng lấp hoặc parent context cho các điều khoản dài hơn. Phần chồng lấp giảm mất mát tại ranh giới nhưng phải được xác thực so với độ dài điều khoản thực tế; một phần chồng lấp cố định tùy ý không thể đảm bảo mọi điều khoản đều nguyên vẹn. Nhiều mảnh top-k chưa chắc liền kề nhau, thay đổi embedding không khôi phục văn bản bị thiếu, và bỏ qua các điều khoản không đầy đủ sẽ loại bỏ bằng chứng liên quan."
+- "id": "ameyamg-q06"
+  "stem": "Một công ty luật muốn các ứng dụng dựa trên Claude truy cập hệ thống quản lý tài liệu, quản lý vụ việc và kiểm tra xung đột của mình. Nhiều nhóm nội bộ sẽ xây dựng trợ lý riêng trên các surface khác nhau, và công ty muốn các tích hợp được xây dựng một lần và duy trì tách biệt với code điều phối của mỗi nhóm. Cơ chế tích hợp nào là TỐT NHẤT?"
+  "options":
+  - "Xây dựng MCP server cho mỗi hệ thống nội bộ để bất kỳ MCP-compatible client nào cũng có thể tái sử dụng chúng qua một giao thức chuẩn"
+  - "Mỗi nhóm tự triển khai các hàm tool trực tiếp trên REST API của từng hệ thống"
+  - "Bọc mỗi hệ thống thành một command-line utility mà agent gọi qua shell"
+  - "Dựng lên một gateway agent duy nhất mà ứng dụng của các nhóm khác truy vấn bằng ngôn ngữ tự nhiên"
+  "correct":
+  - "A"
+  "explanation": "MCP là giao thức chuẩn kết nối model với tool và nguồn dữ liệu, và lợi ích cốt lõi của nó chính xác là tình huống này: tích hợp được xây dựng một lần, tách biệt với điều phối, và tái sử dụng trên nhiều MCP-compatible client. Định nghĩa tool trực tiếp theo từng nhóm nhân đôi công việc tích hợp và dần lệch nhau. Bọc bằng CLI giả định mọi ứng dụng tiêu thụ chạy agent với quyền thực thi shell, không phải giả định hợp lý cho một lớp service dùng chung nhiều nhóm. Gateway agent bằng ngôn ngữ tự nhiên chèn thêm một lớp suy luận không cần thiết, với các kiểu thất bại riêng, trước những gì vốn là các lần gọi hệ thống xác định."
