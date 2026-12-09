@@ -1,0 +1,229 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 8
+questions:
+  - id: "g-d8-001"
+    stem: "Một nhóm muốn tái cấu trúc bốn mươi service bằng các coding agent chạy song song. Trong lần thử đầu tiên, các agent ghi đè chỉnh sửa của nhau lên các file dùng chung. Hướng dẫn khuyến nghị cách cô lập nào?"
+    options:
+      - "Chạy các agent song song trên các git worktree cô lập."
+      - "Chạy các agent lần lượt từng cái qua đêm."
+      - "Cấp cho mỗi agent cửa sổ context lớn hơn để theo dõi chỉnh sửa của các agent khác."
+      - "Chạy các agent trong một thư mục dùng chung với lock file."
+    correct: [A]
+    explanation: "Các agent song song chạy trên các git worktree cô lập để không giẫm lên file của nhau. Nhiều agent song song trong một working tree là anti-pattern được liệt kê."
+    why_not:
+      B: "Chạy tuần tự bỏ đi tính song song mà tác vụ cần đạt được."
+      C: "Kích thước context không ngăn được xung đột file."
+      D: "Thư mục dùng chung là anti-pattern one-working-tree được liệt kê."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-002"
+    stem: "Để triển khai song song một thay đổi lớn, một lead chia công việc thành các đơn vị. Hướng dẫn gợi ý cách phân rã nào?"
+    options:
+      - "Các đơn vị chia theo độ dài của từng file."
+      - "Một đơn vị mỗi agent, chọn ngẫu nhiên từ repository."
+      - "Một đơn vị duy nhất chứa toàn bộ file trong thay đổi."
+      - "Các đơn vị độc lập như theo module, theo service, hoặc theo failing test."
+    correct: [D]
+    explanation: "Triển khai song song bằng cách phân rã thành các đơn vị độc lập như theo module, theo service, hoặc theo failing test."
+    why_not:
+      A: "Độ dài file không phải ranh giới của tính độc lập."
+      B: "Các đơn vị ngẫu nhiên có thể phụ thuộc nhau và chồng chéo."
+      C: "Một đơn vị lớn không có tính song song."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-003"
+    stem: "Sáu agent song song hoàn thành thay đổi, và nhóm bắt đầu merge mà không có kế hoạch. Xung đột chồng chất và hai agent đã viết lại cùng một hàm. Thực hành nào đã bị thiếu?"
+    options:
+      - "Timeout dài hơn cho mỗi agent được khởi chạy song song."
+      - "Chiến lược merge được lên kế hoạch từ trước: thay đổi nhỏ, thứ tự merge, và người phụ trách tích hợp."
+      - "Model nhanh hơn để giải quyết xung đột sau khi các agent hoàn thành."
+      - "Một pull request lớn chứa tất cả thay đổi của các agent cùng một lúc."
+    correct: [B]
+    explanation: "Hướng dẫn chỉ ra cần lên kế hoạch chiến lược merge và xử lý xung đột từ trước, với các thay đổi nhỏ có thể tách biệt, thứ tự merge, và agent hoặc người phụ trách tích hợp giải quyết xung đột."
+    why_not:
+      A: "Timeout không ngăn được xung đột."
+      C: "Tốc độ model không thay thế được chiến lược."
+      D: "Một pull request lớn làm tăng xung đột và gánh nặng review."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-004"
+    stem: "Telemetry fleet cho thấy 14 agent đều thất bại trên cùng một flaky integration test, và ba session chạy quá giới hạn chiếm phần lớn chi phí trong tuần. Điều này minh họa điều gì?"
+    options:
+      - "Các failure mode cấp fleet mà telemetry được thiết kế để phát hiện."
+      - "Bằng chứng cho thấy các agent cần cửa sổ context lớn hơn."
+      - "Kết quả bình thường không cần hành động."
+      - "Vấn đề chỉ xảy ra với git worktree."
+    correct: [A]
+    explanation: "Telemetry fleet phát hiện các failure mode như nhiều agent cùng thất bại trên một flaky test, công việc bị trùng lặp, và chi phí tập trung vào một vài session chạy quá giới hạn."
+    why_not:
+      B: "Kích thước cửa sổ không được gợi ý bởi bằng chứng này."
+      C: "Đây là các vấn đề mà hướng dẫn kỳ vọng nhóm phải xử lý."
+      D: "Không có gì ở đây đặc thù cho worktree."
+    source: "8.1 Parallel coding agents"
+
+  - id: "g-d8-005"
+    stem: "Một nhóm triển khai AI code review vì reviewer người không theo kịp. Giai đoạn đầu tiên nên là gì?"
+    options:
+      - "Chỉ chạy trên các pull request không có test."
+      - "Thay thế review người cho code do agent viết."
+      - "Chế độ shadow, nơi nó comment nhưng không có gì bị chặn."
+      - "Chặn merge dựa trên kết quả của nó ngay từ ngày đầu."
+    correct: [C]
+    explanation: "AI code review được triển khai trong chế độ shadow: nó comment, nhưng không có gì bị chặn."
+    why_not:
+      A: "Giới hạn chỉ cho pull request không có test không phải một phần trong kế hoạch triển khai của hướng dẫn."
+      B: "Con người sở hữu và phê duyệt thay đổi, và AI review không thay thế trách nhiệm."
+      D: "Chặn trước khi hiệu chỉnh là anti-pattern được liệt kê."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-006"
+    stem: "Sau một tháng ở chế độ shadow, nhóm muốn biết AI reviewer của họ có hiệu quả không. Hướng dẫn nói phải làm gì?"
+    options:
+      - "Yêu cầu chính AI reviewer tự đánh giá độ chính xác của nó trong tháng vừa qua."
+      - "So sánh với thời gian review trung bình của năm ngoái của nhóm."
+      - "So sánh với review người trên cùng các pull request: phát hiện được, bỏ sót, cảnh báo giả."
+      - "Đếm số lượng comment nó viết và bao nhiêu trong số đó đã được giải quyết."
+    correct: [C]
+    explanation: "Việc hiệu chỉnh so sánh AI reviewer với review người trên cùng các pull request, bao gồm những gì phát hiện được, bỏ sót, và tỷ lệ lỗi."
+    why_not:
+      A: "Tự đánh giá không phải bằng chứng."
+      B: "Thời gian review không đo lường độ chính xác."
+      D: "Khối lượng comment không nói lên gì về độ chính xác."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-007"
+    stem: "Việc hiệu chỉnh cho thấy AI reviewer đáng tin cậy trong kiểm tra phiên bản dependency nhưng kém trong lỗi concurrency. Quyền hạn nên được trao cho nó như thế nào?"
+    options:
+      - "Cho nó chặn chỉ với lỗi concurrency, nơi nó cần nhất."
+      - "Cho nó chặn merge chỉ cho các danh mục mà nó được chứng minh là đáng tin cậy."
+      - "Giữ ở mức tư vấn mãi mãi, bất kể kết quả."
+      - "Cho nó chặn mọi danh mục, vì trung bình là tích cực."
+    correct: [B]
+    explanation: "Chỉ sau khi hiệu chỉnh, AI review mới được chặn merge, và chỉ cho các danh mục mà nó được chứng minh là đáng tin cậy."
+    why_not:
+      A: "Đó là danh mục mà nó được chứng minh là không đáng tin cậy."
+      C: "Hướng dẫn cho phép chặn khi độ tin cậy được thể hiện."
+      D: "Trung bình che khuất danh mục yếu."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-008"
+    stem: "Một manager đề xuất rằng vì agent viết code, AI review nên phê duyệt nó và không cần người ký duyệt. Hướng dẫn nói gì?"
+    options:
+      - "Ký duyệt người chỉ cần thiết cho các thay đổi liên quan đến bảo mật."
+      - "Điều này chấp nhận được khi AI review đã qua giai đoạn hiệu chỉnh."
+      - "Điều này chấp nhận được cho các thay đổi dưới một số dòng nhất định."
+      - "Con người vẫn sở hữu và phê duyệt thay đổi, vì AI review không thay thế trách nhiệm."
+    correct: [D]
+    explanation: "Duy trì giám sát của con người ở những nơi quan trọng. Con người sở hữu và phê duyệt thay đổi; AI review nâng cao nền tảng nhưng không thay thế trách nhiệm."
+    why_not:
+      A: "Hướng dẫn không giới hạn quyền sở hữu của con người chỉ cho các thay đổi bảo mật."
+      B: "Hiệu chỉnh giúp chặn theo danh mục, không loại bỏ quyền sở hữu."
+      C: "Hướng dẫn không có ngoại lệ theo kích thước."
+    source: "8.2 Verification and AI code review"
+
+  - id: "g-d8-009"
+    stem: "Một job Claude Code được lên lịch trong CI thường xuyên chạy cho đến khi hết timeout của pipeline mà không tạo ra đầu ra. Log cho thấy nó đang chờ response. Nguyên nhân thường gặp và cách khắc phục là gì?"
+    options:
+      - "Nó đang chờ permission prompt mà không ai có thể trả lời; hãy thiết lập permission mode và các tool một cách tường minh."
+      - "Model quá chậm cho tác vụ, nên nhóm nên chuyển sang tier nhanh hơn."
+      - "Context của job đã đầy, nên nhóm nên compact nó trước mỗi lần chạy."
+      - "Mạng bị ngắt, nên nhóm nên thêm retry trên CI runner."
+    correct: [A]
+    explanation: "Một lần chạy bị treo cho đến khi hết CI timeout thường là do đang chờ permission prompt mà không ai có thể trả lời. Hãy thiết lập permission mode (ví dụ `dontAsk`) và các tool được phép một cách tường minh."
+    why_not:
+      B: "Tốc độ model không gây ra việc chờ vô thời hạn cho đầu vào."
+      C: "Context đầy sẽ gây lỗi hoặc compact, không phải chờ im lặng."
+      D: "Retry mạng không trả lời permission prompt."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-010"
+    stem: "Một agent không có người giám sát lặp lại trên một lệnh thất bại qua đêm và phát sinh hóa đơn lớn. Cài đặt nào trong hướng dẫn giới hạn điều này?"
+    options:
+      - "Giới hạn chi tiêu hoặc token mỗi lần chạy, chẳng hạn ngân sách tối đa mà `claude -p` chấp nhận."
+      - "Model nhanh hơn để retry khi lệnh thất bại được chạy lại."
+      - "Timeout pipeline dài hơn để job có thể hoàn thành công việc."
+      - "Mức effort cao hơn để agent giải quyết lệnh thất bại."
+    correct: [A]
+    explanation: "Các lần chạy không có người giám sát cần ngân sách: giới hạn chi tiêu hoặc token mỗi lần chạy, và `claude -p` chấp nhận ngân sách tối đa, để vòng lặp không thể phát sinh hóa đơn qua đêm."
+    why_not:
+      B: "Model nhanh hơn không dừng được vòng lặp vô tận."
+      C: "Timeout dài hơn cho phép vòng lặp chạy lâu hơn."
+      D: "Effort không giới hạn chi tiêu."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-011"
+    stem: "Một bước pipeline được viết sẵn chạy `claude -p` trên build server nơi các developer đã cài đặt nhiều hook, plugin và MCP server cá nhân. Kết quả khác nhau tùy máy. Hướng dẫn gợi ý gì?"
+    options:
+      - "Chạy bước với quyền administrator để ghi đè cấu hình cục bộ."
+      - "Tăng số lần retry của bước cho đến khi kết quả đồng nhất."
+      - "Yêu cầu mỗi developer gỡ cài đặt hook, plugin và MCP server cá nhân của họ."
+      - "Dùng `claude -p --bare` để bỏ qua hook, plugin, MCP server và CLAUDE.md được phát hiện cục bộ."
+    correct: [D]
+    explanation: "Các lần chạy được viết sẵn nên chỉ tải cấu hình mà pipeline muốn, và `claude -p --bare` bỏ qua hook, plugin, MCP server và file CLAUDE.md được phát hiện cục bộ."
+    why_not:
+      A: "Quyền nâng cao không xóa cấu hình cục bộ và làm tăng rủi ro."
+      B: "Retry không làm cho cấu hình nhất quán."
+      C: "Dọn dẹp thủ công không đảm bảo cấu hình nhất quán."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-012"
+    stem: "Một nhóm muốn một agent phân loại các CI pipeline thất bại qua đêm và đề xuất cách sửa, không cần người theo dõi. Nguyên tắc thiết kế nào áp dụng?"
+    options:
+      - "Tắt thông báo để các kỹ sư không bị đánh thức trong đêm."
+      - "Cấp cho nó quyền tường minh và ngân sách, và chuyển cấp bất cứ thứ gì ngoài phạm vi của nó."
+      - "Cho phép tất cả tool, vì không có ai ở đó để phê duyệt trong khi chạy."
+      - "Chạy không có ngân sách, vì pipeline thất bại rất hiếm trong thực tế."
+    correct: [B]
+    explanation: "Các lần chạy theo sự kiện như CI/CD incident first response cần quyền tường minh, ngân sách, checkpointing, thông báo, và chuyển cấp cho bất cứ thứ gì ngoài phạm vi."
+    why_not:
+      A: "Thông báo khi lần chạy kết thúc hoặc thất bại là một phần của thiết kế."
+      C: "Cho phép tất cả mọi thứ loại bỏ các kiểm tra an toàn."
+      D: "Các lần chạy không có người giám sát không có ngân sách là một cái bẫy được liệt kê."
+    source: "8.3 Unattended and event-driven runs"
+
+  - id: "g-d8-013"
+    stem: "Một nhóm muốn công bố một prompt, một Skill và một MCP server để sử dụng trên tất cả các nhóm. Hướng dẫn nói điều gì nên đến trước?"
+    options:
+      - "Quy tắc yêu cầu mỗi nhóm phải áp dụng chúng trong vòng một tuần sau khi công bố."
+      - "Email toàn công ty thông báo về chúng, kèm link đến từng repository."
+      - "Tiêu chuẩn chất lượng và an toàn như review, test, người sở hữu và version."
+      - "Cài đặt mặc định trên máy của mọi developer, trước khi review."
+    correct: [C]
+    explanation: "Quản trị việc chia sẻ thiết lập tiêu chuẩn chất lượng và an toàn (review, test, người sở hữu, version) trước khi chia sẻ, thường thông qua plugin có version trong marketplace nội bộ. Chia sẻ Skill và MCP server chưa được review là anti-pattern được liệt kê."
+    why_not:
+      A: "Áp dụng bắt buộc không giải quyết vấn đề an toàn."
+      B: "Thông báo không đảm bảo chất lượng."
+      D: "Cài đặt mặc định phát tán nội dung chưa được review."
+    source: "8.4 Organization-wide coding agent configuration"
+
+  - id: "g-d8-014"
+    stem: "Một platform team thiết lập chính sách toàn tổ chức cho các coding agent. Hãy chọn HAI hạng mục mà hướng dẫn liệt kê là được quản lý tập trung."
+    options:
+      - "Các cài đặt được quản lý mà người dùng không thể ghi đè, như lệnh bị từ chối và giới hạn effort."
+      - "Cách diễn đạt commit message của từng developer."
+      - "Lựa chọn theme editor của từng developer."
+      - "Ghi chú cá nhân trong thư mục home của từng developer."
+      - "Danh sách cho phép MCP để chỉ các server được phê duyệt mới có thể kết nối."
+    correct: [A, E]
+    explanation: "Cấu hình toàn tổ chức bao gồm các cài đặt được quản lý (lệnh bị từ chối, mặc định quyền, giới hạn effort, yêu cầu sandbox, telemetry) và danh sách cho phép MCP."
+    why_not:
+      B: "Cách diễn đạt commit message không phải cài đặt agent được quản lý."
+      C: "Theme editor không phải một phần của chính sách agent."
+      D: "Ghi chú cá nhân không phải chính sách được quản lý tập trung."
+    source: "8.4 Organization-wide coding agent configuration"
+
+  - id: "g-d8-015"
+    stem: "Một nhóm thiết kế job agent chạy lâu không có người giám sát. Hãy chọn HAI thực hành mà hướng dẫn liệt kê cho các lần chạy như vậy."
+    options:
+      - "Dựa vào người kiểm tra job thủ công mỗi giờ."
+      - "Chạy với quyền rộng nhất có thể để tiện lợi."
+      - "Bỏ mọi giới hạn để job có thể hoàn thành."
+      - "Checkpointing để lần chạy dài có thể tiếp tục."
+      - "Thông báo khi lần chạy kết thúc hoặc thất bại."
+    correct: [D, E]
+    explanation: "Các lần chạy không có người giám sát cần checkpointing để lần chạy dài có thể tiếp tục, thông báo khi kết thúc hoặc thất bại, và chuyển cấp cho người khi có gì đó ngoài phạm vi, cùng với quyền tường minh và ngân sách."
+    why_not:
+      A: "Kiểm tra thủ công mỗi giờ làm mất đi mục đích của lần chạy không có người giám sát."
+      B: "Quyền rộng loại bỏ giới hạn an toàn."
+      C: "Các lần chạy không giới hạn là cái bẫy không có người giám sát không có giới hạn."
+    source: "8.3 Unattended and event-driven runs"
