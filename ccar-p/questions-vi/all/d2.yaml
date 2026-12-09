@@ -1,0 +1,179 @@
+# Domain 2: Claude Models, Prompting, and Context Engineering. Sources: preporato/claude-certification-guide (MIT), EnkrateiaLucca/claude-architect-pro-cert, ameyamg/claude-certified-architect-prep
+"domain": 2
+"questions":
+- "id": "d2-006"
+  "stem": "Hai loại workload nào được hưởng lợi nhiều nhất từ prompt caching? (Chọn HAI)"
+  "options":
+  - "Một vòng lặp agent gửi lại cùng một system prompt 12.000 token và định nghĩa tool trên mỗi lượt"
+  - "Các yêu cầu có dòng đầu tiên là timestamp hiện tại, theo sau là đoạn văn bản chính sách dài và ổn định không bao giờ thay đổi"
+  - "Một job hàng tuần gửi một prompt 3.000 token duy nhất, khác nhau mỗi lần chạy"
+  - "Các yêu cầu riêng lẻ ngắn hơn độ dài tối thiểu có thể cache, được gửi hàng nghìn lần mỗi ngày"
+  - "Một endpoint nơi nhiều người dùng đặt câu hỏi về cùng một tài liệu chính sách 50 trang trong vòng vài phút"
+  "correct":
+  - "A"
+  - "E"
+  "explanation": "Caching phát huy hiệu quả khi một tiền tố dài và ổn định được lặp lại trong thời gian tồn tại của cache (A, E). Một prompt duy nhất hàng tuần (C) không bao giờ được lặp lại kịp thời. Một timestamp ở đầu (B) phá vỡ tiền tố trên mỗi yêu cầu. Các prompt ngắn hơn độ dài tối thiểu (D) không bao giờ được cache."
+- "id": "d2-007"
+  "stem": "Một bước xác định tư cách phải áp dụng sáu quy tắc tương tác. Độ chính xác là ưu tiên hàng đầu và ngân sách độ trễ khá rộng rãi. Phương pháp prompting nào phù hợp?"
+  "options":
+  - "Mức effort thấp hơn, để model đưa ra câu trả lời trước khi suy nghĩ quá nhiều về các quy tắc tương tác"
+  - "Một prompt zero-shot ngắn gọn nhất có thể, để model không bị phân tâm bởi chi tiết của sáu quy tắc"
+  - "Chỉ dùng các ví dụ few-shot, không nêu quy tắc, để model tự suy ra logic từ các trường hợp"
+  - "Cho model lý luận qua từng quy tắc được nêu rõ ràng như một tiêu chí trước khi quyết định, rồi xác nhận kết quả"
+  "correct":
+  - "D"
+  "explanation": "Logic nhiều bước được hưởng lợi từ việc lý luận tường minh trước khi đưa ra câu trả lời, và ngân sách độ trễ rộng rãi bù đắp cho chi phí đó (D). Zero-shot (B) phù hợp với các tác vụ đơn giản và rõ ràng. Các ví dụ (C) dạy định dạng và trường hợp biên, nhưng sáu quy tắc tương tác vẫn cần được nêu rõ. Effort thấp hơn (A) cắt bỏ phần lý luận mà tác vụ cần."
+- "id": "d2-008"
+  "stem": "System prompt của một trợ lý doanh nghiệp đã tăng lên 60.000 token chứa các quy trình cho 40 quy trình nghiệp vụ, và hầu hết các yêu cầu chỉ cần một hoặc hai trong số đó. Độ trễ và chi phí cao, và việc tuân theo hướng dẫn đã giảm sút. Tái cấu trúc tốt nhất là gì?"
+  "options":
+  - "Chuyển sang model có cửa sổ context lớn hơn để toàn bộ 40 quy trình vừa vặn với nhiều không gian dự phòng"
+  - "Đánh dấu các quy trình quan trọng nhất bằng chữ hoa để model ưu tiên chúng hơn phần còn lại"
+  - "Giữ system prompt ở phần vai trò và quy tắc cốt lõi, và chỉ tải từng quy trình như một Skill khi có liên quan"
+  - "Xây dựng 40 trợ lý riêng biệt, mỗi cái cho một quy trình nghiệp vụ, và để người dùng tự chọn cái phù hợp"
+  "correct":
+  - "C"
+  "explanation": "Tải quy trình theo nhu cầu giúp context nhỏ gọn và tập trung, cải thiện sự chú ý, chi phí và độ trễ cùng lúc (C). Nhấn mạnh (B) không làm thu gọn prompt. Cửa sổ lớn hơn (A) chứa nhiều hơn cùng một sự phân tán. D chuyển vấn đề định tuyến sang người dùng."
+- "id": "d2-009"
+  "stem": "Các hệ thống downstream tiêu thụ JSON của trợ lý, và các vi phạm schema thỉnh thoảng gây ra giao dịch thất bại. Thay đổi nào xử lý vấn đề này tại nguồn, và điều gì vẫn cần kiểm tra?"
+  "options":
+  - "Một hướng dẫn mạnh mẽ hơn để tuân thủ schema chính xác, lặp lại ở cuối system prompt"
+  - "Một vòng lặp retry gửi lại bất kỳ yêu cầu nào có JSON xác thực thất bại, cho đến khi nhận được phản hồi hợp lệ"
+  - "Structured outputs với schema tích hợp, cộng thêm kiểm tra ngữ nghĩa và xử lý từ chối cùng các điểm dừng độ dài"
+  - "Một bước regex sửa JSON bị lỗi trước khi truyền cho các hệ thống downstream"
+  "correct":
+  - "C"
+  "explanation": "Constrained decoding loại bỏ vi phạm schema tại nguồn, và kiểm tra ngữ nghĩa cùng xử lý stop-reason bao phủ những gì nó không đảm bảo (C). Retry (B) và hướng dẫn (A) giảm lỗi nhưng không loại bỏ hoàn toàn. Sửa bằng regex (D) đoán mò ý định và có thể làm hỏng dữ liệu một cách thầm lặng."
+- "id": "enk-011"
+  "stem": "Một hệ thống phân loại xử lý 2 triệu ticket mỗi tháng vào 12 danh mục. Mức sàn chính sách là độ chính xác 95%. Trên bộ đánh giá, model lớn hiện tại đạt 96,0%; một model nhỏ hơn đạt 95,6% với chi phí bằng một phần năm và tốc độ gấp ba lần. Kiến trúc sư nên làm gì?"
+  "options":
+  - "Giữ model lớn, vì đó là lựa chọn chính xác nhất đã được kiểm tra."
+  - "Chuyển sang model nhỏ hơn và loại bỏ bộ đánh giá để tiết kiệm chi phí đánh giá."
+  - "Chuyển sang model nhỏ hơn, giữ bộ đánh giá như một cổng CI, và định tuyến các ticket ít tin cậy sang model lớn."
+  - "Giữ model lớn và bật extended thinking để đẩy độ chính xác cao hơn."
+  "correct":
+  - "C"
+  "explanation": "Model nhỏ hơn vượt mức sàn chính sách với lợi ích lớn về chi phí và độ trễ. Các bộ đánh giá vẫn là cổng kiểm soát, và định tuyến xử lý phần đuôi khó."
+  "why_not":
+    "A": "Over-engineering. Trả gấp năm lần chi phí để tăng thêm 0,4 điểm mà không ai yêu cầu."
+    "B": "Phím tắt gây mất mát. Bỏ cổng nghĩa là lần hồi quy tiếp theo sẽ không được phát hiện."
+    "D": "Over-engineering. Thêm chi phí và độ trễ vào một tác vụ đã đạt yêu cầu."
+- "id": "enk-012"
+  "stem": "Một trợ lý soạn thảo pháp lý gửi một hướng dẫn phong cách công ty 40.000 token và 30 ví dụ trước mỗi câu hỏi của người dùng, nhiều lần mỗi phút. Thời gian đến token đầu tiên là 6 giây. Thay đổi nào giảm nhiều nhất cả độ trễ lẫn chi phí mà không làm giảm chất lượng?"
+  "options":
+  - "Di chuyển câu hỏi của người dùng lên đầu prompt để Claude đọc nó trước."
+  - "Giữ hướng dẫn phong cách và các ví dụ như một tiền tố giống hệt nhau trên mỗi yêu cầu và đặt một cache breakpoint sau chúng."
+  - "Rút gọn hướng dẫn phong cách xuống còn 2.000 token và chỉ giữ lại năm ví dụ."
+  - "Định tuyến tất cả yêu cầu qua Message Batches API để nhận mức giảm giá 50%."
+  "correct":
+  - "B"
+  "explanation": "Một tiền tố ổn định cộng với prompt caching cho phép nội dung lặp lại được đọc từ cache, giảm thời gian đến token đầu tiên và chi phí đầu vào trong khi vẫn giữ nguyên toàn bộ context."
+  "why_not":
+    "A": "Đặt nội dung động ở đầu phá vỡ tiền tố có thể cache."
+    "C": "Phím tắt gây mất mát. Hướng dẫn và các ví dụ chính là thứ làm cho bản nháp trở nên đúng."
+    "D": "Batch processing là bất đồng bộ. Điều đó sẽ làm cho trợ lý tương tác trở nên chậm hơn."
+- "id": "enk-013"
+  "stem": "Một công cụ trích xuất hóa đơn định dạng ngày tháng không nhất quán và nhầm lẫn 'ngày giao hàng' với 'ngày hóa đơn' trên các bố cục bất thường. Thay đổi đầu tiên nào hiệu quả nhất?"
+  "options":
+  - "Thêm 'HÃY CỰC KỲ CẨN THẬN VỀ NGÀY THÁNG' bằng chữ hoa vào hướng dẫn."
+  - "Tăng temperature để model khám phá các cách đọc thay thế cho từng trường."
+  - "Chuyển sang model có năng lực nhất và giữ nguyên prompt."
+  - "Thêm ba đến năm ví dụ đa dạng bao gồm các bố cục bất thường với ánh xạ trường chính xác, và bắt buộc định dạng đầu ra bằng JSON schema."
+  "correct":
+  - "D"
+  "explanation": "Các ví dụ few-shot dạy ánh xạ trên các bố cục khó, và schema sửa định dạng. Cả hai đều nhắm đúng vào lỗi được quan sát."
+  "why_not":
+    "A": "Nhấn mạnh không phải thông tin. Model vẫn thiếu ví dụ về các bố cục gây nhầm lẫn."
+    "B": "Kích hoạt sai. Độ ngẫu nhiên cao hơn làm tăng sự không nhất quán."
+    "C": "Model lớn hơn. Hãy thử bản sửa lỗi rẻ và có mục tiêu trước, rồi để bộ đánh giá quyết định."
+- "id": "enk-014"
+  "stem": "Một tính năng phân tích tài chính trả lời các câu hỏi nhiều bước. Câu trả lời cuối thường sai, nhưng khi model trình bày các bước logic thường đúng và tính toán đôi khi bị trượt. Cách sửa tốt nhất là gì?"
+  "options":
+  - "Bật extended thinking hoặc lý luận từng bước trước câu trả lời cuối, và gửi các phép tính đến tool code hoặc calculator."
+  - "Cung cấp các ví dụ few-shot chỉ hiển thị câu trả lời số cuối cùng cho các câu hỏi tương tự."
+  - "Giảm `max_tokens` để model trả lời ngắn gọn mà không cần làm qua các bước."
+  - "Yêu cầu model nêu mức độ tin cậy và bỏ qua các câu trả lời dưới 80%."
+  "correct":
+  - "A"
+  "explanation": "Lý luận trước khi trả lời cải thiện logic nhiều bước, và các phép tính chính xác thuộc về tool xác định."
+  "why_not":
+    "B": "Các ví dụ chỉ có câu trả lời loại bỏ phần lý luận có ích."
+    "C": "Phím tắt gây mất mát. Nó triệt tiêu phần lý luận mà tác vụ cần."
+    "D": "Mức độ tin cậy tự báo cáo không được hiệu chỉnh, do đó là bộ lọc yếu."
+- "id": "enk-015"
+  "stem": "Một support agent xử lý các case kéo dài hơn 200 lượt với nhiều kết quả tool lớn. Ở cuối case nó quên các ràng buộc mà khách hàng đã nêu từ đầu, và chi phí mỗi case liên tục tăng. Phương pháp tốt nhất là gì?"
+  "options":
+  - "Chuyển sang model có cửa sổ context lớn hơn và giữ toàn bộ transcript trong mỗi yêu cầu."
+  - "Xóa một nửa cũ nhất của cuộc hội thoại bất cứ khi nào mức sử dụng vượt ngưỡng."
+  - "Giữ một khối thông tin case có cấu trúc (ràng buộc, quyết định, ID) ở đầu, xóa các kết quả tool cũ, và nén các lượt cũ hơn thành bản tóm tắt."
+  - "Khởi động lại session mỗi 20 lượt mà không mang theo gì để giữ cho các yêu cầu nhỏ gọn."
+  "correct":
+  - "C"
+  "explanation": "Lưu trữ các thông tin quan trọng bên ngoài lịch sử cuộn và cắt bỏ kết quả tool cồng kềnh, cũ kỹ giúp duy trì sự chú ý vào những gì quan trọng và kiểm soát chi phí."
+  "why_not":
+    "A": "Model lớn hơn. Cửa sổ dài hơn vẫn chôn vùi các thông tin ban đầu và làm tăng chi phí."
+    "B": "Phím tắt gây mất mát. Nó xóa chính xác các ràng buộc ban đầu quan trọng."
+    "D": "Phím tắt gây mất mát. Khởi động lại mất trạng thái của case."
+- "id": "enk-016"
+  "stem": "Một ngân hàng đang thiết kế system prompt cho chatbot khách hàng. Hai mục nào thuộc về system prompt? (Chọn HAI)"
+  "options":
+  - "Quy tắc rằng các khoản hoàn tiền trên 200 đô la cần phê duyệt của quản lý, chỉ được thực thi thông qua hướng dẫn này."
+  - "Vai trò, phạm vi và hướng dẫn về giọng điệu cho các cuộc hội thoại với khách hàng."
+  - "Số tài khoản của khách hàng, để Claude có thể quyết định họ được phép xem gì."
+  - "Một hướng dẫn để nói rằng nó không biết khi cơ sở kiến thức thiếu câu trả lời."
+  - "API key cho hệ thống ngân hàng lõi, để các tool có thể xác thực."
+  "correct":
+  - "B"
+  - "D"
+  "explanation": "System prompt chứa vai trò, phạm vi, giọng điệu và hướng dẫn hành vi như thừa nhận sự không chắc chắn. Các quy tắc cứng, phân quyền và bí mật được lưu bên ngoài model."
+  "why_not":
+    "A": "Prompt như chính sách. Giới hạn hoàn tiền phải được thực thi trong tool hoặc kiểm tra pre-tool."
+    "C": "Phân quyền phải đến từ session đã xác thực, không phải từ văn bản mà model đọc."
+    "E": "Bí mật không bao giờ được đưa vào prompt. Các tool xác thực phía server."
+- "id": "enk-017"
+  "stem": "Ba mươi nhóm mỗi nhóm có kiến thức quy trình riêng (quy tắc thương hiệu, mẫu báo cáo, script phân tích) mà Claude nên sử dụng trên các ứng dụng Claude và Claude Code. Tải toàn bộ vào mỗi prompt lãng phí context. Cơ chế tốt nhất là gì?"
+  "options":
+  - "Đóng gói kiến thức của từng nhóm như một Agent Skill, chỉ tải tên và mô tả của nó cho đến khi skill được cần."
+  - "Nối tất cả tài liệu của các nhóm vào một system prompt dùng chung và cache nó."
+  - "Fine-tune một model cho mỗi nhóm theo các mẫu và script của nhóm đó."
+  - "Yêu cầu người dùng dán các tài liệu liên quan vào từng cuộc hội thoại."
+  "correct":
+  - "A"
+  "explanation": "Skill sử dụng progressive disclosure: metadata nằm trong context, và hướng dẫn, script và tài liệu tham khảo chỉ được tải khi có liên quan. Chúng có thể tái sử dụng trên nhiều bề mặt."
+  "why_not":
+    "B": "Context nguyên khối. Caching hạ chi phí nhưng mỗi yêu cầu vẫn mang theo tài liệu của cả ba mươi nhóm."
+    "C": "Over-engineering. Fine-tuning tốn kém và không thể mang theo các script thực thi hay mẫu."
+    "D": "Thủ công và không nhất quán. Không thể mở rộng quy mô."
+- "id": "enk-018"
+  "stem": "Một tính năng Q&A đặt câu hỏi của người dùng lên đầu, theo sau là một hợp đồng 120.000 token. Các câu trả lời bỏ sót các chi tiết ở giữa tài liệu. Điều gì nên thay đổi trước tiên?"
+  "options":
+  - "Chuyển sang model lớn nhất hiện có và giữ nguyên bố cục prompt."
+  - "Chia hợp đồng thành mười phần, hỏi câu hỏi với từng phần, và nối mười câu trả lời lại."
+  - "Tăng temperature để model lấy mẫu nhiều hơn từ tài liệu."
+  - "Đặt hợp đồng vào đầu trong XML tags, đặt câu hỏi ở cuối, và yêu cầu Claude trích dẫn các đoạn liên quan trước khi trả lời."
+  "correct":
+  - "D"
+  "explanation": "Hướng dẫn long-context của Anthropic đặt các tài liệu dài ở đầu và truy vấn ở cuối, và trích dẫn-rồi-trả-lời tập trung sự chú ý vào văn bản có liên quan."
+  "why_not":
+    "A": "Model lớn hơn trước khi thực hiện bản sửa lỗi bố cục miễn phí."
+    "B": "Phím tắt gây mất mát. Các câu trả lời trải dài nhiều phần bị phân mảnh."
+    "C": "Kích hoạt sai. Temperature không kiểm soát sự chú ý."
+- "id": "ameyamg-q03"
+  "stem": "Một nền tảng đặt vé du lịch đang thêm hai tính năng: gợi ý ghi chú chuyến đi một dòng tức thì phải hiển thị khi agent đang gõ, và một công cụ lên kế hoạch lịch trình điều hòa các ràng buộc về chuyến bay, khách sạn và visa cho các chuyến đi nhiều thành phố. Cách phân công model nào CÓ THỂ BẢO VỆ ĐƯỢC NHẤT?"
+  "options":
+  - "Một model có năng lực cho cả hai tính năng, vì vận hành một model duy nhất đơn giản hóa việc giám sát và bảo trì prompt"
+  - "Tier nhỏ nhất cho cả hai tính năng, vì các sản phẩm hướng người dùng luôn nên ưu tiên độ trễ trên hết"
+  - "Tier nhỏ nhất và nhanh nhất cho các gợi ý nội tuyến và model tier trung cho công cụ lên kế hoạch lịch trình, mỗi cái được xác nhận bằng bộ đánh giá riêng"
+  - "Tier có năng lực nhất với extended thinking cho cả hai tính năng, vì các lỗi lên kế hoạch chuyến đi làm tổn hại niềm tin của khách hàng"
+  "correct":
+  - "C"
+  "explanation": "Lựa chọn model nên theo ràng buộc ràng buộc của từng workload: tính năng gợi ý gần như tức thì bị ràng buộc bởi độ trễ và phù hợp với tier nhanh nhất, trong khi lý luận lịch trình nhiều ràng buộc biện minh cho model tier trung có năng lực hơn, và các bộ đánh giá riêng biệt làm cho cả hai phân công có thể bảo vệ được. Một model duy nhất cho cả hai hy sinh ràng buộc của một workload cho cái kia, dù bạn chọn hướng nào. Tier nhỏ nhất ở khắp nơi có nguy cơ thất bại lý luận trên các lịch trình phức tạp, và chạy tier có năng lực nhất với extended thinking trên tính năng gợi ý dưới giây khiến mục tiêu độ trễ không thể đạt được trong khi nhân chi phí."
+- "id": "ameyamg-q04"
+  "stem": "Trợ lý phụ trách pháp quy của một công ty dược phẩm gửi một khối 12.000 token gồm quy trình vận hành chuẩn và bảng thuật ngữ an toàn thuốc với mỗi yêu cầu API. Nhóm đặt báo cáo sự kiện bất lợi duy nhất của từng yêu cầu lên đầu prompt để model 'đọc nó trước', tiếp theo là SOP và sau đó là câu hỏi của người dùng. Prompt caching được bật, nhưng số liệu sử dụng cho thấy cache reads bằng không trên mỗi lần gọi. Nhóm nên thực hiện thay đổi nào TRƯỚC TIÊN?"
+  "options":
+  - "Tăng thời gian tồn tại của cache để các mục sống sót lâu hơn giữa các yêu cầu"
+  - "Sắp xếp lại prompt để SOP và bảng thuật ngữ tĩnh đến trước với cache breakpoint ở cuối khối đó, và đặt báo cáo và câu hỏi theo từng yêu cầu sau nó"
+  - "Chia khối SOP thành nhiều phân đoạn nhỏ hơn và cache từng phân đoạn độc lập"
+  - "Chuyển đổi báo cáo sự kiện bất lợi thành một ví dụ few-shot để nó có thể được cache cùng với các hướng dẫn"
+  "correct":
+  - "B"
+  "explanation": "Prompt caching khớp trên một tiền tố chính xác và ổn định, do đó việc đặt nội dung thay đổi mỗi yêu cầu ở đầu khiến tiền tố của mỗi prompt là duy nhất và không có gì phía sau có thể được tái sử dụng; đặt nội dung tĩnh trước và nội dung động sau breakpoint sẽ khôi phục cache hits. Thời gian tồn tại dài hơn không thể giúp ích vì không có mục nào được khớp ngay từ đầu. Chia SOP thành các phân đoạn không sửa được nội dung biến đổi đứng trước chúng. Đúc lại báo cáo theo từng yêu cầu thành ví dụ few-shot vẫn thay đổi các byte đầu của prompt trên mỗi lần gọi, vì vậy cache sẽ tiếp tục bị bỏ lỡ."
