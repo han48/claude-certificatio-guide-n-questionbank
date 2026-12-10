@@ -1,302 +1,302 @@
 source: vsouto-purcell
 questions:
 - id: vsouto-purcell-mp-1.1
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: You are implementing the agent's core loop. Which control flow correctly determines when to keep executing tools and when to present the final response?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Bạn đang triển khai vòng lặp cốt lõi của tác nhân. Luồng điều khiển nào xác định chính xác thời điểm tiếp tục thực thi các công cụ và thời điểm đưa ra phản hồi cuối cùng?
   options:
-  - Continue looping until the assistant's text contains a completion phrase like “I have resolved the issue”, then present that turn as final
-  - 'Inspect `stop_reason`: while it is “`tool_use`”, execute the tools and return results; on “`end_turn`”, present the final response'
-  - Run exactly five iterations per case, since support tickets rarely need more tool calls than that and a fixed count keeps latency predictable
-  - Stop as soon as any response contains a text content block, since text output indicates the model has finished calling tools
+  - Tiếp tục lặp lại cho đến khi văn bản của trợ lý chứa cụm từ hoàn chỉnh như “Tôi đã giải quyết được vấn đề”, sau đó trình bày lượt đó là lượt cuối cùng
+  - 'Kiểm tra `stop_reason`: trong khi đó là “`tool_use`”, hãy thực thi các công cụ và trả về kết quả; trên “`end_turn`”, trình bày phản hồi cuối cùng'
+  - Chạy chính xác năm lần lặp cho mỗi trường hợp, vì phiếu hỗ trợ hiếm khi cần nhiều lệnh gọi công cụ hơn thế và số lượng cố định giúp dự đoán được độ trễ
+  - Dừng ngay khi bất kỳ phản hồi nào chứa khối nội dung văn bản, vì đầu ra văn bản cho biết mô hình đã gọi xong các công cụ
   correct:
   - B
-  explanation: 'The agentic loop keys off `stop_reason`: “`tool_use`” means the model has requested tools and expects their results back; “`end_turn`” means it has finished reasoning and produced its answer. That signal is the designed termination mechanism. Why not the others: parsing natural language for a completion signal is a documented anti-pattern; a fixed iteration count makes an arbitrary cap the primary stopping mechanism; stopping on any text fails because responses can contain both text and `tool_use` blocks mid-task.'
+  explanation: 'Các phím vòng lặp tác nhân tắt `stop_reason`: “`tool_use`” có nghĩa là mô hình đã yêu cầu các công cụ và mong đợi kết quả của chúng; “`end_turn`” có nghĩa là nó đã suy luận xong và đưa ra câu trả lời. Tín hiệu đó là cơ chế chấm dứt được thiết kế. Tại sao không phải là những ngôn ngữ khác: phân tích ngôn ngữ tự nhiên cho tín hiệu hoàn thành là một kiểu phản mẫu được ghi lại; số lần lặp cố định làm cho giới hạn tùy ý trở thành cơ chế dừng chính; việc dừng trên bất kỳ văn bản nào đều không thành công vì các phản hồi có thể chứa cả văn bản và chặn `tool_use` khi đang thực hiện tác vụ.'
 - id: vsouto-purcell-mp-1.2
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: The agent calls `lookup_order` and your code executes it successfully. How does the model actually receive the order data so it can reason about the next action?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Tác nhân gọi `lookup_order` và mã của bạn thực thi thành công. Làm thế nào để mô hình thực sự nhận được dữ liệu đơn hàng để có thể suy luận về hành động tiếp theo?
   options:
-  - The MCP server pushes the result directly into the model's working memory, so no message from your code is needed
-  - The model re-reads the tool's description on the next turn, which your code updates to include the latest result
-  - Nothing is required — the API executes client tools server-side and incorporates their results into the response automatically
-  - Your code appends a tool result block, referencing the call's ID, to the message history and sends it in the next request
+  - Máy chủ MCP đẩy kết quả trực tiếp vào bộ nhớ làm việc của mô hình, do đó không cần thông báo từ mã của bạn
+  - Mô hình sẽ đọc lại mô tả của công cụ ở lượt tiếp theo, mã của bạn sẽ cập nhật để bao gồm kết quả mới nhất
+  - Không cần gì cả - API thực thi phía máy chủ của công cụ máy khách và tự động kết hợp kết quả của chúng vào phản hồi
+  - Mã của bạn nối thêm khối kết quả công cụ, tham chiếu ID của cuộc gọi, vào lịch sử tin nhắn và gửi nó trong yêu cầu tiếp theo
   correct:
   - D
-  explanation: 'Tool execution is the harness''s job: the loop appends the tool result to the conversation and re-invokes the model. That growing history is the only channel through which the model sees what tools returned. Why not the others: an MCP server pushing into model memory and the API executing tools automatically are mechanisms that do not exist — the API does not execute your tools; re-reading the tool description confuses static tool definitions with runtime results.'
+  explanation: 'Việc thực thi công cụ là công việc của bộ khai thác: vòng lặp nối kết quả công cụ vào cuộc hội thoại và gọi lại mô hình. Lịch sử ngày càng phát triển đó là kênh duy nhất mà qua đó mô hình biết được những công cụ nào được trả về. Tại sao không phải là những cái khác: máy chủ MCP đẩy vào bộ nhớ mô hình và các công cụ thực thi API tự động là các cơ chế không tồn tại - API không thực thi các công cụ của bạn; việc đọc lại mô tả công cụ sẽ nhầm lẫn giữa định nghĩa công cụ tĩnh với kết quả thời gian chạy.'
 - id: vsouto-purcell-mp-1.3
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: Company policy caps autonomous refunds at $500; larger refunds must go to a human. In testing, prompt instructions alone still let an occasional $650 refund through. What is the correct enforcement design?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Chính sách của công ty giới hạn số tiền hoàn lại tự động ở mức 500 USD; số tiền hoàn lại lớn hơn phải thuộc về con người. Trong quá trình thử nghiệm, chỉ riêng các hướng dẫn nhanh chóng vẫn cho phép hoàn lại $650. Thiết kế thực thi chính xác là gì?
   options:
-  - Add a hook that intercepts `process_refund` calls, blocks amounts above $500, and redirects to `escalate_to_human`
-  - Move the $500 limit to the top of the system prompt and repeat it in every user turn so it stays salient in long sessions
-  - Lower the model temperature to 0 so it follows the refund policy more consistently across repeated runs
-  - Add the $500 limit to the `process_refund` tool description so the model reads it every time it selects the tool
+  - Thêm một hook chặn các cuộc gọi `process_refund`, chặn số tiền trên 500 USD và chuyển hướng đến `escalate_to_human`
+  - Di chuyển giới hạn 500 USD lên đầu lời nhắc của hệ thống và lặp lại giới hạn này ở mỗi lượt người dùng để giới hạn này vẫn nổi bật trong các phiên dài
+  - Giảm nhiệt độ mô hình xuống 0 để mô hình tuân thủ chính sách hoàn tiền một cách nhất quán hơn trong các lần chạy lặp lại
+  - Thêm giới hạn $500 vào mô tả công cụ `process_refund` để mô hình đọc giới hạn này mỗi khi chọn công cụ
   correct:
   - A
-  explanation: 'Business rules with financial consequences need deterministic guarantees. A tool-call interception hook enforces the threshold in code — the violating call can never execute — while prompt-based approaches remain probabilistic. Why not the others: moving the limit in the prompt or into the tool description improves the odds but retains a non-zero failure rate, which the scenario shows is unacceptable here; lowering temperature misapplies a sampling parameter to a compliance problem.'
+  explanation: 'Các quy tắc kinh doanh có hậu quả tài chính cần có sự đảm bảo chắc chắn. Móc chặn lệnh gọi công cụ sẽ thực thi ngưỡng trong mã — lệnh gọi vi phạm không bao giờ có thể thực hiện — trong khi các phương pháp tiếp cận dựa trên lời nhắc vẫn mang tính xác suất. Tại sao không phải là những cái khác: di chuyển giới hạn trong lời nhắc hoặc vào mô tả công cụ sẽ cải thiện tỷ lệ nhưng vẫn giữ tỷ lệ thất bại khác 0, điều mà kịch bản cho thấy ở đây là không thể chấp nhận được; việc giảm nhiệt độ áp dụng sai thông số lấy mẫu cho vấn đề tuân thủ.'
 - id: vsouto-purcell-mp-1.4
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: 'A customer writes one message containing three concerns: a refund for a damaged item, a shipping address change, and a missing loyalty credit. How should the agent handle this?'
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: 'Một khách hàng viết một tin nhắn chứa ba mối lo ngại: hoàn tiền cho một mặt hàng bị hư hỏng, thay đổi địa chỉ giao hàng và thiếu tín dụng khách hàng thân thiết. Đại lý nên xử lý việc này như thế nào?'
   options:
-  - Resolve only the refund, since it was mentioned first, and wait for the customer to raise the other two in a follow-up message
-  - Escalate immediately, since multi-issue messages exceed what a single agent turn can reliably track and resolve
-  - Split it into three items, investigate each (in parallel where possible) with shared context, then send one unified resolution
-  - Ask the customer to resend each issue as a separate message so every concern gets its own clean conversation thread
+  - Chỉ giải quyết khoản tiền hoàn lại vì nó đã được đề cập đầu tiên và đợi khách hàng nêu hai khoản còn lại trong tin nhắn tiếp theo
+  - Báo cáo ngay lập tức vì các thông báo có nhiều vấn đề vượt quá mức mà một tổng đài viên có thể theo dõi và giải quyết một cách đáng tin cậy
+  - Chia nó thành ba mục, điều tra từng mục (song song nếu có thể) với bối cảnh được chia sẻ, sau đó gửi một giải pháp thống nhất
+  - Yêu cầu khách hàng gửi lại từng vấn đề dưới dạng một tin nhắn riêng biệt để mọi mối quan tâm đều có chuỗi cuộc trò chuyện rõ ràng của riêng mình
   correct:
   - C
-  explanation: 'Multi-concern decomposition is the designed pattern: split the request into distinct items, investigate each against shared context, and respond once with a complete resolution — protecting first-contact resolution. Why not the others: resolving only the first issue or asking for separate messages silently drops or bounces concerns the customer already stated, directly harming FCR; immediate escalation hands off work that is well within capability.'
+  explanation: 'Phân tách đa mối quan tâm là mẫu được thiết kế: chia yêu cầu thành các mục riêng biệt, điều tra từng mục dựa trên bối cảnh được chia sẻ và phản hồi một lần bằng giải pháp hoàn chỉnh - bảo vệ giải pháp tiếp xúc đầu tiên. Tại sao không phải những vấn đề khác: chỉ giải quyết vấn đề đầu tiên hoặc yêu cầu gửi tin nhắn riêng lẻ âm thầm thả hoặc trả lại những lo ngại mà khách hàng đã nêu, gây tổn hại trực tiếp đến FCR; leo thang ngay lập tức sẽ thực hiện công việc nằm trong khả năng.'
 - id: vsouto-purcell-mp-1.5
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: The agent must escalate a complex billing dispute mid-process. The human agents receiving escalations do not have access to the conversation transcript. What should the escalation include?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Đại lý phải giải quyết tranh chấp thanh toán phức tạp giữa quá trình. Nhân viên hỗ trợ con người nhận được báo cáo không có quyền truy cập vào bản ghi cuộc trò chuyện. Sự leo thang nên bao gồm những gì?
   options:
-  - Only the customer's name and account ID, so the human can start a fresh investigation without inheriting the agent's framing or bias
-  - 'A structured summary: customer ID, root cause analysis so far, relevant amounts and order numbers, and a recommended action'
-  - A sentiment score and a short note describing how upset the customer is, so the human can adjust their tone
-  - The raw JSON of every tool result gathered during the session, so the human has the complete unfiltered record
+  - Chỉ có tên và ID tài khoản của khách hàng, vì vậy con người có thể bắt đầu một cuộc điều tra mới mà không kế thừa khuôn khổ hoặc thành kiến ​​của đặc vụ
+  - 'Bản tóm tắt có cấu trúc: ID khách hàng, phân tích nguyên nhân gốc rễ cho đến nay, số lượng và số đơn đặt hàng có liên quan cũng như hành động được đề xuất'
+  - Điểm tình cảm và một ghi chú ngắn mô tả mức độ khó chịu của khách hàng để con người có thể điều chỉnh giọng điệu của mình
+  - JSON thô của mọi kết quả công cụ được thu thập trong phiên, do đó con người có bản ghi hoàn chỉnh chưa được lọc
   correct:
   - B
-  explanation: 'Structured handoff protocols exist precisely because the receiving human lacks the transcript: the summary transfers the case state — identity, findings, figures, and a recommendation — so the customer never has to start over. Why not the others: a name-only handoff discards completed investigation and forces repetition; a sentiment score conveys mood, not case state; raw tool JSON transfers unprocessed noise and leaves the analysis to be redone.'
+  explanation: 'Các giao thức chuyển giao có cấu trúc tồn tại chính xác vì người nhận thiếu bản ghi: bản tóm tắt chuyển trạng thái trường hợp - danh tính, phát hiện, số liệu và đề xuất - vì vậy khách hàng không bao giờ phải bắt đầu lại. Tại sao không phải những cái khác: một bản chuyển giao chỉ có tên sẽ loại bỏ cuộc điều tra đã hoàn thành và buộc phải lặp lại; điểm tình cảm truyền tải tâm trạng chứ không phải trạng thái trường hợp; công cụ thô JSON chuyển tiếng ồn chưa được xử lý và thực hiện lại quá trình phân tích.'
 - id: vsouto-purcell-mp-1.6
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: When `process_refund` fails for any reason, it currently returns the string “Operation failed.” The agent responds by retrying policy-blocked refunds and giving up on temporary outages — the opposite of correct. What is the fix?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Khi `process_refund` bị lỗi vì bất kỳ lý do gì, nó hiện trả về chuỗi “Thao tác không thành công”. Đại lý phản hồi bằng cách thử lại các khoản hoàn trả bị chặn theo chính sách và từ bỏ tình trạng ngừng hoạt động tạm thời - điều ngược lại là đúng. Cách khắc phục là gì?
   options:
-  - Instruct the agent in the system prompt to retry every failed refund exactly twice, with a short backoff, before telling the customer it failed
-  - Remove failure responses from the tool entirely so the agent never sees errors and cannot react to them wrongly
-  - Have the agent apologize to the customer and offer a goodwill credit whenever any tool error occurs, regardless of its cause
-  - 'Return structured errors: an `errorCategory` (transient / validation / business / permission), an `isRetryable` flag, and a message'
+  - Hướng dẫn nhân viên trong lời nhắc của hệ thống thử lại mỗi lần hoàn tiền không thành công đúng hai lần, với thời gian chờ đợi ngắn, trước khi thông báo cho khách hàng rằng việc hoàn tiền không thành công
+  - Loại bỏ hoàn toàn các phản hồi lỗi khỏi công cụ để tổng đài viên không bao giờ nhìn thấy lỗi và không thể phản ứng sai với chúng
+  - Yêu cầu đại lý xin lỗi khách hàng và đưa ra một khoản tín dụng thiện chí bất cứ khi nào xảy ra bất kỳ lỗi nào của công cụ, bất kể nguyên nhân của nó là gì
+  - 'Trả về lỗi có cấu trúc: `errorCategory` (tạm thời / xác thực / kinh doanh / quyền), cờ `isRetryable` và thông báo'
   correct:
   - D
-  explanation: 'Uniform error strings deny the agent the information recovery decisions require. Structured metadata — category, retryability, description — lets it retry transient failures, explain business refusals, and stop wasting attempts on non-retryable errors. Why not the others: a fixed retry count hard-codes one recovery strategy for error types that need different ones; removing failure responses removes the signal instead of enriching it; apologizing treats communication as a substitute for correct recovery logic.'
+  explanation: 'Các chuỗi lỗi thống nhất từ ​​chối tác nhân đưa ra các quyết định khôi phục thông tin yêu cầu. Siêu dữ liệu có cấu trúc — danh mục, khả năng thử lại, mô tả — cho phép thử lại các lỗi tạm thời, giải thích các trường hợp từ chối kinh doanh và ngừng lãng phí nỗ lực đối với các lỗi không thể thử lại. Tại sao không phải là những chiến lược khác: một chiến lược khôi phục mã cứng đếm số lần thử cố định cho các loại lỗi cần các mã khác nhau; loại bỏ các phản hồi lỗi sẽ loại bỏ tín hiệu thay vì làm phong phú nó; lời xin lỗi coi giao tiếp như một sự thay thế cho logic phục hồi chính xác.'
 - id: vsouto-purcell-mp-1.7
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: A refund request violates the returns window policy. The tool rejects it. Which error response enables the agent to handle this correctly with the customer?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Yêu cầu hoàn tiền vi phạm chính sách về thời hạn trả lại hàng. Công cụ từ chối nó. Phản hồi lỗi nào cho phép nhân viên xử lý vấn đề này một cách chính xác với khách hàng?
   options:
-  - '`errorCategory`: “business”, `retriable: false`, plus a customer-friendly explanation of the returns policy'
-  - '`errorCategory`: “transient”, `retriable: true`, so the agent retries later in case the policy window is recalculated'
-  - An empty result marked as success, so the conversation stays positive and the customer is not shown a refusal
-  - The full stack trace and raw exception message, so the agent has maximum detail to work from
+  - '`errorCategory`: “kinh doanh”, `retriable: false`, cùng với lời giải thích thân thiện với khách hàng về chính sách hoàn trả'
+  - '`errorCategory`: “tạm thời”, `retriable: true`, vì vậy tác nhân sẽ thử lại sau trong trường hợp cửa sổ chính sách được tính toán lại'
+  - Một kết quả trống được đánh dấu là thành công, vì vậy cuộc trò chuyện vẫn tích cực và khách hàng không bị từ chối
+  - Theo dõi ngăn xếp đầy đủ và thông báo ngoại lệ thô, do đó tác nhân có thông tin chi tiết tối đa để xử lý
   correct:
   - A
-  explanation: 'Policy violations are business errors: non-retryable by definition, and best paired with an explanation the agent can relay. The `retriable: false` flag prevents wasted attempts; the friendly description powers the customer conversation. Why not the others: labeling it transient mislabels a deterministic refusal as temporary, guaranteeing futile retries; an empty success is silent error suppression — an anti-pattern that turns failure into misinformation; a stack trace exposes internals the agent cannot use and should not repeat.'
+  explanation: 'Vi phạm chính sách là lỗi kinh doanh: theo định nghĩa là không thể thử lại và tốt nhất nên kết hợp với lời giải thích mà tổng đài viên có thể chuyển tiếp. Cờ `retriable: false` ngăn chặn những nỗ lực lãng phí; mô tả thân thiện sẽ tạo sức mạnh cho cuộc trò chuyện của khách hàng. Tại sao không phải những cái khác: gắn nhãn nó là tạm thời gắn nhãn sai cho một sự từ chối mang tính quyết định là tạm thời, đảm bảo những lần thử lại vô ích; một thành công trống rỗng là sự ngăn chặn lỗi im lặng - một mô hình chống biến thất bại thành thông tin sai lệch; dấu vết ngăn xếp hiển thị các phần bên trong mà tác nhân không thể sử dụng và không được lặp lại.'
 - id: vsouto-purcell-mp-1.8
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: The agent frequently confuses `get_customer` and `lookup_order`; both currently carry one-line descriptions. Which TWO description changes most directly fix the misrouting? (Select TWO.)
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân thường nhầm lẫn giữa `get_customer` và `lookup_order`; cả hai hiện đều mang mô tả một dòng. HAI thay đổi mô tả nào trực tiếp nhất khắc phục việc định tuyến sai? (Chọn HAI.)
   options:
-  - Make both descriptions shorter and more generic so there is less overlapping wording for the model to confuse
-  - Document each tool's expected input formats and add example queries that each tool should handle
-  - Prefix both descriptions with “IMPORTANT:” so the model weighs them more heavily during tool selection
-  - Add boundary language, e.g. “use `lookup_order` when an order number is present; `get_customer` to verify identity before account operations”
-  - Rely on the tool names alone, since names are what the model reads first when matching a request to a tool
+  - Làm cho cả hai mô tả ngắn hơn và chung chung hơn để mô hình ít nhầm lẫn từ ngữ trùng lặp hơn
+  - Ghi lại các định dạng đầu vào dự kiến ​​của từng công cụ và thêm các truy vấn mẫu mà mỗi công cụ sẽ xử lý
+  - Đặt tiền tố cả hai mô tả bằng “QUAN TRỌNG:” để mô hình cân nhắc chúng nhiều hơn trong quá trình lựa chọn công cụ
+  - 'Thêm ngôn ngữ ranh giới, ví dụ: “sử dụng `lookup_order` khi có số đơn hàng; `get_customer` để xác minh danh tính trước khi vận hành tài khoản”'
+  - Chỉ dựa vào tên công cụ, vì tên là thứ mà mô hình đọc đầu tiên khi khớp yêu cầu với công cụ
   correct:
   - B
   - D
-  explanation: 'Descriptions are the primary selection mechanism. Input formats plus example queries show each tool''s territory; explicit boundary language resolves precisely the overlap causing the misrouting. Why not the others: shortening removes information from tools that already have too little; an “IMPORTANT:” prefix adds emphasis without discrimination; relying on names alone is false — names help, but descriptions carry the selection signal.'
+  explanation: 'Mô tả là cơ chế lựa chọn chính. Các định dạng đầu vào cộng với các truy vấn ví dụ hiển thị lãnh thổ của từng công cụ; ngôn ngữ ranh giới rõ ràng giải quyết chính xác sự chồng chéo gây ra việc định tuyến sai. Tại sao không phải những cái khác: việc rút ngắn sẽ loại bỏ thông tin khỏi các công cụ vốn đã có quá ít; tiền tố “QUAN TRỌNG:” thêm phần nhấn mạnh mà không phân biệt đối xử; chỉ dựa vào tên là sai - tên có ích, nhưng mô tả mang tín hiệu lựa chọn.'
 - id: vsouto-purcell-mp-1.9
-  scenario: Customer Support Resolution Agent
-  domain: Context Management & Reliability
-  stem: 'A customer''s first message is: “I want to speak to a human. Do not try to fix this yourself.” The issue looks like a routine replacement the agent could resolve. What should the agent do?'
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: 'Tin nhắn đầu tiên của khách hàng là: "Tôi muốn nói chuyện với con người. Đừng cố gắng tự mình giải quyết vấn đề này." Sự cố có vẻ giống như một sự thay thế định kỳ mà nhân viên hỗ trợ có thể giải quyết. Đại lý nên làm gì?'
   options:
-  - Attempt the routine replacement first, since it is quick, and escalate only if that attempt fails
-  - Run sentiment analysis on the message and escalate only if measured frustration exceeds a set threshold
-  - Escalate immediately — an explicit request for a human is honored without first attempting investigation
-  - Ask the customer three clarifying questions about the issue before deciding whether escalation is needed
+  - Trước tiên hãy thử thay thế định kỳ vì việc này diễn ra nhanh chóng và chỉ chuyển lên cấp cao hơn nếu lần thử đó không thành công
+  - Chạy phân tích cảm tính về tin nhắn và chỉ báo cáo nếu mức độ thất vọng được đo lường vượt quá ngưỡng đã đặt
+  - Báo cáo ngay lập tức - yêu cầu rõ ràng về con người được tôn trọng mà không cần cố gắng điều tra trước
+  - Hỏi khách hàng ba câu hỏi làm rõ về vấn đề trước khi quyết định xem có cần leo thang hay không
   correct:
   - C
-  explanation: 'Explicit customer demands for a human are a first-class escalation trigger, honored immediately. Overriding a stated preference to demonstrate capability damages trust regardless of how resolvable the issue looks. Why not the others: attempting resolution first and asking clarifying questions do exactly what the customer forbade; sentiment analysis substitutes an unreliable proxy for a signal that could not be clearer — the customer already said the words.'
+  explanation: 'Nhu cầu rõ ràng của khách hàng đối với con người là yếu tố thúc đẩy leo thang hạng nhất, được đáp ứng ngay lập tức. Việc ghi đè ưu tiên đã nêu để chứng minh năng lực sẽ gây tổn hại đến lòng tin bất kể vấn đề có thể giải quyết được như thế nào. Tại sao không phải những cách khác: cố gắng giải quyết trước và đặt những câu hỏi làm rõ là làm đúng những gì khách hàng cấm; phân tích tình cảm thay thế một proxy không đáng tin cậy cho một tín hiệu không thể rõ ràng hơn - khách hàng đã nói những lời đó.'
 - id: vsouto-purcell-mp-1.10
-  scenario: Customer Support Resolution Agent
-  domain: Context Management & Reliability
-  stem: In long multi-issue sessions, the agent's later responses misquote refund amounts and order numbers because earlier details were condensed into vague summaries, while each `lookup_order` result dumps 40+ fields into context. Which TWO changes address this? (Select TWO.)
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Trong các phiên phát hành dài, các phản hồi sau đó của nhân viên báo giá sai số tiền hoàn lại và số đơn đặt hàng vì các chi tiết trước đó được cô đọng thành các bản tóm tắt mơ hồ, trong khi mỗi kết quả `lookup_order` đưa hơn 40 trường vào ngữ cảnh. HAI thay đổi nào giải quyết vấn đề này? (Chọn HAI.)
   options:
-  - Extract transactional facts — amounts, dates, order numbers, statuses — into a persistent case-facts block included in each prompt
-  - Increase `max_tokens` so responses have room to restate the full refund amounts and order numbers
-  - Summarize the history even more aggressively so there is room left for the verbose tool results
-  - Trim each tool result to only the fields relevant to the current issue before it enters context
-  - Ask the customer to repeat key order numbers and amounts periodically so they stay fresh in context
+  - Trích xuất thông tin thực tế về giao dịch — số tiền, ngày tháng, số đơn đặt hàng, trạng thái — vào khối thông tin trường hợp liên tục có trong mỗi lời nhắc
+  - Tăng `max_tokens` để các câu trả lời có chỗ để nêu lại số tiền hoàn trả đầy đủ và số đơn hàng
+  - Tóm tắt lịch sử một cách mạnh mẽ hơn nữa để còn chỗ cho kết quả của công cụ dài dòng
+  - Chỉ giữ lại các trường có liên quan đến vấn đề hiện tại trong kết quả của mỗi công cụ trước khi đưa vào ngữ cảnh
+  - Thỉnh thoảng yêu cầu khách hàng nhắc lại các số đơn hàng và số tiền quan trọng để đảm bảo thông tin luôn rõ ràng trong bối cảnh cuộc trò chuyện
   correct:
   - A
   - D
-  explanation: 'The paired fix: protect precise transactional facts from lossy summarization by persisting them in a dedicated block, and stop the bloat at its source by trimming verbose tool outputs to relevant fields before they accumulate. Why not the others: raising `max_tokens` controls output length, not context quality; more aggressive summarization intensifies the exact failure mode — numbers dissolving into vagueness; asking the customer to repeat numbers outsources the system''s memory problem to the customer.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-2.1
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: You have a personal `/scratch-notes` slash command you use constantly, but it reflects your own workflow and should not appear for teammates when they pull the repository. Where does the command file belong?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Bạn có một lệnh gạch chéo `/scratch-notes` cá nhân mà bạn sử dụng liên tục, nhưng lệnh đó phản ánh quy trình làm việc của riêng bạn và không nên hiển thị cho các thành viên trong nhóm khi họ kéo kho lưu trữ. Tệp lệnh thuộc về đâu?
   options:
-  - In `.claude/commands/` in the repository, like all slash commands, so it is versioned alongside the code
-  - 'In the root `CLAUDE.md` under a # Commands heading, which Claude Code parses into slash commands'
-  - In `~/.claude/commands/` in your home directory, where user-scoped commands live outside version control
-  - In `.claude/rules/` with a paths glob matching your username, so only your sessions load it
+  - Trong `.claude/commands/` trong kho lưu trữ, giống như tất cả các lệnh dấu gạch chéo, nên nó được đánh phiên bản cùng với mã
+  - 'Trong thư mục gốc `CLAUDE.md`, dưới tiêu đề # Commands, mà Claude Code phân tích cú pháp thành các lệnh dấu gạch chéo'
+  - Trong `~/.claude/commands/` trong thư mục chính của bạn, nơi các lệnh trong phạm vi người dùng nằm ngoài phạm vi kiểm soát phiên bản
+  - Trong `.claude/rules/` với một glob đường dẫn khớp với tên người dùng của bạn, vì vậy chỉ các phiên của bạn mới tải nó
   correct:
   - C
-  explanation: 'Command scoping mirrors intent: `~/.claude/commands/` holds personal commands visible only to you, while `.claude/commands/` in the repo is shared with everyone via version control. A personal workflow tool belongs in the former. Why not the others: the repository''s `.claude/commands/` publishes a personal tool to the whole team; `CLAUDE.md` is project context, not a command definition mechanism; `.claude/rules/` misuses path-scoped rules, which condition on edited file paths, not identity.'
+  explanation: 'Phạm vi lệnh phản ánh ý định: `~/.claude/commands/` chứa các lệnh cá nhân chỉ hiển thị với bạn, trong khi `.claude/commands/` trong kho lưu trữ được chia sẻ với tất cả mọi người thông qua kiểm soát phiên bản. Một công cụ quy trình làm việc cá nhân thuộc về loại đầu tiên. Tại sao không phải các tùy chọn khác: `.claude/commands/` của kho lưu trữ công khai một công cụ cá nhân cho toàn bộ nhóm; `CLAUDE.md` là ngữ cảnh của dự án, không phải là cơ chế xác định lệnh; `.claude/rules/` sử dụng sai các quy tắc có phạm vi là đường dẫn, vốn phụ thuộc vào đường dẫn của tệp đã chỉnh sửa, chứ không phải danh tính.'
 - id: vsouto-purcell-mp-2.2
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: Your `/analyze-architecture` skill produces thousands of lines of exploration output that pollute the main conversation, crowding out the task you actually wanted help with. Which `SKILL.md` frontmatter option fixes this?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Kỹ năng `/analyze-architecture` của bạn tạo ra hàng nghìn dòng kết quả khám phá, làm rối loạn cuộc trò chuyện chính, lấn át nhiệm vụ mà bạn thực sự muốn được trợ giúp. Tùy chọn phần mở đầu `SKILL.md` nào khắc phục được vấn đề này?
   options:
-  - '`argument-hint`, so the skill asks what to analyze and limits its exploration to that scope'
-  - '`context: fork`, which runs the skill in an isolated sub-agent context and returns only the results'
-  - '`allowed-tools`, restricting the skill to read-only operations so it produces less output'
-  - paths, restricting the skill to architecture files so it explores a smaller part of the repo
+  - '`argument-hint`, vì vậy kỹ năng này hỏi xem cần phân tích cái gì và giới hạn phạm vi khám phá của nó vào phạm vi đó'
+  - '`context: fork`, thực thi kỹ năng trong một ngữ cảnh tác nhân phụ tách biệt và chỉ trả về kết quả'
+  - '`allowed-tools`, hạn chế kỹ năng chỉ thực hiện các thao tác đọc để giảm lượng kết quả đầu ra'
+  - đường dẫn, giới hạn kỹ năng trong các tệp kiến trúc để kỹ năng chỉ khám phá một phần nhỏ hơn của kho lưu trữ
   correct:
   - B
-  explanation: '`context: fork` exists for exactly this: verbose or exploratory skills run in their own isolated context, and the main session receives the distilled result rather than the full exploration transcript. Why not the others: `argument-hint` governs parameter prompting; `allowed-tools` governs which tools the skill may use — neither controls where output accumulates; paths is rules-file syntax, not skill frontmatter for isolation.'
+  explanation: '`context: fork` tồn tại chính xác vì mục đích này: các kỹ năng chi tiết hoặc thăm dò chạy trong bối cảnh riêng biệt của chúng, và phiên chính nhận được kết quả tóm lược thay vì toàn bộ bản ghi chép quá trình thăm dò. Tại sao không phải các đáp án khác: `argument-hint` điều khiển việc nhắc chọn tham số; `allowed-tools` điều khiển các công cụ mà kỹ năng có thể sử dụng — cả hai đều không kiểm soát nơi kết quả được tích lũy; paths là cú pháp của tệp quy tắc, không phải phần mở đầu của kỹ năng để cách ly.'
 - id: vsouto-purcell-mp-2.3
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: You are writing a `/scaffold-component` skill that generates boilerplate files. You want a guarantee it can create files but can never run shell commands, no matter what its instructions are asked to do. How do you enforce this?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Bạn đang viết một kỹ năng `/scaffold-component` tạo ra các tệp mẫu. Bạn muốn có sự đảm bảo rằng kỹ năng này có thể tạo tệp nhưng không bao giờ có thể chạy các lệnh shell, bất kể các hướng dẫn yêu cầu kỹ năng này làm gì. Làm thế nào để bạn thực thi điều này?
   options:
-  - State “never run `Bash`” prominently at the top of the `SKILL.md` instructions and repeat it at the end
-  - Trust the skill's narrow, file-generation purpose to keep the model from ever reaching for `Bash`
-  - Run the skill only in plan mode, so Claude has to describe file changes before any command runs
-  - Set `allowed-tools` in the `SKILL.md` frontmatter to permit only the file-write tools it needs, excluding `Bash`
+  - Ghi rõ “không bao giờ chạy `Bash`” ở đầu phần hướng dẫn `SKILL.md` và nhắc lại ở cuối
+  - Hãy tin tưởng vào mục đích tạo tệp hẹp của kỹ năng để ngăn mô hình tiếp cận `Bash`
+  - Chỉ chạy kỹ năng ở chế độ lập kế hoạch, để Claude phải mô tả các thay đổi của tệp trước khi chạy bất kỳ lệnh nào
+  - Đặt `allowed-tools` trong phần mở đầu `SKILL.md` để chỉ cho phép các công cụ ghi tệp mà nó cần, không bao gồm `Bash`
   correct:
   - D
-  explanation: '`allowed-tools` is the enforcement mechanism: frontmatter-declared tool restrictions bound what the skill can invoke during execution — a configuration guarantee rather than an instruction the model might not follow. Why not the others: an instruction in `SKILL.md` is prompt-level guidance with a non-zero failure rate; trusting the skill''s purpose is hope; plan mode changes the execution workflow but is not a per-skill tool restriction.'
+  explanation: '`allowed-tools` là cơ chế thực thi: các hạn chế về công cụ được khai báo trong phần mở đầu giới hạn những gì kỹ năng có thể gọi ra trong quá trình thực thi — đây là một sự đảm bảo về cấu hình chứ không phải là một hướng dẫn mà mô hình có thể không tuân theo. Tại sao không phải các đáp án khác: một hướng dẫn trong `SKILL.md` là hướng dẫn ở cấp độ lời nhắc với tỷ lệ thất bại khác 0; tin tưởng vào mục đích của kỹ năng chỉ là hy vọng; chế độ lập kế hoạch thay đổi quy trình thực thi nhưng không phải là hạn chế công cụ theo từng kỹ năng.'
 - id: vsouto-purcell-mp-2.4
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: A new teammate's Claude Code sessions ignore the team's coding standards. You discover the standards live in your own `~/.claude/CLAUDE.md`. What is the correct fix, and how do you verify it?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Các phiên Claude Code của một thành viên mới trong nhóm không tuân thủ các tiêu chuẩn lập trình của nhóm. Bạn phát hiện ra các tiêu chuẩn đang tồn tại trong chính `~/.claude/CLAUDE.md` của bạn. Cách khắc phục chính xác là gì và làm thế nào để bạn xác minh điều đó?
   options:
-  - Move the standards into the project-level `CLAUDE.md` checked into the repo, and verify with `/memory` which memory files load
-  - Email the teammate your `~/.claude/CLAUDE.md` to copy into their own home directory, then have them restart Claude Code
-  - Have the teammate re-install Claude Code so it regenerates its configuration and re-reads the team's settings
-  - Paste the standards at the start of each session until Claude Code learns them and applies them automatically
+  - Chuyển các tiêu chuẩn vào `CLAUDE.md` cấp dự án được kiểm nhập vào kho lưu trữ và xác minh với `/memory` xem tệp bộ nhớ nào được tải
+  - Gửi email cho đồng nghiệp `~/.claude/CLAUDE.md` để họ sao chép vào thư mục chính của họ, sau đó yêu cầu họ khởi động lại Claude Code
+  - Yêu cầu thành viên trong nhóm cài đặt lại Claude Code để công cụ này tạo lại cấu hình và đọc lại cài đặt của nhóm
+  - Dán các tiêu chuẩn vào đầu mỗi phiên làm việc cho đến khi Claude Code học được các tiêu chuẩn đó và tự động áp dụng
   correct:
   - A
-  explanation: 'User-level configuration applies only to that user — it never travels via version control. Team standards belong at project level, and `/memory` is the diagnostic that shows exactly which memory files a session loaded. Why not the others: emailing the file distributes configuration by hand and drifts immediately; reinstalling software is the wrong fix for a file-location problem; pasting each session mistakes a persistent configuration issue for a per-session prompting task — and nothing “sticks” between sessions.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-2.5
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: The project's `CLAUDE.md` has grown to 2,000 lines covering testing, API conventions, deployment, and styling; sessions load it all regardless of task. What is the recommended reorganization?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: '`CLAUDE.md` của dự án đã tăng lên 2.000 dòng, bao gồm kiểm thử, các quy ước API, triển khai và tạo kiểu; các phiên tải tất cả những nội dung này bất kể nhiệm vụ là gì. Nên tổ chức lại như thế nào?'
   options:
-  - Delete the file and rely on the model's general knowledge of good practice, which covers most of these topics
-  - Move everything to each developer's user-level `CLAUDE.md` so each session only loads what that person needs
-  - Split it into topic files in `.claude/rules/` (e.g., `testing.md`, `api-conventions.md`), path-scoping those tied to specific files
-  - Convert the entire file into a single slash command that developers run manually at the start of tasks when they need the standards
+  - Xóa tệp và dựa vào kiến thức chung của mô hình về thực hành tốt, bao gồm hầu hết các chủ đề này
+  - Chuyển mọi thứ sang `CLAUDE.md` cấp người dùng của mỗi nhà phát triển để mỗi phiên chỉ tải những gì người đó cần
+  - 'Chia nó thành các tệp chủ đề trong `.claude/rules/` (ví dụ: `testing.md`, `api-conventions.md`), xác định phạm vi đường dẫn của những tệp được liên kết với các tệp cụ thể'
+  - Chuyển đổi toàn bộ tệp thành một lệnh gạch chéo duy nhất mà các nhà phát triển chạy thủ công khi bắt đầu các tác vụ khi họ cần các tiêu chuẩn
   correct:
   - C
-  explanation: 'The `.claude/rules/` directory is the modular alternative to a monolithic `CLAUDE.md`: focused topic files, with YAML path scoping where rules should load only for matching files — less irrelevant context, easier maintenance. Why not the others: deleting the file abandons hard-won project conventions; moving it to user-level files unshares team configuration and guarantees divergence; a manual slash command makes always-relevant standards opt-in and forgettable.'
+  explanation: 'Thư mục `.claude/rules/` là giải pháp thay thế dạng mô-đun cho `CLAUDE.md` dạng nguyên khối: các tệp chủ đề trọng tâm, với phạm vi đường dẫn YAML trong đó các quy tắc chỉ nên được tải cho các tệp khớp — ít ngữ cảnh không liên quan hơn, dễ bảo trì hơn. Tại sao không chọn các phương án khác: việc xóa tệp sẽ làm mất đi các quy ước của dự án mà bạn đã vất vả xây dựng; việc chuyển tệp sang các tệp cấp người dùng sẽ khiến cấu hình của nhóm không còn được chia sẻ và chắc chắn sẽ dẫn đến sự khác biệt; một lệnh gạch chéo thực hiện thủ công sẽ khiến các tiêu chuẩn luôn phù hợp trở thành tùy chọn và dễ bị lãng quên.'
 - id: vsouto-purcell-mp-2.6
-  scenario: Code Generation with Claude Code
-  domain: Agentic Architecture & Orchestration
-  stem: Yesterday you ran a long investigation into a memory leak in a session you named `leak-hunt`. Today you want to continue exactly where that investigation left off. What do you run?
+  scenario: Tạo mã bằng mã Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Hôm qua, bạn đã tiến hành một cuộc điều tra kéo dài về tình trạng rò rỉ bộ nhớ trong một phiên mà bạn đặt tên là `leak-hunt`. Hôm nay, bạn muốn tiếp tục chính xác từ điểm dừng của cuộc điều tra đó. Bạn sẽ chạy lệnh gì?
   options:
-  - '`claude --continue-all`, which reopens every recent session and lets you pick the leak investigation'
-  - '`claude --resume leak-hunt`, which reopens that named session with its full conversation context'
-  - '`claude -p` “continue the leak investigation”, which picks up the most relevant prior session'
-  - A new session, pasting yesterday's terminal scrollback as the first message to restore context
+  - '`claude --continue-all`, tính năng này sẽ mở lại mọi phiên gần đây và cho phép bạn chọn cuộc điều tra rò rỉ'
+  - '`claude --resume leak-hunt`, lệnh này sẽ mở lại phiên có tên đó với toàn bộ ngữ cảnh cuộc trò chuyện'
+  - '`claude -p` “tiếp tục điều tra rò rỉ”, chọn phiên trước đó phù hợp nhất'
+  - Một phiên mới, dán nội dung cuộn lại của cửa sổ dòng lệnh ngày hôm qua làm thông báo đầu tiên để khôi phục ngữ cảnh
   correct:
   - B
-  explanation: 'Named session resumption is the mechanism for continuing specific prior work: `--resume <session-name>` restores that conversation''s context so the investigation picks up where it stopped. Why not the others: `--continue-all` is not a real flag; `claude -p` starts a fresh non-interactive run with no memory of yesterday; pasting scrollback approximates resumption badly — unstructured scrollback is a poor substitute for the session''s actual context.'
+  explanation: 'Khôi phục phiên có tên là cơ chế để tiếp tục một công việc cụ thể trước đó: `--resume <session-name>` khôi phục ngữ cảnh của cuộc trò chuyện đó để việc điều tra được tiếp tục từ chỗ đã dừng lại. Tại sao không phải các đáp án khác: `--continue-all` không phải là một cờ thực sự; `claude -p` bắt đầu một lượt chạy không tương tác mới, không có bộ nhớ về ngày hôm qua; việc dán nội dung cuộn lại chỉ gần đúng với việc tiếp tục — nội dung cuộn lại không có cấu trúc là một sự thay thế kém cho ngữ cảnh thực tế của phiên làm việc.'
 - id: vsouto-purcell-mp-2.7
-  scenario: Code Generation with Claude Code
-  domain: Agentic Architecture & Orchestration
-  stem: You have completed a thorough analysis of a module and now want to compare two competing refactoring strategies — developing each independently from that same analysis baseline without the explorations contaminating each other. Which capability fits?
+  scenario: Tạo mã bằng mã Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Bạn đã hoàn thành phân tích kỹ lưỡng một mô-đun và bây giờ muốn so sánh hai chiến lược tái cấu trúc cạnh tranh — phát triển mỗi chiến lược một cách độc lập từ cùng một cơ sở phân tích mà không để các quá trình khám phá ảnh hưởng lẫn nhau. Khả năng nào phù hợp?
   options:
-  - Run both strategies sequentially in the same session, asking Claude to forget the first before starting the second
-  - Open two brand-new sessions and redo the module analysis in each so the strategies start fully isolated
-  - Use `/compact` between the two strategies so the first exploration is compressed out of the way
-  - Use `fork_session` to create independent branches from the shared analysis baseline, one strategy per branch
+  - Thực hiện tuần tự cả hai chiến lược trong cùng một phiên, yêu cầu Claude quên chiến lược đầu tiên trước khi bắt đầu chiến lược thứ hai
+  - Mở hai phiên làm việc hoàn toàn mới và thực hiện lại phân tích mô-đun trong mỗi phiên để các chiến lược bắt đầu được tách biệt hoàn toàn
+  - Sử dụng `/compact` giữa hai chiến lược để lần khám phá đầu tiên được nén lại và không cản trở
+  - Sử dụng `fork_session` để tạo các nhánh độc lập từ đường cơ sở phân tích chung, một chiến lược cho mỗi nhánh
   correct:
   - D
-  explanation: '`fork_session` exists for divergent exploration: both branches inherit the completed analysis, then evolve independently — clean comparison without re-paying the analysis cost or cross-contaminating approaches. Why not the others: asking Claude to forget is impossible — context cannot be selectively forgotten on request; two fresh sessions pay for the expensive baseline twice; `/compact` compresses context within one session, it does not branch it.'
+  explanation: '`fork_session` tồn tại để khám phá các hướng khác nhau: cả hai nhánh đều kế thừa kết quả phân tích đã hoàn thành, sau đó phát triển độc lập — so sánh rõ ràng mà không phải trả lại chi phí phân tích hoặc làm lẫn lộn các phương pháp. Tại sao không phải là các phương án khác: việc yêu cầu Claude quên đi là không thể — không thể quên một phần ngữ cảnh theo yêu cầu; hai phiên làm việc mới sẽ phải trả chi phí cho đường cơ sở đắt đỏ hai lần; `/compact` nén ngữ cảnh trong một phiên làm việc, chứ không phân nhánh ngữ cảnh.'
 - id: vsouto-purcell-mp-2.8
-  scenario: Code Generation with Claude Code
-  domain: Agentic Architecture & Orchestration
-  stem: You want to resume last week's refactoring session, but since then the team has merged substantial changes across the files it analyzed, so most of its tool results now describe code that no longer exists. What is the reliable approach?
+  scenario: Tạo mã bằng mã Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Bạn muốn tiếp tục phiên tái cấu trúc mã của tuần trước, nhưng kể từ đó, nhóm đã hợp nhất các thay đổi đáng kể trên các tệp mà họ đã phân tích, vì vậy hầu hết các kết quả của công cụ hiện mô tả mã không còn tồn tại nữa. Đâu là cách tiếp cận đáng tin cậy?
   options:
-  - Start a new session seeded with a structured summary of the prior conclusions rather than resuming the stale tool results
-  - Resume the session as-is, since Claude Code automatically detects changed files and re-reads them before reasoning about them
-  - Resume the session and increase `max_tokens` so the model has room to reconcile the old and new code
-  - Avoid resuming sessions at all and always restart from zero exploration, re-reading every file from scratch
+  - Bắt đầu một phiên mới với bản tóm tắt có cấu trúc về các kết luận trước đó thay vì tiếp tục sử dụng các kết quả cũ của công cụ
+  - Tiếp tục phiên làm việc như hiện trạng, vì Claude Code tự động phát hiện các tệp đã thay đổi và đọc lại các tệp đó trước khi suy luận về chúng
+  - Tiếp tục phiên và tăng `max_tokens` để mô hình có chỗ để đối chiếu mã cũ và mã mới
+  - Tránh tiếp tục các phiên làm việc và luôn bắt đầu lại từ đầu quá trình khám phá, đọc lại từng tệp từ đầu
   correct:
   - A
-  explanation: 'The resumption tradeoff: resume when prior context is mostly valid; start fresh with an injected summary when tool results have gone stale. Heavily changed files put this squarely in the second case — keep the conclusions, discard the outdated evidence. Why not the others: resuming as-is assumes an automatic re-verification that does not happen — stale results sit in context as if true; raising `max_tokens` spends tokens on a correctness problem; never resuming throws away a valid technique — for minor changes, resuming and informing the session which files changed works well.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-2.9
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: Mid-way through an extended exploration session, context is filling with verbose discovery output and responses are noticeably degrading, but you are not ready to end the session. Which built-in command helps immediately?
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Ở giữa một phiên khám phá kéo dài, bối cảnh đang chứa đầy kết quả khám phá dài dòng và các phản hồi đang suy giảm đáng kể, nhưng bạn chưa sẵn sàng kết thúc phiên. Lệnh tích hợp nào giúp ích ngay lập tức?
   options:
-  - '`/memory`, which clears the conversation history while keeping the loaded `CLAUDE.md` files'
-  - '`/fork`, which splits the session in half and drops the older half of the context'
-  - '`/compact`, which compacts the conversation to reduce context usage so the session can continue'
-  - '`/rules`, which reloads the rule files and resets the context to its initial state'
+  - '`/memory`, lệnh này sẽ xóa lịch sử trò chuyện nhưng vẫn giữ lại các tệp `CLAUDE.md` đã tải'
+  - '`/fork`, lệnh này chia phiên thành hai phần và bỏ đi phần ngữ cảnh cũ hơn'
+  - '`/compact`, giúp nén cuộc trò chuyện để giảm mức sử dụng ngữ cảnh, nhờ đó phiên trò chuyện có thể tiếp tục'
+  - '`/rules`, lệnh này tải lại các tệp quy tắc và đặt lại ngữ cảnh về trạng thái ban đầu'
   correct:
   - C
-  explanation: '`/compact` is the in-session relief valve for exactly this situation: it compacts accumulated context — typically bloated with verbose discovery output — so an extended session can continue without degradation. Why not the others: `/memory` shows which memory files are loaded — diagnostic, not cleanup; `/fork` is not the mechanism (forking is for divergent branches, not compression); `/rules` does not address conversation bloat.'
+  explanation: '`/compact` là van xả áp trong phiên dành riêng cho tình huống này: nó nén ngữ cảnh tích lũy — thường bị phình to do kết quả khám phá dài dòng — để phiên kéo dài có thể tiếp tục mà không bị suy giảm hiệu suất. Tại sao không phải các lệnh khác: `/memory` cho biết những tệp bộ nhớ nào đang được tải — đây là lệnh chẩn đoán, không phải lệnh dọn dẹp; `/fork` không phải là cơ chế (tạo nhánh con dùng cho các nhánh phân kỳ, không phải để nén); `/rules` không giải quyết vấn đề phình to cuộc hội thoại.'
 - id: vsouto-purcell-mp-2.10
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: During multi-hour codebase exploration sessions, the agent starts answering from “typical patterns” instead of the specific classes it discovered earlier. Which TWO practices counteract this context degradation? (Select TWO.)
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Trong các buổi khám phá mã nguồn kéo dài nhiều giờ, tác nhân bắt đầu trả lời dựa trên “các mẫu điển hình” thay vì các lớp cụ thể mà tác nhân đã phát hiện trước đó. HAI biện pháp nào giúp chống lại tình trạng suy giảm ngữ cảnh này? (Chọn HAI đáp án.)
   options:
-  - Switch to a model with a larger context window and keep accumulating discovery output in the same session
-  - Maintain a scratchpad file of key findings as they are discovered and have the agent reference it later
-  - Repeat important questions twice in the same message so the model weighs them over older context
-  - Remind the agent in each prompt to be more specific and avoid generic “typical patterns” answers
-  - Delegate verbose investigation (e.g., “find all test files”) to subagents that return summaries to the main session
+  - Chuyển sang một mô hình có cửa sổ ngữ cảnh lớn hơn và tiếp tục tích lũy kết quả khám phá trong cùng một phiên
+  - Lưu trữ một tệp ghi chú về các phát hiện chính khi chúng được phát hiện và yêu cầu nhân viên chăm sóc khách hàng tham khảo tệp này sau
+  - Lặp lại các câu hỏi quan trọng hai lần trong cùng một tin nhắn để mô hình cân nhắc chúng hơn so với ngữ cảnh cũ hơn
+  - Nhắc nhân viên chăm sóc khách hàng trong mỗi lời nhắc phải đưa ra câu trả lời cụ thể hơn và tránh các câu trả lời "theo khuôn mẫu" chung chung
+  - 'Ủy thác việc điều tra chi tiết (ví dụ: “tìm tất cả các tệp kiểm thử”) cho các tác nhân phụ, những tác nhân này sẽ gửi lại bản tóm tắt cho phiên chính'
   correct:
   - B
   - E
-  explanation: 'Both practices manage what occupies the context: a scratchpad persists precise findings outside the degrading conversation, and subagent delegation keeps verbose exploration out of the main window entirely, returning only distilled summaries. Why not the others: a larger context window postpones the same degradation at higher cost; repeating questions and asking for more specificity add more text to an already saturated context without removing any of the noise causing the problem.'
+  explanation: 'Cả hai phương pháp đều quản lý những gì chiếm dụng ngữ cảnh: một bản ghi nhớ lưu giữ các phát hiện chính xác bên ngoài cuộc trò chuyện đang suy giảm chất lượng, và việc ủy thác cho tác nhân phụ giúp loại bỏ hoàn toàn quá trình khám phá dài dòng khỏi cửa sổ chính, chỉ trả về các bản tóm tắt cô đọng. Tại sao không phải là các phương pháp khác: cửa sổ ngữ cảnh lớn hơn sẽ trì hoãn tình trạng suy giảm tương tự với chi phí cao hơn; việc lặp lại các câu hỏi và yêu cầu cụ thể hơn sẽ thêm nhiều văn bản vào một ngữ cảnh đã bão hòa mà không loại bỏ bất kỳ yếu tố nhiễu nào gây ra vấn đề.'
 - id: vsouto-purcell-mp-3.1
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: Your coordinator's system prompt tells it to delegate research to subagents, but at runtime it never spawns any — it attempts all the research itself. Its configuration restricts it to research-planning tools. What is the most likely cause?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Lời nhắc hệ thống của coordinator yêu cầu coordinator ủy thác việc nghiên cứu cho các subagent, nhưng khi chạy, coordinator không bao giờ tạo ra bất kỳ subagent nào — coordinator tự thực hiện tất cả các công việc nghiên cứu. Cấu hình của tác nhân này giới hạn tác nhân chỉ được sử dụng các công cụ lập kế hoạch nghiên cứu. Nguyên nhân nào có khả năng cao nhất?
   options:
-  - The coordinator's model tier is too small to understand delegation, so it falls back to doing the work itself
-  - Subagents must be started manually and registered before the coordinator runs, or it cannot find them
-  - The system prompt needs the word “delegate” in capital letters to override the model's default behavior
-  - The coordinator's `allowedTools` does not include “`Task`”, the tool through which subagents are spawned
+  - Cấp độ mô hình của trình điều phối quá thấp để hiểu về việc ủy quyền, vì vậy trình điều phối sẽ tự thực hiện công việc
+  - Các tác nhân phụ phải được khởi động thủ công và đăng ký trước khi trình điều phối chạy, nếu không trình điều phối sẽ không thể tìm thấy các tác nhân phụ đó
+  - Lời nhắc hệ thống cần từ “ủy thác” viết hoa để ghi đè lên hành vi mặc định của mô hình
+  - '`allowedTools` của bên điều phối không bao gồm “`Task`”, công cụ được sử dụng để tạo ra các đại lý phụ'
   correct:
   - D
-  explanation: 'Subagent spawning happens through the `Task` tool. A coordinator whose `allowedTools` omits “`Task`” has no mechanism to delegate, no matter how clearly its prompt describes the intention — capability configuration trumps instruction. Why not the others: blaming model tier or prompt emphasis looks for the failure in comprehension when the tool inventory makes delegation impossible; manual startup describes a model that does not exist — subagents are spawned on demand.'
+  explanation: 'Việc tạo tác nhân phụ được thực hiện thông qua công cụ `Task`. Một coordinator có `allowedTools` bỏ qua “`Task`” không có cơ chế để ủy thác, bất kể lời nhắc của nó mô tả ý định rõ ràng đến đâu — cấu hình khả năng quan trọng hơn hướng dẫn. Tại sao không phải các đáp án khác: việc đổ lỗi cho cấp độ mô hình hoặc sự nhấn mạnh trong lời nhắc là tìm kiếm nguyên nhân thất bại trong việc hiểu vấn đề khi kho công cụ khiến việc ủy thác trở nên bất khả thi; khởi động thủ công mô tả một mô hình không tồn tại — các tác nhân phụ được tạo ra theo yêu cầu.'
 - id: vsouto-purcell-mp-3.2
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The web search subagent gathers excellent findings, but the synthesis subagent's reports are generic and reference none of them. The coordinator invokes synthesis with the prompt “Synthesize the research findings.” What is wrong?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Subagent tìm kiếm trên web thu thập được những kết quả tuyệt vời, nhưng các báo cáo của subagent tổng hợp lại mang tính chung chung và không tham chiếu đến bất kỳ kết quả nào trong số đó. Tác nhân điều phối yêu cầu tác nhân tổng hợp thực hiện nhiệm vụ với lời nhắc “Tổng hợp các kết quả nghiên cứu”. Có vấn đề gì ở đây?
   options:
-  - The synthesis agent's model needs extended thinking enabled so it can reason more deeply about the findings
-  - Subagents do not inherit the coordinator's history — the coordinator must pass the actual findings in the synthesis prompt
-  - The synthesis agent needs its own web search tools so it can gather the findings it is meant to synthesize
-  - The prompt is too terse — adding “please” and a target report length would make the synthesis agent's report more specific and detailed
+  - Cần bật tính năng suy luận mở rộng cho mô hình của tác nhân tổng hợp để tác nhân này có thể suy luận sâu hơn về các phát hiện
+  - Các tác nhân phụ không kế thừa lịch sử của điều phối viên — điều phối viên phải chuyển các kết quả thực tế trong lời nhắc tổng hợp
+  - Tác nhân tổng hợp cần có các công cụ tìm kiếm trên web riêng để có thể thu thập các kết quả mà nó được thiết kế để tổng hợp
+  - Yêu cầu quá ngắn gọn — việc thêm từ “vui lòng” và độ dài báo cáo mục tiêu sẽ giúp báo cáo của tác nhân tổng hợp trở nên cụ thể và chi tiết hơn
   correct:
   - B
-  explanation: 'Subagent context isolation is the rule: each subagent sees only what its prompt contains. “The research findings” refers to material the synthesis agent has never seen — the coordinator must pass the findings explicitly. Why not the others: extended thinking adds reasoning capacity over an empty input; giving synthesis its own search tools duplicates the search agent''s role instead of fixing the handoff; politeness or prompt wording is not the missing ingredient — data is.'
+  explanation: 'Cách ly bối cảnh của tác nhân phụ là quy tắc: mỗi tác nhân phụ chỉ thấy những gì có trong lời nhắc của nó. “Kết quả nghiên cứu” đề cập đến tài liệu mà tác nhân tổng hợp chưa từng thấy — điều phối viên phải chuyển kết quả một cách rõ ràng. Tại sao không phải các yếu tố khác: Tư duy mở rộng bổ sung khả năng suy luận khi không có đầu vào; việc cung cấp cho tác nhân tổng hợp các công cụ tìm kiếm riêng sẽ trùng lặp vai trò của tác nhân tìm kiếm thay vì khắc phục vấn đề chuyển giao; sự lịch sự hoặc cách diễn đạt trong lời nhắc không phải là yếu tố còn thiếu — mà chính là dữ liệu.'
 - id: vsouto-purcell-mp-3.3
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The coordinator currently invokes the web search subagent, waits for completion, then invokes the document analysis subagent — doubling research latency even though the two tasks are independent. How do you run them in parallel?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Hiện tại, trình điều phối gọi tác nhân phụ tìm kiếm trên web, chờ hoàn thành, sau đó gọi tác nhân phụ phân tích tài liệu — tăng gấp đôi độ trễ nghiên cứu mặc dù hai tác vụ này độc lập với nhau. Làm thế nào để chạy chúng song song?
   options:
-  - Have the coordinator emit both `Task` tool calls in a single response, which spawns the subagents in parallel
-  - Add an instruction to each subagent's system prompt telling it to work faster and return results sooner
-  - Run two copies of the entire multi-agent system, one per subagent, and merge their databases afterward
-  - Accept the latency, since subagents in the Agent SDK always run sequentially within a single coordinator
+  - Yêu cầu trình điều phối phát ra cả hai lệnh gọi công cụ `Task` trong một phản hồi duy nhất, lệnh này sẽ tạo ra các tác vụ con song song
+  - Thêm hướng dẫn vào lời nhắc hệ thống của mỗi tác nhân phụ để yêu cầu tác nhân đó làm việc nhanh hơn và trả về kết quả sớm hơn
+  - Chạy hai bản sao của toàn bộ hệ thống đa tác nhân, mỗi bản sao cho một tác nhân phụ, sau đó hợp nhất các cơ sở dữ liệu của chúng
+  - Chấp nhận độ trễ, vì các tác nhân con trong Agent SDK luôn chạy tuần tự trong một trình điều phối duy nhất
   correct:
   - A
-  explanation: 'Parallel spawning is achieved by emitting multiple `Task` tool calls in one coordinator response rather than across separate turns — independent workstreams then execute concurrently. Why not the others: telling subagents to work faster changes nothing about scheduling; running two system copies is massive infrastructure duplication for a one-line orchestration fix; claiming sequential-only execution is false — parallel `Task` calls are a documented pattern.'
+  explanation: 'Việc tạo tiến trình song song được thực hiện bằng cách phát ra nhiều lệnh gọi công cụ `Task` trong một phản hồi của trình điều phối thay vì trong các lượt riêng biệt — sau đó, các luồng công việc độc lập sẽ thực thi đồng thời. Tại sao không phải các đáp án khác: việc yêu cầu các tác nhân con làm việc nhanh hơn không thay đổi gì về mặt lập lịch; việc chạy hai bản sao hệ thống là sự sao chép cơ sở hạ tầng quy mô lớn chỉ để sửa một dòng điều phối; việc khẳng định chỉ thực thi tuần tự là sai — các lệnh gọi `Task` song song là một mô hình đã được ghi nhận.'
 - id: vsouto-purcell-mp-3.4
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: Your coordinator gives subagents rigid step-by-step procedures (“run these exact five queries in this order”). Subagents fail whenever a topic doesn't fit the script. How should coordinator prompts be designed instead?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Tác nhân điều phối của bạn đưa ra các quy trình từng bước cứng nhắc cho các tác nhân phụ (“thực hiện chính xác năm truy vấn này theo thứ tự này”). Các tác nhân phụ sẽ thất bại bất cứ khi nào một chủ đề không phù hợp với kịch bản. Thay vào đó, lời nhắc của coordinator nên được thiết kế như thế nào?
   options:
-  - Make the procedures longer, explicitly covering more contingencies and the topics that broke the scripts
-  - Remove all instructions and let each subagent infer its task from the topic name and its own tool list
-  - Specify research goals and quality criteria — what a complete answer looks like — and let the subagent adapt its approach
+  - Làm cho các quy trình dài hơn, nêu rõ hơn các tình huống bất ngờ và các chủ đề đã làm gián đoạn kịch bản
+  - Xóa tất cả các hướng dẫn và để mỗi tác nhân phụ suy luận nhiệm vụ của mình từ tên chủ đề và danh sách công cụ của chính nó
+  - Xác định các mục tiêu nghiên cứu và tiêu chí chất lượng — một câu trả lời đầy đủ trông như thế nào — và để cho tác nhân phụ điều chỉnh cách tiếp cận của mình
   - Have subagents pause and ask the human operator for the next steps whenever the scripted procedure does not fit the topic
   correct:
   - C
-  explanation: 'Goal-and-criteria prompts preserve subagent adaptability: the coordinator defines success, the subagent chooses the path — which is why the agent (not a fixed script) is there at all. Why not the others: longer procedures are an arms race against topic variety that scripts always lose; removing all instructions removes the goal along with the script; asking a human operator reintroduces a human into a loop designed to run autonomously.'
+  explanation: 'Các lời nhắc về mục tiêu và tiêu chí giúp duy trì khả năng thích ứng của tác nhân phụ: người điều phối xác định thành công, tác nhân phụ chọn lộ trình — đó là lý do tại sao tác nhân (chứ không phải một kịch bản cố định) tồn tại. Tại sao không phải các phương án khác: Các quy trình dài hơn là một cuộc chạy đua vũ trang chống lại sự đa dạng của chủ đề mà các kịch bản luôn thua cuộc; việc loại bỏ tất cả các hướng dẫn sẽ loại bỏ mục tiêu cùng với kịch bản; việc yêu cầu một người vận hành là con người sẽ đưa con người trở lại một vòng lặp được thiết kế để chạy tự động.'
 - id: vsouto-purcell-mp-3.5
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
   stem: Completed reports are coherent but shallow on some subtopics. You want the system to notice and repair its own coverage gaps before finalizing. Which orchestration pattern achieves this?
   options:
   - Accept the first synthesis as final to control costs, and flag thin subtopics in a known-limitations note
@@ -305,10 +305,10 @@ questions:
   - Run every subagent exactly twice regardless of output quality and keep whichever pass produced more content
   correct:
   - B
-  explanation: 'Iterative refinement closes the quality loop: evaluate coverage, dispatch targeted follow-up research where gaps exist, re-synthesize — repeating until the report meets criteria rather than hoping the first pass suffices. Why not the others: accepting the first synthesis ships the known defect; padding with general knowledge fills gaps with uncited generalities — the opposite of a cited research product; running every subagent twice doubles cost blindly with no gap-detection to aim the second pass.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-3.6
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: Every subagent currently receives the full 18-tool catalog. Logs show the synthesis agent attempting web searches and the search agent trying document parsing — with frequent wrong-tool selections everywhere. What is the correct redesign?
   options:
   - Add a nineteenth routing tool that each agent calls first to learn which of the 18 tools to use
@@ -319,8 +319,8 @@ questions:
   - D
   explanation: 'Tool distribution is an architectural control: agents choose more reliably among 4–5 role-relevant tools than among 18, and tools outside an agent''s specialization are misused precisely because they are available. Why not the others: a routing tool adds selection complexity to solve selection complexity; alphabetizing changes ordering, not decision difficulty; warning prompts ask instructions to fight an inventory problem configuration should fix.'
 - id: vsouto-purcell-mp-3.7
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: Subagents burn many tool calls just discovering what data exists — listing available document collections, probing for issue summaries, checking what schemas are present — before real work begins. Which MCP capability reduces this?
   options:
   - Expose content catalogs (document hierarchies, issue summaries, schema listings) as MCP resources agents can read
@@ -331,8 +331,8 @@ questions:
   - A
   explanation: 'MCP resources exist for exactly this: exposing catalogs of available content so agents start informed. Discovery becomes a lookup instead of a spelunking expedition of exploratory calls. Why not the others: a bigger tool-call budget pays for the inefficiency rather than removing it; a hard-coded inventory goes stale the moment the data changes; removing discovery trades wasted calls for ignorance.'
 - id: vsouto-purcell-mp-3.8
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý bối cảnh và độ tin cậy
   stem: Final reports state findings but cite nothing. Investigation shows each summarization step compresses source attribution away, so by synthesis time nobody knows which claim came from where. What is the structural fix?
   options:
   - Have the report generator add plausible citations at the end, matched to claims by topic similarity
@@ -341,10 +341,10 @@ questions:
   - Reduce the number of summarization steps to one, merging all subagent outputs at once, so less attribution is lost along the way
   correct:
   - C
-  explanation: 'Provenance survives only if it is structural: claim-source mappings travel as data through every hop, so synthesis merges attributed claims instead of anonymous assertions. Attribution is preserved, never reconstructed. Why not the others: adding plausible citations invents them — worse than none in a research product; “sources available on request” advertises attribution the system no longer possesses; cutting to one summarization step reduces compression events but the remaining one still strips attribution.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-3.9
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý bối cảnh và độ tin cậy
   stem: Two credible sources report different figures for the same market's size, and one subagent's summary simply picked the larger number. Which TWO practices produce correct handling of conflicting source data? (Select TWO.)
   options:
   - Annotate the conflict — both values with source attribution — and let the coordinator reconcile it instead of picking one
@@ -357,8 +357,8 @@ questions:
   - D
   explanation: 'Conflicts are information: preserve both values with attribution and surface the disagreement for deliberate reconciliation — and carry dates in structured output, since “conflicting” figures often just measure different moments. Why not the others: averaging invents a number no source reported; always adopting the newer source automates a reconciliation that needs judgment — recency is context, not an override rule; excluding both deletes two credible sources because they disagree.'
 - id: vsouto-purcell-mp-3.10
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý bối cảnh và độ tin cậy
   stem: You are designing how the web search subagent behaves when its searches fail or return nothing. Which TWO behaviors are correct? (Select TWO.)
   options:
   - On any search failure, immediately terminate the entire research workflow so no incomplete report is produced
@@ -369,10 +369,10 @@ questions:
   correct:
   - B
   - E
-  explanation: 'Resilient error propagation is layered and honest: handle locally what is locally fixable, escalate the rest with context the coordinator can act on, and never conflate “the search broke” with “the search found nothing.” Why not the others: terminating on any failure makes a single error fatal when partial-result strategies exist; empty results marked as success are silent suppression — failure dressed as fact; a generic “search unavailable” status hides the very context that recovery decisions need.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-4.1
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: The agent must (a) locate every file matching the test naming convention anywhere in the repo, and (b) find every place the string “`PaymentDeclinedError`” appears in code. Which TWO tool selections are correct? (Select TWO.)
   options:
   - '`Glob` with a pattern like `**/*.test.tsx` to find the test files by path and name'
@@ -385,8 +385,8 @@ questions:
   - C
   explanation: 'The division of labor is clean: `Glob` matches file paths against patterns (names, extensions, directories); `Grep` searches file contents for patterns (identifiers, error strings, imports). Each task maps to exactly one of them. Why not the others: `Grep` for file names and `Glob` for file contents swap the tools into each other''s territory; the `cat`-everything `Bash` pipeline abandons both purpose-built tools for a brute-force pipeline that floods context.'
 - id: vsouto-purcell-mp-4.2
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: 'The agent attempts an `Edit` on a legacy file and fails: the anchor text it targeted appears in six places, so the unique-match requirement cannot be satisfied. What is the standard fallback?'
   options:
   - Delete five of the six duplicate occurrences so the anchor match becomes unique again
@@ -397,8 +397,8 @@ questions:
   - D
   explanation: '`Edit` depends on unique text matching; when a file''s repetitive structure defeats that, `Read` + `Write` performs the modification reliably on the whole file. It is the documented fallback for exactly this failure. Why not the others: deleting occurrences mutilates code to satisfy the tool; retrying the same `Edit` retries a deterministic failure — the sixfold match will not resolve itself; falling back to `sed` swaps a controlled file operation for fragile stream editing.'
 - id: vsouto-purcell-mp-4.3
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: Asked how the billing module works, the agent Reads dozens of files upfront and exhausts its context before answering. What is the correct exploration strategy for building codebase understanding?
   options:
   - '`Read` every file in alphabetical order so nothing is missed, stopping only when the context limit is finally reached'
@@ -409,8 +409,8 @@ questions:
   - B
   explanation: 'Incremental exploration is the pattern: search first to find where the relevant code lives, then read narrowly along the traced paths. Context is spent on the files that matter rather than on everything alphabetically prior to them. Why not the others: alphabetical reading spends the budget by filename accident; asking the developer outsources the agent''s job to its user; README-only reasoning trusts documentation to describe code accurately — in a legacy system, a famous last assumption.'
 - id: vsouto-purcell-mp-4.4
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: The team shares a GitHub MCP server that needs an auth token, and you also run a personal, experimental MCP server you don't want to impose on anyone. How should these be configured?
   options:
   - Shared server in project `.mcp.json` with `${GITHUB_TOKEN}` expansion so no secret is committed; personal server in `~/.claude.json`
@@ -421,8 +421,8 @@ questions:
   - A
   explanation: 'Scoping follows audience: project `.mcp.json` distributes team tooling via version control, with `${VAR}` expansion keeping credentials out of the repo; `~/.claude.json` holds personal and experimental servers that stay yours. Why not the others: pasting the token into `.mcp.json` commits a live secret to version control; keeping both in `~/.claude.json` makes shared infrastructure a manual wiki chore that drifts; `CLAUDE.md` and `.claude/commands/` put server configuration in files that don''t configure servers.'
 - id: vsouto-purcell-mp-4.5
-  scenario: Developer Productivity with Claude
-  domain: Claude Code Configuration & Workflows
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: 'Two tasks arrive: fixing an off-by-one bug in one function with a clear stack trace, and migrating the codebase''s HTTP library — touching 45+ files with several viable approaches. How should plan mode and direct execution be assigned?'
   options:
   - Plan mode for both tasks, since planning first never hurts and keeps every change reviewable before edits
@@ -433,8 +433,8 @@ questions:
   - C
   explanation: 'The assignment rule: direct execution for simple, well-scoped changes; plan mode where scale, architectural implications, or competing approaches make design-before-commitment valuable — like a 45-file migration. Why not the others: plan mode for both taxes a trivial fix with ceremony; direct execution for both invites costly rework by executing a large migration unplanned; plan-for-the-fix, execute-the-migration inverts the rule on both tasks.'
 - id: vsouto-purcell-mp-4.6
-  scenario: Developer Productivity with Claude
-  domain: Claude Code Configuration & Workflows
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: Developers keep invoking your `/generate-fixture` skill bare, without the entity type and record count it needs, then get confused by the results. Which frontmatter option addresses this?
   options:
   - '`context: fork`, running the skill in an isolated subagent so the confusing output stays out of the main session'
@@ -445,8 +445,8 @@ questions:
   - D
   explanation: '`argument-hint` is the frontmatter mechanism for exactly this: skills that need parameters can prompt for them on bare invocation instead of running underspecified. Why not the others: `context: fork` isolates output, not input requirements; `allowed-tools` constrains tools, not arguments; a longer description documents the parameters for whoever reads docs — the invocation still runs bare.'
 - id: vsouto-purcell-mp-4.7
-  scenario: Developer Productivity with Claude
-  domain: Claude Code Configuration & Workflows
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: 'You must decide where two things live: (1) the team''s universal coding standards that should shape every session, and (2) a multi-step release-notes workflow used a few times per month. What is the correct placement?'
   options:
   - Both as skills in `.claude/skills/`, invoked whenever developers remember the standards or release notes apply
@@ -457,8 +457,8 @@ questions:
   - B
   explanation: 'The dividing line: `CLAUDE.md` for universal, always-relevant standards; skills for on-demand, task-specific workflows. Each mechanism carries the load it was designed for. Why not the others: making both skills makes universal standards opt-in — they will be skipped; putting both in `CLAUDE.md` loads a monthly workflow into every session''s context forever; standards-as-skill with the workflow in `CLAUDE.md` inverts both placements.'
 - id: vsouto-purcell-mp-4.8
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
   stem: 'The task is open-ended: “add comprehensive tests to this legacy codebase.” Nobody knows yet where the risk concentrates or what depends on what. Which decomposition approach fits?'
   options:
   - Map the structure and high-impact areas first, then build a prioritized plan that adapts as dependencies surface
@@ -469,8 +469,8 @@ questions:
   - A
   explanation: 'Open-ended tasks call for adaptive decomposition: understand the terrain, prioritize by impact, and let the plan evolve with what each step reveals — the opposite of a fixed pipeline chosen before anything is known. Why not the others: directory-order testing spends effort by listing order rather than risk; a single maximal request asks one pass to do what requires discovery; last-month-only testing uses recency as a proxy for importance — legacy risk often lives in old, untouched code.'
 - id: vsouto-purcell-mp-4.9
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
   stem: 'You are choosing decomposition strategies for two workflows: a code review that always checks the same five aspects, and a production-incident investigation whose next step depends on what each finding reveals. Which pairing is right?'
   options:
   - Dynamic adaptive decomposition for both workflows, since flexibility handles surprises in either one
@@ -481,8 +481,8 @@ questions:
   - C
   explanation: 'The selection rule: fixed sequential pipelines for predictable multi-aspect work, adaptive decomposition where the path emerges from intermediate findings. Each workflow gets the structure its uncertainty profile demands. Why not the others: dynamic decomposition for both pays adaptivity overhead on a task with no uncertainty; chaining both forces an investigation to follow steps written before the evidence existed; the swapped pairing assigns each strategy to the workflow that defeats it.'
 - id: vsouto-purcell-mp-4.10
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
   stem: You are writing `AgentDefinition` configurations for the productivity system's subagents. Which TWO statements about subagents are accurate? (Select TWO.)
   options:
   - Subagents automatically inherit the parent agent's full conversation history when the coordinator spawns them
@@ -493,10 +493,10 @@ questions:
   correct:
   - B
   - D
-  explanation: 'Two load-bearing facts: subagents are configured individually (description, system prompt, tool restrictions), and they are isolated — no inherited history, no memory across invocations, so context passing is always explicit. Why not the others: inherited history and `Task`-free spawning invert the isolation and spawning models — context never flows automatically, and `Task` is the spawning mechanism; advisory tool restrictions is false — tool restrictions are configuration, not suggestion.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-5.1
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: Your CI job must run Claude Code non-interactively and produce review findings your pipeline can parse and post as inline PR comments. Which invocation is correct?
   options:
   - claude “review this PR” in interactive mode, piped through `grep` to extract the findings from the prose output
@@ -507,8 +507,8 @@ questions:
   - B
   explanation: 'The CI trio: `-p` (`--print`) for non-interactive execution, `--output-format json` for machine-readable output, and `--json-schema` to enforce the findings structure your pipeline consumes — no prose parsing, no input hangs. Why not the others: plain `claude` piped through grep hangs waiting for interactive input and then scrapes prose; `--batch` with `--format=structured` invents flags that do not exist; `-p` alone solves the hang but leaves the pipeline regex-parsing unstructured text.'
 - id: vsouto-purcell-mp-5.2
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: CI-generated tests ignore your team's fixture library, duplicate helper setup, and test trivialities. Developers reject most of them. What is the configuration-level fix?
   options:
   - Generate three times as many tests per run so that enough of them survive developer review each cycle
@@ -519,8 +519,8 @@ questions:
   - D
   explanation: 'CI invocations get their project context from `CLAUDE.md`. Standards, value criteria, and fixture documentation there directly raise generation quality — the model can only follow conventions it has been shown. Why not the others: generating more tests scales the reject pile; developer rewrites institutionalize rework instead of fixing its cause; lowering temperature reduces variability of output that is uninformed either way.'
 - id: vsouto-purcell-mp-5.3
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: Reviews re-run after each new commit to a PR, and the bot re-posts the same findings every time — developers now mute it. How should re-reviews be designed?
   options:
   - Include the prior review's findings in context and report only new issues or earlier ones still unaddressed
@@ -531,8 +531,8 @@ questions:
   - A
   explanation: 'Duplicate suppression is a context design problem: give the reviewer its own prior findings and the explicit instruction to report deltas — new issues plus unresolved carryovers — and the noise stops while coverage remains complete. Why not the others: diff-only review misses issues that emerge from interaction with earlier commits; one review per PR leaves everything after the first push unreviewed; reformatting disguises the spam developers already muted.'
 - id: vsouto-purcell-mp-5.4
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
   stem: You notice that when the same Claude Code session that generated a change also reviews it, the review is conspicuously gentle — missing issues an independent reviewer catches. Why, and what is the design implication?
   options:
   - The model is defaulting to politeness toward the author; add an instruction telling it to review more harshly
@@ -541,10 +541,10 @@ questions:
   - Keep the same session but wait for the generation's prompt cache to expire before asking it to review the whole change
   correct:
   - C
-  explanation: 'Session context isolation matters for review integrity: the generating session carries the rationale that produced the code, biasing it toward its own choices. An independent instance evaluates the code on its own terms. Why not the others: harsher instructions misread a context effect as a personality setting; a larger tier changes capability when the problem is contaminated context — the same model reviews well when independent; waiting out the prompt cache keeps the same contaminated session — the mechanism is about context, not timing.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-5.5
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: Your review prompt says “be conservative and only report high-confidence findings,” yet false positives remain high. What does effective precision engineering look like instead?
   options:
   - Add “be very, very conservative” and capitalize it so the instruction carries stronger emphasis
@@ -555,8 +555,8 @@ questions:
   - D
   explanation: 'Vague conservatism doesn''t transfer — specific criteria do. Defining reportable versus skippable categories with concrete boundaries gives the model an operable decision rule, which is what actually moves precision. Why not the others: stronger emphasis intensifies an instruction that has no operational content; confidence sorting reorders noise instead of reducing it — self-stated confidence is poorly calibrated; fewer files per run reviews less code with the same faulty judgment.'
 - id: vsouto-purcell-mp-5.6
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: Findings in the “code style” category are 70% false positives, and developers have begun dismissing security findings too — trust in the whole reviewer is collapsing. What is the right operational move?
   options:
   - Ship more style findings with clearer rationale to demonstrate the category's value to developers
@@ -567,8 +567,8 @@ questions:
   - B
   explanation: 'High false-positive categories are contagious: they teach developers to dismiss everything. Disabling the offender protects the credibility of accurate categories while its prompts are fixed offline — trust is the system''s real asset. Why not the others: shipping more style findings doubles down on the noise destroying trust; renaming relabels the same false positives; asking for tolerance asks humans to absorb a cost the configuration should eliminate.'
 - id: vsouto-purcell-mp-5.7
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: The reviewer labels near-identical issues “critical” one day and “minor” the next. Severity-based merge gates are therefore unreliable. How do you get consistent severity classification?
   options:
   - Define explicit criteria with concrete code examples for each severity level, giving the model something to match
@@ -579,8 +579,8 @@ questions:
   - A
   explanation: 'Consistency comes from operational definitions: severity levels anchored by concrete examples give the classifier something to match, turning a vibe into a rubric. That is what makes severity gates dependable. Why not the others: removing severity discards the signal the merge gate needs; averaging five runs statistically launders an unanchored judgment; line-count mapping measures size, not impact — a one-line auth bypass outranks a fifty-line comment tweak.'
 - id: vsouto-purcell-mp-5.8
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: The reviewer keeps flagging your codebase's accepted idiomatic patterns (e.g., intentional fall-throughs with comments) as bugs, while your detailed prose instructions haven't fixed it. What is the most effective addition?
   options:
   - A rule that any code containing an explanatory comment is acceptable and should never be flagged
@@ -591,8 +591,8 @@ questions:
   - C
   explanation: 'When prose fails to convey a judgment boundary, examples carry it: contrasted acceptable-versus-genuine cases with reasoning teach a distinction the model can generalize — the documented strength of few-shot prompting for false-positive reduction. Why not the others: the comment rule creates a trivially wrong rule any commented bug defeats; “use good judgment” restates the goal without transferring the judgment; excluding those files exempts exactly the code that most needs reviewing.'
 - id: vsouto-purcell-mp-5.9
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: Your team is deciding which CI workloads to move to the Message Batches API for its 50% cost savings. Which TWO statements are accurate? (Select TWO.)
   options:
   - Batch processing suits latency-tolerant, non-blocking workloads like nightly test generation and weekly audits
@@ -605,8 +605,8 @@ questions:
   - D
   explanation: 'The batch decision rule in both directions: overnight and weekly jobs are the ideal profile for the discount; anything a developer waits on cannot tolerate a 24-hour, no-SLA window and stays synchronous. Why not the others: the one-hour guarantee and in-request tool calling are false — there is no latency guarantee, and mid-request tool execution is unsupported; unmatchable responses is false — `custom_id` exists precisely to correlate request/response pairs.'
 - id: vsouto-purcell-mp-5.10
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: You are adding few-shot examples to the review prompt. Which TWO practices reflect how few-shot prompting works best? (Select TWO.)
   options:
   - Include as many examples as possible — twenty or more — so that every edge case in the codebase is covered explicitly
@@ -619,8 +619,8 @@ questions:
   - E
   explanation: 'Effective few-shot work is targeted and demonstrative: a handful of examples aimed at genuine ambiguity, with reasoning shown, plus format demonstrations that lock output structure — quality of targeting over quantity. Why not the others: twenty-plus examples bloat context and dilute the signal of the examples that matter; dropping criteria and prose-only examples are false — examples complement explicit criteria, and code review is a prime few-shot use case.'
 - id: vsouto-purcell-mp-6.1
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: Your current pipeline asks Claude to “respond with JSON” in plain text; downstream parsing breaks on markdown fences, trailing commentary, and occasional malformed syntax. What is the most reliable structural fix?
   options:
   - Strengthen the prompt to “respond ONLY with valid JSON, no exceptions” and repeat that rule at the end of the user message
@@ -631,8 +631,8 @@ questions:
   - C
   explanation: 'Tool use with JSON schemas is the reliability mechanism for structured output: the model''s extraction arrives as schema-conformant tool input, not as prose that happens to contain JSON — syntax errors are eliminated by construction. Why not the others: a stronger prompt improves the odds within a fundamentally text-shaped channel; regex post-processing patches symptoms with fragile repairs; XML output relocates the same free-text problem to a different syntax.'
 - id: vsouto-purcell-mp-6.2
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: You have several extraction tools — one per document type — and incoming documents of unknown type. The model must always produce a structured extraction, choosing the appropriate schema itself, and never reply with conversational text. Which `tool_choice` setting is correct?
   options:
   - '`tool_choice`: “any” — the model must call some tool but chooses which extraction schema fits the document'
@@ -643,8 +643,8 @@ questions:
   - A
   explanation: 'The three modes map to intent: “any” compels a tool call while preserving the model''s choice among schemas — exactly right for unknown document types that must always yield structured output. Why not the others: “auto” (and omitting `tool_choice`, which defaults to it) permits conversational text instead of a tool call; forcing one named tool welds every document to one schema when types vary.'
 - id: vsouto-purcell-mp-6.3
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: Your invoice schema marks `vendor_tax_id` as required. On invoices that genuinely lack a tax ID, the model fabricates plausible-looking values to satisfy the schema. What is the schema-level fix?
   options:
   - Add a prompt instruction stating “never fabricate tax IDs” directly beside the schema definition
@@ -653,10 +653,10 @@ questions:
   - Make the field optional/nullable so the model can return null when the tax ID is absent from the source
   correct:
   - D
-  explanation: 'Required fields on possibly-absent information force fabrication — the schema leaves no honest answer. Nullable/optional fields give the model a legitimate way to say “not present,” which is the designed prevention for this failure. Why not the others: a “never fabricate” instruction pits an instruction against a structural requirement that demands a value; checksum validation catches well-formed fabrications only by luck; lower temperature makes invented values more conservative-looking, not less invented.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-6.4
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: Since adopting tool use, extractions are always syntactically valid — yet invoices arrive where line items don't sum to the stated total, and values occasionally land in the wrong fields. What should you understand and do?
   options:
   - Schema compliance was falsely advertised for tool use; file a bug report with the failing invoices as reproduction cases
@@ -665,10 +665,10 @@ questions:
   - Re-run each extraction with the same prompt until the line items happen to sum to the stated total
   correct:
   - B
-  explanation: 'The boundary of the guarantee: tool use ensures structure, not truth. Semantic errors — sums that don''t reconcile, transposed fields — need a semantic validation layer, with self-check fields like `calculated_total` making discrepancies machine-visible. Why not the others: filing a bug misunderstands what was promised: shape, not semantics; unconstrained strings destroy the structure that downstream systems depend on; re-running until the numbers sum retries until errors align by chance rather than detecting them.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-6.5
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: An extraction fails Pydantic validation with two specific field errors. You will retry. What should the retry request contain — and when would you skip retrying altogether?
   options:
   - Just the instruction “try again more carefully” to save tokens; skip retrying only when the API returns a rate-limit error
@@ -677,10 +677,10 @@ questions:
   - A different document of the same type, to give the model a fresh start; skip retrying once the batch is past its deadline
   correct:
   - C
-  explanation: 'Retry-with-error-feedback works because the model sees what it produced, what was wrong, and the source to correct against. And the boundary matters: format and structural errors are retryable; information absent from the document is not. Why not the others: “try again more carefully” retries blind — the model can''t fix errors it isn''t shown; errors-only retries remove the document and extraction the correction must reference; swapping in a different document abandons the failed extraction rather than repairing it.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-6.6
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
   stem: 'An overnight batch of 10,000 documents completes with 200 failures: most are oversized documents that blew past context limits, plus some transient errors. What is the correct failure-handling workflow?'
   options:
   - Identify the failed requests by `custom_id` and resubmit only those, chunking the oversized documents first
@@ -689,10 +689,10 @@ questions:
   - Switch the 200 failures to the synchronous API unchanged, where per-request context limits don't apply
   correct:
   - A
-  explanation: '`custom_id` exists for exactly this: correlate failures to their source documents, fix what caused each failure (chunk the oversized ones), and resubmit only the fixed subset — paying again for 200 documents, not 10,000. Why not the others: resubmitting the whole batch reprocesses 9,800 successes to retry 200 failures; discarding the failures silently drops 2% of the corpus; switching them unchanged to the synchronous API misunderstands context limits, which belong to the model, not the API path — unchunked oversized documents fail synchronously too.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-6.7
-  scenario: Structured Data Extraction
-  domain: Tool Design & MCP Integration
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: A single `analyze_document` tool handles extraction, summarization, and claim verification, chosen by a mode parameter. The agent regularly picks the wrong mode and results are inconsistent. What is the recommended redesign?
   options:
   - Add a fourth “auto” mode that inspects the request and automatically detects which mode to apply
@@ -703,8 +703,8 @@ questions:
   - D
   explanation: 'Purpose-specific tools turn a hidden mode decision into a visible selection decision — the thing tool descriptions are good at guiding. Each tool''s contract is explicit, and misrouting drops accordingly. Why not the others: an auto-detect mode buries the selection problem one layer deeper; fuller documentation improves documentation of a structure that remains ambiguous; merging modes reduces options while keeping the overloaded design.'
 - id: vsouto-purcell-mp-6.8
-  scenario: Structured Data Extraction
-  domain: Tool Design & MCP Integration
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Thiết kế công cụ & Tích hợp MCP
   stem: 'When your MCP extraction tool hits a parsing failure, it returns the message “Error: could not parse document” as an ordinary successful text result. The agent then treats that sentence as document content. What is the correct MCP pattern?'
   options:
   - Prefix the error text with “SYSTEM ERROR:” in capitals so the agent notices it is not genuine document content
@@ -715,8 +715,8 @@ questions:
   - B
   explanation: '`isError` is MCP''s channel for communicating tool failure: it makes the error a machine-recognizable condition the agent can reason about, rather than text masquerading as a successful result. Why not the others: the “SYSTEM ERROR:” prefix still relies on the model inferring failure from prose conventions; an empty string replaces a mislabeled failure with a silent one; an unhandled exception turns a recoverable tool error into a transport-level breakdown.'
 - id: vsouto-purcell-mp-6.9
-  scenario: Structured Data Extraction
-  domain: Context Management & Reliability
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Quản lý bối cảnh và độ tin cậy
   stem: Your extraction system reports 97% aggregate accuracy, and leadership wants to cut human review of high-confidence extractions. Which TWO practices must precede that decision? (Select TWO.)
   options:
   - Segment accuracy by document type and field, since aggregate metrics can mask systematic failures on specific types
@@ -727,10 +727,10 @@ questions:
   correct:
   - A
   - C
-  explanation: 'Two safeguards make automation defensible: segmentation proves the average isn''t hiding a failing document type or field, and stratified sampling of the “safe” population keeps measuring after the humans step back — catching drift and novel errors. Why not the others: accepting the aggregate trusts exactly the number that masks segment failures; stopping measurement removes the instrumentation precisely when risk increases; reviewing only self-flagged extractions trusts self-flagged uncertainty, which misses the errors the model is confidently wrong about.'
+  explanation: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS'
 - id: vsouto-purcell-mp-6.10
-  scenario: Structured Data Extraction
-  domain: Context Management & Reliability
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Quản lý bối cảnh và độ tin cậy
   stem: Reviewer capacity covers only a fraction of extractions, so review attention must be routed where errors are likeliest. Which TWO practices form a sound routing design? (Select TWO.)
   options:
   - Trust the model's raw self-reported confidence scores directly, routing anything under 0.8 to human review

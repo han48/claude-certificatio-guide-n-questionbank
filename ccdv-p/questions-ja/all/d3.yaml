@@ -1,0 +1,45 @@
+# ドメイン 3: 可観測性と本番環境モニタリング。Source: preporato/claude-certification-guide (MIT)
+"domain": 3
+"questions":
+- "id": "d3-012"
+  "stem": "ヘルスケア顧客のデプロイメントは zero data retention で運用されており、エンジニアリングチームはツールを使用するエージェントをデバッグするために trace を取得したいと考えています。どのコンテンツ取得設定が適切ですか?"
+  "options":
+  - "trace に完全なコンテンツを保存し、30日後に自動削除する。データの保存期間をほぼ短く保てる"
+  - "この顧客については tracing を完全に無効化する。ヘルスケア会話の trace はいずれもプライバシー上の問題になるため"
+  - "プロンプトとレスポンス全体を APMツールへ記録する。zero-retention コミットメントは API プロバイダーだけに適用されるため"
+  - "トークン数、レイテンシ、stop reason、リクエスト IDなどのメタデータを取得し、コンテンツは省略または redacted にする"
+  "correct":
+  - "D"
+  "explanation": "計装はプライバシー制約の範囲内でデバッグに役立たなければなりません。メタデータで大半の障害を説明でき、コンテンツは redacted にしてコミットメントが許す形で扱える場合を除き保存しません（D）。完全なコンテンツの記録（C）は顧客の保持コミットメントを自社システムで破り、tracing なし（B）はメタデータが安全に提供できるデバッグ性を放棄し、30日保存（A）は依然として保持です。"
+- "id": "d3-013"
+  "stem": "契約要約サービスは毎月 99.9%の availability SLO を達成していますが、顧客は model update 以降要約の信頼性が低下したと感じています。チームが追加すべき 2つの指標はどれですか?"
+  "options":
+  - "既存の 99.9% availability SLO に burn-rate alert を設定する"
+  - "世界中の複数リージョンから毎分 uptime を測定する"
+  - "すべてのリクエストの p99 latency を週 1 回報告する"
+  - "ライブ要約のサンプルオンライン評価による quality score"
+  - "model version と route 別に追跡する refusal rate と truncation rate"
+  "correct":
+  - "D"
+  - "E"
+  "explanation": "availability は確信を持つ誤答を検出できません。サンプル quality score が検出します（D）。model version別の refusal rate と truncation rate は update 後の挙動変化を捉えます（E）。追加の uptime probe（B）と availability の burn-rate alert（A）はすでに良好な指標を測定し、latency（C）は正しさを測りません。"
+- "id": "d3-014"
+  "stem": "あるプラットフォームはエージェント trace を 1分あたり約 50,000件記録し、1%のランダムサンプルを保持しています。実行の 0.05% に影響し、実行ごとのコストが最も高い障害は、ほとんどサンプルに現れません。どのサンプリング戦略がこの問題を解消しますか?"
+  "options":
+  - "trace のランダムサンプルを 5%へ増やし、稀な障害の検出率を 5倍にする"
+  - "セッションごとに最初のリクエストだけを最初から最後まで保持する head-based sampling"
+  - "すべての error、slow trace、costly traceに加えてランダム baseline を保持する tail-based sampling"
+  - "traceは保持せず aggregate metrics のみを使用する。ダッシュボードはすでに全体エラー率を示しているため"
+  "correct":
+  - "C"
+  "explanation": "tail-based sampling は trace 完了後に判断するため、稀でコストが高く失敗した trace を必ず保持しつつ、ランダム baseline が全体像を保ちます（C）。大きなランダムサンプル（A）は保存量が5倍になっても稀なケースを見逃し、head-based sampling（B）はtraceが興味深いと判明する前に判断し、aggregateのみ（D）は失敗実行に共通する要因を示せません。"
+- "id": "d3-015"
+  "stem": "火曜日のデプロイ後、リクエストあたりのコストが 60%上昇しました。usage data を見ると、`cache_read_input_tokens` はほぼゼロに落ち、`cache_creation_input_tokens` はほぼすべてのリクエストで増加しました。最も可能性の高い原因は何ですか?"
+  "options":
+  - "このトラフィックでは cache TTL が短すぎる。5分オプションから 1-hour オプションへ切り替えるべき"
+  - "`max_tokens` の設定が低すぎるため、レスポンスが途中で切れキャッシュが再度書き込まれる"
+  - "デプロイによって timestamp などの可変コンテンツが prompt の先頭に置かれたため、prefix が一致しない"
+  - "このサービスが送る prompt は長いため、cache breakpoint を 1つではなく複数にする必要がある"
+  "correct":
+  - "C"
+  "explanation": "読み取りなしで毎リクエスト書き込まれているということは、cached prefix が毎回異なることを意味します。通常、deployで可変要素が prompt の先頭付近に入ったことが原因で、volatile content を breakpoint より後へ移動します（C）。TTL の延長（A）や breakpoint の追加（D）は prefix が繰り返されない場合役立ちません。`max_tokens`（B）は出力を制限するだけで cache には影響しません。"

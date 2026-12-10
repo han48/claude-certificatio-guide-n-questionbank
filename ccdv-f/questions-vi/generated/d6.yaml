@@ -1,335 +1,338 @@
-# Generated from ccdv-f/guide.md; not from an external question bank.
 domain: 6
 questions:
-  - id: "g-d6-001"
-    stem: "Một prompt dài chứa một quy tắc đầu ra quan trọng ở giữa 40 trang văn bản tham khảo, và model thường bỏ qua nó. Quy tắc nên được đặt ở đâu?"
-    options:
-      - "Trong một chú thích được lặp lại trên mỗi trang của văn bản tham khảo."
-      - "Chính xác ở giữa, để nó nằm giữa hai nửa văn bản."
-      - "Ở đầu hoặc cuối cửa sổ, nơi sự chú ý tập trung."
-      - "Bất kỳ đâu, vì vị trí không ảnh hưởng đến cách model đọc nó."
-    correct: [C]
-    explanation: "Sự chú ý tập trung ở hai đầu cửa sổ, vì vậy các chỉ dẫn quan trọng và dữ kiện then chốt nên đặt ở đầu hoặc cuối."
-    why_not:
-      A: "Lặp lại trong các chú thích làm nó chìm trong khối văn bản."
-      B: "Đặt dữ kiện quan trọng ở giữa context là một anti-pattern được đặt tên."
-      D: "Vị trí quan trọng, vì sự chú ý mạnh nhất ở hai đầu."
-    source: "Chapter 6.1 Context in long-running sessions"
-
-  - id: "g-d6-002"
-    stem: "Trong một session dài, context của agent chứa đầy kết quả tool cũ và những hướng khám phá bế tắc, và nó không còn tuân theo các chỉ dẫn tác vụ ban đầu. Hướng dẫn mô tả hai vấn đề này như thế nào?"
-    options:
-      - "Bloat là model mất chỉ dẫn, còn drift là nội dung cũ tích lũy."
-      - "Bloat là nội dung cũ chồng chất; drift là mất các chỉ dẫn ban đầu."
-      - "Cả hai thuật ngữ có nghĩa giống nhau, nên một cách khắc phục duy nhất luôn giải quyết được cả hai."
-      - "Bloat chỉ áp dụng cho độ dài đầu ra, còn drift chỉ áp dụng cho độ dài đầu vào."
-    correct: [B]
-    explanation: "Bloat và drift là hai vấn đề khác nhau. Bloat là nội dung cũ tích lũy như kết quả tool cũ; drift là model mất các chỉ dẫn ban đầu dưới sức nặng đó."
-    why_not:
-      A: "Hai định nghĩa bị hoán đổi."
-      C: "Hướng dẫn coi chúng là hai vấn đề khác nhau với các cách khắc phục khác nhau."
-      D: "Không thuật ngữ nào liên quan đến độ dài đầu ra hay đầu vào."
-    source: "Chapter 6.1 Context in long-running sessions"
-
-  - id: "g-d6-003"
-    stem: "Một session đầy kết quả tool cũ, và các chỉ dẫn ban đầu không còn được tuân theo. Cặp biện pháp và mục đích nào là đúng?"
-    options:
-      - "Compaction xóa kết quả tool cũ, và pruning viết lại chỉ dẫn ở cuối."
-      - "Pruning xóa các kết quả cũ; compaction tóm tắt và giữ lại chỉ dẫn."
-      - "Pruning và compaction đều thêm nội dung mới vào cuối cửa sổ."
-      - "Pruning tóm tắt lịch sử trước đó, còn compaction xóa system prompt."
-    correct: [B]
-    explanation: "Pruning (chỉnh sửa context để xóa kết quả tool cũ) loại bỏ nội dung cũ. Compaction tóm tắt lịch sử trước đó thành dạng ngắn gọn hơn mà vẫn giữ lại chỉ dẫn."
-    why_not:
-      A: "Vai trò của hai biện pháp bị hoán đổi."
-      C: "Không cái nào thêm nội dung; cả hai đều giảm bớt những gì context mang theo."
-      D: "Vai trò bị hoán đổi, và compaction giữ lại chỉ dẫn thay vì xóa chúng."
-    source: "Chapter 6.1 Context in long-running sessions"
-
-  - id: "g-d6-004"
-    stem: "Một orchestrator phải phân tích 30 báo cáo dài, và việc đọc tất cả chúng sẽ lấp đầy context. Kỹ thuật nào giữ cho context của orchestrator nhỏ gọn?"
-    options:
-      - "Dán tất cả 30 báo cáo vào cuối context để chúng được đọc sau cùng."
-      - "Tăng mức effort, để model giữ được nhiều nội dung báo cáo hơn trong đầu."
-      - "Xóa system prompt để có thêm chỗ cho văn bản báo cáo."
-      - "Ủy thác các subtask đọc nặng cho subagent, chúng chỉ trả về các báo cáo tóm tắt."
-    correct: [D]
-    explanation: "Subagent cô lập context: ủy thác một subtask đọc nặng, và chỉ có báo cáo của nó được trả về."
-    why_not:
-      A: "Đặt văn bản ở cuối vẫn lấp đầy cửa sổ với tất cả các báo cáo."
-      B: "Effort kiểm soát quá trình suy luận và không làm giảm mức sử dụng context."
-      C: "Xóa system prompt làm mất các chỉ dẫn định hướng công việc."
-    source: "Chapter 6.1 Context in long-running sessions"
-
-  - id: "g-d6-005"
-    stem: "Tác vụ của một nhóm đã thay đổi hoàn toàn, và lịch sử session hiện tại chủ yếu là nhiễu từ công việc trước. Hành động tốt nhất là gì?"
-    options:
-      - "Tiếp tục trong cùng session, thêm tác vụ mới vào cuối."
-      - "Bắt đầu session mới, mang theo bản tóm tắt các quyết định đã đưa ra."
-      - "Compact session để nhiễu được rút ngắn nhưng vẫn được giữ lại."
-      - "Thêm ví dụ về tác vụ mới vào system prompt của session cũ."
-    correct: [B]
-    explanation: "Hãy bắt đầu session mới khi lịch sử chủ yếu là nhiễu hoặc tác vụ đã thay đổi, mang theo bản tóm tắt các quyết định."
-    why_not:
-      A: "Nhiễu sẽ tiếp tục ảnh hưởng đến tác vụ mới."
-      C: "Compaction giữ lại lịch sử không còn liên quan."
-      D: "Ví dụ không loại bỏ được lịch sử nhiễu."
-    source: "Chapter 6.1 Context in long-running sessions"
-
-  - id: "g-d6-006"
-    stem: "Một prompt review code nói 'hãy cẩn thận với các vấn đề bảo mật', nhưng model bỏ sót SQL injection trong các bài kiểm thử. Cách sửa nào đúng theo hướng dẫn?"
-    options:
-      - "Viết 'hãy CỰC KỲ cẩn thận' bằng chữ hoa ở cuối prompt."
-      - "Nêu rõ những gì cần gắn cờ, chẳng hạn như SQL injection và authentication bypass."
-      - "Chuyển sang tier cao hơn mà không thay đổi gì trong prompt."
-      - "Xóa câu về bảo mật và tin vào hành vi mặc định của model."
-    correct: [B]
-    explanation: "Sự rõ ràng của chỉ dẫn quan trọng: 'Gắn cờ SQL injection và authentication bypass' là có thể kiểm tra; 'hãy cẩn thận' thì không."
-    why_not:
-      A: "Nhấn mạnh không làm cho chỉ dẫn trở nên có thể kiểm tra."
-      C: "Nâng tier là cách khắc phục tốn kém cho một chỉ dẫn mơ hồ."
-      D: "Xóa chỉ dẫn để lại khoảng trống không thay đổi."
-    source: "Chapter 6.2 Revising a prompt against evaluations"
-
-  - id: "g-d6-007"
-    stem: "Một template prompt trộn lẫn các quy tắc cố định và tài liệu theo từng yêu cầu vào một user message dài. Hướng dẫn đặt mỗi phần ở đâu?"
-    options:
-      - "Cả hai trong user turn, để không có gì khác nhau giữa các yêu cầu."
-      - "Nội dung theo yêu cầu trong system prompt, và quy tắc cố định trong user turn."
-      - "Cả hai trong mô tả tool, để model đọc chúng cùng với schema."
-      - "Quy tắc cố định trong system prompt, nội dung theo yêu cầu trong user turn."
-    correct: [D]
-    explanation: "Cách đặt: quy tắc cố định trong system prompt, nội dung theo yêu cầu trong user turn."
-    why_not:
-      A: "Quy tắc cố định thuộc về kênh của operator, tức là system prompt."
-      B: "Điều này đảo ngược cách đặt theo hướng dẫn."
-      C: "Mô tả tool dùng để mô tả tool, không phải các quy tắc prompt cố định."
-    source: "Chapter 6.2 Revising a prompt against evaluations"
-
-  - id: "g-d6-008"
-    stem: "Một prompt phải đưa ra một phán xét khó mô tả, và phiên bản zero-shot không nhất quán. Chọn HAI thực hành ví dụ mà hướng dẫn khuyến nghị."
-    options:
-      - "Thêm hàng chục ví dụ, để model có thể ghi nhớ mọi trường hợp."
-      - "Chỉ dùng các ví dụ trong đó câu trả lời đúng là gắn cờ mục đó."
-      - "Bắt đầu với zero-shot, rồi thêm một hoặc một vài ví dụ (2-4)."
-      - "Đặt các ví dụ trong một yêu cầu riêng, để chúng ẩn khỏi model."
-      - "Bao gồm một lần từ chối đúng, để model học được những gì nên bỏ qua."
-    correct: [C, E]
-    explanation: "Bắt đầu với zero-shot; thêm một hoặc vài ví dụ (2-4) khi định dạng hoặc phán xét khó mô tả, lý tưởng nhất là bao gồm một lần từ chối đúng."
-    why_not:
-      A: "Hướng dẫn khuyến nghị 2-4 ví dụ, không phải hàng chục."
-      B: "Không có lần từ chối, model không học được những gì nên bỏ qua."
-      D: "Ví dụ chỉ có tác dụng khi chúng nằm trong prompt mà model thấy."
-    source: "Chapter 6.2 Revising a prompt against evaluations"
-
-  - id: "g-d6-009"
-    stem: "Một lần sửa prompt khắc phục được trường hợp thất bại trong bộ đánh giá regression. Điều gì nên xảy ra trước khi triển khai?"
-    options:
-      - "Triển khai ngay, vì trường hợp mục tiêu đã pass."
-      - "Xóa các trường hợp thất bại sau khi sửa, vì chúng đã lỗi thời."
-      - "Chỉ chạy lại các trường hợp đã thất bại trước đó, để tiết kiệm thời gian và chi phí."
-      - "Chạy lại toàn bộ bộ test, để lấp đầy khoảng cách và giữ nguyên các trường hợp đã pass trước đó."
-    correct: [D]
-    explanation: "Chạy lại toàn bộ bộ test: mục tiêu là lấp đầy khoảng cách và giữ nó đã được lấp, mà không phá vỡ các trường hợp đã pass trước đó."
-    why_not:
-      A: "Một lần sửa có thể phá vỡ các trường hợp đã pass trước đó."
-      B: "Xóa các trường hợp thất bại che giấu các regression."
-      C: "Chỉ chạy lại các trường hợp thất bại không thể phát hiện các regression mới."
-    source: "Chapter 6.2 Revising a prompt against evaluations"
-
-  - id: "g-d6-010"
-    stem: "Một nhóm cần mọi response trích xuất phải khớp với một JSON schema. Cơ chế API nào ràng buộc response?"
-    options:
-      - "Điền trước assistant turn bằng một dấu ngoặc mở để bắt đầu JSON object."
-      - "Yêu cầu JSON bằng chữ in hoa ở cuối prompt, kèm theo ví dụ."
-      - "Structured outputs qua `output_config.format` hoặc `client.messages.parse()`."
-      - "Đặt `temperature` về 0 để định dạng không bao giờ thay đổi giữa các lần gọi."
-    correct: [C]
-    explanation: "Ràng buộc response theo schema bằng structured outputs (`output_config.format`, hoặc `client.messages.parse()` trong các SDK)."
-    why_not:
-      A: "Prefill đã bị bỏ trên các model hiện tại và trả về lỗi 400."
-      B: "Một chỉ dẫn in hoa không thực thi schema."
-      D: "Các model mới nhất từ chối `temperature`, và nó không thực thi cấu trúc."
-    source: "Chapter 6.3 Structured output and defensive parsing"
-
-  - id: "g-d6-011"
-    stem: "Các đối số của một tool phải khớp chính xác với schema của nó, nếu không code downstream sẽ bị lỗi. Cài đặt nào hướng dẫn chỉ định cho trường hợp này?"
-    options:
-      - "`defer_loading` trên tool."
-      - "`strict: true` trên tool."
-      - "`cache_control` trên tool."
-      - "`citations: {\"enabled\": true}` trên tool."
-    correct: [B]
-    explanation: "Đặt `strict: true` trên các tool mà đối số phải khớp với schema của chúng."
-    why_not:
-      A: "`defer_loading` giữ các định nghĩa ra khỏi context cho các bộ tool lớn."
-      C: "`cache_control` đánh dấu một điểm ngắt cache."
-      D: "`citations` là cài đặt trên các document block."
-    source: "Chapter 6.3 Structured output and defensive parsing"
-
-  - id: "g-d6-012"
-    stem: "Một dịch vụ trích xuất dùng regular expression trên văn bản response thô để lấy JSON. Nó bị lỗi với các response bị cắt ngắn và bị từ chối. Thiết kế nào tốt hơn?"
-    options:
-      - "Kiểm tra `stop_reason`, phân tích bằng JSON parser thực, validate schema."
-      - "Làm cho regular expression linh hoạt hơn để khớp với JSON một phần."
-      - "Yêu cầu model trả về ít trường hơn, để regular expression đơn giản hơn."
-      - "Loại bỏ mọi ký tự không phải chữ cái trước khi áp dụng regular expression."
-    correct: [A]
-    explanation: "Phân tích phòng thủ: kiểm tra `stop_reason`, dùng JSON parser thực, validate theo schema, và xử lý fallback văn bản thuần. Dùng regex trên văn bản response thô là anti-pattern được kiểm tra."
-    why_not:
-      B: "Pattern lỏng lẻo hơn vẫn che giấu việc bị cắt ngắn và từ chối."
-      C: "Ít trường hơn không giải quyết được sự mong manh của regex parsing."
-      D: "Loại bỏ ký tự sẽ làm hỏng JSON hợp lệ."
-    source: "Chapter 6.3 Structured output and defensive parsing"
-
-  - id: "g-d6-013"
-    stem: "Một tích hợp legacy điền trước assistant turn cuối để buộc JSON mở đầu, và model hiện tại trả về lỗi 400. Chọn HAI thay thế mà hướng dẫn đưa ra."
-    options:
-      - "Structured outputs, để kiểm soát định dạng."
-      - "Một prefill thứ hai đặt bên trong system prompt."
-      - "Một chỉ dẫn trực tiếp, để bỏ qua phần mở đầu."
-      - "Một `temperature` thấp hơn, để định dạng chặt chẽ hơn."
-      - "Một `max_tokens` lớn hơn, để có chỗ cho định dạng."
-    correct: [A, C]
-    explanation: "Assistant prefill đã bị bỏ trên các model hiện tại. Structured outputs thay thế prefill để kiểm soát định dạng, và chỉ dẫn trực tiếp thay thế nó để bỏ qua phần mở đầu."
-    why_not:
-      B: "Prefill không được hỗ trợ trên các model hiện tại ở bất kỳ vị trí nào."
-      D: "Các model mới nhất từ chối `temperature`."
-      E: "Giới hạn đầu ra không kiểm soát định dạng."
-    source: "Chapter 6.3 Structured output and defensive parsing"
-
-  - id: "g-d6-014"
-    stem: "Một parser nhận được response có văn bản không phải JSON hợp lệ và phát sinh `JSONDecodeError`. Ví dụ trong hướng dẫn xử lý điều này như thế nào?"
-    options:
-      - "Rút lui về regular expression để trích xuất cặp dấu ngoặc đầu tiên."
-      - "Phát sinh lỗi malformed-output để nạp vào vòng lặp validation-retry."
-      - "Trả về một object rỗng để code downstream tiếp tục chạy."
-      - "Âm thầm bỏ response và không ghi log gì cả."
-    correct: [B]
-    explanation: "Ví dụ phát sinh `MalformedOutput(raw)` từ lỗi decode, nạp vào vòng lặp validation-retry. Các thất bại vẫn tường minh thay vì âm thầm."
-    why_not:
-      A: "Regex trên văn bản thô là anti-pattern được kiểm tra."
-      C: "Một object rỗng che giấu thất bại khỏi code downstream."
-      D: "Từ chối và thất bại nên tường minh và được ghi log, không bao giờ âm thầm."
-    source: "Chapter 6.3 Structured output and defensive parsing"
-
-  - id: "g-d6-015"
-    stem: "Một nhóm xây dựng yêu cầu hỏi đáp có căn cứ từ các tài liệu được cung cấp. Chọn HAI chỉ dẫn mà yêu cầu nên chứa."
-    options:
-      - "Điền các chỗ thiếu bằng kiến thức chung, để mọi câu hỏi đều có câu trả lời."
-      - "Trích dẫn đoạn văn đằng sau mỗi khẳng định."
-      - "Không bao giờ đề cập đến các tài liệu trong câu trả lời."
-      - "Nói 'không tìm thấy' khi các tài liệu không chứa câu trả lời."
-      - "Trả lời càng ngắn gọn càng tốt, bất kể câu hỏi là gì."
-    correct: [B, D]
-    explanation: "Một yêu cầu có căn cứ yêu cầu Claude chỉ trả lời từ các tài liệu, trích dẫn đoạn văn đằng sau mỗi khẳng định, và nói 'không tìm thấy' khi câu trả lời không có ở đó."
-    why_not:
-      A: "Điền các chỗ thiếu là cách các câu trả lời thiếu căn cứ xuất hiện."
-      C: "Trích dẫn đòi hỏi phải đề cập đến các đoạn nguồn."
-      E: "Ngắn gọn không phải là một phần của việc có căn cứ."
-    source: "Chapter 6.4 Grounding and citations"
-
-  - id: "g-d6-016"
-    stem: "Một yêu cầu có căn cứ chỉ trả lời từ tài liệu được cung cấp nhưng không có quyền nói câu trả lời bị thiếu. Các câu hỏi mà tài liệu không đề cập vẫn nhận được câu trả lời tự tin. Nguyên nhân là gì?"
-    options:
-      - "Không có quyền nói 'không tìm thấy', model tự điền chỗ thiếu."
-      - "Các tài liệu quá lớn để vừa trong cửa sổ context."
-      - "Citations được bật, buộc model phải đưa ra câu trả lời."
-      - "System prompt được đặt trước các tài liệu thay vì sau chúng."
-    correct: [A]
-    explanation: "Chỉ dẫn nói 'không tìm thấy' quan trọng không kém chỉ dẫn trả lời từ tài liệu. Nếu không có nó, model tự điền chỗ thiếu."
-    why_not:
-      B: "Triệu chứng là các câu trả lời bịa đặt, không phải tràn context."
-      C: "Citations trả về văn bản được trích dẫn kèm theo mỗi khẳng định và không buộc phải có câu trả lời."
-      D: "Vị trí của system prompt không loại bỏ nhu cầu về quyền 'không tìm thấy'."
-    source: "Chapter 6.4 Grounding and citations"
-
-  - id: "g-d6-017"
-    stem: "Một nhóm muốn văn bản được trích dẫn chính xác được trả về cùng mỗi khẳng định, dùng tính năng citations của API, và cũng muốn response theo schema structured-output. Hướng dẫn nói gì?"
-    options:
-      - "Citations không thể kết hợp với structured outputs trong cùng một yêu cầu."
-      - "Citations phải được bật trên system prompt thay vì trên các tài liệu."
-      - "Cả hai có thể kết hợp trong một yêu cầu, miễn là schema là strict."
-      - "Citations chỉ hoạt động với Message Batches API và không hoạt động với các lần gọi realtime."
-    correct: [A]
-    explanation: "Citations (`citations: {\"enabled\": true}` trên mỗi document block) trả về văn bản được trích dẫn chính xác, và không thể kết hợp với structured outputs trong cùng một yêu cầu."
-    why_not:
-      B: "Citations được bật trên mỗi document block."
-      C: "Hướng dẫn nói hai cái không thể kết hợp."
-      D: "Không có gì giới hạn citations chỉ dùng với batches."
-    source: "Chapter 6.4 Grounding and citations"
-
-  - id: "g-d6-018"
-    stem: "Một công ty có một cẩm nang chính sách ổn định 30 trang và trả lời hàng nghìn câu hỏi về nó mỗi ngày. Hướng dẫn đề xuất cách tiếp cận nào cho kho dữ liệu nhỏ, ổn định?"
-    options:
-      - "Cung cấp toàn bộ kho dữ liệu và cache nó."
-      - "Fine-tune một model riêng trên cẩm nang trước khi trả lời câu hỏi."
-      - "Tải lại cẩm nang với mỗi yêu cầu và bỏ qua cache."
-      - "Truy xuất ba đoạn văn cho mỗi câu hỏi dùng dịch vụ vector search."
-    correct: [A]
-    explanation: "Một kho dữ liệu nhỏ, ổn định vừa trong context được cung cấp đầy đủ và được cache."
-    why_not:
-      B: "Fine-tuning không phải là cách tiếp cận của hướng dẫn để có căn cứ."
-      C: "Bỏ qua cache lãng phí khoản tiết kiệm trên đầu vào lặp lại."
-      D: "Truy xuất phù hợp với kho dữ liệu lớn hoặc những kho chỉ có vài đoạn quan trọng cho mỗi câu hỏi."
-    source: "Chapter 6.4 Grounding and citations"
-
-  - id: "g-d6-019"
-    stem: "Một cơ sở kiến thức có 2 triệu trang, và mỗi câu hỏi chỉ liên quan đến vài đoạn văn. Cách tiếp cận nào phù hợp?"
-    options:
-      - "Yêu cầu model nhớ lại câu trả lời từ dữ liệu huấn luyện của nó."
-      - "Đặt tất cả 2 triệu trang trong prompt và dựa vào caching."
-      - "Tóm tắt cơ sở kiến thức thành một đoạn văn và dùng đó thay thế."
-      - "Truy xuất các đoạn văn liên quan bằng RAG hoặc tìm kiếm agentic với tools."
-    correct: [D]
-    explanation: "Một kho dữ liệu lớn, hoặc một kho chỉ có vài đoạn quan trọng cho mỗi câu hỏi, cần truy xuất (RAG hoặc tìm kiếm agentic với tools)."
-    why_not:
-      A: "Nhớ lại từ quá trình huấn luyện thiếu căn cứ và dễ ảo giác."
-      B: "Kho dữ liệu có kích thước này không vừa trong context."
-      C: "Một đoạn văn không thể giữ lại chi tiết mà các câu hỏi cần."
-    source: "Chapter 6.4 Grounding and citations"
-
-  - id: "g-d6-020"
-    stem: "Một trợ lý hỗ trợ trả lời từ các trang giá thay đổi vài lần mỗi ngày. Các câu trả lời đôi khi trích dẫn giá tuần trước. Thiết kế đúng là gì?"
-    options:
-      - "Truy xuất tại thời điểm yêu cầu, để câu trả lời phản ánh phiên bản hiện tại."
-      - "Cache các trang trong một tuần để giảm chi phí đọc lặp lại."
-      - "Đặt giá trong system prompt và cập nhật hàng tháng."
-      - "Yêu cầu model kiểm tra chéo mỗi mức giá với bộ nhớ của chính nó."
-    correct: [A]
-    explanation: "Đối với nội dung thay đổi liên tục, hãy truy xuất tại thời điểm yêu cầu để câu trả lời phản ánh phiên bản hiện tại."
-    why_not:
-      B: "Cache dài hạn sẽ phục vụ các mức giá cũ."
-      C: "Cập nhật hàng tháng chậm hơn nhiều so với các thay đổi diễn ra vài lần mỗi ngày."
-      D: "Bộ nhớ của model không phải nguồn cho các mức giá hiện tại."
-    source: "Chapter 6.4 Grounding and citations"
-
-  - id: "g-d6-021"
-    stem: "Người dùng dán HTML thô vào công cụ tóm tắt, và một số đánh dấu được dán đó được model đọc như thể là các chỉ dẫn. Đòn bẩy sửa prompt nào giải quyết điều này?"
-    options:
-      - "Làm sạch đầu vào: làm sạch hoặc phân tách nó để đánh dấu lạc không bị đọc như chỉ dẫn."
-      - "Ví dụ, bằng cách thêm mẫu tóm tắt thứ năm vào prompt để model sao chép theo."
-      - "Cách đặt, bằng cách chuyển văn bản đã dán vào system prompt trước các quy tắc."
-      - "Ràng buộc đầu ra, chẳng hạn như độ dài tối đa cho mỗi bản tóm tắt mà công cụ trả về."
-    correct: [A]
-    explanation: "Làm sạch đầu vào có nghĩa là làm sạch hoặc phân tách đầu vào để đánh dấu lạc không bị đọc như chỉ dẫn."
-    why_not:
-      B: "Thêm ví dụ không tách biệt dữ liệu khỏi chỉ dẫn."
-      C: "Nội dung theo yêu cầu thuộc về user turn, không phải system prompt."
-      D: "Giới hạn độ dài không ngăn đánh dấu bị đọc như chỉ dẫn."
-    source: "Chapter 6.2 Revising a prompt against evaluations"
-
-  - id: "g-d6-022"
-    stem: "Một hàm parsing đọc text block đầu tiên của response rồi gọi `json.loads`. Theo ví dụ parser của hướng dẫn, kiểm tra nào nên đến trước?"
-    options:
-      - "Gọi lại model với setting effort cao hơn để kiểm tra lại định dạng."
-      - "Chạy schema validation, trước khi response được phân tích."
-      - "Kiểm tra `stop_reason`: trả về `None` cho từ chối, và phát sinh lỗi khi gặp `max_tokens`."
-      - "Loại bỏ khoảng trắng và dấu ngoặc kép khỏi văn bản trước bất cứ điều gì khác."
-    correct: [C]
-    explanation: "Ví dụ kiểm tra `stop_reason` trước: từ chối trả về `None` (tường minh, được ghi log, không bao giờ âm thầm) và `max_tokens` phát sinh lỗi cắt ngắn. Sau đó mới phân tích bằng JSON parser thực và validate theo schema."
-    why_not:
-      A: "Một lần gọi thêm không thay thế việc kiểm tra lý do kết thúc generation."
-      B: "Validation cần dữ liệu đã được phân tích, nên nó theo sau quá trình parsing."
-      D: "Loại bỏ ký tự không phải là một phần của defensive parsing và có thể làm hỏng JSON."
-    source: "Chapter 6.3 Structured output and defensive parsing"
+- id: g-d6-001
+  correct:
+  - C
+  source: Chapter 6.1 Context in long-running sessions
+  stem: Một prompt dài chứa một quy tắc đầu ra quan trọng ở giữa 40 trang văn bản tham khảo, và model thường bỏ qua nó. Quy tắc nên được đặt ở đâu?
+  options:
+  - Trong một chú thích được lặp lại trên mỗi trang của văn bản tham khảo.
+  - Chính xác ở giữa, để nó nằm giữa hai nửa văn bản.
+  - Ở đầu hoặc cuối cửa sổ, nơi sự chú ý tập trung.
+  - Bất kỳ đâu, vì vị trí không ảnh hưởng đến cách model đọc nó.
+  explanation: Sự chú ý tập trung ở hai đầu cửa sổ, vì vậy các chỉ dẫn quan trọng và dữ kiện then chốt nên đặt ở đầu hoặc cuối.
+  why_not:
+    A: Lặp lại trong các chú thích làm nó chìm trong khối văn bản.
+    B: Đặt dữ kiện quan trọng ở giữa context là một anti-pattern được đặt tên.
+    D: Vị trí quan trọng, vì sự chú ý mạnh nhất ở hai đầu.
+- id: g-d6-002
+  correct:
+  - B
+  source: Chapter 6.1 Context in long-running sessions
+  stem: Trong một session dài, context của agent chứa đầy kết quả tool cũ và những hướng khám phá bế tắc, và nó không còn tuân theo các chỉ dẫn tác vụ ban đầu. Hướng dẫn mô tả hai vấn đề này như thế nào?
+  options:
+  - Bloat là model mất chỉ dẫn, còn drift là nội dung cũ tích lũy.
+  - Bloat là nội dung cũ chồng chất; drift là mất các chỉ dẫn ban đầu.
+  - Cả hai thuật ngữ có nghĩa giống nhau, nên một cách khắc phục duy nhất luôn giải quyết được cả hai.
+  - Bloat chỉ áp dụng cho độ dài đầu ra, còn drift chỉ áp dụng cho độ dài đầu vào.
+  explanation: Bloat và drift là hai vấn đề khác nhau. Bloat là nội dung cũ tích lũy như kết quả tool cũ; drift là model mất các chỉ dẫn ban đầu dưới sức nặng đó.
+  why_not:
+    A: Hai định nghĩa bị hoán đổi.
+    C: Hướng dẫn coi chúng là hai vấn đề khác nhau với các cách khắc phục khác nhau.
+    D: Không thuật ngữ nào liên quan đến độ dài đầu ra hay đầu vào.
+- id: g-d6-003
+  correct:
+  - B
+  source: Chapter 6.1 Context in long-running sessions
+  stem: Một session đầy kết quả tool cũ, và các chỉ dẫn ban đầu không còn được tuân theo. Cặp biện pháp và mục đích nào là đúng?
+  options:
+  - Compaction xóa kết quả tool cũ, và pruning viết lại chỉ dẫn ở cuối.
+  - Pruning xóa các kết quả cũ; compaction tóm tắt và giữ lại chỉ dẫn.
+  - Pruning và compaction đều thêm nội dung mới vào cuối cửa sổ.
+  - Pruning tóm tắt lịch sử trước đó, còn compaction xóa system prompt.
+  explanation: Pruning (chỉnh sửa context để xóa kết quả tool cũ) loại bỏ nội dung cũ. Compaction tóm tắt lịch sử trước đó thành dạng ngắn gọn hơn mà vẫn giữ lại chỉ dẫn.
+  why_not:
+    A: Vai trò của hai biện pháp bị hoán đổi.
+    C: Không cái nào thêm nội dung; cả hai đều giảm bớt những gì context mang theo.
+    D: Vai trò bị hoán đổi, và compaction giữ lại chỉ dẫn thay vì xóa chúng.
+- id: g-d6-004
+  correct:
+  - D
+  source: Chapter 6.1 Context in long-running sessions
+  stem: Một orchestrator phải phân tích 30 báo cáo dài, và việc đọc tất cả chúng sẽ lấp đầy context. Kỹ thuật nào giữ cho context của orchestrator nhỏ gọn?
+  options:
+  - Dán tất cả 30 báo cáo vào cuối context để chúng được đọc sau cùng.
+  - Tăng mức effort, để model giữ được nhiều nội dung báo cáo hơn trong đầu.
+  - Xóa system prompt để có thêm chỗ cho văn bản báo cáo.
+  - Ủy thác các subtask đọc nặng cho subagent, chúng chỉ trả về các báo cáo tóm tắt.
+  explanation: 'Subagent cô lập context: ủy thác một subtask đọc nặng, và chỉ có báo cáo của nó được trả về.'
+  why_not:
+    A: Đặt văn bản ở cuối vẫn lấp đầy cửa sổ với tất cả các báo cáo.
+    B: Effort kiểm soát quá trình suy luận và không làm giảm mức sử dụng context.
+    C: Xóa system prompt làm mất các chỉ dẫn định hướng công việc.
+- id: g-d6-005
+  correct:
+  - B
+  source: Chapter 6.1 Context in long-running sessions
+  stem: Tác vụ của một nhóm đã thay đổi hoàn toàn, và lịch sử session hiện tại chủ yếu là nhiễu từ công việc trước. Hành động tốt nhất là gì?
+  options:
+  - Tiếp tục trong cùng session, thêm tác vụ mới vào cuối.
+  - Bắt đầu session mới, mang theo bản tóm tắt các quyết định đã đưa ra.
+  - Compact session để nhiễu được rút ngắn nhưng vẫn được giữ lại.
+  - Thêm ví dụ về tác vụ mới vào system prompt của session cũ.
+  explanation: Hãy bắt đầu session mới khi lịch sử chủ yếu là nhiễu hoặc tác vụ đã thay đổi, mang theo bản tóm tắt các quyết định.
+  why_not:
+    A: Nhiễu sẽ tiếp tục ảnh hưởng đến tác vụ mới.
+    C: Compaction giữ lại lịch sử không còn liên quan.
+    D: Ví dụ không loại bỏ được lịch sử nhiễu.
+- id: g-d6-006
+  correct:
+  - B
+  source: Chapter 6.2 Revising a prompt against evaluations
+  stem: Một prompt review code nói 'hãy cẩn thận với các vấn đề bảo mật', nhưng model bỏ sót SQL injection trong các bài kiểm thử. Cách sửa nào đúng theo hướng dẫn?
+  options:
+  - Viết 'hãy CỰC KỲ cẩn thận' bằng chữ hoa ở cuối prompt.
+  - Nêu rõ những gì cần gắn cờ, chẳng hạn như SQL injection và authentication bypass.
+  - Chuyển sang tier cao hơn mà không thay đổi gì trong prompt.
+  - Xóa câu về bảo mật và tin vào hành vi mặc định của model.
+  explanation: 'Sự rõ ràng của chỉ dẫn quan trọng: ''Gắn cờ SQL injection và authentication bypass'' là có thể kiểm tra; ''hãy cẩn thận'' thì không.'
+  why_not:
+    A: Nhấn mạnh không làm cho chỉ dẫn trở nên có thể kiểm tra.
+    C: Nâng tier là cách khắc phục tốn kém cho một chỉ dẫn mơ hồ.
+    D: Xóa chỉ dẫn để lại khoảng trống không thay đổi.
+- id: g-d6-007
+  correct:
+  - D
+  source: Chapter 6.2 Revising a prompt against evaluations
+  stem: Một template prompt trộn lẫn các quy tắc cố định và tài liệu theo từng yêu cầu vào một user message dài. Hướng dẫn đặt mỗi phần ở đâu?
+  options:
+  - Cả hai trong user turn, để không có gì khác nhau giữa các yêu cầu.
+  - Nội dung theo yêu cầu trong system prompt, và quy tắc cố định trong user turn.
+  - Cả hai trong mô tả tool, để model đọc chúng cùng với schema.
+  - Quy tắc cố định trong system prompt, nội dung theo yêu cầu trong user turn.
+  explanation: 'Cách đặt: quy tắc cố định trong system prompt, nội dung theo yêu cầu trong user turn.'
+  why_not:
+    A: Quy tắc cố định thuộc về kênh của operator, tức là system prompt.
+    B: Điều này đảo ngược cách đặt theo hướng dẫn.
+    C: Mô tả tool dùng để mô tả tool, không phải các quy tắc prompt cố định.
+- id: g-d6-008
+  correct:
+  - C
+  - E
+  source: Chapter 6.2 Revising a prompt against evaluations
+  stem: Một prompt phải đưa ra một phán xét khó mô tả, và phiên bản zero-shot không nhất quán. Chọn HAI thực hành ví dụ mà hướng dẫn khuyến nghị.
+  options:
+  - Thêm hàng chục ví dụ, để model có thể ghi nhớ mọi trường hợp.
+  - Chỉ dùng các ví dụ trong đó câu trả lời đúng là gắn cờ mục đó.
+  - Bắt đầu với zero-shot, rồi thêm một hoặc một vài ví dụ (2-4).
+  - Đặt các ví dụ trong một yêu cầu riêng, để chúng ẩn khỏi model.
+  - Bao gồm một lần từ chối đúng, để model học được những gì nên bỏ qua.
+  explanation: Bắt đầu với zero-shot; thêm một hoặc vài ví dụ (2-4) khi định dạng hoặc phán xét khó mô tả, lý tưởng nhất là bao gồm một lần từ chối đúng.
+  why_not:
+    A: Hướng dẫn khuyến nghị 2-4 ví dụ, không phải hàng chục.
+    B: Không có lần từ chối, model không học được những gì nên bỏ qua.
+    D: Ví dụ chỉ có tác dụng khi chúng nằm trong prompt mà model thấy.
+- id: g-d6-009
+  correct:
+  - D
+  source: Chapter 6.2 Revising a prompt against evaluations
+  stem: Một lần sửa prompt khắc phục được trường hợp thất bại trong bộ đánh giá regression. Điều gì nên xảy ra trước khi triển khai?
+  options:
+  - Triển khai ngay, vì trường hợp mục tiêu đã pass.
+  - Xóa các trường hợp thất bại sau khi sửa, vì chúng đã lỗi thời.
+  - Chỉ chạy lại các trường hợp đã thất bại trước đó, để tiết kiệm thời gian và chi phí.
+  - Chạy lại toàn bộ bộ test, để lấp đầy khoảng cách và giữ nguyên các trường hợp đã pass trước đó.
+  explanation: 'Chạy lại toàn bộ bộ test: mục tiêu là lấp đầy khoảng cách và giữ nó đã được lấp, mà không phá vỡ các trường hợp đã pass trước đó.'
+  why_not:
+    A: Một lần sửa có thể phá vỡ các trường hợp đã pass trước đó.
+    B: Xóa các trường hợp thất bại che giấu các regression.
+    C: Chỉ chạy lại các trường hợp thất bại không thể phát hiện các regression mới.
+- id: g-d6-010
+  correct:
+  - C
+  source: Chapter 6.3 Structured output and defensive parsing
+  stem: Một nhóm cần mọi response trích xuất phải khớp với một JSON schema. Cơ chế API nào ràng buộc response?
+  options:
+  - Điền trước assistant turn bằng một dấu ngoặc mở để bắt đầu JSON object.
+  - Yêu cầu JSON bằng chữ in hoa ở cuối prompt, kèm theo ví dụ.
+  - Structured outputs qua `output_config.format` hoặc `client.messages.parse()`.
+  - Đặt `temperature` về 0 để định dạng không bao giờ thay đổi giữa các lần gọi.
+  explanation: Ràng buộc response theo schema bằng structured outputs (`output_config.format`, hoặc `client.messages.parse()` trong các SDK).
+  why_not:
+    A: Prefill đã bị bỏ trên các model hiện tại và trả về lỗi 400.
+    B: Một chỉ dẫn in hoa không thực thi schema.
+    D: Các model mới nhất từ chối `temperature`, và nó không thực thi cấu trúc.
+- id: g-d6-011
+  correct:
+  - B
+  source: Chapter 6.3 Structured output and defensive parsing
+  stem: Các đối số của một tool phải khớp chính xác với schema của nó, nếu không code downstream sẽ bị lỗi. Cài đặt nào hướng dẫn chỉ định cho trường hợp này?
+  options:
+  - '`defer_loading` trên tool.'
+  - '`strict: true` trên tool.'
+  - '`cache_control` trên tool.'
+  - '`citations: {"enabled": true}` trên tool.'
+  explanation: 'Đặt `strict: true` trên các tool mà đối số phải khớp với schema của chúng.'
+  why_not:
+    A: '`defer_loading` giữ các định nghĩa ra khỏi context cho các bộ tool lớn.'
+    C: '`cache_control` đánh dấu một điểm ngắt cache.'
+    D: '`citations` là cài đặt trên các document block.'
+- id: g-d6-012
+  correct:
+  - A
+  source: Chapter 6.3 Structured output and defensive parsing
+  stem: Một dịch vụ trích xuất dùng regular expression trên văn bản response thô để lấy JSON. Nó bị lỗi với các response bị cắt ngắn và bị từ chối. Thiết kế nào tốt hơn?
+  options:
+  - Kiểm tra `stop_reason`, phân tích bằng JSON parser thực, validate schema.
+  - Làm cho regular expression linh hoạt hơn để khớp với JSON một phần.
+  - Yêu cầu model trả về ít trường hơn, để regular expression đơn giản hơn.
+  - Loại bỏ mọi ký tự không phải chữ cái trước khi áp dụng regular expression.
+  explanation: 'Phân tích phòng thủ: kiểm tra `stop_reason`, dùng JSON parser thực, validate theo schema, và xử lý fallback văn bản thuần. Dùng regex trên văn bản response thô là anti-pattern được kiểm tra.'
+  why_not:
+    B: Pattern lỏng lẻo hơn vẫn che giấu việc bị cắt ngắn và từ chối.
+    C: Ít trường hơn không giải quyết được sự mong manh của regex parsing.
+    D: Loại bỏ ký tự sẽ làm hỏng JSON hợp lệ.
+- id: g-d6-013
+  correct:
+  - A
+  - C
+  source: Chapter 6.3 Structured output and defensive parsing
+  stem: Một tích hợp legacy điền trước assistant turn cuối để buộc JSON mở đầu, và model hiện tại trả về lỗi 400. Chọn HAI thay thế mà hướng dẫn đưa ra.
+  options:
+  - Structured outputs, để kiểm soát định dạng.
+  - Một prefill thứ hai đặt bên trong system prompt.
+  - Một chỉ dẫn trực tiếp, để bỏ qua phần mở đầu.
+  - Một `temperature` thấp hơn, để định dạng chặt chẽ hơn.
+  - Một `max_tokens` lớn hơn, để có chỗ cho định dạng.
+  explanation: Assistant prefill đã bị bỏ trên các model hiện tại. Structured outputs thay thế prefill để kiểm soát định dạng, và chỉ dẫn trực tiếp thay thế nó để bỏ qua phần mở đầu.
+  why_not:
+    B: Prefill không được hỗ trợ trên các model hiện tại ở bất kỳ vị trí nào.
+    D: Các model mới nhất từ chối `temperature`.
+    E: Giới hạn đầu ra không kiểm soát định dạng.
+- id: g-d6-014
+  correct:
+  - B
+  source: Chapter 6.3 Structured output and defensive parsing
+  stem: Một parser nhận được response có văn bản không phải JSON hợp lệ và phát sinh `JSONDecodeError`. Ví dụ trong hướng dẫn xử lý điều này như thế nào?
+  options:
+  - Rút lui về regular expression để trích xuất cặp dấu ngoặc đầu tiên.
+  - Phát sinh lỗi malformed-output để nạp vào vòng lặp validation-retry.
+  - Trả về một object rỗng để code downstream tiếp tục chạy.
+  - Âm thầm bỏ response và không ghi log gì cả.
+  explanation: Ví dụ phát sinh `MalformedOutput(raw)` từ lỗi decode, nạp vào vòng lặp validation-retry. Các thất bại vẫn tường minh thay vì âm thầm.
+  why_not:
+    A: Regex trên văn bản thô là anti-pattern được kiểm tra.
+    C: Một object rỗng che giấu thất bại khỏi code downstream.
+    D: Từ chối và thất bại nên tường minh và được ghi log, không bao giờ âm thầm.
+- id: g-d6-015
+  correct:
+  - B
+  - D
+  source: Chapter 6.4 Grounding and citations
+  stem: Một nhóm xây dựng yêu cầu hỏi đáp có căn cứ từ các tài liệu được cung cấp. Chọn HAI chỉ dẫn mà yêu cầu nên chứa.
+  options:
+  - Điền các chỗ thiếu bằng kiến thức chung, để mọi câu hỏi đều có câu trả lời.
+  - Trích dẫn đoạn văn đằng sau mỗi khẳng định.
+  - Không bao giờ đề cập đến các tài liệu trong câu trả lời.
+  - Nói 'không tìm thấy' khi các tài liệu không chứa câu trả lời.
+  - Trả lời càng ngắn gọn càng tốt, bất kể câu hỏi là gì.
+  explanation: Một yêu cầu có căn cứ yêu cầu Claude chỉ trả lời từ các tài liệu, trích dẫn đoạn văn đằng sau mỗi khẳng định, và nói 'không tìm thấy' khi câu trả lời không có ở đó.
+  why_not:
+    A: Điền các chỗ thiếu là cách các câu trả lời thiếu căn cứ xuất hiện.
+    C: Trích dẫn đòi hỏi phải đề cập đến các đoạn nguồn.
+    E: Ngắn gọn không phải là một phần của việc có căn cứ.
+- id: g-d6-016
+  correct:
+  - A
+  source: Chapter 6.4 Grounding and citations
+  stem: Một yêu cầu có căn cứ chỉ trả lời từ tài liệu được cung cấp nhưng không có quyền nói câu trả lời bị thiếu. Các câu hỏi mà tài liệu không đề cập vẫn nhận được câu trả lời tự tin. Nguyên nhân là gì?
+  options:
+  - Không có quyền nói 'không tìm thấy', model tự điền chỗ thiếu.
+  - Các tài liệu quá lớn để vừa trong cửa sổ context.
+  - Citations được bật, buộc model phải đưa ra câu trả lời.
+  - System prompt được đặt trước các tài liệu thay vì sau chúng.
+  explanation: Chỉ dẫn nói 'không tìm thấy' quan trọng không kém chỉ dẫn trả lời từ tài liệu. Nếu không có nó, model tự điền chỗ thiếu.
+  why_not:
+    B: Triệu chứng là các câu trả lời bịa đặt, không phải tràn context.
+    C: Citations trả về văn bản được trích dẫn kèm theo mỗi khẳng định và không buộc phải có câu trả lời.
+    D: Vị trí của system prompt không loại bỏ nhu cầu về quyền 'không tìm thấy'.
+- id: g-d6-017
+  correct:
+  - A
+  source: Chapter 6.4 Grounding and citations
+  stem: Một nhóm muốn văn bản được trích dẫn chính xác được trả về cùng mỗi khẳng định, dùng tính năng citations của API, và cũng muốn response theo schema structured-output. Hướng dẫn nói gì?
+  options:
+  - Citations không thể kết hợp với structured outputs trong cùng một yêu cầu.
+  - Citations phải được bật trên system prompt thay vì trên các tài liệu.
+  - Cả hai có thể kết hợp trong một yêu cầu, miễn là schema là strict.
+  - Citations chỉ hoạt động với Message Batches API và không hoạt động với các lần gọi realtime.
+  explanation: 'Citations (`citations: {"enabled": true}` trên mỗi document block) trả về văn bản được trích dẫn chính xác, và không thể kết hợp với structured outputs trong cùng một yêu cầu.'
+  why_not:
+    B: Citations được bật trên mỗi document block.
+    C: Hướng dẫn nói hai cái không thể kết hợp.
+    D: Không có gì giới hạn citations chỉ dùng với batches.
+- id: g-d6-018
+  correct:
+  - A
+  source: Chapter 6.4 Grounding and citations
+  stem: Một công ty có một cẩm nang chính sách ổn định 30 trang và trả lời hàng nghìn câu hỏi về nó mỗi ngày. Hướng dẫn đề xuất cách tiếp cận nào cho kho dữ liệu nhỏ, ổn định?
+  options:
+  - Cung cấp toàn bộ kho dữ liệu và cache nó.
+  - Fine-tune một model riêng trên cẩm nang trước khi trả lời câu hỏi.
+  - Tải lại cẩm nang với mỗi yêu cầu và bỏ qua cache.
+  - Truy xuất ba đoạn văn cho mỗi câu hỏi dùng dịch vụ vector search.
+  explanation: Một kho dữ liệu nhỏ, ổn định vừa trong context được cung cấp đầy đủ và được cache.
+  why_not:
+    B: Fine-tuning không phải là cách tiếp cận của hướng dẫn để có căn cứ.
+    C: Bỏ qua cache lãng phí khoản tiết kiệm trên đầu vào lặp lại.
+    D: Truy xuất phù hợp với kho dữ liệu lớn hoặc những kho chỉ có vài đoạn quan trọng cho mỗi câu hỏi.
+- id: g-d6-019
+  correct:
+  - D
+  source: Chapter 6.4 Grounding and citations
+  stem: Một cơ sở kiến thức có 2 triệu trang, và mỗi câu hỏi chỉ liên quan đến vài đoạn văn. Cách tiếp cận nào phù hợp?
+  options:
+  - Yêu cầu model nhớ lại câu trả lời từ dữ liệu huấn luyện của nó.
+  - Đặt tất cả 2 triệu trang trong prompt và dựa vào caching.
+  - Tóm tắt cơ sở kiến thức thành một đoạn văn và dùng đó thay thế.
+  - Truy xuất các đoạn văn liên quan bằng RAG hoặc tìm kiếm agentic với tools.
+  explanation: Một kho dữ liệu lớn, hoặc một kho chỉ có vài đoạn quan trọng cho mỗi câu hỏi, cần truy xuất (RAG hoặc tìm kiếm agentic với tools).
+  why_not:
+    A: Nhớ lại từ quá trình huấn luyện thiếu căn cứ và dễ ảo giác.
+    B: Kho dữ liệu có kích thước này không vừa trong context.
+    C: Một đoạn văn không thể giữ lại chi tiết mà các câu hỏi cần.
+- id: g-d6-020
+  correct:
+  - A
+  source: Chapter 6.4 Grounding and citations
+  stem: Một trợ lý hỗ trợ trả lời từ các trang giá thay đổi vài lần mỗi ngày. Các câu trả lời đôi khi trích dẫn giá tuần trước. Thiết kế đúng là gì?
+  options:
+  - Truy xuất tại thời điểm yêu cầu, để câu trả lời phản ánh phiên bản hiện tại.
+  - Cache các trang trong một tuần để giảm chi phí đọc lặp lại.
+  - Đặt giá trong system prompt và cập nhật hàng tháng.
+  - Yêu cầu model kiểm tra chéo mỗi mức giá với bộ nhớ của chính nó.
+  explanation: Đối với nội dung thay đổi liên tục, hãy truy xuất tại thời điểm yêu cầu để câu trả lời phản ánh phiên bản hiện tại.
+  why_not:
+    B: Cache dài hạn sẽ phục vụ các mức giá cũ.
+    C: Cập nhật hàng tháng chậm hơn nhiều so với các thay đổi diễn ra vài lần mỗi ngày.
+    D: Bộ nhớ của model không phải nguồn cho các mức giá hiện tại.
+- id: g-d6-021
+  correct:
+  - A
+  source: Chapter 6.2 Revising a prompt against evaluations
+  stem: Người dùng dán HTML thô vào công cụ tóm tắt, và một số đánh dấu được dán đó được model đọc như thể là các chỉ dẫn. Đòn bẩy sửa prompt nào giải quyết điều này?
+  options:
+  - 'Làm sạch đầu vào: làm sạch hoặc phân tách nó để đánh dấu lạc không bị đọc như chỉ dẫn.'
+  - Ví dụ, bằng cách thêm mẫu tóm tắt thứ năm vào prompt để model sao chép theo.
+  - Cách đặt, bằng cách chuyển văn bản đã dán vào system prompt trước các quy tắc.
+  - Ràng buộc đầu ra, chẳng hạn như độ dài tối đa cho mỗi bản tóm tắt mà công cụ trả về.
+  explanation: Làm sạch đầu vào có nghĩa là làm sạch hoặc phân tách đầu vào để đánh dấu lạc không bị đọc như chỉ dẫn.
+  why_not:
+    B: Thêm ví dụ không tách biệt dữ liệu khỏi chỉ dẫn.
+    C: Nội dung theo yêu cầu thuộc về user turn, không phải system prompt.
+    D: Giới hạn độ dài không ngăn đánh dấu bị đọc như chỉ dẫn.
+- id: g-d6-022
+  correct:
+  - C
+  source: Chapter 6.3 Structured output and defensive parsing
+  stem: Một hàm parsing đọc text block đầu tiên của response rồi gọi `json.loads`. Theo ví dụ parser của hướng dẫn, kiểm tra nào nên đến trước?
+  options:
+  - Gọi lại model với setting effort cao hơn để kiểm tra lại định dạng.
+  - Chạy schema validation, trước khi response được phân tích.
+  - 'Kiểm tra `stop_reason`: trả về `None` cho từ chối, và phát sinh lỗi khi gặp `max_tokens`.'
+  - Loại bỏ khoảng trắng và dấu ngoặc kép khỏi văn bản trước bất cứ điều gì khác.
+  explanation: 'Ví dụ kiểm tra `stop_reason` trước: từ chối trả về `None` (tường minh, được ghi log, không bao giờ âm thầm) và `max_tokens` phát sinh lỗi cắt ngắn. Sau đó mới phân tích bằng JSON parser thực và validate theo schema.'
+  why_not:
+    A: Một lần gọi thêm không thay thế việc kiểm tra lý do kết thúc generation.
+    B: Validation cần dữ liệu đã được phân tích, nên nó theo sau quá trình parsing.
+    D: Loại bỏ ký tự không phải là một phần của defensive parsing và có thể làm hỏng JSON.

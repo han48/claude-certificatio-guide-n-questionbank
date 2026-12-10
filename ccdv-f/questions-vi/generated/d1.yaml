@@ -1,381 +1,385 @@
-# Generated from ccdv-f/guide.md; not from an external question bank.
 domain: 1
 questions:
-  - id: "g-d1-001"
-    stem: "Một ngân hàng phải xử lý mỗi hồ sơ vay đến qua sáu bước cố định, và tuân thủ yêu cầu mọi bước phải được ghi log và có thể tái tạo. Dung sai lỗi rất thấp. Thiết kế nào phù hợp nhất?"
-    options:
-      - "Một agent tự chọn tool và quyết định thứ tự các bước cho mỗi hồ sơ."
-      - "Một lần gọi duy nhất thực hiện tất cả sáu bước cùng lúc và trả về một câu trả lời kết hợp cho người gọi."
-      - "Một orchestrator với sáu subagent, mỗi cái tự quyết định khi nào bước của mình nên chạy."
-      - "Một workflow với sáu lần gọi model theo chuỗi cố định do developer định nghĩa, có ghi log."
-    correct: [D]
-    explanation: "Các bước đã được biết trước, và dung sai lỗi thấp cùng ràng buộc kiểm toán nghiêm ngặt ủng hộ workflow, vì mỗi bước được định nghĩa và ghi log từ trước."
-    why_not:
-      A: "Agent-by-default là bẫy; tự do chọn thứ tự đi ngược lại tính tái tạo và kiểm toán."
-      B: "Một lần gọi duy nhất không có ghi log theo từng bước, nên yêu cầu kiểm toán không được đáp ứng."
-      C: "Phân cấp subagent phù hợp với các subtask độc lập, và để mỗi cái tự quyết định khi nào chạy sẽ phá vỡ chuỗi cố định."
-    source: "Chapter 1.1 Workflow versus agent"
-
-  - id: "g-d1-002"
-    stem: "Một công ty y tế muốn một agent chỉnh sửa file có khả năng cao. Dữ liệu không được rời khỏi mạng riêng của công ty, và nhóm muốn có vòng lặp agent, tool file, và hook mà không phải tự viết. Runtime nào phù hợp?"
-    options:
-      - "Managed Agents, vì Anthropic chạy vòng lặp trong sandbox theo session cho bạn."
-      - "Claude Agent SDK, cung cấp vòng lặp và tool trong khi bạn tự host thực thi."
-      - "Vòng lặp tự viết trên Messages API, vì chỉ tùy chọn đó mới chạy được trên hạ tầng riêng của bạn."
-      - "Một framework như LangGraph, vì framework cung cấp cả sandbox và hosting."
-    correct: [B]
-    explanation: "Yêu cầu lưu trữ dữ liệu hoặc mạng riêng trỏ về harness tự host. Claude Agent SDK là harness của Claude Code dưới dạng thư viện (vòng lặp, tool file và shell, hook), và bạn tự host thực thi."
-    why_not:
-      A: "Managed Agents thực thi ở phía Anthropic, mâu thuẫn với yêu cầu mạng riêng."
-      C: "Vòng lặp tùy chỉnh có thể tự host, nhưng bạn phải tự viết mọi thứ mà SDK đã cung cấp sẵn."
-      D: "Framework thêm đồ thị điều phối và trạng thái; chúng không cung cấp tool file, hook, hay hosting."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-003"
-    stem: "Một startup không có đội vận hành cần đưa agent chạy lâu dài vào production trong hai tuần. Các session có thể kéo dài hàng giờ. Runtime nào phù hợp với những dấu hiệu này?"
-    options:
-      - "Vòng lặp tùy chỉnh trên Messages API, để nhóm kiểm soát từng lượt."
-      - "Claude Agent SDK trên các máy chủ mà startup tự cung cấp và giám sát."
-      - "Đồ thị LangGraph triển khai trên cụm container của startup."
-      - "Managed Agents, nơi Anthropic host thực thi trong sandbox."
-    correct: [D]
-    explanation: "Tốc độ đưa vào production, session chạy lâu dài, và không có hạ tầng để vận hành là các dấu hiệu của runtime được quản lý, có sandbox."
-    why_not:
-      A: "Vòng lặp tùy chỉnh cho toàn quyền kiểm soát nhưng nghĩa là nhóm phải vận hành mọi thứ."
-      B: "SDK cung cấp vòng lặp, nhưng bạn vẫn phải tự host thực thi."
-      C: "Framework thêm đồ thị và trạng thái và vẫn cần nhóm tự host."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-004"
-    stem: "Một coding agent phải chạy formatter của project sau mỗi lần chỉnh sửa file. System prompt có nêu điều này, nhưng cứ khoảng một trong mười lần chỉnh sửa thì bị bỏ qua không format. Thay đổi tốt nhất là gì?"
-    options:
-      - "Chuyển sang tier model lớn hơn để nó tuân theo chỉ dẫn đáng tin cậy hơn."
-      - "Lặp lại chỉ dẫn formatter ba lần ở cuối system prompt."
-      - "Thêm hook chạy formatter sau mỗi lần gọi tool chỉnh sửa."
-      - "Yêu cầu model xác nhận trong tin nhắn cuối rằng nó đã chạy formatter."
-    correct: [C]
-    explanation: "Một hành động bắt buộc không được phụ thuộc vào việc model nhớ nó. Hook chạy như code tại một điểm vòng đời, nên nó kích hoạt mỗi lần."
-    why_not:
-      A: "Tier lớn hơn nhiều nhất chỉ giảm tỷ lệ bỏ sót; nó không làm bước này xác định."
-      B: "Lặp lại vẫn là câu trong prompt mà model có thể cân nhắc và bỏ qua."
-      D: "Tự báo cáo là một phát biểu xác suất khác và không chạy formatter."
-    source: "Chapter 1.3 Agent SDK construction and hooks"
-
-  - id: "g-d1-005"
-    stem: "Một vòng lặp agent thủ công đôi khi chạy mãi mãi và đôi khi dừng trong khi model vẫn muốn chạy tool. Chọn HAI thay đổi để sửa việc kết thúc."
-    options:
-      - "Dừng vòng lặp khi response không còn khối `tool_use` nào, theo `stop_reason`."
-      - "Kết thúc vòng lặp ngay khi text của model chứa từ 'done'."
-      - "Tăng `max_tokens` để model luôn có thể hoàn thành tác vụ trong một lượt."
-      - "Thêm giới hạn lần lặp cứng do harness thực thi, không phải do prompt."
-      - "Yêu cầu model trong prompt tự đếm lượt của mình và dừng ở hai mươi."
-    correct: [A, D]
-    explanation: "Kết thúc vòng lặp dùng `stop_reason` (không còn `tool_use`) cộng với giới hạn lần lặp cứng mà harness thực thi."
-    why_not:
-      B: "Phân tích văn xuôi để quyết định khi nào dừng là anti-pattern được hướng dẫn nêu tên."
-      C: "Giới hạn đầu ra lớn hơn không có tác dụng gì đến khi nào vòng lặp kết thúc."
-      E: "Giới hạn mà model được yêu cầu tự đếm là đảm bảo ở mức prompt, không phải giới hạn do harness thực thi."
-    source: "Chapter 1.4 Diagnosing a misbehaving agent"
-
-  - id: "g-d1-006"
-    stem: "Context của orchestrator nghiên cứu chứa đầy kết quả tìm kiếm thô từ mỗi subtask, và câu trả lời ngày càng tệ hơn khi chạy tiếp. Pattern nào bị thiếu và cách khắc phục là gì?"
-    options:
-      - "Memory: ghi kết quả vào file mà agent đọc khi bắt đầu mỗi session."
-      - "Approval checkpoint: yêu cầu con người review mỗi lần tìm kiếm trước khi chạy."
-      - "Loop termination: thêm giới hạn lần lặp để có ít lần tìm kiếm hơn."
-      - "Subagent isolation: để subagent đọc và chỉ trả về bản tóm tắt."
-    correct: [D]
-    explanation: "Kết quả thô làm đầy orchestrator là triệu chứng của việc thiếu subagent isolation. Mỗi subagent đọc trong context mới và chỉ trả về bản tóm tắt."
-    why_not:
-      A: "Memory giải quyết công việc bị lặp lại giữa các session, không phải context bị đầy trong một lần chạy."
-      B: "Bước approval bảo vệ các hành động quan trọng và không làm giảm context."
-      C: "Giới hạn lần lặp hạn chế số lượt nhưng vẫn để kết quả thô trong context của orchestrator."
-    source: "Chapter 1.4 Diagnosing a misbehaving agent"
-
-  - id: "g-d1-007"
-    stem: "Một planning agent bắt đầu mỗi session mới bằng cách làm lại phân tích mà nó đã hoàn thành ngày hôm trước. Pattern nào bị thiếu giải thích điều này, và cách khắc phục là gì?"
-    options:
-      - "Approval checkpoint: thêm bước con người trước khi tool phân tích có thể thực thi."
-      - "Subagent isolation: chuyển phân tích vào subagent mỗi cái trả về bản tóm tắt."
-      - "Memory: lưu trữ tiến độ và quyết định vào file được đọc khi bắt đầu session."
-      - "Quản lý cửa sổ context: cắt bỏ đầu ra tool cũ trong mỗi session dài."
-    correct: [C]
-    explanation: "Làm lại công việc của ngày hôm qua mỗi session nghĩa là không có gì được mang theo. Lưu trữ quyết định và tiến độ vào kho memory hoặc file được đọc khi khởi động sẽ khắc phục."
-    why_not:
-      A: "Approval dành cho các hành động quan trọng và không ảnh hưởng đến tiến độ được nhớ."
-      B: "Isolation kiểm soát kích thước context trong một lần chạy và không mang state qua các session."
-      D: "Cắt bỏ giúp cải thiện chất lượng cuối session trong một session; vấn đề ở đây trải dài nhiều session."
-    source: "Chapter 1.4 Diagnosing a misbehaving agent"
-
-  - id: "g-d1-008"
-    stem: "Trong các lần chạy agent dài, agent tuân theo chỉ dẫn ban đầu tốt nhưng bỏ qua chúng sau vài giờ làm việc. Log cho thấy context rất lớn chứa đầy đầu ra tool cũ. Thay đổi nào phù hợp?"
-    options:
-      - "Thêm approval checkpoint trước mỗi lần gọi tool ở giai đoạn sau của lần chạy."
-      - "Lưu chỉ dẫn ban đầu vào file memory chỉ được đọc khi bắt đầu session."
-      - "Chuyển vòng lặp sang framework, giúp ngăn chỉ dẫn sau chi phối."
-      - "Cắt bỏ đầu ra tool cũ, nén lịch sử, hoặc bắt đầu lại với bản tóm tắt."
-    correct: [D]
-    explanation: "Chất lượng giảm sút ở cuối các lần chạy dài, khi chỉ dẫn ban đầu bị bỏ qua, là vấn đề quản lý cửa sổ context. Cắt bỏ, nén, hoặc session mới với bản tóm tắt sẽ giải quyết."
-    why_not:
-      A: "Approval kiểm tra hành động và không giảm trọng lượng context gây ra sự trôi dạt."
-      B: "File memory đọc khi khởi động không khắc phục context đã đầy đầu ra lỗi thời."
-      C: "Framework thêm điều phối và trạng thái, không phải cắt bỏ context."
-    source: "Chapter 1.4 Diagnosing a misbehaving agent"
-
-  - id: "g-d1-009"
-    stem: "Một trace cho thấy agent thực hiện hoàn tiền theo phán xét của chính mình, không có ai review hành động. Pattern nào bị thiếu?"
-    options:
-      - "Subagent isolation, để quyết định hoàn tiền được đưa ra trong context mới."
-      - "Memory, để agent nhớ tất cả các lần hoàn tiền trước đó mà nó đã thực hiện."
-      - "Approval checkpoint: hook hoặc bước con người trước khi tool đó chạy."
-      - "Loop termination, để agent dừng sau khi hoàn tiền xong."
-    correct: [C]
-    explanation: "Hành động quan trọng chạy mà không có ai kiểm tra là triệu chứng của việc thiếu approval checkpoint: hook hoặc phê duyệt từ người trước khi tool chạy."
-    why_not:
-      A: "Context mới không thêm bất kỳ review nào về bản thân hành động."
-      B: "Nhớ các lần hoàn tiền trước không đặt một điểm kiểm tra trước lần tiếp theo."
-      D: "Termination quyết định khi nào vòng lặp kết thúc và không kiểm soát từng hành động riêng lẻ."
-    source: "Chapter 1.4 Diagnosing a misbehaving agent"
-
-  - id: "g-d1-010"
-    stem: "Một nhóm lên kế hoạch orchestrator với bốn subagent để trả lời câu hỏi về chính sách đổi trả của một sản phẩm duy nhất. Cả bốn sẽ đọc cùng tài liệu chính sách. Đánh giá nào là tốt nhất?"
-    options:
-      - "Không cần thiết: tác vụ đơn miền hẹp thuộc về một agent, và chia nhỏ làm tăng chi phí."
-      - "Hợp lý, miễn là orchestrator gộp bốn báo cáo ở cuối."
-      - "Hợp lý, vì mọi tác vụ đều hưởng lợi từ các subagent song song bất kể kích thước."
-      - "Không cần thiết, vì subagent không bao giờ được cấp tool của riêng chúng."
-    correct: [A]
-    explanation: "Phân cấp được biện minh khi các subtask độc lập. Tác vụ đơn miền hẹp thuộc về một agent, vì chia nhỏ thêm chi phí bàn giao và mất context."
-    why_not:
-      B: "Gộp báo cáo không loại bỏ chi phí bàn giao và mất context của việc chia nhỏ không cần thiết."
-      C: "Phân cấp cho tác vụ hẹp là anti-pattern được đặt tên."
-      D: "Subagent có tool và prompt riêng; vấn đề là việc chia nhỏ không cần thiết."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-011"
-    stem: "Một nhóm muốn agent kiểm toán 40 microservice độc lập để tìm thư viện lỗi thời. Mỗi lần kiểm toán cần đọc rất nhiều file, và không có lần kiểm toán nào phụ thuộc vào lần khác. Thiết kế nào được biện minh?"
-    options:
-      - "Orchestrator với subagent trong context cô lập báo cáo lại."
-      - "Một agent kiểm toán tất cả 40 service trong một context dùng chung, lần lượt từng cái."
-      - "Một lần gọi nhận tất cả file của 40 service và trả lời trong một response."
-      - "Workflow chạy 40 lần kiểm toán trong cùng context để tiết kiệm chi phí bàn giao."
-    correct: [A]
-    explanation: "Phân cấp orchestrator-subagent được biện minh khi các subtask độc lập. Mỗi subagent làm việc trong context mới, cô lập và orchestrator gộp các báo cáo."
-    why_not:
-      B: "Làm việc tuần tự trong một context làm đầy context với đầu ra đọc từ mỗi service."
-      C: "Tất cả các file sẽ không vừa hữu ích trong một lần gọi, và không có gì cô lập các lần kiểm toán."
-      D: "Dùng chung một context là vấn đề; các lần kiểm toán độc lập và đọc nhiều file."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-012"
-    stem: "Một nhóm kỹ thuật cần agent với luồng điều khiển bất thường: phải tạm dừng để chờ tín hiệu bên ngoài giữa các lượt và tiếp tục với state đã thay đổi. Họ muốn kiểm soát từng lượt. Runtime nào phù hợp?"
-    options:
-      - "Vòng lặp tùy chỉnh trên Messages API, nơi nhóm sở hữu từng lượt."
-      - "Agent SDK với vòng lặp mặc định giữ nguyên và chỉ dùng hook."
-      - "Đồ thị framework dựng sẵn, vì đồ thị luôn xử lý tạm dừng và tiếp tục."
-      - "Managed Agents, vì nó lấy vòng lặp ra khỏi tay nhóm hoàn toàn."
-    correct: [A]
-    explanation: "Vòng lặp tùy chỉnh trên Messages API phù hợp với các tình huống cần toàn quyền kiểm soát từng lượt hoặc luồng điều khiển bất thường."
-    why_not:
-      B: "SDK cung cấp vòng lặp; hook thêm thực thi nhưng không trao từng lượt."
-      C: "Framework xứng đáng độ phức tạp của nó chỉ trong một số trường hợp, và vòng lặp trực tiếp đơn giản hơn ở đây."
-      D: "Trong Managed Agents, Anthropic cung cấp vòng lặp, nên nhóm không kiểm soát từng lượt."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-013"
-    stem: "Một nhóm đang quyết định giữa workflow và agent cho tính năng mới. Chọn HAI dữ kiện về tính năng ủng hộ workflow."
-    options:
-      - "Tuân thủ yêu cầu mọi bước phải được ghi log và kiểm toán được từ trước."
-      - "Con đường đến giải pháp không thể liệt kê trước và cần khám phá."
-      - "Các bước đã được biết trước, và tính dự đoán quan trọng hơn tính linh hoạt."
-      - "Tác vụ khó xác định và model nên tự chọn tool của mình."
-      - "Kết quả có giá trị cao, nên độ trễ và chi phí không phải lo."
-    correct: [A, C]
-    explanation: "Các bước đã biết, cần tính dự đoán, và ràng buộc kiểm toán nghiêm ngặt ủng hộ workflow, vì mọi bước được biết và ghi log từ trước."
-    why_not:
-      B: "Con đường không thể liệt kê là trường hợp dùng agent."
-      D: "Tác vụ khó xác định với model tự chọn tool mô tả agent."
-      E: "Giá trị cao một mình là một trong bốn câu hỏi, và không chỉ trỏ ra khỏi workflow."
-    source: "Chapter 1.1 Workflow versus agent"
-
-  - id: "g-d1-014"
-    stem: "Vòng lặp agent tùy chỉnh để model quyết định số lần lặp, và đôi khi chạy 200 lượt. Ai nên thực thi giới hạn, và ở đâu?"
-    options:
-      - "Model, thông qua dòng system prompt yêu cầu dừng sau hai mươi lượt."
-      - "Tool server, từ chối các lần gọi tiếp theo khi thấy lịch sử dài."
-      - "Người dùng, có thể gửi tin nhắn dừng bất kỳ lần chạy nào kéo quá dài."
-      - "Harness, đếm lần lặp bằng code và kết thúc vòng lặp ở giới hạn."
-    correct: [D]
-    explanation: "Trong vòng lặp tùy chỉnh, harness chứ không phải model thực thi giới hạn lần lặp, ghi log mỗi lần gọi tool, và quyết định khi nào vòng lặp kết thúc."
-    why_not:
-      A: "Dòng prompt là yêu cầu model có thể bỏ qua, không phải giới hạn được thực thi."
-      B: "Tool server không sở hữu vòng lặp; harness mới là chủ."
-      C: "Phụ thuộc vào người dùng can thiệp không phải đảm bảo và không giới hạn các lần chạy không có người theo dõi."
-    source: "Chapter 1.3 Agent SDK construction and hooks"
-
-  - id: "g-d1-015"
-    stem: "Bảo mật yêu cầu không có agent nào được chạy lệnh shell khớp `rm -rf`, dù người dùng hay tài liệu có bảo nó làm vậy. Quy tắc này nên được thực thi ở đâu?"
-    options:
-      - "Trong hook chạy trước lần gọi tool và từ chối các lệnh khớp."
-      - "Trong tin nhắn user ở đầu mỗi session nhắc lại quy tắc."
-      - "Trong câu trả lời cuối của agent, nơi model xác nhận đã tránh lệnh đó."
-      - "Trong system prompt, với dòng in đậm cấm các lệnh phá hoại."
-    correct: [A]
-    explanation: "Kiểm tra deny-list là hành động phải-luôn-xảy-ra, nên nó thuộc về hook chạy như code trước khi tool thực thi, không phải câu mà model có thể cân nhắc và bỏ qua."
-    why_not:
-      B: "Nhắc lại trong tin nhắn user vẫn là yêu cầu ở mức prompt."
-      C: "Xác nhận sau thực tế không ngăn lệnh chạy."
-      D: "Quy tắc prompt mang tính xác suất và có thể bị ghi đè bởi chỉ dẫn đối nghịch."
-    source: "Chapter 1.3 Agent SDK construction and hooks"
-
-  - id: "g-d1-016"
-    stem: "Một developer đề xuất áp dụng framework điều phối cho agent chỉ gọi hai tool trong vòng lặp đơn giản. Đánh giá đã được kiểm chứng của hướng dẫn ở đây là gì?"
-    options:
-      - "Áp dụng framework, vì framework luôn bắt buộc với các agent dùng tool."
-      - "Bỏ qua framework: vòng lặp trực tiếp đơn giản hơn trừ khi đồ thị và trạng thái xứng đáng độ phức tạp."
-      - "Áp dụng framework, vì nó loại bỏ cần kiểm tra `stop_reason`."
-      - "Bỏ qua framework, vì framework không thể kết hợp với model Claude."
-    correct: [B]
-    explanation: "Framework thêm đồ thị điều phối và trạng thái. Đánh giá đã được kiểm chứng là nhận ra khi nào framework xứng đáng độ phức tạp và khi nào vòng lặp trực tiếp đơn giản hơn."
-    why_not:
-      A: "Không có gì bắt buộc framework cho agent dùng tool."
-      C: "Framework không loại bỏ cần kết thúc vòng lặp đúng cách."
-      D: "Các framework như LangGraph, Strands, và PydanticAI là các tùy chọn được nêu tên, nên nhận xét này sai."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-017"
-    stem: "Nhóm sản phẩm yêu cầu agent thực hiện tác vụ mà một request đã có thể trả lời: gắn thẻ email hỗ trợ với danh mục. Lựa chọn nào phù hợp nhất?"
-    options:
-      - "Phân cấp các subagent, một cái cho mỗi danh mục tag có thể có."
-      - "Một lần gọi duy nhất, vì phân loại một đầu vào không cần vòng lặp."
-      - "Vòng lặp agent tùy chỉnh với tool tìm kiếm, trong trường hợp email cần nghiên cứu."
-      - "Session Managed Agents, để việc gắn thẻ có sandbox để chạy trong đó."
-    correct: [B]
-    explanation: "Phân loại, trích xuất, và tóm tắt một đầu vào là các trường hợp một lần gọi. Tính tự trị không có lý do là lỗi thiết kế."
-    why_not:
-      A: "Phân cấp cho tác vụ hẹp thêm chi phí bàn giao mà không có lợi ích."
-      C: "Vòng lặp agent với tool nghiên cứu là agent-by-default."
-      D: "Runtime có sandbox thêm vận hành cho tác vụ chỉ cần một request."
-    source: "Chapter 1.1 Workflow versus agent"
-
-  - id: "g-d1-018"
-    stem: "Nhóm đang xem xét yêu cầu nào của agent thuộc về hook thay vì system prompt. Chọn HAI."
-    options:
-      - "Giữ bản tóm tắt dưới 200 từ trừ khi người dùng yêu cầu thêm."
-      - "Chạy formatter sau mỗi lần chỉnh sửa file mà không có ngoại lệ."
-      - "Dùng giọng thân thiện và chuyên nghiệp với người dùng cuối."
-      - "Giải thích lý do đằng sau mỗi khuyến nghị một cách ngắn gọn."
-      - "Từ chối bất kỳ lệnh shell nào khớp deny-list."
-    correct: [B, E]
-    explanation: "Các hành động phải xảy ra mỗi lần, như formatter sau mỗi lần chỉnh sửa và kiểm tra deny-list trên lệnh shell, chạy như code tại một điểm vòng đời."
-    why_not:
-      A: "Hướng dẫn về độ dài là sở thích phong cách, có thể diễn đạt trong prompt."
-      C: "Giọng điệu là vấn đề của system prompt và không phải hành động phải-luôn-xảy-ra."
-      D: "Giải thích lý do là sở thích trình bày; không cần thực thi."
-    source: "Chapter 1.3 Agent SDK construction and hooks"
-
-  - id: "g-d1-019"
-    stem: "Đề xuất của nhóm viết: 'Chúng tôi sẽ dùng agent vì agent hiện đại hơn.' Cách đọc nào phản ánh hướng dẫn chính xác nhất?"
-    options:
-      - "Ổn, vì agent là mặc định được khuyến nghị cho mọi tính năng mới."
-      - "Sai: agent-by-default là bẫy; bài kiểm tra bốn câu hỏi mới quyết định."
-      - "Sai, vì agent chỉ được phép khi chạy trên Managed Agents."
-      - "Ổn, miễn là nhóm cũng thêm hook cho mỗi tool trong agent."
-    correct: [B]
-    explanation: "Chọn agent không có lý do là bẫy agent-by-default. Áp dụng bài kiểm tra bốn câu hỏi (độ phức tạp, giá trị, khả năng thực thi, chi phí lỗi); một 'không' có nghĩa là giữ đơn giản hơn."
-    why_not:
-      A: "Hướng dẫn coi tính tự trị không có lý do là lỗi thiết kế."
-      C: "Agent chạy trên vòng lặp tùy chỉnh, SDK, hoặc Managed Agents, nên không có hạn chế như vậy."
-      D: "Hook thêm thực thi nhưng không biện minh cho việc chọn pattern."
-    source: "Chapter 1.1 Workflow versus agent"
-
-  - id: "g-d1-020"
-    stem: "Trong thiết kế orchestrator-subagent, mỗi subagent nhận gì và trả về gì?"
-    options:
-      - "Nó nhận toàn bộ context của orchestrator và trả về mọi kết quả tool nó thấy."
-      - "Nó không nhận tool nào và trả về prompt gốc của orchestrator cho người dùng."
-      - "Nó chia sẻ một context với tất cả subagent khác và chỉ trả về mã trạng thái."
-      - "Nó làm việc trong context mới, cô lập và trả về báo cáo để gộp."
-    correct: [D]
-    explanation: "Orchestrator phân rã, mỗi subagent làm việc trong context mới, cô lập, và orchestrator gộp các báo cáo của chúng."
-    why_not:
-      A: "Truyền toàn bộ context và trả về kết quả thô phá vỡ sự cô lập."
-      B: "Subagent làm việc với tool riêng và không chỉ echo lại một prompt."
-      C: "Subagent được cô lập thay vì chia sẻ context."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-021"
-    stem: "Claude Agent SDK cho nhóm những gì mà vòng lặp tự viết trên Messages API không có?"
-    options:
-      - "Harness của Claude Code dưới dạng thư viện: vòng lặp, tool file và shell, hook, subagent."
-      - "Hosting trong sandbox được Anthropic quản lý, không có máy chủ nào nhóm phải vận hành."
-      - "Đảm bảo không lần chạy agent nào vượt quá giới hạn lần lặp hoặc ngân sách token."
-      - "Chuỗi lần gọi model cố định, với mỗi bước được biết và ghi log trước."
-    correct: [A]
-    explanation: "Agent SDK là harness của Claude Code dưới dạng thư viện. Bạn vẫn tự host thực thi, điều này phân biệt nó với Managed Agents."
-    why_not:
-      B: "Anthropic hosting trong sandbox theo session mô tả Managed Agents."
-      C: "Không có thư viện nào loại bỏ cần quyết định về giới hạn và ghi log của bạn."
-      D: "Chuỗi cố định do developer định nghĩa mô tả workflow chứ không phải SDK."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-022"
-    stem: "Phát biểu nào mô tả đúng ai cung cấp vòng lặp và ai host thực thi trong Managed Agents?"
-    options:
-      - "Bạn cung cấp vòng lặp và bạn host thực thi trong hạ tầng riêng."
-      - "Anthropic cung cấp vòng lặp và host thực thi trong sandbox theo session."
-      - "SDK cung cấp vòng lặp, và bạn host thực thi trong hạ tầng riêng."
-      - "Anthropic cung cấp vòng lặp, và bạn host thực thi trong mạng riêng."
-    correct: [B]
-    explanation: "Với Managed Agents, Anthropic cung cấp vòng lặp và host thực thi trong sandbox theo session, phù hợp với tốc độ đưa vào production và session chạy lâu."
-    why_not:
-      A: "Điều đó mô tả vòng lặp tùy chỉnh trên Messages API."
-      C: "Điều đó mô tả Claude Agent SDK."
-      D: "Mạng riêng trỏ về harness tự host, không phải Managed Agents."
-    source: "Chapter 1.2 Decomposition and runtime"
-
-  - id: "g-d1-023"
-    stem: "Nhóm chạy bài kiểm tra bốn câu hỏi trên agent được đề xuất. Chọn HAI kết quả có nghĩa là họ nên giữ thứ gì đó đơn giản hơn."
-    options:
-      - "Lỗi từ agent không thể phát hiện hay khôi phục sau thực tế."
-      - "Tác vụ thực sự nhiều bước và khó xác định trước."
-      - "Model được biết là có khả năng với loại tác vụ này."
-      - "Giá trị kinh doanh không biện minh cho chi phí và độ trễ của agent."
-      - "Chi phí của một lần gọi tool thêm đôi khi là chấp nhận được với nhóm."
-    correct: [A, D]
-    explanation: "Một 'không' về độ phức tạp, giá trị, khả năng thực thi, hoặc chi phí lỗi có nghĩa là giữ đơn giản hơn. Lỗi không thể phát hiện thất bại về chi phí lỗi, và giá trị thấp thất bại về giá trị."
-    why_not:
-      B: "Độ phức tạp nhiều bước thực sự là 'có' về câu hỏi đầu tiên."
-      C: "Khả năng được chứng minh là 'có' về khả năng thực thi."
-      E: "Chi phí lần gọi tool chấp nhận được không phải thất bại về bất kỳ câu hỏi nào trong bốn câu."
-    source: "Chapter 1.1 Workflow versus agent"
-
-  - id: "g-d1-024"
-    stem: "Đánh giá bảo mật hỏi vòng lặp agent tùy chỉnh nên ghi log gì. Câu trả lời nào phản ánh nguyên tắc của hướng dẫn về nơi điều này thuộc về?"
-    options:
-      - "Harness ghi log mỗi lần gọi tool, nên việc ghi log không phụ thuộc vào model."
-      - "Model nên viết dòng log sau mỗi lần gọi tool, dựa trên quy tắc system prompt."
-      - "Ghi log không cần thiết miễn là câu trả lời cuối được lưu để xem xét sau."
-      - "Chỉ những lần gọi tool thất bại mới cần ghi log, để giữ khối lượng log nhỏ."
-    correct: [A]
-    explanation: "Trong vòng lặp tùy chỉnh, harness của bạn, không phải model, thực thi giới hạn lần lặp, ghi log mỗi lần gọi tool, và quyết định khi nào vòng lặp kết thúc."
-    why_not:
-      B: "Quy tắc ghi log dựa trên prompt phụ thuộc vào model nhớ nó."
-      C: "Chỉ lưu câu trả lời cuối không để lại dấu vết các bước agent đã thực hiện."
-      D: "Quy tắc của hướng dẫn là ghi log mỗi lần gọi tool, không chỉ những lần thất bại."
-    source: "Chapter 1.3 Agent SDK construction and hooks"
-
-  - id: "g-d1-025"
-    stem: "Nhóm muốn script chạy mỗi khi session agent bắt đầu để tải context project, và một script khác sau mỗi lần gọi tool để ghi lại. Cơ chế nào cung cấp các điểm vòng đời này?"
-    options:
-      - "Subagent, được khởi động tự động bất cứ khi nào session mới bắt đầu."
-      - "Phần system prompt liệt kê script và bảo model chạy chúng."
-      - "Hook, chạy như code tại các điểm vòng đời như bắt đầu session."
-      - "File memory, thực thi bất kỳ lệnh nào lưu trong đó khi khởi động."
-    correct: [C]
-    explanation: "Hook chạy tại các điểm vòng đời: trước lần gọi tool, sau lần gọi tool, và khi bắt đầu hoặc dừng session. Chúng là cơ chế cho các hành động xác định."
-    why_not:
-      A: "Subagent cô lập công việc và không phải trigger vòng đời."
-      B: "Điều đó phụ thuộc vào model nhớ và chạy script."
-      D: "File memory lưu trữ thông tin và không thực thi lệnh."
-    source: "Chapter 1.3 Agent SDK construction and hooks"
+- id: g-d1-001
+  correct:
+  - D
+  source: Chapter 1.1 Workflow versus agent
+  stem: Một ngân hàng phải xử lý mỗi hồ sơ vay đến qua sáu bước cố định, và tuân thủ yêu cầu mọi bước phải được ghi log và có thể tái tạo. Dung sai lỗi rất thấp. Thiết kế nào phù hợp nhất?
+  options:
+  - Một agent tự chọn tool và quyết định thứ tự các bước cho mỗi hồ sơ.
+  - Một lần gọi duy nhất thực hiện tất cả sáu bước cùng lúc và trả về một câu trả lời kết hợp cho người gọi.
+  - Một orchestrator với sáu subagent, mỗi cái tự quyết định khi nào bước của mình nên chạy.
+  - Một workflow với sáu lần gọi model theo chuỗi cố định do developer định nghĩa, có ghi log.
+  explanation: Các bước đã được biết trước, và dung sai lỗi thấp cùng ràng buộc kiểm toán nghiêm ngặt ủng hộ workflow, vì mỗi bước được định nghĩa và ghi log từ trước.
+  why_not:
+    A: Agent-by-default là bẫy; tự do chọn thứ tự đi ngược lại tính tái tạo và kiểm toán.
+    B: Một lần gọi duy nhất không có ghi log theo từng bước, nên yêu cầu kiểm toán không được đáp ứng.
+    C: Phân cấp subagent phù hợp với các subtask độc lập, và để mỗi cái tự quyết định khi nào chạy sẽ phá vỡ chuỗi cố định.
+- id: g-d1-002
+  correct:
+  - B
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Một công ty y tế muốn một agent chỉnh sửa file có khả năng cao. Dữ liệu không được rời khỏi mạng riêng của công ty, và nhóm muốn có vòng lặp agent, tool file, và hook mà không phải tự viết. Runtime nào phù hợp?
+  options:
+  - Managed Agents, vì Anthropic chạy vòng lặp trong sandbox theo session cho bạn.
+  - Claude Agent SDK, cung cấp vòng lặp và tool trong khi bạn tự host thực thi.
+  - Vòng lặp tự viết trên Messages API, vì chỉ tùy chọn đó mới chạy được trên hạ tầng riêng của bạn.
+  - Một framework như LangGraph, vì framework cung cấp cả sandbox và hosting.
+  explanation: Yêu cầu lưu trữ dữ liệu hoặc mạng riêng trỏ về harness tự host. Claude Agent SDK là harness của Claude Code dưới dạng thư viện (vòng lặp, tool file và shell, hook), và bạn tự host thực thi.
+  why_not:
+    A: Managed Agents thực thi ở phía Anthropic, mâu thuẫn với yêu cầu mạng riêng.
+    C: Vòng lặp tùy chỉnh có thể tự host, nhưng bạn phải tự viết mọi thứ mà SDK đã cung cấp sẵn.
+    D: Framework thêm đồ thị điều phối và trạng thái; chúng không cung cấp tool file, hook, hay hosting.
+- id: g-d1-003
+  correct:
+  - D
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Một startup không có đội vận hành cần đưa agent chạy lâu dài vào production trong hai tuần. Các session có thể kéo dài hàng giờ. Runtime nào phù hợp với những dấu hiệu này?
+  options:
+  - Vòng lặp tùy chỉnh trên Messages API, để nhóm kiểm soát từng lượt.
+  - Claude Agent SDK trên các máy chủ mà startup tự cung cấp và giám sát.
+  - Đồ thị LangGraph triển khai trên cụm container của startup.
+  - Managed Agents, nơi Anthropic host thực thi trong sandbox.
+  explanation: Tốc độ đưa vào production, session chạy lâu dài, và không có hạ tầng để vận hành là các dấu hiệu của runtime được quản lý, có sandbox.
+  why_not:
+    A: Vòng lặp tùy chỉnh cho toàn quyền kiểm soát nhưng nghĩa là nhóm phải vận hành mọi thứ.
+    B: SDK cung cấp vòng lặp, nhưng bạn vẫn phải tự host thực thi.
+    C: Framework thêm đồ thị và trạng thái và vẫn cần nhóm tự host.
+- id: g-d1-004
+  correct:
+  - C
+  source: Chapter 1.3 Agent SDK construction and hooks
+  stem: Một coding agent phải chạy formatter của project sau mỗi lần chỉnh sửa file. System prompt có nêu điều này, nhưng cứ khoảng một trong mười lần chỉnh sửa thì bị bỏ qua không format. Thay đổi tốt nhất là gì?
+  options:
+  - Chuyển sang tier model lớn hơn để nó tuân theo chỉ dẫn đáng tin cậy hơn.
+  - Lặp lại chỉ dẫn formatter ba lần ở cuối system prompt.
+  - Thêm hook chạy formatter sau mỗi lần gọi tool chỉnh sửa.
+  - Yêu cầu model xác nhận trong tin nhắn cuối rằng nó đã chạy formatter.
+  explanation: Một hành động bắt buộc không được phụ thuộc vào việc model nhớ nó. Hook chạy như code tại một điểm vòng đời, nên nó kích hoạt mỗi lần.
+  why_not:
+    A: Tier lớn hơn nhiều nhất chỉ giảm tỷ lệ bỏ sót; nó không làm bước này xác định.
+    B: Lặp lại vẫn là câu trong prompt mà model có thể cân nhắc và bỏ qua.
+    D: Tự báo cáo là một phát biểu xác suất khác và không chạy formatter.
+- id: g-d1-005
+  correct:
+  - A
+  - D
+  source: Chapter 1.4 Diagnosing a misbehaving agent
+  stem: Một vòng lặp agent thủ công đôi khi chạy mãi mãi và đôi khi dừng trong khi model vẫn muốn chạy tool. Chọn HAI thay đổi để sửa việc kết thúc.
+  options:
+  - Dừng vòng lặp khi response không còn khối `tool_use` nào, theo `stop_reason`.
+  - Kết thúc vòng lặp ngay khi text của model chứa từ 'done'.
+  - Tăng `max_tokens` để model luôn có thể hoàn thành tác vụ trong một lượt.
+  - Thêm giới hạn lần lặp cứng do harness thực thi, không phải do prompt.
+  - Yêu cầu model trong prompt tự đếm lượt của mình và dừng ở hai mươi.
+  explanation: Kết thúc vòng lặp dùng `stop_reason` (không còn `tool_use`) cộng với giới hạn lần lặp cứng mà harness thực thi.
+  why_not:
+    B: Phân tích văn xuôi để quyết định khi nào dừng là anti-pattern được hướng dẫn nêu tên.
+    C: Giới hạn đầu ra lớn hơn không có tác dụng gì đến khi nào vòng lặp kết thúc.
+    E: Giới hạn mà model được yêu cầu tự đếm là đảm bảo ở mức prompt, không phải giới hạn do harness thực thi.
+- id: g-d1-006
+  correct:
+  - D
+  source: Chapter 1.4 Diagnosing a misbehaving agent
+  stem: Context của orchestrator nghiên cứu chứa đầy kết quả tìm kiếm thô từ mỗi subtask, và câu trả lời ngày càng tệ hơn khi chạy tiếp. Pattern nào bị thiếu và cách khắc phục là gì?
+  options:
+  - 'Memory: ghi kết quả vào file mà agent đọc khi bắt đầu mỗi session.'
+  - 'Approval checkpoint: yêu cầu con người review mỗi lần tìm kiếm trước khi chạy.'
+  - 'Loop termination: thêm giới hạn lần lặp để có ít lần tìm kiếm hơn.'
+  - 'Subagent isolation: để subagent đọc và chỉ trả về bản tóm tắt.'
+  explanation: Kết quả thô làm đầy orchestrator là triệu chứng của việc thiếu subagent isolation. Mỗi subagent đọc trong context mới và chỉ trả về bản tóm tắt.
+  why_not:
+    A: Memory giải quyết công việc bị lặp lại giữa các session, không phải context bị đầy trong một lần chạy.
+    B: Bước approval bảo vệ các hành động quan trọng và không làm giảm context.
+    C: Giới hạn lần lặp hạn chế số lượt nhưng vẫn để kết quả thô trong context của orchestrator.
+- id: g-d1-007
+  correct:
+  - C
+  source: Chapter 1.4 Diagnosing a misbehaving agent
+  stem: Một planning agent bắt đầu mỗi session mới bằng cách làm lại phân tích mà nó đã hoàn thành ngày hôm trước. Pattern nào bị thiếu giải thích điều này, và cách khắc phục là gì?
+  options:
+  - 'Approval checkpoint: thêm bước con người trước khi tool phân tích có thể thực thi.'
+  - 'Subagent isolation: chuyển phân tích vào subagent mỗi cái trả về bản tóm tắt.'
+  - 'Memory: lưu trữ tiến độ và quyết định vào file được đọc khi bắt đầu session.'
+  - 'Quản lý cửa sổ context: cắt bỏ đầu ra tool cũ trong mỗi session dài.'
+  explanation: Làm lại công việc của ngày hôm qua mỗi session nghĩa là không có gì được mang theo. Lưu trữ quyết định và tiến độ vào kho memory hoặc file được đọc khi khởi động sẽ khắc phục.
+  why_not:
+    A: Approval dành cho các hành động quan trọng và không ảnh hưởng đến tiến độ được nhớ.
+    B: Isolation kiểm soát kích thước context trong một lần chạy và không mang state qua các session.
+    D: Cắt bỏ giúp cải thiện chất lượng cuối session trong một session; vấn đề ở đây trải dài nhiều session.
+- id: g-d1-008
+  correct:
+  - D
+  source: Chapter 1.4 Diagnosing a misbehaving agent
+  stem: Trong các lần chạy agent dài, agent tuân theo chỉ dẫn ban đầu tốt nhưng bỏ qua chúng sau vài giờ làm việc. Log cho thấy context rất lớn chứa đầy đầu ra tool cũ. Thay đổi nào phù hợp?
+  options:
+  - Thêm approval checkpoint trước mỗi lần gọi tool ở giai đoạn sau của lần chạy.
+  - Lưu chỉ dẫn ban đầu vào file memory chỉ được đọc khi bắt đầu session.
+  - Chuyển vòng lặp sang framework, giúp ngăn chỉ dẫn sau chi phối.
+  - Cắt bỏ đầu ra tool cũ, nén lịch sử, hoặc bắt đầu lại với bản tóm tắt.
+  explanation: Chất lượng giảm sút ở cuối các lần chạy dài, khi chỉ dẫn ban đầu bị bỏ qua, là vấn đề quản lý cửa sổ context. Cắt bỏ, nén, hoặc session mới với bản tóm tắt sẽ giải quyết.
+  why_not:
+    A: Approval kiểm tra hành động và không giảm trọng lượng context gây ra sự trôi dạt.
+    B: File memory đọc khi khởi động không khắc phục context đã đầy đầu ra lỗi thời.
+    C: Framework thêm điều phối và trạng thái, không phải cắt bỏ context.
+- id: g-d1-009
+  correct:
+  - C
+  source: Chapter 1.4 Diagnosing a misbehaving agent
+  stem: Một trace cho thấy agent thực hiện hoàn tiền theo phán xét của chính mình, không có ai review hành động. Pattern nào bị thiếu?
+  options:
+  - Subagent isolation, để quyết định hoàn tiền được đưa ra trong context mới.
+  - Memory, để agent nhớ tất cả các lần hoàn tiền trước đó mà nó đã thực hiện.
+  - 'Approval checkpoint: hook hoặc bước con người trước khi tool đó chạy.'
+  - Loop termination, để agent dừng sau khi hoàn tiền xong.
+  explanation: 'Hành động quan trọng chạy mà không có ai kiểm tra là triệu chứng của việc thiếu approval checkpoint: hook hoặc phê duyệt từ người trước khi tool chạy.'
+  why_not:
+    A: Context mới không thêm bất kỳ review nào về bản thân hành động.
+    B: Nhớ các lần hoàn tiền trước không đặt một điểm kiểm tra trước lần tiếp theo.
+    D: Termination quyết định khi nào vòng lặp kết thúc và không kiểm soát từng hành động riêng lẻ.
+- id: g-d1-010
+  correct:
+  - A
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Một nhóm lên kế hoạch orchestrator với bốn subagent để trả lời câu hỏi về chính sách đổi trả của một sản phẩm duy nhất. Cả bốn sẽ đọc cùng tài liệu chính sách. Đánh giá nào là tốt nhất?
+  options:
+  - 'Không cần thiết: tác vụ đơn miền hẹp thuộc về một agent, và chia nhỏ làm tăng chi phí.'
+  - Hợp lý, miễn là orchestrator gộp bốn báo cáo ở cuối.
+  - Hợp lý, vì mọi tác vụ đều hưởng lợi từ các subagent song song bất kể kích thước.
+  - Không cần thiết, vì subagent không bao giờ được cấp tool của riêng chúng.
+  explanation: Phân cấp được biện minh khi các subtask độc lập. Tác vụ đơn miền hẹp thuộc về một agent, vì chia nhỏ thêm chi phí bàn giao và mất context.
+  why_not:
+    B: Gộp báo cáo không loại bỏ chi phí bàn giao và mất context của việc chia nhỏ không cần thiết.
+    C: Phân cấp cho tác vụ hẹp là anti-pattern được đặt tên.
+    D: Subagent có tool và prompt riêng; vấn đề là việc chia nhỏ không cần thiết.
+- id: g-d1-011
+  correct:
+  - A
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Một nhóm muốn agent kiểm toán 40 microservice độc lập để tìm thư viện lỗi thời. Mỗi lần kiểm toán cần đọc rất nhiều file, và không có lần kiểm toán nào phụ thuộc vào lần khác. Thiết kế nào được biện minh?
+  options:
+  - Orchestrator với subagent trong context cô lập báo cáo lại.
+  - Một agent kiểm toán tất cả 40 service trong một context dùng chung, lần lượt từng cái.
+  - Một lần gọi nhận tất cả file của 40 service và trả lời trong một response.
+  - Workflow chạy 40 lần kiểm toán trong cùng context để tiết kiệm chi phí bàn giao.
+  explanation: Phân cấp orchestrator-subagent được biện minh khi các subtask độc lập. Mỗi subagent làm việc trong context mới, cô lập và orchestrator gộp các báo cáo.
+  why_not:
+    B: Làm việc tuần tự trong một context làm đầy context với đầu ra đọc từ mỗi service.
+    C: Tất cả các file sẽ không vừa hữu ích trong một lần gọi, và không có gì cô lập các lần kiểm toán.
+    D: Dùng chung một context là vấn đề; các lần kiểm toán độc lập và đọc nhiều file.
+- id: g-d1-012
+  correct:
+  - A
+  source: Chapter 1.2 Decomposition and runtime
+  stem: 'Một nhóm kỹ thuật cần agent với luồng điều khiển bất thường: phải tạm dừng để chờ tín hiệu bên ngoài giữa các lượt và tiếp tục với state đã thay đổi. Họ muốn kiểm soát từng lượt. Runtime nào phù hợp?'
+  options:
+  - Vòng lặp tùy chỉnh trên Messages API, nơi nhóm sở hữu từng lượt.
+  - Agent SDK với vòng lặp mặc định giữ nguyên và chỉ dùng hook.
+  - Đồ thị framework dựng sẵn, vì đồ thị luôn xử lý tạm dừng và tiếp tục.
+  - Managed Agents, vì nó lấy vòng lặp ra khỏi tay nhóm hoàn toàn.
+  explanation: Vòng lặp tùy chỉnh trên Messages API phù hợp với các tình huống cần toàn quyền kiểm soát từng lượt hoặc luồng điều khiển bất thường.
+  why_not:
+    B: SDK cung cấp vòng lặp; hook thêm thực thi nhưng không trao từng lượt.
+    C: Framework xứng đáng độ phức tạp của nó chỉ trong một số trường hợp, và vòng lặp trực tiếp đơn giản hơn ở đây.
+    D: Trong Managed Agents, Anthropic cung cấp vòng lặp, nên nhóm không kiểm soát từng lượt.
+- id: g-d1-013
+  correct:
+  - A
+  - C
+  source: Chapter 1.1 Workflow versus agent
+  stem: Một nhóm đang quyết định giữa workflow và agent cho tính năng mới. Chọn HAI dữ kiện về tính năng ủng hộ workflow.
+  options:
+  - Tuân thủ yêu cầu mọi bước phải được ghi log và kiểm toán được từ trước.
+  - Con đường đến giải pháp không thể liệt kê trước và cần khám phá.
+  - Các bước đã được biết trước, và tính dự đoán quan trọng hơn tính linh hoạt.
+  - Tác vụ khó xác định và model nên tự chọn tool của mình.
+  - Kết quả có giá trị cao, nên độ trễ và chi phí không phải lo.
+  explanation: Các bước đã biết, cần tính dự đoán, và ràng buộc kiểm toán nghiêm ngặt ủng hộ workflow, vì mọi bước được biết và ghi log từ trước.
+  why_not:
+    B: Con đường không thể liệt kê là trường hợp dùng agent.
+    D: Tác vụ khó xác định với model tự chọn tool mô tả agent.
+    E: Giá trị cao một mình là một trong bốn câu hỏi, và không chỉ trỏ ra khỏi workflow.
+- id: g-d1-014
+  correct:
+  - D
+  source: Chapter 1.3 Agent SDK construction and hooks
+  stem: Vòng lặp agent tùy chỉnh để model quyết định số lần lặp, và đôi khi chạy 200 lượt. Ai nên thực thi giới hạn, và ở đâu?
+  options:
+  - Model, thông qua dòng system prompt yêu cầu dừng sau hai mươi lượt.
+  - Tool server, từ chối các lần gọi tiếp theo khi thấy lịch sử dài.
+  - Người dùng, có thể gửi tin nhắn dừng bất kỳ lần chạy nào kéo quá dài.
+  - Harness, đếm lần lặp bằng code và kết thúc vòng lặp ở giới hạn.
+  explanation: Trong vòng lặp tùy chỉnh, harness chứ không phải model thực thi giới hạn lần lặp, ghi log mỗi lần gọi tool, và quyết định khi nào vòng lặp kết thúc.
+  why_not:
+    A: Dòng prompt là yêu cầu model có thể bỏ qua, không phải giới hạn được thực thi.
+    B: Tool server không sở hữu vòng lặp; harness mới là chủ.
+    C: Phụ thuộc vào người dùng can thiệp không phải đảm bảo và không giới hạn các lần chạy không có người theo dõi.
+- id: g-d1-015
+  correct:
+  - A
+  source: Chapter 1.3 Agent SDK construction and hooks
+  stem: Bảo mật yêu cầu không có agent nào được chạy lệnh shell khớp `rm -rf`, dù người dùng hay tài liệu có bảo nó làm vậy. Quy tắc này nên được thực thi ở đâu?
+  options:
+  - Trong hook chạy trước lần gọi tool và từ chối các lệnh khớp.
+  - Trong tin nhắn user ở đầu mỗi session nhắc lại quy tắc.
+  - Trong câu trả lời cuối của agent, nơi model xác nhận đã tránh lệnh đó.
+  - Trong system prompt, với dòng in đậm cấm các lệnh phá hoại.
+  explanation: Kiểm tra deny-list là hành động phải-luôn-xảy-ra, nên nó thuộc về hook chạy như code trước khi tool thực thi, không phải câu mà model có thể cân nhắc và bỏ qua.
+  why_not:
+    B: Nhắc lại trong tin nhắn user vẫn là yêu cầu ở mức prompt.
+    C: Xác nhận sau thực tế không ngăn lệnh chạy.
+    D: Quy tắc prompt mang tính xác suất và có thể bị ghi đè bởi chỉ dẫn đối nghịch.
+- id: g-d1-016
+  correct:
+  - B
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Một developer đề xuất áp dụng framework điều phối cho agent chỉ gọi hai tool trong vòng lặp đơn giản. Đánh giá đã được kiểm chứng của hướng dẫn ở đây là gì?
+  options:
+  - Áp dụng framework, vì framework luôn bắt buộc với các agent dùng tool.
+  - 'Bỏ qua framework: vòng lặp trực tiếp đơn giản hơn trừ khi đồ thị và trạng thái xứng đáng độ phức tạp.'
+  - Áp dụng framework, vì nó loại bỏ cần kiểm tra `stop_reason`.
+  - Bỏ qua framework, vì framework không thể kết hợp với model Claude.
+  explanation: Framework thêm đồ thị điều phối và trạng thái. Đánh giá đã được kiểm chứng là nhận ra khi nào framework xứng đáng độ phức tạp và khi nào vòng lặp trực tiếp đơn giản hơn.
+  why_not:
+    A: Không có gì bắt buộc framework cho agent dùng tool.
+    C: Framework không loại bỏ cần kết thúc vòng lặp đúng cách.
+    D: Các framework như LangGraph, Strands, và PydanticAI là các tùy chọn được nêu tên, nên nhận xét này sai.
+- id: g-d1-017
+  correct:
+  - B
+  source: Chapter 1.1 Workflow versus agent
+  stem: 'Nhóm sản phẩm yêu cầu agent thực hiện tác vụ mà một request đã có thể trả lời: gắn thẻ email hỗ trợ với danh mục. Lựa chọn nào phù hợp nhất?'
+  options:
+  - Phân cấp các subagent, một cái cho mỗi danh mục tag có thể có.
+  - Một lần gọi duy nhất, vì phân loại một đầu vào không cần vòng lặp.
+  - Vòng lặp agent tùy chỉnh với tool tìm kiếm, trong trường hợp email cần nghiên cứu.
+  - Session Managed Agents, để việc gắn thẻ có sandbox để chạy trong đó.
+  explanation: Phân loại, trích xuất, và tóm tắt một đầu vào là các trường hợp một lần gọi. Tính tự trị không có lý do là lỗi thiết kế.
+  why_not:
+    A: Phân cấp cho tác vụ hẹp thêm chi phí bàn giao mà không có lợi ích.
+    C: Vòng lặp agent với tool nghiên cứu là agent-by-default.
+    D: Runtime có sandbox thêm vận hành cho tác vụ chỉ cần một request.
+- id: g-d1-018
+  correct:
+  - B
+  - E
+  source: Chapter 1.3 Agent SDK construction and hooks
+  stem: Nhóm đang xem xét yêu cầu nào của agent thuộc về hook thay vì system prompt. Chọn HAI.
+  options:
+  - Giữ bản tóm tắt dưới 200 từ trừ khi người dùng yêu cầu thêm.
+  - Chạy formatter sau mỗi lần chỉnh sửa file mà không có ngoại lệ.
+  - Dùng giọng thân thiện và chuyên nghiệp với người dùng cuối.
+  - Giải thích lý do đằng sau mỗi khuyến nghị một cách ngắn gọn.
+  - Từ chối bất kỳ lệnh shell nào khớp deny-list.
+  explanation: Các hành động phải xảy ra mỗi lần, như formatter sau mỗi lần chỉnh sửa và kiểm tra deny-list trên lệnh shell, chạy như code tại một điểm vòng đời.
+  why_not:
+    A: Hướng dẫn về độ dài là sở thích phong cách, có thể diễn đạt trong prompt.
+    C: Giọng điệu là vấn đề của system prompt và không phải hành động phải-luôn-xảy-ra.
+    D: Giải thích lý do là sở thích trình bày; không cần thực thi.
+- id: g-d1-019
+  correct:
+  - B
+  source: Chapter 1.1 Workflow versus agent
+  stem: 'Đề xuất của nhóm viết: ''Chúng tôi sẽ dùng agent vì agent hiện đại hơn.'' Cách đọc nào phản ánh hướng dẫn chính xác nhất?'
+  options:
+  - Ổn, vì agent là mặc định được khuyến nghị cho mọi tính năng mới.
+  - 'Sai: agent-by-default là bẫy; bài kiểm tra bốn câu hỏi mới quyết định.'
+  - Sai, vì agent chỉ được phép khi chạy trên Managed Agents.
+  - Ổn, miễn là nhóm cũng thêm hook cho mỗi tool trong agent.
+  explanation: Chọn agent không có lý do là bẫy agent-by-default. Áp dụng bài kiểm tra bốn câu hỏi (độ phức tạp, giá trị, khả năng thực thi, chi phí lỗi); một 'không' có nghĩa là giữ đơn giản hơn.
+  why_not:
+    A: Hướng dẫn coi tính tự trị không có lý do là lỗi thiết kế.
+    C: Agent chạy trên vòng lặp tùy chỉnh, SDK, hoặc Managed Agents, nên không có hạn chế như vậy.
+    D: Hook thêm thực thi nhưng không biện minh cho việc chọn pattern.
+- id: g-d1-020
+  correct:
+  - D
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Trong thiết kế orchestrator-subagent, mỗi subagent nhận gì và trả về gì?
+  options:
+  - Nó nhận toàn bộ context của orchestrator và trả về mọi kết quả tool nó thấy.
+  - Nó không nhận tool nào và trả về prompt gốc của orchestrator cho người dùng.
+  - Nó chia sẻ một context với tất cả subagent khác và chỉ trả về mã trạng thái.
+  - Nó làm việc trong context mới, cô lập và trả về báo cáo để gộp.
+  explanation: Orchestrator phân rã, mỗi subagent làm việc trong context mới, cô lập, và orchestrator gộp các báo cáo của chúng.
+  why_not:
+    A: Truyền toàn bộ context và trả về kết quả thô phá vỡ sự cô lập.
+    B: Subagent làm việc với tool riêng và không chỉ echo lại một prompt.
+    C: Subagent được cô lập thay vì chia sẻ context.
+- id: g-d1-021
+  correct:
+  - A
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Claude Agent SDK cho nhóm những gì mà vòng lặp tự viết trên Messages API không có?
+  options:
+  - 'Harness của Claude Code dưới dạng thư viện: vòng lặp, tool file và shell, hook, subagent.'
+  - Hosting trong sandbox được Anthropic quản lý, không có máy chủ nào nhóm phải vận hành.
+  - Đảm bảo không lần chạy agent nào vượt quá giới hạn lần lặp hoặc ngân sách token.
+  - Chuỗi lần gọi model cố định, với mỗi bước được biết và ghi log trước.
+  explanation: Agent SDK là harness của Claude Code dưới dạng thư viện. Bạn vẫn tự host thực thi, điều này phân biệt nó với Managed Agents.
+  why_not:
+    B: Anthropic hosting trong sandbox theo session mô tả Managed Agents.
+    C: Không có thư viện nào loại bỏ cần quyết định về giới hạn và ghi log của bạn.
+    D: Chuỗi cố định do developer định nghĩa mô tả workflow chứ không phải SDK.
+- id: g-d1-022
+  correct:
+  - B
+  source: Chapter 1.2 Decomposition and runtime
+  stem: Phát biểu nào mô tả đúng ai cung cấp vòng lặp và ai host thực thi trong Managed Agents?
+  options:
+  - Bạn cung cấp vòng lặp và bạn host thực thi trong hạ tầng riêng.
+  - Anthropic cung cấp vòng lặp và host thực thi trong sandbox theo session.
+  - SDK cung cấp vòng lặp, và bạn host thực thi trong hạ tầng riêng.
+  - Anthropic cung cấp vòng lặp, và bạn host thực thi trong mạng riêng.
+  explanation: Với Managed Agents, Anthropic cung cấp vòng lặp và host thực thi trong sandbox theo session, phù hợp với tốc độ đưa vào production và session chạy lâu.
+  why_not:
+    A: Điều đó mô tả vòng lặp tùy chỉnh trên Messages API.
+    C: Điều đó mô tả Claude Agent SDK.
+    D: Mạng riêng trỏ về harness tự host, không phải Managed Agents.
+- id: g-d1-023
+  correct:
+  - A
+  - D
+  source: Chapter 1.1 Workflow versus agent
+  stem: Nhóm chạy bài kiểm tra bốn câu hỏi trên agent được đề xuất. Chọn HAI kết quả có nghĩa là họ nên giữ thứ gì đó đơn giản hơn.
+  options:
+  - Lỗi từ agent không thể phát hiện hay khôi phục sau thực tế.
+  - Tác vụ thực sự nhiều bước và khó xác định trước.
+  - Model được biết là có khả năng với loại tác vụ này.
+  - Giá trị kinh doanh không biện minh cho chi phí và độ trễ của agent.
+  - Chi phí của một lần gọi tool thêm đôi khi là chấp nhận được với nhóm.
+  explanation: Một 'không' về độ phức tạp, giá trị, khả năng thực thi, hoặc chi phí lỗi có nghĩa là giữ đơn giản hơn. Lỗi không thể phát hiện thất bại về chi phí lỗi, và giá trị thấp thất bại về giá trị.
+  why_not:
+    B: Độ phức tạp nhiều bước thực sự là 'có' về câu hỏi đầu tiên.
+    C: Khả năng được chứng minh là 'có' về khả năng thực thi.
+    E: Chi phí lần gọi tool chấp nhận được không phải thất bại về bất kỳ câu hỏi nào trong bốn câu.
+- id: g-d1-024
+  correct:
+  - A
+  source: Chapter 1.3 Agent SDK construction and hooks
+  stem: Đánh giá bảo mật hỏi vòng lặp agent tùy chỉnh nên ghi log gì. Câu trả lời nào phản ánh nguyên tắc của hướng dẫn về nơi điều này thuộc về?
+  options:
+  - Harness ghi log mỗi lần gọi tool, nên việc ghi log không phụ thuộc vào model.
+  - Model nên viết dòng log sau mỗi lần gọi tool, dựa trên quy tắc system prompt.
+  - Ghi log không cần thiết miễn là câu trả lời cuối được lưu để xem xét sau.
+  - Chỉ những lần gọi tool thất bại mới cần ghi log, để giữ khối lượng log nhỏ.
+  explanation: Trong vòng lặp tùy chỉnh, harness của bạn, không phải model, thực thi giới hạn lần lặp, ghi log mỗi lần gọi tool, và quyết định khi nào vòng lặp kết thúc.
+  why_not:
+    B: Quy tắc ghi log dựa trên prompt phụ thuộc vào model nhớ nó.
+    C: Chỉ lưu câu trả lời cuối không để lại dấu vết các bước agent đã thực hiện.
+    D: Quy tắc của hướng dẫn là ghi log mỗi lần gọi tool, không chỉ những lần thất bại.
+- id: g-d1-025
+  correct:
+  - C
+  source: Chapter 1.3 Agent SDK construction and hooks
+  stem: Nhóm muốn script chạy mỗi khi session agent bắt đầu để tải context project, và một script khác sau mỗi lần gọi tool để ghi lại. Cơ chế nào cung cấp các điểm vòng đời này?
+  options:
+  - Subagent, được khởi động tự động bất cứ khi nào session mới bắt đầu.
+  - Phần system prompt liệt kê script và bảo model chạy chúng.
+  - Hook, chạy như code tại các điểm vòng đời như bắt đầu session.
+  - File memory, thực thi bất kỳ lệnh nào lưu trong đó khi khởi động.
+  explanation: 'Hook chạy tại các điểm vòng đời: trước lần gọi tool, sau lần gọi tool, và khi bắt đầu hoặc dừng session. Chúng là cơ chế cho các hành động xác định.'
+  why_not:
+    A: Subagent cô lập công việc và không phải trigger vòng đời.
+    B: Điều đó phụ thuộc vào model nhớ và chạy script.
+    D: File memory lưu trữ thông tin và không thực thi lệnh.

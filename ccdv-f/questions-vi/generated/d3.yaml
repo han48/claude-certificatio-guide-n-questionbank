@@ -1,184 +1,186 @@
-# Generated from ccdv-f/guide.md; not from an external question bank.
 domain: 3
 questions:
-  - id: "g-d3-001"
-    stem: "Một developer đã đóng terminal giữa chừng một tác vụ và muốn quay lại session Claude Code gần nhất cùng lịch sử của nó. Lệnh nào thực hiện điều này?"
-    options:
-      - "`claude --resume`, luôn tự động mở session gần nhất."
-      - "`claude --continue`, tiếp tục session gần nhất."
-      - "`/clear`, khôi phục session trước sau khi khởi động lại."
-      - "`/compact`, tải lại session cuối từ đĩa."
-    correct: [B]
-    explanation: "`claude --continue` tiếp tục session gần nhất. `claude --resume` cho phép bạn chọn một session từ danh sách."
-    why_not:
-      A: "`claude --resume` chọn một session thay vì tự động mở session mới nhất."
-      C: "`/clear` bắt đầu lại từ đầu."
-      D: "`/compact` tóm tắt một session dài để giải phóng context và không tải lại session cũ."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-002"
-    stem: "Một session Claude Code đã chạy nhiều giờ, context gần đầy, nhưng developer vẫn cần tiếp tục tác vụ cùng các quyết định đã có. Lệnh nào phù hợp?"
-    options:
-      - "`/permissions`, cắt bớt lịch sử chỉ còn các lệnh được chấp thuận."
-      - "`/clear`, bắt đầu lại từ đầu và giữ nguyên lịch sử."
-      - "`/init`, viết lại lịch sử dưới dạng file CLAUDE.md mới."
-      - "`/compact`, tóm tắt session để giải phóng context."
-    correct: [D]
-    explanation: "`/compact` tóm tắt một session dài để giải phóng context trong khi vẫn tiếp tục công việc. `/clear` bắt đầu lại từ đầu."
-    why_not:
-      A: "`/permissions` quản lý quy tắc quyền, không phải context."
-      B: "`/clear` loại bỏ lịch sử, khiến các quyết định của tác vụ bị mất."
-      C: "`/init` tạo CLAUDE.md cho dự án và không nén session."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-003"
-    stem: "Một repository có file `~/.claude/CLAUDE.md` ở cấp người dùng, một CLAUDE.md dự án đã được commit, và một file policy được quản lý. Một đồng nghiệp hỏi liệu file dự án có ghi đè file người dùng không. Điều gì là đúng?"
-    options:
-      - "File dự án thay thế file người dùng vì nó gần code hơn."
-      - "Các file được ghép nối thay vì ghi đè nhau."
-      - "Chỉ file đầu tiên được tìm thấy mới được tải, phần còn lại bị bỏ qua hoàn toàn."
-      - "File policy được quản lý bị bỏ qua khi có file dự án."
-    correct: [B]
-    explanation: "Các file CLAUDE.md được ghép nối thay vì ghi đè nhau. Các file gần thư mục làm việc hơn được đọc sau."
-    why_not:
-      A: "Không có gì bị thay thế; tất cả các file áp dụng đều được kết hợp."
-      C: "Mọi file áp dụng đều được tải, không chỉ một file."
-      D: "Policy được quản lý do tổ chức thiết lập và là một phần của hệ thống phân cấp."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-004"
-    stem: "Một developer muốn có hướng dẫn cá nhân chỉ cho dự án này, chẳng hạn như lệnh test ưa thích, mà không được commit hay chia sẻ. Chúng nên đặt ở đâu?"
-    options:
-      - "Trong CLAUDE.md dự án đã được commit, để đồng đội có thể bỏ qua nếu muốn."
-      - "Trong file policy được quản lý, chỉ áp dụng cho developer đã chỉnh sửa nó."
-      - "`CLAUDE.local.md`: cá nhân, dành riêng cho dự án này, và được gitignore."
-      - "`~/.claude/CLAUDE.md`, chỉ áp dụng cho dự án này và không dự án nào khác."
-    correct: [C]
-    explanation: "`CLAUDE.local.md` là cá nhân, dành cho dự án này, và được gitignore. File người dùng `~/.claude/CLAUDE.md` là cá nhân nhưng áp dụng cho tất cả dự án."
-    why_not:
-      A: "Một file được commit sẽ đến tay mọi đồng đội, nên nó không riêng tư."
-      B: "Policy được quản lý do tổ chức thiết lập, không phải cá nhân."
-      D: "File người dùng áp dụng cho tất cả dự án, không chỉ một dự án."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-005"
-    stem: "Một nhóm có hướng dẫn phong cách API dài chỉ áp dụng khi Claude làm việc với các file trong `api/`. Họ không muốn nó được tải cho mọi tác vụ. Nên dùng gì?"
-    options:
-      - "Một file rules trong `.claude/rules/` với trường `paths` trong frontmatter."
-      - "Một slash command mà người dùng phải chạy trước mỗi tác vụ API."
-      - "Một mục ở đầu CLAUDE.md dự án luôn được tải."
-      - "Một mục `CLAUDE.local.md` cá nhân mà mỗi developer tự sao chép."
-    correct: [A]
-    explanation: "Các file rules nằm trong `.claude/rules/*.md`, mỗi file một chủ đề. Trường `paths` trong frontmatter chỉ tải một rule khi Claude làm việc với các file phù hợp."
-    why_not:
-      B: "Slash command phụ thuộc vào việc người dùng nhớ chạy nó."
-      C: "Nội dung CLAUDE.md được tải mỗi session, đúng là điều nhóm muốn tránh."
-      D: "Sao chép thủ công cá nhân không đến tay đồng đội một cách đáng tin cậy."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-006"
-    stem: "Trước một refactor rủi ro, một developer muốn Claude Code đọc codebase và đề xuất kế hoạch mà không chỉnh sửa bất kỳ file nào. Chế độ quyền nào phù hợp?"
-    options:
-      - "`dontAsk`, chấp thuận mọi thứ mà model đề xuất."
-      - "`acceptEdits`, chấp nhận chỉnh sửa file mà không cần nhắc."
-      - "`bypassPermissions`, bỏ qua các nhắc để lập kế hoạch nhanh hơn."
-      - "`plan`, khám phá và lập kế hoạch mà không chỉnh sửa."
-    correct: [D]
-    explanation: "Chế độ `plan` khám phá và lập kế hoạch mà không chỉnh sửa."
-    why_not:
-      A: "`dontAsk` từ chối bất cứ thứ gì chưa được phê duyệt trước; nó không chấp thuận mọi thứ."
-      B: "`acceptEdits` chấp nhận chỉnh sửa file, do đó file sẽ bị thay đổi."
-      C: "`bypassPermissions` bỏ qua các nhắc và chỉ dành cho môi trường cô lập."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-007"
-    stem: "Một CI pipeline cần Claude Code chạy review không tương tác và chuyển kết quả có thể đọc bằng máy cho job tiếp theo. Cách gọi nào phù hợp?"
-    options:
-      - "`claude --continue` với pipe, mở session tương tác cuối cùng."
-      - "`claude -p` với một prompt và `--output-format json` hoặc `stream-json`."
-      - "`claude /init` trong job, in review dưới dạng file CLAUDE.md."
-      - "`claude --resume` với bộ chọn session, được job script trả lời."
-    correct: [B]
-    explanation: "`claude -p \"...\"` chạy headless cho script và CI, với `--output-format json` hoặc `stream-json` cho đầu ra có thể đọc bằng máy."
-    why_not:
-      A: "`--continue` tiếp tục session tương tác và không dùng cho review không tương tác."
-      C: "`/init` tạo CLAUDE.md và không thực hiện review."
-      D: "Bộ chọn session là tương tác và không phù hợp cho CI."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-008"
-    stem: "Một developer đề xuất dùng `bypassPermissions` trên laptop của mình để Claude Code ngừng hỏi xin phê duyệt khi làm việc trên repository production. Hướng dẫn có lập trường gì?"
-    options:
-      - "Chấp nhận được trên bất kỳ máy nào, vì chế độ này chỉ bỏ qua nhắc cho các hành động an toàn."
-      - "Không thể chấp nhận: `bypassPermissions` chỉ dành cho môi trường cô lập."
-      - "Chấp nhận được trên laptop, nhưng không bao giờ trong container hay CI job."
-      - "Chấp nhận được nếu developer thêm một dòng vào system prompt về sự cẩn thận."
-    correct: [B]
-    explanation: "`bypassPermissions` bỏ qua các nhắc và chỉ dành cho môi trường cô lập. Dùng nó ở nơi khác là một anti-pattern được đặt tên."
-    why_not:
-      A: "Nó bỏ qua nhắc cho tất cả hành động, không chỉ hành động an toàn."
-      C: "Môi trường cô lập mới là nơi chế độ này thuộc về; laptop đang làm việc không phải vậy."
-      D: "Một dòng prompt không làm cho môi trường trở thành cô lập."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-009"
-    stem: "Một trưởng nhóm muốn mọi kỹ sư đều nhận được cùng quy ước review code và cùng hook khi dùng Claude Code. Chọn HAI cách tiếp cận đạt được điều này một cách đáng tin cậy."
-    options:
-      - "Yêu cầu mỗi kỹ sư dán quy ước vào CLAUDE.md cấp người dùng của riêng họ."
-      - "Commit quy ước trong CLAUDE.md dự án hoặc các file Rules."
-      - "Đăng quy ước lên kênh nhóm và nhờ mọi người nhớ chúng."
-      - "Đặt quy ước trong `CLAUDE.local.md` cá nhân trên máy của trưởng nhóm."
-      - "Commit hook trong `settings.json` dự án mà nhóm chia sẻ."
-    correct: [B, E]
-    explanation: "Cách để cả nhóm đều nhận được một hành vi một cách đáng tin cậy là cấu hình dự án được commit: CLAUDE.md hoặc files Rules được chia sẻ và settings dự án được commit."
-    why_not:
-      A: "Các file cấp người dùng phụ thuộc vào từng người tự thực hiện và không đến tay ai theo mặc định."
-      C: "Nhớ không phải là thực thi."
-      D: "File local được gitignore và chỉ đến tay một máy."
-    source: "Chapter 3.1 Operating it"
-
-  - id: "g-d3-010"
-    stem: "Một nhóm muốn có một rule là Claude Code luôn chạy linter sau mỗi lần chỉnh sửa file, trong mọi session, không có ngoại lệ. Extension nhẹ nhất phù hợp là gì?"
-    options:
-      - "Một hook chạy linter ở sự kiện lifecycle after-tool."
-      - "Một câu trong CLAUDE.md yêu cầu Claude chạy linter sau khi chỉnh sửa."
-      - "Một plugin đóng gói hướng dẫn linter cho nhiều dự án."
-      - "Một slash command mà kỹ sư gọi sau khi hoàn thành chỉnh sửa."
-    correct: [A]
-    explanation: "Hành động phải-luôn-xảy-ra thuộc về hook, chạy một lệnh tại một sự kiện lifecycle một cách xác định."
-    why_not:
-      B: "Câu trong CLAUDE.md là hướng dẫn mà model có thể bỏ qua."
-      C: "Plugin phân phối một cài đặt; nặng hơn mức cần thiết và vẫn cần hook bên trong nó."
-      D: "Slash command do người kích hoạt, nên có thể bị quên."
-    source: "Chapter 3.2 Choosing an extension"
-
-  - id: "g-d3-011"
-    stem: "Một nhóm nền tảng đã xây dựng skill, subagent, hook, và cấu hình MCP server mà hàng chục nhóm cần cài đặt theo phiên bản. Nên đóng gói như thế nào?"
-    options:
-      - "Dưới dạng `CLAUDE.local.md` cá nhân được chia sẻ qua email."
-      - "Dưới dạng file CLAUDE.md dài sao chép thủ công vào từng repository."
-      - "Dưới dạng một slash command duy nhất in ra các bước cài đặt cho từng người dùng."
-      - "Dưới dạng plugin với manifest `plugin.json` từ marketplace."
-    correct: [D]
-    explanation: "Plugin đóng gói skill, agent, hook, và MCP server với manifest, được cài đặt từ marketplace, để phân phối cài đặt cho nhiều dự án theo phiên bản."
-    why_not:
-      A: "File cá nhân được gitignore không phải cơ chế phân phối."
-      B: "Sao chép thủ công không có phiên bản hay cập nhật."
-      C: "Slash command là prompt đã lưu và không thể đóng gói các thành phần."
-    source: "Chapter 3.2 Choosing an extension"
-
-  - id: "g-d3-012"
-    stem: "Một nhóm đang chọn trong số các cơ chế extension của Claude Code cho hai nhu cầu. Chọn HAI kết hợp đúng."
-    options:
-      - "Một quy trình lặp lại với các file hỗ trợ được tải khi cần phù hợp với skill."
-      - "Một quy ước phải áp dụng mọi lúc phù hợp với slash command."
-      - "Một loại công việc cô lập với context và tool riêng phù hợp với subagent."
-      - "Một quy ước luôn-bật phù hợp với hook, vì hook tải mỗi session."
-      - "Phân phối cài đặt cho nhiều dự án phù hợp với CLAUDE.local.md."
-    correct: [A, C]
-    explanation: "Skill là `SKILL.md` với hướng dẫn và file, được tải khi phù hợp. Subagent có context, prompt, và tool riêng để cô lập hoặc song song hóa công việc."
-    why_not:
-      B: "Slash command do người kích hoạt, nên không thể đảm bảo điều gì đó xảy ra mọi lúc."
-      D: "Quy ước luôn-bật phù hợp với CLAUDE.md hoặc files Rules; hook chạy tại sự kiện lifecycle."
-      E: "Phân phối cho nhiều dự án phù hợp với plugin; `CLAUDE.local.md` là cá nhân và được gitignore."
-    source: "Chapter 3.2 Choosing an extension"
+- id: g-d3-001
+  correct:
+  - B
+  source: Chapter 3.1 Operating it
+  stem: Một developer đã đóng terminal giữa chừng một tác vụ và muốn quay lại session Claude Code gần nhất cùng lịch sử của nó. Lệnh nào thực hiện điều này?
+  options:
+  - '`claude --resume`, luôn tự động mở session gần nhất.'
+  - '`claude --continue`, tiếp tục session gần nhất.'
+  - '`/clear`, khôi phục session trước sau khi khởi động lại.'
+  - '`/compact`, tải lại session cuối từ đĩa.'
+  explanation: '`claude --continue` tiếp tục session gần nhất. `claude --resume` cho phép bạn chọn một session từ danh sách.'
+  why_not:
+    A: '`claude --resume` chọn một session thay vì tự động mở session mới nhất.'
+    C: '`/clear` bắt đầu lại từ đầu.'
+    D: '`/compact` tóm tắt một session dài để giải phóng context và không tải lại session cũ.'
+- id: g-d3-002
+  correct:
+  - D
+  source: Chapter 3.1 Operating it
+  stem: Một session Claude Code đã chạy nhiều giờ, context gần đầy, nhưng developer vẫn cần tiếp tục tác vụ cùng các quyết định đã có. Lệnh nào phù hợp?
+  options:
+  - '`/permissions`, cắt bớt lịch sử chỉ còn các lệnh được chấp thuận.'
+  - '`/clear`, bắt đầu lại từ đầu và giữ nguyên lịch sử.'
+  - '`/init`, viết lại lịch sử dưới dạng file CLAUDE.md mới.'
+  - '`/compact`, tóm tắt session để giải phóng context.'
+  explanation: '`/compact` tóm tắt một session dài để giải phóng context trong khi vẫn tiếp tục công việc. `/clear` bắt đầu lại từ đầu.'
+  why_not:
+    A: '`/permissions` quản lý quy tắc quyền, không phải context.'
+    B: '`/clear` loại bỏ lịch sử, khiến các quyết định của tác vụ bị mất.'
+    C: '`/init` tạo CLAUDE.md cho dự án và không nén session.'
+- id: g-d3-003
+  correct:
+  - B
+  source: Chapter 3.1 Operating it
+  stem: Một repository có file `~/.claude/CLAUDE.md` ở cấp người dùng, một CLAUDE.md dự án đã được commit, và một file policy được quản lý. Một đồng nghiệp hỏi liệu file dự án có ghi đè file người dùng không. Điều gì là đúng?
+  options:
+  - File dự án thay thế file người dùng vì nó gần code hơn.
+  - Các file được ghép nối thay vì ghi đè nhau.
+  - Chỉ file đầu tiên được tìm thấy mới được tải, phần còn lại bị bỏ qua hoàn toàn.
+  - File policy được quản lý bị bỏ qua khi có file dự án.
+  explanation: Các file CLAUDE.md được ghép nối thay vì ghi đè nhau. Các file gần thư mục làm việc hơn được đọc sau.
+  why_not:
+    A: Không có gì bị thay thế; tất cả các file áp dụng đều được kết hợp.
+    C: Mọi file áp dụng đều được tải, không chỉ một file.
+    D: Policy được quản lý do tổ chức thiết lập và là một phần của hệ thống phân cấp.
+- id: g-d3-004
+  correct:
+  - C
+  source: Chapter 3.1 Operating it
+  stem: Một developer muốn có hướng dẫn cá nhân chỉ cho dự án này, chẳng hạn như lệnh test ưa thích, mà không được commit hay chia sẻ. Chúng nên đặt ở đâu?
+  options:
+  - Trong CLAUDE.md dự án đã được commit, để đồng đội có thể bỏ qua nếu muốn.
+  - Trong file policy được quản lý, chỉ áp dụng cho developer đã chỉnh sửa nó.
+  - '`CLAUDE.local.md`: cá nhân, dành riêng cho dự án này, và được gitignore.'
+  - '`~/.claude/CLAUDE.md`, chỉ áp dụng cho dự án này và không dự án nào khác.'
+  explanation: '`CLAUDE.local.md` là cá nhân, dành cho dự án này, và được gitignore. File người dùng `~/.claude/CLAUDE.md` là cá nhân nhưng áp dụng cho tất cả dự án.'
+  why_not:
+    A: Một file được commit sẽ đến tay mọi đồng đội, nên nó không riêng tư.
+    B: Policy được quản lý do tổ chức thiết lập, không phải cá nhân.
+    D: File người dùng áp dụng cho tất cả dự án, không chỉ một dự án.
+- id: g-d3-005
+  correct:
+  - A
+  source: Chapter 3.1 Operating it
+  stem: Một nhóm có hướng dẫn phong cách API dài chỉ áp dụng khi Claude làm việc với các file trong `api/`. Họ không muốn nó được tải cho mọi tác vụ. Nên dùng gì?
+  options:
+  - Một file rules trong `.claude/rules/` với trường `paths` trong frontmatter.
+  - Một slash command mà người dùng phải chạy trước mỗi tác vụ API.
+  - Một mục ở đầu CLAUDE.md dự án luôn được tải.
+  - Một mục `CLAUDE.local.md` cá nhân mà mỗi developer tự sao chép.
+  explanation: Các file rules nằm trong `.claude/rules/*.md`, mỗi file một chủ đề. Trường `paths` trong frontmatter chỉ tải một rule khi Claude làm việc với các file phù hợp.
+  why_not:
+    B: Slash command phụ thuộc vào việc người dùng nhớ chạy nó.
+    C: Nội dung CLAUDE.md được tải mỗi session, đúng là điều nhóm muốn tránh.
+    D: Sao chép thủ công cá nhân không đến tay đồng đội một cách đáng tin cậy.
+- id: g-d3-006
+  correct:
+  - D
+  source: Chapter 3.1 Operating it
+  stem: Trước một refactor rủi ro, một developer muốn Claude Code đọc codebase và đề xuất kế hoạch mà không chỉnh sửa bất kỳ file nào. Chế độ quyền nào phù hợp?
+  options:
+  - '`dontAsk`, chấp thuận mọi thứ mà model đề xuất.'
+  - '`acceptEdits`, chấp nhận chỉnh sửa file mà không cần nhắc.'
+  - '`bypassPermissions`, bỏ qua các nhắc để lập kế hoạch nhanh hơn.'
+  - '`plan`, khám phá và lập kế hoạch mà không chỉnh sửa.'
+  explanation: Chế độ `plan` khám phá và lập kế hoạch mà không chỉnh sửa.
+  why_not:
+    A: '`dontAsk` từ chối bất cứ thứ gì chưa được phê duyệt trước; nó không chấp thuận mọi thứ.'
+    B: '`acceptEdits` chấp nhận chỉnh sửa file, do đó file sẽ bị thay đổi.'
+    C: '`bypassPermissions` bỏ qua các nhắc và chỉ dành cho môi trường cô lập.'
+- id: g-d3-007
+  correct:
+  - B
+  source: Chapter 3.1 Operating it
+  stem: Một CI pipeline cần Claude Code chạy review không tương tác và chuyển kết quả có thể đọc bằng máy cho job tiếp theo. Cách gọi nào phù hợp?
+  options:
+  - '`claude --continue` với pipe, mở session tương tác cuối cùng.'
+  - '`claude -p` với một prompt và `--output-format json` hoặc `stream-json`.'
+  - '`claude /init` trong job, in review dưới dạng file CLAUDE.md.'
+  - '`claude --resume` với bộ chọn session, được job script trả lời.'
+  explanation: '`claude -p "..."` chạy headless cho script và CI, với `--output-format json` hoặc `stream-json` cho đầu ra có thể đọc bằng máy.'
+  why_not:
+    A: '`--continue` tiếp tục session tương tác và không dùng cho review không tương tác.'
+    C: '`/init` tạo CLAUDE.md và không thực hiện review.'
+    D: Bộ chọn session là tương tác và không phù hợp cho CI.
+- id: g-d3-008
+  correct:
+  - B
+  source: Chapter 3.1 Operating it
+  stem: Một developer đề xuất dùng `bypassPermissions` trên laptop của mình để Claude Code ngừng hỏi xin phê duyệt khi làm việc trên repository production. Hướng dẫn có lập trường gì?
+  options:
+  - Chấp nhận được trên bất kỳ máy nào, vì chế độ này chỉ bỏ qua nhắc cho các hành động an toàn.
+  - 'Không thể chấp nhận: `bypassPermissions` chỉ dành cho môi trường cô lập.'
+  - Chấp nhận được trên laptop, nhưng không bao giờ trong container hay CI job.
+  - Chấp nhận được nếu developer thêm một dòng vào system prompt về sự cẩn thận.
+  explanation: '`bypassPermissions` bỏ qua các nhắc và chỉ dành cho môi trường cô lập. Dùng nó ở nơi khác là một anti-pattern được đặt tên.'
+  why_not:
+    A: Nó bỏ qua nhắc cho tất cả hành động, không chỉ hành động an toàn.
+    C: Môi trường cô lập mới là nơi chế độ này thuộc về; laptop đang làm việc không phải vậy.
+    D: Một dòng prompt không làm cho môi trường trở thành cô lập.
+- id: g-d3-009
+  correct:
+  - B
+  - E
+  source: Chapter 3.1 Operating it
+  stem: Một trưởng nhóm muốn mọi kỹ sư đều nhận được cùng quy ước review code và cùng hook khi dùng Claude Code. Chọn HAI cách tiếp cận đạt được điều này một cách đáng tin cậy.
+  options:
+  - Yêu cầu mỗi kỹ sư dán quy ước vào CLAUDE.md cấp người dùng của riêng họ.
+  - Commit quy ước trong CLAUDE.md dự án hoặc các file Rules.
+  - Đăng quy ước lên kênh nhóm và nhờ mọi người nhớ chúng.
+  - Đặt quy ước trong `CLAUDE.local.md` cá nhân trên máy của trưởng nhóm.
+  - Commit hook trong `settings.json` dự án mà nhóm chia sẻ.
+  explanation: 'Cách để cả nhóm đều nhận được một hành vi một cách đáng tin cậy là cấu hình dự án được commit: CLAUDE.md hoặc files Rules được chia sẻ và settings dự án được commit.'
+  why_not:
+    A: Các file cấp người dùng phụ thuộc vào từng người tự thực hiện và không đến tay ai theo mặc định.
+    C: Nhớ không phải là thực thi.
+    D: File local được gitignore và chỉ đến tay một máy.
+- id: g-d3-010
+  correct:
+  - A
+  source: Chapter 3.2 Choosing an extension
+  stem: Một nhóm muốn có một rule là Claude Code luôn chạy linter sau mỗi lần chỉnh sửa file, trong mọi session, không có ngoại lệ. Extension nhẹ nhất phù hợp là gì?
+  options:
+  - Một hook chạy linter ở sự kiện lifecycle after-tool.
+  - Một câu trong CLAUDE.md yêu cầu Claude chạy linter sau khi chỉnh sửa.
+  - Một plugin đóng gói hướng dẫn linter cho nhiều dự án.
+  - Một slash command mà kỹ sư gọi sau khi hoàn thành chỉnh sửa.
+  explanation: Hành động phải-luôn-xảy-ra thuộc về hook, chạy một lệnh tại một sự kiện lifecycle một cách xác định.
+  why_not:
+    B: Câu trong CLAUDE.md là hướng dẫn mà model có thể bỏ qua.
+    C: Plugin phân phối một cài đặt; nặng hơn mức cần thiết và vẫn cần hook bên trong nó.
+    D: Slash command do người kích hoạt, nên có thể bị quên.
+- id: g-d3-011
+  correct:
+  - D
+  source: Chapter 3.2 Choosing an extension
+  stem: Một nhóm nền tảng đã xây dựng skill, subagent, hook, và cấu hình MCP server mà hàng chục nhóm cần cài đặt theo phiên bản. Nên đóng gói như thế nào?
+  options:
+  - Dưới dạng `CLAUDE.local.md` cá nhân được chia sẻ qua email.
+  - Dưới dạng file CLAUDE.md dài sao chép thủ công vào từng repository.
+  - Dưới dạng một slash command duy nhất in ra các bước cài đặt cho từng người dùng.
+  - Dưới dạng plugin với manifest `plugin.json` từ marketplace.
+  explanation: Plugin đóng gói skill, agent, hook, và MCP server với manifest, được cài đặt từ marketplace, để phân phối cài đặt cho nhiều dự án theo phiên bản.
+  why_not:
+    A: File cá nhân được gitignore không phải cơ chế phân phối.
+    B: Sao chép thủ công không có phiên bản hay cập nhật.
+    C: Slash command là prompt đã lưu và không thể đóng gói các thành phần.
+- id: g-d3-012
+  correct:
+  - A
+  - C
+  source: Chapter 3.2 Choosing an extension
+  stem: Một nhóm đang chọn trong số các cơ chế extension của Claude Code cho hai nhu cầu. Chọn HAI kết hợp đúng.
+  options:
+  - Một quy trình lặp lại với các file hỗ trợ được tải khi cần phù hợp với skill.
+  - Một quy ước phải áp dụng mọi lúc phù hợp với slash command.
+  - Một loại công việc cô lập với context và tool riêng phù hợp với subagent.
+  - Một quy ước luôn-bật phù hợp với hook, vì hook tải mỗi session.
+  - Phân phối cài đặt cho nhiều dự án phù hợp với CLAUDE.local.md.
+  explanation: Skill là `SKILL.md` với hướng dẫn và file, được tải khi phù hợp. Subagent có context, prompt, và tool riêng để cô lập hoặc song song hóa công việc.
+  why_not:
+    B: Slash command do người kích hoạt, nên không thể đảm bảo điều gì đó xảy ra mọi lúc.
+    D: Quy ước luôn-bật phù hợp với CLAUDE.md hoặc files Rules; hook chạy tại sự kiện lifecycle.
+    E: Phân phối cho nhiều dự án phù hợp với plugin; `CLAUDE.local.md` là cá nhân và được gitignore.

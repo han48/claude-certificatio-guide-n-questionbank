@@ -1,980 +1,980 @@
 source: lufeloga
 questions:
 - id: lufeloga-001
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: The agent sometimes stops mid-task, closing the conversation with a line like "I'll look that up now." Every tool the agent called returned successfully, and the loop exits as soon as the model produces text. What is the flaw?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Nhân viên đôi khi dừng giữa chừng, kết thúc cuộc trò chuyện bằng một dòng như "Tôi sẽ tra cứu vấn đề đó ngay bây giờ". Mọi công cụ mà tác nhân gọi đều trả về thành công và vòng lặp sẽ thoát ngay khi mô hình tạo ra văn bản. Lỗ hổng là gì?
   options:
-  - End the loop on `end_turn` rather than on the presence of assistant text.
-  - Raise `maxTurns`, which is capping the loop before the task can finish.
-  - Instruct the model to complete all tool work before producing narration.
-  - Append each tool result to the history so the model tracks what it did.
+  - Kết thúc vòng lặp trên `end_turn` thay vì sự hiện diện của văn bản trợ lý.
+  - Tăng `maxTurns`, giới hạn vòng lặp trước khi tác vụ có thể hoàn thành.
+  - Hướng dẫn người mẫu hoàn thành tất cả công việc sử dụng công cụ trước khi tạo bản tường thuật.
+  - Nối từng kết quả của công cụ vào lịch sử để mô hình theo dõi những gì nó đã làm.
   correct:
   - A
-  explanation: The stop signal is structural, and a single turn can carry both text and a `tool_use` block. Treating text as completion truncates work the model intended to continue.
+  explanation: Tín hiệu dừng có cấu trúc và một lượt có thể mang cả văn bản và khối `tool_use`. Xử lý văn bản dưới dạng các đoạn cắt ngắn hoàn thành công việc mà mô hình dự định tiếp tục.
   why_not:
-    B: An iteration cap is a safety fuse, never the primary stopping mechanism; the loop here is ending early by design, not by exhaustion.
-    C: Prose cannot repair a mechanical termination condition that fires before the model is consulted again.
-    D: Dropping tool results produces an agent that loses track of its work, not one that halts while announcing an intention.
+    B: Nắp lặp là cầu chì an toàn, không bao giờ là cơ chế dừng chính; vòng lặp ở đây đang kết thúc sớm do thiết kế chứ không phải do cạn kiệt.
+    C: Prose không thể sửa chữa tình trạng chấm dứt cơ học xảy ra trước khi mô hình được tư vấn lại.
+    D: Việc bỏ kết quả của công cụ sẽ tạo ra một tác nhân mất dấu vết công việc của mình chứ không phải tác nhân dừng lại khi thông báo ý định.
 - id: lufeloga-002
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: Policy requires identity verification with `get_customer` before any refund executes. The system prompt states this explicitly and was reviewed for clarity, and 3% of transcripts still show `process_refund` running first. What should be done?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Chính sách yêu cầu xác minh danh tính bằng `get_customer` trước khi thực hiện bất kỳ khoản hoàn trả nào. Lời nhắc của hệ thống nêu rõ điều này và đã được xem xét để đảm bảo độ rõ ràng và 3% bản ghi vẫn hiển thị `process_refund` chạy trước. Nên làm gì?
   options:
-  - Add explicit ordering language and two worked examples to the system prompt.
-  - Block `process_refund` programmatically until `get_customer` returns an id.
-  - Force `get_customer` with `tool_choice` on every request in the conversation.
-  - Route refunds to a subagent invoked only after verification has completed.
+  - Thêm ngôn ngữ đặt hàng rõ ràng và hai ví dụ hoạt động vào lời nhắc hệ thống.
+  - Chặn `process_refund` theo chương trình cho đến khi `get_customer` trả về id.
+  - Buộc `get_customer` bằng `tool_choice` theo mọi yêu cầu trong cuộc trò chuyện.
+  - Định tuyến hoàn tiền tới đại lý phụ chỉ được gọi sau khi quá trình xác minh hoàn tất.
   correct:
   - B
-  explanation: A prerequisite gate makes the out-of-order call structurally impossible rather than merely discouraged.
+  explanation: Cổng điều kiện tiên quyết khiến cho cuộc gọi không theo thứ tự không thể thực hiện được về mặt cấu trúc thay vì chỉ đơn thuần là không được khuyến khích.
   why_not:
-    A: This is the mechanism that already failed. Prompt instructions retain a non-zero failure rate, and the 3% is that rate.
-    C: 'Forcing the tool on every request is the right mechanism at the wrong scope: the agent could never return a final answer.'
-    D: Moving the call into a subagent relocates the work without gating it; nothing prevents the subagent from being invoked early.
+    A: Đây là cơ chế đã thất bại. Các lệnh nhắc nhở có tỷ lệ thất bại khác 0 và tỷ lệ đó là 3%.
+    C: 'Buộc công cụ theo mọi yêu cầu là cơ chế phù hợp ở phạm vi sai: tác nhân không bao giờ có thể trả lời câu trả lời cuối cùng.'
+    D: Việc chuyển cuộc gọi vào một tác nhân phụ sẽ di chuyển công việc mà không cần kiểm soát nó; không có gì ngăn cản tác nhân phụ được gọi sớm.
 - id: lufeloga-003
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: The agent escalates mid-process to a human specialist who works from a separate queue and has no access to the conversation transcript. What should the handoff contain?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Nhân viên hỗ trợ sẽ báo cáo trong quá trình xử lý cho một chuyên gia con người làm việc từ một hàng đợi riêng biệt và không có quyền truy cập vào bản ghi cuộc trò chuyện. Bản chuyển giao nên chứa những gì?
   options:
-  - The full transcript, so the specialist can form an independent judgment.
-  - The last three messages plus a read on the customer's current tone.
-  - A session link the specialist can open to review the case directly.
-  - Customer id, root cause, refund amount, and the recommended action.
+  - Bảng điểm đầy đủ để chuyên gia có thể đưa ra nhận định độc lập.
+  - Ba tin nhắn cuối cùng cộng với phần đọc về giọng điệu hiện tại của khách hàng.
+  - Một liên kết phiên mà chuyên gia có thể mở để xem xét trường hợp trực tiếp.
+  - Id khách hàng, nguyên nhân cốt lõi, số tiền hoàn lại và hành động được đề xuất.
   correct:
   - D
-  explanation: A self-contained package gives the specialist identity, cause, amount at stake, and a proposed action, which is everything needed to act.
+  explanation: Một gói khép kín cung cấp cho chuyên gia danh tính, nguyên nhân, số tiền bị đe dọa và hành động được đề xuất, đó là mọi thứ cần thiết để hành động.
   why_not:
-    A: Handing over raw material transfers the reading work rather than the conclusion, and the specialist has to redo the diagnosis.
-    B: Three messages are a fragment of the case, and tone is not a fact the specialist can act on.
-    C: The scenario states the specialist has no transcript access, so a link resolves to nothing.
+    A: Việc bàn giao nguyên liệu thô sẽ chuyển công việc đọc thay vì kết luận và chuyên gia phải thực hiện lại việc chẩn đoán.
+    B: Ba tin nhắn là một phần của vụ án và giai điệu không phải là thông tin mà chuyên gia có thể hành động.
+    C: Tình huống cho biết chuyên gia không có quyền truy cập vào bản ghi, do đó, liên kết sẽ không được giải quyết.
 - id: lufeloga-004
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: Three MCP tools return order status as a Unix timestamp, an ISO 8601 string, and a numeric code respectively. All three tools are healthy and their outputs are correct. The agent's reasoning about which event came first is inconsistent. Where does normalization belong?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Ba công cụ MCP trả về trạng thái đơn hàng dưới dạng dấu thời gian Unix, chuỗi ISO 8601 và mã số tương ứng. Cả ba công cụ đều hoạt động tốt và kết quả đầu ra của chúng đều chính xác. Lý do của tác nhân về sự kiện nào đến trước là không nhất quán. Bình thường hóa thuộc về đâu?
   options:
-  - In each tool's description, documenting the timestamp format it returns.
-  - In the system prompt, as an explicit rule for comparing the three formats.
-  - In a `PreToolUse` hook that rewrites each request before it is dispatched.
-  - In a `PostToolUse` hook, before the model reasons over the returned values.
+  - Trong phần mô tả của mỗi công cụ, ghi lại định dạng dấu thời gian mà nó trả về.
+  - Trong lời nhắc hệ thống, như một quy tắc rõ ràng để so sánh ba định dạng.
+  - Trong hook `PreToolUse` viết lại từng yêu cầu trước khi nó được gửi đi.
+  - Trong hook `PostToolUse`, trước khi mô hình xử lý các giá trị được trả về.
   correct:
   - D
-  explanation: Results are transformed once, in code, before they enter the model's reasoning at all.
+  explanation: Kết quả được chuyển đổi một lần, dưới dạng mã, trước khi chúng được đưa vào lý luận của mô hình.
   why_not:
-    A: Documenting the inconsistency leaves the model to reconcile it on every comparison instead of removing the variance.
-    B: A prompt rule asks the model to do conversion work reliably on every turn, which is precisely what it is failing to do.
-    C: A pre-call hook intercepts the outgoing request; the heterogeneity is in what comes back.
+    A: Việc ghi lại sự không nhất quán giúp mô hình điều chỉnh nó trên mỗi lần so sánh thay vì loại bỏ phương sai.
+    B: Quy tắc nhắc nhở yêu cầu mô hình thực hiện công việc chuyển đổi một cách đáng tin cậy trong mỗi lượt, đây chính xác là điều mà mô hình không thực hiện được.
+    C: Móc trước cuộc gọi chặn yêu cầu gửi đi; sự không đồng nhất nằm ở những gì mang lại.
 - id: lufeloga-005
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: A specialist subagent receives a prompt naming its task and the customer id. It completes every task it is given without error, yet its resolutions repeatedly violate constraints the customer stated earlier in the conversation. What explains this?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Một đại lý con chuyên nghiệp nhận được lời nhắc đặt tên cho nhiệm vụ của nó và id khách hàng. Nó hoàn thành mọi nhiệm vụ được giao mà không có lỗi, tuy nhiên các giải pháp của nó liên tục vi phạm các ràng buộc mà khách hàng đã nêu trước đó trong cuộc trò chuyện. Điều gì giải thích điều này?
   options:
-  - Subagent context is isolated, so constraints must be restated in its prompt.
-  - The coordinator lacks `Task` in `allowedTools`, so the delegation is partial.
-  - The coordinator's context degraded before it composed the delegation prompt.
-  - Subagents retain parent memory only for the turn in which they are spawned.
+  - Ngữ cảnh của tác nhân phụ bị cô lập nên các ràng buộc phải được trình bày lại trong dấu nhắc của nó.
+  - Điều phối viên thiếu `Task` trong `allowedTools` nên việc ủy ​​quyền chỉ là một phần.
+  - Ngữ cảnh của điều phối viên đã xuống cấp trước khi nó soạn lời nhắc ủy nhiệm.
+  - Các tác nhân phụ chỉ giữ lại bộ nhớ gốc trong lượt mà chúng được sinh ra.
   correct:
   - A
-  explanation: A subagent sees its prompt and nothing else. A constraint stated to the coordinator never reaches it unless it is written into the delegation.
+  explanation: Tác nhân phụ nhìn thấy lời nhắc của nó và không có gì khác. Một ràng buộc được nêu với điều phối viên sẽ không bao giờ đạt được trừ khi nó được ghi vào ủy quyền.
   why_not:
-    B: Without `Task` the coordinator could not spawn the subagent at all; here the subagent runs and completes work.
-    C: Degradation would produce erratic delegations across the board, not the consistent omission of one class of information.
-    D: There is no partial inheritance window. Subagents do not inherit parent memory at any point.
+    B: Nếu không có `Task`, điều phối viên hoàn toàn không thể tạo ra tác nhân phụ; ở đây tác nhân phụ chạy và hoàn thành công việc.
+    C: Sự xuống cấp sẽ tạo ra sự phân công thất thường trên toàn diện chứ không phải là sự thiếu sót nhất quán của một loại thông tin.
+    D: Không có cửa sổ kế thừa một phần. Các tác nhân phụ không kế thừa bộ nhớ gốc tại bất kỳ thời điểm nào.
 - id: lufeloga-006
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: You return to an investigation session paused five days ago. Of its 26 cached tool results, 24 are order statuses that have since changed. The reasoning the session recorded about the customer's entitlement is unaffected by those changes. What do you do?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Bạn quay lại phiên điều tra đã bị tạm dừng năm ngày trước. Trong số 26 kết quả về công cụ được lưu trong bộ nhớ đệm, 24 kết quả là trạng thái đơn hàng đã thay đổi. Lý do mà phiên ghi lại về quyền lợi của khách hàng không bị ảnh hưởng bởi những thay đổi đó. Bạn làm nghề gì?
   options:
-  - Resume the session and flag in each response that statuses may be stale.
-  - Start fresh, inject a summary of the reasoning, and re-fetch the statuses.
-  - Resume the session and selectively re-fetch the 24 statuses that changed.
-  - Fork the session so both the old and the new investigation stay available.
+  - Tiếp tục phiên và gắn cờ trong mỗi phản hồi rằng trạng thái có thể cũ.
+  - Bắt đầu mới, đưa vào bản tóm tắt lý do và tìm nạp lại các trạng thái.
+  - Tiếp tục phiên và tìm nạp lại có chọn lọc 24 trạng thái đã thay đổi.
+  - Phân nhánh phiên để cả cuộc điều tra cũ và mới đều có sẵn.
   correct:
   - B
-  explanation: When the great majority of tool results are stale, the reliable move is a clean session carrying forward only the part that survived, which is the reasoning.
+  explanation: Khi phần lớn các kết quả của công cụ đã cũ, động thái đáng tin cậy là một phiên sạch sẽ chỉ chuyển tiếp phần còn sót lại, đó là lý do.
   why_not:
-    A: A caveat does not stop the model from reasoning over the stale values that are still sitting in context.
-    C: Targeted re-fetch is the right call when most of the context still holds. Here 24 of 26 results are invalid, so the session is stale rather than lightly outdated.
-    D: 'Forking preserves a baseline for divergent exploration, which is not the problem: there is one line of investigation and its data expired.'
+    A: Một cảnh báo trước không ngăn mô hình suy luận về các giá trị cũ vẫn còn trong ngữ cảnh.
+    C: Tìm nạp lại có mục tiêu là cách gọi phù hợp khi hầu hết ngữ cảnh vẫn được giữ nguyên. Ở đây 24 trong số 26 kết quả không hợp lệ, do đó phiên này đã cũ thay vì hơi lỗi thời.
+    D: 'Việc phân nhánh duy trì đường cơ sở cho việc khám phá khác nhau, đây không phải là vấn đề: chỉ có một dòng điều tra và dữ liệu của nó đã hết hạn.'
 - id: lufeloga-007
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: 'Which two statements correctly describe `tool_choice`?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Hai câu nào mô tả chính xác `tool_choice`?
 
 
-    Select two'
+    Chọn hai'
   options:
-  - Setting `any` forces a tool call but lets the model choose which one.
-  - Forcing one tool on every request prevents a final text answer.
-  - Setting `auto` guarantees the model calls at least one tool per turn.
-  - A forced tool selection persists for the remainder of the conversation.
+  - Việc đặt `any` buộc phải gọi công cụ nhưng cho phép mô hình chọn cái nào.
+  - Việc buộc một công cụ cho mỗi yêu cầu sẽ ngăn cản câu trả lời văn bản cuối cùng.
+  - Cài đặt `auto` đảm bảo mô hình gọi ít nhất một công cụ mỗi lượt.
+  - Lựa chọn công cụ bắt buộc vẫn tiếp tục trong phần còn lại của cuộc trò chuyện.
   correct:
   - A
   - B
-  explanation: '`any` guarantees a call is made while leaving selection to the model. If every request must call the named tool, the turn that would carry the final answer is consumed by another call.'
+  explanation: '`any` đảm bảo cuộc gọi được thực hiện trong khi để lại lựa chọn cho kiểu máy. Nếu mọi yêu cầu đều phải gọi đến công cụ được đặt tên, thì lượt thực hiện câu trả lời cuối cùng sẽ được thực hiện bởi một lệnh gọi khác.'
   why_not:
-    C: '`auto` leaves the model free to answer in text without calling anything; that is exactly what distinguishes it from `any`.'
-    D: '`tool_choice` is set per request. Nothing carries it forward on its own.'
+    C: '`auto` để mô hình tự do trả lời bằng văn bản mà không cần gọi bất cứ điều gì; đó chính xác là điểm khác biệt của nó với `any`.'
+    D: '`tool_choice` được đặt theo yêu cầu. Không có gì tự mình đưa nó về phía trước.'
 - id: lufeloga-008
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: Before answering entitlement questions the agent calls `list_plans` to see what exists, then `get_plan` for the one it needs. `list_plans` runs in nearly every conversation and the catalog changes twice a year. An engineer proposes caching its response. What is the better approach?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Trước khi trả lời các câu hỏi về quyền, đại lý gọi `list_plans` để xem những gì tồn tại, sau đó gọi `get_plan` để tìm thứ mà nó cần. `list_plans` xuất hiện trong hầu hết mọi cuộc trò chuyện và danh mục thay đổi hai lần một năm. Một kỹ sư đề xuất lưu vào bộ nhớ đệm phản hồi của nó. Cách tiếp cận tốt hơn là gì?
   options:
-  - Cache the response, since the catalog changes only twice a year.
-  - Merge the two tools so a single call returns catalog and plan.
-  - Expose the plan catalog as an MCP resource the agent can consult.
-  - Sharpen the description so `list_plans` is called only when needed.
+  - Lưu phản hồi vào bộ đệm vì danh mục chỉ thay đổi hai lần một năm.
+  - Hợp nhất hai công cụ để một cuộc gọi duy nhất trả về danh mục và kế hoạch.
+  - Hiển thị danh mục gói dưới dạng tài nguyên MCP mà đại lý có thể tham khảo.
+  - Làm sắc nét mô tả để `list_plans` chỉ được gọi khi cần.
   correct:
   - C
-  explanation: A resource gives the agent visibility into what exists without spending a tool call to ask.
+  explanation: Một tài nguyên cung cấp cho tác nhân khả năng hiển thị những gì tồn tại mà không cần gọi công cụ để hỏi.
   why_not:
-    A: Caching is defensible and would help, but it only makes an unnecessary call cheap. The call itself is what should disappear.
-    B: Merging couples a browse operation to a fetch operation and returns catalog data the agent usually does not need.
-    D: The agent is not calling the tool by mistake; it calls it because it genuinely has no other way to see the catalog.
+    A: Bộ nhớ đệm có thể phòng thủ được và sẽ hữu ích, nhưng nó chỉ khiến cuộc gọi không cần thiết trở nên rẻ tiền. Bản thân cuộc gọi là thứ sẽ biến mất.
+    B: Hợp nhất kết hợp thao tác duyệt với thao tác tìm nạp và trả về dữ liệu danh mục mà tác nhân thường không cần.
+    D: Đại lý không gọi nhầm công cụ; nó gọi nó bởi vì nó thực sự không có cách nào khác để xem danh mục.
 - id: lufeloga-009
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: A `run_report` tool takes a free-text spec and returns a rendered table, a JSON object, or prose depending on what was asked. Its description is thorough and accurate, and the tool is selected correctly every time. Downstream consumers fail on 20% of calls. What is the correct fix?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Công cụ `run_report` lấy thông số văn bản tự do và trả về bảng được hiển thị, đối tượng JSON hoặc văn xuôi tùy thuộc vào nội dung được yêu cầu. Mô tả của nó rất kỹ lưỡng và chính xác, đồng thời công cụ luôn được chọn chính xác. Người tiêu dùng ở hạ nguồn thất bại với 20% cuộc gọi. Cách khắc phục chính xác là gì?
   options:
-  - Add an enum to the spec parameter listing the supported report types.
-  - Split it into purpose-specific tools with declared return shapes.
-  - Post-process the output into one shape before consumers receive it.
-  - Rename it and document the varying return shape in the description.
+  - Thêm một enum vào tham số đặc tả liệt kê các loại báo cáo được hỗ trợ.
+  - Chia nó thành các công cụ dành riêng cho mục đích cụ thể với hình dạng trả về được khai báo.
+  - Xử lý hậu kỳ đầu ra thành một hình dạng trước khi người tiêu dùng nhận được nó.
+  - Đổi tên nó và ghi lại hình dạng trả về khác nhau trong mô tả.
   correct:
   - B
-  explanation: Each report type becomes a tool with a typed parameter and a single declared return shape, which is a contract consumers can rely on.
+  explanation: Mỗi loại báo cáo sẽ trở thành một công cụ có tham số được nhập và một hình dạng trả về được khai báo duy nhất, đây là hợp đồng mà người tiêu dùng có thể dựa vào.
   why_not:
-    A: An enum constrains what goes in. What varies here is what comes out, so the consumers keep breaking.
-    C: A normalization layer hides the variance from consumers while leaving three shapes flowing through the system.
-    D: The description is already accurate and selection already works; documenting the variance does not remove it.
+    A: Một enum hạn chế những gì đưa vào. Những gì thay đổi ở đây là những gì đưa ra, vì vậy người tiêu dùng tiếp tục vi phạm.
+    C: Lớp chuẩn hóa ẩn sự khác biệt với người tiêu dùng trong khi để lại ba hình dạng chạy qua hệ thống.
+    D: Mô tả đã chính xác và lựa chọn đã hoạt động; ghi lại sự khác biệt không loại bỏ nó.
 - id: lufeloga-010
-  scenario: Customer Support Resolution Agent
-  domain: Context Management & Reliability
-  stem: Which is the weakest basis for escalating a conversation to a human?
+  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Đâu là cơ sở yếu nhất để leo thang cuộc trò chuyện với con người?
   options:
-  - The customer has explicitly asked to speak with a person.
-  - The request falls outside the agent's documented authority.
-  - The agent reports low confidence in the answer it produced.
-  - Three turns have passed with no progress on the issue.
+  - Khách hàng đã yêu cầu nói chuyện một cách rõ ràng với một người.
+  - Yêu cầu nằm ngoài thẩm quyền được ghi trong văn bản của người đại diện.
+  - Nhân viên báo cáo mức độ tin cậy thấp đối với câu trả lời mà họ đưa ra.
+  - Ba lượt đã trôi qua mà không có tiến triển nào về vấn đề này.
   correct:
   - C
-  explanation: A self-reported score is the model grading its own work, and it correlates poorly with whether the case is actually beyond the agent.
+  explanation: Điểm tự báo cáo là mô hình chấm điểm công việc của chính nó và nó ít tương quan với việc liệu trường hợp đó có thực sự nằm ngoài tác nhân hay không.
   why_not:
-    A: An explicit request for a human is the strongest trigger there is, and it is honored immediately.
-    B: Acting outside documented authority is exactly the boundary escalation exists to respect.
-    D: Lack of progress is observable from the outside and does not depend on the model assessing itself.
+    A: Một yêu cầu rõ ràng đối với một con người là tác nhân mạnh mẽ nhất và nó được thực hiện ngay lập tức.
+    B: Hành động bên ngoài thẩm quyền được ghi chép chính xác là sự leo thang ranh giới tồn tại cần được tôn trọng.
+    D: Sự thiếu tiến bộ có thể được quan sát từ bên ngoài và không phụ thuộc vào việc mô hình tự đánh giá.
 - id: lufeloga-011
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: Conventions for database migrations apply only when someone edits files under `migrations/`. They must load without anyone invoking them, and they should not occupy context when the work is elsewhere. Where do they belong?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Các quy ước di chuyển cơ sở dữ liệu chỉ áp dụng khi ai đó chỉnh sửa tệp trong `migrations/`. Chúng phải tải mà không có ai gọi chúng và chúng không được chiếm bối cảnh khi tác phẩm ở nơi khác. Họ thuộc về đâu?
   options:
-  - In a skill under `.claude/skills/` described as covering migrations.
-  - In the project `CLAUDE.md`, under a clearly marked migrations heading.
-  - In a rules file with a `paths` glob that matches `migrations/`.
-  - In a `.claude/commands/` command run before touching a migration.
+  - Trong một kỹ năng thuộc `.claude/skills/` được mô tả là bao gồm việc di chuyển.
+  - Trong dự án `CLAUDE.md`, dưới tiêu đề di chuyển được đánh dấu rõ ràng.
+  - Trong tệp quy tắc có hình cầu `paths` khớp với `migrations/`.
+  - Trong lệnh `.claude/commands/` chạy trước khi chạm vào quá trình di chuyển.
   correct:
   - C
-  explanation: Path-scoped rules load automatically and only when a matching file is being edited, which is both requirements at once.
+  explanation: Các quy tắc trong phạm vi đường dẫn sẽ tự động tải và chỉ khi một tệp phù hợp đang được chỉnh sửa, đây là cả hai yêu cầu cùng một lúc.
   why_not:
-    A: A skill is invoked on demand. Its description makes it findable, not automatic, so the conventions load only when someone thinks to ask.
-    B: '`CLAUDE.md` is always loaded, so the conventions would occupy context during every unrelated task.'
-    D: A command depends on the engineer remembering to run it, which is the automatic loading the scenario rules out.
+    A: Một kỹ năng được gọi theo yêu cầu. Mô tả của nó làm cho nó có thể được tìm thấy chứ không phải tự động, vì vậy các quy ước chỉ tải khi ai đó nghĩ đến việc hỏi.
+    B: '`CLAUDE.md` luôn được tải nên các quy ước sẽ chiếm ngữ cảnh trong mọi tác vụ không liên quan.'
+    D: Một lệnh phụ thuộc vào việc kỹ sư có nhớ chạy nó hay không, đó là quá trình tự động tải các quy tắc kịch bản.
 - id: lufeloga-012
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: The team has a nine-step release procedure run about twice a month, and a file naming convention that applies to every file in the repository. Both are currently pasted into chat by hand. How should they be handled?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Nhóm có quy trình phát hành chín bước chạy khoảng hai lần một tháng và quy ước đặt tên tệp áp dụng cho mọi tệp trong kho lưu trữ. Cả hai hiện đang được dán vào trò chuyện bằng tay. Họ nên được xử lý như thế nào?
   options:
-  - The release procedure as a skill, the naming convention in `CLAUDE.md`.
-  - Both as skills, so that neither one loads until it becomes relevant.
-  - The release procedure in `CLAUDE.md`, the naming convention as a rule.
-  - The release procedure as a command, the naming convention as a skill.
+  - Quy trình phát hành như một kỹ năng, quy ước đặt tên trong `CLAUDE.md`.
+  - Cả hai đều là kỹ năng, để không cái nào tải cho đến khi nó trở nên phù hợp.
+  - Quy trình phát hành trong `CLAUDE.md`, quy ước đặt tên theo quy định.
+  - Thủ tục phát hành như một mệnh lệnh, quy ước đặt tên như một kỹ năng.
   correct:
   - A
-  explanation: A long procedure needed twice a month is on-demand work; a convention that governs every file is a universal standard that should always be loaded.
+  explanation: Một thủ tục dài cần hai lần một tháng là công việc theo yêu cầu; một quy ước chi phối mọi tệp là một tiêu chuẩn chung phải luôn được tải.
   why_not:
-    B: Making the naming convention on-demand means it is absent from the many edits where nobody thinks to invoke it.
-    C: 'This inverts both: a nine-step procedure occupies context permanently while a repository-wide rule loads only for some paths.'
-    D: A command is a reasonable home for a procedure, but putting a universal convention behind on-demand invocation repeats the error in B.
+    B: Việc thực hiện quy ước đặt tên theo yêu cầu có nghĩa là nó vắng mặt trong nhiều chỉnh sửa mà không ai nghĩ đến việc áp dụng nó.
+    C: 'Điều này đảo ngược cả hai: quy trình chín bước chiếm bối cảnh vĩnh viễn trong khi quy tắc trên toàn kho lưu trữ chỉ tải đối với một số đường dẫn.'
+    D: Lệnh là nơi chứa hợp lý cho một thủ tục, nhưng việc đặt một quy ước chung đằng sau lệnh gọi theo yêu cầu sẽ lặp lại lỗi trong B.
 - id: lufeloga-013
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: An engineer wants her personal preferences applied in every repository she works in, while the team's conventions must reach everyone who clones this one. Which pair is correct?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Một kỹ sư muốn các sở thích cá nhân của mình được áp dụng trong mọi kho lưu trữ mà cô ấy làm việc, trong khi các quy ước của nhóm phải tiếp cận được tất cả những người sao chép kho lưu trữ này. Cặp nào đúng?
   options:
-  - '`~/.claude/config.json` for hers, the repository `CLAUDE.md` for the team.'
-  - '`.claude/settings.yaml` for hers, the `.claude/rules/` directory for the team.'
-  - The repository `CLAUDE.md` for both, with hers in a clearly marked section.
-  - '`~/.claude/CLAUDE.md` for hers, the repository `CLAUDE.md` for the team.'
+  - '`~/.claude/config.json` dành cho cô ấy, kho lưu trữ `CLAUDE.md` dành cho nhóm.'
+  - '`.claude/settings.yaml` dành cho cô ấy, thư mục `.claude/rules/` dành cho nhóm.'
+  - Kho lưu trữ `CLAUDE.md` cho cả hai, với kho lưu trữ của cô ấy nằm trong phần được đánh dấu rõ ràng.
+  - '`~/.claude/CLAUDE.md` dành cho cô ấy, kho lưu trữ `CLAUDE.md` dành cho nhóm.'
   correct:
   - D
-  explanation: User-level configuration follows the person across every repository and is never shared; project-level travels with the clone.
+  explanation: Cấu hình cấp người dùng theo dõi người dùng trên mọi kho lưu trữ và không bao giờ được chia sẻ; di chuyển ở cấp độ dự án với bản sao.
   why_not:
-    A: The project half is right, but instructions for Claude live in `CLAUDE.md`; there is no `config.json` in this hierarchy.
-    B: '`.claude/rules/` is a real home for team conventions, but a settings file is not where personal instructions go, and this pair puts hers inside the repository.'
-    C: Anything committed to the repository reaches everyone who clones it, so her preferences would be imposed on the team.
+    A: Một nửa dự án đúng, nhưng hướng dẫn dành cho Claude có trong `CLAUDE.md`; không có `config.json` trong hệ thống phân cấp này.
+    B: '`.claude/rules/` là một ngôi nhà thực sự dành cho các hội nghị nhóm, nhưng tệp cài đặt không phải là nơi chứa các hướng dẫn cá nhân và cặp này sẽ đặt tệp của cô ấy vào trong kho lưu trữ.'
+    C: Bất cứ điều gì được cam kết với kho lưu trữ sẽ đến tay tất cả những người sao chép nó, vì vậy tùy chọn của cô ấy sẽ được áp dụng cho nhóm.
 - id: lufeloga-014
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: A developer asks for a fix to a null dereference in one utility function. She has the stack trace and the failing input, and the function has no other callers under change. What is the best first step?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Một nhà phát triển yêu cầu sửa lỗi vô hiệu hóa trong một hàm tiện ích. Cô ấy có dấu vết ngăn xếp và dữ liệu đầu vào bị lỗi, đồng thời hàm này không có phương thức gọi nào khác được thay đổi. Bước đầu tiên tốt nhất là gì?
   options:
-  - Enter plan mode so the change is scoped before any edit is made.
-  - Make the fix directly and review the resulting diff with her.
-  - Write a failing test first and iterate on it until it passes.
-  - Explore the function's call sites before changing anything at all.
+  - Vào chế độ kế hoạch để thay đổi được xác định phạm vi trước khi thực hiện bất kỳ chỉnh sửa nào.
+  - Hãy trực tiếp khắc phục và xem xét sự khác biệt có được với cô ấy.
+  - Trước tiên hãy viết một bài kiểm tra thất bại và lặp lại nó cho đến khi nó vượt qua.
+  - Khám phá các trang gọi của hàm trước khi thay đổi bất cứ điều gì.
   correct:
   - B
-  explanation: A single-file fix with a known cause and a known failing input is the textbook case for direct execution.
+  explanation: Cách khắc phục bằng một tệp có nguyên nhân đã biết và đầu vào bị lỗi đã biết là trường hợp thực thi trực tiếp trong sách giáo khoa.
   why_not:
-    A: Plan mode earns its cost on architectural decisions and multi-file work; here the scope is one function and the cause is already known.
-    C: Test-driven iteration is valuable when behavior is unclear, but the failing input is already in hand and the fix is one line of judgment.
-    D: Call-site exploration matters when a signature changes; the scenario states the callers are not in scope.
+    A: Chế độ lập kế hoạch kiếm được chi phí cho các quyết định kiến ​​trúc và công việc có nhiều tệp; ở đây phạm vi là một chức năng và nguyên nhân đã được biết.
+    C: Lặp lại theo hướng thử nghiệm có giá trị khi hành vi không rõ ràng, nhưng đầu vào bị lỗi đã có sẵn và cách khắc phục chỉ là một dòng phán đoán.
+    D: Việc khám phá trang web cuộc gọi rất quan trọng khi chữ ký thay đổi; kịch bản cho biết người gọi không nằm trong phạm vi.
 - id: lufeloga-015
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: A team is adding rate limiting to a service for the first time. Nobody has worked with it before, and when asked what behavior they want they are unsure what they even need to specify. Which approach fits best?
+  scenario: Tạo mã bằng mã Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Một nhóm đang thêm giới hạn tốc độ cho một dịch vụ lần đầu tiên. Chưa có ai từng làm việc với nó trước đây và khi được hỏi họ muốn hành vi nào, họ không chắc mình cần chỉ định điều gì. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Supply input and output examples of limited and unlimited requests.
-  - Enter plan mode so the design is reviewed before implementation.
-  - Have the agent ask questions that surface what they have not considered.
-  - Implement a first version directly and refine it once the gaps appear.
+  - Cung cấp các ví dụ về đầu vào và đầu ra của các yêu cầu có giới hạn và không giới hạn.
+  - Vào chế độ kế hoạch để thiết kế được xem xét trước khi thực hiện.
+  - Yêu cầu người đại diện đặt câu hỏi làm nổi bật những gì họ chưa xem xét.
+  - Trực tiếp triển khai phiên bản đầu tiên và tinh chỉnh nó khi có những khoảng trống.
   correct:
   - C
-  explanation: The interview pattern surfaces the considerations a team new to a domain does not know to raise, which is precisely the stated gap.
+  explanation: Mô hình phỏng vấn nêu lên những cân nhắc mà một nhóm mới tham gia vào một lĩnh vực không biết nêu ra, đó chính xác là khoảng trống đã nêu.
   why_not:
-    A: Examples are the strongest tool when you know the transformation you want. This team cannot yet state it.
-    B: Plan mode produces a plan from the requirements you bring it, and the requirements are the missing piece.
-    D: Building first and discovering the requirements through rework is the cost the interview is meant to avoid.
+    A: Ví dụ là công cụ mạnh nhất khi bạn biết sự chuyển đổi mà bạn muốn. Đội ngũ này vẫn chưa thể nói rõ điều đó.
+    B: Chế độ kế hoạch tạo ra một kế hoạch từ những yêu cầu bạn đưa ra và các yêu cầu đó là phần còn thiếu.
+    D: Xây dựng trước và khám phá các yêu cầu thông qua việc làm lại là cái giá mà cuộc phỏng vấn muốn tránh.
 - id: lufeloga-016
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: Two hours into a refactor the agent begins citing patterns typical of such services rather than what is in this repository, and repeats work it already completed. The code it produced earlier in the session was correct. What should be done?
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Hai giờ sau khi tái cấu trúc, tác nhân bắt đầu trích dẫn các mẫu điển hình của các dịch vụ đó thay vì những gì có trong kho lưu trữ này và lặp lại công việc mà nó đã hoàn thành. Mã nó tạo ra trước đó trong phiên là chính xác. Nên làm gì?
   options:
-  - Move to a model configuration with a larger context window.
-  - Clear the context and restart with what has been learned so far.
-  - Persist the refactor state to a scratchpad and work from that file.
-  - Summarize the session so far and continue in the same session.
+  - Di chuyển đến cấu hình mô hình với cửa sổ ngữ cảnh lớn hơn.
+  - Xóa bối cảnh và bắt đầu lại với những gì đã học được cho đến nay.
+  - Duy trì trạng thái tái cấu trúc vào bảng ghi nhớ và làm việc từ tệp đó.
+  - Tóm tắt phiên cho đến nay và tiếp tục trong cùng một phiên.
   correct:
   - C
-  explanation: A scratchpad moves the findings out of the window entirely, so they survive degradation and can be referenced deliberately.
+  explanation: Bàn di chuột di chuyển hoàn toàn các phát hiện ra khỏi cửa sổ, do đó chúng vẫn tồn tại trong quá trình xuống cấp và có thể được tham chiếu một cách có chủ ý.
   why_not:
-    A: A larger window delays the same degradation without addressing where the findings live.
-    B: Clearing discards the specific discoveries that are the expensive part of the session.
-    D: An in-session summary is a reasonable step, but it leaves the record inside the same degrading context it is meant to protect.
+    A: Một cửa sổ lớn hơn sẽ trì hoãn sự xuống cấp tương tự mà không giải quyết được vị trí của các phát hiện.
+    B: Việc xóa sẽ loại bỏ những khám phá cụ thể vốn là phần tốn kém của phiên.
+    D: Tóm tắt trong phiên là một bước hợp lý, nhưng nó để lại bản ghi trong cùng bối cảnh xuống cấp mà nó có ý định bảo vệ.
 - id: lufeloga-017
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: A code review agent produces a long report. Reviewers act on the first and last sections and consistently miss issues in the middle, including severe ones. The findings themselves have been verified as accurate. What addresses this?
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Nhân viên đánh giá mã tạo ra một báo cáo dài. Người đánh giá hành động ở phần đầu tiên và phần cuối cùng và luôn bỏ sót các vấn đề ở phần giữa, bao gồm cả những vấn đề nghiêm trọng. Bản thân những phát hiện này đã được xác minh là chính xác. Điều gì giải quyết vấn đề này?
   options:
-  - Drop findings below a severity threshold so the report is shorter.
-  - Split the report into one comment attached to each affected file.
-  - Append a summary at the end so that nothing goes unnoticed.
-  - Lead with the key findings and add headers that make it navigable.
+  - Giảm các phát hiện xuống dưới ngưỡng nghiêm trọng để báo cáo ngắn hơn.
+  - Chia báo cáo thành một nhận xét kèm theo mỗi tệp bị ảnh hưởng.
+  - Thêm một bản tóm tắt vào cuối để không có gì bị bỏ sót.
+  - Dẫn đầu bằng những phát hiện quan trọng và thêm các tiêu đề giúp nó có thể điều hướng được.
   correct:
   - D
-  explanation: Front-loading what matters and giving the body explicit structure works with the way long inputs are read rather than against it.
+  explanation: Tải trước những gì quan trọng và cung cấp cho cấu trúc nội dung rõ ràng sẽ hoạt động theo cách đọc dữ liệu đầu vào dài thay vì chống lại nó.
   why_not:
-    A: Filtering by severity removes real findings to work around a position effect, and the missed issues include severe ones.
-    B: Per-file comments are a genuine improvement in delivery, but each one still has a middle that readers skim.
-    C: A trailing summary reinforces the end, which is already one of the two positions readers do attend to.
+    A: Việc lọc theo mức độ nghiêm trọng sẽ loại bỏ những phát hiện thực tế để giải quyết hiệu ứng vị trí và các vấn đề bị bỏ sót bao gồm cả những vấn đề nghiêm trọng.
+    B: Nhận xét trên mỗi tệp là một cải tiến thực sự trong cách phân phối, nhưng mỗi nhận xét vẫn có phần giữa mà người đọc có thể lướt qua.
+    C: Phần tóm tắt ở cuối củng cố phần cuối, vốn đã là một trong hai vị trí mà độc giả quan tâm.
 - id: lufeloga-018
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: You must assess whether a deprecation affects any of 11 packages, each around 80 files with its own conventions. The combined relevant code runs to several times your context window. Which approach fits?
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Bạn phải đánh giá xem việc ngừng sử dụng có ảnh hưởng đến bất kỳ gói nào trong số 11 gói hay không, mỗi gói có khoảng 80 tệp với quy ước riêng. Mã liên quan được kết hợp chạy tới nhiều lần cửa sổ ngữ cảnh của bạn. Cách tiếp cận nào phù hợp?
   options:
-  - Grep the symbol across all packages and read the lines around each hit.
-  - Map each package from its imports before reading any implementation.
-  - Read the three largest packages in depth and generalize from those.
-  - Delegate one scoped subagent per package, each returning call sites.
+  - Grep biểu tượng trên tất cả các gói và đọc các dòng xung quanh mỗi lần truy cập.
+  - Ánh xạ từng gói từ quá trình nhập của nó trước khi đọc bất kỳ triển khai nào.
+  - Đọc sâu ba gói lớn nhất và khái quát hóa từ những gói đó.
+  - Ủy quyền một đại lý phụ có phạm vi cho mỗi gói, mỗi địa điểm gọi lại.
   correct:
   - D
-  explanation: Each subagent absorbs the exploration in its own context and returns a compact answer, so the coordinator holds only conclusions.
+  explanation: Mỗi tác nhân phụ tiếp thu việc khám phá trong bối cảnh riêng của nó và trả về một câu trả lời ngắn gọn, do đó điều phối viên chỉ đưa ra kết luận.
   why_not:
-    A: Grep finds the direct hits and misses every package that renames the symbol behind a wrapper, which is likely across 11 sets of conventions.
-    B: Structural mapping is the right opening move for understanding one unfamiliar package, but eleven maps still land in the same window.
-    C: Generalizing from three packages assumes the other eight follow their conventions, which the scenario explicitly denies.
+    A: Grep tìm thấy các lượt truy cập trực tiếp và bỏ lỡ mọi gói đổi tên biểu tượng đằng sau một trình bao bọc, có thể xảy ra trên 11 bộ quy ước.
+    B: Lập bản đồ cấu trúc là bước mở đầu phù hợp để hiểu một gói không quen thuộc, nhưng 11 bản đồ vẫn xuất hiện trong cùng một cửa sổ.
+    C: Việc khái quát hóa từ ba gói giả định tám gói còn lại tuân theo các quy ước của chúng, điều mà kịch bản phủ nhận một cách rõ ràng.
 - id: lufeloga-019
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: 'A session is approaching its context limit. Tool outputs carry more than forty fields each, of which the agent uses four, and the conversation spans several topics that are already resolved. Which two actions are appropriate?
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: 'Một phiên đang tiến gần đến giới hạn ngữ cảnh của nó. Đầu ra của công cụ mỗi đầu ra có hơn 40 trường, trong đó tổng đài viên sử dụng 4 trường và cuộc trò chuyện bao gồm một số chủ đề đã được giải quyết. Hai hành động nào là phù hợp?
 
 
-    Select two'
+    Chọn hai'
   options:
-  - Prune each tool output to the four fields the agent actually uses.
-  - Switch to a model configuration with a larger context window.
-  - Summarize the resolved topics, keeping the active thread verbatim.
-  - Start a new session so that the context is clean from this point.
+  - Cắt bớt từng đầu ra của công cụ thành bốn trường mà tác nhân thực sự sử dụng.
+  - Chuyển sang cấu hình mô hình với cửa sổ ngữ cảnh lớn hơn.
+  - Tóm tắt các chủ đề đã giải quyết, giữ nguyên nguyên văn chủ đề đang hoạt động.
+  - Bắt đầu một phiên mới để bối cảnh rõ ràng từ thời điểm này.
   correct:
   - A
   - C
-  explanation: Thirty-six unused fields per call are pure accumulation, and trimming them is the cheapest reclamation available. Compressing what is settled while preserving what is live is the shape progressive summarization is meant to take.
+  explanation: Ba mươi sáu trường không sử dụng cho mỗi cuộc gọi là sự tích lũy thuần túy và việc cắt bớt chúng là cách phục hồi rẻ nhất hiện có. Nén những gì đã được giải quyết trong khi vẫn bảo tồn những gì đang tồn tại là hình thức tóm tắt lũy tiến cần thực hiện.
   why_not:
-    B: A larger window postpones the limit without reducing what is consuming it.
-    D: A clean session discards the resolved history along with the active thread that still needs it.
+    B: Một cửa sổ lớn hơn sẽ trì hoãn giới hạn mà không làm giảm những gì đang tiêu thụ nó.
+    D: Phiên sạch sẽ loại bỏ lịch sử đã giải quyết cùng với chuỗi hoạt động vẫn cần đến lịch sử đó.
 - id: lufeloga-020
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: Which of these is not an appropriate response to a session approaching its context limit?
+  scenario: Tạo mã bằng mã Claude
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Điều nào trong số này không phải là phản hồi thích hợp cho một phiên tiếp cận giới hạn ngữ cảnh của nó?
   options:
-  - Summarizing the portions of the conversation that are already resolved.
-  - Pruning verbose tool outputs down to the fields the agent actually uses.
-  - Persisting the working state externally and continuing from that file.
-  - Clearing the context and starting over without carrying a summary.
+  - Tóm tắt các phần của cuộc trò chuyện đã được giải quyết.
+  - Công cụ cắt bớt chi tiết xuất ra các trường mà tác nhân thực sự sử dụng.
+  - Duy trì trạng thái làm việc bên ngoài và tiếp tục từ tập tin đó.
+  - Xóa bối cảnh và bắt đầu lại mà không mang theo bản tóm tắt.
   correct:
   - D
-  explanation: Starting over with nothing carried forward throws away the findings the session was assembling, which is the cost the other three avoid.
+  explanation: Bắt đầu lại mà không có gì tiếp theo sẽ loại bỏ những phát hiện mà phiên họp đã thu thập được, đó là cái giá mà ba phần còn lại tránh được.
   why_not:
-    A: Compressing settled material is the standard way to reclaim room without losing the thread.
-    B: Field pruning removes accumulation that was never contributing to the reasoning.
-    C: Externalizing state is what allows work to cross a context boundary intact.
+    A: Nén vật liệu đã lắng là cách tiêu chuẩn để lấy lại khoảng trống mà không làm mất sợi.
+    B: Việc cắt tỉa hiện trường sẽ loại bỏ sự tích lũy chưa bao giờ góp phần vào lý do.
+    C: Trạng thái bên ngoài là thứ cho phép công việc vượt qua ranh giới ngữ cảnh một cách nguyên vẹn.
 - id: lufeloga-021
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The coordinator spawns the same five subagents for every query. Narrow questions come back with overlapping material, and broad ones leave whole areas uncovered. Each subagent completes its assignment successfully. What is the root cause?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Điều phối viên sinh ra năm tác nhân phụ giống nhau cho mỗi truy vấn. Những câu hỏi hẹp xuất hiện với nội dung chồng chéo, và những câu hỏi rộng khiến toàn bộ khu vực không được khám phá. Mỗi subagent hoàn thành nhiệm vụ của mình thành công. Nguyên nhân sâu xa là gì?
   options:
-  - The subagents cannot see each other's work, so overlap goes unnoticed.
-  - The decomposition is fixed rather than derived from the query itself.
-  - The synthesis step has no criteria for resolving overlapping claims.
-  - Five full reports exceed what the coordinator can hold at synthesis.
+  - Các tác nhân phụ không thể nhìn thấy công việc của nhau, do đó sự chồng chéo sẽ không được chú ý.
+  - Việc phân tách được cố định thay vì xuất phát từ chính truy vấn.
+  - Bước tổng hợp không có tiêu chí để giải quyết các yêu cầu chồng chéo.
+  - Năm báo cáo đầy đủ vượt quá những gì điều phối viên có thể nắm giữ khi tổng hợp.
   correct:
   - B
-  explanation: One pipeline for every query is too much machinery for a narrow question and too little for a broad one, which is exactly the two symptoms reported.
+  explanation: Một quy trình cho mỗi truy vấn là quá nhiều máy móc cho một câu hỏi hẹp và quá ít cho một câu hỏi rộng, đó chính xác là hai triệu chứng được báo cáo.
   why_not:
-    A: Subagent isolation is by design, and the coordinator is the component meant to prevent overlap by partitioning scope before delegating.
-    C: Deduplicating at synthesis tidies the output after the redundant work has already been paid for, and it does nothing for the uncovered areas.
-    D: A capacity ceiling would truncate results, not produce coverage that is simultaneously duplicated and incomplete.
+    A: Việc cách ly tác nhân phụ là theo thiết kế và điều phối viên là thành phần nhằm ngăn chặn sự chồng chéo bằng cách phân vùng phạm vi trước khi ủy quyền.
+    C: Việc loại bỏ trùng lặp khi tổng hợp sẽ sắp xếp đầu ra sau khi công việc dư thừa đã được thanh toán và không tác dụng gì đối với các khu vực chưa được phát hiện.
+    D: Mức trần công suất sẽ cắt bớt kết quả, không tạo ra phạm vi phủ sóng đồng thời bị trùng lặp và không đầy đủ.
 - id: lufeloga-022
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: After synthesis, the report leaves two of the original sub-questions unanswered. The team wants the system to close those gaps itself rather than shipping an incomplete report. Which design fits?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Sau khi tổng hợp, báo cáo để lại hai câu hỏi phụ ban đầu chưa được trả lời. Nhóm muốn hệ thống tự thu hẹp những khoảng trống đó thay vì gửi một báo cáo chưa đầy đủ. Thiết kế nào phù hợp?
   options:
-  - Raise the number of subagents so more ground is covered on the first pass.
-  - Have the synthesis subagent flag each gap so the reader knows what is missing.
-  - Score coverage against the sub-questions, re-delegate, and re-synthesize.
-  - Have each subagent verify its own coverage before it returns to the coordinator.
+  - Tăng số lượng đại lý phụ để có nhiều đất hơn trong lần đầu tiên.
+  - Yêu cầu tác nhân phụ tổng hợp gắn cờ cho từng khoảng trống để người đọc biết những gì còn thiếu.
+  - Chấm điểm các câu hỏi phụ, ủy quyền lại và tổng hợp lại.
+  - Yêu cầu mỗi đại lý phụ xác minh phạm vi bảo hiểm của chính mình trước khi trả lại cho điều phối viên.
   correct:
   - C
-  explanation: Evaluating the synthesis against the original sub-questions and re-delegating targeted queries is the loop that converges on coverage.
+  explanation: Đánh giá sự tổng hợp dựa trên các câu hỏi phụ ban đầu và ủy quyền lại các truy vấn được nhắm mục tiêu là vòng lặp hội tụ phạm vi bao phủ.
   why_not:
-    A: More parallel work widens the first pass without ever checking whether the questions were answered.
-    B: Annotating the gaps is honest reporting and worth doing, but the team asked for the system to close them, not to describe them.
-    D: A subagent can confirm it finished its own assignment; it cannot know which sub-questions the report as a whole still misses.
+    A: Nhiều công việc song song hơn sẽ mở rộng vòng đầu tiên mà không cần kiểm tra xem các câu hỏi đã được trả lời hay chưa.
+    B: Chú thích các lỗ hổng là báo cáo trung thực và đáng làm, nhưng nhóm yêu cầu hệ thống đóng chúng lại chứ không phải mô tả chúng.
+    D: Một đại lý phụ có thể xác nhận nó đã hoàn thành nhiệm vụ của mình; nó không thể biết toàn bộ báo cáo vẫn bỏ sót những câu hỏi phụ nào.
 - id: lufeloga-023
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The coordinator needs four independent literature searches before drafting. It currently spawns them one per turn, each waiting for the previous to return, and latency is roughly four times what the team expected. What should change?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Điều phối viên cần bốn lần tìm kiếm tài liệu độc lập trước khi soạn thảo. Hiện tại, nó sinh ra một con mỗi lượt, mỗi lượt chờ đợi lượt trước đó quay trở lại và độ trễ gần gấp bốn lần so với mong đợi của nhóm. Nên thay đổi điều gì?
   options:
-  - Build one composite search tool that runs the four searches internally.
-  - Have the first subagent emit `Task` calls for the other three beneath it.
-  - Emit the four `Task` calls within a single coordinator response.
-  - Keep the sequence and narrow each subagent's scope to shorten it.
+  - Xây dựng một công cụ tìm kiếm tổng hợp chạy bốn tìm kiếm nội bộ.
+  - Yêu cầu tác nhân phụ đầu tiên phát ra lệnh gọi `Task` cho ba tác nhân còn lại bên dưới nó.
+  - Phát ra bốn lệnh gọi `Task` trong một phản hồi của điều phối viên.
+  - Giữ trình tự và thu hẹp phạm vi của từng tác nhân phụ để rút ngắn nó.
   correct:
   - C
-  explanation: Multiple `Task` calls in one response start the four searches together while every result still returns to the coordinator.
+  explanation: Nhiều lệnh gọi `Task` trong một phản hồi sẽ bắt đầu bốn tìm kiếm cùng nhau trong khi mọi kết quả vẫn được trả về cho điều phối viên.
   why_not:
-    A: A composite tool builds new infrastructure to obtain parallelism the coordinator can already express natively.
-    B: Nested spawning does run the work concurrently, but it moves three subagents outside the coordinator's view and breaks hub-and-spoke observability.
-    D: Four shorter serial steps are still four serial steps, and the searches are independent.
+    A: Một công cụ tổng hợp xây dựng cơ sở hạ tầng mới để đạt được tính song song mà điều phối viên có thể thể hiện một cách tự nhiên.
+    B: Việc sinh sản lồng nhau thực hiện công việc đồng thời, nhưng nó di chuyển ba tác nhân phụ ra ngoài tầm nhìn của người điều phối và phá vỡ khả năng quan sát của hub-and-spoke.
+    D: Bốn bước nối tiếp ngắn hơn vẫn là bốn bước nối tiếp và việc tìm kiếm là độc lập.
 - id: lufeloga-024
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The coordinator produces a written plan naming which subagents should run, then answers the question itself with no subagent executing. The subagent definitions are correct and their prompts have been reviewed. What is the most likely cause?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Điều phối viên tạo ra một kế hoạch bằng văn bản đặt tên cho các tác nhân phụ nào sẽ chạy, sau đó tự trả lời câu hỏi mà không cần thực hiện tác nhân phụ nào. Các định nghĩa về tác nhân phụ là chính xác và lời nhắc của chúng đã được xem xét. Nguyên nhân có thể xảy ra nhất là gì?
   options:
-  - '`Task` is absent from the coordinator''s allowed tools, so it cannot spawn.'
-  - The system prompt frames delegation as guidance rather than as instruction.
-  - The subagent descriptions do not make clear when each of them applies.
-  - '`maxTurns` is too low for the delegation round trip to complete in time.'
+  - '`Task` không có trong các công cụ được phép của điều phối viên nên không thể sinh sản.'
+  - Lời nhắc của hệ thống coi việc ủy ​​quyền là hướng dẫn thay vì hướng dẫn.
+  - Các mô tả tác nhân phụ không nêu rõ thời điểm áp dụng từng tác nhân phụ.
+  - '`maxTurns` quá thấp nên chuyến đi khứ hồi của đoàn có thể hoàn thành kịp thời.'
   correct:
   - A
-  explanation: The coordinator reasons about delegation correctly and then has no mechanism to act, which is exactly what reasoning-but-not-executing looks like.
+  explanation: Điều phối viên đưa ra lý do chính xác về việc ủy ​​quyền và sau đó không có cơ chế để hành động, đó chính xác là hình thức của việc lý luận nhưng không thực hiện.
   why_not:
-    B: Softly worded delegation would produce inconsistent spawning across runs, not a plan that names the right subagents and then never invokes any.
-    C: Poor descriptions cause the wrong subagent to be chosen; here the coordinator names the right ones.
-    D: A turn ceiling truncates work in progress rather than preventing the first call from ever being emitted.
+    B: Việc ủy ​​quyền được diễn đạt nhẹ nhàng sẽ tạo ra sự sinh sản không nhất quán trong các lần chạy, chứ không phải là một kế hoạch đặt tên cho các tác nhân phụ phù hợp và sau đó không bao giờ gọi bất kỳ tác nhân nào.
+    C: Mô tả kém khiến tác nhân phụ được chọn sai; ở đây điều phối viên đặt tên đúng.
+    D: Trần xoay sẽ cắt ngắn công việc đang diễn ra thay vì ngăn cuộc gọi đầu tiên được phát ra.
 - id: lufeloga-025
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The coordinator must produce a comparative market report on three companies. Which step cannot run in parallel with the others?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Điều phối viên phải lập báo cáo so sánh thị trường của ba công ty. Bước nào không thể chạy song song với các bước khác?
   options:
-  - Retrieving the last four quarterly filings for each of the three companies.
-  - Searching recent news coverage for each of the three companies by name.
-  - Collecting analyst ratings for the three from two subscription sources.
-  - Writing the assessment that weighs the three companies against each other.
+  - Truy xuất bốn hồ sơ hàng quý gần đây nhất của mỗi công ty trong số ba công ty.
+  - Tìm kiếm tin tức gần đây cho từng công ty trong số ba công ty theo tên.
+  - Thu thập xếp hạng của nhà phân tích cho cả ba từ hai nguồn đăng ký.
+  - Viết bản đánh giá để so sánh ba công ty với nhau.
   correct:
   - D
-  explanation: A comparison consumes all three companies' material, so it can only start once the gathering steps have returned.
+  explanation: Việc so sánh tiêu tốn nguyên liệu của cả ba công ty nên nó chỉ có thể bắt đầu khi các bước thu thập đã quay trở lại.
   why_not:
-    A: Filing retrieval is per company and depends on nothing else in the list.
-    B: News searches are independent per company and can be issued at once.
-    C: Rating collection touches two sources and no other step's output.
+    A: Việc truy xuất hồ sơ là tùy theo công ty và không phụ thuộc vào điều gì khác trong danh sách.
+    B: Việc tìm kiếm tin tức là độc lập đối với mỗi công ty và có thể được phát hành ngay lập tức.
+    C: Bộ sưu tập xếp hạng chạm vào hai nguồn và không có đầu ra của bước nào khác.
 - id: lufeloga-026
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
-  stem: The coordinator exposes `analyze_content` for retrieved web pages and `analyze_document` for uploaded files. Each description is accurate about its own tool and neither is malformed. Traces show uploaded PDFs routed to `analyze_content` in 38% of cases, and both invoked on the same item. What is the most effective fix?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Điều phối viên hiển thị `analyze_content` cho các trang web được truy xuất và `analyze_document` cho các tệp được tải lên. Mỗi mô tả đều chính xác về công cụ riêng của nó và không có mô tả nào sai định dạng. Dấu vết hiển thị các tệp PDF đã tải lên được định tuyến tới `analyze_content` trong 38% trường hợp và cả hai đều được gọi trên cùng một mục. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Expand `analyze_content`'s description until it excludes uploaded files.
-  - Merge the two into one tool that branches internally on the input type.
-  - Restrict `analyze_document` to the document analysis subagent's tool set.
-  - Rename both and have each description say when the other one applies.
+  - Mở rộng mô tả của `analyze_content` cho đến khi nó loại trừ các tệp đã tải lên.
+  - Hợp nhất cả hai thành một công cụ phân nhánh nội bộ trên loại đầu vào.
+  - Giới hạn `analyze_document` trong bộ công cụ của tác nhân phụ phân tích tài liệu.
+  - Đổi tên cả hai và yêu cầu mỗi mô tả cho biết khi mô tả kia áp dụng.
   correct:
   - D
-  explanation: Names that do not compete, plus descriptions that each point at the other's territory, remove the ambiguity from both sides at once.
+  explanation: Những cái tên không cạnh tranh, cộng với những mô tả chỉ vào lãnh thổ của bên kia, sẽ xóa bỏ sự mơ hồ của cả hai bên cùng một lúc.
   why_not:
-    A: Adding exclusions to one side leaves the other still describing itself in terms that fit both, so the boundary is only half drawn.
-    B: Merging removes the confusion by removing the distinction, which costs the specificity that made two tools worth having.
-    C: Scoping stops one subagent from reaching the wrong tool, but the coordinator itself is the component doing the misrouting.
+    A: Việc thêm các loại trừ vào một bên khiến bên kia vẫn mô tả chính nó theo những thuật ngữ phù hợp với cả hai, do đó ranh giới chỉ được vẽ một nửa.
+    B: Việc hợp nhất sẽ loại bỏ sự nhầm lẫn bằng cách loại bỏ sự khác biệt, điều này làm mất đi tính đặc hiệu khiến hai công cụ trở nên đáng có.
+    C: Việc xác định phạm vi ngăn một tác nhân phụ tiếp cận sai công cụ, nhưng chính điều phối viên lại là thành phần thực hiện việc định tuyến sai.
 - id: lufeloga-027
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
-  stem: The synthesis subagent has no search tools by design. Review shows that in 15% of reports it needed to confirm a single figure, and a small share of those cases require reconciling sources that contradict each other. What is the most effective change?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân con tổng hợp không có công cụ tìm kiếm theo thiết kế. Đánh giá cho thấy rằng trong 15% báo cáo cần xác nhận một con số duy nhất và một phần nhỏ các trường hợp đó yêu cầu đối chiếu các nguồn mâu thuẫn với nhau. Sự thay đổi hiệu quả nhất là gì?
   options:
-  - Give it the full `web_search` tool set the research subagents use.
-  - Give it a scoped `verify_fact` tool and route contradictions upward.
-  - Keep its tool set as it is and have the coordinator verify each figure.
-  - Move verification into the report step that runs after synthesis.
+  - Cung cấp cho nó bộ công cụ `web_search` đầy đủ mà các tác nhân phụ nghiên cứu sử dụng.
+  - Cung cấp cho nó một công cụ `verify_fact` có phạm vi và định tuyến các mâu thuẫn đi lên.
+  - Giữ nguyên công cụ của nó và yêu cầu điều phối viên xác minh từng hình.
+  - Di chuyển xác minh vào bước báo cáo chạy sau khi tổng hợp.
   correct:
   - B
-  explanation: A narrow tool covers the frequent simple need in place, while the harder judgment stays with the component that can see all the sources.
+  explanation: Một công cụ hẹp đáp ứng nhu cầu đơn giản thường xuyên được áp dụng, trong khi khả năng phán đoán khó hơn vẫn thuộc về thành phần có thể nhìn thấy tất cả các nguồn.
   why_not:
-    A: Handing a synthesis agent the full research kit is the over-broad access that leads agents to misuse tools outside their specialization.
-    C: Pre-verifying every figure pays the cost on 100% of figures to serve the 15% that need it.
-    D: Verifying after synthesis means the claim has already been written into the report before anyone checks it.
+    A: Việc trao cho một tác nhân tổng hợp bộ công cụ nghiên cứu đầy đủ là quyền truy cập quá rộng khiến các tác nhân sử dụng sai các công cụ ngoài chuyên môn của họ.
+    C: Việc xác minh trước mọi số liệu sẽ thanh toán chi phí cho 100% số liệu để phục vụ 15% số người cần nó.
+    D: Xác minh sau khi tổng hợp có nghĩa là xác nhận quyền sở hữu đã được ghi vào báo cáo trước khi có người kiểm tra.
 - id: lufeloga-028
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
-  stem: 'A document analysis subagent hits several failures in one run: a source times out and succeeds on retry, another returns a persistent authorization error, and a third returns zero matches. Which two responses follow the guidance?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Tác nhân phụ phân tích tài liệu gặp phải một số lỗi trong một lần chạy: một nguồn hết thời gian chờ và thành công khi thử lại, một tác nhân khác trả về lỗi ủy quyền liên tục và tác nhân thứ ba trả về 0 kết quả trùng khớp. Hai câu trả lời nào tuân theo hướng dẫn?
 
 
-    Select two'
+    Chọn hai'
   options:
-  - 'Return `isError: false` for the authorization failure, since nothing came back.'
-  - Report the zero-match source as a valid empty result rather than an error.
-  - Return `isError` with a category, a retryable flag, and a readable cause.
-  - Return a uniform `source unavailable` status so all failures look alike.
+  - 'Trả lại `isError: false` cho lỗi ủy quyền vì không có gì phản hồi.'
+  - Báo cáo nguồn không khớp là kết quả trống hợp lệ chứ không phải là lỗi.
+  - Trả về `isError` với một danh mục, cờ có thể thử lại và nguyên nhân có thể đọc được.
+  - Trả về trạng thái `source unavailable` thống nhất để tất cả các lỗi đều giống nhau.
   correct:
   - B
   - C
-  explanation: A successful query that matched nothing is information, not a fault, and labeling it an error would trigger pointless retries. Category, retryability, and a readable cause are exactly what let the coordinator choose between retrying, escalating, and moving on.
+  explanation: Một truy vấn thành công không khớp với thông tin nào, không phải lỗi và việc gắn nhãn cho nó là lỗi sẽ dẫn đến những lần thử lại vô nghĩa. Danh mục, khả năng thử lại và nguyên nhân có thể đọc được chính xác là những gì cho phép điều phối viên lựa chọn giữa thử lại, báo cáo và tiếp tục.
   why_not:
-    A: Reporting a permission failure as an empty result silently converts a problem into an answer, and the coordinator never learns it needs credentials.
-    D: 'A uniform message is what prevents recovery: the coordinator cannot tell a timeout worth retrying from a permission wall that never will be.'
+    A: Báo cáo lỗi cấp phép dưới dạng kết quả trống sẽ âm thầm chuyển vấn đề thành câu trả lời và điều phối viên không bao giờ biết được rằng nó cần thông tin xác thực.
+    D: 'Một thông báo thống nhất là thứ ngăn cản quá trình phục hồi: điều phối viên không thể cho biết thời gian chờ đáng để thử lại từ một bức tường cấp phép sẽ không bao giờ tồn tại.'
 - id: lufeloga-029
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
-  stem: The team wants to connect a widely used issue tracker with a maintained community MCP server. A developer proposes writing their own instead, to keep full control. What do you tell them?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Nhóm muốn kết nối trình theo dõi sự cố được sử dụng rộng rãi với máy chủ MCP được cộng đồng duy trì. Thay vào đó, một nhà phát triển đề xuất viết riêng của họ để giữ toàn quyền kiểm soát. Bạn nói gì với họ?
   options:
-  - Write the custom server, since control over a central integration is worth it.
-  - Write the custom server, because the tracker touches every team process.
-  - Wrap the community server in a custom one to add team-specific behavior.
-  - Use the community server and keep custom builds for team-specific work.
+  - Viết máy chủ tùy chỉnh vì việc kiểm soát tích hợp trung tâm là điều đáng giá.
+  - Viết máy chủ tùy chỉnh, vì trình theo dõi chạm vào mọi quy trình của nhóm.
+  - Bao bọc máy chủ cộng đồng trong một máy chủ tùy chỉnh để thêm hành vi dành riêng cho nhóm.
+  - Sử dụng máy chủ cộng đồng và giữ các bản dựng tùy chỉnh cho công việc cụ thể của nhóm.
   correct:
   - D
-  explanation: Standard integrations are where community servers are strongest, and custom effort is reserved for what only this team needs.
+  explanation: Tích hợp tiêu chuẩn là nơi các máy chủ cộng đồng mạnh nhất và nỗ lực tùy chỉnh được dành riêng cho những gì chỉ nhóm này cần.
   why_not:
-    A: Control over a standard integration buys little and costs the ongoing maintenance of an API surface someone else already tracks.
-    B: How central the tracker is argues for a well-maintained integration, not for a bespoke one the team must keep current alone.
-    C: Wrapping is the right instinct once there is genuine team-specific behavior to add, but nothing in the scenario says there is any yet.
+    A: Việc kiểm soát tích hợp tiêu chuẩn tốn rất ít chi phí và tốn kém cho việc duy trì liên tục bề mặt API mà người khác đã theo dõi.
+    B: Trình theo dõi đóng vai trò trung tâm như thế nào nhằm duy trì sự tích hợp tốt chứ không phải cho một sự tích hợp riêng biệt mà nhóm phải duy trì hiện tại.
+    C: Gói gọn là bản năng đúng đắn khi có thêm hành vi thực sự dành riêng cho nhóm, nhưng chưa có gì trong kịch bản cho biết là có bất kỳ hành vi nào.
 - id: lufeloga-030
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
-  stem: 'Two sources report headcount for the same company: a regulatory filing dated March states 4,200, and a press article dated September states 3,850. Both sources are credible. The report must be defensible to the client. What should the agent do?'
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: 'Hai nguồn báo cáo về số lượng nhân viên của cùng một công ty: hồ sơ pháp lý đề ngày tháng 3 nêu rõ con số 4.200 và một bài báo đề ngày tháng 9 nêu rõ con số 3.850. Cả hai nguồn đều đáng tin cậy. Báo cáo phải có khả năng bảo vệ được đối với khách hàng. Đại lý nên làm gì?'
   options:
-  - Report both figures with their sources and their collection dates attached.
-  - Report the filing's figure, since regulatory filings outrank press coverage.
-  - Report the September figure, since the later reading supersedes the earlier.
-  - Report the average of the two, with a note describing the range observed.
+  - Báo cáo cả hai số liệu kèm theo nguồn và ngày thu thập.
+  - Báo cáo số liệu hồ sơ vì hồ sơ pháp lý xếp hạng cao hơn báo chí đưa tin.
+  - Hãy báo cáo số liệu tháng 9 vì số liệu sau sẽ thay thế số liệu trước đó.
+  - Báo cáo giá trị trung bình của cả hai, kèm theo ghi chú mô tả phạm vi quan sát được.
   correct:
   - A
-  explanation: With both values dated and attributed, the reader can see whether this is a contradiction or a company that shrank over six months.
+  explanation: Với cả hai giá trị được ghi ngày tháng và được quy kết, người đọc có thể biết liệu đây là một sự mâu thuẫn hay một công ty đã suy thoái trong sáu tháng.
   why_not:
-    B: Ranking sources by type discards a later observation on the strength of a general rule about credibility.
-    C: Preferring the newer figure assumes the two are measuring the same moment, which is the very thing the dates would settle.
-    D: Averaging invents a number that neither source reported and that describes no point in time.
+    B: Việc xếp hạng các nguồn theo loại sẽ loại bỏ quan sát sau này về sức mạnh của quy tắc chung về độ tin cậy.
+    C: Việc thích con số mới hơn giả định rằng cả hai đang đo cùng một thời điểm, đó chính là điều mà ngày tháng sẽ được giải quyết.
+    D: Tính trung bình phát minh ra một con số mà không có nguồn nào báo cáo và không mô tả thời điểm nào.
 - id: lufeloga-031
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
-  stem: A job must run against every component test file in the monorepo. The convention is a `.test.tsx` suffix, three legacy directories still use `.spec.tsx`, and some test files import shared helpers while others define their own. What produces the complete list most reliably?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Một công việc phải chạy với mọi tệp kiểm tra thành phần trong monorepo. Quy ước là hậu tố `.test.tsx`, ba thư mục cũ vẫn sử dụng `.spec.tsx` và một số tệp thử nghiệm nhập các trình trợ giúp được chia sẻ trong khi các thư mục khác tự xác định. Điều gì tạo ra danh sách đầy đủ đáng tin cậy nhất?
   options:
-  - Grep for `describe(` and `it(`, collecting every file that matches.
-  - Glob for `**/*.test.tsx` and `**/*.spec.tsx`, then merge the two.
-  - Grep for imports of the shared helpers and collect those files.
-  - Glob for `**/*.tsx` and read each file to decide what it is.
+  - Grep cho `describe(` và `it(`, thu thập mọi tệp phù hợp.
+  - Glob dành cho `**/*.test.tsx` và `**/*.spec.tsx`, sau đó hợp nhất cả hai.
+  - Grep để nhập những người trợ giúp được chia sẻ và thu thập các tệp đó.
+  - Glob tìm `**/*.tsx` và đọc từng tệp để quyết định đó là gì.
   correct:
   - B
-  explanation: Both naming conventions are file path patterns, so two globs cover the whole population exactly.
+  explanation: Cả hai quy ước đặt tên đều là mẫu đường dẫn tệp, vì vậy hai khối bao phủ chính xác toàn bộ quần thể.
   why_not:
-    A: Searching for a test function name finds files by their contents, which misses any suite written with a different harness and catches non-test files that mention it.
-    C: The scenario states some test files define their own helpers, so this misses them by construction.
-    D: Reading every `.tsx` file in a monorepo to classify it works, at a cost far above matching two patterns.
+    A: Việc tìm kiếm tên hàm kiểm tra sẽ tìm thấy các tệp theo nội dung của chúng, bỏ sót bất kỳ bộ nào được viết bằng một bộ khai thác khác và bắt các tệp không phải kiểm tra có đề cập đến nó.
+    C: Kịch bản cho biết một số tệp thử nghiệm xác định các trình trợ giúp riêng của chúng, vì vậy điều này sẽ bỏ sót chúng khi xây dựng.
+    D: Đọc mọi tệp `.tsx` trong monorepo để phân loại nó có hiệu quả, với chi phí cao hơn nhiều so với hai mẫu.
 - id: lufeloga-032
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
-  stem: A configuration constant appears in seven places in one file, and only the occurrence inside the staging block should change. The `Edit` call fails because the target text is not unique. What do you do?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Một hằng số cấu hình xuất hiện ở bảy vị trí trong một tệp và chỉ sự xuất hiện bên trong khối tổ chức mới thay đổi. Cuộc gọi `Edit` không thành công vì văn bản đích không phải là duy nhất. Bạn làm nghề gì?
   options:
-  - Extend the search text with surrounding lines until the match is unique.
-  - Use a replace-all edit and then revert the six unintended changes.
-  - Read the file, change the intended occurrence, and write it back whole.
-  - Append the corrected constant at the end so the later value wins.
+  - Mở rộng văn bản tìm kiếm với các dòng xung quanh cho đến khi kết quả khớp là duy nhất.
+  - Sử dụng bản chỉnh sửa thay thế tất cả và sau đó hoàn nguyên sáu thay đổi ngoài ý muốn.
+  - Đọc tệp, thay đổi lần xuất hiện dự định và ghi lại toàn bộ.
+  - Nối hằng số đã sửa vào cuối để giá trị sau sẽ thắng.
   correct:
   - C
-  explanation: Reading the full contents and writing them back is the documented fallback precisely because it does not depend on a unique anchor existing.
+  explanation: Đọc toàn bộ nội dung và viết lại chúng là phương pháp dự phòng được ghi lại một cách chính xác vì nó không phụ thuộc vào một neo duy nhất hiện có.
   why_not:
-    A: Widening the anchor sometimes works and is worth a try, but it depends on the surrounding lines happening to differ, which seven repetitions in one file make unlikely.
-    B: Making six wrong changes in order to make one right one leaves the file correct only if every revert lands.
-    D: Appending a duplicate definition changes behavior through shadowing rather than editing the value that was meant to change.
+    A: Việc mở rộng neo đôi khi có tác dụng và đáng để thử, nhưng nó phụ thuộc vào các đường xung quanh diễn ra khác nhau, điều mà bảy lần lặp lại trong một tệp khó có thể xảy ra.
+    B: Thực hiện sáu thay đổi sai để thực hiện một thay đổi đúng sẽ chỉ khiến tệp đúng nếu mỗi lần hoàn nguyên đều được thực hiện.
+    D: Việc thêm một định nghĩa trùng lặp sẽ thay đổi hành vi thông qua việc tạo bóng thay vì chỉnh sửa giá trị cần thay đổi.
 - id: lufeloga-033
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
-  stem: You need every call site of `validateToken`, which is exported from `auth/core.ts` and re-exported under different names by three wrapper modules. The wrappers themselves are documented and correct. What is the correct first move?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Bạn cần mọi trang gọi của `validateToken`, được xuất từ ​​`auth/core.ts` và được xuất lại dưới các tên khác nhau bằng ba mô-đun trình bao bọc. Bản thân các trình bao bọc đã được ghi lại và chính xác. Bước đi đầu tiên đúng đắn là gì?
   options:
-  - Grep for `validateToken` repository-wide and compile the matches found.
-  - Glob for the files under `auth/` and read each one of them in turn.
-  - Read the library and wrappers for every exported name, then search each.
-  - Grep for imports of `auth/core` and trace outward from those files.
+  - Grep cho toàn bộ kho lưu trữ `validateToken` và biên dịch các kết quả khớp được tìm thấy.
+  - Glob tìm các tệp trong `auth/` và đọc lần lượt từng tệp trong số chúng.
+  - Đọc thư viện và trình bao bọc cho mỗi tên được xuất, sau đó tìm kiếm từng tên.
+  - Grep để nhập `auth/core` và theo dõi các tệp đó.
   correct:
   - C
-  explanation: Enumerating the aliases first turns one incomplete search into a complete set of searches.
+  explanation: Việc liệt kê các bí danh trước tiên sẽ biến một tìm kiếm chưa hoàn chỉnh thành một tập hợp tìm kiếm hoàn chỉnh.
   why_not:
-    A: Searching the original name finds only the callers that use it, and the wrappers exist precisely to expose other names.
-    B: The callers are spread across the codebase; reading the `auth/` directory describes the source, not its consumers.
-    D: Import tracing finds the wrappers themselves, then stops one hop short of the code that calls them by their new names.
+    A: Tìm kiếm tên ban đầu chỉ tìm thấy những người gọi sử dụng nó và các trình bao bọc tồn tại chính xác để hiển thị các tên khác.
+    B: Người gọi trải rộng khắp cơ sở mã; đọc thư mục `auth/` mô tả nguồn chứ không phải người tiêu dùng.
+    D: Quá trình theo dõi nhập sẽ tự tìm thấy các trình bao bọc, sau đó dừng lại một bước mã gọi chúng bằng tên mới.
 - id: lufeloga-034
-  scenario: Developer Productivity with Claude
-  domain: Tool Design & MCP Integration
-  stem: You must understand how retry backoff is reached in an unfamiliar 28-file service before changing it. The whole service fits comfortably inside your context window. Which approach fits best?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Bạn phải hiểu cách đạt được thời gian thử lại trong một dịch vụ 28 tệp không quen thuộc trước khi thay đổi dịch vụ đó. Toàn bộ dịch vụ vừa vặn thoải mái bên trong cửa sổ ngữ cảnh của bạn. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Read all 28 files in order so nothing in the service is missed.
-  - Glob for the files whose names reference retry or backoff logic.
-  - Delegate the survey to a subagent and work from the report it returns.
-  - Grep the retry entry points, read those, and follow their imports.
+  - Đọc tất cả 28 file theo thứ tự để không bỏ sót nội dung nào trong dịch vụ.
+  - Toàn cầu dành cho các tệp có tên tham chiếu đến logic thử lại hoặc lùi.
+  - Ủy quyền khảo sát cho một đại lý phụ và làm việc từ báo cáo mà nó trả về.
+  - Grep các điểm nhập thử lại, đọc chúng và theo dõi quá trình nhập của chúng.
   correct:
   - D
-  explanation: Finding the entry points and following imports traces the actual path through the service, which is the thing being asked about.
+  explanation: Tìm các điểm vào và theo dõi các lần nhập theo dõi đường dẫn thực tế thông qua dịch vụ, đây là điều đang được hỏi.
   why_not:
-    A: Reading everything fits here, but it spends the whole window on a question about one flow and buries the answer in unrelated material.
-    B: File names are a weak proxy for behavior, and backoff logic frequently lives in files named for something else.
-    C: Delegation earns its overhead when the material will not fit; the scenario states that it does.
+    A: Đọc mọi thứ đều phù hợp ở đây, nhưng nó dành toàn bộ thời gian cho một câu hỏi về một luồng và chôn vùi câu trả lời trong tài liệu không liên quan.
+    B: Tên tệp là một đại diện yếu cho hành vi và logic dự phòng thường tồn tại trong các tệp được đặt tên cho mục đích khác.
+    C: Phái đoàn kiếm được chi phí khi tài liệu không phù hợp; kịch bản nói rằng nó có.
 - id: lufeloga-035
-  scenario: Developer Productivity with Claude
-  domain: Claude Code Configuration & Workflows
-  stem: Two engineers working in the same repository, on the same version, get noticeably different behavior from the assistant. Both have pulled the latest commit. What is the first step to diagnose it?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Hai kỹ sư làm việc trong cùng một kho lưu trữ, trên cùng một phiên bản, có hành vi khác biệt đáng kể so với trợ lý. Cả hai đều đã thực hiện cam kết mới nhất. Bước đầu tiên để chẩn đoán nó là gì?
   options:
-  - Check which memory files each session has actually loaded.
-  - Compare their user-level settings files line by line for drift.
-  - Have both re-clone the repository to rule out a stale checkout.
-  - Consolidate every project convention into one `CLAUDE.md` file.
+  - Kiểm tra tập tin bộ nhớ nào mỗi phiên đã thực sự được tải.
+  - So sánh từng dòng tệp cài đặt cấp người dùng của họ để biết độ lệch.
+  - Yêu cầu cả hai sao chép lại kho lưu trữ để loại trừ việc kiểm tra cũ.
+  - Hợp nhất mọi quy ước dự án thành một tệp `CLAUDE.md`.
   correct:
   - A
-  explanation: Different behavior on identical code means different instructions are in play, and listing what each session loaded shows that directly.
+  explanation: Hành vi khác nhau trên mã giống hệt nhau có nghĩa là các hướng dẫn khác nhau đang được thực hiện và việc liệt kê những gì mỗi phiên được tải sẽ hiển thị trực tiếp điều đó.
   why_not:
-    B: User-level files are one plausible source of the difference, but reading them by hand guesses at what is loaded instead of observing it.
-    C: Both engineers are on the same commit, so the checkout is not the variable.
-    D: Consolidation might mask the difference without ever revealing which layer caused it.
+    B: Các tệp ở cấp độ người dùng là một nguồn chính đáng của sự khác biệt, nhưng việc đọc chúng bằng tay sẽ đoán được nội dung được tải thay vì quan sát nó.
+    C: Cả hai kỹ sư đều có cùng một cam kết, vì vậy việc kiểm tra không phải là biến số.
+    D: Việc hợp nhất có thể che giấu sự khác biệt mà không bao giờ tiết lộ lớp nào đã gây ra sự khác biệt đó.
 - id: lufeloga-036
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
-  stem: A review across 40 changed files produces findings that contradict one another and misses issues in the middle of the set. The review criteria themselves have been validated on smaller changes. How should the review be decomposed?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Quá trình xem xét trên 40 tệp đã thay đổi sẽ tạo ra các phát hiện mâu thuẫn với nhau và bỏ sót các vấn đề ở giữa tập hợp. Bản thân các tiêu chí đánh giá đã được xác nhận dựa trên những thay đổi nhỏ hơn. Đánh giá nên được phân tách như thế nào?
   options:
-  - Run the same review once more against a more capable model tier.
-  - Review only the files carrying the largest diffs in the change set.
-  - Ask the model to re-read the full set before it states conclusions.
-  - Run per-file local passes plus one separate cross-file integration pass.
+  - Chạy đánh giá tương tự một lần nữa đối với cấp mô hình có khả năng hơn.
+  - Chỉ xem lại các tệp có khác biệt lớn nhất trong bộ thay đổi.
+  - Yêu cầu mô hình đọc lại toàn bộ trước khi đưa ra kết luận.
+  - Chạy các thẻ cục bộ cho mỗi tệp cộng với một thẻ tích hợp nhiều tệp riêng biệt.
   correct:
   - D
-  explanation: Local issues get a focused pass per file, and the interactions that produce contradictions get a pass of their own.
+  explanation: Các vấn đề cục bộ nhận được sự cho phép tập trung cho mỗi tệp và các tương tác tạo ra mâu thuẫn sẽ được cho phép riêng.
   why_not:
-    A: Attention dilutes across 40 files regardless of tier, and the criteria are already known to work at smaller scale.
-    B: Diff size is a poor proxy for risk, and the approach abandons coverage rather than restoring it.
-    C: A second read of the same oversized input reproduces the same middle-of-the-set gap.
+    A: Sự chú ý tập trung vào 40 tệp bất kể cấp nào và các tiêu chí đã được biết là hoạt động ở quy mô nhỏ hơn.
+    B: Kích thước khác biệt là một đại diện kém cho rủi ro và cách tiếp cận này sẽ loại bỏ phạm vi bảo hiểm thay vì khôi phục nó.
+    C: Lần đọc thứ hai của cùng một đầu vào quá khổ sẽ tạo ra cùng một khoảng cách ở giữa.
 - id: lufeloga-037
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
-  stem: Which of these does not describe how the agentic loop operates?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Điều nào trong số này không mô tả cách hoạt động của vòng lặp tác nhân?
   options:
-  - It continues on `tool_use` and terminates when `end_turn` is returned.
-  - Tool results are appended to the history sent with the next request.
-  - The program reads the assistant's text to judge whether work is done.
-  - The model decides at each step whether to call a tool or to answer.
+  - Nó tiếp tục trên `tool_use` và chấm dứt khi `end_turn` được trả về.
+  - Kết quả của công cụ được thêm vào lịch sử được gửi cùng với yêu cầu tiếp theo.
+  - Chương trình đọc văn bản của trợ lý để đánh giá xem công việc đã hoàn thành chưa.
+  - Mô hình quyết định ở mỗi bước nên gọi một công cụ hay trả lời.
   correct:
   - C
-  explanation: Reading natural language to infer completion is the named anti-pattern; the signal is structural, not textual.
+  explanation: Đọc ngôn ngữ tự nhiên để suy ra sự hoàn thành được gọi là phản mẫu; tín hiệu có tính cấu trúc, không phải văn bản.
   why_not:
-    A: This is the loop's control flow exactly as specified.
-    B: Appending results is what lets the model reason about what it has already learned.
-    D: Model-driven decision making at each step is what separates an agentic loop from a fixed sequence.
+    A: Đây là luồng điều khiển của vòng lặp chính xác như đã chỉ định.
+    B: Việc bổ sung các kết quả cho phép mô hình suy luận về những gì nó đã học được.
+    D: Việc ra quyết định dựa trên mô hình ở mỗi bước là điểm phân biệt vòng lặp tác nhân với một chuỗi cố định.
 - id: lufeloga-038
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
-  stem: Policy states that deletions above a threshold must never execute without a recorded approval. Deletions can be requested at any point in a session, and the current prompt-based rule is followed in the large majority of cases. Which mechanism enforces this?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Chính sách nêu rõ rằng việc xóa vượt quá ngưỡng không bao giờ được thực hiện nếu không có sự chấp thuận được ghi lại. Việc xóa có thể được yêu cầu tại bất kỳ thời điểm nào trong phiên và quy tắc dựa trên lời nhắc hiện tại được tuân theo trong phần lớn các trường hợp. Cơ chế nào thực thi điều này?
   options:
-  - A `PreToolUse` hook that blocks the call and routes it to approval.
-  - A `PostToolUse` hook that records the approval once deletion completes.
-  - '`tool_choice` forcing the approval tool on the turn after the request.'
-  - A system prompt rule stating the threshold, plus two worked examples.
+  - Một hook `PreToolUse` chặn cuộc gọi và định tuyến cuộc gọi đó để phê duyệt.
+  - Móc `PostToolUse` ghi lại phê duyệt sau khi quá trình xóa hoàn tất.
+  - '`tool_choice` buộc công cụ phê duyệt phải bật sau khi có yêu cầu.'
+  - Quy tắc nhắc của hệ thống nêu rõ ngưỡng, cùng với hai ví dụ đã hoạt động.
   correct:
   - A
-  explanation: Intercepting before execution is the only point at which the deletion can still be prevented rather than merely noted.
+  explanation: Chặn trước khi thực hiện là điểm duy nhất mà việc xóa vẫn có thể được ngăn chặn thay vì chỉ được ghi chú.
   why_not:
-    B: A post-execution hook produces an audit trail of deletions that already happened, which is not what never-without-approval means.
-    C: Forcing a tool shapes what the model calls next; it does not stop a call the model has already decided to make.
-    D: Examples raise compliance and leave a residual failure rate, which a policy written as never does not tolerate.
+    B: Một hook sau thực thi tạo ra một dấu vết kiểm tra các thao tác xóa đã xảy ra, đây không phải là nghĩa của việc không bao giờ được phê duyệt.
+    C: Buộc một công cụ định hình những gì mô hình gọi tiếp theo; nó không dừng cuộc gọi mà mô hình đã quyết định thực hiện.
+    D: Các ví dụ nâng cao sự tuân thủ và để lại tỷ lệ thất bại còn sót lại, điều mà chính sách được viết là không bao giờ chấp nhận được.
 - id: lufeloga-039
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
-  stem: 'Which two statements are correct about subagent configuration?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: 'Hai phát biểu nào đúng về cấu hình tác nhân phụ?
 
 
-    Select two'
+    Chọn hai'
   options:
-  - The `allowedTools` list restricts which tools the subagent may call.
-  - A subagent inherits the coordinator's conversation history automatically.
-  - A subagent's `systemPrompt` is inherited unless it is explicitly set.
-  - A coordinator can spawn subagents only if `Task` is among its tools.
+  - Danh sách `allowedTools` hạn chế những công cụ mà đại lý phụ có thể gọi.
+  - Tác nhân phụ sẽ tự động kế thừa lịch sử hội thoại của điều phối viên.
+  - '`systemPrompt` của tác nhân phụ được kế thừa trừ khi nó được đặt rõ ràng.'
+  - Điều phối viên chỉ có thể sinh ra các tác nhân phụ nếu `Task` nằm trong số các công cụ của nó.
   correct:
   - A
   - D
-  explanation: Tool restriction per subagent is what keeps each one inside its specialization. Without `Task` the coordinator can reason about delegating and never actually delegate.
+  explanation: Hạn chế về công cụ cho mỗi tác nhân phụ là điều giúp giữ cho mỗi tác nhân nằm trong chuyên môn của nó. Nếu không có `Task`, điều phối viên có thể suy luận về việc ủy ​​quyền và không bao giờ thực sự ủy quyền.
   why_not:
-    B: Subagent context is isolated, which is why anything it must know has to be written into its prompt.
-    C: Each subagent definition carries its own system prompt; there is no inheritance to fall back on.
+    B: Ngữ cảnh của tác nhân phụ bị cô lập, đó là lý do tại sao mọi điều nó cần biết đều phải được ghi vào dấu nhắc của nó.
+    C: Mỗi định nghĩa tác nhân phụ mang dấu nhắc hệ thống riêng của nó; không có di sản nào để dựa vào.
 - id: lufeloga-040
-  scenario: Developer Productivity with Claude
-  domain: Agentic Architecture & Orchestration
-  stem: You want to compare two refactoring approaches that both start from the same completed codebase analysis, and you expect to revisit both branches later. What fits?
+  scenario: Năng suất của nhà phát triển với Claude
+  domain: Kiến trúc và điều phối tác nhân
+  stem: Bạn muốn so sánh hai phương pháp tái cấu trúc mà cả hai đều bắt đầu từ cùng một phân tích cơ sở mã hoàn chỉnh và bạn muốn xem lại cả hai nhánh sau. Điều gì phù hợp?
   options:
-  - Fork the session so each approach branches from the shared baseline.
-  - Resume the analysis session twice in succession by its session name.
-  - Start two fresh sessions, injecting the analysis summary into each.
-  - Continue the most recent session once the first approach is finished.
+  - Phân nhánh phiên để mỗi cách tiếp cận phân nhánh từ đường cơ sở chung.
+  - Tiếp tục phiên phân tích hai lần liên tiếp bằng tên phiên của nó.
+  - Bắt đầu hai phiên mới, đưa bản tóm tắt phân tích vào mỗi phiên.
+  - Tiếp tục phiên gần đây nhất sau khi phương pháp đầu tiên kết thúc.
   correct:
   - A
-  explanation: Forking gives two independent branches that share the analysis without either overwriting the other.
+  explanation: Forking cung cấp hai nhánh độc lập chia sẻ phân tích mà không ghi đè lên nhánh kia.
   why_not:
-    B: Resuming the same session twice extends one line of work; the second run inherits whatever the first one did.
-    C: Fresh sessions with an injected summary do isolate the branches, at the cost of re-deriving context the baseline already holds in full.
-    D: Continuing serializes the comparison and lets the first approach's context shape the second.
+    B: Tiếp tục cùng một phiên hai lần sẽ mở rộng một dòng công việc; lần chạy thứ hai kế thừa bất cứ điều gì lần chạy đầu tiên đã làm.
+    C: Các phiên làm việc mới với bản tóm tắt được chèn vào sẽ tách biệt các nhánh, nhưng phải trả giá bằng việc lấy lại bối cảnh mà đường cơ sở đã có đầy đủ.
+    D: Tiếp tục tuần tự hóa việc so sánh và để bối cảnh của cách tiếp cận đầu tiên định hình bối cảnh thứ hai.
 - id: lufeloga-041
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
-  stem: A nightly job must run the assistant without any interaction and emit machine-readable findings that a later step posts automatically as inline comments. Which invocation is correct?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Công việc hàng đêm phải chạy trợ lý mà không có bất kỳ tương tác nào và đưa ra những phát hiện mà máy có thể đọc được mà bước sau sẽ tự động đăng dưới dạng nhận xét nội tuyến. Lời kêu gọi nào đúng?
   options:
-  - Set `CLAUDE_HEADLESS=1` and parse the job's standard output.
-  - Run with `--batch` and read the aggregated results file it writes.
-  - Run with `-p`, `--output-format json`, and `--json-schema`.
-  - Run interactively in the container and capture the terminal output.
+  - Đặt `CLAUDE_HEADLESS=1` và phân tích đầu ra tiêu chuẩn của công việc.
+  - Chạy với `--batch` và đọc tệp kết quả tổng hợp mà nó ghi.
+  - Chạy với `-p`, `--output-format json` và `--json-schema`.
+  - Chạy tương tác trong vùng chứa và nắm bắt đầu ra của thiết bị đầu cuối.
   correct:
   - C
-  explanation: Non-interactive mode prevents the hang, and the two output flags together produce findings a later step can post without parsing prose.
+  explanation: Chế độ không tương tác sẽ ngăn chặn tình trạng treo và hai cờ đầu ra cùng nhau tạo ra các kết quả mà bước sau có thể đăng mà không cần phân tích văn xuôi.
   why_not:
-    A: There is no such environment variable, and parsing free-form output is what structured output exists to replace.
-    B: There is no `--batch` flag on the CLI; batching is a property of the API, not of a Claude Code invocation.
-    D: Running interactively in CI is what hangs the job waiting for input that never arrives.
+    A: Không có biến môi trường như vậy và phân tích cú pháp đầu ra dạng tự do là đầu ra có cấu trúc tồn tại để thay thế.
+    B: Không có cờ `--batch` trên CLI; trộn là một thuộc tính của API, không phải của lệnh gọi Mã Claude.
+    D: Chạy tương tác trong CI là nguyên nhân khiến công việc chờ đợi đầu vào không bao giờ đến.
 - id: lufeloga-042
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
-  stem: The pipeline reviews several pull requests within one run, and reviewers notice comments on one pull request that reference code belonging to another. Each review on its own is accurate. What should the pipeline do?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Quy trình xem xét một số yêu cầu kéo trong một lần chạy và người đánh giá nhận thấy nhận xét về một yêu cầu kéo mà mã tham chiếu thuộc về một yêu cầu kéo khác. Mỗi đánh giá riêng của mình là chính xác. Đường ống phải làm gì?
   options:
-  - Clear the context between pull requests inside the same session.
-  - Run each pull request in a session isolated from the others.
-  - Reduce how many pull requests are handled in a single run.
-  - Instruct the agent to consider only the current diff each time.
+  - Xóa bối cảnh giữa các yêu cầu kéo trong cùng một phiên.
+  - Chạy từng yêu cầu kéo trong một phiên tách biệt với các phiên khác.
+  - Giảm số lượng yêu cầu kéo được xử lý trong một lần chạy.
+  - Hướng dẫn nhân viên chỉ xem xét sự khác biệt hiện tại mỗi lần.
   correct:
   - B
-  explanation: Separate sessions make cross-contamination structurally impossible rather than something the pipeline has to remember to prevent.
+  explanation: Các phiên riêng biệt khiến cho việc lây nhiễm chéo về mặt cấu trúc là không thể xảy ra thay vì điều mà đường ống phải nhớ để ngăn chặn.
   why_not:
-    A: Clearing inside one session depends on the clearing being complete every time, which is a weaker guarantee than never sharing the context at all.
-    C: Fewer pull requests per run reduces how often the bleed happens without removing the cause.
-    D: An instruction asks the model not to use context that is still sitting in front of it.
+    A: Việc xóa trong một phiên phụ thuộc vào việc việc xóa luôn được hoàn thành, đây là sự đảm bảo yếu hơn so với việc không bao giờ chia sẻ bối cảnh.
+    C: Ít yêu cầu kéo hơn mỗi lần chạy sẽ làm giảm tần suất xảy ra hiện tượng chảy máu mà không loại bỏ được nguyên nhân.
+    D: Một hướng dẫn yêu cầu mô hình không sử dụng ngữ cảnh vẫn ở phía trước nó.
 - id: lufeloga-043
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
-  stem: When the review re-runs after new commits, it posts duplicate comments on issues that were already raised and discussed in the thread. The findings themselves are accurate. What should change?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Khi quá trình đánh giá chạy lại sau các lần xác nhận mới, nó sẽ đăng các nhận xét trùng lặp về các vấn đề đã được nêu ra và thảo luận trong chuỗi. Bản thân những phát hiện này là chính xác. Nên thay đổi điều gì?
   options:
-  - Supply the prior findings and ask for new or unaddressed issues only.
-  - Review only the diff introduced by the most recent commit each time.
-  - Deduplicate the comments after they have been posted to the thread.
-  - Run the review a single time, when the pull request is first opened.
+  - Cung cấp những phát hiện trước đó và chỉ yêu cầu những vấn đề mới hoặc chưa được giải quyết.
+  - Chỉ xem lại sự khác biệt được đưa ra bởi cam kết gần đây nhất mỗi lần.
+  - Loại bỏ các nhận xét trùng lặp sau khi chúng được đăng lên chủ đề.
+  - Chạy đánh giá một lần khi yêu cầu kéo được mở lần đầu tiên.
   correct:
   - A
-  explanation: The agent repeats itself because each run starts blind; giving it the prior findings is what lets it tell new from already-said.
+  explanation: Tác nhân lặp lại chính nó vì mỗi lần chạy đều bắt đầu mù; cung cấp cho nó những phát hiện trước đó là điều cho phép nó kể những điều mới từ những điều đã nói.
   why_not:
-    B: Restricting to the latest diff hides issues that earlier commits introduced and later commits never touched.
-    C: Post-hoc deduplication cleans the thread after the noise has already reached the developers.
-    D: Reviewing once abandons the point of re-running, which is to catch what the new commits introduce.
+    B: Việc hạn chế sự khác biệt mới nhất ẩn giấu các vấn đề mà các cam kết trước đó đã đưa ra và các cam kết sau này chưa bao giờ được chạm tới.
+    C: Tính năng loại bỏ trùng lặp hậu kỳ sẽ làm sạch luồng sau khi tiếng ồn đã đến tai các nhà phát triển.
+    D: Việc xem xét một lần sẽ từ bỏ mục đích chạy lại, tức là để nắm bắt những gì mà các cam kết mới đưa ra.
 - id: lufeloga-044
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
-  stem: Generated tests frequently duplicate scenarios the existing suite already covers. The duplicated tests are themselves correct and they pass. What addresses this?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Các thử nghiệm được tạo thường xuyên trùng lặp các kịch bản mà bộ hiện có đã bao gồm. Bản thân các bài kiểm tra trùng lặp đều chính xác và vượt qua. Điều gì giải quyết vấn đề này?
   options:
-  - Ask for a smaller number of generated tests on each run.
-  - Filter out duplicates after the generation step completes.
-  - Generate tests only for files that currently have no coverage.
-  - Provide the existing test files in context during generation.
+  - Yêu cầu số lượng thử nghiệm được tạo nhỏ hơn trên mỗi lần chạy.
+  - Lọc các bản sao sau khi bước tạo hoàn tất.
+  - Chỉ tạo thử nghiệm cho các tệp hiện không có phạm vi phủ sóng.
+  - Cung cấp các tệp thử nghiệm hiện có trong ngữ cảnh trong quá trình tạo.
   correct:
   - D
-  explanation: Once the agent can see what the suite already asserts, it stops proposing it.
+  explanation: Khi tác nhân có thể thấy những gì bộ phần mềm đã xác nhận, nó sẽ ngừng đề xuất nó.
   why_not:
-    A: Fewer tests means proportionally fewer duplicates and proportionally fewer new ones too.
-    B: Filtering afterwards spends the generation on work that is discarded and needs a reliable equivalence check.
-    C: 'File-level coverage is too coarse: a covered file can still have uncovered branches, which is where the useful tests are.'
+    A: Ít thử nghiệm hơn có nghĩa là ít trùng lặp hơn và cũng ít thử nghiệm mới hơn.
+    B: Việc lọc sau đó dành thời gian cho công việc bị loại bỏ và cần kiểm tra tính tương đương đáng tin cậy.
+    C: 'Phạm vi cấp độ tệp quá thô: một tệp bị che vẫn có thể có các nhánh chưa được phát hiện, đây là nơi thực hiện các thử nghiệm hữu ích.'
 - id: lufeloga-045
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
-  stem: 'The tests the CI job generates are low value: trivial assertions, the wrong fixtures, and coverage of paths nobody cares about. The job invocation and output handling are both correct. What is the most effective change?'
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: 'Các bài kiểm tra mà công việc CI tạo ra có giá trị thấp: các xác nhận tầm thường, đồ đạc sai và phạm vi bao phủ của các đường dẫn không ai quan tâm. Lệnh gọi công việc và xử lý đầu ra đều chính xác. Sự thay đổi hiệu quả nhất là gì?'
   options:
-  - Document the standards, what makes a test valuable, and the fixtures.
-  - Add few-shot examples of well-written tests to the prompt used in CI.
-  - Raise the model tier the continuous integration job runs against.
-  - Have a second instance review the generated tests before they land.
+  - Ghi lại các tiêu chuẩn, điều gì làm cho bài kiểm tra có giá trị và các nội dung cố định.
+  - Thêm một vài ví dụ ngắn gọn về các bài kiểm tra được viết tốt vào lời nhắc được sử dụng trong CI.
+  - Nâng cấp mô hình mà công việc tích hợp liên tục thực hiện.
+  - Yêu cầu phiên bản thứ hai xem lại các bài kiểm tra được tạo trước khi chúng hạ cánh.
   correct:
   - A
-  explanation: All three symptoms are missing project knowledge, and the always-loaded project file is where CI-invoked runs pick that knowledge up.
+  explanation: Tất cả ba triệu chứng đều thiếu kiến ​​thức dự án và tệp dự án luôn được tải là nơi các lệnh chạy được gọi CI thu thập kiến ​​thức đó.
   why_not:
-    B: Examples are strong for format and for ambiguous judgment calls, but they cannot tell the agent which fixtures this repository has.
-    C: A stronger model still cannot know which paths this team considers worth covering.
-    D: Review catches bad tests after they are written rather than causing better ones to be written.
+    B: Các ví dụ rất mạnh về định dạng và cho các lệnh gọi phán đoán không rõ ràng, nhưng chúng không thể cho tác nhân biết kho lưu trữ này có những nội dung cố định nào.
+    C: Một mô hình mạnh hơn vẫn không thể biết được con đường nào mà nhóm này cho là đáng thực hiện.
+    D: Đánh giá sẽ phát hiện những bài kiểm tra tồi sau khi chúng được viết thay vì tạo ra những bài kiểm tra tốt hơn.
 - id: lufeloga-046
-  scenario: Claude Code for Continuous Integration
-  domain: Claude Code Configuration & Workflows
-  stem: A module has a suite of assertions that already define its expected behavior, including its edge cases, and the implementation is now being written against them. Which refinement technique fits?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Claude Cấu hình mã và quy trình làm việc
+  stem: Một mô-đun có một bộ các xác nhận đã xác định hành vi dự kiến ​​của nó, bao gồm cả các trường hợp đặc biệt của nó và việc triển khai hiện đang được viết dựa trên chúng. Kỹ thuật sàng lọc nào phù hợp?
   options:
-  - Iterate by sharing the failing tests until the suite passes.
-  - Provide two or three input and output examples to work from.
-  - Have the agent interview the team about the module's design.
-  - Enter plan mode before any implementation code is written.
+  - Lặp lại bằng cách chia sẻ các bài kiểm tra thất bại cho đến khi bộ phần mềm vượt qua.
+  - Cung cấp hai hoặc ba ví dụ đầu vào và đầu ra để làm việc.
+  - Yêu cầu đại diện phỏng vấn nhóm về thiết kế của mô-đun.
+  - Vào chế độ kế hoạch trước khi viết bất kỳ mã triển khai nào.
   correct:
   - A
-  explanation: The suite already encodes the specification, so each failure is a precise, checkable instruction for the next iteration.
+  explanation: Bộ này đã mã hóa thông số kỹ thuật nên mỗi lỗi là một hướng dẫn chính xác, có thể kiểm tra được cho lần lặp tiếp theo.
   why_not:
-    B: Examples communicate a transformation when no executable specification exists; here one already does, in more detail.
-    C: An interview surfaces requirements nobody has stated, and the edge cases are stated already.
-    D: Plan mode weighs approaches, and the approach here is to satisfy an existing suite.
+    B: Các ví dụ truyền đạt một sự chuyển đổi khi không có đặc tả thực thi nào tồn tại; ở đây người ta đã làm rồi, chi tiết hơn.
+    C: Một cuộc phỏng vấn đưa ra những yêu cầu chưa ai nêu ra và các trường hợp khó khăn đã được nêu rõ.
+    D: Chế độ lập kế hoạch cân nhắc các phương pháp tiếp cận và cách tiếp cận ở đây là đáp ứng một bộ hiện có.
 - id: lufeloga-047
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
-  stem: The pipeline runs two workloads. A pre-merge check blocks the merge and requires the agent to call repository tools while it reasons. A weekly audit of the whole repository is read on Monday mornings and is submitted the preceding Friday. How should each be run?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Quy trình chạy hai khối lượng công việc. Kiểm tra trước khi hợp nhất sẽ chặn việc hợp nhất và yêu cầu tác nhân gọi các công cụ kho lưu trữ khi có lý do. Việc kiểm tra toàn bộ kho lưu trữ hàng tuần được đọc vào các buổi sáng thứ Hai và được nộp vào thứ Sáu trước đó. Mỗi cái nên được chạy như thế nào?
   options:
-  - Both with the batch API, since both are bounded and repeatable jobs.
-  - Both synchronously, because batch carries no guaranteed latency floor.
-  - Pre-merge with batch at pull request open, and the audit synchronously.
-  - Pre-merge synchronously, and the weekly audit with the batch API.
+  - Cả hai đều có lô API, vì cả hai đều là các công việc bị giới hạn và có thể lặp lại.
+  - Cả hai đều đồng bộ, vì lô không có độ trễ được đảm bảo.
+  - Hợp nhất trước với lô khi yêu cầu kéo mở và kiểm tra đồng bộ.
+  - Hợp nhất trước một cách đồng bộ và kiểm tra hàng tuần với lô API.
   correct:
   - D
-  explanation: The blocking, tool-calling workload goes synchronous; the latency-tolerant one takes the savings.
+  explanation: Khối lượng công việc chặn, gọi công cụ diễn ra đồng bộ; người chịu được độ trễ sẽ tiết kiệm được.
   why_not:
-    A: 'The pre-merge check fails two batch preconditions at once: it blocks a person, and it needs tool calls inside a single request.'
-    B: Running the weekly audit synchronously is correct but pays full price for a job with three days of slack.
-    C: This is the correct reasoning applied to the wrong workload, and the batch limitation on mid-request tool calls makes the pre-merge check unrunnable.
+    A: 'Kiểm tra trước khi hợp nhất không thực hiện được hai điều kiện tiên quyết hàng loạt cùng một lúc: nó chặn một người và cần gọi công cụ trong một yêu cầu duy nhất.'
+    B: Chạy kiểm tra hàng tuần một cách đồng bộ là đúng nhưng phải trả giá đầy đủ cho công việc chỉ sau ba ngày chậm trễ.
+    C: Đây là lý do chính xác được áp dụng cho khối lượng công việc sai và giới hạn hàng loạt đối với lệnh gọi công cụ giữa yêu cầu khiến quá trình kiểm tra trước khi hợp nhất không thể thực hiện được.
 - id: lufeloga-048
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
-  stem: The team wants to catch subtle defects in code the same pipeline generated earlier in the run. Which approach is least effective?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Nhóm muốn phát hiện các lỗi nhỏ trong mã mà cùng một quy trình được tạo ra trước đó trong quá trình chạy. Cách tiếp cận nào kém hiệu quả nhất?
   options:
-  - Reviewing in a separate instance that lacks the generation context.
-  - Having the generating session review its own output while thinking.
-  - Splitting the review into per-file passes plus a cross-file pass.
-  - Having the review self-report confidence per finding for triage.
+  - Xem xét trong một trường hợp riêng biệt thiếu bối cảnh tạo.
+  - Yêu cầu phiên tạo xem xét kết quả đầu ra của chính nó trong khi suy nghĩ.
+  - Chia bài đánh giá thành các lượt chuyển cho mỗi tệp cộng với lượt chuyển qua nhiều tệp.
+  - Có đánh giá tự báo cáo độ tin cậy cho mỗi phát hiện để phân loại.
   correct:
   - B
-  explanation: The session that produced the code carries the reasoning that made it look right, and more deliberation inside that same context does not dislodge it.
+  explanation: Phiên tạo ra mã mang theo lý do khiến mã có vẻ đúng và việc cân nhắc nhiều hơn trong cùng bối cảnh đó cũng không loại bỏ được mã đó.
   why_not:
-    A: An instance without the generator's reasoning has no commitment to the decisions it is inspecting.
-    C: Splitting the passes addresses attention dilution, which is a different failure and a real one.
-    D: Per-finding confidence does not catch defects by itself, but it routes maintainer attention usefully.
+    A: Một phiên bản không có lý do của trình tạo sẽ không có cam kết đối với các quyết định mà nó đang kiểm tra.
+    C: Việc chia các đường chuyền làm giảm sự chú ý, đây là một thất bại khác và là một thất bại thực sự.
+    D: Sự tự tin trong mỗi lần phát hiện không tự phát hiện được các khiếm khuyết nhưng nó thu hút sự chú ý của người bảo trì một cách hữu ích.
 - id: lufeloga-049
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
-  stem: The review reports 14 findings per pull request and developers act on 4. The noise is concentrated in style-adjacent observations about patterns that are established conventions in this repository. A developer proposes adding "only report high-confidence issues" to the prompt. What is the most effective change?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Quá trình đánh giá báo cáo 14 kết quả cho mỗi yêu cầu kéo và các nhà phát triển hành động dựa trên 4. Sự ồn ào tập trung vào các quan sát liền kề về phong cách về các mẫu được thiết lập theo quy ước trong kho lưu trữ này. Một nhà phát triển đề xuất thêm "chỉ báo cáo các vấn đề có độ tin cậy cao" vào lời nhắc. Sự thay đổi hiệu quả nhất là gì?
   options:
-  - Add the proposed instruction, since it directly targets over-reporting.
-  - Have the agent critique its findings and drop the ones it cannot justify.
-  - Name explicitly which issue classes to report and which ones to skip.
-  - Attach a confidence score to each finding and suppress the low ones.
+  - Thêm hướng dẫn được đề xuất vì hướng dẫn này trực tiếp nhắm tới việc báo cáo quá mức.
+  - Yêu cầu người đại diện phê bình những phát hiện của mình và loại bỏ những phát hiện mà họ không thể biện minh.
+  - Đặt tên rõ ràng những lớp vấn đề nào cần báo cáo và những lớp nào cần bỏ qua.
+  - Đính kèm điểm tin cậy cho mỗi phát hiện và loại bỏ những điểm thấp.
   correct:
   - C
-  explanation: The noise falls in one identifiable category, and a criterion that names it removes the category without touching the findings developers act on.
+  explanation: Tiếng ồn rơi vào một danh mục có thể xác định được và tiêu chí đặt tên cho nó sẽ loại bỏ danh mục đó mà không ảnh hưởng đến kết quả mà các nhà phát triển hành động.
   why_not:
-    A: 'Confidence is not the problem: the agent is highly confident about style observations that this team simply does not want.'
-    B: Self-critique helps where the gaps vary unpredictably; here the unwanted class is stable and nameable, so it can just be excluded.
-    D: A numeric threshold is the same confidence filter in numeric clothing, and it drops accurate findings alongside unwanted ones.
+    A: 'Sự tự tin không phải là vấn đề: người đại diện rất tự tin về những quan sát về phong cách mà đội này đơn giản là không muốn.'
+    B: Việc tự phê bình sẽ giúp ích khi những khoảng trống thay đổi không thể đoán trước được; ở đây lớp không mong muốn ổn định và có thể đặt tên được, vì vậy nó có thể được loại trừ.
+    D: Ngưỡng số là bộ lọc độ tin cậy tương tự trong quần áo số và nó loại bỏ những kết quả chính xác cùng với những kết quả không mong muốn.
 - id: lufeloga-050
-  scenario: Claude Code for Continuous Integration
-  domain: Prompt Engineering & Structured Output
-  stem: 'The continuous integration job must decide automatically whether to block a merge. Which two approaches produce output the pipeline can rely on?
+  scenario: Mã Claude để tích hợp liên tục
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: 'Công việc tích hợp liên tục phải tự động quyết định xem có nên chặn việc hợp nhất hay không. Hai phương pháp tiếp cận nào tạo ra đầu ra mà quy trình có thể dựa vào?
 
 
-    Select two'
+    Chọn hai'
   options:
-  - Ask for JSON in the prompt and parse the model's text output.
-  - Have the agent write prose and search it for a verdict keyword.
-  - Define a tool whose input is the verdict schema and read `tool_use`.
-  - Run headless with `--output-format json` and a declared verdict schema.
+  - Yêu cầu JSON trong lời nhắc và phân tích đầu ra văn bản của mô hình.
+  - Yêu cầu người đại diện viết văn xuôi và tìm kiếm từ khóa phán quyết.
+  - Xác định một công cụ có đầu vào là lược đồ kết quả và đọc `tool_use`.
+  - Chạy không đầu với `--output-format json` và lược đồ phán quyết đã khai báo.
   correct:
   - C
   - D
-  explanation: A schema attached to a tool makes the response structurally conformant instead of hopefully conformant. The CLI flags enforce the same guarantee at the invocation level, which is where a pipeline consumes it.
+  explanation: Một lược đồ được gắn vào một công cụ sẽ làm cho phản hồi phù hợp về mặt cấu trúc thay vì hy vọng là phù hợp. Cờ CLI thực thi cùng một bảo đảm ở cấp độ gọi, đây là nơi một đường dẫn sử dụng nó.
   why_not:
-    A: Asking for JSON in prose produces JSON most of the time, and a pipeline that blocks merges cannot run on most of the time.
-    B: 'Keyword search over prose is the least reliable option here: a single hedged sentence flips the verdict.'
+    A: Yêu cầu JSON trong văn xuôi hầu hết sẽ tạo ra JSON và một đường dẫn chặn sự hợp nhất không thể chạy trong hầu hết thời gian.
+    B: 'Tìm kiếm từ khóa qua văn xuôi là lựa chọn kém tin cậy nhất ở đây: một câu được phòng ngừa sẽ lật ngược phán quyết.'
 - id: lufeloga-051
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: The pipeline uses tool use with a strict JSON schema, and the team confirms that schema violations and JSON syntax errors no longer occur. Operations reports that 8% of records carry the purchase order number in the invoice number field, and 5% have line items that do not sum to the declared total. What is the most likely cause?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Quy trình sử dụng công cụ sử dụng lược đồ JSON nghiêm ngặt và nhóm xác nhận rằng các vi phạm lược đồ và lỗi cú pháp JSON không còn xảy ra nữa. Hoạt động báo cáo rằng 8% hồ sơ mang số đơn đặt hàng trong trường số hóa đơn và 5% có các mục hàng không tổng hợp với tổng số đã khai báo. Nguyên nhân có thể xảy ra nhất là gì?
   options:
-  - Field descriptions do not distinguish the two identifier fields clearly.
-  - The values are semantically wrong, which a schema has no way to detect.
-  - Source layouts vary, so few-shot examples are needed for consistency.
-  - The model is fabricating values for fields the documents do not contain.
+  - Mô tả trường không phân biệt rõ ràng hai trường định danh.
+  - Các giá trị sai về mặt ngữ nghĩa mà lược đồ không có cách nào phát hiện được.
+  - Bố cục nguồn khác nhau nên cần có ít ví dụ để đảm bảo tính nhất quán.
+  - Mô hình đang tạo ra các giá trị cho các trường mà tài liệu không chứa.
   correct:
   - B
-  explanation: A schema constrains shape and type. Both symptoms are well-formed values that happen to be wrong, which is exactly the gap schema enforcement leaves open.
+  explanation: Một lược đồ hạn chế hình dạng và kiểu. Cả hai triệu chứng đều là các giá trị được định dạng đúng nhưng có thể xảy ra sai, đó chính xác là việc thực thi lược đồ khoảng cách để ngỏ.
   why_not:
-    A: Sharper descriptions would help the misplaced identifier, and they say nothing about arithmetic that does not add up.
-    C: Layout variation produces inconsistent extraction, not values landing confidently in the wrong field.
-    D: Fabrication fills fields that have no source; here the source has both values and they are being placed and summed incorrectly.
+    A: Các mô tả sắc nét hơn sẽ giúp ích cho mã định danh bị đặt sai vị trí và chúng không nói gì về số học không cộng lại.
+    C: Biến thể bố cục tạo ra sự trích xuất không nhất quán, không có giá trị đáng tin cậy rơi vào trường sai.
+    D: Chế tạo điền vào các trường không có nguồn; ở đây nguồn có cả hai giá trị và chúng được đặt và tính tổng không chính xác.
 - id: lufeloga-052
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: A contract schema includes `governing_law`, `renewal_term`, and `liability_cap`, and 30% of contracts genuinely omit at least one of the three. Which approach is least appropriate?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Lược đồ hợp đồng bao gồm `governing_law`, `renewal_term` và `liability_cap` và 30% hợp đồng thực sự bỏ qua ít nhất một trong ba. Cách tiếp cận nào ít phù hợp nhất?
   options:
-  - Keeping all three required so every record arrives downstream complete.
-  - Declaring them nullable and instructing a null when the clause is absent.
-  - Adding an "unclear" value for clauses present but ambiguously worded.
-  - Flagging records that contain nulls so a reviewer confirms the omission.
+  - Giữ cả ba yêu cầu này để mọi bản ghi đều được hoàn tất.
+  - Khai báo chúng là null và hướng dẫn null khi mệnh đề vắng mặt.
+  - Thêm giá trị "không rõ ràng" cho các mệnh đề có mặt nhưng được diễn đạt một cách mơ hồ.
+  - Gắn cờ các bản ghi chứa giá trị rỗng để người đánh giá xác nhận sự thiếu sót.
   correct:
   - A
-  explanation: A required field the document does not contain leaves the model one way to satisfy the schema, which is to invent a value. Completeness is bought with fabrication.
+  explanation: Trường bắt buộc mà tài liệu không chứa sẽ khiến mô hình có một cách để đáp ứng lược đồ, đó là tạo ra một giá trị. Sự hoàn thiện được mua bằng sự chế tạo.
   why_not:
-    B: Nullable plus an explicit instruction gives absence a way to be recorded truthfully.
-    C: An "unclear" value separates a clause that is missing from one that is present but unreadable.
-    D: Flagging nulls routes the genuine gaps to a human rather than papering over them.
+    B: Nullable cộng với một hướng dẫn rõ ràng mang lại cho sự vắng mặt một cách được ghi lại một cách trung thực.
+    C: Một giá trị "không rõ ràng" phân tách một mệnh đề bị thiếu với một mệnh đề hiện có nhưng không thể đọc được.
+    D: Việc gắn cờ các giá trị rỗng sẽ định tuyến các khoảng trống thực sự cho con người thay vì che đậy chúng.
 - id: lufeloga-053
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: A product schema uses an enum of eight categories that covers 94% of listings. The remainder are genuinely novel products, and a separate handful of listings are worded too vaguely to categorize at all. What should the schema add?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Lược đồ sản phẩm sử dụng một enum gồm tám danh mục bao gồm 94% danh sách. Phần còn lại là những sản phẩm thực sự mới lạ và một số danh sách riêng biệt được diễn đạt quá mơ hồ để có thể phân loại. Lược đồ nên thêm gì?
   options:
-  - Forty categories in place of eight, so novel products find a match.
-  - A nullable category field that the model leaves empty when unsure.
-  - A free-text category with a mapping table maintained downstream.
-  - An "other" value with a detail field, plus an "unclear" value.
+  - Bốn mươi danh mục thay cho tám danh mục, để các sản phẩm mới lạ có thể tìm thấy sự phù hợp.
+  - Trường danh mục có thể rỗng mà mô hình để trống khi không chắc chắn.
+  - Một thể loại văn bản tự do có bảng ánh xạ được duy trì ở phía dưới.
+  - Giá trị "khác" có trường chi tiết, cộng với giá trị "không rõ ràng".
   correct:
   - D
-  explanation: The escape hatch carries its own detail, and ambiguity gets a value of its own rather than sharing one with novelty.
+  explanation: Cửa thoát hiểm mang những chi tiết riêng và sự mơ hồ có giá trị riêng thay vì chia sẻ giá trị mới lạ.
   why_not:
-    A: Enumerating forty categories chases a long tail that is novel by definition, and the next unfamiliar product still has no home.
-    B: 'A single null collapses two different situations: a product that is new and one that is unreadable.'
-    C: Free text abandons the enum's guarantee and moves the categorization problem downstream unchanged.
+    A: Việc liệt kê bốn mươi danh mục theo đuổi một cái đuôi dài mới lạ theo định nghĩa, và sản phẩm xa lạ tiếp theo vẫn chưa có nhà.
+    B: 'Một giá trị rỗng sẽ thu gọn hai tình huống khác nhau: một sản phẩm mới và một sản phẩm không thể đọc được.'
+    C: Văn bản tự do từ bỏ sự đảm bảo của enum và chuyển vấn đề phân loại xuống phía dưới không thay đổi.
 - id: lufeloga-054
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: Three document types arrive through the same pipeline, each with its own extraction tool and schema. The type is not known until the document has been read, and every document must produce a structured record. Which `tool_choice` setting fits?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Ba loại tài liệu đến qua cùng một đường dẫn, mỗi loại có công cụ trích xuất và lược đồ riêng. Loại này không được xác định cho đến khi tài liệu được đọc và mọi tài liệu phải tạo ra một bản ghi có cấu trúc. Cài đặt `tool_choice` nào phù hợp?
   options:
-  - '`auto`, so the model can decide whether extraction is needed at all.'
-  - Forced selection on the tool for the most common document type.
-  - '`any`, so a tool must be called and the model picks the schema.'
-  - No tool at all, deciding the schema in code before making the call.
+  - '`auto`, do đó mô hình có thể quyết định xem có cần trích xuất hay không.'
+  - Lựa chọn bắt buộc trên công cụ cho loại tài liệu phổ biến nhất.
+  - '`any`, do đó, một công cụ phải được gọi và mô hình sẽ chọn lược đồ.'
+  - Không có công cụ nào cả, quyết định lược đồ trong mã trước khi thực hiện cuộc gọi.
   correct:
   - C
-  explanation: The call is guaranteed while selection stays with the component that has actually read the document.
+  explanation: Cuộc gọi được đảm bảo trong khi lựa chọn vẫn giữ nguyên thành phần đã thực sự đọc tài liệu.
   why_not:
-    A: '`auto` permits a text answer, and a pipeline that requires a record on every document cannot accept prose.'
-    B: Forcing one type would be right if the type were known; here it misroutes every document that is not the common case.
-    D: Deciding in code requires classifying the document first, which is the step the model is being asked to perform.
+    A: '`auto` cho phép trả lời bằng văn bản và một đường dẫn yêu cầu bản ghi trên mọi tài liệu không thể chấp nhận văn xuôi.'
+    B: Buộc một loại sẽ đúng nếu loại đó được biết đến; ở đây nó định tuyến sai mọi tài liệu không phải là trường hợp phổ biến.
+    D: Việc quyết định mã yêu cầu phải phân loại tài liệu trước tiên, đây là bước mà mô hình được yêu cầu thực hiện.
 - id: lufeloga-055
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: Validation fails on two groups. In one, `effective_date` returns as `03/04/2026` where ISO 8601 is expected. In the other, `counterparty_registration` is empty because it appears only in an annex that was never part of the input. The team raises the retry limit with validation feedback attached. What will that achieve?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Xác thực không thành công trên hai nhóm. Trong một, `effective_date` trả về là `03/04/2026` trong đó ISO 8601 được mong đợi. Mặt khác, `counterparty_registration` trống vì nó chỉ xuất hiện trong phần phụ lục chưa bao giờ là một phần của đầu vào. Nhóm tăng giới hạn thử lại kèm theo phản hồi xác thực. Điều đó sẽ đạt được điều gì?
   options:
-  - It resolves both groups, since retry with feedback is the standard remedy.
-  - It fixes the dates and pushes the model to invent registration numbers.
-  - It resolves neither, since retries only address transient API failures.
-  - It fixes the registration group by forcing a closer read of the source.
+  - Nó giải quyết cả hai nhóm, vì việc thử lại có phản hồi là biện pháp khắc phục tiêu chuẩn.
+  - Nó sửa ngày tháng và thúc đẩy mô hình phát minh ra số đăng ký.
+  - Nó cũng không giải quyết được vì việc thử lại chỉ giải quyết các lỗi API nhất thời.
+  - Nó sửa nhóm đăng ký bằng cách buộc đọc nguồn kỹ hơn.
   correct:
   - B
-  explanation: A format error is correctable from the same source; a value that is not in the input can only be satisfied by making one up.
+  explanation: Lỗi định dạng có thể sửa được từ cùng một nguồn; một giá trị không có trong đầu vào chỉ có thể được thỏa mãn bằng cách tạo ra một giá trị.
   why_not:
-    A: Retry with feedback is genuinely the remedy for the date group, and applying it to the second group misreads a missing document as a formatting mistake.
-    C: Retry with validation feedback is squarely aimed at semantic and format errors, not just transport failures.
-    D: No amount of re-reading recovers a number that lives in an annex nobody supplied.
+    A: Thử lại với phản hồi thực sự là giải pháp khắc phục cho nhóm ngày và áp dụng nó cho nhóm thứ hai sẽ hiểu sai tài liệu bị thiếu là lỗi định dạng.
+    C: Việc thử lại với phản hồi xác thực hoàn toàn nhằm vào các lỗi về ngữ nghĩa và định dạng chứ không chỉ nhằm vào các lỗi truyền tải.
+    D: Đọc đi đọc lại nhiều lần cũng không tìm lại được con số nằm trong phần phụ lục không ai cung cấp.
 - id: lufeloga-056
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: Discrepancies between a document's stated total and its itemized amounts must surface before records reach the ledger. The extraction itself is schema-compliant. Which design does that?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: Sự khác biệt giữa tổng số đã nêu của tài liệu và số tiền được ghi thành từng khoản phải xuất hiện trước khi hồ sơ được ghi vào sổ cái. Bản thân việc trích xuất tuân thủ lược đồ. Thiết kế nào làm được điều đó?
   options:
-  - Extract a calculated total beside the stated one and flag any difference.
-  - Add a required boolean the model sets after checking its own arithmetic.
-  - Restrict the total field in the schema to two-decimal numeric values.
-  - Retry the extraction whenever the ledger rejects an incoming record.
+  - Trích xuất tổng số được tính bên cạnh số đã nêu và đánh dấu bất kỳ sự khác biệt nào.
+  - Thêm một boolean bắt buộc mà mô hình đặt ra sau khi kiểm tra số học của chính nó.
+  - Hạn chế trường tổng trong lược đồ ở các giá trị số có hai thập phân.
+  - Hãy thử trích xuất lại bất cứ khi nào sổ cái từ chối bản ghi đến.
   correct:
   - A
-  explanation: Capturing both numbers turns an invisible disagreement into a field comparison that code can evaluate.
+  explanation: Việc nắm bắt cả hai số sẽ biến sự bất đồng vô hình thành sự so sánh trường mà mã có thể đánh giá.
   why_not:
-    B: A self-assessed boolean asks the model to grade the arithmetic it just performed, in the same pass that produced the error.
-    C: A numeric constraint governs the format of the total, never whether it matches the items above it.
-    D: Reacting to ledger rejections is detection after the record has already left the pipeline.
+    B: Một boolean tự đánh giá yêu cầu mô hình chấm điểm số học mà nó vừa thực hiện, trong cùng một bước đã tạo ra lỗi.
+    C: Ràng buộc số chi phối định dạng của tổng, không bao giờ liệu nó có khớp với các mục ở trên nó hay không.
+    D: Phản ứng với việc từ chối sổ cái là việc phát hiện sau khi bản ghi đã rời khỏi hệ thống.
 - id: lufeloga-057
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: 'Research papers cite sources in two ways: inline in the body, or gathered in a bibliography. Extraction of the citation fields is consistent within each style but differs between them, and the schema is satisfied in both cases. What addresses this?'
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: 'Các tài liệu nghiên cứu trích dẫn nguồn theo hai cách: nội tuyến trong nội dung, hoặc tập hợp trong thư mục. Việc trích xuất các trường trích dẫn nhất quán trong từng kiểu nhưng khác nhau giữa chúng và lược đồ đều được đáp ứng trong cả hai trường hợp. Điều gì giải quyết vấn đề này?'
   options:
-  - Tighten the citation field definitions in the extraction schema.
-  - Post-process the extracted citations into one common shape.
-  - Retry extraction with validation feedback when the style differs.
-  - Give few-shot examples of correct extraction from both structures.
+  - Thắt chặt các định nghĩa trường trích dẫn trong lược đồ trích xuất.
+  - Xử lý hậu kỳ các trích dẫn được trích xuất thành một hình dạng chung.
+  - Thử trích xuất lại bằng phản hồi xác thực khi kiểu khác nhau.
+  - Đưa ra một số ví dụ về cách trích xuất chính xác từ cả hai cấu trúc.
   correct:
   - D
-  explanation: Two worked examples show what the same fields look like when the document is laid out each way, which is exactly the ambiguity in play.
+  explanation: Hai ví dụ hoạt động cho thấy các trường giống nhau trông như thế nào khi tài liệu được trình bày theo từng cách, đây chính xác là sự mơ hồ khi diễn ra.
   why_not:
-    A: The schema is already satisfied by both outputs, so tightening it constrains a shape that is not what varies.
-    B: Normalizing afterwards standardizes the output while leaving the model interpreting the two structures differently.
-    C: Feedback needs a validation failure to fire on, and both styles pass validation.
+    A: Lược đồ đã được đáp ứng bởi cả hai đầu ra, vì vậy việc thắt chặt nó sẽ hạn chế một hình dạng không thay đổi.
+    B: Việc chuẩn hóa sau đó sẽ chuẩn hóa đầu ra trong khi để mô hình diễn giải hai cấu trúc một cách khác nhau.
+    C: Phản hồi cần xác thực không thành công để kích hoạt và cả hai kiểu đều vượt qua xác thực.
 - id: lufeloga-058
-  scenario: Structured Data Extraction
-  domain: Prompt Engineering & Structured Output
-  stem: 'A batch of 12,000 documents returns with 400 failures caused by exceeding the context limit. A 50,000-document run is planned for next month. Which two actions are appropriate?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
+  stem: 'Một lô 12.000 tài liệu trả về với 400 lỗi do vượt quá giới hạn ngữ cảnh. Dự kiến ​​sẽ xuất bản 50.000 tài liệu vào tháng tới. Hai hành động nào là phù hợp?
 
 
-    Select two'
+    Chọn hai'
   options:
-  - Split the coming run into five batches so that failures stay contained.
-  - Refine the prompt on a sample set before the 50,000-document run.
-  - Resubmit the full batch with chunking applied to every document.
-  - Resubmit only the failures, keyed by `custom_id`, once chunked.
+  - Chia đợt chạy sắp tới thành 5 đợt để hạn chế lỗi.
+  - Tinh chỉnh lời nhắc trên bộ mẫu trước khi chạy 50.000 tài liệu.
+  - Gửi lại toàn bộ lô với tính năng chia nhóm được áp dụng cho mọi tài liệu.
+  - Chỉ gửi lại các lỗi, được khóa bởi `custom_id`, sau khi được chia nhỏ.
   correct:
   - B
   - D
-  explanation: Refining on a sample is what keeps a 50,000-document run from repeating this at four times the scale. The correlation id exists precisely so failures can be identified and reprocessed on their own.
+  explanation: Tinh chỉnh mẫu là điều giúp cho quá trình chạy 50.000 tài liệu không lặp lại điều này ở quy mô gấp bốn lần. ID tương quan tồn tại chính xác nên các lỗi có thể được xác định và tự xử lý lại.
   why_not:
-    A: Splitting bounds the blast radius without improving the first-pass rate, so the same proportion still fails.
-    C: Reprocessing 11,600 successful documents pays for work already done, and chunking documents that fit degrades them for no reason.
+    A: Việc chia giới hạn bán kính vụ nổ mà không cải thiện tỷ lệ vượt qua lần đầu, do đó tỷ lệ tương tự vẫn không thành công.
+    C: Việc xử lý lại 11.600 tài liệu thành công sẽ trả tiền cho công việc đã được thực hiện và việc phân nhóm các tài liệu phù hợp sẽ làm giảm chất lượng chúng mà không có lý do.
 - id: lufeloga-059
-  scenario: Structured Data Extraction
-  domain: Context Management & Reliability
-  stem: Before removing human review for one document type, the team measures 96% field-level accuracy across all document types combined, which clears the agreed threshold. What should govern the decision?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Trước khi loại bỏ đánh giá của con người đối với một loại tài liệu, nhóm đo lường độ chính xác ở cấp độ trường là 96% trên tất cả các loại tài liệu kết hợp lại, vượt qua ngưỡng đã thống nhất. Điều gì sẽ chi phối quyết định?
   options:
-  - The 96% figure, since it already exceeds the threshold the team agreed.
-  - Accuracy measured on that document type alone, which the aggregate hides.
-  - The agent's self-reported confidence on that type over a sampling window.
-  - The overall rate at which reviewers currently change the agent's output.
+  - Con số 96% vì nó đã vượt quá ngưỡng mà nhóm đã đồng ý.
+  - Độ chính xác được đo riêng trên loại tài liệu đó mà phần tổng hợp ẩn đi.
+  - Độ tin cậy tự báo cáo của đại lý về loại đó qua cửa sổ lấy mẫu.
+  - Tỷ lệ tổng thể mà người đánh giá hiện đang thay đổi kết quả đầu ra của nhân viên hỗ trợ.
   correct:
   - B
-  explanation: The decision is scoped to one document type, so the evidence has to be scoped the same way.
+  explanation: Quyết định được đưa ra trong phạm vi một loại tài liệu, vì vậy bằng chứng phải được xác định theo cùng một cách.
   why_not:
-    A: An aggregate over all types can clear a threshold while the one type being automated sits well below it.
-    C: Self-reported confidence is the model's own estimate, and it needs calibration against labeled data before it means anything.
-    D: An overall change rate is another aggregate, and it inherits the same masking problem as the accuracy figure.
+    A: Tổng hợp tất cả các loại có thể vượt qua một ngưỡng trong khi một loại được tự động hóa nằm ngay dưới ngưỡng đó.
+    C: Độ tin cậy tự báo cáo là ước tính riêng của mô hình và nó cần hiệu chỉnh dựa trên dữ liệu được gắn nhãn trước khi nó có ý nghĩa gì.
+    D: Tỷ lệ thay đổi tổng thể là một tổng hợp khác và nó kế thừa vấn đề che giấu tương tự như con số chính xác.
 - id: lufeloga-060
-  scenario: Structured Data Extraction
-  domain: Context Management & Reliability
-  stem: An extraction cannot determine a value because the source wording is genuinely ambiguous, and the downstream system expects the field to be populated. What should the pipeline do?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  domain: Quản lý bối cảnh và độ tin cậy
+  stem: Việc trích xuất không thể xác định giá trị vì từ ngữ nguồn thực sự không rõ ràng và hệ thống xuôi tuyến mong muốn trường này được điền. Đường ống phải làm gì?
   options:
-  - Return the most likely reading, with a note recording the ambiguity.
-  - Return the designated "unclear" value and flag the record for review.
-  - Leave the field empty and let the downstream system decide what to do.
-  - Retry the extraction until it produces a determinate, populated value.
+  - Trả lại kết quả có khả năng đọc cao nhất kèm theo ghi chú ghi lại phần mơ hồ.
+  - Trả về giá trị "không rõ ràng" được chỉ định và gắn cờ bản ghi để xem xét.
+  - Để trống trường này và để hệ thống xuôi dòng quyết định phải làm gì.
+  - Hãy thử trích xuất lại cho đến khi nó tạo ra một giá trị xác định, được điền sẵn.
   correct:
   - B
-  explanation: Ambiguity is recorded as itself, the record still satisfies the schema, and a human is directed to the case that needs judgment.
+  explanation: Sự mơ hồ được ghi lại như chính nó, bản ghi vẫn thỏa mãn lược đồ và con người được hướng đến trường hợp cần phán xét.
   why_not:
-    A: A guess with a footnote is still a guess in the field, and downstream consumers read the field rather than the note.
-    C: An empty field pushes an interpretation decision onto a system with less context than the extractor had.
-    D: Repetition against ambiguous wording produces a confident answer without producing a correct one.
+    A: Phỏng đoán có chú thích cuối trang vẫn là phỏng đoán trong trường và người tiêu dùng ở cuối trang đọc trường này hơn là ghi chú.
+    C: Một trường trống sẽ đẩy quyết định diễn giải lên một hệ thống có ít ngữ cảnh hơn trình trích xuất.
+    D: Sự lặp lại những từ ngữ mơ hồ sẽ tạo ra một câu trả lời tự tin mà không tạo ra câu trả lời đúng.

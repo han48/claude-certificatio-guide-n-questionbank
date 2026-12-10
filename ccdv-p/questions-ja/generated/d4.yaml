@@ -1,0 +1,229 @@
+# Generated from ccdv-p/guide.md; not from an external question bank.
+domain: 4
+questions:
+  - id: "g-d4-001"
+    stem: "エージェントがレポートに誤った合計値を返しました。エンジニアたちは、prompt、tool、データのどれを修正すべきか議論しています。ガイドによれば、まず何をすべきですか？"
+    options:
+      - "報告される合計値が一致するまで、promptに例を追加する。"
+      - "新しいバージョンのtoolに置き換え、合計値が改善するか確認する。"
+      - "モデルがエラーの原因である可能性が最も高いので、まずpromptを書き直す。"
+      - "障害が発生元か、すなわちmodel output、agent harness、tool、またはデータのどこで起きているかを切り分ける。"
+    correct: [D]
+    explanation: "複雑な障害診断は、まず発生元をmodel output、harness（loop、hooks、state）、tool、またはデータの中から特定することから始める。"
+    why_not:
+      A: "例の追加はpromptの変更であり、データまたはharnessの障害には対処できない場合がある。"
+      B: "発生元に関する証拠がないのにtoolを交換するのは推測にすぎない。"
+      C: "モデルが原因だと決めつけると、他の3つの発生元を見落とす。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-002"
+    stem: "15ターンのエージェントセッションが終了し、ターン15で誤ったアクションが実行されました。ターン15だけを確認しても、特におかしな点はありません。ガイドは、マルチターンの障害に対してどの手法を推奨していますか？"
+    options:
+      - "temperatureを変えてターン15だけを再実行する。"
+      - "セッションのターン上限を10ターンに短縮する。"
+      - "traceが正常な実行と乖離し始めた最初のターンを特定する。"
+      - "フォローアップで、モデルに最終アクションの理由を説明させる。"
+    correct: [C]
+    explanation: "マルチターンの障害では、目に見える失敗が原因となったターンから数ターン後に現れることがあるため、traceが正常な実行と乖離し始めた最初のターンを探す。"
+    why_not:
+      A: "最後のターンだけを再実行しても、より前にある原因は無視される。"
+      B: "ターン上限を設けても、問題を診断せず隠すだけである。"
+      D: "事後的な説明は、traceがどこで乖離したかを示す証拠にならない。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-003"
+    stem: "マルチエージェントシステムが誤った最終回答を生成しました。supervisorのログでは、workerが正しいデータを返したことが示されていますが、最終回答はそれと矛盾しています。ガイドは何を確認するよう指示していますか？"
+    options:
+      - "supervisorのcontext windowのサイズと、当時どれだけ埋まっていたか。"
+      - "各handoffを確認し、workerが失敗したのか、supervisorが結果を誤読したのかを判断する。"
+      - "workerがそもそもデータを生成したため、workerのmodelバージョンを確認する。"
+      - "エージェント間のnetwork latencyと各メッセージの所要時間を確認する。"
+    correct: [B]
+    explanation: "マルチエージェントの障害では、ガイドは各handoffを確認し、workerが失敗したのか、supervisorが結果を誤読したのかを特定するよう指示している。"
+    why_not:
+      A: "提示された証拠からはwindow sizeは示されない。"
+      C: "workerの出力はすでに正しい。"
+      D: "latencyは、矛盾した結果を説明できない。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-004"
+    stem: "toolを使用するエージェントが、特定の入力に対して20回に約1回の割合で失敗します。エンジニアはそのエージェントを3回実行し、すべて成功しました。ガイドによれば、20分の1の失敗を確認できるようにするには、何回実行すべきですか？"
+    options:
+      - "同じ入力で20回以上実行する。"
+      - "すでに十分に合格を確認できているため、3回実行する。"
+      - "体系的な問題ではないことの証明になるため、2回実行する。"
+      - "多数決で一致するため、5回実行する。"
+    correct: [A]
+    explanation: "非決定的な障害は、同じ入力を複数回実行して再現すべきであり、20分の1の失敗を確認するには20回以上必要である。"
+    why_not:
+      B: "3回の成功では、障害がなくなったことは示せない。"
+      C: "2回の実行では、まれな障害について何も判断できない。"
+      D: "5回では、5%の失敗を簡単に見逃してしまう。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-005"
+    stem: "開発者が疑わしい修正を1回だけテストし、断続的なバグが現れないことを確認して解決済みと宣言しました。これはガイドのどの落とし穴に該当しますか？"
+    options:
+      - "bigger window"
+      - "untested fallback"
+      - "one-run conclusion"
+      - "prompt boundary"
+    correct: [C]
+    explanation: "非決定的な障害を1回だけ実行した結果から結論を出すのは、one-run-conclusionの落とし穴であり、このような障害には繰り返し実行が必要である。"
+    why_not:
+      A: "bigger-windowはcontextを拡張して管理することに関する落とし穴である。"
+      B: "untested-fallbackは機能のfeature parityが欠けていることに関する落とし穴である。"
+      D: "prompt-as-boundaryは、securityのためpromptの警告だけに依存することに関する落とし穴である。"
+    source: "10個の落とし穴の解答"
+
+  - id: "g-d4-006"
+    stem: "要約機能で、一部の文書に対して`stop_reason: \"refusal\"`が返され始めました。チームメイトはeffort levelを上げて再試行することを提案しています。ガイドは、まず何を確認するよう提案していますか？"
+    options:
+      - "出力を制限する可能性があるため、テナントのbilling planとspend capを確認する。"
+      - "リクエストの送信時刻と、その時刻のトラフィックを確認する。"
+      - "エージェントに登録されたtoolの数と、各descriptionの長さを確認する。"
+      - "`stop_details`のcategoryと、入力のどの部分がrefusalを引き起こすかを確認する。"
+    correct: [D]
+    explanation: "refusalはそれ自体が一つの障害クラスであり、`stop_details`にcategoryがあります。他の変更を行う前に、入力のどの部分がそれを引き起こすかを確認します。"
+    why_not:
+      A: "billing planはrefusalの原因にならない。"
+      B: "リクエスト時刻では、内容に基づく拒否を説明できない。"
+      C: "toolの数は、拒否とは関係ない。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-007"
+    stem: "server-side toolを使用するエージェントが、`stop_reason: \"pause_turn\"`のレスポンスを返しました。正しい処理方法はどれですか？"
+    options:
+      - "ターンを継続できるよう、レスポンスをそのまま返す。"
+      - "例外を発生させ、タスクを失敗として記録する。"
+      - "直ちにfallback modelに切り替える。"
+      - "レスポンスを破棄し、リクエストをやり直す。"
+    correct: [A]
+    explanation: "server-tool loopのpauseはエラーではありません。レスポンスをそのまま返せばターンは継続します。"
+    why_not:
+      B: "`pause_turn`をエラーとして扱うことは、名指しされたアンチパターンである。"
+      C: "fallbackを正当化するような障害は発生していない。"
+      D: "再起動すると、すでに進められた処理が無駄になる。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-008"
+    stem: "エージェントループが断続的にクラッシュし、ログではレスポンスが`pause_turn`で終了すると例外が発生することが示されています。`end_turn`では例外が発生しません。考えられる欠陥はどれですか？"
+    options:
+      - "toolの定義がcontextに対して長すぎる。"
+      - "APIが通常とは異なるステータスでloopをrate limitingしている。"
+      - "harnessがpauseを失敗として扱い、ターンを再開していない。"
+      - "モデルが長いタスクに対して不正なレスポンスを返している。"
+    correct: [C]
+    explanation: "`pause_turn`はエラーではないため、これを発生させるharnessは通常の状態を誤って処理しています。レスポンスを送り返した後、ターンは継続すべきです。"
+    why_not:
+      A: "toolの長さでは、特定のstop reasonに連動した障害を説明できない。"
+      B: "rate limitは`pause_turn`ではなく429として返される。"
+      D: "レスポンスは有効であり、harnessが特定のstop reasonを誤読している。"
+    source: "4.1 複雑な障害診断"
+
+  - id: "g-d4-009"
+    stem: "リリースから25分後にサポート品質が低下しました。インシデント開始時にtriageで確立すべきことは何ですか？"
+    options:
+      - "変更を出荷したエンジニアが誰か特定し、postmortemで名前を記載できるようにする。"
+      - "インシデントを永久に防ぐため、model vendorを別のproviderに置き換えるべきか判断する。"
+      - "インシデントを完全に防止できる長期的なアーキテクチャ変更を特定する。"
+      - "scope（models、tenants、features）、severity、およびそれ以前に発生したchangeを特定する。"
+    correct: [D]
+    explanation: "Triageではscope（どのmodels、tenants、featuresか）、severity、およびそれ以前に発生したchangeを確認する。"
+    why_not:
+      A: "Postmortemは非難を目的としない。"
+      B: "triage中にvendorの変更を決定するには時期尚早である。"
+      C: "アーキテクチャ対応はlearningフェーズで行う。"
+    source: "4.2 インシデント対応とlearning loop"
+
+  - id: "g-d4-010"
+    stem: "不適切なpromptのリリースが品質低下と明確に相関していますが、正確なメカニズムは不明です。以前のpromptバージョンも残っています。ガイドは何をするよう指示していますか？"
+    options:
+      - "判断する前に丸一日のデータを待つ。"
+      - "promptをロールバックし、原因究明より先にサービスを復旧する。"
+      - "現在のバージョンに新しいpromptパッチを追加する。"
+      - "メカニズムが理解できるまで本番環境で調査を続ける。"
+    correct: [B]
+    explanation: "インシデント中は、まず軽減策を講じ、promptまたはmodelバージョンをロールバックして原因究明より先にサービスを復旧する。"
+    why_not:
+      A: "待機している間、既知の不具合があるバージョンにユーザーをさらすことになる。"
+      C: "ロールバック可能なのに修正を上書きすることは、アンチパターンに挙げられている。"
+      D: "本番環境でデバッグすると、障害の継続時間が長くなる。"
+    source: "4.2 インシデント対応とlearning loop"
+
+  - id: "g-d4-011"
+    stem: "障害発生中にチームが問題を軽減しました。postmortemより前に、ガイドの手順で次に行うステップはどれですか？"
+    options:
+      - "正確な影響範囲を明示して、ユーザーと関係者に状況を伝える。"
+      - "それ以上の通知を行わず、インシデントをクローズする。"
+      - "インシデント対応者を新しいon-call tierに昇格させる。"
+      - "顧客プライバシー保護のため、影響を受けたtraceを削除する。"
+    correct: [A]
+    explanation: "インシデント対応の順序は、triage、軽減、コミュニケーション、learningです。コミュニケーションでは、ユーザーと関係者に正確な影響範囲を伝えます。"
+    why_not:
+      B: "コミュニケーションを省略すると、必要なステップが欠ける。"
+      C: "役割変更は対応手順の一部ではない。"
+      D: "traceを削除すると、learningに必要な証拠が失われる。"
+    source: "4.2 インシデント対応とlearning loop"
+
+  - id: "g-d4-012"
+    stem: "チームのpostmortemが原因を不明確な指示だと断定し、「promptにはもっと慎重になるように」という内容で終了しました。ガイドはこの対応が不十分だと考えるのはなぜですか？"
+    options:
+      - "postmortemは1日を超える障害に対してのみ必要だから。"
+      - "回帰evalケースやmonitoring coverageなどの具体的な成果物がないから。"
+      - "postmortemではpromptに言及すべきではないから。"
+      - "postmortemは非難を目的とすることが許されないから。"
+    correct: [B]
+    explanation: "blamelessなpostmortemの成果物は具体的であり、回帰evalケース、より早期に検知できるmonitoring coverage、および問題を出荷させたプロセスへの修正が含まれる。これらがなければ、気づかれないまま再発する可能性がある。"
+    why_not:
+      A: "ガイドでは障害期間の閾値は設定されていない。"
+      C: "関連する場合は、promptについて議論してよいし、むしろ議論すべきである。"
+      D: "Postmortemはblamelessであるべきである。"
+    source: "4.2 インシデント対応とlearning loop"
+
+  - id: "g-d4-013"
+    stem: "インシデントはretrieval filterのバグが原因でした。修正をデプロイしてチケットをクローズした後、6週間でrefactor後に同じバグが再発し、数日間誰も気づきませんでした。どのlearning loopの成果物が不足していましたか？"
+    options:
+      - "pipelineのretrievalステップで、より大きなmodelへの切り替え。"
+      - "refactorがmergeされる期間中のon-call rotationの拡大。"
+      - "retrievalコードのrefactorには3つの個別承認を必要とするルール。"
+      - "障害の回帰evalケースと、より早期に検知できるmonitor。"
+    correct: [D]
+    explanation: "インシデントがevalケースとmonitorにならない場合、気づかれないまま再発する可能性が高い。"
+    why_not:
+      A: "modelサイズはfilterバグとは無関係である。"
+      B: "人員配置では、再発する回帰を検知できない。"
+      C: "追加の承認では検知手段にならない。"
+    source: "4.2 インシデント対応とlearning loop"
+
+  - id: "g-d4-014"
+    stem: "障害発生後、チームはblamelessなpostmortemの成果物を一覧化します。ガイドが具体的な成果物として挙げるものを2つ選びなさい。"
+    options:
+      - "変更を出荷したエンジニアへの書面による警告。"
+      - "model vendorの変更。"
+      - "障害に対する新しい回帰evalケース。"
+      - "次の四半期の間、すべてのリリースを停止すること。"
+      - "より早期に障害を検知できるmonitoring coverage。"
+    correct: [C, E]
+    explanation: "ガイドは、回帰evalケース、monitoring coverage、および問題を出荷させたプロセスの修正をpostmortemの成果物として挙げています。"
+    why_not:
+      A: "Postmortemはblamelessである。"
+      B: "vendorの変更はガイドに挙げられておらず、インシデントから必然的に導かれるものでもない。"
+      D: "包括的なリリース停止は、指定された成果物ではなく、検知範囲も追加しない。"
+    source: "4.2 インシデント対応とlearning loop"
+
+  - id: "g-d4-015"
+    stem: "promptリリース直後に品質低下が発生し、ロールバックが可能です。ガイドの対応シーケンスにおける最初の対応として適切なものを2つ選びなさい。"
+    options:
+      - "最初の修正に上書きする形で、第2のprompt修正をデプロイし、fix forwardする。"
+      - "scope、severity、および回帰に先行したchangeをtriageする。"
+      - "serviceを復旧するためpromptバージョンをロールバックする。"
+      - "最初の数時間を、本番環境で正確なroot causeの特定に費やす。"
+      - "インシデントを週次レビュー会議まで保留する。"
+    correct: [B, C]
+    explanation: "まずtriageを行い、次にロールバックによる軽減を行います。root causeの特定より先にserviceを復旧します。"
+    why_not:
+      A: "ロールバック可能なのにfix forwardすることは、記載されたアンチパターンである。"
+      D: "最初にroot causeを特定すると、service復旧が遅れる。"
+      E: "週次会議まで待つと、ユーザーへの影響が継続する。"
+    source: "4.2 インシデント対応とlearning loop"

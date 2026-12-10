@@ -1,562 +1,562 @@
 source: jaysevak
 questions:
 - id: jaysevak-003
-  stem: Structured Data Extraction - Reliable JSON Schema Compliance You are building a structured data extraction system using Claude. The system extracts information from unstructured documents, validates the output using JavaScript Object Notation (JSON) schemas, and maintains high edge cases gracefully and integrate with downstream systems. Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. Downstream systems reject any malformed or non-conformant JSON. What approach provides the most reliable schema compliance?
+  stem: Trích dẫn dữ liệu cấu trúc - đáng tin cậy  BAR  Schema Compliance Bạn đang xây dựng một hệ thống khai thác dữ liệu có cấu trúc sử dụng  TECH1 . Hệ thống chiết xuất thông tin từ tài liệu chưa cấu hình, xác nhận kết xuất bằng cách sử dụng ký hiệu đối tượng  TECH2                    ) các giản đồ, và duy trì các trường hợp cạnh cao và tích hợp với hệ thống xuôi dòng. Hệ thống của bạn cần phải lấy chi tiết sự kiện từ giấy mời lịch và kết quả  BAR TECH4  mà hoàn toàn phù hợp với một giản đồ với các trường tiêu đề, ngày, thời gian, vị trí và người tham dự. Hệ thống xuôi dòng từ chối bất kỳ biến dạng hoặc không tuân thủ  TECH5 . Phương pháp nào cung cấp cho chúng ta sự vâng phục đáng tin cậy nhất?
   options:
-  - Include detailed JSON formatting instructions and the target schema in your prompt, then parse Claude’s text response as JSON.
-  - Pre-fill Claude’s response with an opening brace to force JSON output, then complete and parse the response.
-  - Append instructions like “Output only valid JSON matching the schema exactly” and implement retry logic to re-prompt when JSON parsing fails.
-  - Define a tool with your target schema as input parameters and have Claude call it with the extracted data.
+  - Bao gồm chi tiết  TECH0 định dạng hướng và giản đồ trong dấu nhắc của bạn, sau đó phân tích phản ứng văn bản của  TECH1    BAR .
+  - Phản ứng của  TECH0  với một cái móng để ép buộc đầu ra BAR , sau đó hoàn thành và phân tích phản ứng.
+  - Phụ thêm những hướng dẫn như “Chỉ liệt kê hợp lệ     BAR  tương ứng với giản đồ chính xác và thử lại logic để mở lại khi  TECH1  đT thất bại.
+  - Định nghĩa một công cụ với mục tiêu giản đồ là tham số nhập và có  TECH0  gọi nó với dữ liệu chiết xuất.
   correct:
   - D
   explanation: ''
 - id: jaysevak-004
-  stem: 'Structured Data Extraction - Skills Schema Your schema includes a skills: string[] field. Production monitoring reveals three consistency issues: (1) compound phrases like “Python and SQL” are sometimes kept as one entry, sometimes split; (2) implied but unstated skills occasionally appear in extractions; (3) similar documents produce wildly different array lengths (5-10 vs 40+ entries). Your prompt currently says “Extract all skills mentioned.” What’s the most effective improvement?'
+  stem: 'Chương trình Trích dẫn dữ liệu cấu trúc - Kế hoạch kỹ thuật Giản đồ của bạn bao gồm một kỹ năng: chuỗi [] lĩnh vực. Việc giám sát sản xuất tiết lộ ba vấn đề nhất quán: (1) các cụm từ hợp chất như “                     BAR  đôi khi được giữ như một mục nhập, đôi khi bị chia ra; (2) kỹ năng ẩn chứa thỉnh thoảng xuất hiện trong việc trích xuất; (3) những tài liệu tương tự tạo ra độ dài các dãy khác nhau một cách tự nhiên (5-10 chống 40+). Lời nhắc nhở của bạn hiện đang nói: “Hãy tận dụng mọi kỹ năng được đề cập đến. Sự cải tiến nào là hữu hiệu nhất?'
   options:
-  - Add few-shot examples demonstrating compound phrase handling, explicit mention criteria, and appropriate entry granularity.
-  - 'Enrich the schema to {skill: string, confidence: float, source_quote: string}[] to capture extraction metadata.'
-  - 'Add constraints: “Extract 10-20 skills maximum, one skill per entry, only explicitly named skills.”'
-  - Add post-extraction normalization that maps skills to a canonical taxonomy and deduplicates similar entries.
+  - Thêm vài ví dụ chụp ảnh cho thấy cụm từ phức hợp xử lý, đề cập rõ các tiêu chuẩn, và mục nhập thích hợp.
+  - 'Làm giàu giản đồ tới{s kill: chuỗi, tự tin: nổi,  TECH0 : string} [] để lấy siêu dữ liệu chiết xuất.'
+  - 'Thêm những hạn chế: “Tọa độ tối đa 10-20 kỹ năng, một kỹ năng cho mỗi mục nhập, chỉ có tên rõ ràng.'
+  - Thêm  TECH0  đi ngược lại bình thường mà các kỹ năng bản đồ cho một phân loại chính thống và các mục tương tự.
   correct:
   - A
   explanation: ''
 - id: jaysevak-005
-  stem: Structured Data Extraction - Restaurant Menus Your extraction pipeline processes restaurant menus and must output structured JSON with fields for item names, descriptions, prices, and dietary tags. Some menus use inconsistent formatting — prices as “$12” vs “$12.00”, dietary info as icons vs text. What’s the most reliable approach?
+  stem: Rút ra dữ liệu cấu trúc - Trình đơn nhà hàng Đường ống dẫn khai thác của bạn xử lý thực đơn nhà hàng và phải xuất ra cấu trúc  BAR với các lĩnh vực cho tên mục, mô tả, giá cả và thẻ ăn kiêng. Một số thực đơn dùng định dạng không nhất quán — giá là “12 đô - la so với 12.00 đô - la, thông tin về chế độ ăn uống như là biểu tượng chống văn bản. Cách nào đáng tin cậy nhất?
   options:
-  - Request multiple extraction attempts per document and select the most common format.
-  - Define a strict output schema and include format normalization rules in your prompt.
-  - Extract data as-is and normalize formats in post-processing code after Claude returns.
-  - Use separate extraction calls for each field to ensure consistent handling of each type.
+  - Yêu cầu tìm kiếm nhiều lần trên mỗi tài liệu và chọn dạng thông thường nhất.
+  - Định nghĩa một giản đồ xuất nghiêm ngặt và bao gồm các quy tắc chuẩn hóa trong dấu nhắc.
+  - Xuất dữ liệu dạng-là và chuẩn hóa định dạng trong mã  TECH0  xử lý sau khi  TECH1  trả về.
+  - Sử dụng riêng biệt đòi hỏi mỗi lĩnh vực để đảm bảo nhất quán xử lý mỗi loại.
   correct:
   - B
   explanation: ''
 - id: jaysevak-006
-  stem: 'Structured Data Extraction - Document Type Classification The extraction pipeline receives documents of varying types — some are invoices, others are contracts, and some are receipts. You’ve defined separate extraction tools, each with its own JSON schema tailored to the document type. During testing, you observe that with tool_choice: "auto", Claude sometimes returns conversational text instead of calling an extraction tool, causing downstream parsing failures. You need guaranteed structured output without knowing the document type in advance. What’s the most effective approach?'
+  stem: 'Trích dẫn dữ liệu cấu trúc - Phân loại tài liệu Các đường ống dẫn khai thác nhận được những tài liệu khác nhau — một số là hóa đơn, số khác là hợp đồng, và một số là biên lai. Bạn đã xác định các công cụ chiết xuất riêng, mỗi công cụ có   TECH0  * được điều chỉnh theo kiểu tài liệu. Trong quá trình thử nghiệm, bạn quan sát thấy rằng với  TECH1  : "auto",  TECH2   đôi khi trả về văn bản đối thoại thay vì gọi một công cụ chiết xuất, gây ra thất bại dưới hạ nguồn. Bạn cần chắc chắn cấu trúc kết xuất mà không biết kiểu tài liệu trước. Cách nào hữu hiệu nhất?'
   options:
-  - Consolidate all document types into a single unified-schema extraction tool and force that tool.
-  - Add a preliminary classification call, then make a second call with tool_choice forced to the identified extraction tool.
-  - 'Keep tool_choice: "auto" with system prompt instructions requiring tool use.'
-  - 'Set tool_choice: "any" with all extraction tools defined.'
+  - Hợp nhất tất cả các tài liệu thành một công cụ khai thác duy nhất và ép buộc công cụ đó.
+  - Thêm một cuộc gọi phân loại sơ bộ, sau đó gọi lần thứ hai với  TECH0  buộc phải xác định công cụ.
+  - 'Giữ  TECH0 : "tự động" với hướng dẫn nhắc hệ thống yêu cầu sử dụng công cụ.'
+  - 'Đặt  TECH0 : " any" với tất cả các công cụ chiết xuất được xác định.'
   correct:
   - B
   explanation: ''
 - id: jaysevak-007
-  stem: Structured Data Extraction - Resume Extraction The system needs to extract candidate information (name, contact details, skills, work experience, education) from uploaded resumes. The extracted data must strictly conform to a predefined JSON schema, as missing required fields or incorrect data types will cause downstream validation failures. What is the most reliable approach to ensure Claude’s output consistently matches the schema?
+  stem: Trích dẫn dữ liệu cấu trúc - Tiếp tục Hệ thống này cần phải lấy thông tin về ứng cử viên (tên, chi tiết liên lạc, kỹ năng, kinh nghiệm làm việc, giáo dục) từ các bản tải lên. Các dữ liệu chiết xuất phải hoàn toàn phù hợp với một  BAR TECH0  giản đồ, vì các trường còn thiếu hoặc loại dữ liệu không đúng sẽ gây ra thất bại về phía xuôi dòng. Cách nào đáng tin cậy nhất để đảm bảo kết quả của  TECH1  phù hợp với giản đồ?
   options:
-  - Define a tool with an input schema matching your required JSON structure and extract the data from Claude’s tool_use response.
-  - Make two separate API calls — first extracting information as text, then asking Claude to format that text as JSON.
-  - Include detailed JSON formatting instructions and a template example in the system prompt, asking Claude to output only valid JSON.
-  - Parse Claude’s text response with regex patterns to extract JSON objects, using retry logic for malformed responses.
+  - Xác định một công cụ với một bộ màu nhập tương ứng với cấu trúc yêu cầu của bạn  TECH0    và lấy dữ liệu từ  TECH1    đáp ứng TECH2  .
+  - Tạo hai cuộc gọi riêng biệt  TECH0 --- trước tiên lấy thông tin như là văn bản, sau đó yêu cầu  TECH1   để định dạng văn bản đó là TECH2    .
+  - Bao gồm chi tiết  TECH0  định dạng hướng và một mẫu ví dụ mẫu trong dấu nhắc hệ thống, yêu cầu  TECH1   để xuất chỉ có giá trị  TECH2    .
+  - Parse TECH0  đáp ứng văn bản với các mẫu regex để trích xuất  TECH1  đối tượng, bằng cách thử lại logic cho phản ứng dạng sai.
   correct:
   - A
   explanation: ''
 - id: jaysevak-008
-  stem: Structured Data Extraction - Batch Processing Strategy Your team is extracting structured data from 50,000 legacy legal contracts under a two-week deadline. Initial testing with 500 sample documents shows 82% pass JSON schema validation on the first attempt, while the remaining 18% fail due to diverse issues — missing required fields, malformed dates, and incorrectly identified parties. Documents that fail typically need 2-3 prompt refinements targeting their specific failure modes before extraction succeeds. Which batch processing strategy is the most cost-efficient while still meeting the deadline?
+  stem: Trích dẫn dữ liệu cấu trúc - Tiến trình tiến hành chặt chẽ Đội của anh đang lấy dữ liệu có cấu trúc từ 50.000 hợp đồng pháp lý với thời hạn 2 tuần. Thử nghiệm đầu tiên với 500 tài liệu mẫu cho thấy 82% thông qua  TECH0  cho phép kiểm tra trong lần thử đầu tiên, trong khi 18% còn lại thất bại do các vấn đề khác nhau — trường thiếu yêu cầu, ngày tháng sai, và các bữa tiệc được xác định sai. Tài liệu thất bại thường cần được điều chỉnh nhanh chóng để nhắm vào chế độ thất bại cụ thể trước khi khai thác thành công. Chiến lược xử lý hàng loạt nào là hiệu quả nhất trong khi vẫn đáp ứng được hạn chót?
   options:
-  - Use the real-time API for all 50,000 documents since the batch API’s 24-hour processing window creates unacceptable deadline risk.
-  - Split documents into 10 sequential batches of 5,000 each, analyzing results and refining prompts between batches to improve extraction quality progressively.
-  - Submit all 50,000 documents via batch API, then submit failed extractions in successive batches — refining prompts between each batch — until all documents pass validation.
-  - Process 2,000 sample documents via real-time API to identify failure patterns and refine prompts, then batch process all 50,000 with the optimized prompts.
+  - Sử dụng thời gian thực  BAR cho tất cả 50.000 tài liệu kể từ khi hàng  TECH1  24 giờ xử lý cửa sổ của 24 giờ tạo ra rủi ro không thể chấp nhận được.
+  - Chia tài liệu thành 10 mẻ nhỏ mỗi mẻ 5.000, phân tích kết quả và tinh chế các dấu nhắc giữa các mẻ đá để cải thiện chất lượng chiết xuất.
+  - Gửi tất cả 50 nghìn tài liệu qua mẻ  TECH0 , sau đó gửi các xuất thất bại trong các mẻ tiếp theo — tinh lọc các dấu nhắc giữa mỗi mẻ — cho đến khi mọi tài liệu được ký kết.
+  - Quá trình 2000 tài liệu mẫu thông qua thời gian thực để xác định các mẫu lỗi và các dấu nhắc tinh luyện, sau đó chuyển đổi tất cả 50.000 với các dấu nhắc tối ưu hóa.
   correct:
   - D
   explanation: ''
 - id: jaysevak-009
-  stem: 'Structured Data Extraction - High-Confidence Error Detection The system routes documents with extraction confidence below 85% to human review. A quarterly audit reveals that 12% of high-confidence extractions (>85%) also contain errors — cases where the model finds plausible-but-incorrect values. Error sources vary: comparison tables showing competitor specs, appendices referencing different product variants, and ambiguous phrasing the model misinterprets. You need a sustainable strategy to catch these high-confidence errors and measure whether improvements reduce the error rate over time. What approach is most effective?'
+  stem: 'Trích dẫn dữ liệu cấu trúc - Phát hiện lỗi tự tin cao Các tuyến đường của hệ thống tài liệu với sự tự tin giải cứu dưới 85% để xem xét con người. Một cuộc kiểm toán hàng quý tiết lộ rằng 12% số lần khai thác tự tin cao (>85%) cũng bao gồm những lỗi - trường hợp mà mô hình tìm thấy các giá trị hợp lý nhưng không chính xác. Các nguồn lỗi khác nhau: Các bảng so sánh cho thấy số lượng đối thủ, phụ kiện tham khảo các biến thể sản phẩm khác nhau, và giải thích sai các mô hình. Bạn cần một chiến lược bền vững để bắt những sai lầm tự tin cao và đo lường liệu sự cải thiện có giảm tỷ lệ sai sót theo thời gian hay không. Cách nào hữu hiệu nhất?'
   options:
-  - Implement stratified random sampling reviewing a fixed percentage of high-confidence extractions weekly, enabling error rate measurement and novel pattern detection.
-  - Add a verification pass that re-extracts from each high-confidence document, flagging cases where the two extraction attempts produce different results.
-  - Lower the confidence threshold from 85% to 70%, routing a larger volume of extractions to human review.
-  - Implement heuristic rules that flag documents containing comparison tables or appendices for review regardless of confidence score.
+  - Quá trình kiểm tra ngẫu nhiên dựa vào ngẫu nhiên xem xét tỷ lệ phần trăm cố định của việc khai thác tự tin hàng tuần, cho phép đo lường tỷ lệ lỗi và phát hiện mẫu mới.
+  - Thêm một giấy phép xác nhận lại từ mỗi tài liệu có độ tự tin cao, đánh dấu các vụ án nơi hai nỗ lực khai thác tạo ra kết quả khác nhau.
+  - Giảm ngưỡng tự tin từ 85% xuống 70%, định lượng một số lượng lớn hơn để con người xem xét.
+  - Những quy tắc tự tin mà lá cờ bao gồm các bảng so sánh hoặc phụ tùng để xem xét bất kể điểm tự tin.
   correct:
   - A
   explanation: ''
 - id: jaysevak-010
-  stem: 'Structured Data Extraction - Inconsistent Source Values Monitoring reveals that specifications sometimes appear inconsistently within source documents. For example, a summary section might state “Battery: 4000mAh” while the detailed specs table shows “Battery: 4200mAh.” Your current schema uses a single battery_capacity_mah field. This inconsistency occurs in approximately 15% of documents, and historical analysis confirms the detailed specs table is more accurate 90% of the time. What’s the most effective approach?'
+  stem: 'Việc khai thác dữ liệu được cấu trúc - giá trị không đồng nhất của nguồn theo dõi cho thấy rằng đôi khi đặc điểm này có vẻ mâu thuẫn trong tài liệu gốc. Thí dụ, một phần tóm tắt có thể nói: “Batter: 4.000m Ah đầy đủ trong khi bảng thông số chi tiết cho thấy“ Battery: 4200m Ah. Hiện tại bản tóm tắt sử dụng một  BAR  trường . Sự mâu thuẫn này xảy ra trong khoảng 15% các tài liệu, và phân tích lịch sử xác nhận bảng số liệu chi tiết chính xác hơn 90% thời gian. Cách nào hữu hiệu nhất?'
   options:
-  - Include extraction instructions specifying to prefer values from the detailed specs table when multiple values exist, keeping the single-value schema.
-  - Implement schema validation that rejects results containing conflicting values, requiring source document correction before processing.
-  - Add a conflict_detected boolean field that flags inconsistencies, triggering manual review for affected documents.
-  - Change to an array field that captures all values found with their source locations, letting downstream systems apply precedence rules.
+  - Bao gồm hướng dẫn chiết xuất xác định là thích giá trị từ bảng số liệu chi tiết khi có nhiều giá trị, giữ cho giản đồ giá trị đơn.
+  - Giải quyết các kết quả có giá trị mâu thuẫn, yêu cầu sửa chữa tài liệu gốc trước khi xử lý.
+  - Thêm một   trường  TECH0   BAR  mà cờ không nhất quán, kích hoạt đánh giá hướng dẫn xem tài liệu bị ảnh hưởng.
+  - Thay đổi sang một lĩnh vực đa dạng thu thập tất cả các giá trị tìm thấy với vị trí nguồn của họ, cho phép hệ thống dòng chảy áp dụng các quy tắc ưu tiên.
   correct:
   - A
   explanation: ''
 - id: jaysevak-011
-  stem: 'Structured Data Extraction - Informal Measurements Your system has been running for 3 weeks and human reviewers have corrected 847 extractions. Analysis reveals a recurring pattern: when recipes use informal measurements like “a handful” or “a splash,” the model either invents specific amounts or leaves fields empty — accounting for 23% of all corrections. How should you use this feedback to improve extraction accuracy?'
+  stem: 'Rút ra dữ liệu có cấu trúc - Các biện pháp thông tin Hệ thống của anh đã hoạt động được 3 tuần và các nhà phê bình đã sửa chữa 847 lần khai thác. Phân tích cho thấy một mô hình tái diễn: Khi các công thức dùng những phép đo lường không chính thức như “một số lượng nhỏ hoặc một tia chớp, mô hình phát minh ra một số lượng hoặc một cánh đồng trống — kế toán 23% tất cả các sự sửa chữa. Bạn nên dùng phản hồi này như thế nào để cải thiện tính chính xác của việc khai thác?'
   options:
-  - Update your JSON schema to add a “measurement_type” enum field (precise/informal).
-  - Add few-shot examples to your prompt demonstrating correct handling of informal measurements — extracting them verbatim rather than converting or omitting them.
-  - Implement a post-processing layer that uses pattern matching to detect informal measurement phrases in source text and automatically populate values when the extraction is empty.
-  - Fine-tune the model on the 847 corrected extractions.
+  - 'Cập nhật các  BAR 0 schema để thêm một «   TECH1     enum trường (đã chuẩn bị BAR TECH2        '
+  - Thêm vài ví dụ chụp vào dấu hiệu của bạn hiển thị đúng cách xử lý các đo lường không chính thức — lấy ra các động từ nguyên thay vì chuyển đổi hoặc loại bỏ chúng.
+  - Thực hiện một lớp xử lý  TECH0 sử dụng mô hình phù hợp để phát hiện các cụm từ đo lường không chính thức trong văn bản mã nguồn và tự động mở rộng các giá trị khi việc chiết xuất là trống.
+  - Được rồi.
   correct:
   - B
   explanation: ''
 - id: jaysevak-012
-  stem: 'Structured Data Extraction - Processing Pipeline Architecture Your extraction system processes two document types: standard monthly reports (archived after processing) and urgent exception reports (must trigger business alerts within 30 minutes of receipt). Both use the same JSON schema. You want to minimize API costs while meeting latency requirements. How should you architect the processing pipeline?'
+  stem: 'Trích dẫn dữ liệu cấu trúc - Kiến trúc ống dẫn xử lý Hệ thống khai thác của bạn xử lý hai loại tài liệu: báo cáo chuẩn trong tháng (được phân loại sau khi xử lý) và báo cáo ngoại lệ cấp bách (phải cảnh báo kinh doanh trong vòng 30 phút biên nhận). Cả hai đều sử dụng cùng một  TECH0 schema. Bạn muốn giảm thiểu chi phí  TECH1 trong khi đáp ứng các yêu cầu độ trong suốt. Anh nên thiết kế đường ống xử lý như thế nào?'
   options:
-  - Submit all documents to the real-time Messages API to ensure consistent processing latency across document types.
-  - Submit all documents to the Batch API with custom_ids for tracking. When results arrive, immediately process urgent documents and trigger delayed alerts for exceptions.
-  - Route standard reports to the Batch API for 50% cost savings, and route urgent exception reports to the real-time Messages API.
-  - Queue all documents and submit hourly batches, flagging urgent documents for expedited handling when batch results return.
+  - Gửi tất cả tài liệu tới các thông điệp thời gian thực  BAR TECH0  để đảm bảo xử lý sự cố định trên các kiểu tài liệu.
+  - Gửi tất cả tài liệu cho Batch  TECH0  với  TECH1  để theo dõi. Khi có kết quả, hãy lập tức xử lý các tài liệu khẩn cấp và cảnh báo trì hoãn về ngoại lệ.
+  - Con đường báo cáo cho Batch  TECH0  cho 50% chi phí tiết kiệm, và lộ trình ngoại lệ khẩn cấp báo cáo cho thông điệp thời gian thực BAR TECH1 .
+  - Sắp xếp mọi tài liệu và hàng giờ, đánh dấu các tài liệu khẩn cấp để xử lý khi kết quả hàng loạt trở lại.
   correct:
   - C
   explanation: ''
 - id: jaysevak-013
-  stem: 'Structured Data Extraction - Hallucination Prevention with Optional Fields Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy your schema’s required fields. For example, a document mentioning only dimensions receives a fabricated “weight: 2.3 kg” in the extraction output. What schema design change most effectively addresses this hallucination behavior?'
+  stem: Nghiên cứu dữ liệu được cấu trúc - Phòng chống ảo giác bằng cách kiểm tra Trường học tùy chọn tiết lộ rằng khi tài liệu nguồn thiếu những đặc điểm đặc trưng nhất định, mô hình này tạo ra những giá trị âm thanh hợp lý để đáp ứng các trường yêu cầu của bạn. Chẳng hạn, một tài liệu đề cập đến chỉ những chiều không gian được tạo ra “khoảng 2.3kg trong sản lượng chiết xuất. Thiết kế nào thay đổi hiệu quả nhất đối với hành vi ảo giác này?
   options:
-  - Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
-  - Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
-  - Add explicit instructions to the prompt stating “only extract information explicitly stated in the document; use placeholder text for missing values”
-  - Add a “confidence” field alongside each specification where the model self-reports its certainty, then filter out low-confidence extractions.
+  - Chứng nhận ngữ pháp xác nhận mỗi giá trị chiết xuất xuất xuất xuất hiện hoặc có thể suy ra từ tài liệu gốc.
+  - Thay đổi các trường không tồn tại trong tài liệu nguồn từ cần thiết cho đến tùy chọn, cho phép mô hình này loại bỏ chúng.
+  - Thêm chỉ thị rõ ràng vào dấu nhắc nêu ra “Chỉ trích thông tin ghi rõ trong tài liệu; dùng đoạn giữ chỗ để tìm các giá trị còn thiếu
+  - Thêm vào một “ruộng tự tin dọc theo từng chi tiết cụ thể nơi mà mô hình cho thấy sự chắc chắn của nó, sau đó loại bỏ các sự tách biệt ít tự tin.
   correct:
   - B
   explanation: ''
 - id: jaysevak-014
-  stem: Structured Data Extraction - Inconsistent Material Extraction Your extraction system parses e-commerce product descriptions to extract specifications like dimensions, weight, and materials into JSON. Despite having a well-defined schema, the model inconsistently extracts the “materials” field — sometimes returning “cotton blend”, other times “Cotton/Polyester mix”, and occasionally omitting the field when material information is clearly present in the source. What’s the most effective way to improve extraction consistency?
+  stem: Trích dẫn dữ liệu cấu trúc - Trích dẫn vật liệu không nhất quán Hệ thống chiết xuất của bạn phân tích e-commerce sản phẩm mô tả để chiết xuất các đặc điểm như kích thước, trọng lượng và nguyên liệu vào  TECH0  . Mặc dù có một bản tóm lược rõ ràng, nhưng mô hình này tách rời “ruộng vật liệu ” một cách mâu thuẫn — đôi khi trở lại“ di chúc hòa hợp với nhau, những lần khác “Cotton TECH1  mix g mix, và thỉnh thoảng loại bỏ cánh đồng khi thông tin vật chất rõ ràng có mặt ở nguồn. Cách nào hữu hiệu nhất để cải thiện tính nhất quán?
   options:
-  - Switch to a more capable model tier since inconsistent extraction indicates insufficient model capability.
-  - Make the “materials” field required instead of optional in the schema to force the model to always extract a value.
-  - Add few-shot examples showing 2-3 complete input-output pairs with standardized material description formats.
-  - Set temperature to 0 to eliminate randomness and ensure deterministic outputs.
+  - Chuyển sang một người mẫu có khả năng hơn vì sự tách rời không thuận lợi cho thấy khả năng mô hình không đủ.
+  - Hãy làm cho “các vật liệu cần thiết cho lĩnh vực này thay vì tùy chọn trong giản đồ để bắt mô hình phải luôn luôn chiết xuất một giá trị.
+  - Thêm vài ảnh chụp hiển thị cặp nhập hoàn chỉnh với định dạng mô tả vật liệu được chuẩn hoá.
+  - Đặt nhiệt độ thành 0 để loại bỏ sự ngẫu nhiên và đảm bảo các kết quả nhất định.
   correct:
   - C
   explanation: ''
 - id: jaysevak-015
-  stem: Structured Data Extraction - Tool Ordering Your pipeline uses a tool called extract_metadata with a JSON schema for paper details. You’ve also defined lookup_citations and verify_doi tools for enrichment. During testing, you notice that when users include requests like “extract the metadata and tell me how cited it is,” Claude sometimes calls lookup_citations first, which fails because it needs the DOI that extract_metadata would provide. What’s the most effective way to ensure structured metadata extraction happens first?
+  stem: 'Trích dẫn dữ liệu cấu trúc - Sắp xếp công cụ Đường ống của bạn sử dụng một công cụ gọi là  TECH0  với  TECH1 schema cho chi tiết giấy. Bạn cũng đã xác định  TECH2    và  TECH3  công cụ để làm giàu. Trong cuộc thử nghiệm, bạn nhận thấy rằng khi người dùng bao gồm những yêu cầu như: “Hãy mở rộng siêu dữ liệu và nói cho tôi biết nó được viện dẫn như thế nào, thì đôi khi người ta gọi  TECH5      thứ nhất, thất bại vì nó cần phải có DI  TECH6   sẽ cung cấp. Cách nào hữu hiệu nhất để bảo đảm việc lấy siêu dữ liệu từ cấu trúc?'
   options:
-  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} and process the enrichment requests in subsequent turns after receiving the extracted metadata.'
-  - Set tool_choice to “any” so Claude must use a tool, combined with system prompt instructions prioritizing extract_metadata.
-  - Set tool_choice to “auto” and reorder the tool definitions so extract_metadata appears first in the tools array, since Claude prioritizes earlier-listed tools.
-  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} for every API call in the pipeline, ensuring Claude always extracts metadata before any enrichment can occur.'
+  - Đặt  TECH0      để                                                                                          sau đó sau khi nhận siêu dữ liệu được chiết xuất .
+  - Đặt  TECH0    để “bất kỳ  BAR ECH1 BAR phải sử dụng một công cụ, kết hợp với các hướng dẫn thời gian hệ thống trước TECH2   .
+  - Đặt  TECH0   để “tự động đặt lại các định nghĩa công cụ vì vậy  TECH1    xuất hiện đầu tiên trong danh sách các công cụ, vì  TECH2   ưu tiên các công cụ đã liệt kê trước đó.
+  - 'Đặt  TECH0      thành dạng{": "công cụ", "tên": " TECH1  " [cho mỗi  TECH2     cuộc gọi trong đường ống, bảo đảm BAR TE3  Luôn luôn chiết xuất siêu dữ liệu trước khi có thể xảy ra.'
   correct:
   - A
   explanation: ''
 - id: jaysevak-016
-  stem: Structured Data Extraction - Semantic Validation Failures Your invoice extraction uses tool use with strict JSON schemas. JSON syntax errors never occur, but 12% of extractions fail semantic validation — for example, line item amounts don’t sum to the extracted total, or vendor IDs don’t match valid formats. These failures currently route to manual review. What’s the most effective approach to reduce manual review volume while maintaining accuracy?
+  stem: Trích dẫn dữ liệu cấu trúc - Việc thẩm tra hệ thống thất bại Công cụ lấy hóa đơn sử dụng với  TECH0 schemas nghiêm ngặt.   Không bao giờ có lỗi cú pháp nào xảy ra, nhưng 12% số lần trích dẫn không hợp lệ về ngữ pháp — chẳng hạn, số lượng hàng không tổng cộng với tổng số chiết xuất, hoặc số ID của nhà cung cấp không khớp với định dạng hợp lệ. Những lỗi này hiện thời đường dẫn đến đánh giá bằng tay. Cách nào hữu hiệu nhất để giảm âm lượng duyệt bằng tay trong khi vẫn chính xác?
   options:
-  - Retry the extraction up to 3 times when validation fails, accepting the first result that passes validation.
-  - When validation fails, make a follow-up request with the document, extraction, and validation errors for model correction.
-  - Implement post-processing logic that automatically corrects common errors, such as recalculating totals from line items when sums don’t match.
-  - Add stricter schema constraints with detailed field descriptions to prevent the model from generating invalid values initially.
+  - Hãy thử tách ra đến 3 lần khi hợp lệ hóa thất bại, chấp nhận kết quả đầu tiên cho qua hợp lệ.
+  - Khi việc hợp lệ bị lỗi, hãy yêu cầu theo dõi tài liệu, chiết xuất và xác nhận lỗi để sửa chữa mô hình.
+  - Thao tác  TECH0  xử lý logic mà tự động sửa lỗi thông thường, chẳng hạn tính lại tổng số từ mục dòng khi tổng số không khớp.
+  - Thêm các hạn chế giản đồ với mô tả trường chi tiết để ngăn chặn mô hình tạo ra giá trị không hợp lệ ban đầu.
   correct:
   - B
   explanation: ''
 - id: jaysevak-017
-  stem: Structured Data Extraction - Context Length Exceeded in Batch After your daily batch of 10,000 documents completes, 300 documents (3%) failed with “context_length_exceeded” errors. The results file identifies each failure by custom_id. What’s the most cost-effective approach to process these failures?
+  stem: Trích dẫn dữ liệu cấu trúc - Độ dài ngữ cảnh được mở rộng bằng batch Sau khi bạn hoàn tất 10.000 tài liệu hàng ngày, 300 tài liệu (3%) thất bại với “ TECH0 BAR lỗi. Tập tin kết quả nhận diện mỗi lỗi bởi  TECH1 . Đâu là cách hiệu quả nhất để xử lý những thất bại này?
   options:
-  - Resubmit the entire 10,000 document batch using a model tier with a larger context window.
-  - Increase the max_tokens parameter for the 300 failed documents and resubmit them in a new batch.
-  - Resubmit only the 300 failed documents after chunking them into smaller pieces, then combine the partial extractions.
-  - Reprocess the entire batch with prompt caching enabled to reduce the cost of retrying requests with identical system prompts.
+  - Tái tạo lại toàn bộ 10.000 tài liệu bằng cách sử dụng một bộ nối mô hình với một cửa sổ lớn hơn.
+  - Tăng tham số  TECH0  cho 300 tài liệu bị lỗi và phục hồi chúng trong một mẻ mới.
+  - Chỉ có 300 tài liệu thất bại sau khi tách chúng ra thành những mảnh nhỏ hơn, sau đó kết hợp các phần chiết xuất.
+  - Xử lý lại toàn bộ mẻ với khả năng lưu tạm thời để giảm chi phí thử lại yêu cầu với các nhắc hệ thống giống hệt.
   correct:
   - C
   explanation: ''
 - id: jaysevak-021
-  stem: 'Agent - Comparing Testing Strategies Your agent has analyzed a complex service module — reading 23 source files, tracing request flows, and identifying error handling patterns. A developer wants to compare two testing strategies before committing to one: end-to-end tests with mocked external services vs. snapshot tests capturing expected outputs. They need to independently develop both approaches to evaluate trade-offs. How should you manage the sessions?'
+  stem: 'Tinh thần thử thách đặc vụ Người đại diện của bạn đã phân tích một mô-đun dịch vụ phức tạp — đọc 23 tập tin gốc, theo dõi yêu cầu chảy, và nhận diện lỗi khi xử lý mẫu. Một nhà phát triển muốn so sánh hai chiến lược thử nghiệm trước khi cam kết với một: kiểm tra kết quả cuối cùng với các dịch vụ bên ngoài bị chế nhạo và các thử nghiệm chụp ảnh mong đợi đầu ra. Họ cần phải tự phát triển hai cách tiếp cận để đánh giá đánh đổi. Bạn nên quản lý các buổi họp như thế nào?'
   options:
-  - Resume the analysis session with fork_session enabled, creating a separate branch for each testing strategy.
-  - Continue in the original session, developing end-to-end tests first, then snapshot tests sequentially.
-  - Export the analysis session’s key findings to a file, then create two new sessions that reference this file.
-  - Start two fresh sessions, having each re-read the relevant source files before beginning.
+  - Tiếp tục phiên phân tích với  TECH0  Kích hoạt, tạo một nhánh riêng biệt cho mỗi chiến lược thử nghiệm.
+  - Tiếp tục trong phiên điều trị ban đầu, phát triển các bài kiểm tra từ đầu đến cuối, sau đó kiểm tra chụp ảnh một cách thường xuyên.
+  - Xuất ra những phát hiện quan trọng của phiên chạy phân tích, rồi tạo hai phiên chạy mới tham khảo tập tin này.
+  - Bắt đầu hai phiên điều trị mới, đọc lại các tập tin nguồn liên quan trước khi bắt đầu.
   correct:
   - A
   explanation: ''
 - id: jaysevak-023
-  stem: Agent - Resuming a Named Session An engineer used Claude Code yesterday to investigate authentication flows in a legacy monolith, building up significant context over a 2-hour session. Today she wants to continue that specific investigation. She’s worked on three other codebases since then and knows the session was named “auth-deep-dive”. How should she resume?
+  stem: Đặc vụ - Một phiên chạy có tên Một kỹ sư dùng  TECH0  Mã ngày hôm qua để điều tra dòng chảy xác thực trong một khối đá thừa kế, xây dựng một bối cảnh quan trọng trong vòng 2 giờ. Hôm nay cô ấy muốn tiếp tục điều tra cụ thể đó. Cô ấy đã làm việc trên ba cơ sở mật mã khác kể từ đó và biết rằng phiên họp này được đặt tên là “Auth-deve-deve. Chị nên tiếp tục như thế nào?
   options:
-  - Use --session-id with the UUID from yesterday’s session transcript file.
-  - Use --continue to pick up where the most recent conversation left off.
-  - Start fresh and re-read the same files.
-  - Use --resume auth-deep-dive to load that specific session by name.
+  - Sử dụng --sation-id với các  TECH0  từ tập tin sao chép phiên chạy ngày hôm qua.
+  - Sử dụng -- tiếp tục để tiếp tục để tiếp tục mà các cuộc trò chuyện gần đây nhất tắt.
+  - Bắt đầu lại và đọc lại tập tin.
+  - Sử dụng --resume auth-dive để tải mà phiên chạy cụ thể bằng tên.
   correct:
   - D
   explanation: ''
 - id: jaysevak-024
-  stem: Agent - Prioritizing Test Coverage An engineer asks your agent to add comprehensive tests to a legacy codebase with 200 files and minimal existing test coverage. The engineer hasn’t specified which modules to prioritize. How should the agent decompose this open-ended task?
+  stem: Danh sách & phân phốị.. Một kỹ sư yêu cầu đặc vụ của bạn thêm vào một bài kiểm tra toàn diện vào một mã di sản với 200 tập tin và ít có tin tức kiểm tra. Kỹ sư không ấn định phải ưu tiên các mô - đun nào. Làm thế nào để đặc vụ phân tích nhiệm vụ mở này?
   options:
-  - Systematically read all 200 files to create a complete function inventory before writing any tests, ensuring the testing plan accounts for every function before beginning.
-  - Use Glob and Grep to map codebase structure, identify heavily-coupled modules, create a prioritized plan for high-impact areas, and revise as dependencies are discovered.
-  - Start writing tests for the first module alphabetically, using test failures and imports to discover related files organically.
-  - Create a fixed testing schedule upfront based on directory structure, allocating equal effort to each top-level directory regardless of code complexity or business importance.
+  - Hệ thống đọc tất cả 200 tập tin để tạo một bảng kiểm tra chức năng đầy đủ trước khi viết bất kỳ bài kiểm tra nào, đảm bảo kế hoạch kiểm tra tài khoản cho mỗi chức năng trước khi bắt đầu.
+  - Sử dụng Glob và Grep để lập bản đồ cơ sở mã hóa, xác định các mô- đun có nhiều điểm nổi bật, tạo một kế hoạch ưu tiên cho các khu vực cao, và xem xét lại khi phát hiện quan hệ phụ thuộc.
+  - Bắt đầu viết các bài kiểm tra cho mô-đun đầu tiên theo thứ tự chữ cái, sử dụng các lỗi kiểm tra và nhập khẩu để tìm ra các tập tin liên quan một cách hữu cơ.
+  - Tạo một lịch thử nghiệm cố định dựa trên cấu trúc thư mục, tổng hợp nỗ lực ngang nhau cho mỗi thư mục cấp cao bất kể độ phức tạp mã hay tầm quan trọng kinh doanh.
   correct:
   - B
   explanation: ''
 - id: jaysevak-025
-  stem: 'Agent - Multi-Phase Workflow Benefit An engineer submits two requests: - Request A: “Rename the getUserData function to fetchUserProfile everywhere it’s used.” - Request B: “Improve error handling throughout the data processing module — add try/catch blocks, meaningful error messages, and ensure failures don’t silently corrupt data.” For which request does specifying an explicit multi-phase workflow (such as analyze → propose → implement with review) most improve outcome quality?'
+  stem: 'Đặc vụ - Nguồn lao động đaPhase Một kỹ sư đệ trình hai yêu cầu: - Yêu cầu A: “Hãy nói tên của người dùngdata để lấy thông tin Người dùng ở khắp nơi. Yêu cầu B: “Các lỗi bất thường được xử lý trong suốt mô-đun xử lý dữ liệu — thêm  TECH0  khối, thông điệp lỗi có ý nghĩa, và đảm bảo thất bại không âm thầm làm hỏng dữ liệu. Cho yêu cầu nào xác định một luồng công việc đa giai đoạn rõ ràng (như phân tích kỹ thuật phân tích kỹ thuật chỉnh sửa) chất lượng kết quả tốt nhất?'
   options:
-  - Request A, the function rename task
-  - Request B, the error handling task
-  - Neither request benefits significantly
-  - Both requests benefit equally
+  - Yêu cầu A, nhiệm vụ thay đổi tên hàm
+  - Yêu cầu B, nhiệm vụ xử lý lỗi
+  - Không yêu cầu nào mang lại lợi ích đáng kể
+  - Cả hai yêu cầu đều có lợi
   correct:
   - B
   explanation: ''
 - id: jaysevak-031
-  stem: Agent - Investigating 500 Errors Across Layers A developer asks the agent to investigate why a specific API endpoint intermittently returns 500 errors. The codebase has 200+ files and the developer doesn’t know which components are involved. The agent must trace the error through routing, middleware, business logic, and database layers. What task decomposition approach would be most effective?
+  stem: Đặc vụ - Điều tra 500 lỗi qua lớp Một nhà phát triển yêu cầu đặc vụ điều tra tại sao một  TECH0  endpoint đặc biệt trả lại 500 lỗi. Cơ sở mã có 200+ tập tin và người phát triển không biết các thành phần nào liên quan. Đặc vụ phải theo dõi lỗi thông qua định tuyến, phần mềm giữa, logic kinh doanh và các lớp cơ sở dữ liệu. Cách giải quyết nào có hiệu quả nhất?
   options:
-  - Run parallel worker agents that simultaneously investigate all four layers, then synthesize their findings to identify where the error originates.
-  - Have the agent dynamically generate investigation subtasks based on what it discovers at each step, adapting its exploration plan as new information about the error path emerges.
-  - Define a fixed sequence of investigation steps upfront — grep for error patterns, then read error handlers, then check database queries, then examine middleware — executing each step regardless of intermediate findings.
-  - Have the agent first create a comprehensive plan mapping all code paths through the endpoint before beginning any file exploration or code reading.
+  - Chạy các nhân viên công nhân song song cùng một lúc điều tra tất cả bốn lớp, sau đó tổng hợp các phát hiện của họ để xác định vị trí các lỗi.
+  - Nhờ tác nhân tạo ra các tiểu đề điều tra dựa trên những gì nó khám phá ở mỗi bước, điều chỉnh kế hoạch khám phá của nó như những thông tin mới về đường dẫn lỗi xuất hiện.
+  - Định nghĩa một trình tự cố định của việc điều tra bước lên trước — gep cho các mẫu lỗi, sau đó đọc bộ xử lý lỗi, rồi kiểm tra các bộ phận cơ sở dữ liệu, rồi xem xét phần giữa — thực hiện mỗi bước bất kể các phát hiện trung gian.
+  - Bảo đặc vụ đầu tiên lập một kế hoạch toàn diện bản đồ tất cả các con đường mã hóa thông qua điểm cuối trước khi bắt đầu bất kỳ cuộc thám hiểm tập tin hoặc đọc mã.
   correct:
   - B
   explanation: ''
 - id: jaysevak-033
-  stem: Multi-Agent Research - Citation Attribution In production, final reports frequently contain claims without proper source attribution. Investigation shows that while the web search and document analysis agents correctly attach citations to their outputs, the synthesis agent loses track of which sources support which conclusions when combining findings. What’s the most effective architectural change?
+  stem: Nghiên cứu đa ngành - Phân phối tiểu dụng Trong việc sản xuất, những báo cáo cuối cùng thường chứa những lời tuyên bố mà không có nguồn gốc thích hợp. Điều tra cho thấy rằng trong khi các đại lý tìm kiếm web và phân tích tài liệu một cách đúng đắn gắn kết các trích dẫn vào kết quả của họ, các đại lý tổng hợp mất theo dõi mà nguồn hỗ trợ kết luận khi kết hợp tìm kiếm. Sự thay đổi kiến trúc nào hữu hiệu nhất?
   options:
-  - Require all subagents to output structured claim-source mappings that the synthesis agent must preserve and merge when combining findings from multiple sources.
-  - Have the coordinator inject source identifier prefixes into text before each handoff, then parse these prefixes at report generation to reconstruct citations.
-  - Add a verification step where the report generator uses semantic similarity matching against original sources to reconstruct which claims came from which documents.
-  - Maintain complete transcripts of all subagent interactions and add a citation-resolution agent to analyze logs and determine attributions before report generation.
+  - Cần tất cả các đặc vụ phụ để xuất bản bản bản đồ mã nguồn yêu cầu mà tác nhân tổng hợp phải bảo tồn và hợp nhất khi kết hợp các phát hiện từ nhiều nguồn.
+  - Bảo điều phối viên tiêm mã nguồn nhận diện mã nguồn vào văn bản trước khi gỡ bỏ, sau đó phân tích những tiền tố này tại thế hệ báo cáo để tái tạo các trích dẫn.
+  - Thêm một bước xác minh nơi máy phát điện báo cáo sử dụng tương tự ngữ nghĩa so với nguồn gốc để tái tạo lại những xác nhận đến từ những tài liệu nào.
+  - Duy trì các bản ghi chép đầy đủ của tất cả các tương tác phụ và thêm vào một tác nhân phân giải để phân tích bản ghi và xác định các cáo buộc trước khi thế hệ báo cáo.
   correct:
   - A
   explanation: ''
 - id: jaysevak-034
-  stem: Multi-Agent Research - Slow Summarization Requests Production monitoring shows that follow-up queries like “summarize what we learned about market trends” consistently take 40+ seconds. Investigation reveals the coordinator spawns the synthesis subagent for each summarization request, passing 80K+ tokens of accumulated findings. The coordinator already has these findings in its context from orchestrating the research. What’s the most effective way to improve response time for these follow-up summaries?
+  stem: 'Khám phá đa đại diện - Yêu cầu tổng hợp chậm Theo dõi sản xuất cho thấy rằng những câu hỏi tiếp theo như: “Hãy giả sử những gì chúng ta học về xu hướng thị trường luôn mất 40+s. Điều tra cho thấy người điều phối sinh ra trợ lý tổng hợp cho mỗi yêu cầu tóm tắt, vượt qua 80K+ tín hiệu tìm kiếm tích lũy. Điều phối viên đã có những phát hiện này trong bối cảnh của nó từ việc soạn thảo nghiên cứu. Cách nào hữu hiệu nhất để cải thiện thời gian đáp ứng cho những bản tóm tắt này?'
   options:
-  - Pre-generate and cache summaries at multiple granularities whenever new findings accumulate.
-  - Spawn the synthesis subagent with reduced context and have it request specific findings from the coordinator on-demand.
-  - Have the coordinator handle straightforward summarization requests directly using its existing context, reserving subagent spawning for complex analysis.
-  - Enable prompt caching on the synthesis subagent to reduce the overhead of repeatedly transferring the same research findings.
+  - Bản tóm tắt trước và bộ nhớ tạm ở nhiều hạt mỗi khi có phát hiện mới.
+  - Spawn các phụ tùng tổng hợp với ít ngữ cảnh hơn và yêu cầu nó yêu cầu phát hiện cụ thể từ điều phối viên trên Demand.
+  - Bảo điều phối viên xử lý các yêu cầu tóm tắt trực tiếp bằng cách sử dụng ngữ cảnh hiện có của nó, hỗ trợ cho việc sản xuất các phân tích phức tạp.
+  - Hiệu lực nhanh chóng kẹp phụ tổng hợp để giảm chi phí di chuyển các nghiên cứu tương tự.
   correct:
   - C
   explanation: ''
 - id: jaysevak-035
-  stem: Multi-Agent Research - Incomplete Coverage The synthesis agent completes its initial pass but flags that three key research questions remain unanswered because the web search and document analysis agents didn’t find relevant information on those specific subtopics. The coordinator currently proceeds directly to report generation, producing reports with incomplete coverage. What change would most effectively improve research completeness?
+  stem: Khám phá đa đại diện - Bao gồm đầy đủ Tác nhân tổng hợp hoàn tất giấy thông hành đầu tiên nhưng đánh dấu ba câu hỏi quan trọng trong cuộc nghiên cứu vẫn chưa được giải đáp vì các nhân viên tìm kiếm và phân tích tài liệu trên web không tìm thấy thông tin có liên quan về các tiểu đề cụ thể này. Người điều phối hiện đang báo cáo trực tiếp cho thế hệ, tạo ra các báo cáo không đầy đủ. Sự thay đổi nào sẽ giúp cải thiện việc nghiên cứu đầy đủ?
   options:
-  - Have the coordinator evaluate synthesis output for gaps, then re-delegate to web search and document analysis agents with targeted queries before invoking synthesis again.
-  - Increase the initial breadth of queries sent to web search and document analysis to reduce the probability of missing relevant information.
-  - Give the synthesis agent direct access to web search tools so it can autonomously fill knowledge gaps without returning control to the coordinator.
-  - Have the report generation agent note which research questions couldn’t be answered, so users understand the limitations of the final output.
+  - Cho điều phối viên đánh giá kết xuất tổng hợp cho các khoảng trống, sau đó tăng tốc lại cho các tác nhân tìm kiếm và phân tích tài liệu trên web với các yêu cầu mục tiêu trước khi tham gia tổng hợp lại.
+  - Tăng độ rộng ban đầu của các yêu cầu được gửi tới việc tìm kiếm và phân tích tài liệu trên web để giảm khả năng thiếu thông tin cần thiết.
+  - Cung cấp cho các đại lý tổng hợp trực tiếp truy cập vào các công cụ tìm kiếm web để nó có thể tự động điền vào các khoảng trống kiến thức mà không trả lại điều khiển cho người điều phối.
+  - Hãy cho đại diện báo cáo ghi chú những câu hỏi nghiên cứu nào không thể được giải đáp, vì vậy người dùng hiểu giới hạn của kết quả cuối cùng.
   correct:
   - A
   explanation: ''
 - id: jaysevak-036
-  stem: Multi-Agent Research - Synthesis Format Handling A user is expanding the research system beyond its single web search agent by adding specialized data sources. They add a financial API agent that returns structured JSON with revenue, margins, and growth rates; a news monitoring agent that returns prose summaries of recent developments; and a patent analysis agent that returns structured lists of technology areas. The synthesis agent combines these into executive briefings. Currently, it converts everything to bullet points, causing financial comparisons to lose tabular clarity and news summaries to lose narrative flow. What change would most improve briefing quality?
+  stem: Nghiên cứu đa ngành - Định dạng Tổng hợp A đang mở rộng hệ thống nghiên cứu vượt ra ngoài một công cụ tìm kiếm web bằng cách thêm các nguồn dữ liệu đặc biệt. Họ thêm vào một đặc vụ tài chính có cấu trúc  BAR TECH1  với thu nhập, lề, và tỷ lệ tăng trưởng; một đặc vụ giám sát tin tức trả lời tóm tắt những phát triển gần đây; và một nhân viên phân tích bằng sáng chế mà trả về danh sách các khu vực công nghệ. Nhân viên tổng hợp kết hợp những thứ này vào cuộc họp điều hành. Hiện nay, nó chuyển tất cả mọi thứ sang điểm chính, gây ra sự so sánh tài chính mất đi sự rõ ràng và tin tức tóm tắt để mất dòng chảy câu chuyện. Điều gì sẽ cải thiện chất lượng báo cáo?
   options:
-  - Add a format conversion layer between subagents and synthesis that transforms all outputs to a common intermediate representation
-  - Update the synthesis agent to render each content type appropriately—financial data as tables, news as prose
-  - Standardize all subagent outputs to prose summaries with inline citations
-  - Standardize all subagent outputs to JSON with fields for claim, evidence, source, and confidence
+  - Thêm lớp chuyển đổi định dạng giữa các tiểu tác nhân và tổng hợp biến tất cả kết xuất thành biểu tượng trung gian chung
+  - Cập nhật các đại lý tổng hợp để trình bày mỗi loại nội dung phù hợp - dữ liệu tài chính như bàn, tin tức là văn bản
+  - Tiêu chuẩn hoá mọi đầu ra con để tóm tắt lại bằng chuỗi trực tiếp
+  - Tiêu chuẩn hóa tất cả các đầu ra con tới  BAR với các lĩnh vực để yêu cầu, bằng chứng, nguồn và tự tin
   correct:
   - B
   explanation: ''
 - id: jaysevak-037
-  stem: Multi-Agent Research - Document Analysis Gaps in Strict Pipeline Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting “the retrieved sources discuss API authentication but lack details on token refresh patterns”—but under the current strict pipeline, this insight isn’t actionable since search has already completed. What’s the most effective architectural change?
+  stem: Cuộc nghiên cứu đa đại loại - Tài liệu Gap trong người dùng đường ống nghiêm ngặt báo cáo cuối cùng đôi khi thiếu các tiểu sử cụ thể. Điều tra cho thấy tác nhân phân tích tài liệu thường xác định khoảng trống - chẳng hạn, ghi nhận “các nguồn thu hồi thảo luận về xác thực   BAR  nhưng thiếu thông tin về các mẫu cập nhật thẻ tín hiệu - nhưng dưới đường ống chặt chẽ hiện thời, sự hiểu biết này không thể hoạt động vì việc tìm kiếm đã hoàn tất. Sự thay đổi kiến trúc nào hữu hiệu nhất?
   options:
-  - Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.
-  - Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.
-  - Add a research planning agent before the search phase that decomposes topics into specific sub-questions.
-  - Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.
+  - Cho người điều chỉnh xem xét kết xuất của kết quả cho các chỉ số khoảng trống và tìm kiếm lại bằng các bản sao bị lỗi khi phát hiện.
+  - Bảo đặc vụ phân tích báo cáo khoảng trống cụ thể cho điều phối viên, kích hoạt việc tìm kiếm mục tiêu và phân tích lại cho đến khi đủ.
+  - Thêm một tác nhân nghiên cứu trước khi giai đoạn tìm kiếm phân hủy chủ đề thành các câu hỏi phụ cụ thể.
+  - Cho đại lý tổng hợp gắn sự tự tin vào mỗi khu vực và các vùng cờ không đủ bảo hiểm để xem xét bằng tay.
   correct:
   - B
   explanation: ''
 - id: jaysevak-038
-  stem: Multi-Agent Research - Synthesis Agent Cannot Complete Task After the web search agent and document analysis agent complete their tasks, the coordinator invokes the synthesis agent. However, the synthesis agent responds that it cannot complete the task because no research findings were provided. What is the most likely cause of this issue?
+  stem: Nghiên cứu đa gen - Đặc vụ tổng hợp không thể hoàn thành tác vụ Sau khi các đại lý tìm kiếm web và phân tích tài liệu hoàn thành nhiệm vụ của họ, điều phối viên yêu cầu các đại lý tổng hợp. Tuy nhiên, tác nhân tổng hợp đáp ứng rằng nó không thể hoàn thành nhiệm vụ vì không có nghiên cứu nào được cung cấp. Nguyên nhân có thể là gì?
   options:
-  - The subagents need to share a single API connection to enable automatic context sharing between invocations.
-  - The synthesis agent’s context window is not large enough to hold the combined outputs from both previous agents.
-  - The synthesis agent needs tools that can fetch results directly from the other agents’ conversation histories.
-  - The coordinator did not include the outputs from the previous agents in the synthesis agent’s prompt.
+  - Các đặc vụ phụ cần phải chia sẻ một kết nối đơn  TECH0  để hiệu lực khả năng tự động chia sẻ ngữ cảnh giữa các tổ hợp.
+  - Cửa sổ tổng hợp không đủ rộng để giữ kết quả tổng hợp từ cả hai tác nhân trước.
+  - Tác nhân tổng hợp cần những công cụ có thể lấy kết quả trực tiếp từ lịch sử cuộc trò chuyện của các đặc vụ khác.
+  - Người điều phối không bao gồm các đầu ra của các tác nhân trước đó trong dấu nhắc của tác nhân tổng hợp.
   correct:
   - D
   explanation: ''
 - id: jaysevak-039
-  stem: Multi-Agent Research - Source Attribution Lost During Summarization The synthesis agent receives summarized findings from the web search and document analysis agents, then passes a consolidated summary to the report generator. During testing, you discover the generated reports make factual claims without proper citations—the report generator cannot attribute statements to their original sources because that metadata was lost during the summarization steps. What’s the most effective approach to ensure proper source attribution in the final reports?
+  stem: Nghiên cứu đa ngành - Nguồn phân phối thất bại trong quá trình tổng hợp Các tác nhân tổng hợp nhận được tóm tắt tìm kiếm từ các tác nhân tìm kiếm và phân tích tài liệu trên web, sau đó gửi một bản tóm tắt được thống nhất đến máy phát điện báo cáo. Trong quá trình thử nghiệm, bạn phát hiện ra những báo cáo tạo ra xác nhận sự thật mà không cần trích dẫn chính xác máy phát điện báo cáo không thể quy cho nguồn gốc vì siêu dữ liệu đã bị mất trong các bước tóm tắt. Cách nào hữu hiệu nhất để đảm bảo nguồn gốc chính đáng trong các báo cáo cuối cùng?
   options:
-  - Skip summarization and pass full raw outputs from web search and document analysis directly to the report generator.
-  - Instruct the synthesis agent to embed source references inline within its summary text using a consistent citation format.
-  - Have each agent output structured data separating content summaries from source metadata (URLs, document names, page numbers).
-  - Have the report generator query the web search agent to re-locate sources for claims in the final report.
+  - Bỏ qua tóm tắt và gửi kết xuất thô đầy đủ từ việc tìm kiếm web và phân tích tài liệu trực tiếp tới máy phát điện báo cáo.
+  - Hướng dẫn tác nhân tổng hợp tới các tham khảo mã nguồn nhúng nội dung trong văn bản tóm tắt của nó bằng định dạng xác định nhất định.
+  - Có mỗi đặc vụ đầu ra dữ liệu phân chia nội dung từ siêu dữ liệu mã nguồn (URL, tên tài liệu, số trang).
+  - Cho máy phát điện báo cáo truy vấn đặc vụ tìm kiếm web để tái phân tích nguồn cho yêu cầu trong báo cáo cuối cùng.
   correct:
   - C
   explanation: ''
 - id: jaysevak-040
-  stem: Multi-Agent Research - State Management After Pipeline Crash Your multi-agent research pipeline crashed after processing 12 of 28 documents. The web search agent had identified relevant sources, the document analyzer had partially completed extraction, and the synthesizer had begun pattern identification. You need to resume processing without repeating work or losing fidelity of prior findings. What state management approach best balances information fidelity with context efficiency when restoring agent state?
+  stem: Khám phá đa đại diện - Quản lý Nhà nước sau khi ống dẫn sụp đổ Các đường ống nghiên cứu đa đặc vụ của anh bị hỏng sau khi xử lý 12 tài liệu. Nhân viên tìm kiếm web đã xác định được nguồn tin liên quan, bộ phân tích tài liệu đã hoàn thành một phần trích xuất, và bộ tổng hợp đã bắt đầu nhận diện mẫu. Anh cần phải tiếp tục xử lý mà không cần phải lặp lại công việc hay mất đi lòng trung thành với những phát hiện trước đó. Phương pháp quản lý bang nào là tốt nhất để cân bằng thông tin trung thành với hiệu quả ngữ cảnh khi phục hồi trạng thái tác nhân?
   options:
-  - Have each agent maintain its own persistent state file and reload it independently at the start of each session.
-  - Persist the coordinator’s conversation log containing all task delegations and responses, providing this to agents when resuming.
-  - Index all agent outputs in a shared vector store. When resuming, each agent queries the store using semantic search to retrieve relevant prior findings.
-  - Have each agent persist a structured export to a known location. On resume, the coordinator loads the manifest and injects relevant state into agent prompts.
+  - Cho mỗi đặc vụ duy trì hồ sơ trạng thái kiên trì của riêng mình và tải lại một cách độc lập vào đầu mỗi phiên họp.
+  - Hãy tiếp tục ghi lại cuộc trò chuyện của người điều phối gồm tất cả các đại biểu và những người hưởng ứng công việc, cung cấp thông tin này cho các đặc vụ khi tiếp tục công việc.
+  - Chỉ mục mọi kết xuất của tác vụ trong một cửa hàng véc- tơ chia sẻ. Khi lặp lại, mỗi đặc vụ yêu cầu cửa hàng tìm kiếm ngữ nghĩa để lấy lại những kết quả có liên quan trước khi tìm thấy.
+  - Có mỗi đặc vụ kiên trì một cấu trúc xuất khẩu đến một địa điểm đã biết. Nói lại, người điều phối nạp bản kê khai và tiêm tình trạng liên quan vào các dấu hiệu đặc vụ.
   correct:
   - D
   explanation: ''
 - id: jaysevak-041
-  stem: Multi-Agent Research - Inconsistent Uncertainty Handling Production reviews reveal inconsistent handling of uncertainty in final reports. Sometimes conflicting subagent findings are synthesized into a single confident statement (losing nuance), while other times reports over-hedge with excessive qualifications (becoming unhelpful). When the web search agent returns “industry analysts estimate $50B market size (methodology varies)” and the document analysis agent returns “peer-reviewed study estimates $35B (±$7B, 95% CI),” the coordinator either picks one arbitrarily or produces vague statements like “the market may be $35B-$50B depending on factors.” What systematic approach best addresses this?
+  stem: Nghiên cứu đa khoa - những bài phê bình không chắc chắn cho thấy sự không chắc chắn trong các báo cáo cuối cùng. Đôi khi những phát hiện mâu thuẫn nhau được tổng hợp lại thành một tuyên bố tự tin (làm mất sắc thái), trong khi những lần khác báo cáo vượt quá các tiêu chuẩn quá mức (không có ích). Khi tác nhân tìm kiếm trên web trả lời “các nhà phân tích tư pháp ước lượng kích thước thị trường 50B (người theo đạo đức học khác nhau) và tác nhân phân tích tài liệu trả lời“ được xem xét kỹ hơn thì ước tính 35B, 95% CI), người điều phối viên có thể chọn một cách tùy theo yếu tố, hoặc chọn một tuyên bố mơ hồ như “ siêu thị có thể là 35B - 50 đô la. Cách tốt nhất để đối phó là gì?
   options:
-  - Configure subagents to only report findings meeting a high-confidence threshold, filtering uncertain information before it reaches the coordinator.
-  - Instruct the synthesis agent to structure reports with explicit sections distinguishing well-established findings from contested ones, preserving original source characterizations and methodological context.
-  - Add a verification subagent that cross-references findings across sources, only passing claims to synthesis that are corroborated by at least two independent sources.
-  - Implement a confidence calibration layer that normalizes subagent uncertainty expressions to standardized probability scores (0.0-1.0), then weight-average findings by their calibrated confidence.
+  - Cấu hình các đặc vụ phụ để chỉ báo cáo tìm thấy đáp ứng một ngưỡng tự tin cao, lọc thông tin không rõ ràng trước khi nó đến người điều khiển.
+  - Chỉ thị cho tác nhân tổng hợp để cấu trúc báo cáo với các phần rõ ràng phân biệt rõ ràng các phát hiện được thiết lập tốt từ những phát hiện đã được tranh cãi, bảo tồn các nhân vật gốc và ngữ cảnh phương pháp.
+  - Thêm một mật vụ tham khảo chéo tìm kiếm thông qua các nguồn, chỉ qua xác nhận tổng hợp được chứng thực bởi ít nhất hai nguồn độc lập.
+  - Tăng một lớp tự tin cân chỉnh mà bình thường hóa biểu thức không chắc chắn dưới đặc vụ để tiêu chuẩn hóa điểm xác suất (0-1) sau đó cân nặng tìm kiếm bởi sự tự tin được điều chỉnh của họ.
   correct:
   - B
   explanation: ''
 - id: jaysevak-042
-  stem: Multi-Agent Research - Providing Context to Synthesis Subagent After the web search and document analysis subagents complete their tasks, the coordinator needs to spawn the synthesis subagent to synthesize the findings. What is the correct approach for providing the synthesis subagent with the information it needs?
+  stem: Nghiên cứu đa đại diện - Cung cấp văn bản cho Subgent tổng hợp Sau khi tìm kiếm và phân tích tài liệu trên web trợ giúp cho việc hoàn thành nhiệm vụ của họ, điều phối viên cần phải tạo ra các phụ tùng tổng hợp để tổng hợp các phát hiện. Phương pháp chính xác để cung cấp thông tin tổng hợp là gì?
   options:
-  - Include the complete findings from both subagents directly in the synthesis subagent’s prompt
-  - Spawn the subagent with only a brief task description, relying on automatic context inheritance from the coordinator
-  - Pass reference identifiers and configure the subagent with read access to a shared memory store where other subagents deposited their results
-  - Provide the subagent with tool definitions that allow it to request outputs from other subagents via callbacks
+  - Bao gồm những khám phá đầy đủ từ cả hai đặc vụ trực tiếp trong dấu nhắc tổng hợp
+  - Spawn subgent chỉ với mô tả tác vụ ngắn, phụ thuộc vào tự động thừa kế ngữ cảnh từ điều phối viên
+  - Gửi các bộ nhận diện tham khảo và cấu hình các đặc vụ phụ có quyền đọc đến một cửa hàng trí nhớ chia sẻ nơi các đặc vụ khác gửi kết quả của họ
+  - Cung cấp subgent với định nghĩa công cụ cho phép nó yêu cầu xuất từ các subgent khác thông qua gọi lại
   correct:
   - A
   explanation: ''
 - id: jaysevak-043
-  stem: Multi-Agent Research - Optimizing for Query Complexity In production, you observe that simple fact-checking queries (e.g., “What year was the Paris Climate Agreement signed?”) traverse all four subagents sequentially, consuming 40+ seconds and significant tokens per query. Complex comparative research benefits from the full pipeline. Your query distribution is diverse and evolving as users discover new applications. What’s the most effective approach to optimize for varying query complexity?
+  stem: Nghiên cứu đa ngành - Cách làm báp têm cho tính chất truy vấn Trong việc sản xuất, bạn quan sát những câu hỏi kiểm tra sự thật đơn giản này ( TECH0 ), “Năm nào Hiệp định khí hậu Paris được ký kết? Nghiên cứu phức tạp được lợi ích từ các đường ống đầy đủ. Phân phối truy vấn của bạn rất đa dạng và phát triển khi người dùng khám phá các ứng dụng mới. Cách nào hữu hiệu nhất để tối ưu hóa sự phức tạp khác nhau?
   options:
-  - Have the coordinator analyze each query and dynamically decide which subagents to invoke based on its assessment of query requirements.
-  - Implement pattern-based routing that categorizes queries by structure (single-fact vs. comparative vs. analytical) and maps each category to a predefined subagent combination.
-  - Create a fast-path for factual questions that bypasses subagents entirely, routing all other queries through the complete pipeline to ensure research thoroughness.
-  - Train a query complexity classifier on labeled historical data to predict optimal subagent combinations, retraining periodically as query patterns evolve.
+  - Bảo điều phối viên phân tích từng yêu cầu và quyết định xem ai là đặc vụ phụ dựa trên đánh giá các yêu cầu truy vấn.
+  - Cấu trúc phân loại dựa trên mẫu được phân loại theo cấu trúc (so sánh với phân tích) và bản đồ mỗi phân loại đến một tổ hợp phụ đã xác định sẵn.
+  - Tạo ra một con đường nhanh cho các câu hỏi thực tế mà vượt qua hoàn toàn các đặc vụ, định tuyến tất cả các thông tin khác thông qua các đường ống đầy đủ để đảm bảo sự nghiên cứu cặn kẽ.
+  - Huấn luyện một classifier phức tạp truy vấn về dữ liệu lịch sử để dự đoán các tổ hợp nhỏ tối ưu, huấn luyện lại định kỳ khi mô hình truy vấn tiến hóa.
   correct:
   - A
   explanation: ''
 - id: jaysevak-044
-  stem: Multi-Agent Research - Context Passing Strategy After the web search agent finds 25 sources (120K tokens of raw content), the document analysis agent extracts key insights (15K tokens), and the synthesis agent produces a coherent narrative draft (3K tokens), the coordinator must pass context to the report generation agent for the final output with proper source citations. What context-passing strategy provides the best balance of completeness and efficiency?
+  stem: Nghiên cứu đa ngành - Chiến thuật truyền tải văn bảnStencils Sau khi công cụ tìm kiếm web tìm thấy 25 nguồn tài liệu (120K, tác nhân phân tích tài liệu trích ra những cái nhìn sâu sắc chủ yếu (15K) và tác nhân tổng hợp tạo ra một bản nháp tường thuật mạch lạc (3Ksigns), người điều phối phải chuyển ngữ cảnh cho người đại diện báo cáo cho kết quả cuối cùng bằng các mã nguồn đúng. Chiến lược vượt qua ngữ cảnh nào mang lại sự cân bằng tốt nhất về sự trọn vẹn và hiệu quả?
   options:
-  - Pass a condensed summary of all prior stages that preserves the main findings and attributes them to sources by name only.
-  - Pass only the synthesis draft and have a separate post-processing pipeline match claims to sources and insert citations after the report is generated.
-  - Pass the full accumulated context from all prior agents.
-  - Pass the synthesis draft along with a structured source index that maps key claims to their source URLs and relevant excerpts.
+  - Thông báo tóm tắt về tất cả các giai đoạn trước đó để bảo tồn các phát hiện chính và tính chất của chúng chỉ bằng tên.
+  - Chỉ qua được bản phác thảo tổng hợp và có một kết hợp  TECH0  xử lý đường ống tương ứng với các nguồn và chèn các trích dẫn sau khi báo cáo được tạo ra.
+  - Chuyển toàn bộ bối cảnh tích lũy từ các đặc vụ trước.
+  - Chuyển bản phác thảo tổng hợp cùng với một chỉ mục mã nguồn có cấu trúc mà bản đồ chìa khóa xác nhận địa chỉ Mạng gốc và đoạn trích thích hợp.
   correct:
   - D
   explanation: ''
 - id: jaysevak-045
-  stem: 'Multi-Agent Research - Temporal Data Interpretation When researching “renewable energy adoption,” the web search agent returns recent statistics (2024: 35% adoption) while the document analysis agent extracts data from internal reports (2021: 18% adoption). The synthesis agent incorrectly flags these as contradictory sources rather than recognizing the data shows growth over time. What change would best enable the synthesis agent to correctly interpret such temporal differences?'
+  stem: 'Khám phá đa đại diện - Giải thích dữ liệu tạm thời Khi nghiên cứu “nhận dạng năng lượng mới, công cụ tìm kiếm trên web trả lại số liệu thống kê gần đây (2024: 35%) trong khi tác nhân phân tích tài liệu chiết xuất dữ liệu từ báo cáo nội bộ (2021: 18%). Các tác nhân tổng hợp không chính xác đánh dấu những nguồn này là mâu thuẫn thay vì nhận ra dữ liệu cho thấy sự tăng trưởng theo thời gian. Sự thay đổi nào tốt nhất cho phép tác nhân tổng hợp giải thích chính xác sự khác biệt về thời gian?'
   options:
-  - Configure the web search agent to only return results from the past 6 months.
-  - Instruct the synthesis agent to always treat the most recent data as authoritative and place older findings in a separate historical appendix.
-  - Require subagents to include publication or data collection dates in their structured outputs.
-  - Add a conflict resolution agent that automatically discards older data when newer data exists for the same metric.
+  - Cấu hình công cụ tìm kiếm web chỉ trả lại kết quả từ 6 tháng qua.
+  - Chỉ thị cho tác nhân tổng hợp luôn coi dữ liệu gần đây nhất là có thẩm quyền và đặt những phát hiện cũ ở một phần phụ lục lịch sử riêng biệt.
+  - Cần có đặc vụ phụ để bao gồm việc xuất bản hoặc thu thập dữ liệu ngày tháng trong kết quả có cấu trúc.
+  - Thêm một tác nhân giải quyết xung đột tự động bỏ đi dữ liệu cũ khi dữ liệu mới hơn tồn tại cùng một cỡ.
   correct:
   - C
   explanation: ''
 - id: jaysevak-046
-  stem: Multi-Agent - Coordinator Delegation Not Executing The coordinator agent has AgentDefinitions configured for all four specialized subagents, each with appropriate descriptions, prompts, and tool restrictions. During testing, you notice the coordinator correctly reasons about when to delegate—it generates messages like “I’ll ask the web search agent to find sources on this topic”—but no subagent execution ever occurs. The coordinator then proceeds as if the delegation happened and continues with incomplete information. Logs show no errors. What is the most likely cause?
+  stem: 'Đa gent - Không thực hiện thao tác phụ Đặc vụ điều phối có cấu hình cho 4 đặc vụ chuyên biệt, mỗi đặc vụ có mô tả, dấu nhắc, và hạn chế công cụ. Trong cuộc thử nghiệm, bạn để ý thấy người điều phối lý do chính xác để giao phó những thông điệp như: “Tôi sẽ yêu cầu nhân viên tìm kiếm web tìm kiếm nguồn tài liệu về chủ đề này, nhưng chưa bao giờ xảy ra vụ tử hình dưới quyền. Sau đó, người điều phối tiếp tục làm như phái đoàn đã xảy ra và tiếp tục với những thông tin chưa hoàn chỉnh. Bản ghi cho thấy không có lỗi. Nguyên nhân có thể là gì?'
   options:
-  - The coordinator’s allowedTools configuration doesn’t include “Task”, so while it can reason about delegation, it cannot invoke the tool required to spawn subagents.
-  - The AgentDefinitions are configured correctly, but the coordinator’s system prompt doesn’t explicitly list the available subagent types, preventing the model from knowing they can be invoked.
-  - Subagent context isolation means task descriptions from the coordinator don’t automatically reach subagents; you need to configure explicit context forwarding in ClaudeAgentOptions.
-  - The coordinator’s max_tokens setting is too low, causing the Task tool invocation to be truncated before the subagent type parameter can be specified.
+  - Các công cụ được điều phối không cho phép bao gồm “Task vội vàng, vì vậy nó có thể lý luận về phái đại biểu, nó không thể gọi công cụ cần thiết để sinh ra những người hậu cần.
+  - Các đặc vụ đã được cấu hình đúng, nhưng hệ thống của người điều hành không liệt kê rõ các loại vi phạm sẵn có, ngăn không cho người ta gọi mẫu đó.
+  - Sự cô lập trong bối cảnh đặc biệt đồng nghĩa với việc mô tả công việc từ điều phối viên không tự động đến những phụ tùng; bạn cần phải xác định rõ bối cảnh ở ClaudeAgentOptions.
+  - Thiết lập «  TECH0 » của điều phối viên là quá thấp, khiến công cụ tác vụ bị tắt trước khi có thể xác định tham số kiểu con.
   correct:
   - A
   explanation: ''
 - id: jaysevak-047
-  stem: Multi-Agent - Running Subagents Concurrently Production monitoring shows the research phase takes longer than expected. Analysis reveals the coordinator invokes the web search subagent, waits for its response, then invokes the document analysis subagent and waits again. These tasks are independent—neither requires the other’s output. How should you modify the system to run these subagents concurrently?
+  stem: Nhiều đại biểu - Giám sát con chạy hiện thời cho thấy giai đoạn nghiên cứu mất nhiều thời gian hơn dự kiến. Phân tích tiết lộ rằng điều phối viên yêu cầu trợ giúp tìm kiếm web, chờ phản ứng của nó, sau đó yêu cầu phân tích tài liệu phụ thuộc và chờ đợi một lần nữa. Những nhiệm vụ này là độc lập - cũng không yêu cầu đầu ra của người kia. Làm thế nào bạn có thể sửa đổi hệ thống để chạy các subgent đồng thời?
   options:
-  - Create an async orchestration layer outside the agent that spawns parallel threads, each running a separate coordinator-subagent pair, then aggregates results.
-  - Structure the coordinator to emit both Task tool calls (for web search and document analysis) in a single response message rather than across separate conversation turns.
-  - Add detailed instructions to the coordinator’s system prompt explaining the performance benefits of parallel execution and requesting it invoke both subagents at the same time.
-  - Switch both subagents to use a Haiku-tier model instead of Sonnet to reduce their individual execution time.
+  - Tạo ra một lớp dàn nhạc đặc trưng bên ngoài các tác nhân tạo ra các sợi song song, mỗi cặp điều phối riêng biệt, sau đó tổng hợp kết quả.
+  - Cấu hình trình điều phối để phát ra cả hai cuộc gọi Công cụ Tác Vụ (để tìm kiếm và phân tích tài liệu trên web) trong một thông điệp trả lời riêng lẻ thay vì qua các lần trao đổi khác nhau.
+  - Hãy thêm chỉ thị chi tiết vào hệ thống của người điều hành, nhanh chóng giải thích lợi ích của việc thi hành song song và yêu cầu cả hai bên cùng một lúc.
+  - Chuyển cả hai đặc vụ để sử dụng một mô hình Haiku-tier thay vì Sonnet để giảm thời gian hành hình cá nhân.
   correct:
   - B
   explanation: ''
 - id: jaysevak-048
-  stem: 'Automated Code Review - Missing Genuine Bugs Your automated code review is missing genuine bugs in pull requests. Investigation reveals that your review prompt includes the instruction: “Only flag critical issues that would definitely cause production failures. Ignore minor concerns and anything you’re uncertain about.” Developers confirm that some missed bugs are real logic errors the model investigated but chose not to report. The team requires that review output remain structured (each finding tagged with metadata) and actionable. Which prompt change both removes the cause of the suppressed findings and preserves structured, tagged output for downstream filtering?'
+  stem: 'Comment Bản đánh giá mã tự động của anh đang thiếu lỗi chính xác trong yêu cầu kéo. Điều tra cho thấy việc ôn lại một cách nhanh chóng bao gồm lời chỉ dẫn: “Chỉ có những vấn đề quan trọng mà chắc chắn gây ra thất bại trong việc sản xuất. Bỏ qua những mối quan tâm nhỏ nhặt và bất cứ điều gì bạn không chắc chắn. Các nhà phát triển xác nhận rằng một số lỗi sót là lỗi logic thật sự mà mô hình đã điều tra nhưng đã không báo cáo. Nhóm đòi hỏi đầu ra duyệt vẫn được cấu trúc (hay tìm có gắn thẻ siêu dữ liệu) và có thể hoạt động. Thay đổi nhanh chóng cả hai loại bỏ nguyên nhân của các phát hiện bị đàn áp và bảo tồn cấu trúc, đánh dấu đầu ra cho lọc xuôi dòng?'
   options:
-  - Enable extended thinking and instruct the model to reason step-by-step about each code change before producing its review.
-  - Remove all severity-related instructions from the prompt and let the model use its default judgment about what to report.
-  - Instruct the model to report all findings with a confidence level and severity tag, deferring filtering to a downstream step.
-  - Add a second review pass that re-reads the diff using the same prompt, looking for anything the first pass may have missed.
+  - Cho phép tư duy mở rộng và hướng dẫn mô hình lý luận từng bước một về mỗi thay đổi mã trước khi đưa ra bài phê bình.
+  - Loại bỏ tất cả các hướng dẫn liên quan nghiêm trọng từ dấu nhắc và để mô hình sử dụng quyết định mặc định của nó về những gì cần báo cáo.
+  - Chỉ thị cho mô hình báo cáo tất cả các phát hiện với mức độ tự tin và mức độ nghiêm trọng, hoãn lại việc lọc tới một bước xuôi dòng.
+  - Thêm một đánh giá thứ hai mà đọc lại đoạn văn bằng cùng dấu nhắc, tìm kiếm bất cứ điều gì vượt qua đầu tiên có thể đã bỏ lỡ.
   correct:
   - C
   explanation: ''
 - id: jaysevak-049
-  stem: 'Automated Code Review - Reducing False Positives After deploying automated code review, developers report that approximately 35% of flagged findings are false positives falling into consistent patterns: style suggestions contradicting team conventions, security warnings for patterns safe in your deployment context, and performance suggestions that would degrade your specific use case. You want to reduce false positives while maintaining the ability to catch genuine issues. Which approach best enables the model to generalize its judgment to novel code patterns it hasn’t seen before?'
+  stem: 'Bộ mã tự động ôn lại - tạo ra những tích cực giả Sau khi triển khai đánh giá mã tự động, các nhà phát triển báo cáo rằng khoảng 35% các phát hiện đã đánh dấu là dương tính sai đi vào các khuôn mẫu nhất định: các gợi ý kiểu mẫu mâu thuẫn với các hội nghị nhóm, cảnh báo an ninh cho các mẫu an toàn trong bối cảnh triển khai của bạn, và các đề nghị hiệu quả sẽ làm giảm hiệu suất sử dụng cụ thể của bạn. Bạn muốn giảm bớt những tích cực sai lầm trong khi duy trì khả năng bắt được những vấn đề thật sự. Cách nào tốt nhất giúp mô hình tổng quát hóa sự phán đoán của nó thành những mẫu mã mới mà nó chưa từng thấy?'
   options:
-  - Add instructions to your system prompt to “be conservative,” “only flag definite issues,” and “consider that some patterns may be intentional.”
-  - Include few-shot examples in your prompt showing annotated code snippets that distinguish acceptable patterns from genuine issues in each category.
-  - Implement post-processing that uses keyword matching to filter out findings containing terms like “convention,” “context-dependent,” or “trade-off.”
-  - Create a comprehensive written specification of all patterns that should not be flagged, then include this full documentation in the system prompt.
+  - Thêm chỉ thị vào hệ thống của bạn thúc đẩy bạn “giữ gìn sự trật tự,“ chỉ có cờ là vấn đề rõ rệt, “xem xét một số kiểu mẫu có thể có chủ đích.
+  - Bao gồm vài ví dụ chụp ảnh trong dấu chấm than của bạn hiển thị các đoạn mã được chú giải mà phân biệt các mẫu được chấp nhận và các vấn đề chính xác trong mỗi loại.
+  - Thao tác  TECH0  xử lý sử dụng từ khóa tương ứng với việc lọc tìm ra những từ như “sự hòa hợp, từ ngữ, từ ngữ, hay“ từ chối.
+  - Tạo một đặc tả ghi đầy đủ về mọi mẫu không nên đánh dấu, rồi bao gồm tài liệu đầy đủ này trong nhắc hệ thống.
   correct:
   - B
   explanation: ''
 - id: jaysevak-050
-  stem: Automated Code Review - Reducing Dismissals Your automated review generates many findings per PR, but developer feedback shows roughly half are dismissed as “not worth addressing.” Analysis reveals dismissed findings are often technically accurate but involve minor style preferences or patterns acceptable in your codebase. Before adding infrastructure complexity, what prompt design change would most effectively reduce dismissals while maintaining detection of genuine issues?
+  stem: Bộ mã tự động ôn lại - Giải quyết các sai sót Xem xét tự động của bạn tạo ra nhiều phát hiện trên mỗi PR, nhưng phản hồi của người phát triển cho thấy khoảng một nửa được xem là “không đáng nói. Phân tích cho thấy những khám phá bị bác bỏ thường là chính xác về mặt kỹ thuật nhưng bao gồm những sở thích hoặc kiểu mẫu nhỏ được chấp nhận trong cơ sở mật mã của bạn. Trước khi thêm vào sự phức tạp về cơ sở hạ tầng, sự thay đổi nhanh chóng nào sẽ làm giảm hiệu quả nhất sự sa thải trong khi tiếp tục phát hiện những vấn đề thật sự?
   options:
-  - Implement a secondary classification model that filters Claude’s findings based on predicted developer acceptance
-  - Add instructions asking Claude to rate each finding’s confidence (1-10) and only include findings rated 8 or higher
-  - Append instructions to “only report findings you are highly confident are genuine problems”
-  - Add explicit criteria defining which issues to report (bugs, security) versus skip (minor style, local patterns)
+  - Thực hiện một mô hình phân loại thứ hai mà lọc  TECH0 phát hiện dựa trên sự chấp nhận của nhà phát triển dự đoán
+  - Thêm hướng dẫn yêu cầu  TECH0  để đánh giá sự tự tin của mỗi tìm kiếm (1-10) và chỉ bao gồm tìm kiếm xếp hạng 8 hoặc cao hơn
+  - Phụ thêm chỉ thị “chỉ báo cáo những gì bạn tìm được là những vấn đề thật sự
+  - Thêm tiêu chuẩn rõ ràng để định nghĩa vấn đề nào cần báo cáo (bugs, an ninh) so với bỏ qua (kiểu quản trị, mẫu cục bộ)
   correct:
   - D
   explanation: ''
 - id: jaysevak-051
-  stem: 'Claude Code Review - Reading Surrounding Files Your pipeline runs: claude -p \ --system-prompt "$PROMPT" \ < diff.txt The reviews complete and return feedback, but Claude only comments on the piped diff text—it never reads surrounding files in the checked-out repository to understand broader context, even when the diff modifies a function called by many other modules. Which change to the invocation will cause Claude to read related files in the repository while still applying your custom review instructions?'
+  stem: 'Tập tin  TECH0  Code Review - Đọc tập tin xung quanh Đường ống của bạn chạy:  TECH1  -p\ -- System-prompt "$PT" \ <  TECH2  \ Các bản đánh giá hoàn tất và trở lại phản hồi, nhưng  TECH3  chỉ bình luận về văn bản di chuyển ống - nó không bao giờ đọc các tập tin xung quanh trong kho kiểm tra để hiểu bối cảnh rộng hơn, ngay cả khi các biến thể thay đổi một chức năng được gọi bởi nhiều mô-đun khác. Sự thay đổi nào trong lời thỉnh cầu sẽ gây ra  TECH4  đọc tập tin liên quan trong kho trong khi vẫn còn áp dụng hướng dẫn phê duyệt riêng của bạn?'
   options:
-  - Stop piping the diff via stdin and instead embed the diff contents inside the prompt string, so Claude Code treats the invocation as an agentic session rather than a stream-processing one.
-  - Keep --system-prompt and add --allowedTools "Read,Glob,Grep" so that the non-interactive -p mode permits file system tools that it otherwise disables.
-  - Replace --system-prompt with --append-system-prompt so your review instructions are added to Claude Code’s default prompt instead of overwriting the built-in guidance for using file-reading and code navigation tools.
-  - Remove --system-prompt entirely and place the review instructions in a CLAUDE.md file at the repo root, since --system-prompt is incompatible with tool use under -p.
+  - Dừng ống dẫn thông qua stdin và thay vào đó nhúng nội dung phân cách bên trong chuỗi dấu nhắc, vì vậy  TECH0  Mật mã coi đó như một cuộc họp đặc vụ thay vì một cuộc xử lý dòng suối.
+  - Giữ -- hệ thống prompt và thêm -- cho phép các công cụ "đã đọc,Gball,Grep" để các chế độ không tương tác -p cho phép hệ thống tập tin mà nó tắt.
+  - Thay thế -- hệ thống-propt bằng --append-propt hệ thống do đó, hướng dẫn duyệt của bạn được thêm vào  TECH0  Các dấu nhắc mặc định của code thay vì viết quá nhiều hướng dẫn xây dựng để sử dụng các công cụ định vị tập tin.
+  - Gỡ bỏ -- hệ thống-prompt hoàn toàn và đặt các hướng dẫn ôn lại vào một tập tin  TECH0   tại repo root, vì -- hệ thống-propt không tương thích với công cụ sử dụng dưới -p.
   correct:
   - C
   explanation: ''
 - id: jaysevak-052
-  stem: API Cost Optimization - Message Batches API Your pipeline includes a release notes generation step that classifies and summarizes approximately 200 commits at the end of each weekly release cycle. Each commit is currently sent as a separate Messages API call using a Sonnet-tier Claude model. The release notes aren’t needed until the following morning (results have ~12 hours of acceptable latency). Your team needs to reduce per-token API cost for this step while keeping the same model and prompts (no change to model tier or output quality). Which approach satisfies all of these constraints?
+  stem: ECH0  Cos Optimization - Thông điệp Bates TECH1   Đường ống của bạn bao gồm một ghi chú giải phóng rằng bước phân loại và tóm tắt khoảng 200 cam kết vào cuối mỗi tuần. Mỗi cam kết đang được gửi như là một thông điệp riêng biệt <TECH2    cú điện thoại bằng cách sử dụng một mô hình Sonnet-tier TECH3  . Những lời ghi chú này không cần thiết cho đến sáng hôm sau (những người có kinh nguyệt có khoảng 12 tiếng được chấp nhận). Đội của bạn cần phải giảm chi phí cho bước này trong khi giữ cùng một mô hình và dấu nhắc (không thay đổi chất lượng khớp hay chất lượng xuất). Cách tiếp cận nào thỏa mãn tất cả những hạn chế này?
   options:
-  - Concatenate all 200 commit messages into a single Messages API request and have the model return all summaries in one response, since fewer requests always reduces total token cost.
-  - Submit the 200 requests to the Message Batches API with unique custom_ids and retrieve results once the batch ends, which applies a 50% discount to all input and output tokens.
-  - Switch the summarization calls from the Sonnet-tier model to a Haiku-tier model to take advantage of Haiku’s lower per-token rates.
-  - Issue the 200 Messages API requests in parallel using concurrent connections, since concurrency lowers the per-token price charged by the API.
+  - Phân loại tất cả 200 tin nhắn vào một thông điệp riêng lẻ yêu cầu  TECH0   và mô hình trả lại tất cả các tóm tắt trong một phản ứng, vì ít yêu cầu luôn luôn giảm toàn bộ chi phí bảo đảm.
+  - Gửi 200 yêu cầu cho các tin nhắn Bates  TECH0  với độc     BAR và lấy kết quả một khi mẻ kết thúc, áp dụng giảm giá 50% cho tất cả các thẻ nhập và hiệu xuất.
+  - Chuyển cuộc gọi tóm tắt từ mô hình Sonnet-tier sang mô hình Haiku-tier để tận dụng tỷ lệ thuận lợi hơn của Haiku.
+  - Phát hành 200 thông điệp  TECH0   yêu cầu song song sử dụng các kết nối đồng thời, vì sự nhất trí làm giảm giá hàng đầu được sạc bởi  TECH1  .
   correct:
   - B
   explanation: ''
 - id: jaysevak-053
-  stem: Code Review Tool - Analyzing Dismissals You built an LLM-powered code review tool that analyzes pull requests and outputs structured findings. Each finding is a JSON object with file_path, line_number, issue_category (e.g., “security”, “style”), and description. Developers can click “dismiss” on any finding they consider unhelpful—currently 35% of findings get dismissed. You want to analyze these dismissals to understand what your system is getting wrong and improve your prompts accordingly. What change to your output structure would best support this analysis?
+  stem: Công cụ ôn lại mã - Phân tích tích ngữ pháp Bạn xây dựng một công cụ kiểm tra mã  TECH0 để phân tích yêu cầu kéo và kết quả kết quả tìm thấy. Mỗi lần tìm thấy là một đối tượng  TECH1 với  TECH2                                                                      BAR                      ECH                                                                                                                                               Các nhà phát triển có thể nhấp vào “không hiểu rõ về bất kỳ phát hiện nào mà họ cho là không hữu ích - hiện tại 35% của việc tìm kiếm  TECH6  đã loại bỏ. Bạn muốn phân tích những sự sa thải này để hiểu hệ thống của bạn đang trở nên sai lầm và cải thiện những lời nhắc nhở phù hợp. Điều gì đã thay đổi cấu trúc xuất của bạn tốt nhất sẽ hỗ trợ phân tích này?
   options:
-  - Expand the description field to include more detailed explanations of why each issue matters and how to fix it.
-  - Add a detected_pattern field recording the code construct (e.g., “single-letter loop variable”) that triggered each finding.
-  - Remove the issue_category field and track dismiss rates at the individual finding level only.
-  - Add a model_confidence field (0.0-1.0) and filter out findings below a threshold calibrated against historical dismiss rates.
+  - Mở rộng lĩnh vực mô tả để có những lời giải thích chi tiết hơn về lý do tại sao mỗi vấn đề được giải quyết và cách sửa đổi.
+  - Thêm  TECH0  trường thu âm mã được xây dựng (  TECH1  , “số vòng lặp có chữ) gây ra mỗi phát hiện.
+  - Loại bỏ các  TECH0 lĩnh vực và theo dõi giải quyết tỷ lệ tại cấp tìm kiếm cá nhân chỉ.
+  - Thêm một trường  TECH0 (0. 0-1) và bộ lọc tìm kiếm dưới một ngưỡng được chỉnh sửa chống lại tốc độ bỏ qua lịch sử.
   correct:
   - B
   explanation: ''
 - id: jaysevak-054
-  stem: 'Code Review Pipeline - Reducing Noise from Generated Code The automated review pipeline generates an average of 16 findings per PR. Developer feedback reveals three categories of unwanted noise: (1) style and formatting issues already enforced by your linter in CI, (2) findings on auto-generated template code under src/gen/, and (3) rendering helper patterns that are intentional project conventions but get flagged because they resemble common anti-patterns. Only about 4 findings per PR are genuine logic bugs. What is the most effective way to reduce this noise while preserving detection of real issues?'
+  stem: 'Code Review - Tạo tiếng ồn từ mã đã tạo ra Đường ống kiểm tra tự động tạo ra trung bình 16 phát hiện trên mỗi PR. Phản hồi nhà phát triển tiết lộ ba loại nhiễu không mong muốn: (1) vấn đề kiểu và định dạng đã được thực hiện bởi litter trong CI, (2) việc tìm kiếm trên mã mẫu tự động dưới dạng sc TECH  0 và (3) tạo ra các mô hình trợ giúp có chủ tâm dự án nhưng  TECH1    được đánh dấu bởi chúng giống như các chương trình chống người lớn. Chỉ có 4 phát hiện trên 1 PR là lỗi logic thực sự. Cách nào hữu hiệu nhất để giảm bớt tiếng ồn này trong khi bảo vệ việc phát hiện những vấn đề thật?'
   options:
-  - Create a REVIEW.md at the repository root with skip rules for CI-enforced checks and generated files, and a verification requirement that rendering-related findings must cite a specific line demonstrating incorrect behavior.
-  - Configure separate GitHub Action workflow files for each code area—one for generated code with findings suppressed, one for rendering code with custom review instructions, and a general workflow for everything else.
-  - Add the prompt parameter to the GitHub Action configuration with instructions to suppress lint-duplicate findings, ignore generated template code, and apply stricter evidence requirements for rendering-related issues.
-  - Add detailed explanations to the project’s CLAUDE.md describing which patterns are intentional, that linting is handled separately by CI, and that the src/gen/ directory contains auto-generated template code.
+  - Tạo một  TECH0  ở gốc kho với các quy tắc bỏ qua cho việc kiểm tra và tạo ra tập tin, và một yêu cầu xác thực mà vẽ tìm thấy liên quan phải được trích dẫn một dòng cụ thể hiển thị hành vi sai.
+  - Cấu hình tách  TECH0  Các tập tin hoạt động lưu lượng công việc cho mỗi khu vực mã-một cho tạo ra mã với các phát hiện bị đàn áp, một để dịch mã với các hướng dẫn xem xét tùy chỉnh, và một luồng công việc chung cho mọi thứ khác.
+  - Thêm tham số nhắc đến các cấu hình hành động  TECH0 với hướng dẫn để ngăn chặn lit-duplicate tìm kiếm, bỏ qua các mã mẫu tạo, và áp dụng các yêu cầu bằng chứng chặt chẽ hơn để giải các vấn đề liên quan.
+  - Thêm những lời giải thích chi tiết cho thư mục của dự án chứa mã mẫu tự động.
   correct:
   - D
   explanation: ''
 - id: jaysevak-055
-  stem: Code Review - Branch-Level Coverage Gaps Your code review prompts include both implementation changes and the corresponding test file, but the LLM’s review comments fail to point out untested code paths. Analysis reveals the model correctly flags functions that have no tests at all, but fails to identify when conditional branches or error-handling paths within tested functions lack coverage. What’s the most effective way to improve detection of branch-level coverage gaps without overcomplicating the pipeline?
+  stem: Code Review - Ổ cắm Chi nhánh Các lời nhắc duyệt mã của bạn bao gồm cả các thay đổi thực hiện lẫn tập tin thử nghiệm tương ứng, nhưng các ghi chú  TECH0  xem xét của   không chỉ ra các đường dẫn mã chưa kiểm tra. Phân tích cho thấy các mô hình cờ chính xác chức năng không có kiểm tra, nhưng không thể xác định khi nào các nhánh điều kiện hoặc các đường dẫn sai trong các chức năng thử nghiệm thiếu bảo vệ. Cách nào là hiệu quả nhất để cải thiện việc phát hiện các lỗ hổng thông tin mà không cần phức tạp hóa đường ống?
   options:
-  - Include few-shot examples showing code with an uncovered branch paired with the review comment identifying the specific missing test case
-  - Restructure the prompt to interleave implementation and tests, presenting each function followed immediately by its test cases
-  - Implement a multi-pass pipeline where separate LLM calls first extract all conditional branches, then cross-reference each against test assertions in a second pass
-  - Add explicit instructions directing the model to enumerate each conditional branch and exception path, then verify each has a corresponding test assertion
+  - Bao gồm vài ví dụ chụp ảnh cho thấy mã với một chi nhánh được phát hiện cặp với bình luận đánh giá xác định trường hợp bị mất cụ thể
+  - Xây dựng lại các nhắc để liên tục thực hiện và kiểm tra, trình bày mỗi chức năng ngay sau đó bằng các trường hợp thử nghiệm của nó
+  - Thực hiện một đường ống đa cầu nơi mà tách biệt  TECH0    gọi đầu tiên trích xuất tất cả các chi nhánh điều kiện, sau đó tham khảo chéo mỗi so với yêu cầu kiểm tra trong một lần thứ hai
+  - Thêm hướng dẫn rõ ràng hướng dẫn mô hình để liệt kê mỗi chi nhánh và đường dẫn ngoại lệ, sau đó xác nhận mỗi có một lời khẳng định thử nghiệm tương ứng
   correct:
   - D
   explanation: ''
 - id: jaysevak-056
-  stem: Claude Code Review - Capping Iterations and Cost During initial testing of the automated review pipeline, you notice that reviews on large PRs (50+ changed files) sometimes take over 20 minutes and cost $8-12 per run due to extensive agentic loops—Claude reads files, runs analysis tools, and iterates many times. Your team needs each invocation to abort once it reaches a fixed iteration count and a fixed dollar amount, enforced by Claude Code itself rather than the surrounding job runner. Which configuration change directly enforces both of those per-invocation caps?
+  stem: TECH0  Mã Review - Bản in và Cost trong lần thử nghiệm đầu tiên của ống dẫn phê bình tự động, bạn chú ý rằng đánh giá trên PRs lớn (50+các tập tin thay đổi) thỉnh thoảng mất hơn 20 phút và chi phí 8-12 mỗi lần chạy do các vòng lặp đặc vụ rộng lớn -        TE1  đọc tập tin, chạy công cụ phân tích và lặp lại nhiều lần. Đội của bạn cần mỗi trong các yêu cầu để hủy bỏ một khi nó đạt được một số lượng nhất định số lượng lặp và một đồng đô la cố định, thực thi bởi  TECH2  Mật mã hơn là người chạy việc xung quanh. Sự thay đổi nào trực tiếp áp dụng cho cả hai cái nón một lần?
   options:
-  - Set --permission-mode compact to auto-deny any tool permission requests not in the explicitly allowed set.
-  - 'Set timeout-minutes: 5 on the GitHub Actions job step and monitor per-run costs via the Anthropic Console usage dashboard.'
-  - Add --max-turns 18 --max-budget-usd 2.00 to the claude -p invocation to cap iterations and spend.
-  - Switch the --model flag to a smaller, cheaper model so each iteration uses fewer tokens and lower per-call cost.
+  - Đặt tùy chọn « --per-mode » để tự động-deny bất kỳ yêu cầu công cụ nào không được phép rõ ràng trong bộ được phép.
+  - 'Đặt giờ- phút: 5 trên các  TECH0  Actions bước và theo dõi chi phí chạy qua bảng điều khiển dùng  TECH1  .'
+  - Thêm --max-bash-budget 2.00 để  TECH0 --p trong lời đề nghị chấm dứt và chi tiêu.
+  - Chuyển cờ -- mô hình thành mô hình nhỏ hơn, rẻ hơn vì vậy mỗi vòng lặp sử dụng ít đồ vật hơn và chi phí mỗi cuộc gọi thấp hơn.
   correct:
   - C
   explanation: ''
 - id: jaysevak-057
-  stem: Code Review - Cross-File Bug Detection Your pipeline reviews every PR using a single API call with a static prompt containing the diff and full text of each changed file—unchanged files are not included. Reviews are posted asynchronously and don’t block PR creation. Developers report that reviews consistently miss bugs involving cross-file interactions—for example, a PR renames a function’s parameters but the review doesn’t flag callers in unchanged files that still use the old argument order. Evaluation shows cross-file bugs account for 35% of production incidents from reviewed PRs. What is the most effective change to your review design?
+  stem: Code Review - Phát hiện lỗi qua tập tin Đường ống của bạn xem xét mỗi PR sử dụng một cuộc gọi  TECH0   với một dấu nhắc tĩnh chứa văn bản lỗi và phân vùng của mỗi tập tin đã thay đổi không bao gồm. Các bài ôn lại được đăng một cách tỉ mỉ và không chặn sự sáng tạo PR. Các nhà phát triển báo cáo rằng các nhà phê bình thường xuyên bỏ lỡ các lỗi liên quan đến tương tác qua tập tin ví dụ, PR thay đổi các tham số của một hàm nhưng các đánh giá không đánh dấu trong tập tin không thay đổi mà vẫn sử dụng thứ tự đối số cũ. Đánh giá cho thấy có lỗi ngang tập tin với 35% sự cố sản xuất từ việc xem xét PR. Sự thay đổi nào hiệu quả nhất trong thiết kế ôn lại của bạn?
   options:
-  - Use static analysis to build a dependency graph of changed code, then expand the prompt to include all files within two dependency hops of any changed file.
-  - Run parallel review passes per changed file with direct dependents included in each pass, then aggregate and deduplicate findings using a final summarization call.
-  - Redesign the review as a turn-limited agentic task where the model can read files and search the codebase via tools, following references to verify cross-file findings.
-  - Add chain-of-thought instructions asking the model to list all external references in the diff, then reason step-by-step about how each change might affect callers in other files.
+  - Sử dụng phân tích tĩnh để xây dựng một đồ thị quan hệ phụ thuộc của mã đã thay đổi, sau đó mở rộng dấu nhắc để bao gồm tất cả các tập tin trong hai tham số phụ thuộc của bất kỳ tập tin đã thay đổi.
+  - Chạy thông qua đánh giá song song trên mỗi tập tin đã thay đổi với phụ thuộc trực tiếp bao gồm trong mỗi thẻ, sau đó tổng hợp và làm phức tạp phát hiện bằng cách gọi tóm tắt cuối cùng.
+  - Thiết kế lại bản đánh giá như là một công việc đặc vụ có giới hạn nơi mô hình có thể đọc tập tin và tìm kiếm cơ sở mã thông qua các công cụ, theo các tài liệu tham khảo để kiểm tra tìm kiếm chéo tập tin.
+  - Thêm các hướng dẫn tư duy yêu cầu mô hình liệt kê tất cả các tham khảo bên ngoài trong phân vùng, sau đó lý do từng bước một về việc làm thế nào mỗi thay đổi có thể ảnh hưởng đến người gọi trong các tập tin khác.
   correct:
   - C
   explanation: ''
 - id: jaysevak-058
-  stem: Code Review - Truncated JSON Output Your automated review calls the Claude API for each PR, using tool_use with a report_findings tool that returns a JSON array of finding objects (each with file_path, line_number, severity, category, and description). During testing on a large PR touching 30+ files, the response hits the max_tokens limit and the output is truncated mid-JSON, causing your pipeline’s parser to fail. What is the most effective way to handle this?
+  stem: Code Review Bản xem xét tự động của bạn gọi các  TECH1                                             BAR  công cụ  BAR  trở về một     TE5  dãy tìm kiếm ( ngoài TECH6  ,                                     và mô tả ) Trong khi thử nghiệm trên một PR lớn chạm 30+ tập tin, các phản ứng vào giới hạn  TECH8     và đầu ra bị cắt giữa TECH9 , làm cho ống dẫn của bạn bị lỗi. Cách nào hữu hiệu nhất để giải quyết vấn đề này?
   options:
-  - Add retry logic that detects truncated JSON and re-sends the request with instructions to report only critical and high severity findings.
-  - Switch from tool_use to prompting Claude to return findings as a markdown list.
-  - Split the review into multiple API calls that each analyze a subset of the changed files, then merge the resulting findings arrays.
-  - Increase max_tokens to the model’s maximum and instruct Claude to keep finding descriptions under 50 words each.
+  - Thêm lý luận thử lại phát hiện ra  TECH0  và thay đổi yêu cầu bằng hướng dẫn chỉ báo cáo những phát hiện quan trọng và nghiêm trọng.
+  - Chuyển từ  TECH0  để nhắc BAR TECH1  để trả lại các tìm kiếm như một danh sách đánh dấu.
+  - Chia bản đánh giá thành nhiều  TECH0   cuộc gọi mà mỗi người phân tích một tập tin con của tập tin đã thay đổi, sau đó trộn kết quả tìm kiếm kết quả.
+  - Tăng  TECH0   lên tối đa của mô hình và hướng dẫn   TECH1  để tìm mô tả dưới 50 từ mỗi từ.
   correct:
   - C
   explanation: ''
 - id: jaysevak-059
-  stem: 'Test Generation - Reducing Low-Value Tests Your test generation produces unit tests for new code, but reviews show 55% are low-value: trivial assertions that only verify functions don’t throw exceptions, tests duplicating existing coverage, or tests ignoring your team’s fixture conventions. How do you reduce the rate of low-value tests being generated in the first place?'
+  stem: 'Thế hệ thử nghiệm - Thử nghiệm giảm Thế hệ thử nghiệm của bạn đưa ra các bài kiểm tra mã mới, nhưng các bài phê bình cho thấy 55% là giá trị thấp: khẳng định tầm thường rằng chỉ có các chức năng xác thực mới không bỏ qua ngoại lệ, các cuộc thử nghiệm phức tạp hóa tin tức, hoặc bỏ qua các hội nghị cố định của đội. Làm thế nào để giảm tốc độ các xét nghiệm giá trị thấp được tạo ra ngay từ đầu?'
   options:
-  - Implement a two-phase generation where a second Claude call scores each test against quality criteria, filtering out low-scoring tests before presenting results to developers.
-  - Document testing standards in CLAUDE.md including valuable test criteria, available fixtures with intended use cases, and examples distinguishing meaningful behavioral tests from trivial assertions.
-  - Add post-generation coverage analysis that automatically filters out any generated test that doesn’t increase line coverage beyond what existing tests provide.
-  - Restrict test generation to directories where historical quality metrics show higher acceptance rates, disabling it for areas where generated tests consistently require heavy editing.
+  - Thực hiện một thế hệ hai điểm nơi mà một lần thứ hai  TECH0   gọi điểm số mỗi bài kiểm tra chống lại các tiêu chuẩn chất lượng, lọc ra các bài kiểm tra ít phân tích trước khi trình bày kết quả cho các nhà phát triển.
+  - Các tiêu chuẩn thử tài liệu trong  TECH0  bao gồm các tiêu chuẩn thử nghiệm có giá trị, có sẵn với các trường hợp có chủ đích sử dụng, và ví dụ phân biệt các thử nghiệm hành vi có ý nghĩa và xác nhận nhỏ.
+  - Thêm phân tích bảo mật của  TECH0 vào đó tự động lọc ra bất kỳ thử nghiệm sinh ra nào mà không tăng độ bảo vệ dòng vượt quá những gì các cuộc thử nghiệm đã cung cấp.
+  - Giới hạn thế hệ thử nghiệm đến thư mục nơi mà số liệu lịch sử cho thấy mức độ chấp nhận cao hơn, vô hiệu hóa nó cho những vùng mà các cuộc thử nghiệm tạo ra luôn đòi hỏi phải có sự chỉnh sửa nặng.
   correct:
   - B
   explanation: ''
 - id: jaysevak-060
-  stem: Code Review - Improving Recall Without Increasing False Positives After deploying the automated review, you notice high precision but low recall—real bugs are slipping through undetected. Investigation reveals your review prompt instructs Claude to “only report high-confidence issues you are certain about” and “err on the side of not commenting.” Developers appreciate the low noise, but a race condition that caused a production outage was visible in a reviewed PR and went unreported. You need to substantially improve bug detection while keeping false positive rates manageable for your team. What is the most effective approach?
+  stem: Bộ nhớ được ôn lại và không tích cực thêm Sau khi triển khai bản đánh giá tự động, bạn nhận thấy độ chính xác cao nhưng sự nhận thức thấp - bọ thực sự đang trượt qua mà không bị phát hiện. Điều tra cho thấy dấu hiệu của bạn chỉ dẫn  TECH0  để “chỉ báo cáo những vấn đề tự tin cao mà bạn chắc chắn về sự suy xét và“ đứng về phía không bình luận. Các nhà phát triển đánh giá cao tiếng ồn thấp, nhưng một tình trạng chủng tộc gây ra việc sản xuất bị phát hiện trong một bản tin PR và không được báo cáo. Bạn cần cải thiện đáng kể khả năng phát hiện lỗi trong khi giữ tỷ lệ dương sai cho đội của bạn. Cách nào hữu hiệu nhất?
   options:
-  - Add detailed few-shot examples demonstrating bug categories Claude should flag—race conditions, null dereferences, error handling gaps—while keeping the high-confidence filtering instruction to maintain current precision levels.
-  - Split the review into a finding stage where Claude’s goal is coverage—flagging every potential issue with confidence and severity metadata—and a separate stage that thresholds those findings.
-  - Expand the context window by including related test files, recent git history, and the module’s dependency graph alongside the diff, giving Claude richer signals to assess issue severity.
-  - Remove the conservative filtering instructions and prompt Claude to report all potential issues, then apply a programmatic filter to deduplicate and suppress categories that historically generate false positives.
+  - Thêm vài ví dụ chụp chi tiết chứng minh phân loại lỗi  TECH0  nên cờ BAR điều kiện chạy mã, vô giá trị tham khảo, lỗi xử lý khoảng trống - trong khi giữ hướng dẫn lọc độ tin cậy cao để duy trì mức độ chính xác hiện thời.
+  - Chia bài đánh giá thành một giai đoạn tìm kiếm nơi mục tiêu của họ là cập nhật mọi vấn đề tiềm năng với sự tự tin và độ quan trọng siêu dữ liệu và một giai đoạn riêng biệt mà ngưỡng những phát hiện đó.
+  - Mở rộng cửa sổ ngữ cảnh bằng cách bao gồm cả tập tin thử ra liên quan, lịch sử gần đây      BAR  và biểu đồ phụ thuộc của mô- đun bên cạnh trục phạm, tạo ra các tín hiệu TECH1    giàu hơn để đánh giá mức độ nghiêm trọng của vấn đề.
+  - Loại bỏ các hướng dẫn lọc bảo thủ và nhắc  TECH0  để báo cáo tất cả các vấn đề tiềm năng, sau đó áp dụng một bộ lọc chương trình để deduplicate và ngăn chặn phân loại mà tạo ra tích cực sai.
   correct:
   - B
   explanation: ''
 - id: jaysevak-061
-  stem: Code Review - Recall Trade-off Between Categories Your automated reviewer uses a single prompt covering security issues, API design, and business logic correctness. Your evaluation suite shows strong recall for API design findings (82%) but poor recall for business logic edge cases in quiz scoring (34%). When you add few-shot examples of logic bugs to the prompt, logic recall improves to 41% but API design recall drops to 68%. How should you address this trade-off to improve detection across both categories?
+  stem: Comment Người phê bình tự động của bạn sử dụng một dấu hiệu duy nhất bao gồm các vấn đề an ninh,  TECH0  thiết kế, và hợp lý kinh doanh sửa chữa. Bộ đánh giá của bạn cho thấy sự thu hồi mạnh mẽ cho việc tìm ra bản thiết kế (82%) nhưng thiếu nhớ về các vụ hợp lý kinh doanh trong giải đố (34%). Khi bạn thêm một vài ví dụ về lỗi logic vào dấu nhắc, sự nhớ lại logic tăng lên 41% nhưng  TECH2  - thiết kế nhớ lại giảm xuống 68%. Làm thế nào bạn có thể nói về sự đánh đổi này để cải thiện việc phát hiện trên cả hai loại?
   options:
-  - Replace the few-shot examples with a detailed checklist of specific logic edge cases to verify, such as division-by-zero in score calculations and boundary conditions in grading thresholds.
-  - Provide the full repository as context instead of just the changed files and surrounding code, giving the model deeper visibility into business logic patterns.
-  - Upgrade to a more capable model tier, since its stronger reasoning will handle both concern types in a single prompt and eliminate the recall trade-off.
-  - Split the review into separate focused prompts—one for security and API design, another for business logic—each with dedicated examples, then consolidate findings before posting.
+  - Thay thế các ví dụ chụp vài hình với một danh sách chi tiết về các trường hợp logic cạnh cụ thể để xác minh, chẳng hạn như chia bởi zero trong tính toán điểm và điều kiện giới hạn trong ngưỡng chấm điểm.
+  - Cung cấp cho kho chứa đầy đủ như bối cảnh thay vì chỉ thay đổi tập tin và mã vùng xung quanh, cung cấp cho mô hình nhìn sâu hơn vào các mô hình logic kinh doanh.
+  - Nâng cấp cho một mô hình có khả năng hơn, vì lý luận mạnh mẽ hơn của nó sẽ xử lý cả hai loại quan tâm trong một dấu nhắc và loại bỏ việc đánh đổi.
+  - Chia bài đánh giá thành những gợi ý tập trung riêng biệt một cho an ninh và  TECH0    thiết kế, một cho logic kinh doanh - dạy với những ví dụ tận tâm, sau đó củng cố tìm kiếm trước khi đăng.
   correct:
   - D
   explanation: ''
 - id: jaysevak-062
-  stem: Structured Data Extraction - Context Window and Accuracy Your extraction system uses tool_use with a JSON schema containing 12 fields and detailed descriptions, totaling approximately 2,500 tokens for the complete tool definition. Processing documents under 150K tokens yields 98% accuracy. For documents between 175-190K tokens, accuracy drops to 71%, with information from the final third consistently missed. The model’s context window is 200K tokens. What is the most likely cause?
+  stem: Trích dẫn dữ liệu cấu trúc - Cửa sổ và độ chính xác ngữ cảnh Hệ thống khai thác của bạn sử dụng  TECH0  với một      BAR bản tóm tắt 12 trường và mô tả chi tiết, tổng cộng là khoảng 2.500 bảng hiệu cho định nghĩa đầy đủ công cụ. Xử lý tài liệu dưới 150K tín hiệu cho thấy chính xác 98%. Đối với tài liệu giữa 175-90K, độ chính xác giảm xuống 71%, với thông tin từ thứ ba cuối cùng luôn luôn bị bỏ sót. Cửa sổ ngữ cảnh của mô hình là 200K. Nguyên nhân có thể là gì?
   options:
-  - Tool definitions consume input context tokens. Combined with system prompts and document content, the total approaches the context limit, degrading end-of-document processing.
-  - The model distributes attention proportionally across input length, causing fields mentioned only once near the document’s end to receive insufficient processing focus.
-  - Very long documents exceed the model’s effective attention span regardless of context limits, causing accuracy degradation for content farther from the prompt instructions.
-  - Schemas exceeding 8-10 fields increase decision complexity during parameter generation, reducing extraction accuracy independent of document length.
+  - Công cụ Kết hợp với các nhắc hệ thống và nội dung tài liệu, tổng số tiến tới giới hạn ngữ cảnh, xử lý kết thúc của sự thống nhất.
+  - Mô hình này phân phối sự chú ý theo chiều dài đầu vào, khiến những trường được đề cập chỉ một lần gần cuối tài liệu để nhận được sự tập trung không đầy đủ.
+  - Những tài liệu dài vượt quá sự chú ý hiệu quả của mô hình, bất kể giới hạn về ngữ cảnh, khiến nội dung bị suy thoái một cách chính xác.
+  - Schemas 8-10 trường làm tăng độ phức tạp của quyết định trong thế hệ tham số, giảm tính chính xác chiết xuất độc lập với chiều dài tài liệu.
   correct:
   - A
   explanation: ''
 - id: jaysevak-064
-  stem: Structured Data Extraction - Long Meeting Transcripts Evaluation shows 94% extraction accuracy on short meeting transcripts (<30 minutes) but only 68% on longer transcripts (>60 minutes) where discussions meander and key information is scattered throughout. Transcripts of both lengths fit within the model’s context window. What pattern most effectively improves accuracy on complex, lengthy documents?
+  stem: Cấu trúc dữ liệu Trích dẫn - Đánh giá Long Meetings đánh giá cho thấy 94% độ chính xác chiết xuất trên bản ghi chép phiên họp ngắn ( TECH0 60 phút) nơi mà các cuộc thảo luận lan rộng và thông tin then chốt được phân tán khắp nơi. Cả hai chiều đều khớp với khung cảnh cửa sổ. Hình mẫu nào giúp cải thiện chính xác hơn trên những tài liệu phức tạp và dài dòng?
   options:
-  - Split lengthy transcripts into chunks, extract from each chunk separately, then merge and deduplicate the results.
-  - Add a pre-extraction step where the model summarizes key discussions and conclusions before performing structured extraction.
-  - Add few-shot examples demonstrating correct extraction from lengthy meetings with scattered information.
-  - Upgrade to a more capable model tier for the extraction task.
+  - Chia các bản sao dài thành từng đoạn, lấy riêng từ mỗi mẫu, rồi trộn và làm phức tạp kết quả.
+  - Thêm một bước hướng dẫn mà mô hình tóm tắt các cuộc thảo luận và kết luận quan trọng trước khi thực hiện cấu trúc khai thác.
+  - Thêm vài ví dụ chụp ảnh cho thấy việc thu thập chính xác từ các cuộc họp dài với thông tin rải rác.
+  - Nâng cấp một người mẫu có khả năng hơn cho nhiệm vụ giải cứu.
   correct:
   - B
   explanation: ''
 - id: jaysevak-065
-  stem: Structured Data Extraction - Reducing False Extractions Your system extracts event metadata (date, location, organizer, attendee_count) from news articles using a JSON schema with all nullable fields. During evaluation, you observe the model frequently generates plausible but incorrect values for fields not mentioned in the article—for example, outputting “500” for attendee_count when the source contains no attendance information. What’s the most effective way to reduce these false extractions?
+  stem: Rút ra dữ liệu có cấu trúc - tạo ra những sự chiết xuất sai lầm Hệ thống của bạn chiết xuất siêu dữ liệu (ngày, địa điểm, tổ chức,   TECH0  ) từ các bài báo dùng   BAR bản vẽ giản đồ BAR  với tất cả các trường vô giá trị. Trong khi đánh giá, bạn quan sát mô hình này thường tạo ra những giá trị hợp lý nhưng không đúng đắn cho các lĩnh vực chưa được đề cập trong bài báo. Cách nào hữu hiệu nhất để giảm thiểu những cuộc khai thác sai lầm này?
   options:
-  - Upgrade to a more capable model tier with improved instruction-following to reduce hallucination tendencies.
-  - Add prompt instructions to return null for any field where information is not directly stated in the source.
-  - Make all schema fields required (non-nullable) with strict validation rules to ensure the model only outputs verifiable data.
-  - Add a post-processing step using a second LLM call to verify each extracted value exists in the source document.
+  - Nâng cấp cho một người mẫu có khả năng hơn với việc cải thiện việc làm theo hướng dẫn để giảm bớt những khuynh hướng ảo giác.
+  - Thêm chỉ thị nhanh chóng để trả lại vô giá trị cho bất cứ lĩnh vực nào mà thông tin không được trình bày trực tiếp trong nguồn.
+  - Làm cho tất cả các trường giản đồ yêu cầu (không thể gỡ bỏ) với các quy tắc hợp lệ chặt chẽ để đảm bảo các mô hình chỉ xuất có thể kiểm tra dữ liệu.
+  - Thêm một bước  TECH0  xử lý bằng lần thứ hai gọi BAR  để kiểm tra mỗi giá trị chiết xuất tồn tại trong tài liệu gốc.
   correct:
   - B
   explanation: ''
 - id: jaysevak-067
-  stem: 'Structured Data Extraction - Hallucinated Values for Required Fields Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy your schema’s required fields. For example, a document mentioning only dimensions receives a fabricated “weight: 2.3 kg” in the extraction output. What schema design change most effectively addresses this hallucination behavior?'
+  stem: Việc khai quật dữ liệu cấu trúc - các giá trị được xây dựng cho kiểm tra yêu cầu Fields tiết lộ rằng khi tài liệu nguồn thiếu những đặc điểm cụ thể nào đó, mô hình này tạo ra những giá trị âm thanh hợp lý để đáp ứng các lĩnh vực yêu cầu của bạn. Chẳng hạn, một tài liệu đề cập đến chỉ những chiều không gian được tạo ra “khoảng 2.3kg trong sản lượng chiết xuất. Thiết kế nào thay đổi hiệu quả nhất đối với hành vi ảo giác này?
   options:
-  - Add a “confidence” field alongside each specification where the model self-reports its certainty, then filter out low-confidence extractions.
-  - Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
-  - Add explicit instructions to the prompt stating “only extract information explicitly stated in the document; use placeholder text for missing values.”
-  - Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
+  - Thêm vào một “ruộng tự tin dọc theo từng chi tiết cụ thể nơi mà mô hình cho thấy sự chắc chắn của nó, sau đó loại bỏ các sự tách biệt ít tự tin.
+  - Thay đổi các trường không tồn tại trong tài liệu nguồn từ cần thiết cho đến tùy chọn, cho phép mô hình này loại bỏ chúng.
+  - 'Thêm chỉ thị rõ ràng vào lời nhắc nhở nói: “Chỉ trích thông tin được ghi rõ trong tài liệu; dùng đoạn giữ chỗ để tìm các giá trị còn thiếu.'
+  - Chứng nhận ngữ pháp xác nhận mỗi giá trị chiết xuất xuất xuất xuất hiện hoặc có thể suy ra từ tài liệu gốc.
   correct:
   - B
   explanation: ''
 - id: jaysevak-068
-  stem: Structured Data Extraction - Validation Before Automation Your system has been operating with 100% human review for 3 months. Analysis shows that extractions with model confidence ≥90% have 97% accuracy overall. To reduce reviewer workload, you plan to automate high-confidence extractions. Before deploying, what validation step is most critical?
+  stem: Trích dẫn dữ liệu cấu trúc - kiểm tra trước khi tự động hóa Hệ thống của anh đã hoạt động với 100% sự đánh giá con người trong 3 tháng. Phân tích cho thấy rằng các cuộc khai thác với sự tự tin mô hình thúc90% có tổng cộng 97% độ chính xác. Để giảm số lượng người phê bình, anh lên kế hoạch tự động hóa việc khai thác tự tin cao. Trước khi triển khai, bước nào là quan trọng nhất?
   options:
-  - Run a two-week pilot routing 25% of high-confidence extractions directly to downstream systems and monitor error reports.
-  - Compare accuracy at different confidence thresholds (85%, 90%, 95%) to find the optimal cutoff that maximizes automation while minimizing errors.
-  - Analyze accuracy by document type and field to verify high-confidence extractions perform consistently across all segments, not just in aggregate.
-  - Verify that 97% accuracy meets requirements for all downstream systems that consume the extracted data.
+  - Chạy một phi công 2 tuần định tuyến 25% các cuộc khai thác tự tin cao trực tiếp đến hệ thống xuôi dòng và báo cáo lỗi.
+  - So sánh chính xác tại ngưỡng tự tin khác (85%, 90%, 95%) để tìm sự cắt giảm tối ưu mà tối đa hóa tự động hóa trong khi giảm thiểu lỗi.
+  - Phân tích chính xác theo kiểu tài liệu và trường để xác minh việc lấy lòng tin cao thực hiện một cách nhất quán trên tất cả các đoạn, không chỉ tổng hợp lại.
+  - Kiểm tra rằng 97% chính xác đáp ứng yêu cầu cho tất cả các hệ thống hạ nguồn tiêu thụ dữ liệu chiết xuất.
   correct:
   - C
   explanation: ''
 - id: jaysevak-070
-  stem: Structured Data Extraction - Invoice Line Items vs Grand Total Your extraction pipeline processes invoices and extracts line items, subtotals, tax amounts, and grand totals. During evaluation, you discover that in 16% of extractions, the sum of extracted line item amounts doesn’t match the extracted grand total—sometimes due to OCR errors in the source document, sometimes due to extraction mistakes by the model. Downstream accounting systems reject records with mismatched totals. What’s the most effective approach to improve extraction reliability?
+  stem: Trích dẫn dữ liệu cấu trúc - Hóa đơn dòng mục đấu với tổng số Đường ống dẫn khai thác của bạn xử lý hóa đơn và chiết xuất các sản phẩm đường dây, phụ, tiền thuế, và tổng số tiền lớn. Trong quá trình đánh giá, bạn khám phá ra rằng trong 16% các lần khai thác, tổng số lượng các món hàng chiết xuất không khớp với tổng số lượng chiết xuất lớn do các lỗi nhận dạng từ tài liệu nguồn, đôi khi do lỗi chiết xuất của mô hình. Hệ thống kế toán dòng chảy từ chối hồ sơ với tổng số không khớp. Cách nào hữu hiệu nhất để cải thiện tính đáng tin cậy?
   options:
-  - Implement post-processing that automatically adjusts line item amounts proportionally when their sum doesn’t match the stated total.
-  - Add few-shot examples demonstrating invoices where extracted line items sum correctly to the stated total, encouraging the model to produce mathematically consistent extractions.
-  - Extract line items and totals independently, then use a separate validation model to reconcile discrepancies by determining which extracted values are most likely correct.
-  - Add a “calculated_total” field where the model sums extracted line items alongside a “stated_total” field. Flag records for human review when values differ.
+  - Thực hiện  TECH0  xử lý mà tự động điều chỉnh mục dòng một cách tỉ lệ khi tổng số của họ không khớp với tổng số đã ghi.
+  - Thêm vài ví dụ chụp ảnh cho thấy hóa đơn nơi chiết xuất các mục dòng một cách chính xác tổng kết lại với tổng số được ghi rõ, khuyến khích mô hình sản xuất ra các phép chiết xuất toán học nhất quán.
+  - Trích ra mục hàng và tổng số độc lập, sau đó sử dụng một mô hình hợp lệ riêng biệt để hòa giải các điểm khác nhau bằng cách xác định giá trị chiết xuất nào là đúng nhất.
+  - Thêm một “ trường [TECH0] nơi mà các mô hình tổng hợp các món hàng dòng được chiết xuất bên cạnh một“  BAR  trường [TECH1]  háu. Hồ sơ cờ để con người xem xét khi giá trị khác nhau.
   correct:
   - D
   explanation: ''
 - id: jaysevak-073
-  stem: Structured Data Extraction - Empty Required Fields After implementing tool use with strict schema definitions, JSON syntax errors are eliminated, but 5% of extractions still have valid JSON with empty arrays or null values for required fields like citations and methodology. Spot-checking reveals that source documents contain this information, but in varied formats—inline citations vs. bibliographies, methodology sections vs. details embedded in introductions. What’s the most effective way to address these failures?
+  stem: Trích dẫn dữ liệu cấu trúc - Trường không cần thiết Sau khi thực hiện công cụ sử dụng với các định nghĩa giản đồ nghiêm ngặt,  TECH0  lỗi cú pháp được loại bỏ, nhưng 5% các trích xuất vẫn còn có hợp lệ  TECH1    với các mảng trống hoặc giá trị vô giá trị cho trường cần thiết như trích dẫn và phương pháp. Kiểm tra các điểm tiết lộ rằng tài liệu gốc chứa thông tin này, nhưng với các định dạng khác nhau - các định dạng thẳng đứng chống lại các bản sao, các phần phương pháp tương ứng với chi tiết nhúng trong phần giới thiệu. Cách nào hữu hiệu nhất để đối phó với những thất bại này?
   options:
-  - Build a regex-based post-processing layer that scans source documents for citation patterns and methodology keywords, populating empty fields when the model fails to extract.
-  - Add few-shot examples demonstrating extractions from documents with varied structures—showing how to identify citations in different formats and locate methodology details across section types.
-  - Implement retry logic that re-sends requests when validation detects empty required fields.
-  - Modify your schema to make citations and methodology optional, and flag incomplete records for manual review rather than failing validation.
+  - Xây dựng lớp cân bằng dựa trên regex khi mô hình không lấy được.
+  - Thêm một vài ví dụ chụp được minh họa lấy từ tài liệu với các cấu trúc khác nhau - cho thấy làm thế nào để nhận diện các trích dẫn khác nhau về định dạng và chi tiết phương pháp định vị trên các phần.
+  - Thử lại logic mà yêu cầu tái kết thúc khi hợp lệ phát hiện trường trống cần thiết.
+  - Sửa đổi giản đồ của bạn để tạo tùy chọn trích dẫn và phương pháp, và đánh dấu hồ sơ không đầy đủ để xem xét bằng tay thay vì bị lỗi.
   correct:
   - B
   explanation: ''

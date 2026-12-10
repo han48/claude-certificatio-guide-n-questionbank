@@ -1,0 +1,35 @@
+# ドメイン 4: 高度なデバッグとインシデント対応。Source: preporato/claude-certification-guide (MIT)
+"domain": 4
+"questions":
+- "id": "d4-016"
+  "stem": "ユーザーが、writing agent が確認なしに下書きを 1つ削除したと報告しました。エンジニアが会話を 1回再生したところエージェントは正しく動作し、チケットは「再現不能」としてクローズされました。代わりに何をすべきでしたか?"
+  "options":
+  - "確認なしの削除はモデルが計画を急いだ可能性があるため、すべてのリクエストでエージェントの effort level を上げる"
+  - "同じ入力を何度も再生し、障害の発生頻度を測定し、失敗実行と成功実行を比較する"
+  - "エージェントに下書きを絶対削除しないよう system prompt に 1 行追加し、チケットを解決済みとしてクローズする"
+  - "次に発生したときユーザーに画面を録画してもらい、報告された挙動の証拠を得る"
+  "correct":
+  - "B"
+  "explanation": "非決定的な障害には反復実行が必要です。20 回に 1 回の障害は再生 1 回では正常に見えます。失敗 trace と成功 trace を比較するとどこで分岐するかがわかります（B）。原因を把握する前の effort 増加（A）や prompt の追記（C）はシステムを変更するだけで、録画待ち（D）は破壊的なバグを稼働させたままにします。"
+- "id": "d4-017"
+  "stem": "order agent が顧客へ注文は発送済みと伝えましたが、実際には発送されていませんでした。trace は shipping tool が `{\"status\": \"pending\"}` を返したことを示しており、tool wrapper はすべての HTTP 2xxレスポンスを文字列 \"success\" に変換してからモデルへ渡していました。障害の原因はどこにありますか?"
+  "options":
+  - "model output: モデルがツール結果を誤読したため、各 status field を読むよう prompt を変更する"
+  - "agent harness: wrapper が実際の status を破棄したため、tool の実際の結果をそのまま渡すべき"
+  - "data: shipping system が誤った status を返したため、shipping team がレコードを修正する"
+  - "model choice: より高性能なモデルなら結果に疑問を持つため、エージェントをより大きなモデルへ移行する"
+  "correct":
+  - "B"
+  "explanation": "モデルは与えられた情報から正しく回答しました。harness 内の wrapper が \"pending\" を \"success\" に置換したのが原因です（B）。モデルへの prompt（A）やモデル変更（D）は harness が捨てた情報を回復できず、shipping data（C）は正確でした。"
+- "id": "d4-018"
+  "stem": "model update により medical-billing questions への assistant の回答が変わり、2日間、正当なリクエストの多くを拒否することに誰も気づきませんでした。このような再発を最も減らす postmortem の成果はどの 2つですか?"
+  "options":
+  - "将来の update 後は問題に注意するよう、すべてのチームへリマインダーを送る"
+  - "承認プロセスに明確な責任者を持たせるため、model update を承認したエンジニアを記録する"
+  - "挙動が二度と変わらないよう、assistant を old model version に永久固定する"
+  - "route ごとの refusal-rate monitor を追加し、version 変更後に変動したら alert を出す"
+  - "拒否された会話を、すべての model migration 前に実行する regression suite に追加する"
+  "correct":
+  - "D"
+  - "E"
+  "explanation": "learning loop によりインシデントがカバレッジへ変わります。regression case は次の migration 前に同じ障害を検出し（E）、monitor は数日ではなく数分で新たな障害を検出します（D）。エンジニアの指名（B）は非難しない postmortem の逆、リマインダー（A）はシステムを変えず、永続固定（C）は old model が廃止されるまで migration を先送りするだけです。"

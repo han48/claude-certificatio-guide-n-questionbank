@@ -4,20 +4,132 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Claude Certification Study Hub</title>
+  <style>
+    .study-card-scene { perspective: 1000px; }
+    .study-card { display: grid; transform-style: preserve-3d; transition: transform 600ms ease; }
+    .study-card.is-flipped { transform: rotateY(180deg); }
+    .study-card-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .study-card-back { transform: rotateY(180deg); }
+    .glossary-keyword-highlight {
+      border-radius: 0.2rem;
+      background: #fef08a;
+      color: #713f12;
+      font-weight: 600;
+      padding: 0 0.12em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    #guideBody pre {
+      position: relative;
+      margin: 1.25rem 0;
+      overflow-x: auto;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      background: #0f172a;
+      color: #e5edf7;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.875rem;
+      line-height: 1.72;
+      tab-size: 2;
+      -webkit-overflow-scrolling: touch;
+    }
+    #guideBody pre code {
+      display: block;
+      min-width: max-content;
+      padding: 1rem 1.25rem 1.15rem;
+      background: transparent !important;
+      color: inherit !important;
+      font: inherit;
+      white-space: pre;
+    }
+    #guideBody :not(pre) > code {
+      border: 1px solid #dbe3ef;
+      border-radius: 0.35rem;
+      background: #eef2f7;
+      color: #1e293b;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.88em;
+      font-weight: 600;
+      padding: 0.12em 0.38em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+    .code-block {
+      margin: 1.25rem 0;
+      overflow: hidden;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      background: #0f172a;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 2.5rem;
+      border-bottom: 1px solid #334155;
+      background: #1e293b;
+      padding: 0.35rem 0.5rem 0.35rem 1rem;
+    }
+    .code-block-language {
+      color: #94a3b8;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .code-block-copy {
+      border: 1px solid #475569;
+      border-radius: 0.4rem;
+      background: #334155;
+      color: #e2e8f0;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      cursor: pointer;
+    }
+    .code-block-copy:hover {
+      border-color: #64748b;
+      background: #475569;
+    }
+    .code-block-copy.copied {
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+    .code-block pre {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .study-card { transition: none; }
+    }
+  </style>
   <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="questions-data.js"></script>
   <script src="questions-ja-data.js"></script>
   <script src="guides-data.js"></script>
+  <script src="keywords-data.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
   <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <button type="button" id="homeLink" class="font-semibold text-slate-900 hover:text-indigo-600">Claude Certification</button>
-      <div class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm" role="group" aria-label="Language">
-        <button type="button" data-lang-btn="en" class="px-3 py-1.5">EN</button>
-        <button type="button" data-lang-btn="vi" class="px-3 py-1.5 border-l border-slate-300">VI</button>
-        <button type="button" data-lang-btn="ja" class="px-3 py-1.5 border-l border-slate-300">JA</button>
+      <div class="flex items-center gap-2">
+        <div id="languageControl" class="inline-flex rounded-lg border border-slate-300 overflow-hidden text-sm" role="group" aria-label="Language">
+          <button type="button" data-lang-btn="en" class="px-3 py-1.5">EN</button>
+          <button type="button" data-lang-btn="vi" class="px-3 py-1.5 border-l border-slate-300">VI</button>
+          <button type="button" data-lang-btn="ja" class="px-3 py-1.5 border-l border-slate-300">JA</button>
+        </div>
+        <kbd class="px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 font-mono text-[10px]" aria-label="L hotkey">L</kbd>
       </div>
     </div>
   </header>
@@ -35,17 +147,53 @@
       en: {
         title: 'Claude Certification Study Hub',
         intro: "Guides and practice tests for Anthropic's Claude certification exams. Each guide covers the material by topic, re-indexes it by exam domain, and ends with exam strategy, worked questions and a checklist.",
+        keywordsTitle: 'AI / IT Keywords',
+        keywordsDesc: 'Browse and search the AI, IT, and Claude terms used throughout the study materials.',
+        keywordsButton: 'Browse keywords',
+        keywordsPageDesc: 'Search terms, translations, and explanations in English, Vietnamese, and Japanese.',
+        keywordSearchLabel: 'Search keywords',
+        keywordSearchPlaceholder: 'Search by keyword, translation, or meaning…',
+        keywordTranslations: 'Translations',
+        keywordMeaning: 'Meaning',
+        keywordCount: n => `${n} keywords`,
+        keywordNoResults: 'No keywords match your search.',
+        keywordError: 'Could not load the keyword glossary. Make sure keywords-data.js sits next to index.html (regenerate it with build-questions-js.py).',
+        studyTitle: 'Flashcards & question practice',
+        studyDesc: 'Review glossary terms or practice questions by certification. Your progress is saved in this browser.',
+        studyButton: 'Open learning games',
+        studyPageDesc: 'Choose a learning group. Correct answers are saved as mastered.',
+        studyKeywords: 'Keywords',
+        studyQuestions: 'Questions',
+        studyKeywordHighlight: 'Glossary keywords are highlighted.',
+        studyMastered: (mastered, total) => `${mastered} / ${total} mastered`,
+        studyStats: (attempts, correct, wrong) => `${attempts} attempts · ${correct} correct · ${wrong} incorrect`,
+        studyStart: 'Start',
+        studyBack: 'Back to learning groups',
+        studyNext: 'Next card',
+        studyCheck: 'Check answer',
+        studyChooseTarget: 'Choose a translation language',
+        studyTargetHint: 'The website is in English. Choose which translation language to practice.',
+        studyVietnamese: 'Vietnamese',
+        studyJapanese: 'Japanese',
+        studyChooseTranslation: code => `Choose the matching ${code} translation.`,
+        studyChooseEnglish: 'Choose the English keyword that matches this translation.',
+        studyChooseAnswer: 'Choose the correct answer.',
+        studyEmpty: 'There are no study items available in this group.',
+        studyCorrect: 'Correct!',
+        studyIncorrect: 'Not quite',
+        studyStorageError: 'Previously saved study progress could not be read. Check browser storage settings; existing progress may be unavailable.',
+        studyProgressWarning: 'This session is continuing, but progress could not be saved.',
         guidesTitle: 'Guides',
-        guidesDesc: 'Open a guide in English, Vietnamese, or Japanese.',
+        guidesDesc: 'Guides and questions follow the selected website language when a translation is available.',
         practiceTitle: 'Practice questions',
         practiceDesc: 'Take a timed-free test with scoring and a pass/fail result. Each attempt uses up to 60 random questions.',
         footer: 'Study material based on public exam guides. Not affiliated with Anthropic.',
-        read: 'Read guide', guideEn: 'English', guideVi: 'Tiếng Việt', guideJa: '日本語',
+        read: 'Read guide', langLabel: 'Website language', langHotkey: 'Press L to switch website language',
         practical: 'Practical', all: 'All',
         generated: 'Guide-based', generatedHint: 'Generated from the guide, by domain',
         practicalHint: 'Scenario-based sets',
         allHint: 'Question bank by domain',
-        soon: 'Coming soon', qLang: 'Question language', guideLanguage: 'Guide language',
+        soon: 'Coming soon',
         guideError: 'Could not load this guide. Make sure guides-data.js sits next to index.html (regenerate it with build-questions-js.py).',
         refsTitle: 'Official references', refsDesc: 'Documentation and specifications that the exam material draws on.',
         coursesTitle: 'Free Anthropic courses', coursesDesc: '13 free courses and certificates from Anthropic Academy.',
@@ -74,17 +222,53 @@
       vi: {
         title: 'Trung tâm ôn thi chứng chỉ Claude',
         intro: 'Hướng dẫn và bài thi thử cho các kỳ thi chứng chỉ Claude của Anthropic. Mỗi hướng dẫn trình bày kiến thức theo chủ đề, hệ thống lại theo từng domain thi, và kết thúc bằng chiến lược làm bài, câu hỏi mẫu và checklist.',
+        keywordsTitle: 'Từ khóa AI / IT / Claude',
+        keywordsDesc: 'Tra cứu và tìm các thuật ngữ AI, IT, Claude được dùng trong tài liệu ôn thi.',
+        keywordsButton: 'Tra cứu từ khóa',
+        keywordsPageDesc: 'Tìm thuật ngữ, bản dịch và giải thích bằng tiếng Anh, Việt và Nhật.',
+        keywordSearchLabel: 'Tìm kiếm từ khóa',
+        keywordSearchPlaceholder: 'Tìm theo từ khóa, bản dịch hoặc ý nghĩa…',
+        keywordTranslations: 'Bản dịch',
+        keywordMeaning: 'Ý nghĩa',
+        keywordCount: n => `${n} từ khóa`,
+        keywordNoResults: 'Không tìm thấy từ khóa phù hợp.',
+        keywordError: 'Không tải được danh sách từ khóa. Hãy đảm bảo keywords-data.js nằm cạnh index.html (tạo lại bằng build-questions-js.py).',
+        studyTitle: 'Thẻ ghi nhớ và luyện câu hỏi',
+        studyDesc: 'Ôn từ khóa hoặc luyện câu hỏi theo chứng chỉ. Tiến độ được lưu trong trình duyệt này.',
+        studyButton: 'Mở trò chơi học tập',
+        studyPageDesc: 'Chọn một nhóm học. Câu trả lời đúng sẽ được lưu là đã thành thạo.',
+        studyKeywords: 'Từ khóa',
+        studyQuestions: 'Câu hỏi',
+        studyKeywordHighlight: 'Từ khóa có trong danh sách được tô sáng.',
+        studyMastered: (mastered, total) => `${mastered} / ${total} đã thành thạo`,
+        studyStats: (attempts, correct, wrong) => `${attempts} lượt · ${correct} đúng · ${wrong} sai`,
+        studyStart: 'Bắt đầu',
+        studyBack: 'Quay lại các nhóm học',
+        studyNext: 'Thẻ tiếp theo',
+        studyCheck: 'Kiểm tra đáp án',
+        studyChooseTarget: 'Chọn ngôn ngữ dịch',
+        studyTargetHint: 'Trang web đang dùng tiếng Anh. Hãy chọn ngôn ngữ muốn luyện dịch.',
+        studyVietnamese: 'tiếng Việt',
+        studyJapanese: 'tiếng Nhật',
+        studyChooseTranslation: code => `Chọn bản dịch ${code} phù hợp.`,
+        studyChooseEnglish: 'Chọn từ khóa tiếng Anh khớp với bản dịch này.',
+        studyChooseAnswer: 'Chọn đáp án đúng.',
+        studyEmpty: 'Nhóm này hiện không có nội dung để luyện tập.',
+        studyCorrect: 'Chính xác!',
+        studyIncorrect: 'Chưa chính xác',
+        studyStorageError: 'Không thể đọc tiến độ học đã lưu trước đó. Hãy kiểm tra cài đặt lưu trữ của trình duyệt; tiến độ cũ có thể không khả dụng.',
+        studyProgressWarning: 'Bạn vẫn có thể tiếp tục, nhưng tiến độ không lưu được.',
         guidesTitle: 'Hướng dẫn',
-        guidesDesc: 'Mở hướng dẫn bằng tiếng Anh, tiếng Việt hoặc tiếng Nhật.',
+        guidesDesc: 'Hướng dẫn và câu hỏi sẽ theo ngôn ngữ trang web đã chọn nếu có bản dịch.',
         practiceTitle: 'Câu hỏi luyện tập',
         practiceDesc: 'Làm bài test có chấm điểm và kết quả đạt/không đạt. Mỗi lượt làm lấy tối đa 60 câu ngẫu nhiên.',
         footer: 'Tài liệu học dựa trên hướng dẫn thi công khai. Không liên kết với Anthropic.',
-        read: 'Đọc hướng dẫn', guideEn: 'English', guideVi: 'Tiếng Việt', guideJa: '日本語',
+        read: 'Đọc hướng dẫn', langLabel: 'Ngôn ngữ trang web', langHotkey: 'Nhấn L để đổi ngôn ngữ trang web',
         practical: 'Practical', all: 'All',
         generated: 'Theo guide', generatedHint: 'Tạo từ hướng dẫn, theo domain',
         practicalHint: 'Bộ câu hỏi theo tình huống',
         allHint: 'Ngân hàng câu hỏi theo domain',
-        soon: 'Sắp ra mắt', qLang: 'Ngôn ngữ câu hỏi', guideLanguage: 'Ngôn ngữ hướng dẫn',
+        soon: 'Sắp ra mắt',
         guideError: 'Không tải được hướng dẫn này. Hãy chắc chắn guides-data.js nằm cạnh index.html (tạo lại bằng build-questions-js.py).',
         refsTitle: 'Tài liệu tham khảo chính thức', refsDesc: 'Tài liệu và đặc tả mà nội dung thi dựa vào.',
         coursesTitle: 'Khóa học Anthropic miễn phí', coursesDesc: '13 khóa học và chứng chỉ miễn phí từ Anthropic Academy.',
@@ -113,17 +297,53 @@
       ja: {
         title: 'Claude 認定資格 学習ハブ',
         intro: 'Anthropic の Claude 認定試験向けガイドと模擬試験です。各ガイドではトピック別に内容を解説し、試験ドメイン別に整理したうえで、試験対策、解答例、チェックリストを掲載しています。',
+        keywordsTitle: 'AI / IT / Claude キーワード',
+        keywordsDesc: '学習資料に登場するAI、IT、Claude関連の用語を閲覧・検索できます。',
+        keywordsButton: 'キーワードを見る',
+        keywordsPageDesc: '英語、ベトナム語、日本語の用語、翻訳、説明を検索できます。',
+        keywordSearchLabel: 'キーワードを検索',
+        keywordSearchPlaceholder: '用語、翻訳、意味で検索…',
+        keywordTranslations: '翻訳',
+        keywordMeaning: '意味',
+        keywordCount: n => `${n} 件のキーワード`,
+        keywordNoResults: '一致するキーワードはありません。',
+        keywordError: 'キーワード一覧を読み込めません。keywords-data.js が index.html と同じ場所にあることを確認してください（build-questions-js.py で再生成できます）。',
+        studyTitle: 'フラッシュカードと問題演習',
+        studyDesc: 'キーワードの復習や、資格別の問題練習ができます。進捗はこのブラウザーに保存されます。',
+        studyButton: '学習ゲームを開く',
+        studyPageDesc: '学習グループを選択してください。正解した項目は習得済みとして記録されます。',
+        studyKeywords: 'キーワード',
+        studyQuestions: '問題',
+        studyKeywordHighlight: '用語集にあるキーワードをハイライト表示しています。',
+        studyMastered: (mastered, total) => `${mastered} / ${total} 件を習得`,
+        studyStats: (attempts, correct, wrong) => `${attempts} 回 · 正解 ${correct} · 不正解 ${wrong}`,
+        studyStart: '開始',
+        studyBack: '学習グループに戻る',
+        studyNext: '次のカード',
+        studyCheck: '回答を確認',
+        studyChooseTarget: '翻訳する言語を選択',
+        studyTargetHint: 'Webサイトは英語表示です。練習する翻訳言語を選んでください。',
+        studyVietnamese: 'ベトナム語',
+        studyJapanese: '日本語',
+        studyChooseTranslation: code => `対応する${code}の訳語を選んでください。`,
+        studyChooseEnglish: 'この訳語に対応する英語のキーワードを選んでください。',
+        studyChooseAnswer: '正しい答えを選んでください。',
+        studyEmpty: 'このグループには学習項目がありません。',
+        studyCorrect: '正解です！',
+        studyIncorrect: '不正解です',
+        studyStorageError: '以前に保存した学習進捗を読み込めませんでした。ブラウザーの保存設定を確認してください。既存の進捗は利用できない場合があります。',
+        studyProgressWarning: '学習は続けられますが、進捗を保存できませんでした。',
         guidesTitle: 'ガイド',
-        guidesDesc: 'ガイドは英語、ベトナム語、日本語で利用できます。',
+        guidesDesc: '翻訳がある場合、ガイドと問題は選択したWebサイトの言語で表示されます。',
         practiceTitle: '練習問題',
         practiceDesc: '採点と合否判定付きの模擬試験に挑戦できます。1回につき最大60問がランダムに出題されます。',
         footer: '公開されている試験ガイドに基づく学習教材です。Anthropic とは提携していません。',
-        read: 'ガイドを読む', guideEn: 'English', guideVi: 'Tiếng Việt', guideJa: '日本語',
+        read: 'ガイドを読む', langLabel: 'Webサイトの言語', langHotkey: 'L キーでWebサイトの言語を切り替え',
         practical: '実践問題', all: 'すべて',
         generated: 'ガイド準拠', generatedHint: 'ガイドからドメイン別に作成',
         practicalHint: 'シナリオ形式の問題',
         allHint: 'ドメイン別の問題バンク',
-        soon: '近日公開', qLang: '問題の言語', guideLanguage: 'ガイドの言語',
+        soon: '近日公開',
         guideError: 'ガイドを読み込めませんでした。guides-data.js が index.html と同じ場所にあることを確認してください（build-questions-js.py で再生成できます）。',
         refsTitle: '公式資料', refsDesc: '試験内容の参考資料と仕様です。',
         coursesTitle: 'Anthropic の無料コース', coursesDesc: 'Anthropic Academy の無料コースと修了証明書 13 件。',
@@ -196,6 +416,54 @@
     let lang = getLang();
     let state = { view: 'home' };
 
+    const STUDY_PROGRESS_KEY = 'claude-certification-study-progress-v1';
+    const loadedStudyProgress = loadStudyProgress();
+    let studyProgress = loadedStudyProgress.progress;
+    let studyProgressError = loadedStudyProgress.error;
+    const studyProgressLoadError = loadedStudyProgress.error;
+    const QUESTION_POOL_CACHE = {};
+    const STUDY_POOL_CACHE = {};
+
+    function loadStudyProgress() {
+      try {
+        const raw = localStorage.getItem(STUDY_PROGRESS_KEY);
+        if (raw === null) return { progress: { version: 1, groups: {} }, error: false };
+        const progress = JSON.parse(raw);
+        if (!progress || progress.version !== 1 || !progress.groups || Array.isArray(progress.groups)) {
+          throw new Error('Unsupported study progress data');
+        }
+        for (const stats of Object.values(progress.groups)) {
+          if (!stats || !Array.isArray(stats.mastered) || !Array.isArray(stats.recent) ||
+              !Number.isInteger(stats.attempts) || !Number.isInteger(stats.correct) || !Number.isInteger(stats.incorrect)) {
+            throw new Error('Invalid study progress group data');
+          }
+        }
+        return { progress, error: false };
+      } catch (error) {
+        console.error('Could not load study progress from local storage.', error);
+        return { progress: { version: 1, groups: {} }, error: true };
+      }
+    }
+    function studyGroupStats(groupId) {
+      return studyProgress.groups[groupId] || { mastered: [], recent: [], attempts: 0, correct: 0, incorrect: 0 };
+    }
+    function mutableStudyGroupStats(groupId) {
+      if (!studyProgress.groups[groupId]) {
+        studyProgress.groups[groupId] = { mastered: [], recent: [], attempts: 0, correct: 0, incorrect: 0 };
+      }
+      return studyProgress.groups[groupId];
+    }
+    function saveStudyProgress() {
+      try {
+        localStorage.setItem(STUDY_PROGRESS_KEY, JSON.stringify(studyProgress));
+        return true;
+      } catch (error) {
+        console.error('Could not save study progress to local storage.', error);
+        studyProgressError = true;
+        return false;
+      }
+    }
+
     function getLang() {
       let l = null;
       try { l = localStorage.getItem(STORAGE_KEY); } catch (e) {}
@@ -206,11 +474,73 @@
     function setLang(l) {
       lang = l;
       try { localStorage.setItem(STORAGE_KEY, l); } catch (e) {}
+      if (state.view === 'study' && state.study && state.study.groupId === 'keywords' && l !== 'en') {
+        state.study.targetLang = l;
+        if (!state.study.card) {
+          nextStudyCard();
+        } else if (!state.study.revealed) {
+          const record = studyPoolFor('keywords').find(item => item.id === state.study.card.id);
+          if (record && keywordTranslations(record.item, l).length) {
+            state.study.card = createKeywordCard(record, l, state.study.card.direction);
+          } else {
+            state.study.card = null;
+            nextStudyCard();
+          }
+        }
+      }
+      if (state.view === 'study' && state.study && state.study.card && state.study.card.kind === 'question') {
+        state.study.card = createQuestionCard({ id: state.study.card.id, item: state.study.card.item });
+      }
       render();
     }
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = s => esc(s).replace(/`([^`]+)`/g, '<code class="px-1 rounded bg-slate-100 text-[0.9em]">$1</code>');
+    const GLOSSARY_KEYWORD_PATTERN = (() => {
+      if (!Array.isArray(window.KEYWORD_DATA)) return null;
+      const terms = new Map();
+      for (const item of window.KEYWORD_DATA) {
+        const values = [
+          item.keyword,
+          ...Object.values(item.translation || {}),
+          ...Object.values(item.translation_alternatives || {}).flat()
+        ];
+        for (const value of values) {
+          if (typeof value !== 'string' || !value.trim()) continue;
+          const term = value.trim();
+          terms.set(term.toLocaleLowerCase(), term);
+        }
+      }
+      const patterns = [...terms.values()]
+        .sort((a, b) => b.length - a.length)
+        .map(term => {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const hasJapaneseScript = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(term);
+          return hasJapaneseScript ? escaped : `(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`;
+        });
+      return patterns.length ? new RegExp(`(?:${patterns.join('|')})`, 'giu') : null;
+    })();
+    function highlightGlossaryKeywords(value) {
+      const text = String(value ?? '');
+      if (!GLOSSARY_KEYWORD_PATTERN) return esc(text);
+      GLOSSARY_KEYWORD_PATTERN.lastIndex = 0;
+      let html = '';
+      let lastIndex = 0;
+      let match;
+      while ((match = GLOSSARY_KEYWORD_PATTERN.exec(text)) !== null) {
+        html += `${esc(text.slice(lastIndex, match.index))}<mark class="glossary-keyword-highlight">${esc(match[0])}</mark>`;
+        lastIndex = match.index + match[0].length;
+      }
+      return html + esc(text.slice(lastIndex));
+    }
+    function fmtWithGlossaryHighlights(value) {
+      return String(value ?? '').split(/(`[^`]+`)/g).map(part => {
+        const code = part.match(/^`([^`]+)`$/);
+        return code
+          ? `<code class="px-1 rounded bg-slate-100 text-[0.9em]">${highlightGlossaryKeywords(code[1])}</code>`
+          : highlightGlossaryKeywords(part);
+      }).join('');
+    }
     const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
     /* ---------- question loading and normalizing ---------- */
@@ -280,18 +610,40 @@
       }
       return norm(+paper);
     }
-    // question language is independent of the UI language and is not persisted
-    const LQ = q => (state.qlang !== 'en' && q[state.qlang]) ? q[state.qlang] : q;
-    const questionLanguages = () => ['en', 'vi', 'ja'].filter(language =>
-      language === 'en' || !!(state.questions && state.questions.some(q => q[language])));
-    function qLangToggle(t) {
-      const languages = questionLanguages();
-      if (languages.length < 2) return '';
-      const labels = { en: 'EN', vi: 'VI', ja: 'JA' };
-      const btn = (v, i) => `<button data-qlang="${v}" class="px-2.5 py-1 ${state.qlang === v ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'} ${i ? 'border-l border-slate-300' : ''}">${labels[v]}</button>`;
-      return `<span class="inline-flex items-center gap-2 text-xs text-slate-500" title="${t.qLang} (L)">${t.qLang} <kbd class="px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 font-mono text-[10px]">L</kbd>
-        <span class="inline-flex rounded-md border border-slate-300 overflow-hidden">${languages.map(btn).join('')}</span></span>`;
+    function questionPoolFor(cert) {
+      if (QUESTION_POOL_CACHE[cert]) return QUESTION_POOL_CACHE[cert];
+      const pool = [];
+      const seenStems = new Set();
+      for (const set of availableSets(cert)) {
+        getDocs(cert, set).forEach((_, paperIndex) => {
+          loadSet(cert, set, paperIndex).forEach((question, questionIndex) => {
+            const stableStem = question.stem.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+            if (stableStem && seenStems.has(stableStem)) return;
+            if (stableStem) seenStems.add(stableStem);
+            pool.push({ id: stableStem || `${set}:${paperIndex}:${questionIndex}`, question });
+          });
+        });
+      }
+      QUESTION_POOL_CACHE[cert] = pool;
+      return pool;
     }
+    function studyPoolFor(groupId) {
+      if (STUDY_POOL_CACHE[groupId]) return STUDY_POOL_CACHE[groupId];
+      let pool;
+      if (groupId === 'keywords') {
+        pool = (window.KEYWORD_DATA || []).map(item => ({ id: `keyword:${item.keyword}`, kind: 'keyword', item }));
+      } else {
+        const cert = groupId.slice('questions:'.length);
+        pool = questionPoolFor(cert).map(entry => ({
+          id: `question:${cert}:${entry.id}`,
+          kind: 'question',
+          item: entry.question
+        }));
+      }
+      STUDY_POOL_CACHE[groupId] = pool;
+      return pool;
+    }
+    const LQ = q => (lang !== 'en' && q[lang]) ? q[lang] : q;
     function shuffle(a) {
       a = [...a];
       for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -303,7 +655,7 @@
       render();
       try {
         const questions = loadSet(cert, set, paper);
-        state = { view: 'quiz', cert, set, paper, questions, answers: questions.map(() => []), idx: 0, qlang: 'en' };
+        state = { view: 'quiz', cert, set, paper, questions, answers: questions.map(() => []), idx: 0 };
       } catch (e) {
         console.error(e);
         state = { view: 'error' };
@@ -332,17 +684,12 @@
     function viewHome(t) {
       const guides = CERTS.map(id => {
         const [name, desc] = t.certs[id];
-        const guideLangs = [
-          ['en', t.guideEn],
-          ['vi', t.guideVi],
-          ['ja', t.guideJa]
-        ];
         return `<div class="rounded-xl border border-slate-200 bg-white p-5 flex flex-col">
           <span class="text-xs font-mono font-semibold text-indigo-600">${id.toUpperCase()}</span>
           <h3 class="mt-1 font-semibold text-slate-900">${name}</h3>
           <p class="mt-2 text-sm text-slate-600 flex-1">${desc}</p>
           <div class="mt-4 flex flex-wrap gap-2 text-sm">
-            ${guideLangs.map(([guideLang, label]) => `<button data-guide="${id}|${guideLang}" class="px-3 py-1.5 rounded-lg ${guideLang === lang ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-slate-300 hover:bg-slate-100'}">${guideLang === lang ? t.read : label}</button>`).join('')}
+            <button data-guide="${id}" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.read}</button>
           </div></div>`;
       }).join('');
 
@@ -368,6 +715,16 @@
       return `<div class="space-y-12">
         <section><h1 class="text-3xl font-bold text-slate-900">${t.title}</h1>
           <p class="mt-3 text-slate-600 max-w-3xl">${t.intro}</p></section>
+        <section class="rounded-xl border border-indigo-200 bg-indigo-50 p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 class="font-semibold text-slate-900">${t.keywordsTitle}</h2>
+            <p class="mt-1 text-sm text-slate-600">${t.keywordsDesc}</p></div>
+          <button data-keywords class="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">${t.keywordsButton}</button>
+        </section>
+        <section class="rounded-xl border border-amber-200 bg-amber-50 p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 class="font-semibold text-slate-900">${t.studyTitle}</h2>
+            <p class="mt-1 text-sm text-slate-600">${t.studyDesc}</p></div>
+          <button data-study-open class="shrink-0 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">${t.studyButton}</button>
+        </section>
         <section><h2 class="text-xl font-semibold text-slate-900">${t.guidesTitle}</h2>
           <p class="mt-1 text-sm text-slate-500">${t.guidesDesc}</p>
           <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${guides}</div></section>
@@ -431,8 +788,7 @@
       return `<div class="space-y-5">
         <div class="flex items-center justify-between text-sm text-slate-500">
           <span>${t.question} ${idx + 1} ${t.of} ${questions.length} · ${answeredCount} ${t.answered}</span>
-          <span class="flex items-center gap-4">${qLangToggle(t)}
-          <button data-quit class="text-slate-500 hover:text-red-600">${t.quit}</button></span></div>
+          <button data-quit class="text-slate-500 hover:text-red-600">${t.quit}</button></div>
         <div class="h-1.5 bg-slate-200 rounded"><div class="h-1.5 bg-indigo-600 rounded" style="width:${(answeredCount / questions.length) * 100}%"></div></div>
         <div class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
           <div class="flex flex-wrap gap-2 text-xs">
@@ -491,9 +847,341 @@
           <button data-retake class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.retake}</button>
           <button data-home class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">${t.backHome}</button></div>
         <div class="space-y-4"><div class="flex items-center justify-between">
-          <h2 class="text-xl font-semibold">${t.review}</h2>${qLangToggle(t)}
+          <h2 class="text-xl font-semibold">${t.review}</h2>
           <button data-toggle-wrong class="text-sm text-indigo-600 hover:underline">${state.onlyWrong ? t.showAll : t.onlyWrong}</button></div>${items}</div>
       </div>`;
+    }
+
+    function normalizeKeywordQuery(value) {
+      return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
+    }
+    function keywordMatches(item, query) {
+      const translations = item.translation || {};
+      const alternatives = item.translation_alternatives || {};
+      const text = [
+        item.keyword,
+        ...Object.values(translations),
+        ...Object.values(alternatives).flat(),
+        ...Object.values(item.meaning || {})
+      ].join(' ');
+      return normalizeKeywordQuery(text).includes(query);
+    }
+    function keywordCard(item, t) {
+      const translation = item.translation || {};
+      const alternatives = item.translation_alternatives || {};
+      const translated = language => [translation[language], ...(alternatives[language] || [])].filter(Boolean).map(esc).join(' · ');
+      const meaning = item.meaning || {};
+      return `<article class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="font-semibold text-slate-900">${esc(item.keyword)}</h2>
+        <dl class="mt-3 space-y-3 text-sm">
+          <div><dt class="font-medium text-slate-500">${t.keywordTranslations} · VI</dt><dd class="mt-0.5">${translated('vi')}</dd></div>
+          <div><dt class="font-medium text-slate-500">${t.keywordTranslations} · JA</dt><dd class="mt-0.5">${translated('ja')}</dd></div>
+          <div class="border-t border-slate-100 pt-3">
+            <dt class="font-medium text-slate-500">${t.keywordMeaning}</dt>
+            <dd class="mt-1 space-y-2"><p><span class="font-medium">VI:</span> ${esc(meaning.vi || '')}</p>
+              <p><span class="font-medium">JA:</span> ${esc(meaning.ja || '')}</p></dd>
+          </div>
+        </dl></article>`;
+    }
+    function keywordResultsHtml(query, t) {
+      if (!Array.isArray(window.KEYWORD_DATA)) return `<p class="text-red-700">${t.keywordError}</p>`;
+      const normalizedQuery = normalizeKeywordQuery(query.trim());
+      const matches = window.KEYWORD_DATA.filter(item => keywordMatches(item, normalizedQuery));
+      if (!matches.length) return `<p class="text-sm text-slate-500">${t.keywordNoResults}</p>`;
+      return `<p class="text-sm text-slate-500">${t.keywordCount(matches.length)}</p>
+        <div class="mt-3 grid gap-3 md:grid-cols-2">${matches.map(item => keywordCard(item, t)).join('')}</div>`;
+    }
+    function viewKeywords(t) {
+      const back = `<button data-home class="text-sm text-indigo-600 hover:underline">← ${t.backHome}</button>`;
+      const query = state.keywordSearch || '';
+      return `<div class="space-y-5">${back}
+        <header><h1 class="text-3xl font-bold text-slate-900">${t.keywordsTitle}</h1>
+          <p class="mt-2 text-slate-600">${t.keywordsPageDesc}</p></header>
+        <label class="block max-w-xl text-sm font-medium text-slate-700">${t.keywordSearchLabel}
+          <input type="search" data-keyword-search value="${esc(query)}" placeholder="${t.keywordSearchPlaceholder}" autocomplete="off"
+            class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        </label>
+        <div id="keywordResults" aria-live="polite">${keywordResultsHtml(query, t)}</div>
+      </div>`;
+    }
+
+    function studyGroupTitle(groupId, t) {
+      if (groupId === 'keywords') return t.studyKeywords;
+      const cert = groupId.slice('questions:'.length);
+      return `${t.studyQuestions} · ${t.certs[cert][0]}`;
+    }
+    function keywordTranslations(item, targetLang) {
+      const primary = (item.translation || {})[targetLang];
+      const alternatives = ((item.translation_alternatives || {})[targetLang] || []);
+      return [...new Set([primary, ...alternatives].filter(value => typeof value === 'string' && value.trim()))];
+    }
+    function chooseRandom(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+    function chooseStudyItem(groupId, pool) {
+      const stats = studyGroupStats(groupId);
+      let candidates = [];
+      for (let recentCount = Math.min(5, stats.recent.length); recentCount >= 0; recentCount--) {
+        const excluded = new Set(recentCount ? stats.recent.slice(-recentCount) : []);
+        candidates = pool.filter(item => !excluded.has(item.id));
+        if (candidates.length) break;
+      }
+      const mastered = new Set(stats.mastered);
+      const newItems = candidates.filter(item => !mastered.has(item.id));
+      const reviewItems = candidates.filter(item => mastered.has(item.id));
+      const weightedPool = newItems.length && reviewItems.length
+        ? (Math.random() < 0.8 ? newItems : reviewItems)
+        : newItems.length ? newItems : reviewItems;
+      return chooseRandom(weightedPool);
+    }
+    function createKeywordCard(record, targetLang, chosenDirection) {
+      const pool = studyPoolFor('keywords')
+        .filter(candidate => keywordTranslations(candidate.item, targetLang).length);
+      const translations = keywordTranslations(record.item, targetLang);
+      const direction = chosenDirection || (Math.random() < 0.5 ? 'english-to-translation' : 'translation-to-english');
+      const prompt = direction === 'english-to-translation'
+        ? record.item.keyword
+        : chooseRandom(translations);
+      const correctLabel = direction === 'english-to-translation'
+        ? chooseRandom(translations)
+        : record.item.keyword;
+      const distractors = shuffle(pool.filter(candidate => candidate.id !== record.id))
+        .map(candidate => ({
+          id: candidate.item.keyword,
+          label: direction === 'english-to-translation'
+            ? chooseRandom(keywordTranslations(candidate.item, targetLang))
+            : candidate.item.keyword
+        }))
+        .filter((option, index, options) => option.label !== correctLabel &&
+          options.findIndex(candidate => candidate.label === option.label) === index)
+        .slice(0, 3);
+      const options = shuffle([{ id: record.item.keyword, label: correctLabel }, ...distractors]);
+      return {
+        id: record.id,
+        kind: 'keyword',
+        item: record.item,
+        direction,
+        prompt,
+        options
+      };
+    }
+    function createQuestionCard(record) {
+      const question = LQ(record.item);
+      return {
+        id: record.id,
+        kind: 'question',
+        item: record.item,
+        prompt: question.stem,
+        options: question.options.map((label, index) => ({ id: LETTERS[index], label }))
+      };
+    }
+    function nextStudyCard() {
+      const game = state.study;
+      if (!game) return;
+      const pool = studyPoolFor(game.groupId);
+      if (!pool.length) {
+        game.card = null;
+        game.revealed = false;
+        return;
+      }
+      const targetLang = lang === 'en' ? game.targetLang : lang;
+      const availablePool = game.groupId === 'keywords'
+        ? pool.filter(record => keywordTranslations(record.item, targetLang).length)
+        : pool;
+      if (!availablePool.length) {
+        game.card = null;
+        game.revealed = false;
+        return;
+      }
+      const record = chooseStudyItem(game.groupId, availablePool);
+      game.card = record.kind === 'keyword'
+        ? createKeywordCard(record, targetLang)
+        : createQuestionCard(record);
+      game.revealed = false;
+      game.feedback = null;
+      game.selectedAnswers = [];
+      const stats = mutableStudyGroupStats(game.groupId);
+      stats.recent = [...stats.recent.filter(id => id !== record.id), record.id].slice(-5);
+      saveStudyProgress();
+    }
+    function openStudyGroup(groupId) {
+      if (groupId !== 'keywords' && !CERTS.includes(groupId.slice('questions:'.length))) return;
+      const game = {
+        groupId,
+        targetLang: groupId === 'keywords' && lang !== 'en' ? lang : null,
+        card: null,
+        revealed: false,
+        selectedAnswers: [],
+        feedback: null
+      };
+      state = { view: 'study', study: game };
+      if (groupId === 'keywords' && lang === 'en') {
+        render();
+        return;
+      }
+      nextStudyCard();
+      render();
+      window.scrollTo(0, 0);
+    }
+    function chooseStudyTarget(targetLang) {
+      if (!['vi', 'ja'].includes(targetLang) || !state.study) return;
+      state.study.targetLang = targetLang;
+      nextStudyCard();
+      render();
+    }
+    function submitStudyAnswer(answerIds) {
+      const game = state.study;
+      if (!game || !game.card || game.revealed || !answerIds.length) return;
+      const expected = game.card.kind === 'keyword' ? [game.card.item.keyword] : game.card.item.correct;
+      const selected = [...answerIds].sort();
+      const correct = selected.length === expected.length &&
+        selected.every((answer, index) => answer === [...expected].sort()[index]);
+      game.selectedAnswers = selected;
+      game.revealed = true;
+      game.feedback = correct;
+      const stats = mutableStudyGroupStats(game.groupId);
+      stats.attempts++;
+      if (correct) {
+        stats.correct++;
+        if (!stats.mastered.includes(game.card.id)) stats.mastered.push(game.card.id);
+      } else {
+        stats.incorrect++;
+      }
+      saveStudyProgress();
+      render();
+    }
+    function studyQuestionDetails(game, t) {
+      const question = LQ(game.card.item);
+      const feedback = game.feedback === null ? '' : `<p class="font-semibold ${game.feedback ? 'text-emerald-700' : 'text-red-700'}">${game.feedback ? t.studyCorrect : t.studyIncorrect}</p>`;
+      const correctLabels = game.card.item.correct.map(letter => {
+        const index = LETTERS.indexOf(letter);
+        return `${letter}. ${question.options[index] || ''}`;
+      });
+      const selectedLabels = game.selectedAnswers.map(letter => {
+        const index = LETTERS.indexOf(letter);
+        return `${letter}. ${question.options[index] || ''}`;
+      });
+      const options = question.options.map((option, index) => {
+        const letter = LETTERS[index];
+        const isCorrect = game.card.item.correct.includes(letter);
+        return `<div class="rounded border p-2 text-sm ${isCorrect ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200'}">
+          <span class="font-semibold">${letter}.</span> ${fmtWithGlossaryHighlights(option)}${question.why[letter] ? `<span class="mt-1 block text-xs text-slate-600">${fmtWithGlossaryHighlights(question.why[letter])}</span>` : ''}
+        </div>`;
+      }).join('');
+      return `<div class="space-y-3">
+        ${feedback}
+        <p class="text-xs text-slate-500"><span class="glossary-keyword-highlight">${t.studyKeywords}</span> ${t.studyKeywordHighlight}</p>
+        <p class="text-sm"><span class="font-semibold">${t.yourAnswer}:</span> ${selectedLabels.map(fmtWithGlossaryHighlights).join(', ') || t.none}</p>
+        <p class="text-sm"><span class="font-semibold">${t.correctAnswer}:</span> ${correctLabels.map(fmtWithGlossaryHighlights).join(', ')}</p>
+        <div class="space-y-1.5">${options}</div>
+        ${question.explanation ? `<p class="text-sm text-slate-600"><span class="font-semibold">${t.explanation}:</span> ${fmtWithGlossaryHighlights(question.explanation)}</p>` : ''}
+      </div>`;
+    }
+    function studyNotice(t) {
+      if (!studyProgressError) return '';
+      return `<p role="alert" class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">${studyProgressLoadError ? t.studyStorageError : t.studyProgressWarning}</p>`;
+    }
+    function studyDataError(groupId, t) {
+      if (groupId === 'keywords') return Array.isArray(window.KEYWORD_DATA) ? '' : t.keywordError;
+      const cert = groupId.slice('questions:'.length);
+      const data = (window.QUESTION_DATA || {})[cert];
+      return data && Object.values(data).some(docs => Array.isArray(docs) && docs.length) ? '' : t.loadError;
+    }
+    function viewStudyDashboard(t) {
+      const groups = [
+        { id: 'keywords', title: t.studyKeywords },
+        ...CERTS.map(cert => ({ id: `questions:${cert}`, title: `${t.studyQuestions} · ${t.certs[cert][0]}` }))
+      ];
+      const cards = groups.map(group => {
+        const pool = studyPoolFor(group.id);
+        const stats = studyGroupStats(group.id);
+        const mastered = pool.reduce((count, item) => count + (stats.mastered.includes(item.id) ? 1 : 0), 0);
+        const error = studyDataError(group.id, t);
+        return `<article class="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 class="font-semibold text-slate-900">${group.title}</h2>
+          ${error ? `<p role="alert" class="mt-2 text-sm text-red-700">${error}</p>` : `<p class="mt-2 text-sm text-slate-600">${t.studyMastered(mastered, pool.length)}</p>`}
+          <p class="mt-1 text-xs text-slate-500">${t.studyStats(stats.attempts, stats.correct, stats.incorrect)}</p>
+          <button data-study-group="${esc(group.id)}" ${pool.length && !error ? '' : 'disabled'}
+            class="mt-4 rounded-lg px-4 py-2 text-sm font-medium text-white ${pool.length && !error ? 'bg-amber-600 hover:bg-amber-700' : 'bg-slate-400 cursor-not-allowed'}">${t.studyStart}</button>
+        </article>`;
+      }).join('');
+      return `<div class="space-y-6">
+        <button data-home class="text-sm text-indigo-600 hover:underline">← ${t.backHome}</button>
+        ${studyNotice(t)}
+        <header><h1 class="text-3xl font-bold text-slate-900">${t.studyTitle}</h1>
+          <p class="mt-2 text-slate-600">${t.studyPageDesc}</p></header>
+        <div class="grid gap-4 sm:grid-cols-2">${cards}</div>
+      </div>`;
+    }
+    function viewStudySession(t) {
+      const game = state.study;
+      const groupTitle = studyGroupTitle(game.groupId, t);
+      const pool = studyPoolFor(game.groupId);
+      const stats = studyGroupStats(game.groupId);
+      const mastered = pool.reduce((count, item) => count + (stats.mastered.includes(item.id) ? 1 : 0), 0);
+      const top = `<div class="flex flex-wrap items-center justify-between gap-3">
+        <button data-study-back class="text-sm text-indigo-600 hover:underline">← ${t.studyBack}</button>
+        <p class="text-sm text-slate-500">${t.studyMastered(mastered, pool.length)} · ${t.studyStats(stats.attempts, stats.correct, stats.incorrect)}</p>
+      </div>`;
+      if (game.groupId === 'keywords' && lang === 'en' && !game.targetLang) {
+        return `<div class="space-y-6">${top}${studyNotice(t)}
+          <section class="rounded-xl border border-slate-200 bg-white p-6">
+            <h1 class="text-2xl font-bold">${t.studyChooseTarget}</h1>
+            <p class="mt-2 text-slate-600">${t.studyTargetHint}</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button data-study-target="vi" class="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">${t.studyVietnamese}</button>
+              <button data-study-target="ja" class="rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">${t.studyJapanese}</button>
+            </div>
+          </section>
+        </div>`;
+      }
+      if (!pool.length || !game.card) {
+        const error = studyDataError(game.groupId, t);
+        return `<div class="space-y-6">${top}${studyNotice(t)}<p class="rounded-xl border border-slate-200 bg-white p-6 ${error ? 'text-red-700' : 'text-slate-600'}">${error || t.studyEmpty}</p></div>`;
+      }
+      const card = game.card;
+      const isMulti = card.kind === 'question' && card.item.correct.length > 1;
+      const prompt = card.kind === 'keyword' ? esc(card.prompt) : fmt(card.prompt);
+      let instruction = t.studyChooseAnswer;
+      if (isMulti) instruction = t.selectN(card.item.correct.length);
+      else if (card.kind === 'keyword') {
+        instruction = card.direction === 'english-to-translation'
+          ? t.studyChooseTranslation(t[game.targetLang === 'vi' ? 'studyVietnamese' : 'studyJapanese'])
+          : t.studyChooseEnglish;
+      }
+      const choices = card.options.map((option, index) => {
+        const selected = game.selectedAnswers.includes(option.id);
+        return `<button type="button" data-study-option="${index}" aria-pressed="${selected}"
+          class="w-full rounded-lg border p-3 text-left text-sm transition ${selected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'}">
+          ${card.kind === 'question' ? `<span class="font-semibold">${option.id}.</span> ` : ''}${card.kind === 'question' ? fmt(option.label) : esc(option.label)}
+        </button>`;
+      }).join('');
+      const backDetails = card.kind === 'keyword'
+        ? `${game.feedback === null ? '' : `<p class="font-semibold ${game.feedback ? 'text-emerald-700' : 'text-red-700'}">${game.feedback ? t.studyCorrect : t.studyIncorrect}</p>`}${keywordCard(card.item, t)}`
+        : studyQuestionDetails(game, t);
+      return `<div class="space-y-5">${top}${studyNotice(t)}
+        <header><h1 class="text-2xl font-bold text-slate-900">${groupTitle}</h1><p class="mt-1 text-sm text-slate-600">${instruction}</p></header>
+        <div class="study-card-scene">
+          <div class="study-card ${game.revealed ? 'is-flipped' : ''}">
+            <section class="study-card-face space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+              aria-hidden="${game.revealed ? 'true' : 'false'}" ${game.revealed ? 'inert' : ''}>
+              <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">${card.kind === 'keyword' ? t.studyKeywords : t.studyQuestions}</p>
+              <h2 class="whitespace-pre-line text-lg font-semibold text-slate-900">${prompt}</h2>
+              <div class="space-y-2">${choices}</div>
+              ${isMulti && !game.revealed ? `<button data-study-check ${game.selectedAnswers.length ? '' : 'disabled'}
+                class="rounded-lg px-4 py-2 text-sm font-medium text-white ${game.selectedAnswers.length ? 'bg-indigo-600 hover:bg-indigo-700' : 'bg-slate-400 cursor-not-allowed'}">${t.studyCheck}</button>` : ''}
+            </section>
+            <section class="study-card-face study-card-back space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+              aria-hidden="${game.revealed ? 'false' : 'true'}" ${game.revealed ? '' : 'inert'}>
+              ${backDetails}
+              <button data-study-next class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700">${t.studyNext}</button>
+            </section>
+          </div>
+        </div>
+      </div>`;
+    }
+    function viewStudy(t) {
+      return state.study ? viewStudySession(t) : viewStudyDashboard(t);
     }
 
     /* ---------- render and events ---------- */
@@ -508,6 +1196,9 @@
           (on ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100');
         b.setAttribute('aria-pressed', on);
       });
+      const languageControl = document.getElementById('languageControl');
+      languageControl.setAttribute('aria-label', t.langLabel);
+      languageControl.title = t.langHotkey;
       const app = document.getElementById('app');
       if (state.view === 'home') app.innerHTML = viewHome(t) + viewModal(t);
       else if (state.view === 'loading') app.innerHTML = `<p class="text-slate-500">${t.loading}</p>`;
@@ -515,6 +1206,8 @@
       else if (state.view === 'quiz') app.innerHTML = viewQuiz(t);
       else if (state.view === 'result') app.innerHTML = viewResult(t);
       else if (state.view === 'guide') app.innerHTML = viewGuide(t);
+      else if (state.view === 'keywords') app.innerHTML = viewKeywords(t);
+      else if (state.view === 'study') app.innerHTML = viewStudy(t);
     }
 
     /* ---------- markdown guide viewer ---------- */
@@ -528,6 +1221,20 @@
         if (n) id += '-' + n;
         return `<h${level} id="${esc(id)}">${text}</h${level}>`;
       };
+      renderer.code = (code, infostring) => {
+        if (code && typeof code === 'object') {
+          infostring = code.lang;
+          code = code.text;
+        }
+        const language = String(infostring || '').trim().split(/\s+/)[0] || 'code';
+        return `<div class="code-block">
+          <div class="code-block-header">
+            <span class="code-block-language">${esc(language)}</span>
+            <button type="button" class="code-block-copy" data-copy-code>Copy</button>
+          </div>
+          <pre><code class="language-${esc(language)}">${esc(code)}</code></pre>
+        </div>`;
+      };
       renderer.link = (href, title, text) => {
         const ext = /^https?:/i.test(href);
         return `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ''}${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>`;
@@ -537,32 +1244,49 @@
     }
     function viewGuide(t) {
       const g = state.guide;
-      const md = window.GUIDE_DATA && window.GUIDE_DATA[g.cert] && window.GUIDE_DATA[g.cert][g.lang];
+      const guides = window.GUIDE_DATA && window.GUIDE_DATA[g.cert];
+      const md = guides && (guides[lang] || guides.en);
       const back = `<button data-home class="text-sm text-indigo-600 hover:underline">← ${t.backHome}</button>`;
-      const controls = `<div class="flex flex-wrap items-center justify-between gap-3">${back}${guideLangToggle(t)}</div>`;
-      if (!md) return `<div class="space-y-4">${controls}<p class="text-red-700">${t.guideError}</p></div>`;
-      return `<div class="space-y-4">${controls}
+      if (!md) return `<div class="space-y-4">${back}<p class="text-red-700">${t.guideError}</p></div>`;
+      return `<div class="space-y-4">${back}
         <article id="guideBody" class="prose prose-slate max-w-none prose-pre:bg-slate-900 prose-code:before:content-none prose-code:after:content-none prose-code:bg-slate-100 prose-code:px-1 prose-code:rounded">${renderMarkdown(md)}</article>
         ${back}</div>`;
     }
-    const GUIDE_LANGUAGES = ['en', 'vi', 'ja'];
-    const guideLanguages = () => GUIDE_LANGUAGES.filter(language =>
-      !!(window.GUIDE_DATA && window.GUIDE_DATA[state.guide.cert] && window.GUIDE_DATA[state.guide.cert][language]));
-    function guideLangToggle(t) {
-      const languages = guideLanguages();
-      if (languages.length < 2) return '';
-      const labels = { en: t.guideEn, vi: t.guideVi, ja: t.guideJa };
-      return `<span class="inline-flex items-center gap-2 text-xs text-slate-500" title="${t.guideLanguage} (L)">${t.guideLanguage} <kbd class="px-1.5 py-0.5 rounded border border-slate-300 bg-slate-100 font-mono text-[10px]">L</kbd>
-        <span class="inline-flex rounded-md border border-slate-300 overflow-hidden">${languages.map((language, i) =>
-          `<button type="button" data-guide-lang="${language}" aria-pressed="${state.guide.lang === language}" class="px-2.5 py-1 ${state.guide.lang === language ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'} ${i ? 'border-l border-slate-300' : ''}">${labels[language]}</button>`
-        ).join('')}</span></span>`;
-    }
-    function openGuide(cert, glang) {
-      state = { view: 'guide', guide: { cert, lang: glang } };
+    function openGuide(cert) {
+      state = { view: 'guide', guide: { cert } };
       render();
       window.scrollTo(0, 0);
     }
     document.addEventListener('click', e => {
+      const copyButton = e.target.closest('[data-copy-code]');
+      if (copyButton) {
+        const code = copyButton.closest('.code-block')?.querySelector('code')?.textContent || '';
+        const markCopied = () => {
+          copyButton.textContent = 'Copied';
+          copyButton.classList.add('copied');
+          setTimeout(() => {
+            copyButton.textContent = 'Copy';
+            copyButton.classList.remove('copied');
+          }, 1600);
+        };
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(code).then(markCopied).catch(() => {
+            copyButton.textContent = 'Unable';
+          });
+        } else {
+          const input = document.createElement('textarea');
+          input.value = code;
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand('copy');
+          input.remove();
+          if (copied) markCopied();
+          else copyButton.textContent = 'Unable';
+        }
+        return;
+      }
       const a = e.target.closest('#guideBody a');
       if (!a) return;
       const href = a.getAttribute('href') || '';
@@ -576,28 +1300,25 @@
         return;
       }
       const m = href.match(/(?:\.\.\/)?(cca-f|ccao-f|ccar-p|ccdv-f|ccdv-p)\/(guide(?:-vi|-ja)?)\.md/);
-      if (m) openGuide(m[1], m[2] === 'guide-vi' ? 'vi' : m[2] === 'guide-ja' ? 'ja' : 'en');
+      if (m) openGuide(m[1]);
     }, true);
 
     function goHome() { state = { view: 'home' }; render(); window.scrollTo(0, 0); }
 
-    // Hotkey "L": toggle the question language while taking or reviewing a test
+    // Hotkey "L" switches the website language.
     document.addEventListener('keydown', e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.key.toLowerCase() !== 'l') return;
-      if (state.view === 'guide') {
-        const languages = guideLanguages();
-        if (languages.length < 2) return;
-        e.preventDefault();
-        state.guide.lang = languages[(languages.indexOf(state.guide.lang) + 1) % languages.length];
-        render();
-        return;
-      }
-      if (state.view !== 'quiz' && state.view !== 'result') return;
-      const languages = questionLanguages();
-      if (languages.length < 2) return;
+      if (e.target instanceof Element && e.target.closest('textarea, select, input:not([type="radio"]):not([type="checkbox"]), [contenteditable="true"]')) return;
       e.preventDefault();
-      state.qlang = languages[(languages.indexOf(state.qlang) + 1) % languages.length];
-      render();
+      setLang(SUPPORTED[(SUPPORTED.indexOf(lang) + 1) % SUPPORTED.length]);
+    });
+
+    document.addEventListener('input', e => {
+      const input = e.target instanceof Element && e.target.closest('[data-keyword-search]');
+      if (!input) return;
+      state.keywordSearch = input.value;
+      const results = document.getElementById('keywordResults');
+      if (results) results.innerHTML = keywordResultsHtml(state.keywordSearch, T[lang]);
     });
 
     document.addEventListener('click', e => {
@@ -607,9 +1328,39 @@
       if (el.tagName === 'DIV' && el !== e.target) return; // click inside dialog, not on backdrop
       const d = el.dataset;
       if (d.langBtn) return setLang(d.langBtn);
-      if (d.qlang) { state.qlang = d.qlang; return render(); }
-      if (d.guideLang && state.view === 'guide') { state.guide.lang = d.guideLang; return render(); }
-      if (d.guide) { const [c, l] = d.guide.split('|'); return openGuide(c, l); }
+      if (d.guide) return openGuide(d.guide);
+      if ('keywords' in d) {
+        state = { view: 'keywords', keywordSearch: '' };
+        render();
+        return window.scrollTo(0, 0);
+      }
+      if ('studyOpen' in d) {
+        state = { view: 'study', study: null };
+        render();
+        return window.scrollTo(0, 0);
+      }
+      if (d.studyGroup) return openStudyGroup(d.studyGroup);
+      if (d.studyTarget) return chooseStudyTarget(d.studyTarget);
+      if ('studyBack' in d) { state.study = null; return render(); }
+      if (d.studyOption !== undefined) {
+        const game = state.study;
+        if (!game || !game.card || game.revealed) return;
+        const option = game.card.options[+d.studyOption];
+        if (!option) return;
+        if (game.card.kind === 'question' && game.card.item.correct.length > 1) {
+          game.selectedAnswers = game.selectedAnswers.includes(option.id)
+            ? game.selectedAnswers.filter(id => id !== option.id)
+            : [...game.selectedAnswers, option.id];
+          return render();
+        }
+        return submitStudyAnswer([option.id]);
+      }
+      if ('studyCheck' in d) return submitStudyAnswer(state.study ? state.study.selectedAnswers : []);
+      if ('studyNext' in d) {
+        nextStudyCard();
+        render();
+        return window.scrollTo(0, 0);
+      }
       if (el.id === 'homeLink' || 'home' in d) return goHome();
       if (d.start) { const [c, s] = d.start.split('|'); state.modal = { cert: c, set: s }; return render(); }
       if (d.paper !== undefined) { const m = state.modal; return startQuiz(m.cert, m.set, d.paper); }
