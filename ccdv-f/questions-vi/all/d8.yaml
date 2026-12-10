@@ -1,495 +1,476 @@
+# Domain 8: Tools and MCP. Sources: preporato/claude-certification-guide (MIT); StackdropCO/ccdv-f-mock-exam (CC BY 4.0)
 domain: 8
 questions:
 - id: d8-028
   correct:
   - C
-  stem: Những tuyên bố nào về công cụ bên máy phục vụ như tìm kiếm web là đúng?
+  stem: Câu nào sau đây mô tả đúng công cụ phía máy chủ như tìm kiếm web?
   options:
-  - Chúng chỉ có thể đi qua.MCPVì vậy mỗi người cần mộtMCPmáy chủ đã cấu hình cho nó
-  - Ứng dụng của bạn phải thực hiện và thực hiện chúng, sau đó trả lời kết quả của họ như`tool_result`khối
-  - Chúng chạy rồi.AnthropicCơ sở hạ tầng của bạn, để mã của bạn không thực hiện chúng hoặc trở lại`tool_result`khối
-  - Họ chỉ làm việc ở Batch.APIBởi vì kết quả của họ mất nhiều thời gian hơn một yêu cầu thông thường
-  explanation: Công cụ máy phục vụ thực hiện trênAnthropicBên hông, và kết quả của họ trở lại bên trong phản ứng (C). Công cụ khách hàng là những cái mà mã của bạn chạy (B). Công cụ máy phục vụ được công bố trong tham số công cụ như bất kỳ công cụ khác (A) và chúng hoạt động trong yêu cầu thông thường (D).
+  - Chúng chỉ khả dụng qua MCP, nên mỗi công cụ cần một MCP server được cấu hình riêng
+  - Ứng dụng của bạn phải triển khai và thực thi chúng, rồi trả kết quả dưới dạng các khối `tool_result`
+  - Chúng chạy trên hạ tầng của Anthropic, vì vậy mã của bạn không thực thi chúng hoặc trả về các khối `tool_result`
+  - Chúng chỉ hoạt động trong Batch API vì kết quả mất nhiều thời gian hơn một yêu cầu thông thường cho phép
+  explanation: Công cụ phía máy chủ chạy ở phía Anthropic và kết quả được trả về trong response (C). Công cụ phía máy khách là những công cụ mà mã của bạn chạy (B). Công cụ phía máy chủ được khai báo trong tham số tools như mọi công cụ khác (A), và chúng hoạt động trong các yêu cầu thông thường (D).
 - id: d8-029
   correct:
   - D
-  stem: Thủ tục hàng quý của công ty anh là 12 bước với mẫu và định hình quy tắc. Các đội muốnClaudeđể theo dõi nó trongclaude.ai.ClaudeMã vàAPIKhông có hệ thống bên ngoài mới nào liên quan. Cơ chế nào khớp?
+  stem: Quy trình báo cáo quý của công ty gồm 12 bước, kèm mẫu và quy tắc định dạng. Các nhóm muốn Claude tuân theo quy trình này trong claude.ai, Claude Code và API. Không có hệ thống bên ngoài mới nào. Cơ chế nào phù hợp nhất?
   options:
-  - A Mô hình tốt được đào tạo trên các báo cáo quý qua và trên mẫu của họ
-  - A Công cụ tự chọn mà trả lại các bước thủ tục khiClaudeGọi đi
-  - AnMCPmáy phục vụ phục vụ mẫuClaude.claude.aivàAPI
-  - 'A Kĩ năng: có những hướng dẫn và mẫu đã đóng gói mà tải khi khớp với nhiệm vụ'
-  explanation: Nhu cầu là biết làm thế nào và làm việc bước, đó là những gì kỹ năng gói (D). Công cụ (B) vàMCPMáy phục vụ (C) thêm hành động hay truy cập dữ liệu, và không có gì ở đây cần một hành động hoặc nguồn dữ liệu mới. Tốt hoá (A) là bộ máy nặng cho một thủ tục phù hợp với một tài liệu.
+  - Một mô hình được tinh chỉnh trên các báo cáo quý trước đây và các mẫu của chúng
+  - Một công cụ tùy chỉnh trả về các bước của quy trình khi Claude gọi nó
+  - Một MCP server cung cấp các mẫu cho Claude, claude.ai và API
+  - Một Skill đóng gói hướng dẫn và mẫu, tự tải khi nhiệm vụ phù hợp
+  explanation: Nhu cầu nằm ở kiến thức thực hiện và các bước workflow, chính là những gì Skill đóng gói (D). Công cụ (B) và MCP server (C) bổ sung hành động hoặc quyền truy cập dữ liệu, trong khi đây không cần hành động hay nguồn dữ liệu mới. Tinh chỉnh (A) là giải pháp quá phức tạp cho một quy trình có thể nằm trong một tài liệu.
 - id: d8-030
   correct:
   - B
-  stem: Một đặc vụ gọi`create_shipment`với đầu vào mà đôi khi có loại không đúng (sight as a string) hoặc bỏ lỡ các trường cần thiết, mà phá vỡ người quản lý của bạn. MàAPIđặc điểm này có liên quan đến nguồn không?
+  stem: Một agent gọi `create_shipment` với dữ liệu đầu vào đôi khi sai kiểu (weight là string) hoặc thiếu các trường bắt buộc, làm hỏng handler của bạn. Tính năng API nào giải quyết vấn đề ngay từ nguồn?
   options:
-  - A Cấp cố gắng cao hơn, vì vậy các mô hình kiểm tra công cụ đầu vào của nó cẩn thận hơn
-  - '`strict: true`theo định nghĩa công cụ, vì vậy công cụ đầu vào theo`input_schema`'
-  - A dài hơn, chi tiết hơn mô tả công cụ mà giải thích mỗi trường và loại của nó
-  - '`tool_choice`đặt`auto`Vì vậy, mô hình quyết định khi nào để gọi công cụ'
-  explanation: Dùng công cụ chặt chẽ áp dụng giản đồ hợp lệ hoá cho đầu vào của công cụ (B). Một mô tả tốt hơn (C) giúp người mẫu chọn và điền vào công cụ và vẫn không bảo đảm gì cả.`auto`(D) là mặc định và không thay đổi gì. Thêm nỗ lực (A) thay đổi bao nhiêu lý do mô hình và vẫn không thể bảo đảm loại.
+  - Mức effort cao hơn để mô hình kiểm tra dữ liệu đầu vào của công cụ cẩn thận hơn
+  - "`strict: true` trong định nghĩa công cụ để dữ liệu đầu vào tuân theo `input_schema`"
+  - Một mô tả công cụ dài và chi tiết hơn, giải thích từng trường và kiểu của nó
+  - "`tool_choice` đặt thành `auto` để mô hình tự quyết định khi nào gọi công cụ"
+  explanation: Strict tool use áp dụng xác thực schema cho dữ liệu đầu vào của công cụ (B). Mô tả tốt hơn (C) giúp mô hình chọn và điền công cụ nhưng không đảm bảo điều gì. `auto` (D) là giá trị mặc định và không thay đổi hành vi. Mức effort cao hơn (A) thay đổi mức độ suy luận của mô hình nhưng vẫn không thể đảm bảo kiểu dữ liệu.
 - id: TM-001
   correct:
   - B
-  stem: Một công cụ chuyển hàng chấp nhận`weight`như một con số theo kg.ClaudeNhiều lần cung cấp cho khách hàng giá trị pound không thay đổi. Công cụ đã được chọn một cách chính xác và mọi cuộc gọi được gửi đi hợp lệ hóa kiểu. Cái nào thay đổi liên lạc trực tiếp với hợp đồng bị mất?
+  stem: Một công cụ vận chuyển chấp nhận `weight` là một số theo kilogram. Claude lặp lại cung cấp giá trị pound của khách hàng mà không chuyển đổi. Công cụ được chọn đúng và mọi lời gọi đều vượt qua xác thực kiểu. Thay đổi nào trực tiếp giải quyết hợp đồng còn thiếu?
   options:
-  - Đánh dấu tham số đã có là cần thiết mà không cần thiết đơn vị của nó
-  - Giải thích yêu cầu đơn vị và chuyển đổi trong mô tả tham số
-  - Thay đổi tham số thành chuỗi đã biên soạn
-  - Thêm hợp lệ loại chặt chẽ trong khi giữ cho cùng một đơn vị số không
-  explanation: Thông tin còn thiếu là ý nghĩa của tham số. Tài liệu kí tự và địa chỉ yêu cầu chuyển đổi là lỗi mà chỉ riêng việc gõ hợp lệ thôi không thể phát hiện được.
+  - Đánh dấu tham số số hiện có là bắt buộc mà không nêu đơn vị
+  - Giải thích đơn vị và yêu cầu chuyển đổi trong mô tả tham số
+  - Chuyển tham số thành string không giới hạn
+  - Bổ sung xác thực kiểu chặt chẽ nhưng giữ nguyên schema số không nêu đơn vị
+  explanation: "Thông tin còn thiếu là ý nghĩa của tham số số. Ghi rõ kilogram và yêu cầu chuyển đổi giải quyết lỗi mà riêng xác thực kiểu số không thể phát hiện."
 - id: TM-002
   correct:
   - C
-  stem: Một công cụ yêu cầu một`customer_id`chuỗi, nhưng mô tả của nó chỉ cho biết "Nhìn lên thông tin khách hàng" và giản đồ không đánh dấu trường theo yêu cầu.ClaudeThường thì bỏ qua. Người phát triển nên cải thiện điều gì?
+  stem: Một công cụ yêu cầu chuỗi `customer_id`, nhưng mô tả chỉ ghi "Tra cứu thông tin khách hàng" và schema không đánh dấu trường này là bắt buộc. Claude thường bỏ qua nó. Developer nên cải thiện điều gì?
   options:
-  - Thêm ví dụ không liên quan vào dấu nhắc hệ thống trong khi để lại thông tin mơ hồ về hợp đồng công cụ.
-  - Tăngmax_tokens.
-  - Hãy mã hóa dữ liệu nhập và gõ rõ ràng vào các công cụ và mô tả ý nghĩa của tham số.
-  - Hãy cho người quản lý suy ra một khách hàng bị mất tích từ ngữ cảnh yêu cầu khác thay vì sửa chữa hợp đồng đã được công bố.
-  explanation: 'Công cụ đáng tin cậy bắt đầu với một hợp đồng rõ ràng: các trường, loại và mô tả cần thiết khớp với những gì người quản lý thực sự cần. Thủ thuật nhắc nhở không thể bù đắp cho một giản đồ không đầy đủ.'
+  - Thêm các ví dụ không liên quan vào system prompt nhưng để hợp đồng công cụ vẫn mơ hồ
+  - Tăng max_tokens
+  - Mã hóa rõ ràng dữ liệu đầu vào bắt buộc và kiểu trong schema công cụ, đồng thời mô tả ý nghĩa của tham số
+  - Bảo handler suy ra khách hàng còn thiếu từ ngữ cảnh yêu cầu khác thay vì sửa hợp đồng đã khai báo
+  explanation: "Độ tin cậy của công cụ bắt đầu bằng một hợp đồng rõ ràng: các trường bắt buộc, kiểu và mô tả phải phù hợp với những gì handler thực sự cần. Các thủ thuật prompt không nên bù đắp cho một schema không đầy đủ."
 - id: TM-003
   correct:
   - D
-  stem: Một ứng dụng thông thường phơi bày một số công cụ, nhưng một trong những quy định phải được trả lời mà không có bất kỳ công cụ thực hiện. Điều gì nên áp dụng điều kiện đó?
+  stem: Một ứng dụng thường phơi bày nhiều công cụ, nhưng ở một lượt nhạy cảm với tuân thủ phải trả lời mà không thực thi bất kỳ công cụ nào. Điều gì nên bắt buộc yêu cầu đó?
   options:
-  - Tăng nhiệt độ để chọn dụng cụ ít khả năng hơn.
-  - Gỡ bỏ mục hợp lệ hoá công cụ khỏi ứng dụng.
-  - Để lại tất cả các công cụ dao động và giả sửClaudesẽ ghi nhớ quy tắc tuân thủ.
-  - Ép buộc một chính sách không công cụ thông qua điều khiển công cụ của ứng dụng cho lần lượt đó.
-  explanation: Khi công cụ tự sử dụng bị cấm bởi chính sách, ứng dụng nên áp dụng mà ép thông qua bề mặt điều khiển công cụ, không chỉ yêu cầu các mô hình để tuân thủ.
+  - Tăng temperature để việc chọn công cụ ít có khả năng xảy ra hơn
+  - Xóa xác thực công cụ khỏi ứng dụng
+  - Để mọi công cụ không bị hạn chế và giả định Claude sẽ nhớ quy tắc tuân thủ
+  - Bắt buộc chính sách không dùng công cụ qua các kiểm soát công cụ của ứng dụng trong lượt đó
+  explanation: Khi chính sách không cho phép dùng công cụ, ứng dụng nên bắt buộc ràng buộc đó qua bề mặt điều khiển công cụ, thay vì chỉ yêu cầu mô hình tuân thủ.
 - id: TM-004
   correct:
   - B
   - D
-  stem: Yêu cầu hai công cụ bên khách hàng một lượt. Ứng dụng thực hiện chúng và một thất bại. Hai đặc tính nào phải bảo tồn khi được trả về? Chọn 2 đi.
+  stem: Claude yêu cầu hai công cụ phía máy khách trong một lượt. Ứng dụng thực thi chúng và một công cụ thất bại. Khi gửi kết quả trở lại, hai thuộc tính nào phải được bảo toàn? Chọn HAI.
   options:
-  - Ứng dụng sẽ thay thế lỗi bằng giá trị có thể nhất.
-  - Mỗi kết quả phải được liên kết với một công cụ gọi là câu trả lời.
-  - Cuộc gọi không thành công nên bị xoá khỏi lịch sử.
-  - Cuộc gọi thất bại nên được diễn tả một cách thành thật như một sự nhận xét sai lầm thay vì giả mạo thành công.
-  - Cả hai kết quả nên được kết hợp dưới một cuộc gọi mới được phát minh.
-  explanation: Một vòng công cụ đúng bảo tồn sự tương quan giữa các cuộc gọi và kết quả và phơi bày thất bại như những quan sát viên. Cho phépClaudeLý do cho những gì đã thực sự xảy ra.
+  - Ứng dụng nên thay lỗi bằng giá trị có khả năng nhất
+  - Mỗi kết quả phải vẫn liên kết với đúng lời gọi công cụ mà nó trả lời
+  - Lời gọi thất bại nên bị xóa khỏi lịch sử
+  - Lời gọi thất bại nên được biểu diễn trung thực như một quan sát lỗi thay vì giả vờ thành công
+  - Cả hai kết quả nên được gộp dưới một định danh lời gọi mới tự tạo
+  explanation: Một tool loop đúng bảo toàn mối tương quan giữa lời gọi và kết quả, đồng thời phơi bày lỗi dưới dạng quan sát. Điều này cho phép Claude suy luận về những gì thực sự xảy ra.
 - id: TM-005
   correct:
   - C
-  stem: Claudephát ra hai cuộc gọi đến cùng một công cụ tìm kiếm người dùng cho các hóa đơn khác nhau. Chúng hoàn thành theo thứ tự đảo ngược. Cần phải áp dụng trường hợp nào để liên kết mỗi kết quả với yêu cầu ban đầu?
+  stem: Claude phát ra hai lời gọi đến cùng một công cụ tra cứu do người dùng định nghĩa cho hai hóa đơn khác nhau. Chúng hoàn tất theo thứ tự ngược lại. Ứng dụng phải dùng trường nào để liên kết từng kết quả với yêu cầu ban đầu?
   options:
-  - Name
-  - Tên công cụ, kể từ khi cả hai cuộc gọi sử dụng một bộ quản lý
-  - Chỉ duy nhất`tool_use`ID được lặp lại như`tool_use_id`
-  - Nhận diện thông điệp giao tiếp thông thường
-  explanation: Mỗi cuộc gọi có nhận diện riêng ngay cả khi tên được lặp lại. Kết quả tương quan theo nhận diện đó, không hoàn thành thứ tự.
+  - Thứ tự hoàn tất
+  - Tên công cụ, vì cả hai lời gọi dùng cùng một handler
+  - ID `tool_use` duy nhất được phản chiếu dưới dạng `tool_use_id`
+  - ID message chung của cuộc hội thoại
+  explanation: Mỗi lời gọi có một định danh riêng ngay cả khi tên lặp lại. Việc tương quan kết quả theo định danh đó, không theo thứ tự hoàn tất.
 - id: TM-006
   correct:
   - B
-  stem: 'Một trợ lý trả lời đề nghị hai công cụ khách hàng tùy chỉnh: thay đổi hồ sơ, rồi đọc hồ sơ đó. Ứng dụng đòi hỏi phải đọc để quan sát việc ghi xong. Chính sách hành hình chính xác là gì?'
+  stem: "Một response của assistant đề xuất hai công cụ phía máy khách tùy chỉnh: thay đổi một bản ghi rồi đọc bản ghi đó. Ứng dụng yêu cầu lần đọc phải quan sát phép ghi đã hoàn tất. Chính sách thực thi nào đúng?"
   options:
-  - Chạy cả hai cùng lúc vì một ứng dụng trợ lý chia sẻ đảm bảo thứ tự phụ thuộc
-  - Thực hiện việc ghi thành công trước khi chạy việc đọc
-  - Chạy phần đọc đầu tiên để giảm tính dễ chịu
-  - Gửi kết quả đọc trước khi thực hiện cuộc gọi
-  explanation: Bộ điều khiển chọn thứ tự thực hiện; không áp dụng nó cho các công cụ khách hàng tùy chỉnh. Việc đọc phụ thuộc sau khi viết yêu cầu thực hiện liên tục.
+  - Chạy cả hai đồng thời vì một response của assistant dùng chung đảm bảo thứ tự phụ thuộc
+  - Thực thi phép ghi thành công trước khi chạy phép đọc
+  - Chạy phép đọc trước để giảm độ trễ cảm nhận
+  - Gửi kết quả đọc trước khi thực thi bất kỳ lời gọi nào
+  explanation: Harness chọn thứ tự thực thi; API không tự áp đặt thứ tự đó cho các công cụ phía máy khách tùy chỉnh. Phụ thuộc đọc sau ghi đã nêu yêu cầu thực thi tuần tự.
 - id: TM-007
   correct:
   - A
-  stem: Claudeđề xuất ba cuộc gọi công cụ trong một lần lượt như một mẻ song song, mỗi với riêng của nó`tool_use`Được rồi. Ứng dụng thực hiện cả ba và trả lại kết quả. Yêu cầu nào phải trả lại`tool_result`nhà trống thỏa mãn?
+  stem: Claude đề xuất ba lời gọi công cụ trong một lượt dưới dạng một batch song song, mỗi lời gọi có `tool_use` id riêng. Ứng dụng thực thi cả ba và trả kết quả. Các khối `tool_result` trả về phải thỏa mãn yêu cầu nào?
   options:
-  - Mỗi`tool_result`Phải tham khảo`tool_use_id`của cụ thể gọi nó câu trả lời, phù hợp với một đối một
-  - A kết hợp đơn`tool_result`có thể trả lời cả ba cuộc gọi nếu được phân loại theo thứ tự
-  - Kết quả có thể được lan truyền qua nhiều lượt sau đó, miễn là tổng số lần đếm cuối cùng phù hợp
-  - Ứng dụng có thể dùng lại một cú điện thoại.`tool_use_id`cho nhiều kết quả nếu có liên quan
-  explanation: Mỗitool_useKhối trong một mẻ song song cần phải chính nó phù hợptool_result, tương quan bởitool_use_idKết quả kết hợp, trì hoãn chúng để sau này biến, hoặc tái sử dụng một vết nứt IDClaudeKhả năng khớp kết quả với cuộc gọi tạo ra nó.
+  - Mỗi `tool_result` phải tham chiếu `tool_use_id` của đúng lời gọi mà nó trả lời, theo quan hệ một-một
+  - Một `tool_result` gộp duy nhất có thể trả lời cả ba lời gọi nếu nối theo thứ tự
+  - Có thể phân tán kết quả qua nhiều lượt sau, miễn là tổng số cuối cùng khớp
+  - Ứng dụng có thể tái dùng `tool_use_id` của một lời gọi cho nhiều kết quả nếu các lời gọi có liên quan
+  explanation: Mỗi khối tool_use trong một batch song song cần một khối tool_result riêng tương ứng, được liên kết bằng tool_use_id. Gộp kết quả, trì hoãn sang lượt sau hoặc tái dùng ID sẽ phá vỡ khả năng của Claude trong việc ghép kết quả với lời gọi tạo ra nó.
 - id: TM-008
   correct:
   - A
-  stem: NameClaudeđược phép đề xuất chuyển nhượng. Một số công cụ khác cũng có sẵn. Thiết kế mạnh nhất là gì?
+  stem: Một payment workflow phải chạy một kiểm tra xác thực xác định trước khi Claude được phép đề xuất một chuyển khoản. Còn nhiều công cụ khác. Thiết kế nào mạnh nhất?
   options:
-  - Làm cho hợp lệ một bước xác định lưu lượng công việc trướcClaudeCó thể đề xuất chuyển nhượng.
-  - Chạy việc chuyển giao trước và xác thực sau đó.
-  - Mô tả bộ ký tự là « quan trọng » và để lại tùy chọn thực hiện.
-  - Tăng nỗ lực lý luận để có lẽ công cụ được chọn.
-  explanation: Những đòi hỏi cần làm việc siêng năng thuộc về sự phối hợp nhất định. Lựa chọn công cụ có ích cho công việc mô hình hướng dẫn, nhưng cổng chính sách bắt buộc không nên phụ thuộc vào lựa chọn xác suất.
+  - Tạo bước workflow xác định để xác thực trước khi Claude có thể đề xuất chuyển khoản
+  - Chạy chuyển khoản trước rồi xác thực sau
+  - Mô tả validator là "quan trọng" và để việc thực thi là tùy chọn
+  - Tăng reasoning effort để công cụ có nhiều khả năng được chọn hơn
+  explanation: Yêu cầu workflow bắt buộc thuộc về orchestration xác định. Việc chọn công cụ hữu ích cho công việc do mô hình điều phối, nhưng các cổng chính sách bắt buộc không nên phụ thuộc vào lựa chọn xác suất.
 - id: TM-009
   correct:
   - A
-  stem: Một công cụ chẩn đoán đã trả lại nguyên một tháng dấu vết thô. Đặc vụ chỉ cần lỗi cho một yêu cầu ID; hậu phương đã hỗ trợ bộ lọc chính xác. Đầu ra thường xuyên bị cắt ngắn trước khi có dấu vết khớp. Công cụ nào thiết kế lại liên quan đến thất bại này?
+  stem: Một công cụ chẩn đoán trả về toàn bộ trace thô của một tháng. Agent chỉ cần lỗi cho một request ID; backend đã hỗ trợ bộ lọc chính xác đó. Đầu ra thường bị cắt trước khi trace phù hợp xuất hiện. Cách thiết kế lại công cụ nào giải quyết lỗi này?
   options:
-  - Chấp nhận ID và bộ lọc yêu cầu trong hậu phương trước khi trả về dấu vết thích hợp
-  - Trả lại dấu vết tương tự chỉ với tên trường ngắn hơn
-  - Sắp xếp câu trả lời đầy đủ chưa lọc bằng cách nhãn thời gian mới nhất và giữ cho cùng một điểm dừng
-  - Thêm một công cụ khác mà trả lại cùng một tháng không lọc
-  explanation: Lọc qua các công cụ tránh dùng ngữ cảnh cho hồ sơ không thích hợp. Hậu phương có thể xác định vị trí dữ liệu cần thiết trước khi phản ứng bị cắt đứt.
+  - Nhận request ID và lọc ở backend trước khi trả các trace liên quan
+  - Trả các trace giống nhau nhưng chỉ rút ngắn tên trường
+  - Sắp xếp toàn bộ response chưa lọc theo timestamp mới nhất và giữ nguyên ngưỡng cắt
+  - Bổ sung một công cụ khác trả lại cùng một tháng chưa lọc
+  explanation: Lọc trong công cụ giúp không tiêu tốn ngữ cảnh cho các bản ghi không liên quan. Backend có thể xác định dữ liệu cần thiết trước khi response bị cắt.
 - id: TM-010
   correct:
   - B
-  stem: Một công cụ tìm kiếm trở lại gọn gàng gói gọn gàng vấn đề, nhưng loại bỏ các ID số ổn định cần thiết bởi công cụ cập nhật.ClaudePhải thực hiện các cuộc thăm dò thêm để hành động trên mỗi kết quả. Sự thay đổi kết xuất trực tiếp loại bỏ những cuộc gọi đó trong khi giữ câu trả lời ngắn gọn?
+  stem: Một công cụ tìm kiếm trả về tóm tắt issue gọn, nhưng bỏ qua các issue ID ổn định mà công cụ cập nhật cần. Claude phải thực hiện thêm các truy vấn để hành động trên từng kết quả. Thay đổi đầu ra nào trực tiếp loại bỏ các lời gọi đó mà vẫn giữ response ngắn gọn?
   options:
-  - Trả lại mỗi cột cơ sở dữ liệu
-  - Vui lòng kèm theo giấy chứng minh của mỗi vấn đề
-  - Gỡ bỏ tóm tắt và trở về chỉ thành công khi tẩy chay
-  - Hỏi công cụ cập nhật để đoán vấn đề đã định từ tiêu đề của nó
-  explanation: Bao gồm nhận dạng hành động tiếp theo cần thiết với tóm tắt thích hợp. @ info/ rich
+  - Trả mọi cột trong database
+  - Kèm ID ổn định của từng issue phù hợp bên cạnh tóm tắt
+  - Xóa tóm tắt và chỉ trả boolean thành công
+  - Yêu cầu công cụ cập nhật đoán issue mục tiêu từ tiêu đề
+  explanation: Hãy đưa định danh mà hành động tiếp theo cần vào cùng tóm tắt liên quan. Điều này hỗ trợ follow-up đáng tin cậy mà không cần dump toàn bộ database.
 - id: TM-011
   correct:
   - B
   - C
-  stem: Một công cụ quản lý yêu cầu một chuỗi`project_id`Nhưng nó là`{"type":"object","properties":{"project_id":{"description":"Mandatory project identifier"}}}`Hai phần bổ sung nào mã hóa hợp đồng cần thiết? Chọn 2 đi.
+  stem: 'Một handler công cụ yêu cầu chuỗi `project_id`, nhưng schema là `{"type":"object","properties":{"project_id":{"description":"Mandatory project identifier"}}}`. Hai bổ sung nào mã hóa đúng hợp đồng bắt buộc? Chọn HAI.'
   options:
-  - Loại bỏ tài sản vì bộ quản lý có thể suy luận nó
-  - 'Khai báo`project_id`có`type: "string"`'
-  - Đường`project_id`in`required`
+  - Xóa property vì handler có thể suy ra nó
+  - 'Khai báo `project_id` với `type: "string"`'
+  - Liệt kê `project_id` trong `required`
   - Đặt yêu cầu bắt buộc chỉ trong tên công cụ
-  - Đặt`project_id`đến một đối tượng bất thường
-  explanation: Kiểu tài sản định nghĩa giá trị mong đợi, và`required`Để chứng minh sự hiện diện. Chỉ văn bản mô tả thôi không phải là sự ràng buộc cần thiết nhất trong trường hợp này.
+  - Đặt `project_id` thành một object không giới hạn
+  explanation: Kiểu property xác định giá trị mong đợi, còn `required` xác lập sự hiện diện. Chỉ có văn bản mô tả không phải là ràng buộc trường bắt buộc trong schema.
 - id: TM-012
   correct:
   - D
-  stem: 'Một người phân tích khách hàng tìm thấy công cụ gọi điện bằng cách khớp câu: “Bây giờ tôi sẽ gọi tra cứu bằng thư viện. Một bản cập nhật mô hình sử dụng một câu khác, mặc dù câu trả lời có cấu trúc vẫn có các cuộc gọi hợp lệ. Người phân tích nên dùng gì?'
+  stem: Một parser phía máy khách tìm lời gọi công cụ bằng cách khớp câu "I will call lookup now" trong văn bản của assistant. Một bản cập nhật mô hình dùng câu khác, dù response có cấu trúc vẫn chứa các lời gọi hợp lệ. Parser nên dùng gì?
   options:
-  - A dài hơn biểu thức chính quy trên văn bản giới thiệu
-  - khối văn bản đầu tiên bất kể loại
-  - A đoạn văn cố định cần thiết qua thí dụ
-  - Cấu trúc`tool_use`các khối và chúng`name`và`input`trường
-  explanation: Các cuộc gọi công cụ được đại diện theo cấu trúc. Trợ lý bình luận có thể khác nhau và không phải là một giao thức gửi đáng tin cậy.
+  - Một regex dài hơn trên phần prose giới thiệu
+  - Khối văn bản đầu tiên của assistant bất kể kiểu
+  - Một cụm từ cố định bắt buộc qua các ví dụ
+  - Các khối `tool_use` có cấu trúc cùng các trường `name` và `input`
+  explanation: Lời gọi công cụ được biểu diễn có cấu trúc. Lời bình luận của assistant có thể thay đổi và không phải là giao thức dispatch đáng tin cậy.
 - id: TM-013
   correct:
   - A
   - D
-  stem: Claudeđề xuất hai cuộc gọi khách hàng có khách hàng đọc các dịch vụ không liên quan. Chúng không có tác dụng phụ hay phụ thuộc dữ liệu. Ứng dụng muốn giảm độ trễ của bức tường mà không làm giảm quan sát. Hai hành động nào phù hợp? Chọn 2 đi.
+  stem: Claude đề xuất hai lời gọi phía máy khách đọc hai dịch vụ không liên quan. Chúng không có side effect hoặc phụ thuộc dữ liệu. Ứng dụng muốn giảm độ trễ thực thi mà không bỏ sót quan sát nào. Hai hành động nào phù hợp? Chọn HAI.
   options:
-  - Thực hiện các cuộc gọi độc lập đồng thời
-  - Chỉ trả lời bất cứ cuộc gọi nào hoàn tất trước
-  - Yêu cầu một mô hình mới rẽ giữa các thực hiện
-  - Thu thập cả hai kết quả và trả lại chúng với nhận dạng cuộc gọi của mỗi người
-  - Kết hợp cả hai quan sát với một ID cuộc gọi mới phát minh
-  explanation: Đọc độc lập có thể chạy đồng thời. Cả hai quan sát này vẫn phải được trả lại và liên quan đến những cuộc gọi ban đầu của họ.
+  - Thực thi các lời gọi độc lập đồng thời
+  - Chỉ trả lời gọi hoàn tất trước
+  - Yêu cầu một lượt mô hình mới giữa các lần thực thi
+  - Thu thập cả hai kết quả và trả chúng kèm ID lời gọi tương ứng
+  - Gộp cả hai quan sát dưới một ID lời gọi mới tự tạo
+  explanation: Các phép đọc độc lập có thể chạy đồng thời. Cả hai quan sát vẫn phải được trả về và liên kết với lời gọi ban đầu tương ứng.
 - id: TM-014
   correct:
   - A
-  stem: 'Một đội xây dựng mộtMCPkết nối đến bộ theo dõi nội bộ của nó.
+  stem: Một nhóm xây dựng kết nối MCP tới issue tracker nội bộ của họ.
 
+    Mọi developer làm việc trên repository đều nên tải cùng một cấu hình server, nhưng mỗi developer phải xác thực bằng thông tin đăng nhập của riêng họ. Không được commit thông tin đăng nhập vào Git.
 
-    Mỗi nhà phát triển làm việc trên kho lưu trữ nên tải cùng một cấu hình máy chủ, nhưng mỗi nhà phát triển phải xác nhận với ủy nhiệm của họ. Không được ủy nhiệmGit.
-
-
-    Thiết kế nào phù hợp nhất với những yêu cầu này?'
+    Thiết kế nào phù hợp nhất với các yêu cầu này?
   options:
-  - '@ info/ rich'
-  - Nhấn để thêm chú thích...APIvớiMCPcấu hình để mọi nhà phát triển có quyền truy cập y hệt nhau
-  - Cấu hình máy phục vụ riêng lẻ trong cấu hình toàn cầu của mỗi nhà phát triển và không phiên bản chi tiết kết nối chung
-  - ĐặtAPItrong`CLAUDE.md`và hướng dẫnClaudeKhông được tiết lộ
-  explanation: Định nghĩa kết nối là cấu hình hợp tác, trong khi cấp ủy nhiệm là những bí mật đặc trưng cho người dùng hoặc môi trường. Chia sẻ cấu hình máy phục vụ mà không chia sẻ bí mật cho đội khả năng phát triển mà không bị rò rỉ giấy phép.
+  - Commit cấu hình MCP server dùng chung vào project, đồng thời giữ thông tin xác thực ngoài repository
+  - Commit một API token dùng chung cùng cấu hình MCP để mọi developer có quyền truy cập giống nhau
+  - Cấu hình server riêng trong cấu hình global cá nhân của từng developer và không version hóa chi tiết kết nối dùng chung
+  - Đặt API token trong `CLAUDE.md` và bảo Claude không tiết lộ nó
+  explanation: Định nghĩa kết nối là cấu hình dùng chung của nhóm, còn thông tin xác thực là bí mật riêng của người dùng hoặc môi trường. Chia sẻ cấu hình server nhưng không chia sẻ bí mật giúp nhóm tái lập cấu hình mà không rò rỉ thông tin xác thực.
 - id: TM-015
   correct:
   - A
-  stem: NameMCPMáy phục vụ chỉ dùng làm tiến trình trẻ em bởi một trình khách màn hình cục bộ. Phương tiện vận chuyển nào là tự nhiên?
+  stem: Một developer đang xây dựng MCP server chỉ được dùng làm child process bởi một desktop client cục bộ. Transport nào phù hợp nhất?
   options:
-  - khoảng cách giữa khách hàng và máy chủ địa phương.
-  - Dùng luồng đượcHTTPMặc dù máy chủ luôn được sản xuất và sở hữu bởi tiến trình khách địa phương.
-  - A Mô hình nhắc chứa mã máy phục vụ.
-  - A Mạng công cộngHTTPđiểm kết thúc chỉ vìMCPCần mạng lưới.
-  explanation: sdio được điều khiển bởi khách hàng của nó. Các cuộc triển khai từ xa thường sử dụng một hệ thống giao thông mạng thay thế.
+  - stdio giữa client và server được khởi chạy cục bộ
+  - Dùng Streamable HTTP dù server luôn được client cục bộ khởi chạy và sở hữu
+  - Một model prompt chứa mã nguồn server
+  - Một HTTP endpoint công khai trên internet chỉ vì MCP yêu cầu networking
+  explanation: stdio phù hợp với một tiến trình cục bộ do client khởi chạy và kiểm soát. Các triển khai từ xa hoặc dùng chung thường dùng transport mạng.
 - id: TM-016
   correct:
   - B
-  stem: AnMCPMáy phục vụ phơi bày một tài liệu chính sách sống mà khách hàng nên đọc là ngữ cảnh. Đọc nó không có tác dụng phụ. MàMCPTốt nhất là đại diện cho nó?
+  stem: Một MCP server phơi bày một tài liệu chính sách sống mà client nên đọc làm ngữ cảnh. Việc đọc không có side effect. MCP primitive nào biểu diễn tài liệu này tốt nhất?
   options:
-  - A Công cụ hủy diệt.
-  - A Tài nguyên.
-  - A cho phép chế độ.
-  - A Vận chuyển.
-  explanation: MCPNguồn tài nguyên phơi bày dữ liệu có thể tái sử dụng. Công cụ đại diện cho hành động hay tính toán được, trong khi nhắc các mẫu nhắc lại được của gói.
+  - Một công cụ phá hủy
+  - Một resource
+  - Một permission mode
+  - Một transport
+  explanation: MCP resource phơi bày dữ liệu hoặc ngữ cảnh có thể truy xuất lại. Công cụ biểu diễn hành động hoặc phép tính có thể gọi, còn prompt đóng gói các mẫu prompt tái sử dụng.
 - id: TM-017
   correct:
   - A
-  stem: AnMCPMáy phục vụ nên cung cấp một mô hình « xem lại được » mà chấp nhận tên dịch vụ là một đối số. Không có hành động bên ngoài nào xảy ra khi lấy mẫu. Nguyên thủy nào phù hợp?
+  stem: Một MCP server nên cung cấp một mẫu prompt tái sử dụng "review this incident" nhận tên dịch vụ làm đối số. Không có hành động bên ngoài nào khi truy xuất mẫu. Primitive nào phù hợp?
   options:
-  - A Nhắc lại.
-  - A Chứng nhận máy chủ.
-  - A Kết nối giao thông.
-  - A công cụ xóa các sự kiện.
-  explanation: Các dấu nhắc có thể tái sử dụng hoặc sửa đổi mẫu mà khách hàng có thể khám phá và lấy với các đối số. Điều này khác biệt với các công cụ và nguồn lực.
+  - Một prompt
+  - Một server credential
+  - Một transport connection
+  - Một công cụ xóa incident
+  explanation: MCP prompt là các mẫu prompt/hướng dẫn tái sử dụng mà client có thể khám phá và truy xuất kèm đối số. Điều này khác với công cụ và resource.
 - id: TM-018
   correct:
   - A
-  stem: AnMCPCông cụ đặt chỗ nhận một yêu cầu hợp lệ theo ngữ pháp, nhưng ngày tháng đã yêu cầu vi phạm chính sách đặt lịch kinh doanh. Máy chủ nên cho đặc vụ biết kết quả thế nào?
+  stem: Một công cụ đặt chỗ MCP nhận yêu cầu hợp lệ về mặt cú pháp, nhưng ngày yêu cầu vi phạm chính sách đặt chỗ của doanh nghiệp. Server nên phơi bày kết quả này cho agent như thế nào?
   options:
-  - Trả lại một lỗi cấp công cụ rõ ràng với đủ thông tin để chọn một bước tiếp theo hợp lệ.
-  - Hãy giả vờ cuộc hẹn thành công.
-  - Bỏ kết nối để khách hàng không thể phân biệt nguyên nhân.
-  - Báo cáo rằngMCPChính giao thức không được hỗ trợ.
-  explanation: Mong đợi thất bại trong kinh doanh là có ích quan sát công cụ. Chúng nên được tượng trưng một cách rõ ràng và hiệu quả hơn là tạo ra thành công hoặc nhầm lẫn với việc giao thông/protocol bị hỏng.
+  - Trả một lỗi cấp công cụ rõ ràng, với đủ thông tin để chọn bước tiếp theo hợp lệ
+  - Giả vờ đặt chỗ thành công
+  - Ngắt kết nối để client không thể phân biệt nguyên nhân
+  - Báo rằng chính giao thức MCP không được hỗ trợ
+  explanation: Lỗi nghiệp vụ dự kiến là các quan sát công cụ hữu ích. Chúng nên được biểu diễn rõ ràng và có thể hành động, thay vì giả thành công hoặc nhầm với lỗi transport/protocol.
 - id: TM-019
   correct:
   - A
-  stem: AnMCPcông cụ hứa hẹn sẽ trả lại một đối tượng cấu trúc chứa một số`total`nhưng chỉ có một con đường thực hiện trở lại`"twelve"`như một sợi dây. Máy chủ nên làm gì?
+  stem: Một công cụ MCP hứa trả về một object có cấu trúc chứa `total` là số, nhưng một nhánh triển khai trả `"twelve"` dưới dạng string. Server nên làm gì?
   options:
-  - Kiểm tra rằng kết quả thành công cấu trúc phù hợp với hợp đồng đầu ra của công cụ quảng cáo.
-  - HỏiClaudeđể viết lại đối tượng đã trả lại sau mỗi cuộc gọi.
-  - Giả sử khách hàng sẽ nhập loại đã định.
-  - Gỡ bỏ mọi hợp đồng kết xuất vì chỉ đầu vào có giá trị.
-  explanation: Các hợp đồng xuất công cụ chỉ có ích khi việc thực hiện tôn trọng chúng. Bên cạnh máy phục vụ chứng nhận bị trôi dạt trước khi nó trở thành một tác nhân hoặc khách hàng thất bại.
+  - Xác thực rằng kết quả có cấu trúc thành công tuân theo hợp đồng đầu ra đã quảng bá của công cụ
+  - Yêu cầu Claude viết lại object trả về sau mỗi lời gọi
+  - Giả định client sẽ suy ra kiểu dự kiến
+  - Xóa mọi hợp đồng đầu ra vì chỉ dữ liệu đầu vào mới quan trọng
+  explanation: Hợp đồng đầu ra của công cụ chỉ hữu ích khi triển khai tuân theo nó. Xác thực phía server phát hiện sai lệch biểu diễn trước khi nó trở thành lỗi của agent hoặc client.
 - id: TM-020
   correct:
   - B
-  stem: Một đội đã làm việcMCPkết nối đến hệ thống quản lý vụ án.ClaudeCó thể đọc các vụ án, nhưng cần phương pháp tăng cường để giải thích. Không cần thiết thao tác từ xa mới. Cả đội nên thêm gì vào?
+  stem: Một nhóm đã có kết nối MCP hoạt động tới hệ thống quản lý case. Claude có thể đọc case nhưng cần quy trình leo thang tái sử dụng của nhóm để diễn giải chúng. Không cần thao tác từ xa mới. Nhóm nên bổ sung gì?
   options:
-  - A giây
-  - A Kỹ năng tái sử dụng giải thích các thủ tục tăng cường và làm thế nào để sử dụng các công cụ đã có
-  - A Name
-  - A vận chuyển mới cho cùng một máy phục vụ mà không có hướng dẫn thủ tục
-  explanation: Một kỹ năng cung cấp kiến thức lưu trữ có thể sử dụng lại được. Khả năng mất tích là hướng dẫn theo thủ tục, chứ không phải một kết nối khác.
+  - Một MCP server thứ hai phơi bày các công cụ giống hệt
+  - Một Skill tái sử dụng giải thích quy trình leo thang và cách dùng các công cụ hiện có
+  - Một bản export tĩnh thay thế kết nối case trực tiếp
+  - Một transport mới cho cùng server nhưng không có hướng dẫn quy trình
+  explanation: MCP cung cấp quyền truy cập hệ thống; Skill cung cấp kiến thức workflow tái sử dụng. Khả năng còn thiếu là hướng dẫn quy trình, không phải một kết nối khác.
 - id: TM-021
   correct:
   - A
-  stem: Một đặc vụSDKứng dụng có một tính toán miền xác định đã thực hiện bên trong quá trình của nó.Claudenhưng tổ chức không muốn phơi bày một dịch vụ mới. Kiến trúc nào thích hợp?
+  stem: Một ứng dụng Agent SDK đã triển khai sẵn một phép tính miền xác định trong tiến trình của nó. Claude cần gọi phép tính đó, nhưng tổ chức không muốn phơi bày một dịch vụ công khai mới. Kiến trúc nào phù hợp?
   options:
-  - Thay thế tính toán như là một công cụ tùy chỉnh ứng dụng thông qua các đặc vụ hỗ trợ tích hợp công cụ.
-  - Lưu tên hàm trong một kỹ năng mà không có trình quản lý thực hiện được.
-  - Xuất bản nguồn hàm số trong dấu nhắc và yêu cầuClaudeđể mô phỏng nó.
-  - Tạo một điểm kết thúc internet công cộng chỉ để có thể gọi nó.
-  explanation: Có thể gói gọn logic của ứng dụng xác định như một công cụ địa phương/custom. Sự khác biệt quan trọng là khả năng thực thi so với kiến thức hướng dẫn.
+  - Phơi bày phép tính như một công cụ tùy chỉnh cục bộ của ứng dụng qua tích hợp công cụ được hỗ trợ của agent
+  - Lưu tên hàm trong một Skill nhưng không có handler thực thi
+  - Công bố mã nguồn hàm trong system prompt và yêu cầu Claude mô phỏng nó
+  - Tạo một HTTP endpoint công khai chỉ để Claude có thể gọi
+  explanation: Logic ứng dụng xác định hiện có có thể được bọc thành một công cụ cục bộ/tùy chỉnh. Điểm khác biệt quan trọng là khả năng thực thi so với kiến thức hướng dẫn.
 - id: TM-022
   correct:
   - C
-  stem: Claudecó thể phân tích aCSVTrong một môi trường cắt mã cát, nhưng dữ liệu cần thiết cho phân tích đầu tiên phải được lấy từ một xác thực cá nhânAPIThiết kế nào an toàn nhất?
+  stem: Claude có thể phân tích CSV trong một môi trường thực thi mã sandbox, nhưng dữ liệu cần cho phân tích trước tiên phải được lấy từ một API riêng có xác thực. Thiết kế nào an toàn nhất?
   options:
-  - Giả sử mỗi hộp cát có thể truy cập trực tiếp mạng tư nhân.
-  - Hãy để hộp cát gọi trực tiếp và đặt việc sản xuất trong môi trường.
-  - Lấy dữ liệu có thẩm quyền thông qua cơ sở hạ tầng tin cậy, sau đó cung cấp cho hộp cát.
-  - ĐặtAPIChứng chỉ bên trongCSV.
-  explanation: Việc lấy lại từ tính toán tùy theo quyền của mỗi môi trường. Các tín hiệu và truy cập mạng tư nhân nên nằm trong lớp tích hợp đáng tin cậy, trong khi hộp cát chỉ nhận được dữ liệu cần thiết.
+  - Giả định mọi sandbox có thể truy cập trực tiếp mạng riêng
+  - Để sandbox gọi trực tiếp API riêng và đặt credential production trong môi trường của nó
+  - Lấy dữ liệu được cấp quyền qua hạ tầng tích hợp đáng tin cậy, rồi cung cấp cho sandbox
+  - Đặt credential API trong CSV
+  explanation: Hãy tách việc truy xuất khỏi tính toán theo quyền của từng môi trường. Credential và quyền truy cập mạng riêng nên nằm trong lớp tích hợp đáng tin cậy, trong khi sandbox chỉ nhận dữ liệu cần thiết.
 - id: TM-023
   correct:
   - A
-  stem: Hướng dẫn chính của kỹ năng bao gồm một danh mục dài gồm những chi tiết về tập tin hiếm khi được sử dụng. Mỗi lần cầu xin đều nạp đầy danh mục dù chỉ cần kiểm tra sơ lược. Tổ chức nào bảo tồn quyền truy cập trong khi giảm ngữ cảnh không cần thiết?
+  stem: Hướng dẫn chính của một Skill gồm một danh mục dài về chi tiết định dạng tệp ít khi dùng. Mỗi lần gọi đều tải toàn bộ danh mục dù chỉ cần một checklist ngắn. Cách tổ chức nào giữ quyền truy cập nhưng giảm ngữ cảnh không cần thiết?
   options:
-  - Giữ bảng kiểm traSKILL.mdvà liên kết các tập tin tham chiếu khác nhau với hướng dẫn khi nào đọc chúng
-  - Chép danh mục vàoCLAUDE.mdVì vậy nó nạp mỗi phiên chạy
-  - Gỡ bỏ mục lục mà không để lại đường dẫn truy cập
-  - Thay tên danh mục mà không thay đổi tập tin chính chứa
-  explanation: Những kỹ năng có thể liên kết những tập tin hỗ trợ đọc khi cần thiết. Các chỉ dẫn chính vẫn có thể ngắn gọn trong khi bảo tồn việc tiếp cận các tài liệu chi tiết.
+  - Giữ checklist trong SKILL.md và liên kết các tệp tham chiếu riêng kèm hướng dẫn khi nào đọc chúng
+  - Sao chép danh mục vào CLAUDE.md để nó tải trong mọi phiên
+  - Xóa danh mục mà không để lại đường dẫn truy cập
+  - Đổi tên danh mục mà không thay đổi nội dung tệp chính
+  explanation: Skill có thể liên kết các tệp hỗ trợ để đọc khi cần. Hướng dẫn chính có thể ngắn gọn nhưng vẫn giữ quyền truy cập tài liệu chi tiết.
 - id: TM-024
   correct:
   - C
-  stem: Một nhân viên nghiên cứu có thể tìm kiếm trang web công cộng, nhưng một bước tiếp theo phải tạo ra một vé trong thiết bị theo dõi phát hiện của công ty. Không công cụ nào có sẵn có thể thực hiện hành động đó. Cả đội nên thêm vào sự tùy biến nào?
+  stem: Một research agent có thể tìm kiếm web công khai, nhưng một bước sau phải tạo ticket trong issue tracker có xác thực của công ty. Không có công cụ hiện có nào thực hiện hành động đó. Nhóm nên bổ sung loại tùy chỉnh nào?
   options:
-  - A Hệ thống lâu hơn nhắc mô tả bộ theo dõi số mà không kết nối với nó.
-  - A Ví dụ chụp ảnh cho thấy một tấm vé hoàn chỉnh trông như thế nào, mà không có sự kết hợp thực hiện được.
-  - A Công cụ xác thực lại được hayMCPSự kết hợp phơi bày khả năng giải quyết vấn đề với quyền hạn bị hạn chế.
-  - Nhiều cuộc gọi tìm kiếm web hơn, vì kết quả tìm kiếm có thể tạo ra vé gián tiếp.
-  explanation: Tìm kiếm cung cấp thông tin, không truy cập vào một hoạt động kinh doanh xác thực. Khả năng mất tích nên được phơi bày thông qua một sự tích hợp trong phạm vi thay vì mô phỏng thông qua nhắc.
+  - Một system prompt dài mô tả issue tracker nhưng không kết nối với nó
+  - Một few-shot example cho thấy ticket hoàn chỉnh trông như thế nào, nhưng không có tích hợp thực thi
+  - Một công cụ có xác thực hoặc tích hợp MCP tái sử dụng, phơi bày khả năng tạo issue cụ thể với quyền được giới hạn
+  - Thêm nhiều lời gọi tìm kiếm web hơn vì kết quả tìm kiếm có thể gián tiếp tạo ticket
+  explanation: Tìm kiếm cung cấp thông tin, không cung cấp quyền truy cập hành động kinh doanh có xác thực. Khả năng còn thiếu nên được phơi bày qua một tích hợp thực thi có phạm vi thay vì mô phỏng bằng prompt.
 - id: TM-025
   correct:
   - B
   - D
-  stem: Một đặc vụ có thể sử dụng một công cụ vỏ bọc địa phương và một công cụ mã-nhà cung cấp máy cắt trong cùng một luồng công việc. Hai giả định nào nên tránh? Chọn 2 đi.
+  stem: Một agent có thể dùng một công cụ shell cục bộ và một công cụ thực thi mã do provider lưu trữ trong cùng một workflow. Ứng dụng nên tránh hai giả định nào? Chọn HAI.
   options:
-  - Xử lý hai môi trường riêng biệt trừ khi dữ liệu được cố tình truyền đi.
-  - Giả sử các biến môi trường hoặc bí mật hiện diện tại địa phương tự động được trình bày trong hộp cát.
-  - Tài liệu về môi trường sở hữu mỗi hiện vật.
-  - Giả sử cả hai công cụ tự động chia sẻ cùng hệ thống tập tin.
-  - Thông qua triệt để cần thiết dữ liệu không nhạy cảm giữa các môi trường.
-  explanation: Những công cụ hoạt động trong môi trường khác nhau có những ranh giới khác nhau về trạng thái và lòng tin. Dữ liệu, tập tin và giấy ủy nhiệm chỉ nên được chuyển giao qua các cơ chế ứng dụng có chủ tâm.
+  - Xem hai môi trường là tách biệt trừ khi dữ liệu được truyền có chủ ý
+  - Giả định các biến môi trường hoặc bí mật có trên máy cục bộ tự động có trong sandbox được lưu trữ
+  - Ghi rõ môi trường nào sở hữu từng artifact
+  - Giả định cả hai công cụ tự động chia sẻ cùng filesystem
+  - Truyền rõ ràng dữ liệu không nhạy cảm cần thiết giữa các môi trường
+  explanation: Các công cụ chạy trong môi trường khác nhau có trạng thái và ranh giới tin cậy riêng. Dữ liệu, tệp và credential chỉ nên được chuyển qua các cơ chế ứng dụng có chủ ý.
 - id: TM-026
   correct:
   - A
-  stem: Một nhà phát triển thêm một tên công cụ tùy chỉnh vào một danh sách cho phép nhưng không bao giờ thực sự đăng ký hoặc kết nối các công cụ thực hiện. Không thể gọi nó. Họ nhầm lẫn khái niệm nào?
+  stem: Một developer thêm tên công cụ tùy chỉnh vào allow list nhưng không đăng ký hoặc kết nối triển khai công cụ. Claude không thể gọi nó. Họ đã nhầm lẫn khái niệm nào?
   options:
-  - Việc sử dụng công cụ có sẵn/giải quyết được tách khỏi quyền sử dụng công cụ này.
-  - Bất kỳ kỹ năng nào có tên của công cụ đều ghi nhận nó.
-  - Tên công cụ tự động tạo thực hiện.
-  - A quy tắc cho phép tải về còn thiếuMCPMáy chủ.
-  explanation: Khả năng sử dụng và cấp phép là các lớp riêng biệt. Trước tiên, một công cụ cần phải được phơi bày/ đăng ký, sau đó sử dụng nó có thể được quản lý bởi quyền hạn.
+  - Khả năng sử dụng/đăng ký công cụ tách biệt với quyền dùng công cụ
+  - Mọi Skill chứa tên công cụ đều đăng ký công cụ đó
+  - Tên công cụ tự động tạo triển khai
+  - Một quy tắc quyền tải MCP server còn thiếu
+  explanation: Khả năng sử dụng và ủy quyền là hai lớp tách biệt. Công cụ trước tiên phải được phơi bày/đăng ký, rồi mới có thể quản lý việc sử dụng bằng permissions.
 - id: TM-027
   correct:
   - B
-  stem: Một kỹ năng tái sử dụng có một thủ tục lõi ngắn cộng với một tài liệu tham khảo 200 trang chỉ cần cho trường hợp hiếm. Tổ chức nào tốt nhất?
+  stem: Một Skill tái sử dụng có quy trình cốt lõi ngắn cộng một tài liệu tham khảo 200 trang chỉ cần cho các trường hợp hiếm. Cách tổ chức nào tốt nhất?
   options:
-  - Chuyển hướng dẫn vào dấu nhắc hệ thống của mỗi người dùng.
-  - Hãy giữ tài năng ngắn gọn và nạp đầy những tài liệu tham khảo chỉ khi cần thiết.
-  - Dán toàn bộ sách hướng dẫn vào lõi để mọi người có thể lấy nó.
-  - Xoá sổ tay và dựa vào bộ nhớ mô hình.
-  explanation: Kĩ năng có thể đóng gói hỗ trợ tài nguyên trong khi luôn luôn tập trung vào hướng dẫn tải. Điều này cải thiện hiệu quả văn cảnh mà không mất quyền truy cập vào các vật liệu chi tiết.
+  - Chuyển tài liệu tham khảo vào system prompt của mọi người dùng
+  - Giữ Skill ngắn gọn và chỉ tải tài liệu tham khảo hỗ trợ khi cần
+  - Dán toàn bộ tài liệu vào Skill cốt lõi để mọi lần gọi đều tải
+  - Xóa tài liệu và dựa vào bộ nhớ của mô hình
+  explanation: Skill có thể đóng gói tài nguyên hỗ trợ nhưng giữ hướng dẫn luôn tải tập trung. Cách này cải thiện hiệu quả ngữ cảnh mà không mất quyền truy cập tài liệu chi tiết.
 - id: TM-028
   correct:
   - B
-  stem: Một kỹ năng hoàn toàn đúng nhưngClaudeHiếm khi chọn nó cho nhiệm vụ đã định bởi vì mô tả của nó chỉ ghi "người giúp đỡ". Nên cải thiện điều gì?
+  stem: Một Skill hợp lệ về mặt kỹ thuật nhưng Claude hiếm khi chọn nó cho nhiệm vụ dự kiến vì mô tả chỉ ghi "helper". Điều gì nên được cải thiện?
   options:
-  - Làm cho tên thư mục dài hơn mà không thay đổi mô tả.
-  - Hãy miêu tả rõ kỹ năng làm gì và khi nào nên dùng.
-  - Loại bỏ mọi hướng dẫn cụ thể.
-  - Thêm bí mật vào kỹ năng để nó có vẻ có khả năng hơn.
-  explanation: Khám phá phụ thuộc vào mô tả hữu ích. Một kỹ năng nên truyền đạt mục đích và kích hoạt điều kiện.Claudecó thể chọn nó phù hợp.
+  - Tăng độ dài tên thư mục mà không thay đổi mô tả
+  - Mô tả rõ Skill làm gì và khi nào nên dùng
+  - Xóa mọi hướng dẫn cụ thể cho nhiệm vụ
+  - Thêm bí mật vào Skill để nó có vẻ mạnh hơn
+  explanation: Khả năng khám phá phụ thuộc vào mô tả hữu ích. Skill nên truyền đạt mục đích và điều kiện kích hoạt để Claude có thể chọn đúng.
 - id: TM-029
   correct:
   - D
-  stem: Kỹ năng giải phóng bao gồm một bước có thể xuất bản bên ngoài. Đội muốn người dùng tự do sử dụng khả năng để chuẩn bị, nhưng việc xuất bản vẫn cần sự chấp thuận. Thiết kế an ninh chính xác là gì?
+  stem: Một release Skill chứa một bước có thể xuất bản ra bên ngoài. Nhóm muốn người dùng tự do gọi Skill để chuẩn bị, nhưng việc xuất bản vẫn cần phê duyệt. Thiết kế bảo mật nào đúng?
   options:
-  - Ẩn khả năng xuất ra từ người dùng trong khi cho phépClaudeđể gọi nó là bất ổn.
-  - Công bố trước và xin phép sau.
-  - Xử lý sự cho phép để gọi khả năng như là sự chấp thuận chăn cho mọi tác dụng phụ mà nó có thể gây ra.
-  - Giữ các tiện nghi cầu khẩn tách khỏi giấy phép và cổng xuất bản bê tông trước khi thực hiện.
-  explanation: Kĩ năng cầu khẩn không phải là một giới hạn cho phép cho các công cụ hậu quả. Hiệu ứng phụ nên giữ lại kiểm soát ít xấu nhất của họ.
+  - Ẩn khả năng xuất bản khỏi người dùng nhưng cho phép Claude gọi không giới hạn
+  - Xuất bản trước rồi xin phê duyệt sau
+  - Coi quyền gọi Skill là phê duyệt toàn bộ mọi side effect mà nó có thể kích hoạt
+  - Tách tiện lợi khi gọi khỏi ủy quyền và chặn hành động xuất bản cụ thể trước khi thực thi
+  explanation: Việc gọi Skill không phải là ranh giới ủy quyền cho các công cụ có hậu quả. Side effect nên giữ các kiểm soát least-privilege và phê duyệt riêng của chúng.
 - id: TM-030
   correct:
   - B
-  stem: Một kỹ năng xem lại được mở ra hiện nay được mã hóa thành một kho chứa và một thẻ thả. Điều gì khiến nó thật sự có thể tái sử dụng?
+  stem: Một release-review Skill tái sử dụng hiện được hard-code cho một repository và một release tag. Điều gì làm cho nó thực sự có thể tái sử dụng?
   options:
-  - HỏiClaudeđể suy luận mục tiêu từ tập tin không liên quan.
-  - Tháo gỡ kho dữ liệu thay đổi là dữ liệu đầu vào hoặc lập luận khẩn cấp trong khi giữ cho quy trình chia sẻ ổn định.
-  - Duy trì một kỹ năng sao chép trên mỗi kho và phát hành thẻ thay vì tham số luồng công việc chung.
-  - Sửa chữa nguồn kỹ năng bằng tay trước mỗi lần cầu khẩn.
-  explanation: Công việc có thể phục hồi chảy phân biệt logic ổn định với các tham số cụ thể của đính hôn. Đây là một nguyên tắc thiết kế máy gia tốc hạt nhân và giết độc lập với một cú pháp giữ chỗ.
+  - Yêu cầu Claude suy ra mục tiêu từ các tệp không liên quan
+  - Phơi bày repository/tag thay đổi dưới dạng input hoặc đối số gọi đã ghi tài liệu, trong khi giữ quy trình dùng chung ổn định
+  - Duy trì một bản Skill sao chép cho mỗi repository và release tag thay vì tham số hóa workflow dùng chung
+  - Chỉnh sửa mã nguồn Skill thủ công trước mỗi lần gọi
+  explanation: Workflow tái sử dụng tách logic ổn định khỏi các tham số cụ thể của từng lần thực thi. Đây là nguyên tắc thiết kế cốt lõi của accelerator/Skill, không phụ thuộc vào một cú pháp placeholder cụ thể.
 - id: TM-031
   correct:
   - B
-  stem: NameClaudeđể tái tạo lại cùng một thói quen kiểm tra tổng thể. Cả đội đã thử một tập lệnh địa phương thực hiện thuật toán cần thiết, và môi trường xung quanh có thể thực hiện nó. Kĩ năng đó nên dạy gì?ClaudeĐể làm gì?
+  stem: Một document-processing skill yêu cầu Claude tái tạo cùng một quy trình checksum. Nhóm đã có một script cục bộ đã kiểm thử triển khai thuật toán cần thiết và môi trường của skill có thể thực thi nó. Skill nên hướng dẫn Claude làm gì?
   options:
-  - Cải tạo thói quen mỗi lần để khuyến khích sự đa dạng
-  - Bundle hoặc tham khảo văn lệnh thử và thực hiện nó cho bước kiểm trasum
-  - Đọc văn lệnh và ước tính kết xuất của nó mà không chạy nó
-  - Thay thế chính xác yêu cầu tổng kiểm tra bằng một bản tóm tắt
-  explanation: Các tập lệnh tiện ích tái sử dụng cung cấp các thao tác xác định nhất quán mà không cần tái tạo lại mã. Kỹ năng rõ ràng nên yêu cầu thực thi thay vì chỉ đề cập đến việc đọc.
+  - Tái tạo quy trình mỗi lần để khuyến khích sự đa dạng
+  - Đóng gói hoặc tham chiếu script đã kiểm thử và thực thi nó ở bước checksum
+  - Đọc script và ước tính đầu ra mà không chạy
+  - Thay yêu cầu checksum chính xác bằng một tóm tắt bằng prose
+  explanation: Script tiện ích tái sử dụng cung cấp thao tác xác định nhất quán mà không cần tái tạo mã. Skill nên yêu cầu rõ ràng việc thực thi thay vì chỉ tham chiếu việc đọc.
 - id: TM-032
   correct:
   - C
-  stem: Một kỹ năng duyệt phải giúp chọn trong một số thiết kế cơ sở dữ liệu hợp lệ. Quyết định này tùy thuộc vào sự linh hoạt, nhất quán và những đòi hỏi hoạt động của mỗi dự án; không cần thiết kế duy nhất. Kiểu hướng dẫn nào phù hợp với công việc này?
+  stem: Một review skill phải giúp chọn giữa nhiều thiết kế database hợp lệ. Quyết định phụ thuộc vào yêu cầu latency, consistency và vận hành của từng dự án; không có một thiết kế nào luôn bắt buộc. Kiểu hướng dẫn nào phù hợp với nhiệm vụ này?
   options:
-  - Quy tắc cứng một thiết kế và cấm xem xét các yêu cầu dự án
-  - Yêu cầu cùng một chuỗi lệnh thực hiện cho mỗi dự án
-  - Sử dụng tiêu chuẩn quyết định và hướng dẫn ngữ cảnh mà cho phépClaudeSo sánh các tiếp cận hợp lệ
-  - Chỉ chọn một thiết kế từ tên của dự án để thực hiện lại quy trình
-  explanation: Các quyết định dựa trên văn bản với nhiều giải pháp hợp lệ cần có phòng để phán xét được hướng dẫn bởi tiêu chuẩn. Chỉ thị thi hành quá trình sẽ áp đặt một giải pháp trước khi đánh giá các yêu cầu.
+  - Hard-code một thiết kế và cấm xem xét yêu cầu dự án
+  - Yêu cầu cùng một chuỗi lệnh triển khai có thứ tự cho mọi dự án
+  - Dùng tiêu chí quyết định và hướng dẫn theo ngữ cảnh để Claude so sánh các phương án hợp lệ
+  - Chọn thiết kế chỉ dựa trên tên dự án để làm quy trình tái lập được
+  explanation: Quyết định phụ thuộc ngữ cảnh với nhiều giải pháp hợp lệ cần không gian cho phán đoán dựa trên tiêu chí. Hướng dẫn triển khai cứng nhắc sẽ áp đặt một giải pháp trước khi đánh giá yêu cầu.
 - id: TM-033
   correct:
   - C
-  stem: Thông điệpAPInhu cầu ứng dụngMCPCông cụ, nguồn lực và động cơ từ cùng một máy chủ kinh doanh. Một bộ kết nối tiện lợi chỉ hỗ trợ một phần của khả năng đó thiết lập. Người phát triển nên làm gì?
+  stem: Một ứng dụng Messages API cần công cụ, resource và prompt MCP từ cùng một enterprise server. Một connector tiện lợi chỉ hỗ trợ một phần khả năng đó. Developer nên làm gì?
   options:
-  - Giả sử bất kỳMCP- Nhãn hiệu tương xứng bảo đảm mọi nguyên thủy có sẵn thông qua mọi giao diện.
-  - Sao chép tất cả dữ liệu kinh doanh vào hệ thống.
-  - Dùng aMCPĐường dẫn tích hợp hỗ trợ tất cả các nguyên thủy ứng dụng yêu cầu.
-  - Thay thế tài nguyên làm công cụ mà không thay đổi ngữ nghĩa.
-  explanation: MCPđịnh nghĩa một giao thức, trong khi các bề mặt tích hợp cá nhân có thể phơi bày các bộ con. Kiến trúc nên được chọn từ khả năng mà ứng dụng thực sự cần thiết.
+  - Giả định mọi nhãn tương thích MCP đều đảm bảo mọi primitive đều có trong mọi giao diện
+  - Sao chép toàn bộ dữ liệu doanh nghiệp vào system prompt
+  - Dùng một đường tích hợp MCP hỗ trợ mọi primitive mà ứng dụng yêu cầu
+  - Đổi tên resource thành công cụ mà không thay đổi ngữ nghĩa
+  explanation: MCP định nghĩa một giao thức, trong khi từng bề mặt tích hợp có thể phơi bày tập con khác nhau. Kiến trúc nên được chọn dựa trên khả năng mà ứng dụng thực sự cần.
 - id: TM-034
   correct:
   - A
-  stem: Một kỹ năng liệt kê một công cụ thuận tiện để dùng mà không cần nhắc lại. Tác giả cho rằng điều này cũng loại bỏ tất cả các công cụ khác ra khỏi tác nhân. Họ nên hiểu sự khác biệt nào?
+  stem: Một Skill liệt kê một công cụ là tiện để dùng mà không cần prompt. Tác giả cho rằng điều này cũng loại bỏ mọi công cụ khác khỏi agent. Họ nên hiểu sự khác biệt nào?
   options:
-  - Việc tán thành một công cụ và xác định bộ công cụ sẵn có là điều khiển riêng biệt.
-  - Kỹ năng không thể ảnh hưởng đến quyền sử dụng công cụ.
-  - Công cụ có sẵn chỉ được xác định bởi cửa sổ ngữ cảnh của mô hình.
-  - Bất cứ công cụ nào được đề cập trong một kỹ năng tự động tắt tất cả các công cụ khác.
-  explanation: Không nên nhầm lẫn cách gõ tắt cho các công cụ đã chọn với khả năng hạn chế. Công cụ có sẵn và chính sách cho phép cần được cố ý cấu hình.
+  - Phê duyệt trước một công cụ và xác định toàn bộ tập công cụ khả dụng là hai kiểm soát tách biệt
+  - Skill không thể ảnh hưởng tới quyền công cụ dưới bất kỳ hình thức nào
+  - Khả năng dùng công cụ chỉ được xác định bởi cửa sổ ngữ cảnh của mô hình
+  - Bất kỳ công cụ nào được nhắc trong Skill đều tự động tắt tất cả công cụ khác
+  explanation: Các lối tắt ủy quyền cho công cụ đã chọn không nên bị nhầm với giới hạn khả năng. Khả năng dùng công cụ và chính sách quyền phải được cấu hình có chủ ý.
 - id: LEGACY-002
   correct:
   - B
-  stem: "Ứng dụng của bạn xác định một công cụ khách hàng **user- ecited** gọi`get_order_status`.Claudetrả lời với:\n\n``json\n{\n  \"stop_reason\": \"tool_use\",\n  \"content\": [\n    {\n      \"type\": \"tool_use\",\n      \"id\": \"toolu_123\",\n      \"name\": \"get_order_status\",\n      \"input\": {\"order_id\": \"A42\"}\n    }\n  ]\n}\n``\n\nBạn nên làm gì tiếp theo?"
+  stem: "Ứng dụng của bạn định nghĩa một **công cụ phía máy khách do người dùng tạo** tên `get_order_status`. Claude trả lời với:\n\n```json\n{\n  \"stop_reason\": \"tool_use\",\n  \"content\": [\n    {\n      \"type\": \"tool_use\",\n      \"id\": \"toolu_123\",\n      \"name\": \"get_order_status\",\n      \"input\": {\"order_id\": \"A42\"}\n    }\n  ]\n}\n```\n\nỨng dụng của bạn nên làm gì tiếp theo?"
   options:
-  - nhỏClaudeMột lần nữa với cùng thông điệp người dùng vì vậyClaudecó thể thực hiện công cụ
-  - Thực hiện`get_order_status`trong các mã ứng dụng và gửi kết quả của nó trở lại trong một`tool_result`đã gắn với`toolu_123`
-  - Hiển thị`tool_use`khối trực tiếp tới người dùng nhưClaudeCâu trả lời cuối cùng
-  - Thực hiện công cụ và gửi kết quả của nó như là một thông điệp trợ lý mới với một công cụ mới ID
-  explanation: Đối với một công cụ người dùng xác định / khách hàng,Claudeđề xuất gọi công cụ; ứng dụng thực hiện nó và trả lại atool_resultĐược gắn vào bản gốctool_useID.
+  - Gọi lại Claude với cùng message của người dùng để Claude có thể thực thi công cụ
+  - Thực thi `get_order_status` trong mã ứng dụng và gửi kết quả trở lại trong một `tool_result` liên kết với `toolu_123`
+  - Hiển thị khối `tool_use` trực tiếp cho người dùng như response cuối cùng của Claude
+  - Thực thi công cụ và gửi kết quả như một assistant message mới với một tool ID mới
+  explanation: Với công cụ phía máy khách/do người dùng định nghĩa, Claude đề xuất lời gọi công cụ; ứng dụng thực thi nó và trả về tool_result gắn với ID tool_use ban đầu.
 - id: LEGACY-011
   correct:
   - D
-  stem: 'Một công ty có kho hàng nội địa. 4 ứng dụng riêng lẻ cần truy cập trực tiếp vào cùng một hoạt động hàng tồn kho, và sự kết hợp nên được duy trì độc lập khỏi bất kỳ ứng dụng nào.
+  stem: Một công ty có REST API quản lý tồn kho nội bộ. Bốn ứng dụng Claude riêng biệt cần quyền truy cập trực tiếp các thao tác tồn kho giống nhau và tích hợp nên được duy trì độc lập với từng ứng dụng.
 
-
-    Điều gì là phù hợp nhất?'
+    Phương án nào phù hợp nhất?
   options:
-  - Dán hình kiểm kê hiện thời vào mỗi dấu nhắc hệ thống
-  - Làm cho sự kết hợp chặt chẽ giữa hai bên trong mỗi ứng dụng
-  - Tạo Name
-  - Xây dựngMCPmáy chủ phơi bày khả năng kho chứa có thể tái sử dụng
-  explanation: MCPlà thích hợp để phơi bày một khả năng tái sử dụng bên ngoài cho nhiềuClaudeứng dụng thông qua sự kết hợp chung.
+  - Dán snapshot tồn kho hiện tại vào mọi system prompt
+  - Tái triển khai tích hợp REST riêng trong từng ứng dụng
+  - Tạo một Claude Skill chứa dữ liệu tồn kho
+  - Xây dựng một MCP server phơi bày các khả năng tồn kho tái sử dụng
+  explanation: MCP phù hợp để phơi bày một khả năng bên ngoài tái sử dụng cho nhiều ứng dụng Claude qua một tích hợp dùng chung.
 - id: LEGACY-021
   correct:
   - D
-  stem: 'Claudecó thể sử dụng hai công cụ, nhưng thường xuyên chọn sai một:
-
-
-    -`lookup_customer`-`lookup_order`Mô tả của họ hiện đều nói:`"Search for information."`Người phát triển nên cải thiện điều gì trước hết?'
+  stem: "Claude có quyền truy cập hai công cụ nhưng thường chọn sai công cụ:\n\n- `lookup_customer`\n- `lookup_order`\n\nMô tả hiện tại của cả hai đều ghi: `\"Search for information.\"`\n\nDeveloper nên cải thiện điều gì trước tiên?"
   options:
-  - Tăng`max_tokens`
-  - Tăng nhiệt độ
-  - Thêm mười công cụ tìm kiếm
-  - Làm cho tên công cụ, mô tả, định dùng trường hợp, và nhập các giản đồ rõ ràng và riêng biệt
-  explanation: Xoá, tên công cụ riêng, mô tả, sử dụng trường hợp, và giản đồ giúp đỡClaudechọn công cụ thích hợp.
+  - Tăng `max_tokens`
+  - Tăng temperature
+  - Thêm mười công cụ tìm kiếm nữa
+  - Làm cho tên công cụ, mô tả, use case dự kiến và input schema rõ ràng và khác biệt
+  explanation: Tên công cụ, mô tả, use case và schema rõ ràng, khác biệt giúp Claude chọn công cụ phù hợp.
 - id: LEGACY-028
   correct:
   - A
   - B
   - C
-  stem: Mà baREE tuyên bố chính xác mô tả lõiMCPNguyên thủy?
+  stem: Ba câu nào sau đây mô tả đúng các primitive cốt lõi của MCP?
   options:
-  - '** Công cụ** Hiển thị hành động gọi được hay tính toán'
-  - '**Resources** vạch trần dữ liệu/ văn bản mà khách hàng có thể lấy'
-  - '**Prompts** Hiển thị các mẫu chuyển động có thể tái sử dụng'
-  - '**Resources** là thiết bị đặc biệt cho các hành động phụ phá hủy'
-  - '**Prompts** là một phương tiện truyền thông mạng được dùng để kết nối từ xaMCPMáy phục vụ'
-  explanation: MCPcông cụ là hành động/ thông tin có thể gọi; tài nguyên phơi bày bối cảnh/ dữ liệu có thể phục hồi; các gợi ý phơi bày các mẫu có thể sử dụng lại được.
+  - "**Tools** phơi bày các hành động hoặc phép tính có thể gọi"
+  - "**Resources** phơi bày dữ liệu/ngữ cảnh mà client có thể truy xuất"
+  - "**Prompts** phơi bày các mẫu prompt/hướng dẫn tái sử dụng"
+  - "**Resources** là cơ chế chuyên biệt cho các hành động side effect mang tính phá hủy"
+  - "**Prompts** là một transport mạng dùng để kết nối MCP server từ xa"
+  explanation: MCP tool là hành động/phép tính có thể gọi; resource phơi bày ngữ cảnh/dữ liệu có thể truy xuất; prompt phơi bày các mẫu prompt tái sử dụng.
 - id: LEGACY-036
   correct:
   - A
   - C
-  stem: 2 lựa chọn nào phù hợp?
+  stem: Hai lựa chọn transport MCP nào phù hợp?
   options:
-  - A Máy chủ địa phương sản sinh ra như một quá trình trẻ em trên cùng một máy tính.
-  - A Đội điều khiển từ xaMCPmáy chủ **stdio chỉ**
-  - A Máy/ chia sẻ từ xaMCPmáy chủ **Stre AmableHTTP**
-  - A NameHTTP+SSE trên luồngHTTP
-  - Phương tiện này quyết định xem cái gì là công cụ, tài nguyên hay dấu nhắc
-  explanation: Cái gì? Dịch bởi Vũ Hạnh, Mai Linh, Nga, Ann, Yuki, Phương The Vampire3X Subteam
+  - Một MCP server cục bộ được khởi chạy như child process trên cùng máy → **stdio**
+  - Một MCP server nhóm được lưu trữ từ xa → **chỉ stdio**
+  - Một MCP server từ xa/dùng chung → **Streamable HTTP**
+  - Một triển khai từ xa mới nên ưu tiên HTTP+SSE cũ hơn Streamable HTTP
+  - Transport quyết định một thành phần là công cụ, resource hay prompt
+  explanation: stdio phù hợp với tiến trình MCP được khởi chạy cục bộ. Streamable HTTP phù hợp với MCP server được lưu trữ từ xa hoặc dùng chung.
 - id: LEGACY-044
   correct:
   - C
-  stem: 'Ứng dụng của bạn cần tìm kiếm web, vàClaudeNền tảng đã cung cấp một khả năng tìm kiếm bên trong/máy chủ thích hợp. Không có phong tục nội bộAPIhoặc đặc biệt tích hợp chung để duy trì.
+  stem: Ứng dụng của bạn cần tìm kiếm web, và nền tảng Claude đã cung cấp khả năng tìm kiếm web phía máy chủ/tích hợp sẵn phù hợp. Không có API nội bộ tùy chỉnh hoặc tích hợp dùng chung đặc biệt nào cần duy trì.
 
-
-    Bạn nên xem xét điều gì trước tiên?'
+    Nhìn chung, bạn nên xem xét điều gì trước tiên?
   options:
-  - Xây dựng mớiMCPmáy phục vụ mà tăng cường tìm kiếm web
-  - Tự dán kết quả tìm kiếm vào mỗi dấu nhắc
-  - Dùng công cụ có sẵn bên máy chủ khi nó thỏa mãn các yêu cầu
-  - Tạo ra một kỹ năng chỉ có nội dung “tìm kiếm trang mạng ”
-  explanation: Nếu một công cụ có sẵn bên máy chủ đã thỏa mãn yêu cầu, thích nó hơn là tăng cường khả năng không cần thiết.
+  - Xây dựng MCP server mới triển khai lại tìm kiếm web
+  - Dán thủ công kết quả từ công cụ tìm kiếm vào mọi prompt
+  - Dùng công cụ tích hợp sẵn/phía máy chủ hiện có khi nó đáp ứng yêu cầu
+  - Tạo một Skill chỉ có nội dung “search the web”
+  explanation: Nếu một công cụ tích hợp sẵn/phía máy chủ đã đáp ứng yêu cầu, hãy ưu tiên nó thay vì triển khai lại cùng khả năng không cần thiết.
 - id: LEGACY-048
   correct:
   - B
-  stem: 'Yêu cầu một công cụ khách hàng tự xác định. Ứng dụng của anh đang cố thực hiện nó, nhưng dịch vụ hàng tồn kho thất bại.
+  stem: Claude yêu cầu một công cụ phía máy khách do người dùng định nghĩa. Ứng dụng cố thực thi nó, nhưng dịch vụ tồn kho nền thất bại.
 
-
-    Hành vi nào tốt nhất để bảo tồn vòng lặp đặc vụ?'
+    Hành vi nào bảo toàn tốt nhất một agent loop đúng?
   options:
-  - Trả lại một kết quả thành công trống rỗng như vậyClaudecó thể tiếp tục mà không bị phân tâm bởi thất bại
-  - Trở lại a`tool_result`liên kết với các công cụ gốc gọi cụ thể đại diện các lỗi công cụ Vì vậyClaudecó thể phản ứng thích hợp
-  - Giả sử công cụ đã trả lại giá trị hàng tồn kho cao nhất
-  - Xóa bỏ biến chuyển công cụ khỏi cuộc trò chuyện và tiếp tục như thể nó chưa bao giờ xảy ra
-  explanation: Một công cụ trình khách thất bại nên trả lại lỗitool_resultkết hợp với công cụ gốc gọi như vậyClaudecó thể lý luận về thất bại.
+  - Trả một kết quả thành công rỗng để Claude có thể tiếp tục mà không bị phân tâm bởi lỗi
+  - Trả một `tool_result` liên kết với lời gọi ban đầu, biểu diễn rõ lỗi công cụ để Claude có thể phản ứng phù hợp
+  - Giả vờ công cụ trả về giá trị tồn kho có khả năng nhất
+  - Xóa lượt dùng công cụ khỏi cuộc hội thoại và tiếp tục như thể nó chưa từng xảy ra
+  explanation: Một công cụ phía máy khách thất bại nên trả một tool_result lỗi liên kết với lời gọi ban đầu để Claude có thể suy luận về lỗi.
 - id: LEGACY-049
   correct:
   - C
-  stem: 'Một đội cân nhắc sử dụng công cụ tự động chạy. Tuy nhiên, ứng dụng của họ đòi hỏi lập luận theo thói quen:
-
-
-    - Kiểm tra mỗi công cụ hiệu quả phụ;
-
-    - dừng lại để được con người chấp nhận dựa trên những lý lẽ thật sự của nó;
-
-    - có điều kiện từ chối nó;
-
-    - Ghi chép các bản ghi tự chọn.
-
-
-    Cách nào cung cấp sự kiểm soát rõ ràng nhất?'
+  stem: "Một nhóm cân nhắc dùng automated tool runner của SDK. Tuy nhiên, ứng dụng của họ cần logic tùy chỉnh để:\n\n- kiểm tra từng lời gọi công cụ có side effect;\n- tạm dừng để nhân sự phê duyệt dựa trên các đối số thực tế;\n- có điều kiện từ chối lời gọi;\n- ghi log thực thi tùy chỉnh.\n\nCách nào cung cấp quyền kiểm soát rõ ràng nhất?"
   options:
-  - Hãy để người chạy đua tự động thực hiện tất cả mọi thứ và yêu cầu sự chấp thuận sau đó
-  - Gỡ bỏ công cụ giản đồ và yêu cầuClaudeđể mô tả hành động trong văn bản
-  - Thao tác/điều khiển vòng lặp công cụ thủ công để ứng dụng có thể ngăn chặn các cuộc gọi trước khi thực hiện
-  - Tăng cường sự cố gắng lý luận và lòng tin cậyClaudeđể tự chứng minh
-  explanation: Một vòng công cụ hướng dẫn vòng lặp cung cấp quyền kiểm soát rõ ràng cho ứng dụng để kiểm tra, chấp thuận/nhận, thực hiện và công cụ ghi lưu trước khi thực hiện.
+  - Để automated runner thực thi mọi thứ rồi yêu cầu phê duyệt sau
+  - Xóa schema công cụ và yêu cầu Claude mô tả hành động bằng prose
+  - Triển khai/điều khiển manual tool loop để ứng dụng có thể chặn lời gọi trước khi thực thi
+  - Tăng reasoning effort và tin Claude tự phê duyệt
+  explanation: Manual tool loop cho ứng dụng quyền kiểm soát rõ ràng để kiểm tra, phê duyệt/từ chối, thực thi và ghi log lời gọi công cụ trước khi thực thi.

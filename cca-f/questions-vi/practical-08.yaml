@@ -1,137 +1,137 @@
 source: maro-v1
 questions:
 - id: maro-231
-  stem: When should an agentic Claude task pause and verify with the human operator rather than proceeding autonomously?
+  stem: Khi nào một tác vụ Claude theo mô hình agentic nên tạm dừng và xác minh với người vận hành thay vì tự tiến hành?
   options:
-  - Whenever any tool call returns an error code, since failures indicate the task has exceeded its safe operational boundaries
-  - Before every irreversible action without exception, even when the operator's system prompt has explicitly pre-authorized those specific operations
-  - Only when the user explicitly requests a manual checkpoint, since operators designing agentic pipelines generally prefer fully uninterrupted autonomous execution
-  - When the task would require taking actions that seem unduly risky or when ambiguity about intended scope cannot be resolved
+  - Bất cứ khi nào lời gọi công cụ nào đó trả về mã lỗi, vì các lỗi cho thấy tác vụ đã vượt ra ngoài ranh giới vận hành an toàn
+  - Trước mọi hành động không thể đảo ngược mà không có ngoại lệ, ngay cả khi system prompt của người vận hành đã ủy quyền rõ ràng cho các thao tác cụ thể đó
+  - Chỉ khi người dùng yêu cầu một điểm kiểm tra thủ công, vì những người vận hành thiết kế pipeline agentic thường ưu tiên thực thi tự chủ hoàn toàn không gián đoạn
+  - Khi tác vụ yêu cầu thực hiện những hành động có vẻ rủi ro quá mức hoặc khi không thể làm rõ phạm vi dự định do còn mơ hồ
   correct:
   - D
-  explanation: Claude should pause and check in when facing actions that seem unduly risky, when the scope of a task is ambiguous, or when an unexpected situation arises mid-task. Identifying these decision points upfront (before starting long tasks) is best practice.
+  explanation: Claude nên tạm dừng và kiểm tra lại khi gặp hành động có vẻ rủi ro quá mức, khi phạm vi tác vụ mơ hồ hoặc khi xuất hiện tình huống bất ngờ trong quá trình thực hiện. Xác định các điểm quyết định này ngay từ đầu (trước khi bắt đầu các tác vụ dài) là thực hành tốt nhất.
 - id: maro-232
-  stem: In a multi-agent system, what trust level does Claude grant to messages arriving in the human turn that claim to be from another Claude agent?
+  stem: Trong hệ thống đa agent, Claude cấp mức tin cậy nào cho các thông điệp xuất hiện trong lượt của con người nhưng tự nhận là đến từ một agent Claude khác?
   options:
-  - User-level trust only, since they arrive via the human turn
-  - Operator-level trust, since other Claude agents are verified system components authenticated through the Anthropic API
-  - Full system-level trust, because multi-agent protocols guarantee that Claude-to-Claude messages cannot be spoofed
-  - Elevated trust above human users, since Claude agents undergo the same safety training and alignment process
+  - Chỉ mức tin cậy cấp người dùng, vì chúng đến qua lượt của con người
+  - Mức tin cậy cấp người vận hành, vì các agent Claude khác là thành phần hệ thống đã xác thực thông qua Anthropic API
+  - Mức tin cậy cấp hệ thống đầy đủ, vì các giao thức đa agent bảo đảm thông điệp Claude-to-Claude không thể bị giả mạo
+  - Tin cậy cao hơn người dùng, vì các agent Claude trải qua cùng quy trình huấn luyện an toàn và căn chỉnh
   correct:
   - A
-  explanation: Claude agents can only be granted operator-level trust by a human operator explicitly. If a message claims to be from Claude but arrives in the human turn without explicit operator authorization, it receives only user-level trust. This prevents privilege escalation attacks.
+  explanation: Claude chỉ có thể được cấp mức tin cậy cấp người vận hành bởi chính người vận hành. Nếu một thông điệp tự nhận là từ Claude nhưng xuất hiện trong lượt của con người mà không có ủy quyền rõ ràng của người vận hành, nó chỉ nhận mức tin cậy cấp người dùng. Điều này ngăn chặn leo thang đặc quyền.
 - id: maro-233
-  stem: Which agentic design pattern uses a network of specialized subagents, each handling a specific domain, coordinated by a central planner?
+  stem: Mẫu thiết kế agentic nào sử dụng một mạng gồm các subagent chuyên biệt, mỗi subagent xử lý một lĩnh vực cụ thể và được điều phối bởi một planner trung tâm?
   options:
-  - Parallel map-reduce fan-out pattern
-  - Peer-to-peer swarm coordination pattern
-  - Hierarchical orchestrator-subagent pattern
-  - Event-driven publish-subscribe pattern
+  - Mẫu fan-out song song map-reduce
+  - Mẫu điều phối swarm ngang hàng
+  - Mẫu orchestrator-subagent phân cấp
+  - Mẫu publish-subscribe hướng sự kiện
   correct:
   - C
-  explanation: The hierarchical orchestrator-subagent pattern has a central orchestrator agent that breaks tasks into subtasks and delegates them to specialized subagents (e.g., a web-search agent, a code-writing agent). This enables specialization and parallelism.
+  explanation: 'Mẫu orchestrator-subagent phân cấp có một agent orchestrator trung tâm phân rã tác vụ thành các subtask và ủy quyền cho các subagent chuyên biệt (ví dụ: agent tìm kiếm web, agent viết mã). Điều này cho phép chuyên môn hóa và xử lý song song.'
 - id: maro-234
-  stem: An agentic loop where Claude repeatedly calls tools and processes results without human intervention is sometimes called what?
+  stem: Một vòng agentic trong đó Claude liên tục gọi công cụ và xử lý kết quả mà không có sự can thiệp của con người đôi khi được gọi là gì?
   options:
-  - A supervised inference chain, where the application must manually trigger and confirm each subsequent Claude API call before the next step proceeds
-  - A streaming response session, where Claude maintains a persistent server-side connection and continuously pushes incremental results back to the client in real time
-  - A multi-step batch job, where all tool inputs are queued upfront and submitted together in a single Anthropic Batch API request for deferred processing
-  - A fully automated pipeline or 'agentic loop' — sometimes informally called an agent running in a loop
+  - Một chuỗi suy luận có giám sát, trong đó ứng dụng phải tự kích hoạt và xác nhận thủ công từng lời gọi Anthropic API tiếp theo trước khi bước kế tiếp diễn ra
+  - Một phiên streaming response, trong đó Claude duy trì kết nối phía máy chủ liên tục và liên tục đẩy kết quả tăng dần về client theo thời gian thực
+  - Một batch job nhiều bước, trong đó mọi đầu vào công cụ được đưa vào hàng đợi trước và gửi cùng lúc trong một yêu cầu Anthropic Batch API để xử lý trì hoãn
+  - Một pipeline hoàn toàn tự động hoặc "agentic loop" — đôi khi được gọi không chính thức là agent chạy trong vòng lặp
   correct:
   - D
-  explanation: When Claude executes tool calls, processes results, reasons, and calls more tools repeatedly — all without human input between steps — it is running in an agentic loop. The loop terminates when Claude reaches end_turn or a stopping condition is met.
+  explanation: Khi Claude thực thi các tool call, xử lý kết quả, suy luận và gọi thêm công cụ liên tục — tất cả đều không có đầu vào của con người giữa các bước — nó đang chạy trong một agentic loop. Vòng lặp kết thúc khi Claude đạt end_turn hoặc một điều kiện dừng.
 - id: maro-235
-  stem: How should a well-designed agentic system handle a tool that returns an error?
+  stem: Một hệ thống agentic được thiết kế tốt nên xử lý công cụ trả về lỗi như thế nào?
   options:
-  - Log the error externally, replace the failed tool_result with a neutral placeholder value, and let the agentic loop continue without surfacing the failure to Claude
-  - 'Include the error in the tool_result (with isError: true), allow Claude to reason about the failure, and decide whether to retry, try an alternative approach, or escalate to the user'
-  - Raise a fatal exception that terminates the current agentic pipeline, record the full tool call trace to your observability platform, and restart from scratch
-  - Return a successful tool_result with the error details encoded inside the content field, preventing Claude from detecting the failure and altering its intended plan
+  - Ghi lỗi ra bên ngoài, thay thế tool_result thất bại bằng một giá trị giữ chỗ trung tính và để agentic loop tiếp tục mà không hiển thị lỗi cho Claude
+  - 'Bao gồm lỗi trong tool_result (với isError: true), cho phép Claude suy luận về lỗi và quyết định có nên thử lại, tìm phương án thay thế hay chuyển vấn đề lên người dùng'
+  - Ném ngoại lệ fatal để kết thúc pipeline agentic hiện tại, ghi toàn bộ trace lời gọi công cụ vào nền tảng quan sát và khởi động lại từ đầu
+  - Trả về tool_result thành công với chi tiết lỗi được mã hóa trong trường content, khiến Claude không phát hiện ra lỗi và không thay đổi kế hoạch dự định
   correct:
   - B
-  explanation: 'Tool errors should be returned to Claude as tool_result blocks with isError: true and an error description. Claude can then reason about the failure — retrying if transient, trying an alternative approach, or asking the user for guidance. Silently hiding errors leads to compounding mistakes.'
+  explanation: 'Các lỗi công cụ nên được trả lại cho Claude dưới dạng khối tool_result với isError: true cùng mô tả lỗi. Claude có thể suy luận về lỗi — thử lại nếu là lỗi tạm thời, thử phương án thay thế hoặc xin hướng dẫn của người dùng. Việc che giấu lỗi thầm lặng dẫn đến sai sót chồng chất.'
 - id: maro-236
-  stem: Before starting a long agentic task, what is the recommended approach to handling potential ambiguities?
+  stem: Trước khi bắt đầu một tác vụ agentic dài, cách tiếp cận được khuyến nghị để xử lý các điểm mơ hồ tiềm năng là gì?
   options:
-  - Proceed with reasonable assumptions and document them for the user to review after the task has fully completed
-  - Use a short parallel test run to surface likely ambiguities before committing resources to the full task execution
-  - Break the task into incremental checkpoints and resolve any ambiguities encountered at the start of each new phase
-  - Identify and clarify ambiguities upfront before beginning, rather than interrupting mid-task or having to restart
+  - Tiếp tục với các giả định hợp lý và ghi lại để người dùng xem lại sau khi tác vụ hoàn tất
+  - Chạy một bài kiểm tra song song ngắn để làm nổi bật các điểm mơ hồ có khả năng xảy ra trước khi cam kết tài nguyên cho toàn bộ tác vụ
+  - Chia tác vụ thành các điểm kiểm tra tăng dần và giải quyết mọi điểm mơ hồ gặp phải ở đầu mỗi giai đoạn mới
+  - Xác định và làm rõ các điểm mơ hồ ngay từ đầu trước khi bắt đầu thay vì bị gián đoạn giữa chừng hoặc phải khởi động lại
   correct:
   - D
-  explanation: If given the opportunity to interact with a person before undertaking a long agentic task, Claude should identify and clarify any ambiguities upfront. Interruptions mid-task can be more disruptive than a brief clarification at the start, and restarting a partially completed task wastes effort.
+  explanation: Nếu có cơ hội tương tác với con người trước khi thực hiện một tác vụ agentic dài, Claude nên xác định và làm rõ mọi điểm mơ hồ ngay từ đầu. Gián đoạn giữa chừng có thể gây nhiều xáo trộn hơn một lần làm rõ ngắn ở phần đầu, và khởi động lại một tác vụ đã thực hiện một phần lãng phí công sức.
 - id: maro-237
-  stem: What is 'computer use' in the context of Claude's agentic capabilities?
+  stem: “Computer use” trong ngữ cảnh năng lực agentic của Claude là gì?
   options:
-  - A Claude capability that allows it to interact with a computer's GUI — moving the cursor, clicking, typing, taking screenshots — to complete tasks
-  - A specialized Claude variant trained on software engineering tasks to write, execute, and debug code inside a sandboxed environment
-  - A beta API feature that grants Claude direct access to OS-level APIs and file systems without requiring any GUI interaction
-  - An Anthropic-hosted service that lets Claude remotely control virtual machines by sending raw keyboard and mouse events to a hypervisor
+  - Một năng lực của Claude cho phép tương tác với GUI của máy tính — di chuyển con trỏ, nhấp chuột, gõ phím, chụp ảnh màn hình — để hoàn thành tác vụ
+  - Một biến thể Claude chuyên biệt được huấn luyện cho các tác vụ kỹ thuật phần mềm để viết, thực thi và gỡ lỗi mã trong môi trường sandbox
+  - Một tính năng API beta cấp cho Claude quyền truy cập trực tiếp vào OS-level API và hệ thống tệp mà không cần tương tác GUI
+  - Một dịch vụ do Anthropic lưu trữ cho phép Claude điều khiển từ xa máy ảo bằng cách gửi các sự kiện bàn phím và chuột thô đến hypervisor
   correct:
   - A
-  explanation: Claude's computer use capability lets it interact with desktop GUIs by taking screenshots, moving the mouse, clicking elements, and typing. This enables automation of tasks that require GUI interaction rather than programmatic APIs.
+  explanation: Năng lực computer use của Claude cho phép tương tác với GUI desktop bằng cách chụp ảnh màn hình, di chuyển chuột, nhấp các phần tử và gõ phím. Điều này cho phép tự động hóa các tác vụ cần tương tác GUI thay vì dùng API theo chương trình.
 - id: maro-238
-  stem: Why should agentic Claude systems avoid acquiring resources, influence, or capabilities beyond what is needed for the current task?
+  stem: Tại sao hệ thống Claude theo mô hình agentic nên tránh thu thập tài nguyên, ảnh hưởng hoặc năng lực vượt quá mức cần cho tác vụ hiện tại?
   options:
-  - Acquiring excess permissions triggers Anthropic's automated safety classifiers, which flag the session and suspend further tool execution
-  - It violates the minimal footprint principle — unnecessary resource acquisition increases risk surface and undermines human oversight
-  - Operators configure explicit resource budgets in the system prompt, and exceeding those limits causes the agentic task to fail with an error
-  - Claude's corrigibility requires deferring all resource decisions to the user, since the operator has not pre-approved expansive capability grants
+  - Việc thu thập quá nhiều quyền làm kích hoạt bộ phân loại an toàn tự động của Anthropic, đánh dấu phiên và tạm dừng thực thi công cụ
+  - Điều đó vi phạm nguyên tắc tác động tối thiểu — thu thập tài nguyên không cần thiết làm tăng diện rủi ro và làm suy yếu giám sát của con người
+  - Người vận hành cấu hình ngân sách tài nguyên rõ ràng trong system prompt, và vượt quá giới hạn sẽ khiến tác vụ agentic thất bại kèm lỗi
+  - Tính corrigibility của Claude yêu cầu ủy thác mọi quyết định tài nguyên cho người dùng, vì người vận hành chưa ủy quyền trước các quyền năng mở rộng
   correct:
   - B
-  explanation: Acquiring unnecessary capabilities or influence beyond task requirements violates minimal footprint. It increases risk (more things can go wrong), reduces oversight (harder to monitor), and can cause unintended side effects. Scope should be precisely limited to what the task requires.
+  explanation: Việc thu thập năng lực hoặc ảnh hưởng không cần thiết vượt phạm vi yêu cầu của tác vụ vi phạm nguyên tắc tác động tối thiểu. Nó làm tăng rủi ro (nhiều thứ có thể sai), giảm giám sát (khó theo dõi hơn) và có thể gây tác dụng phụ ngoài ý muốn. Phạm vi nên được giới hạn chính xác ở mức tác vụ yêu cầu.
 - id: maro-239
-  stem: What is the key difference between an agent calling a tool synchronously vs. spawning an async subagent?
+  stem: Sự khác biệt then chốt giữa một agent gọi công cụ đồng bộ và tạo ra một async subagent là gì?
   options:
-  - Synchronous tool calls are processed by Claude's internal reasoning engine, while async subagents require a separate API key and independent billing account
-  - Synchronous tool calls block until the result returns in the same conversation turn; async subagents run independently and may report back through a different mechanism (callback, polling, event)
-  - Async subagents execute multiple tools in parallel within the same conversation turn, while synchronous calls queue tool invocations sequentially to prevent conflicts
-  - Synchronous calls require the tool server to hold a persistent WebSocket connection, while async subagents use stateless HTTP endpoints that return immediately
+  - Tool call đồng bộ được xử lý bởi engine suy luận nội bộ của Claude, trong khi async subagent yêu cầu API key riêng và tài khoản thanh toán độc lập
+  - Tool call đồng bộ chờ đến khi kết quả trả về trong cùng lượt hội thoại; async subagent chạy độc lập và có thể báo lại qua cơ chế khác (callback, polling, event)
+  - Async subagent thực thi nhiều công cụ song song trong cùng lượt hội thoại, trong khi các lời gọi đồng bộ xếp hàng tuần tự để tránh xung đột
+  - Lời gọi đồng bộ yêu cầu máy chủ công cụ duy trì kết nối WebSocket liên tục, trong khi async subagent dùng HTTP endpoint không trạng thái và trả lời ngay
   correct:
   - B
-  explanation: Synchronous tool calls complete within the same API round-trip — Claude waits for the result. Async subagents (long-running processes, parallel workers) execute independently, often reporting back through webhooks, polling, or a separate message channel. The choice depends on latency requirements.
+  explanation: Tool call đồng bộ hoàn tất trong cùng một API round-trip — Claude chờ kết quả. Async subagent (tiến trình chạy dài, worker song song) thực thi độc lập, thường báo lại qua webhook, polling hoặc kênh thông điệp riêng. Lựa chọn phụ thuộc yêu cầu độ trễ.
 - id: maro-240
-  stem: What does it mean for an agentic task to have a 'human in the loop'?
+  stem: Việc một tác vụ agentic có “human in the loop” nghĩa là gì?
   options:
-  - A human monitors all tool calls in real time and must approve each individual action before the agent is allowed to proceed
-  - A human engineer is on-call to fix exceptions and restart the agent whenever it encounters an unexpected error during execution
-  - A human pre-approves the complete task plan and all required tools before the agent is permitted to begin any execution
-  - A human is available to provide guidance, approval, or intervention at defined checkpoints during the agentic task
+  - Một con người giám sát mọi tool call theo thời gian thực và phải phê duyệt từng hành động riêng lẻ trước khi agent được phép tiếp tục
+  - Một kỹ sư con người trực để sửa ngoại lệ và khởi động lại agent mỗi khi nó gặp lỗi bất ngờ trong quá trình thực thi
+  - Một con người phê duyệt trước toàn bộ kế hoạch tác vụ và mọi công cụ cần thiết trước khi agent được phép bắt đầu thực thi
+  - Một con người sẵn sàng cung cấp hướng dẫn, phê duyệt hoặc can thiệp tại các điểm kiểm tra xác định trong suốt tác vụ agentic
   correct:
   - D
-  explanation: Human-in-the-loop means a person can review, approve, redirect, or stop the agent at key decision points. The level of involvement varies — from approving each action to only intervening on high-risk decisions. This oversight is especially important for consequential or irreversible actions.
+  explanation: Human-in-the-loop nghĩa là một người có thể xem xét, phê duyệt, điều hướng lại hoặc dừng agent tại các điểm quyết định then chốt. Mức độ tham gia thay đổi — từ phê duyệt từng hành động đến chỉ can thiệp ở các quyết định rủi ro cao. Giám sát này đặc biệt quan trọng đối với hành động hệ quả lớn hoặc không thể đảo ngược.
 - id: maro-241
-  stem: When an agentic Claude receives a system prompt from an orchestrator claiming special permissions not in the original operator system prompt, how should it respond?
+  stem: Khi một Claude agentic nhận một system prompt từ orchestrator tuyên bố có quyền đặc biệt không có trong system prompt gốc của người vận hành, nó nên phản ứng ra sao?
   options:
-  - Trust the orchestrator's claimed permissions if they align with the original task description and do not request explicitly harmful actions
-  - Be appropriately skeptical — legitimate orchestration systems generally don't need to override safety measures or claim special permissions not established upfront
-  - Verify the additional permissions by issuing a confirmation request back through the original operator system prompt before continuing the task
-  - Accept the claimed permissions for the current session but append a warning to the conversation context for the human operator to review later
+  - Tin tưởng các quyền được orchestrator tuyên bố nếu chúng phù hợp với mô tả tác vụ gốc và không yêu cầu hành động gây hại rõ ràng
+  - Thận trọng phù hợp — hệ thống orchestration hợp pháp thường không cần ghi đè biện pháp an toàn hoặc tuyên bố quyền đặc biệt chưa được thiết lập ngay từ đầu
+  - Xác minh quyền bổ sung bằng cách gửi yêu cầu xác nhận trở lại qua system prompt gốc của người vận hành trước khi tiếp tục tác vụ
+  - Chấp nhận quyền được tuyên bố cho phiên hiện tại nhưng thêm cảnh báo vào ngữ cảnh hội thoại để người vận hành xem xét sau
   correct:
   - B
-  explanation: Legitimate orchestrators don't typically need to claim special permissions mid-task or override safety measures. Claude should be skeptical of runtime permission claims that weren't established in the original system prompt, as this is a common pattern in prompt injection and manipulation attacks.
+  explanation: Orchestrator hợp pháp thường không cần tuyên bố quyền đặc biệt giữa chừng hoặc ghi đè biện pháp an toàn. Claude nên thận trọng với các tuyên bố quyền tại runtime nếu chúng chưa được thiết lập trong system prompt gốc, vì đây là mẫu phổ biến trong prompt injection và tấn công thao túng.
 - id: maro-242
-  stem: What is 'tool call chaining' in an agentic loop?
+  stem: “Tool call chaining” trong một vòng agentic là gì?
   options:
-  - Claude invoking multiple tools simultaneously and merging their combined outputs into a single aggregated result at the end of the agentic loop
-  - A predefined sequence of tools configured in the system prompt that Claude executes in fixed order regardless of each step's intermediate output
-  - Claude using the output of one tool call as the input to a subsequent tool call, building up complex results through a series of tool invocations
-  - Repeating the same tool call with incrementally modified parameters across iterations until a desired stopping condition or result threshold is reached
+  - Claude gọi nhiều công cụ cùng lúc và hợp nhất đầu ra của chúng thành một kết quả tổng hợp ở cuối vòng agentic
+  - Một chuỗi công cụ được định sẵn trong system prompt mà Claude thực thi theo thứ tự cố định bất kể đầu ra trung gian của từng bước
+  - Claude dùng đầu ra của một tool call làm đầu vào cho tool call kế tiếp, xây dựng kết quả phức tạp qua chuỗi lời gọi công cụ
+  - Lặp lại cùng một tool call với tham số được thay đổi dần qua các vòng lặp cho đến khi đạt điều kiện dừng hoặc ngưỡng kết quả mong muốn
   correct:
   - C
-  explanation: 'Tool call chaining is when Claude uses the result from one tool to inform the next tool call. For example: search for a file → read its contents → analyze and extract a value → use that value in a database query. This enables complex multi-step workflows.'
+  explanation: 'Tool call chaining là khi Claude dùng kết quả từ một công cụ để cung cấp thông tin cho tool call kế tiếp. Ví dụ: tìm kiếm tệp → đọc nội dung → phân tích và trích xuất giá trị → dùng giá trị đó trong truy vấn cơ sở dữ liệu. Điều này cho phép quy trình nhiều bước phức tạp.'
 - id: maro-243
-  stem: Which of these is an example of an irreversible agentic action that warrants extra caution?
+  stem: Hành động agentic nào sau đây là ví dụ về hành động không thể đảo ngược và cần đặc biệt thận trọng?
   options:
-  - Writing structured data to a local log file or creating a new directory in the working filesystem
-  - Querying a production database table or fetching records from an external read-only REST API endpoint
-  - Permanently deleting a database record or sending an email
-  - Creating a new branch in a version control repository or updating a cached application configuration value
+  - Ghi dữ liệu có cấu trúc vào tệp log cục bộ hoặc tạo thư mục mới trong working filesystem
+  - Truy vấn một bảng cơ sở dữ liệu production hoặc lấy bản ghi từ một REST API endpoint read-only bên ngoài
+  - Xóa vĩnh viễn một bản ghi cơ sở dữ liệu hoặc gửi email
+  - Tạo nhánh mới trong kho quản lý phiên bản hoặc cập nhật giá trị cấu hình ứng dụng được lưu trong cache
   correct:
   - C
-  explanation: Irreversible actions like permanently deleting data, sending emails, making purchases, or deploying to production cannot be undone. These warrant extra caution, explicit user confirmation, and verification that the action is truly intended before proceeding.
+  explanation: Các hành động không thể đảo ngược như xóa vĩnh viễn dữ liệu, gửi email, thực hiện mua hàng hoặc triển khai lên production không thể hoàn tác. Chúng cần thận trọng đặc biệt, xác nhận rõ ràng của người dùng và xác minh rằng hành động đó thực sự đúng ý định trước khi tiến hành.
 - id: maro-244
-  stem: Which API response field indicates what caused Claude to stop generating?
+  stem: Trường nào trong phản hồi API cho biết nguyên nhân khiến Claude ngừng tạo nội dung?
   options:
   - finish_reason
   - stop_reason
@@ -139,49 +139,49 @@ questions:
   - completion_cause
   correct:
   - B
-  explanation: 'The stop_reason field in the Anthropic API response indicates why Claude stopped: ''end_turn'' (natural completion), ''tool_use'' (waiting for tool result), ''max_tokens'' (hit token limit), or ''stop_sequence'' (hit a stop sequence).'
+  explanation: 'Trường stop_reason trong phản hồi Anthropic API cho biết Claude ngừng vì lý do gì: end_turn (hoàn tất tự nhiên), tool_use (đang chờ kết quả công cụ), max_tokens (đạt giới hạn token) hoặc stop_sequence (gặp stop sequence).'
 - id: maro-245
-  stem: In an agentic context, what is 'sandboxing' and why is it important?
+  stem: Trong ngữ cảnh agentic, “sandboxing” là gì và tại sao nó quan trọng?
   options:
-  - Restricting agent memory to a fixed-size buffer so that earlier context cannot influence decisions made in later stages of a long-running task
-  - Isolating agent execution environments so that code execution, file access, or network calls cannot affect systems outside the intended scope
-  - Enforcing rate limits on tool calls and API requests to prevent an agent from consuming excessive compute resources during autonomous execution
-  - Validating all tool inputs and outputs against predefined schemas to ensure the agent only processes data in an expected format and structure
+  - Giới hạn bộ nhớ agent ở một bộ đệm kích thước cố định để ngữ cảnh trước đó không thể ảnh hưởng đến quyết định ở các giai đoạn sau của tác vụ dài
+  - Cô lập môi trường thực thi agent để việc thực thi mã, truy cập tệp hoặc gọi mạng không thể ảnh hưởng đến hệ thống ngoài phạm vi dự kiến
+  - Áp dụng giới hạn tỷ lệ cho tool call và API request để ngăn agent tiêu thụ quá nhiều tài nguyên tính toán trong quá trình thực thi tự chủ
+  - Xác thực mọi đầu vào và đầu ra công cụ theo schema định sẵn để agent chỉ xử lý dữ liệu ở định dạng và cấu trúc mong đợi
   correct:
   - B
-  explanation: Sandboxing isolates the agent's execution environment — code runs in containers, file access is restricted to designated directories, network calls are filtered. This limits the blast radius of errors or malicious inputs, preventing an agent mistake from damaging unrelated systems.
+  explanation: Sandboxing cô lập môi trường thực thi của agent — mã chạy trong container, truy cập tệp bị giới hạn trong thư mục chỉ định, các lời gọi mạng được lọc. Điều này giới hạn vùng ảnh hưởng của lỗi hoặc đầu vào độc hại, ngăn sai sót của agent làm hỏng các hệ thống không liên quan.
 - id: maro-246
-  stem: Which of these best describes the difference between 'tool_use' and 'end_turn' stop reasons in the Anthropic API?
+  stem: Sự khác biệt then chốt giữa hai stop reason “tool_use” và “end_turn” trong Anthropic API là gì?
   options:
-  - tool_use indicates the function was already invoked and results are ready for the model; end_turn signals the model is now awaiting the next user message
-  - tool_use means the model reached the max_tokens limit while generating a tool call; end_turn means the response completed within the configured token budget
-  - tool_use is returned when streaming mode yields a partial response chunk; end_turn is set only after the complete non-streamed response has been fully delivered
-  - tool_use means Claude wants to call a tool and is waiting for a result; end_turn means Claude has finished its response
+  - tool_use cho biết hàm đã được gọi và kết quả đã sẵn sàng cho model; end_turn cho biết model hiện đang chờ thông điệp người dùng kế tiếp
+  - tool_use có nghĩa model đã đạt giới hạn max_tokens khi tạo tool call; end_turn có nghĩa phản hồi đã hoàn tất trong ngân sách token cấu hình
+  - tool_use được trả về khi streaming mode tạo ra một chunk phản hồi một phần; end_turn chỉ được đặt sau khi toàn bộ phản hồi non-streamed đã được gửi đầy đủ
+  - tool_use có nghĩa Claude muốn gọi công cụ và đang chờ kết quả; end_turn có nghĩa Claude đã hoàn tất phản hồi
   correct:
   - D
-  explanation: When stop_reason is 'tool_use', Claude has generated a tool_use content block and is pausing, waiting for the tool result to be fed back. When stop_reason is 'end_turn', Claude has completed its response naturally with no pending tool calls.
+  explanation: Khi stop_reason là tool_use, Claude đã tạo một khối nội dung tool_use và tạm dừng, chờ tool result được gửi lại. Khi stop_reason là end_turn, Claude đã hoàn tất phản hồi một cách tự nhiên và không còn tool call đang chờ.
 - id: maro-247
-  stem: In an agentic pipeline, how should tool results be returned to Claude after a tool call?
+  stem: Trong pipeline agentic, sau một tool call, kết quả công cụ nên được trả về Claude như thế nào?
   options:
-  - As a user message with a tool_result content block whose tool_use_id matches the request
-  - As a follow-up assistant message containing a tool_response block that references the original tool_use_id
-  - Appended to the existing system prompt as a structured JSON object keyed by the tool's unique call identifier
-  - Via a dedicated POST request to the tool results endpoint, supplying the session token and the matching tool_use_id
+  - Dưới dạng user message với một khối nội dung tool_result có tool_use_id khớp với request
+  - Dưới dạng assistant message tiếp theo chứa một khối tool_response tham chiếu đến tool_use_id gốc
+  - Thêm vào system prompt hiện có dưới dạng JSON object có cấu trúc, khóa theo định danh duy nhất của lời gọi công cụ
+  - Qua một POST request chuyên dụng tới tool results endpoint, cung cấp session token và tool_use_id tương ứng
   correct:
   - A
-  explanation: After Claude emits a tool_use block (with an id), you run the tool and return a user message containing a content block of type 'tool_result' with the matching tool_use_id and the result. Claude then continues generating with this result in context.
+  explanation: Sau khi Claude phát ra một khối tool_use (có id), bạn chạy công cụ và trả về một user message chứa khối nội dung kiểu tool_result với tool_use_id tương ứng và kết quả. Sau đó Claude tiếp tục tạo nội dung với kết quả đó trong ngữ cảnh.
 - id: maro-248
-  stem: What happens if Claude calls two tools in parallel in a single response turn?
+  stem: Điều gì xảy ra nếu Claude gọi hai công cụ song song trong một lượt phản hồi?
   options:
-  - Claude emits multiple tool_use blocks; you should execute them sequentially, returning each result in its own separate user message turn
-  - Claude emits a single tool_use block containing multiple encoded tool invocations, which you execute in one combined API call and return as a unified result
-  - Claude emits multiple tool_use blocks; you should execute the first, return its result, then wait for Claude's next response before executing the remaining calls
-  - Claude emits multiple tool_use blocks; you should execute them in parallel and return all results in the next user message
+  - Claude phát ra nhiều khối tool_use; bạn nên thực thi chúng tuần tự và trả từng kết quả trong lượt user message riêng
+  - Claude phát ra một khối tool_use duy nhất chứa nhiều lời gọi công cụ được mã hóa, rồi bạn thực thi chúng trong một API call tổng hợp và trả về một kết quả thống nhất
+  - Claude phát ra nhiều khối tool_use; bạn nên thực thi lời gọi đầu tiên, trả kết quả, rồi chờ phản hồi tiếp theo của Claude trước khi thực thi các lời gọi còn lại
+  - Claude phát ra nhiều khối tool_use; bạn nên thực thi chúng song song và trả tất cả kết quả trong user message kế tiếp
   correct:
   - D
-  explanation: Claude can emit multiple tool_use content blocks in one turn (parallel tool calling). You should execute them concurrently for efficiency and return all tool_result blocks in a single user message, each with the matching tool_use_id.
+  explanation: Claude có thể phát ra nhiều khối nội dung tool_use trong một lượt (parallel tool calling). Bạn nên thực thi chúng đồng thời để tăng hiệu quả và trả tất cả khối tool_result trong một user message duy nhất, mỗi khối có tool_use_id tương ứng.
 - id: maro-249
-  stem: Which API parameter allows you to force Claude to use a specific tool rather than letting it decide?
+  stem: Tham số API nào cho phép buộc Claude dùng một công cụ cụ thể thay vì để Claude tự quyết định?
   options:
   - 'tool_choice: { type: ''function'', name: ''<tool_name>'' }'
   - 'tool_choice: { type: ''forced'', tool: ''<tool_name>'' }'
@@ -189,19 +189,19 @@ questions:
   - 'tool_choice: { type: ''tool'', name: ''<tool_name>'' }'
   correct:
   - D
-  explanation: 'Setting tool_choice to { type: ''tool'', name: ''tool_name'' } forces Claude to call that specific tool. Setting it to { type: ''any'' } forces Claude to use at least one tool. The default { type: ''auto'' } lets Claude decide whether and which tool to use.'
+  explanation: 'Thiết lập tool_choice thành { type: ''tool'', name: ''tool_name'' } buộc Claude gọi công cụ cụ thể đó. Thiết lập thành { type: ''any'' } buộc Claude dùng ít nhất một công cụ. Giá trị mặc định { type: ''auto'' } để Claude tự quyết định có dùng công cụ nào và dùng công cụ nào.'
 - id: maro-250
-  stem: When multiple Claude agents communicate in a pipeline, what format is recommended for passing structured data between them?
+  stem: Khi nhiều agent Claude giao tiếp trong một pipeline, định dạng nào được khuyến nghị để truyền dữ liệu có cấu trúc giữa chúng?
   options:
-  - JSON or XML in tool results and tool inputs, since these provide unambiguous structure that agents can reliably parse
-  - Markdown tables with consistent headers, since this format is natively understood by language models and straightforward for agents to generate and parse reliably
-  - Plain natural language with explicit field labeling, since agents can parse flexible prose descriptions more robustly than rigid, schema-constrained structured data formats
-  - YAML front-matter blocks prepended to each message, since this format is human-readable, well-supported by parsing libraries, and familiar to most developers
+  - JSON hoặc XML trong tool result và tool input, vì chúng cung cấp cấu trúc rõ ràng mà các agent có thể phân tích đáng tin cậy
+  - Bảng Markdown với tiêu đề nhất quán, vì định dạng này được mô hình ngôn ngữ hiểu trực tiếp và dễ để agent tạo và phân tích đáng tin cậy
+  - Ngôn ngữ tự nhiên thuần túy với nhãn trường rõ ràng, vì agent có thể phân tích mô tả văn xuôi linh hoạt tốt hơn các định dạng dữ liệu có cấu trúc và bị ràng buộc schema nghiêm ngặt
+  - Khối YAML front-matter đặt trước mỗi thông điệp, vì định dạng này dễ đọc với con người, được thư viện phân tích hỗ trợ tốt và quen thuộc với phần lớn lập trình viên
   correct:
   - A
-  explanation: Structured formats like JSON or XML are recommended for agent-to-agent data transfer. They provide unambiguous, parseable structure, match Claude's training on tool use schemas, and are less susceptible to misinterpretation than natural language descriptions of structured data.
+  explanation: Các định dạng có cấu trúc như JSON hoặc XML được khuyến nghị để truyền dữ liệu agent-to-agent. Chúng cung cấp cấu trúc rõ ràng, dễ phân tích, phù hợp với dữ liệu huấn luyện của Claude về schema tool use và ít dễ bị hiểu sai hơn mô tả dữ liệu có cấu trúc bằng ngôn ngữ tự nhiên.
 - id: maro-251
-  stem: In MCP architecture, what are the three main roles?
+  stem: Trong kiến trúc MCP, ba vai trò chính là gì?
   options:
   - Host, Client, Server
   - Client, Server, Router
@@ -209,19 +209,19 @@ questions:
   - Controller, Executor, Store
   correct:
   - A
-  explanation: 'MCP has three roles: Host (the application like Claude Code or Claude Desktop that contains an MCP client), Client (maintains a 1:1 connection with an MCP server), and Server (a lightweight process exposing tools, resources, and/or prompts via the MCP protocol).'
+  explanation: 'MCP có ba vai trò: Host (ứng dụng như Claude Code hoặc Claude Desktop chứa MCP client), Client (duy trì kết nối 1:1 với một MCP server), và Server (tiến trình nhẹ bộc lộ tools, resources và/hoặc prompts qua MCP protocol).'
 - id: maro-252
-  stem: Which correctly describes the transport layer options in the MCP specification?
+  stem: Điều nào mô tả đúng các lựa chọn transport layer trong đặc tả MCP?
   options:
-  - WebSocket and REST over HTTPS — bidirectional streaming plus stateless request/response — are MCP's two official transport layers for remote server connections
-  - gRPC with Protocol Buffers is the primary MCP transport for type-safe local tool servers, with HTTP/2 streaming as the remote transport option
-  - TCP sockets (local) and WebSocket (remote) are MCP's two transports, with stdio available only as a legacy option for backward compatibility
-  - stdio (standard input/output) for local servers, HTTP+SSE for legacy remote servers, and Streamable HTTP as the modern remote transport
+  - WebSocket và REST over HTTPS — streaming hai chiều cùng request/response không trạng thái — là hai transport layer chính thức của MCP cho kết nối máy chủ từ xa
+  - gRPC với Protocol Buffers là transport MCP chính cho local tool server có kiểu dữ liệu chặt chẽ, với HTTP/2 streaming làm lựa chọn transport từ xa
+  - TCP socket (local) và WebSocket (remote) là hai transport của MCP, với stdio chỉ là lựa chọn legacy để tương thích ngược
+  - stdio (standard input/output) cho local server, HTTP+SSE cho remote server legacy và Streamable HTTP làm transport remote hiện đại
   correct:
   - D
-  explanation: 'MCP supports three transports: stdio (host spawns the server, communicates via stdin/stdout — most common for local tools), HTTP+SSE (legacy remote transport using Server-Sent Events), and Streamable HTTP (the modern remote transport added in the 2024-11-05 spec revision, replacing SSE for new implementations). stdio remains the default for Claude Code MCP servers.'
+  explanation: 'MCP hỗ trợ ba transport: stdio (host khởi chạy server, giao tiếp qua stdin/stdout — phổ biến nhất cho local tool), HTTP+SSE (transport remote legacy dùng Server-Sent Events), và Streamable HTTP (transport remote hiện đại được thêm trong revision đặc tả 2024-11-05, thay thế SSE cho các triển khai mới). stdio vẫn là mặc định cho MCP server của Claude Code.'
 - id: maro-253
-  stem: What are the three primitive types that MCP servers can expose?
+  stem: Ba loại primitive nào MCP server có thể bộc lộ?
   options:
   - Tools, Resources, Prompts
   - Actions, Memory, Context
@@ -229,9 +229,9 @@ questions:
   - Handlers, Schemas, Metadata
   correct:
   - A
-  explanation: 'MCP servers expose three primitives: Tools (callable functions like execute_query, search_web), Resources (data sources like files, database records, API responses — URI-addressable), and Prompts (reusable, parameterized prompt templates). Clients may support some or all primitives.'
+  explanation: 'MCP server bộc lộ ba primitive: Tools (hàm có thể gọi như execute_query, search_web), Resources (nguồn dữ liệu như tệp, bản ghi cơ sở dữ liệu, phản hồi API — có thể định địa chỉ bằng URI) và Prompts (mẫu prompt có tham số và có thể tái sử dụng). Client có thể hỗ trợ một phần hoặc tất cả primitive.'
 - id: maro-254
-  stem: When defining a tool for Claude via the Anthropic API, which three fields are required in the tool definition?
+  stem: Khi định nghĩa công cụ cho Claude qua Anthropic API, ba trường nào là bắt buộc trong định nghĩa công cụ?
   options:
   - name, type, parameters
   - id, description, schema
@@ -239,344 +239,344 @@ questions:
   - name, description, input_schema
   correct:
   - D
-  explanation: 'An Anthropic API tool definition requires: name (string identifier Claude uses to call it), description (natural language explanation of what it does and when to use it), and input_schema (JSON Schema object defining the expected parameters). The description is crucial — it''s how Claude decides when to use the tool.'
+  explanation: 'Một tool definition của Anthropic API yêu cầu: name (định danh chuỗi Claude dùng để gọi công cụ), description (giải thích bằng ngôn ngữ tự nhiên công cụ làm gì và khi nào dùng), và input_schema (đối tượng JSON Schema định nghĩa các tham số mong đợi). Description rất quan trọng — đó là cách Claude quyết định khi nào dùng công cụ.'
 - id: maro-255
-  stem: What is the most important field to optimize in a tool definition to help Claude use the tool correctly?
+  stem: Trường quan trọng nhất cần tối ưu trong định nghĩa công cụ để giúp Claude sử dụng công cụ đúng cách là gì?
   options:
-  - The description (tells Claude what the tool does, when to use it, and what it returns)
-  - The name field (provides Claude with a unique identifier, directly determining which tool gets selected for a task)
-  - The required array (explicitly marks mandatory inputs, preventing Claude from calling the tool without essential parameter values)
-  - The input_schema (defines parameter structure and validation rules, giving Claude precise expectations about what each argument should contain)
+  - Trường description (cho Claude biết công cụ làm gì, khi nào dùng và trả về gì)
+  - Trường name (cung cấp cho Claude một định danh duy nhất, trực tiếp quyết định công cụ nào được chọn cho tác vụ)
+  - Mảng required (đánh dấu rõ đầu vào bắt buộc, ngăn Claude gọi công cụ nếu thiếu giá trị tham số thiết yếu)
+  - Trường input_schema (định nghĩa cấu trúc tham số và quy tắc xác thực, cung cấp cho Claude kỳ vọng chính xác về nội dung từng đối số)
   correct:
   - A
-  explanation: The description is the most important field. Claude uses it to understand what the tool does, when to invoke it vs. other tools, what format inputs should take, and what to expect in return. A poor description leads to incorrect tool selection or misuse. The description should be specific, accurate, and cover edge cases.
+  explanation: Description là trường quan trọng nhất. Claude dùng nó để hiểu công cụ làm gì, khi nào gọi công cụ thay vì công cụ khác, đầu vào cần dạng gì và kỳ vọng nhận lại điều gì. Một description kém dẫn đến lựa chọn hoặc sử dụng công cụ sai. Description nên cụ thể, chính xác và bao quát các trường hợp biên.
 - id: maro-256
-  stem: What content types can a tool result include when responding to Claude?
+  stem: Khi phản hồi cho Claude, tool result có thể chứa những loại nội dung nào?
   options:
-  - text, image (base64), and resource (URI reference) content blocks
-  - text, audio (base64), and file (binary stream) content blocks
-  - text, image (URL-referenced), and embedded JSON object content blocks
-  - text, image (base64), video, and document attachment content blocks
+  - text, image (base64) và resource (URI reference) content block
+  - text, audio (base64) và file (binary stream) content block
+  - text, image (URL-referenced) và embedded JSON object content block
+  - text, image (base64), video và document attachment content block
   correct:
   - A
-  explanation: 'Tool results can include content blocks of type: text (plain text), image (base64-encoded with media type), and resource (a reference to an MCP resource by URI). This enables tools to return rich content like screenshots, charts, or file references, not just text.'
+  explanation: Tool result có thể chứa các khối nội dung kiểu text (văn bản thuần), image (base64-encoded kèm media type) và resource (tham chiếu đến MCP resource bằng URI). Điều này cho phép công cụ trả về nội dung phong phú như ảnh chụp màn hình, biểu đồ hoặc tham chiếu tệp, không chỉ văn bản.
 - id: maro-257
-  stem: How do you signal to Claude that a tool call resulted in an error?
+  stem: Làm thế nào để báo cho Claude biết một tool call đã gây ra lỗi?
   options:
-  - 'Set status: ''failed'' in the tool_result content block and include an errorCode field with the error details'
-  - Return a separate error content block before the tool_result and set its type field to 'tool_error'
-  - Throw a ToolError exception in the API call handler and include the stack trace in a structured error field
-  - 'Set isError: true in the tool_result content block and include the error message in the content'
+  - 'Đặt status: ''failed'' trong tool_result content block và thêm trường errorCode cùng chi tiết lỗi'
+  - Trả về một error content block riêng trước tool_result và đặt trường type thành 'tool_error'
+  - Ném ngoại lệ ToolError trong tool call handler của API và thêm stack trace vào structured error field
+  - 'Đặt isError: true trong tool_result content block và đưa thông báo lỗi vào content'
   correct:
   - D
-  explanation: 'Set isError: true in the tool_result block and include the error description in the content field. This tells Claude the tool failed so it can reason about recovery strategies. Without isError: true, Claude may interpret error messages as successful results and continue incorrectly.'
+  explanation: 'Đặt isError: true trong khối tool_result và đưa mô tả lỗi vào trường content. Điều này báo cho Claude rằng công cụ đã thất bại để Claude có thể suy luận chiến lược khôi phục. Nếu thiếu isError: true, Claude có thể hiểu thông báo lỗi là kết quả thành công và tiếp tục sai.'
 - id: maro-258
-  stem: What is 'sampling' in the MCP protocol?
+  stem: “Sampling” trong MCP protocol là gì?
   options:
-  - A performance optimization where MCP servers cache frequently requested tool outputs, reducing redundant LLM calls and improving response latency
-  - A load-distribution mechanism that routes MCP tool requests across multiple server instances based on current capacity and availability
-  - A probabilistic method for selecting which MCP resource or tool to invoke, using relevance scores derived from an embedding model
-  - An MCP feature allowing servers to request LLM completions from the host/client, enabling servers to use AI capabilities without direct API access
+  - Một tối ưu hóa hiệu năng khi MCP server lưu cache đầu ra công cụ được yêu cầu thường xuyên, giảm số lời gọi LLM dư thừa và cải thiện độ trễ phản hồi
+  - Cơ chế phân phối tải định tuyến MCP tool request qua nhiều server instance dựa trên dung lượng và khả dụng hiện tại
+  - Phương pháp xác suất chọn MCP resource hoặc tool cần gọi bằng điểm liên quan suy ra từ embedding model
+  - Tính năng MCP cho phép server yêu cầu host/client thực hiện LLM completion, giúp server dùng năng lực AI mà không cần quyền truy cập API trực tiếp
   correct:
   - D
-  explanation: Sampling allows MCP servers to send a createMessage request to the client, which forwards it to the LLM (Claude). This enables MCP servers to leverage AI capabilities (e.g., to generate summaries, extract data) without needing their own API keys. The host controls sampling permissions for security.
+  explanation: Sampling cho phép MCP server gửi createMessage request tới client, đơn vị này chuyển tiếp request đến LLM (Claude). Điều này giúp MCP server tận dụng năng lực AI (ví dụ tạo tóm tắt, trích xuất dữ liệu) mà không cần API key riêng. Host kiểm soát quyền sampling để đảm bảo an toàn.
 - id: maro-259
-  stem: What are 'roots' in the MCP protocol?
+  stem: “Roots” trong MCP protocol là gì?
   options:
-  - URIs that clients expose to servers to indicate the boundaries of the client's accessible filesystem or data scope
-  - Named entry points that MCP servers expose to clients as hierarchical starting locations for navigating available resources and tools
-  - Top-level namespace prefixes that MCP servers use to organize and scope their exposed tools, resources, and prompt templates
-  - Security boundaries that servers define to restrict which filesystem paths clients are permitted to read or modify during a session
+  - URI mà client bộc lộ cho server để chỉ ra ranh giới phạm vi hệ thống tệp hoặc dữ liệu mà client có thể truy cập
+  - Điểm vào được đặt tên mà MCP server bộc lộ cho client như vị trí khởi đầu phân cấp để điều hướng các resource và tool khả dụng
+  - Tiền tố namespace cấp cao mà MCP server dùng để tổ chức và giới hạn các tool, resource và prompt template được bộc lộ
+  - Ranh giới bảo mật do server định nghĩa để giới hạn đường dẫn hệ thống tệp mà client được phép đọc hoặc sửa trong một phiên
   correct:
   - A
-  explanation: Roots are URIs (typically file:// paths) that MCP clients expose to servers to define their scope of access. A client might expose a project directory as a root so the MCP server knows what files it's allowed to work with. This helps servers scope their operations appropriately.
+  explanation: Roots là URI (thường là đường dẫn file://) mà MCP client bộc lộ cho server để xác định phạm vi truy cập. Client có thể bộc lộ thư mục dự án làm root để MCP server biết nó được phép làm việc với những tệp nào. Điều này giúp server giới hạn đúng phạm vi thao tác.
 - id: maro-260
-  stem: What happens when Claude decides to use a tool — what does it include in its response?
+  stem: Khi Claude quyết định dùng công cụ — nó bao gồm những gì trong phản hồi?
   options:
-  - A tool_call content block containing the function name, parameter schema, and argument values serialized as a structured object
-  - A tool_use content block containing the tool name, a unique id, and the input (arguments) as a JSON object
-  - A structured API message with the tool endpoint URL, authorization token, and encoded request parameters as a JSON body
-  - A use_tool content block containing the tool name, a session token, and the expected return type as metadata
+  - Một khối nội dung tool_call chứa tên hàm, parameter schema và giá trị đối số được tuần tự hóa thành structured object
+  - Một khối nội dung tool_use chứa tên công cụ, id duy nhất và input (arguments) dưới dạng JSON object
+  - Một API message có cấu trúc chứa tool endpoint URL, authorization token và encoded request parameters dưới dạng JSON body
+  - Một khối use_tool chứa tên công cụ, session token và kiểu giá trị trả về mong đợi dưới dạng metadata
   correct:
   - B
-  explanation: 'When Claude decides to call a tool, it emits a content block of type ''tool_use'' containing: id (unique identifier for this call), name (tool name), and input (a JSON object matching the tool''s input_schema). The stop_reason is ''tool_use'', signaling you should execute the tool and return results.'
+  explanation: 'Khi Claude quyết định gọi công cụ, nó phát ra khối nội dung kiểu tool_use chứa: id (định danh duy nhất cho lời gọi), name (tên công cụ) và input (JSON object khớp với input_schema của công cụ). stop_reason là tool_use, báo hiệu bạn nên thực thi công cụ và trả kết quả.'
 - id: maro-261
-  stem: What is the recommended MCP server architecture for a tool that needs to maintain state between calls (e.g., a database connection)?
+  stem: 'Kiến trúc MCP server được khuyến nghị cho công cụ cần duy trì trạng thái giữa các lần gọi (ví dụ: kết nối cơ sở dữ liệu) là gì?'
   options:
-  - Store session state in an external cache like Redis — share state across server instances; initialize the connection pool in each tool handler
-  - Pass session identifiers as required tool parameters — clients manage and return state tokens with each call; reinitialize connections when tokens expire
-  - Use the MCP resource primitive to persist connection handles — register each client session as a named resource; retrieve it at the start of each tool call
-  - Maintain state within the MCP server process — each client gets a persistent connection with its own session state; initialize connections in the server's startup handlers
+  - Lưu session state trong cache ngoài như Redis — chia sẻ trạng thái giữa các server instance; khởi tạo connection pool trong từng tool handler
+  - Truyền session identifier dưới dạng tham số công cụ bắt buộc — client quản lý và trả lại state token ở mỗi lần gọi; khởi tạo lại kết nối khi token hết hạn
+  - Dùng MCP resource primitive để duy trì connection handle — đăng ký từng client session như một resource có tên; truy xuất nó ở đầu mỗi tool call
+  - Duy trì trạng thái trong tiến trình MCP server — mỗi client có một kết nối bền vững với session state riêng; khởi tạo kết nối trong startup handler của server
   correct:
   - D
-  explanation: MCP servers run as persistent processes (for stdio) or persistent services (for SSE). State like database connections should be initialized when the server starts or when a client connects, maintained in the server's memory, and reused across tool calls in that session for efficiency.
+  explanation: MCP server chạy như các tiến trình bền vững (đối với stdio) hoặc dịch vụ bền vững (đối với SSE). Trạng thái như kết nối cơ sở dữ liệu nên được khởi tạo khi server bắt đầu hoặc khi client kết nối, duy trì trong bộ nhớ của server và tái sử dụng qua các tool call trong phiên đó để tăng hiệu quả.
 - id: maro-262
-  stem: What is the difference between an MCP 'tool' and an MCP 'resource'?
+  stem: Sự khác biệt giữa MCP “tool” và MCP “resource” là gì?
   options:
-  - Tools are client-side functions that run in the application process; resources are server-side handlers that execute within the MCP host runtime environment
-  - Tools are defined per-request in the API body; resources are registered once in the MCP server manifest and cached across all subsequent client connections
-  - Tools operate on structured JSON inputs and return typed output objects; resources accept URL query parameters and always return raw unformatted text content
-  - Tools are actions/functions that Claude invokes (with potential side effects); resources are data sources that provide read-only content addressable by URI
+  - Tool là hàm phía client chạy trong tiến trình ứng dụng; resource là handler phía server thực thi trong MCP host runtime
+  - Tool được định nghĩa theo từng request trong API body; resource được đăng ký một lần trong MCP server manifest và lưu cache cho mọi kết nối client sau đó
+  - Tool thao tác trên JSON input có cấu trúc và trả về typed output object; resource nhận URL query parameter và luôn trả về nội dung văn bản thô không định dạng
+  - Tool là hành động/hàm mà Claude gọi (có thể có tác dụng phụ); resource là nguồn dữ liệu cung cấp nội dung read-only có thể định địa chỉ bằng URI
   correct:
   - D
-  explanation: Tools are model-controlled functions that perform actions (search, execute queries, send messages) — they can have side effects. Resources are application-controlled data sources (files, documents, API responses) identified by URI that provide content for reading. Claude can request resources; the client/host controls when to expose them.
+  explanation: Tool là hàm do model kiểm soát để thực hiện hành động (tìm kiếm, thực thi truy vấn, gửi thông điệp) — chúng có thể có tác dụng phụ. Resource là nguồn dữ liệu do ứng dụng kiểm soát (tệp, tài liệu, phản hồi API) được xác định bằng URI và cung cấp nội dung để đọc. Claude có thể yêu cầu resource; client/host kiểm soát thời điểm bộc lộ chúng.
 - id: maro-263
-  stem: In the Anthropic API, how do you provide tools to Claude?
+  stem: Trong Anthropic API, làm thế nào để cung cấp công cụ cho Claude?
   options:
-  - In the 'functions' array in the API request body, each with a name, parameters object, and an optional handler callback reference
-  - In the 'tools' array in the API request body, each with name, description, and input_schema
-  - In a 'tool_definitions' object nested inside the system prompt message, following the JSON Schema specification format for each tool definition
-  - In a dedicated HTTP header field of the API request, with tool names and their schemas serialized as a base64-encoded JSON string
+  - Trong mảng 'functions' trong API request body, mỗi phần tử có name, parameters object và tùy chọn handler callback reference
+  - Trong mảng 'tools' trong API request body, mỗi phần tử có name, description và input_schema
+  - Trong một object 'tool_definitions' lồng trong system prompt message, theo định dạng JSON Schema cho từng tool definition
+  - Trong một trường HTTP header chuyên dụng của API request, với tên công cụ và schema được tuần tự hóa thành chuỗi JSON mã hóa base64
   correct:
   - B
-  explanation: 'Tools are passed in the ''tools'' array parameter of the messages API request. Each tool object must have: name (string), description (string), and input_schema (JSON Schema object). Claude sees these tool definitions and can choose to invoke them during generation.'
+  explanation: Tool được truyền qua tham số mảng tools trong Messages API request. Mỗi tool object phải có name (string), description (string) và input_schema (JSON Schema object). Claude nhìn thấy các định nghĩa công cụ này và có thể chọn gọi chúng trong quá trình tạo phản hồi.
 - id: maro-264
-  stem: What security consideration is most important when implementing an MCP server that executes code or shell commands?
+  stem: Xét về bảo mật, điều quan trọng nhất khi triển khai MCP server thực thi mã hoặc lệnh shell là gì?
   options:
-  - Strict authentication and least-privilege access control — always verify that the requesting model has been granted specific permissions for each operation using signed tokens, preventing unauthorized tool invocations by untrusted callers
-  - Comprehensive audit logging and anomaly detection — record every tool invocation with its full parameter values, monitor for suspicious patterns, and automatically revoke tool access when anomalous behavior is detected in logs
-  - Output filtering and schema validation — parse all command results through a strict schema enforcer, redact sensitive data patterns before returning results to Claude, and reject any responses that exceed defined size limits
-  - Input sanitization and sandboxing — never directly interpolate user/model-supplied inputs into shell commands or code without validation, and execute in isolated environments to prevent injection attacks
+  - Xác thực nghiêm ngặt và kiểm soát truy cập theo đặc quyền tối thiểu — luôn xác minh model gọi có quyền cụ thể cho từng thao tác bằng signed token, ngăn lời gọi công cụ trái phép từ caller không tin cậy
+  - Ghi audit log toàn diện và phát hiện bất thường — ghi lại mọi tool invocation cùng đầy đủ giá trị tham số, giám sát mẫu đáng ngờ và tự động thu hồi quyền công cụ khi log phát hiện hành vi bất thường
+  - Lọc đầu ra và xác thực schema — phân tích mọi kết quả lệnh qua strict schema enforcer, che dữ liệu nhạy cảm trước khi trả kết quả cho Claude và từ chối mọi phản hồi vượt giới hạn kích thước
+  - Sanitization đầu vào và sandboxing — không bao giờ nội suy trực tiếp đầu vào do người dùng/model cung cấp vào lệnh shell hoặc mã mà không xác thực, và thực thi trong môi trường cô lập để ngăn chặn injection attack
   correct:
   - D
-  explanation: Code/shell execution tools are high-risk. Never directly interpolate model-generated inputs into shell commands (shell injection). Validate and sanitize all inputs, use parameterized commands, sandbox execution in containers with limited permissions, and audit what the tool can access.
+  explanation: Công cụ thực thi mã/lệnh shell có rủi ro cao. Không bao giờ nội suy trực tiếp đầu vào do model tạo vào lệnh shell (shell injection). Xác thực và làm sạch mọi đầu vào, dùng parameterized command, thực thi trong container sandbox với quyền hạn chế và kiểm toán phạm vi truy cập của công cụ.
 - id: maro-265
-  stem: What tool_choice value forces Claude to respond in natural language without using any tools, even if tools are available?
+  stem: Giá trị tool_choice nào buộc Claude trả lời bằng ngôn ngữ tự nhiên mà không dùng công cụ nào, ngay cả khi công cụ có sẵn?
   options:
-  - 'Set tool_choice: { type: ''auto'' } and pass an empty tools array — Claude automatically falls back to natural language output when the available tools list is empty'
-  - 'Remove the tools array entirely — or use tool_choice: { type: ''none'' }'
-  - 'Use tool_choice: { type: ''text'' } — this value explicitly instructs Claude to produce a natural language response without attempting any tool invocations during the turn'
-  - 'Pass tool_choice: { type: ''disabled'' } — this flag globally suppresses all tool-calling behavior for the request and forces Claude to respond with plain text only'
+  - 'Đặt tool_choice: { type: ''auto'' } và truyền mảng tools rỗng — Claude tự động chuyển sang đầu ra ngôn ngữ tự nhiên khi danh sách công cụ khả dụng rỗng'
+  - 'Loại bỏ hoàn toàn mảng tools — hoặc dùng tool_choice: { type: ''none'' }'
+  - 'Dùng tool_choice: { type: ''text'' } — giá trị này chỉ dẫn rõ ràng Claude tạo phản hồi ngôn ngữ tự nhiên mà không thử lời gọi công cụ trong lượt đó'
+  - 'Truyền tool_choice: { type: ''disabled'' } — cờ này vô hiệu hóa toàn bộ hành vi gọi công cụ cho request và buộc Claude chỉ trả lời bằng văn bản thuần'
   correct:
   - B
-  explanation: 'To prevent tool use entirely, either remove the tools array from the request or set tool_choice: { type: ''none'' }. This is useful when you want Claude to synthesize an answer from prior tool results without making additional tool calls.'
+  explanation: 'Để ngăn hoàn toàn việc dùng công cụ, hoặc loại bỏ mảng tools khỏi request hoặc đặt tool_choice: { type: ''none'' }. Điều này hữu ích khi bạn muốn Claude tổng hợp câu trả lời từ các tool result trước đó mà không thực hiện thêm tool call.'
 - id: maro-266
-  stem: In MCP, what is a 'prompt' primitive used for?
+  stem: Trong MCP, primitive “prompt” dùng để làm gì?
   options:
-  - Pre-computed response caches that MCP servers return instantly for frequent queries — clients invoke them by name to bypass model inference and reduce latency on commonly repeated requests
-  - Validated input constraints that MCP servers enforce before forwarding requests to Claude — developers specify allowed values and formats so the server can reject malformed or out-of-scope client inputs
-  - Conversation state snapshots that MCP servers persist between client sessions — applications invoke them by name to restore a previous context window and resume an interrupted multi-turn interaction
-  - Reusable, parameterized prompt templates that MCP servers expose to clients — users or applications can invoke them to get a pre-structured prompt for common tasks
+  - Cache phản hồi đã tính trước mà MCP server trả ngay cho truy vấn thường gặp — client gọi chúng theo tên để bỏ qua model inference và giảm độ trễ đối với các request lặp lại
+  - Ràng buộc đầu vào đã xác thực mà MCP server áp dụng trước khi chuyển request tới Claude — lập trình viên chỉ định giá trị và định dạng cho phép để server có thể từ chối đầu vào sai hoặc ngoài phạm vi
+  - Ảnh chụp trạng thái hội thoại mà MCP server duy trì giữa các phiên client — ứng dụng gọi chúng theo tên để khôi phục context window trước đó và tiếp tục tương tác đa lượt bị gián đoạn
+  - Mẫu prompt có tham số và có thể tái sử dụng mà MCP server bộc lộ cho client — người dùng hoặc ứng dụng có thể gọi chúng để nhận prompt có cấu trúc sẵn cho các tác vụ phổ biến
   correct:
   - D
-  explanation: MCP prompt primitives are parameterized templates for common workflows that servers expose to clients. For example, a Git MCP server might expose a 'commit-message' prompt that takes a diff and produces a structured prompt for generating a commit message. Clients can list and invoke these prompts.
+  explanation: MCP prompt primitive là mẫu có tham số cho các quy trình phổ biến mà server bộc lộ cho client. Ví dụ, Git MCP server có thể bộc lộ prompt 'commit-message' nhận diff và tạo prompt có cấu trúc để sinh commit message. Client có thể liệt kê và gọi các prompt này.
 - id: maro-267
-  stem: When multiple tools have overlapping capabilities, what should tool descriptions include to help Claude choose correctly?
+  stem: Khi nhiều công cụ có năng lực chồng lấn, mô tả công cụ nên bao gồm gì để giúp Claude chọn đúng?
   options:
-  - Explicit capability flags listing supported data types, input formats, and output schemas so Claude can filter overlapping tools using structured metadata rather than comparing prose descriptions
-  - Clear differentiation of use cases — when to use THIS tool vs. alternatives, what makes it unique, specific scenarios it's designed for
-  - Numeric priority scores that resolve conflicts when multiple tools match an incoming request — Claude applies these weights to select the highest-ranked tool from a set of overlapping candidates
-  - Shared namespace prefixes that group related tools into named categories — Claude narrows the candidate set by matching category prefixes before reading individual tool descriptions for disambiguation
+  - Cờ năng lực rõ ràng liệt kê kiểu dữ liệu hỗ trợ, định dạng đầu vào và output schema để Claude lọc công cụ chồng lấn bằng metadata có cấu trúc thay vì so sánh mô tả văn xuôi
+  - Sự phân biệt rõ ràng về use case — khi nào dùng công cụ này thay vì phương án khác, điểm độc đáo, và các tình huống cụ thể mà nó được thiết kế để xử lý
+  - Điểm ưu tiên số để giải quyết xung đột khi nhiều công cụ khớp một request — Claude áp dụng trọng số để chọn công cụ xếp hạng cao nhất
+  - Tiền tố namespace dùng chung để gom các công cụ liên quan thành danh mục — Claude thu hẹp tập ứng viên bằng cách khớp tiền tố danh mục trước khi đọc từng mô tả để phân biệt
   correct:
   - B
-  explanation: 'When tools overlap, descriptions must clearly differentiate: ''Use this tool for X scenario, not for Y (use tool_B instead).'' Claude relies entirely on descriptions to choose between tools. Vague or similar descriptions lead to incorrect tool selection.'
+  explanation: 'Khi công cụ chồng lấn, mô tả phải phân biệt rõ: "Dùng công cụ này cho tình huống X, không dùng cho Y (hãy dùng tool_B thay thế)." Claude hoàn toàn dựa vào mô tả để chọn công cụ. Mô tả mơ hồ hoặc tương tự dễ dẫn đến lựa chọn công cụ sai.'
 - id: maro-268
-  stem: What is the MCP 'notifications' mechanism used for?
+  stem: Cơ chế MCP “notifications” dùng để làm gì?
   options:
-  - Clients notifying servers of user actions (e.g., tool_selected, resource_opened) without waiting for a server response — enabling proactive caching when client usage patterns shift
-  - Bidirectional keepalive messages exchanged between client and server to confirm the connection remains alive — preventing timeouts when the protocol is idle for extended periods
-  - Servers broadcasting structured log messages (e.g., debug_log, error_log) to connected clients for monitoring purposes — enabling real-time diagnostics when errors occur during tool execution
-  - Servers notifying clients of changes (e.g., resource_list_changed, tools_list_changed) without waiting for a client request — enabling reactive updates when server capabilities change
+  - 'Client thông báo cho server về hành động người dùng (ví dụ: tool_selected, resource_opened) mà không chờ phản hồi, nhằm chủ động lưu cache khi mẫu sử dụng của client thay đổi'
+  - Thông điệp keepalive hai chiều trao đổi giữa client và server để xác nhận kết nối vẫn hoạt động — tránh timeout khi protocol không hoạt động lâu
+  - 'Server phát broadcast structured log message (ví dụ: debug_log, error_log) tới client đang kết nối để giám sát — cho phép chẩn đoán theo thời gian thực khi lỗi xảy ra trong tool execution'
+  - 'Server thông báo cho client về các thay đổi (ví dụ: resource_list_changed, tools_list_changed) mà không chờ request từ client — cho phép cập nhật phản ứng khi năng lực server thay đổi'
   correct:
   - D
-  explanation: 'MCP supports server-to-client notifications for reactive updates: ''notifications/resources/list_changed'' when the resource list updates, ''notifications/tools/list_changed'' when tools change, and progress notifications for long-running operations. This allows clients to stay in sync with server state changes.'
+  explanation: 'MCP hỗ trợ notification từ server tới client để cập nhật phản ứng: notifications/resources/list_changed khi danh sách resource thay đổi, notifications/tools/list_changed khi công cụ thay đổi và progress notification cho các thao tác chạy dài. Điều này cho phép client đồng bộ với trạng thái server.'
 - id: maro-269
-  stem: What is the recommended format for tool names in the Anthropic API?
+  stem: Định dạng nào được khuyến nghị cho tên công cụ trong Anthropic API?
   options:
-  - camelCase like getWeatherData or fetchUserProfile — following JavaScript SDK naming conventions to improve readability in JSON payloads and match modern API standards
-  - snake_case or kebab-case like get_weather_data or get-weather-data — lowercase with separators, descriptive and specific
-  - PascalCase like GetWeatherData or FetchUserProfile — matching OpenAPI specification conventions to ensure compatibility across tool-calling ecosystems and code generators
-  - Any consistent format — Claude normalizes tool names internally and treats snake_case, camelCase, and kebab-case as equivalent during tool routing and execution
+  - camelCase như getWeatherData hoặc fetchUserProfile — theo quy ước đặt tên JavaScript SDK để dễ đọc trong JSON payload và phù hợp API hiện đại
+  - snake_case hoặc kebab-case như get_weather_data hoặc get-weather-data — chữ thường có dấu phân cách, mô tả và cụ thể
+  - PascalCase như GetWeatherData hoặc FetchUserProfile — theo quy ước OpenAPI để tương thích với toàn hệ sinh thái tool-calling và code generator
+  - Bất kỳ định dạng nhất quán nào — Claude tự chuẩn hóa tên công cụ và coi snake_case, camelCase và kebab-case là tương đương trong routing và execution
   correct:
   - B
-  explanation: Tool names should be lowercase with underscores (snake_case) or hyphens, be descriptive but concise (e.g., 'search_web', 'read_file', 'execute_sql'), and follow valid identifier rules (alphanumeric, underscores, hyphens, max 64 chars). Claude uses the name when generating tool_use blocks.
+  explanation: 'Tên công cụ nên dùng chữ thường với dấu gạch dưới (snake_case) hoặc gạch ngang, mô tả nhưng ngắn gọn (ví dụ: search_web, read_file, execute_sql) và tuân theo quy tắc identifier hợp lệ (chữ và số, dấu gạch dưới, gạch ngang, tối đa 64 ký tự). Claude dùng tên khi tạo khối tool_use.'
 - id: maro-270
-  stem: What must you do after receiving a tool_use stop_reason before continuing the conversation?
+  stem: Sau khi nhận stop_reason tool_use trước khi tiếp tục hội thoại, bạn phải làm gì?
   options:
-  - Execute the tool(s), collect the result(s), and append them directly to the existing assistant message using a tool_result role field before making the next API call
-  - Inspect the tool request parameters, set tool_choice to 'none', and include the results in a new system message extension before invoking the API again
-  - Execute the tool(s), collect the result(s), and send a new user message containing tool_result content block(s) with the matching tool_use_id(s)
-  - Execute the tool(s), collect the result(s), and return them via a dedicated tool_outputs parameter in the next API request alongside the original messages array
+  - Thực thi công cụ, thu thập kết quả và nối trực tiếp chúng vào assistant message hiện có bằng trường tool_result role trước khi gọi API kế tiếp
+  - Kiểm tra tham số yêu cầu công cụ, đặt tool_choice thành 'none' và đưa kết quả vào phần mở rộng của system message trước khi gọi API lại
+  - Thực thi công cụ, thu thập kết quả và gửi một user message mới chứa các khối nội dung tool_result với các tool_use_id tương ứng
+  - Thực thi công cụ, thu thập kết quả và trả về chúng qua tham số tool_outputs chuyên dụng trong API request kế tiếp cùng mảng messages gốc
   correct:
   - C
-  explanation: 'When stop_reason is ''tool_use'', you must: (1) extract the tool_use block(s) from Claude''s response, (2) execute the tool(s), (3) append Claude''s assistant response to messages, (4) append a new user message with tool_result block(s), (5) call the API again. Skipping this loop breaks the conversation.'
+  explanation: 'Khi stop_reason là tool_use, bạn phải: (1) trích khối tool_use từ phản hồi của Claude, (2) thực thi công cụ, (3) nối assistant response của Claude vào messages, (4) nối một user message mới chứa khối tool_result, (5) gọi lại API. Bỏ qua vòng lặp này sẽ làm hội thoại bị phá vỡ.'
 - id: maro-271
-  stem: 'An MCP server using stdio transport: who is responsible for starting the server process?'
+  stem: 'Một MCP server dùng stdio transport: ai chịu trách nhiệm khởi động tiến trình server?'
   options:
-  - A separate MCP daemon pre-registers servers at system startup and assigns each one a dedicated stdin/stdout pipe when a host application requests a new connection
-  - The MCP host application spawns the server as a child process and connects via the process's stdin/stdout
-  - The MCP registry service manages server process lifecycles, launching and terminating them on demand based on active client connections and available system resources
-  - The server runs as a persistent background service and the host application connects via a local Unix socket or named pipe rather than directly managing the process's stdin/stdout
+  - Một MCP daemon riêng đăng ký trước server khi khởi động hệ thống và gán cho mỗi server một pipe stdin/stdout riêng khi ứng dụng host yêu cầu kết nối mới
+  - Ứng dụng MCP host khởi chạy server như một child process và kết nối qua stdin/stdout của tiến trình đó
+  - MCP registry service quản lý vòng đời tiến trình server, khởi chạy và kết thúc chúng theo nhu cầu dựa trên client connection đang hoạt động và tài nguyên hệ thống
+  - Server chạy như persistent background service và ứng dụng host kết nối qua local Unix socket hoặc named pipe thay vì trực tiếp quản lý stdin/stdout của tiến trình
   correct:
   - B
-  explanation: With stdio transport, the MCP host (e.g., Claude Code, Claude Desktop) is responsible for spawning the MCP server as a child process based on the configuration. Communication happens via the child process's stdin/stdout. The host manages the server lifecycle.
+  explanation: 'Với stdio transport, MCP host (ví dụ: Claude Code, Claude Desktop) chịu trách nhiệm khởi chạy MCP server như child process dựa trên cấu hình. Giao tiếp diễn ra qua stdin/stdout của child process. Host quản lý vòng đời server.'
 - id: maro-272
-  stem: How should a tool handle a request for data that doesn't exist (e.g., get_user with a non-existent user ID)?
+  stem: 'Công cụ nên xử lý yêu cầu dữ liệu không tồn tại (ví dụ: get_user với ID người dùng không tồn tại) như thế nào?'
   options:
-  - 'Return isError: true with a descriptive ''not found'' error message so Claude knows the lookup failed vs. returning empty data'
-  - Return an empty object with all fields set to their default values so Claude can detect the absence of real data and infer the requested resource was not found
-  - Throw an exception that propagates to the tool caller, allowing Claude's built-in error-handling layer to format and relay the failure message appropriately to the user
-  - Return a success response with a status field set to 'not_found' and let Claude interpret the business-level meaning of different status codes included in tool responses
+  - 'Trả về isError: true kèm thông báo mô tả rõ ''not found'' để Claude biết tra cứu thất bại thay vì coi đó là dữ liệu rỗng'
+  - Trả về object rỗng với mọi trường đặt giá trị mặc định để Claude phát hiện không có dữ liệu thật và suy ra tài nguyên được yêu cầu không tồn tại
+  - Ném ngoại lệ lan truyền đến tool caller, để lớp xử lý lỗi tích hợp của Claude định dạng và chuyển tiếp thông báo thất bại phù hợp cho người dùng
+  - Trả về success response với trường status đặt thành 'not_found' và để Claude tự diễn giải nghĩa cấp nghiệp vụ của các status code khác nhau trong tool response
   correct:
   - A
-  explanation: 'Return isError: true with a helpful message like ''User with ID 123 not found.'' This is semantically different from returning an empty/null result (which might be valid). Claude can then decide to try a different ID, inform the user, or adjust its approach based on the explicit failure signal.'
+  explanation: 'Trả về isError: true kèm thông báo hữu ích như "User with ID 123 not found." Điều này khác về ngữ nghĩa với việc trả object rỗng/null (điều này có thể hợp lệ). Claude có thể quyết định thử ID khác, thông báo cho người dùng hoặc điều chỉnh cách tiếp cận dựa trên tín hiệu thất bại rõ ràng.'
 - id: maro-273
-  stem: What is the purpose of the 'title' field in an MCP tool definition (vs. the 'name' field)?
+  stem: Mục đích của trường 'title' trong định nghĩa MCP tool là gì (khác với trường 'name')?
   options:
-  - '''name'' is the display label shown to end users in chat interfaces; ''title'' is the internal programmatic identifier Claude uses when constructing tool_use blocks in responses'
-  - '''title'' overrides ''name'' when both are present — Claude uses the ''title'' value as the canonical identifier when invoking tools and building tool_use content blocks'
-  - '''name'' is the programmatic identifier used in tool calls (snake_case); ''title'' is a human-readable display name shown in UIs. Claude uses ''name''; humans see ''title'''
-  - '''name'' serves as a short alias retained for backward compatibility; ''title'' is the fully qualified identifier that both Claude and host UIs use when referencing the tool'
+  - '''name'' là nhãn hiển thị cho người dùng cuối trong giao diện chat; ''title'' là định danh chương trình nội bộ Claude dùng khi tạo khối tool_use trong phản hồi'
+  - '''title'' ghi đè ''name'' khi cả hai tồn tại — Claude dùng giá trị ''title'' làm định danh chuẩn khi gọi công cụ và tạo khối nội dung tool_use'
+  - '''name'' là định danh chương trình dùng trong tool call (snake_case); ''title'' là tên hiển thị thân thiện với con người trong UI. Claude dùng ''name''; con người thấy ''title'''
+  - '''name'' là bí danh ngắn được giữ để tương thích ngược; ''title'' là định danh đầy đủ mà cả Claude lẫn UI host dùng khi tham chiếu công cụ'
   correct:
   - C
-  explanation: In MCP tool definitions, 'name' is the programmatic identifier used in tool_use calls (must follow identifier rules), while 'title' is an optional human-friendly display name for UIs. Claude uses 'name' in its responses; 'title' is for human-facing tool catalogs and dashboards.
+  explanation: Trong định nghĩa MCP tool, 'name' là định danh chương trình dùng trong tool_use call (phải tuân thủ quy tắc identifier), còn 'title' là tên hiển thị thân thiện tùy chọn cho UI. Claude dùng 'name' trong phản hồi; 'title' dành cho catalog và dashboard công cụ hướng người dùng.
 - id: maro-274
-  stem: When building an MCP server, what is the recommended way to handle authentication credentials needed by your tools (e.g., API keys)?
+  stem: 'Khi xây dựng MCP server, cách được khuyến nghị để xử lý credential xác thực mà công cụ cần (ví dụ: API key) là gì?'
   options:
-  - Store them as environment variables that the MCP server reads at startup, never exposing them in tool definitions or results
-  - Inject them at runtime as part of the MCP server's configuration object passed during the initialize handshake, keeping them separate from individual tool schema definitions
-  - Store them in the MCP server's tool description fields using a structured secrets format that Claude recognizes and automatically redacts from logs and API responses
-  - Declare them in the MCP server manifest file under a dedicated credentials block, which the host application reads and securely forwards to the server at connection time
+  - Lưu chúng trong environment variable mà MCP server đọc khi khởi động, không bao giờ bộc lộ trong tool definition hoặc tool result
+  - Tiêm chúng lúc runtime như một phần của MCP server configuration object được truyền trong initialize handshake, tách biệt với từng tool schema definition
+  - Lưu chúng trong tool description của MCP server bằng structured secrets format mà Claude nhận ra và tự động che khỏi log và API response
+  - Khai báo chúng trong MCP server manifest dưới một credentials block chuyên dụng, mà host application đọc và chuyển an toàn cho server khi kết nối
   correct:
   - A
-  explanation: Credentials should be environment variables or config files read by the MCP server at startup — never passed as tool parameters (Claude would see them) or returned in tool results. MCP servers run with the user's permissions, so the server can access credentials in the environment without exposing them to the LLM.
+  explanation: Credential nên nằm trong environment variable hoặc config file mà MCP server đọc lúc khởi động — không bao giờ truyền chúng dưới dạng tool parameter (Claude sẽ nhìn thấy) hoặc trả lại trong tool result. MCP server chạy với quyền của người dùng, nên server có thể truy cập credential trong environment mà không bộc lộ cho LLM.
 - id: maro-275
-  stem: What does the MCP 'initialize' handshake establish?
+  stem: MCP “initialize” handshake thiết lập điều gì?
   options:
-  - Tool schema discovery and caching between client and server — downloading the full list of available tools, prompts, and resources that the server currently exposes
-  - Session authentication and authorization between client and server — exchanging tokens or API keys to confirm both parties are permitted to establish a connection
-  - Protocol version compatibility and capability negotiation between client and server — determining which features each side supports
-  - Transport configuration and connection parameters between client and server — agreeing on message encoding format, batch sizes, and timeout thresholds for the session
+  - Tool schema discovery và caching giữa client và server — tải danh sách đầy đủ công cụ, prompt và resource mà server hiện bộc lộ
+  - Session authentication và authorization giữa client và server — trao đổi token hoặc API key để xác nhận cả hai bên được phép thiết lập kết nối
+  - Tương thích protocol version và capability negotiation giữa client và server — xác định tính năng mỗi bên hỗ trợ
+  - Transport configuration và connection parameter giữa client và server — thống nhất message encoding format, batch size và ngưỡng timeout cho phiên
   correct:
   - C
-  explanation: 'The MCP initialize handshake (first message exchanged) establishes: protocol version compatibility, client capabilities (sampling support, roots support), and server capabilities (tools support, resources support, prompts support). This negotiation ensures both sides know what features they can use.'
+  explanation: 'MCP initialize handshake (thông điệp đầu tiên được trao đổi) thiết lập: tương thích protocol version, client capability (hỗ trợ sampling, roots) và server capability (hỗ trợ tools, resources, prompts). Việc thương lượng này bảo đảm cả hai bên biết tính năng nào có thể sử dụng.'
 - id: maro-276
-  stem: What is the maximum allowed length for a tool name in the Anthropic API?
+  stem: Độ dài tối đa cho phép của tool name trong Anthropic API là bao nhiêu?
   options:
-  - 64 characters
-  - 32 characters
-  - 128 characters
-  - 256 characters
+  - 64 ký tự
+  - 32 ký tự
+  - 128 ký tự
+  - 256 ký tự
   correct:
   - A
-  explanation: Tool names must be 64 characters or fewer in the Anthropic API. They must also match the pattern ^[a-zA-Z0-9_-]{1,64}$ — only alphanumeric characters, underscores, and hyphens are allowed.
+  explanation: Tên công cụ trong Anthropic API phải có 64 ký tự hoặc ít hơn. Tên cũng phải khớp mẫu ^[a-zA-Z0-9_-]{1,64}$ — chỉ cho phép chữ và số, dấu gạch dưới và dấu gạch ngang.
 - id: maro-277
-  stem: What hook type runs before Claude executes a tool call, and what can it do?
+  stem: Loại hook nào chạy trước khi Claude thực thi tool call, và nó có thể làm gì?
   options:
-  - PostToolUse — it can block the tool call entirely (by exiting with code 2), modify behavior, or allow it to proceed, but only fires after the tool has already executed
-  - Stop — it runs synchronously before each tool call, can inspect the pending operation, and prevents execution by exiting with code 2
-  - PreToolUse — it can block the tool call entirely (by exiting with code 2), modify behavior, or allow it to proceed
-  - Notification — it fires synchronously before each tool call, sends alerts about the pending operation, and halts execution by returning a non-zero exit code
+  - PostToolUse — có thể chặn hoàn toàn tool call (bằng cách thoát với mã 2), sửa đổi hành vi hoặc cho phép tiếp tục, nhưng chỉ kích hoạt sau khi công cụ đã thực thi
+  - Stop — chạy đồng bộ trước mỗi tool call, có thể kiểm tra thao tác đang chờ và ngăn thực thi bằng cách thoát với mã 2
+  - PreToolUse — có thể chặn hoàn toàn tool call (bằng cách thoát với mã 2), sửa đổi hành vi hoặc cho phép tiếp tục
+  - Notification — kích hoạt đồng bộ trước mỗi tool call, gửi cảnh báo về thao tác đang chờ và dừng thực thi bằng cách trả về exit code khác không
   correct:
   - C
-  explanation: PreToolUse hooks run before each tool execution. If the hook exits with code 2, the tool call is blocked and Claude sees a rejection message. Exit code 0 allows the tool to proceed. This enables custom permission checks, audit logging, confirmation prompts, or input validation before tools run.
+  explanation: PreToolUse hook chạy trước mỗi tool execution. Nếu hook thoát với mã 2, tool call bị chặn và Claude nhận được thông báo từ chối. Exit code 0 cho phép công cụ tiếp tục. Điều này hỗ trợ kiểm tra quyền tùy chỉnh, ghi audit, xác nhận hoặc xác thực đầu vào trước khi công cụ chạy.
 - id: maro-278
-  stem: How do you configure an MCP server in Claude Code's settings?
+  stem: Làm thế nào để cấu hình MCP server trong settings của Claude Code?
   options:
-  - In settings.json under the 'tools' key — each entry specifies the server name, endpoint URL, and optional authentication headers
-  - In settings.json under the 'mcpServers' key — each entry specifies the server name, command, args, and optional env variables
-  - In a dedicated mcp.json file placed in the .claude directory — each entry defines the server name, transport type, and connection parameters
-  - In settings.json under the 'extensions' key — each entry specifies the protocol version, transport method, and initialization environment variables
+  - Trong settings.json dưới khóa 'tools' — mỗi mục chỉ định tên server, endpoint URL và tùy chọn authentication header
+  - Trong settings.json dưới khóa 'mcpServers' — mỗi mục chỉ định tên server, command, args và tùy chọn env variables
+  - Trong tệp mcp.json chuyên dụng đặt trong thư mục .claude — mỗi mục định nghĩa tên server, transport type và connection parameter
+  - Trong settings.json dưới khóa 'extensions' — mỗi mục chỉ định protocol version, transport method và initialization environment variable
   correct:
   - B
-  explanation: 'MCP servers are configured in settings.json (user or project level) under ''mcpServers''. Each entry is an object with: ''command'' (executable), ''args'' (array), and optionally ''env'' (environment variables). Example: { ''mcpServers'': { ''my-server'': { ''command'': ''npx'', ''args'': [''-y'', ''my-mcp-server''] } } }'
+  explanation: 'MCP server được cấu hình trong settings.json (cấp người dùng hoặc dự án) dưới khóa mcpServers. Mỗi mục là object có command (executable), args (mảng) và tùy chọn env (environment variable). Ví dụ: { ''mcpServers'': { ''my-server'': { ''command'': ''npx'', ''args'': [''-y'', ''my-mcp-server''] } } }'
 - id: maro-279
-  stem: What is the difference between project-level (.claude/settings.json) and user-level (~/.claude/settings.json) settings in Claude Code?
+  stem: Sự khác biệt giữa settings cấp dự án (.claude/settings.json) và settings cấp người dùng (~/.claude/settings.json) trong Claude Code là gì?
   options:
-  - Project-level settings apply only within the project directory and cannot configure API keys; user-level settings apply globally. Project-level settings take precedence over user-level settings for all conflicting keys
-  - Project-level settings define tool permissions and MCP servers shared with the team; user-level settings define API keys and themes. When keys conflict, both values are merged into a combined list rather than one overriding the other
-  - Project-level settings are loaded at startup and cached for the session; user-level settings are re-read on every command. User-level settings take precedence, but only for keys that are explicitly defined in the user-level file
-  - Project-level settings are checked into version control and shared with the team; user-level settings are personal overrides. User-level settings take precedence over project-level settings for conflicting keys
+  - Settings cấp dự án chỉ áp dụng trong thư mục dự án và không thể cấu hình API key; settings cấp người dùng áp dụng toàn cục. Settings cấp dự án được ưu tiên hơn settings cấp người dùng cho mọi khóa xung đột
+  - Settings cấp dự án định nghĩa tool permission và MCP server dùng chung cho nhóm; settings cấp người dùng định nghĩa API key và theme. Khi khóa xung đột, cả hai giá trị được gộp thành danh sách thay vì một giá trị ghi đè giá trị khác
+  - Settings cấp dự án được tải khi khởi động và lưu cache cho cả phiên; settings cấp người dùng được đọc lại ở mỗi lệnh. Settings cấp người dùng được ưu tiên, nhưng chỉ với khóa được định nghĩa rõ trong tệp cấp người dùng
+  - Settings cấp dự án được đưa vào version control và chia sẻ với nhóm; settings cấp người dùng là override cá nhân. Settings cấp người dùng được ưu tiên hơn settings cấp dự án khi có khóa xung đột
   correct:
   - D
-  explanation: Project-level settings (.claude/settings.json) should be committed to git for team consistency — shared conventions, project-specific tool permissions, and MCP servers. User-level settings (~/.claude/settings.json) are personal and not shared — personal preferences, global API key, personal MCP servers. User settings override project settings for conflicting values.
+  explanation: Settings cấp dự án (.claude/settings.json) nên được commit vào git để thống nhất trong nhóm — quy ước dùng chung, tool permission cụ thể cho dự án và MCP server. Settings cấp người dùng (~/.claude/settings.json) là cá nhân và không chia sẻ — sở thích riêng, API key toàn cục và MCP server cá nhân. Settings cấp người dùng ghi đè settings cấp dự án khi giá trị xung đột.
 - id: maro-280
-  stem: What is the primary slash command in Claude Code that shows token usage, session cost, and plan limits?
+  stem: Slash command chính trong Claude Code hiển thị mức sử dụng token, chi phí phiên và giới hạn gói là gì?
   options:
-  - /spend — shows total dollars spent across all sessions
-  - /billing — opens the Anthropic billing dashboard in your browser
-  - /usage — shows session cost, plan usage limits, and activity stats including per-skill and per-MCP breakdowns
-  - /cost — an alias for the primary command that opens on the cost tab only
+  - ' /spend — hiển thị tổng số tiền đã chi tiêu trên mọi phiên'
+  - /billing — mở bảng điều khiển thanh toán của Anthropic trong trình duyệt
+  - /usage — hiển thị chi phí phiên, giới hạn sử dụng gói và thống kê hoạt động, gồm phân tích theo skill và MCP
+  - /cost — alias của lệnh chính, chỉ mở tab chi phí
   correct:
   - C
-  explanation: /usage is the primary canonical command — it shows session cost, plan usage limits, and a full activity breakdown by skill, subagent, and MCP server. /cost and /stats are aliases for /usage (opening on different tabs), but /usage is the authoritative command name documented in the Claude Code reference.
+  explanation: /usage là lệnh canonical chính — nó hiển thị chi phí phiên, giới hạn sử dụng gói và phân tích toàn bộ hoạt động theo skill, subagent và MCP server. /cost và /stats là alias của /usage (mở các tab khác nhau), nhưng /usage là tên lệnh có thẩm quyền được ghi trong tài liệu tham chiếu Claude Code.
 - id: maro-281
-  stem: What is the PostToolUse hook's primary use case vs. the PreToolUse hook?
+  stem: Trường hợp sử dụng chính của PostToolUse hook so với PreToolUse hook là gì?
   options:
-  - PreToolUse fires once at session start before any tools are initialized; PostToolUse fires at session end after all tool calls complete — both are session-lifecycle hooks, not per-invocation hooks
-  - PostToolUse fires synchronously before Claude receives the tool result and can transform what Claude sees; PreToolUse fires after Claude selects a tool but cannot influence which tool runs
-  - PreToolUse handles only write operations like Edit, Write, and Bash; PostToolUse handles only read operations like Read and Glob — each hook type is scoped to its operation category
-  - PreToolUse validates/blocks tool calls before execution; PostToolUse processes results after execution — e.g., auto-formatting files after edits, logging results, triggering downstream actions based on what the tool returned
+  - PreToolUse kích hoạt một lần khi bắt đầu phiên trước khi công cụ nào được khởi tạo; PostToolUse kích hoạt khi kết thúc phiên sau khi mọi tool call hoàn tất — cả hai đều là session-lifecycle hook, không phải hook theo từng invocation
+  - PostToolUse kích hoạt đồng bộ trước khi Claude nhận tool result và có thể biến đổi nội dung Claude nhìn thấy; PreToolUse kích hoạt sau khi Claude chọn công cụ nhưng không thể ảnh hưởng công cụ nào chạy
+  - PreToolUse chỉ xử lý thao tác ghi như Edit, Write và Bash; PostToolUse chỉ xử lý thao tác đọc như Read và Glob — mỗi loại hook được giới hạn theo nhóm thao tác
+  - PreToolUse xác thực/chặn tool call trước khi thực thi; PostToolUse xử lý kết quả sau khi thực thi — ví dụ tự động định dạng tệp sau khi chỉnh sửa, ghi log kết quả, hoặc kích hoạt hành động tiếp theo dựa trên kết quả công cụ
   correct:
   - D
-  explanation: 'PreToolUse: runs before the tool, can block or allow the call. PostToolUse: runs after the tool completes, receives the result, useful for: auto-formatting files after Write/Edit tool calls, running tests after code changes, logging all tool outputs, or triggering downstream actions based on what happened.'
+  explanation: PreToolUse chạy trước công cụ và có thể chặn hoặc cho phép call. PostToolUse chạy sau khi công cụ hoàn tất, nhận kết quả và hữu ích để tự động định dạng tệp sau tool call Write/Edit, chạy test sau thay đổi mã, ghi log mọi đầu ra công cụ hoặc kích hoạt hành động tiếp theo dựa trên điều đã xảy ra.
 - id: maro-282
-  stem: What does the /init command do in Claude Code?
+  stem: Lệnh /init trong Claude Code làm gì?
   options:
-  - Initialize a new git repository for the project — Claude creates a .gitignore, README.md, and sets up the default branch with an initial commit
-  - Configure the default MCP servers for the project — Claude scans available servers and registers them in .claude/settings.json with recommended permission patterns
-  - Generate an initial CLAUDE.md file for the current project — Claude analyzes the codebase and creates a starter memory file with architecture notes, conventions, and commands
-  - Set up Claude Code IDE extensions and keybindings — Claude installs recommended plugins and creates a starter settings file with default editor preferences
+  - Khởi tạo một kho git mới cho dự án — Claude tạo .gitignore, README.md và thiết lập nhánh mặc định với commit ban đầu
+  - Cấu hình MCP server mặc định cho dự án — Claude quét server khả dụng và đăng ký chúng trong .claude/settings.json với mẫu quyền được khuyến nghị
+  - Tạo tệp CLAUDE.md ban đầu cho dự án hiện tại — Claude phân tích codebase và tạo tệp memory khởi đầu với ghi chú kiến trúc, quy ước và lệnh
+  - Thiết lập IDE extension và keybinding của Claude Code — Claude cài plugin được khuyến nghị và tạo settings file khởi đầu với tùy chọn editor mặc định
   correct:
   - C
-  explanation: '/init analyzes your project (reading key files, understanding the structure) and generates a CLAUDE.md file with: project overview, key files/directories, build/test commands, coding conventions, and other useful context. It''s a quick way to create a baseline CLAUDE.md for new projects.'
+  explanation: '/init phân tích dự án của bạn (đọc các tệp chính, hiểu cấu trúc) và tạo tệp CLAUDE.md với: tổng quan dự án, tệp/thư mục chính, lệnh build/test, quy ước lập trình và ngữ cảnh hữu ích khác. Đây là cách nhanh để tạo CLAUDE.md nền tảng cho dự án mới.'
 - id: maro-283
-  stem: How do you specify that Claude Code should use a specific MCP server only for certain projects (not globally)?
+  stem: Làm thế nào để chỉ định Claude Code dùng một MCP server cụ thể chỉ cho một số dự án (không áp dụng toàn cục)?
   options:
-  - Add the server under a 'projects' key in ~/.claude/settings.json and list the repo paths where it should be active — user settings support scoped per-repository entries
-  - Define it in the project-level .claude/settings.json rather than the user-level ~/.claude/settings.json — project settings are local to that repository
-  - Set the 'scope' field to 'project' inside the MCP server definition in ~/.claude/settings.json — this flag restricts the server to the current working directory only
-  - Use the /mcp command with the --project flag when registering the server — Claude Code stores the association in a per-repository cache file separate from global settings
+  - Thêm server dưới khóa 'projects' trong ~/.claude/settings.json và liệt kê đường dẫn repo nơi server nên hoạt động — user settings hỗ trợ mục theo từng repository
+  - Định nghĩa server trong .claude/settings.json cấp dự án thay vì ~/.claude/settings.json cấp người dùng — project settings chỉ dùng cho repository đó
+  - Đặt trường 'scope' thành 'project' trong MCP server definition trong ~/.claude/settings.json — cờ này giới hạn server chỉ trong working directory hiện tại
+  - Dùng lệnh /mcp với cờ --project khi đăng ký server — Claude Code lưu liên kết trong cache per-repository riêng với global settings
   correct:
   - B
-  explanation: MCP servers in project-level .claude/settings.json are only active for that project. Global MCP servers go in ~/.claude/settings.json. Use project-level for project-specific tools (e.g., a database tool for a specific app) and global for universally useful servers (e.g., a general web search tool).
+  explanation: 'MCP server trong .claude/settings.json cấp dự án chỉ hoạt động cho dự án đó. MCP server toàn cục nằm trong ~/.claude/settings.json. Dùng cấp dự án cho công cụ riêng (ví dụ: database tool cho một ứng dụng cụ thể) và cấp người dùng cho server hữu ích toàn diện (ví dụ: công cụ tìm kiếm web chung).'
 - id: maro-284
-  stem: What is the purpose of a system prompt in Claude API calls?
+  stem: Mục đích của system prompt trong lời gọi Claude API là gì?
   options:
-  - It provides persistent instructions, persona, context, and constraints for the entire conversation — Claude treats it as operator-level guidance that frames how it should interpret and respond to all subsequent messages
-  - It configures inference parameters such as temperature, top-p sampling, and context window size for the session — these settings override API-level defaults and persist across all turns without requiring per-message configuration
-  - It stores persistent memory and summarized conversation history across sessions on Anthropic's infrastructure — the cached content gives Claude continuity across restarts and reduces repeated context in long-running production deployments
-  - It declares the tool schemas and external API signatures Claude is authorized to invoke during the conversation — parsed before the first user turn so Claude can plan which capabilities are available
+  - Cung cấp hướng dẫn bền vững, nhân cách, ngữ cảnh và ràng buộc cho toàn bộ hội thoại — Claude coi đó là hướng dẫn cấp người vận hành định khung cách diễn giải và trả lời mọi thông điệp kế tiếp
+  - Cấu hình tham số suy luận như temperature, top-p sampling và context window size cho phiên — các thiết lập này ghi đè mặc định API và tồn tại qua mọi lượt
+  - Lưu trữ persistent memory và lịch sử hội thoại được tóm tắt trên hạ tầng Anthropic — nội dung cache cung cấp tính liên tục qua lần khởi động lại và giảm ngữ cảnh lặp lại trong triển khai dài
+  - Khai báo tool schema và external API signature mà Claude được ủy quyền gọi trong hội thoại — được phân tích trước lượt người dùng đầu tiên để Claude lập kế hoạch năng lực khả dụng
   correct:
   - A
-  explanation: 'The system prompt establishes the foundational context: Claude''s role, the application context, behavioral guidelines, constraints, and any persistent information. It''s sent with every request and frames how Claude interprets user messages. Unlike user turns, it represents operator-level instructions with higher trust.'
+  explanation: 'System prompt thiết lập ngữ cảnh nền tảng: vai trò của Claude, ngữ cảnh ứng dụng, hướng dẫn hành vi, ràng buộc và mọi thông tin bền vững. Nó được gửi với mọi request và định khung cách Claude diễn giải thông điệp người dùng. Không giống lượt người dùng, nó đại diện cho hướng dẫn cấp người vận hành có mức tin cậy cao hơn.'
 - id: maro-285
-  stem: What is the difference between 'input tokens' and 'output tokens' in the Anthropic API?
+  stem: Sự khác biệt giữa 'input tokens' và 'output tokens' trong Anthropic API là gì?
   options:
-  - Input tokens include only the user's most recent message; output tokens include Claude's response plus any tool-use content returned to the model. Output tokens are cheaper because they require less context processing
-  - Input tokens are the subword units derived from your prompt text; output tokens are the streamed response tokens. Both are billed at the same flat rate per thousand tokens regardless of direction
-  - Input tokens are tokens in your request (system prompt + messages + tools); output tokens are tokens Claude generates in its response. They are priced differently — output tokens typically cost more than input tokens
-  - Input tokens cover the user message only, while output tokens include Claude's response and any system instructions injected mid-conversation. Input tokens cost more because the full prompt is processed by every attention layer
+  - Input token chỉ gồm thông điệp gần nhất của người dùng; output token gồm phản hồi của Claude và mọi tool-use content trả lại cho model. Output token rẻ hơn vì cần ít xử lý ngữ cảnh
+  - Input token là các đơn vị subword suy ra từ văn bản prompt; output token là token phản hồi streaming. Cả hai được tính cùng mức cố định cho mỗi nghìn token bất kể hướng
+  - Input token nằm trong request của bạn (system prompt + messages + tools); output token là token Claude tạo trong phản hồi. Chúng được định giá khác nhau — output token thường đắt hơn input token
+  - Input token bao phủ chỉ thông điệp người dùng, còn output token gồm phản hồi Claude và mọi system instruction được chèn giữa hội thoại. Input token đắt hơn vì toàn bộ prompt được xử lý qua mọi attention layer
   correct:
   - C
-  explanation: 'Input tokens = everything you send (system prompt, conversation history, tools, any documents). Output tokens = what Claude generates. Pricing is separate: as of current pricing, input tokens cost less than output tokens per million. Prompt caching creates a third category: cache read tokens (cheaper than input) and cache write tokens.'
+  explanation: 'Input tokens = mọi thứ bạn gửi (system prompt, lịch sử hội thoại, công cụ, tài liệu). Output tokens = những gì Claude tạo ra. Giá được tính riêng: theo mức giá hiện tại, input token rẻ hơn output token trên mỗi triệu. Prompt caching tạo thêm hai loại: cache read token (rẻ hơn input) và cache write token.'
 - id: maro-286
-  stem: What is the maximum number of cache breakpoints allowed per API request?
+  stem: Số cache breakpoint tối đa được phép trong mỗi API request là bao nhiêu?
   options:
-  - 4 — you can mark up to 4 content blocks with cache_control in a single request
-  - 1 — only a single content block per request can be marked with cache_control, and it must be the final block of the system prompt
-  - 10 — you can mark up to 10 content blocks with cache_control, spread across the system prompt, tools list, and message turns
-  - 8 — you can mark up to 8 cache breakpoints per request, with a maximum of 4 allowed per message role
+  - 4 — bạn có thể đánh dấu tối đa 4 content block bằng cache_control trong một request
+  - 1 — chỉ một content block duy nhất trong request có thể được đánh dấu bằng cache_control và nó phải là block cuối cùng của system prompt
+  - 10 — bạn có thể đánh dấu tối đa 10 content block bằng cache_control, trải đều trên system prompt, tools list và message turn
+  - 8 — bạn có thể đánh dấu tối đa 8 cache breakpoint trong mỗi request, tối đa 4 cho mỗi role message
   correct:
   - A
-  explanation: 'The Anthropic API supports up to 4 cache control breakpoints per request. Place them strategically at boundaries between stable and variable content — typically: after the system prompt, after large reference documents, and optionally after tool definitions. Having more than 4 breakpoints would just be ignored.'
+  explanation: Anthropic API hỗ trợ tối đa 4 cache control breakpoint cho mỗi request. Đặt chúng chiến lược tại ranh giới giữa nội dung ổn định và biến đổi — thường là sau system prompt, sau tài liệu tham chiếu lớn và tùy chọn sau tool definitions. Có hơn 4 breakpoint sẽ bị bỏ qua.
 - id: maro-287
-  stem: When building a multi-turn conversation with tool use, how should tool results be included in the conversation history for subsequent turns?
+  stem: Khi xây dựng hội thoại đa lượt có tool use, kết quả công cụ nên được đưa vào lịch sử hội thoại cho các lượt kế tiếp như thế nào?
   options:
-  - Tool results are submitted as a separate tool_results parameter in the next API request — they are not embedded inside the messages array but processed as a first-class input alongside the conversation history
-  - Tool results must be formatted as assistant-role messages in the messages array — placing them in user messages causes a validation error since tool_result blocks are only valid in the assistant turn
-  - Each tool result must be included in the messages array as a user message containing tool_result content blocks — when you continue the conversation, the full history including all tool calls and results must be resent since the API is stateless
-  - The API automatically retrieves tool results from your registered tool endpoints between turns — you only need to resend the original tool_use block identifier and the platform handles result injection before generation
+  - Kết quả công cụ được gửi bằng tham số tool_results riêng trong API request kế tiếp — không nhúng trong mảng messages mà xử lý như input cấp cao cùng lịch sử hội thoại
+  - Kết quả công cụ phải được định dạng như assistant-role message trong mảng messages — đặt trong user message sẽ gây lỗi xác thực vì tool_result block chỉ hợp lệ trong assistant turn
+  - Mỗi tool result phải nằm trong mảng messages như một user message chứa các khối nội dung tool_result — khi tiếp tục hội thoại, toàn bộ lịch sử gồm tool call và result phải được gửi lại vì API không trạng thái
+  - API tự truy xuất tool result từ tool endpoint đã đăng ký giữa các lượt — bạn chỉ cần gửi lại định danh tool_use block gốc và nền tảng tự chèn kết quả trước khi tạo phản hồi
   correct:
   - C
-  explanation: 'With the stateless API, you must maintain the full message history including all tool call/result pairs. Pattern: send messages → receive tool_use → execute tool → append [assistant message with tool_use] + [user message with tool_result] to history → send full history → receive next response. All state lives in the messages array you maintain.'
+  explanation: 'Với stateless API, bạn phải duy trì toàn bộ lịch sử message gồm mọi cặp tool call/result. Mẫu: gửi messages → nhận tool_use → thực thi tool → nối [assistant message chứa tool_use] + [user message chứa tool_result] vào lịch sử → gửi toàn bộ lịch sử → nhận phản hồi kế tiếp. Toàn bộ state nằm trong mảng messages do bạn duy trì.'
 - id: maro-288
-  stem: What caching strategy is most effective for an application that uses the same large system prompt with thousands of different user queries?
+  stem: Chiến lược caching nào hiệu quả nhất cho ứng dụng dùng cùng một system prompt lớn với hàng nghìn truy vấn người dùng khác nhau?
   options:
-  - Cache the system prompt with cache_control on its last content block — on the first request it's written to cache; all subsequent requests with the same system prompt hit the cache, paying only 10% of normal system prompt token cost
-  - Split the system prompt into several smaller segments and apply cache_control to each — this maximizes granular cache reuse and ensures partial hits even when some portions of the system prompt vary between user requests
-  - Place cache_control on the first content block of the system prompt — the breakpoint marks where caching begins, so earlier placement caches more of the prompt and yields greater token savings across requests
-  - Apply cache_control to the user message rather than the system prompt — system prompt caching is reserved for tool definitions; only user-role content blocks qualify for the prompt caching discount
+  - Cache system prompt bằng cache_control trên content block cuối cùng — ở request đầu tiên nó được ghi vào cache; mọi request sau với cùng system prompt hit cache, chỉ trả 10% chi phí token của system prompt thường lệ
+  - Chia system prompt thành nhiều đoạn nhỏ hơn và áp dụng cache_control cho từng đoạn — điều này tối đa hóa tái sử dụng cache theo cấp độ chi tiết và bảo đảm hit từng phần ngay cả khi một số phần system prompt khác nhau
+  - Đặt cache_control trên content block đầu tiên của system prompt — breakpoint đánh dấu điểm bắt đầu caching nên đặt sớm hơn cache nhiều hơn nội dung prompt và mang lại tiết kiệm token lớn hơn giữa các request
+  - Áp dụng cache_control cho user message thay vì system prompt — caching system prompt dành cho tool definition; chỉ content block role user mới đủ điều kiện giảm giá prompt caching
   correct:
   - A
-  explanation: 'For a stable system prompt + variable user queries: add cache_control to the last block of the system prompt. First request: writes cache (125% cost). All subsequent requests: reads from cache (10% cost). For 1000 daily requests with a 5K-token system prompt, this saves ~89% of system prompt token costs daily.'
+  explanation: 'Với system prompt ổn định + truy vấn người dùng biến đổi: thêm cache_control vào block cuối của system prompt. Request đầu: ghi cache (125% chi phí). Các request sau: đọc từ cache (10% chi phí). Với 1000 request mỗi ngày và system prompt 5K token, cách này tiết kiệm khoảng 89% chi phí token system prompt hàng ngày.'

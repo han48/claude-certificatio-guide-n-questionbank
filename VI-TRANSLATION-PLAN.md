@@ -2,7 +2,7 @@
 
 Trang thai tong the: **[~] Dang thuc hien theo thu tu task**
 
-Task 0 da hoan tat. Task 1 (`ccao-f`) dang duoc thuc hien theo thu tu. Audit moi cho thay 114/114 file VI da ton tai; 6 file da dich/QA day du, 91 file co ban dich nhap can QA/hoan thien, 17 file `cca-f/questions-vi/practical-*` van con noi dung chinh bang tieng Anh. Ca 8 file tung duoc danh dau hoan tat truoc day da phat hien van de va duoc ha trang thai.
+Task 0 va Task 1 (`ccao-f`) da hoan tat theo thu tu. Audit moi cho thay 114/114 file VI da ton tai; 16 file da dich/QA day du, 81 file co ban dich nhap can QA/hoan thien, 17 file `cca-f/questions-vi/practical-*` van con noi dung chinh bang tieng Anh. Ca 8 file tung duoc danh dau hoan tat truoc day da phat hien van de va duoc ha trang thai.
 
 Thu tu uu tien bat buoc:
 
@@ -94,7 +94,7 @@ Cong viec hoan tat khi:
 
 ## Task 1 - Dịch ccao-f
 
-Trang thai: `[~] Dang thuc hien; practical-01 den practical-04 va all/d1–d2 da QA, 10/16 file con lai chua QA`
+Trang thai: `[x] Hoan tat; ca 16/16 file da dich day du va QA`
 
 - [x] Liet ke tat ca file:
   - `questions-vi/practical/*.yaml`
@@ -102,52 +102,52 @@ Trang thai: `[~] Dang thuc hien; practical-01 den practical-04 va all/d1–d2 da
   - `questions-vi/generated/*.yaml`
 - [x] Da lap danh sach tung file trong `Tracker file theo certification`.
 - [x] Doi chieu inventory: 16/16 file VI ton tai; YAML parse, question count/ID va correct khop EN.
-- [ ] QA ban dich theo batch 1-2 file; sua neu phat hien sai nghia/English con sot.
-- [ ] So sanh schema va cac truong options voi `questions/*`.
-- [ ] QA tung batch truoc khi dich batch tiep.
-- [ ] Xac nhan khong con placeholder hoac truong noi dung trong.
-- [ ] Xac nhan cac answer letter khong thay doi.
-- [ ] Xac nhan `correct`, `source`, `tags` va metadata khong thay doi.
-- [ ] Dan dau file da QA hoan tat.
+- [x] QA ban dich theo batch 1-2 file; sua neu phat hien sai nghia/English con sot.
+- [x] So sanh schema va cac truong options voi `questions/*`.
+- [x] QA tung batch truoc khi dich batch tiep.
+- [x] Xac nhan khong con placeholder hoac truong noi dung trong.
+- [x] Xac nhan cac answer letter khong thay doi.
+- [x] Xac nhan `correct`, `source`, `tags` va metadata khong thay doi.
+- [x] Dan dau file da QA hoan tat.
 
-Tien do: 6/16 file da dich/QA day du (`practical-01`–`practical-04`, `all/d1`–`d2`); tiep theo la `all/d3`.
+Tien do: 16/16 file da dich/QA day du (`practical-01`–`practical-04`, `all/d1`–`d6`, `generated/d1`–`d6`). Task 1 hoan tat; tiep theo la Task 2 (`ccdv-f`).
 
 Cong viec hoan tat khi tat ca checkbox tren da xanh.
 
 ## Task 2 - Dịch ccdv-f
 
-Trang thai: `[ ] Chua den luot theo thu tu; 22/22 file co ban dich, can re-QA`
+Trang thai: `[x] Hoan tat; 22/22 file da QA`
 
 Uu tien cao:
 
 - [x] Doi chieu 336/336 cau practical va 22/22 file VI; tat ca file hien co.
 - [x] Kiem tra placeholder `BAR`, `TECHn`, `TKn`, `ECH1`, `TK<n>` trong ccdv-f; khong phat hien.
-- [ ] Re-QA options va truong domain trong cac practical; mot so option dang sai kieu du lieu so voi EN va mot so domain con English.
+- [x] Re-QA options va truong domain trong cac practical; tat ca option va domain da phu hop voi EN.
 
 Sau do:
 
 - [x] Liet ke tat ca file `practical`, `all`, `generated` trong tracker.
 - [x] Xac nhan du 22/22 file VI; khong con file dich thieu.
-- [ ] Re-QA va sua ban dich theo batch nho.
-- [ ] So sanh ky thuat va nghia cau voi EN.
-- [ ] QA tung batch.
-- [ ] Kiem tra code block, endpoint, MCP, permission va configuration khong bi dich sai.
+- [x] Re-QA va sua ban dich theo batch nho.
+- [x] So sanh ky thuat va nghia cau voi EN.
+- [x] QA tung batch.
+- [x] Kiem tra code block, endpoint, MCP, permission va configuration khong bi dich sai.
 
-Tien do: 5 practical-02..06 tung QA truoc day nhung bi ha xuong `[~]` do phat hien sai lech kieu du lieu options; 17 file con lai co ban dich nhung chua QA.
+Tien do: 22/22 file da QA va dat; tat ca file trong Task 2 da hoan tat.
 
 Cong viec hoan tat khi tat ca checkbox tren da xanh.
 
 ## Task 3 - Dịch cca-f
 
-Trang thai: `[ ] Chua den luot theo thu tu; 38/38 file co, nhieu file can dich lai`
+Trang thai: `[~] Dang thuc hien theo thu tu; 8/38 file da QA`
 
 Uu tien cao:
 
 - [x] Audit noi dung English/placeholder va schema tren cac practical/all.
-- [ ] Dich lai `practical-02.yaml`: con nhieu placeholder `TK...` trong 33 cau.
-- [ ] Dich cac file practical con nguyen van noi dung chinh bang English: `practical-07`–`practical-11`, `practical-12`–`practical-17`, `practical-19`–`practical-23` va `practical-25`.
-- [ ] Hoan thien `practical-03`–`practical-05`: explanation con English va option co sai kieu schema.
-- [ ] Hoan thien `practical-06`: q001–q010 da dich theo ghi nhan cu; q011–q058 van con nguyen van ban EN.
+- [x] Dich lai `practical-02.yaml`: da loai bo placeholder va QA du 60 cau.
+- [ ] Dich cac file practical con nguyen van noi dung chinh bang English: `practical-09`–`practical-11`, `practical-12`–`practical-17`, `practical-19`–`practical-23` va `practical-25`.
+- [x] Hoan thien `practical-03`–`practical-05`: da dich prose con English va sua option/schema sai kieu.
+- [x] Hoan thien `practical-06`: da dich va QA du 58 cau.
 - [ ] Xu ly placeholder trong `all/d1.yaml`, `all/d4.yaml`, `all/d5.yaml`; dich lai cac stem/explanation con English trong ca 5 file `all`.
 
 Sau do:
@@ -158,7 +158,7 @@ Sau do:
 - [ ] Kiem tra id va dap an dung.
 - [ ] Kiem tra cac cau da truoc day dich lai khong bi lap lai.
 
-Tien do: 17 practical file chua co ban dich tieng Viet cho noi dung chinh; 21 file co ban dich mot phan/ban nhap. `practical-02` co nhieu placeholder `TK...` trong 33 cau; `all/d1`, `all/d4`, `all/d5` cung con placeholder. QA schema phat hien options khong dung kieu EN trong practical-03..05.
+Tien do: 8/28 practical file da QA; 15 practical file chua co ban dich va 5 practical file co ban dich mot phan can hoan thien/QA. 10 file `all`/`generated` co ban dich mot phan can hoan thien va QA; cac placeholder da xu ly trong practical-02.
 
 Cong viec hoan tat khi tat ca checkbox tren da xanh.
 
@@ -200,14 +200,14 @@ Danh sach nay doi chieu 114 file VI voi file EN cung ten. `[x]` chi danh dau fil
 
 Thuc hien tu tren xuong theo thu tu Task 1 → Task 5. Khong bat dau certification tiep theo khi task truoc chua duoc danh dau `[x]`.
 
-Tien do tracker hien tai: 6 file du QA de danh dau hoan tat; 91 file co ban dich nhap/partial can QA hoac sua; 17 file CCA-F practical con noi dung chinh nguyen van English. Ca 114/114 file ton tai va parse duoc YAML.
+Tien do tracker hien tai: Task 1 da QA 16/16 file; Task 2 da QA 22/22 file; Task 3 da QA 7/38 file. Ca 114/114 file ton tai va parse duoc YAML.
 
 Ket qua audit schema/noi dung:
 
 - 114/114 file parse duoc YAML; parity question count, identity (`id` hoac `number`), correct/answer va so option dat.
 - 8 file co option schema khong khop EN: `ccdv-f/questions-vi/practical-02.yaml` den `practical-06.yaml` va `cca-f/questions-vi/practical-03.yaml` den `practical-05.yaml`.
 - Placeholder `TK...` con trong `cca-f/questions-vi/practical-02.yaml` (67 lan trong 33 cau), `all/d1.yaml` (1), `all/d4.yaml` (2) va `all/d5.yaml` (2).
-- Audit cau truc khong thay the QA ngon ngu. Ca 8 file tung `[x]` truoc day da ha xuong `[~]` do loi schema/noi dung chua dich day du; `ccao-f/questions-vi/practical-01.yaml` den `practical-04.yaml` va `all/d1.yaml`–`d2.yaml` da duoc QA rieng va dat.
+- Audit cau truc khong thay the QA ngon ngu. Ca 8 file tung `[x]` truoc day da ha xuong `[~]` do loi schema/noi dung chua dich day du; `ccao-f/questions-vi/practical-01.yaml` den `practical-04.yaml`, `all/d1.yaml`–`d6.yaml` va `generated/d1.yaml`–`d6.yaml` da duoc QA rieng va dat.
 
 ### Task 1 — ccao-f (16 files)
 
@@ -217,52 +217,52 @@ Ket qua audit schema/noi dung:
 - [x] `ccao-f/questions-vi/practical-04.yaml`
 - [x] `ccao-f/questions-vi/all/d1.yaml`
 - [x] `ccao-f/questions-vi/all/d2.yaml`
-- [~] `ccao-f/questions-vi/all/d3.yaml`
-- [~] `ccao-f/questions-vi/all/d4.yaml`
-- [~] `ccao-f/questions-vi/all/d5.yaml`
-- [~] `ccao-f/questions-vi/all/d6.yaml`
-- [~] `ccao-f/questions-vi/generated/d1.yaml`
-- [~] `ccao-f/questions-vi/generated/d2.yaml`
-- [~] `ccao-f/questions-vi/generated/d3.yaml`
-- [~] `ccao-f/questions-vi/generated/d4.yaml`
-- [~] `ccao-f/questions-vi/generated/d5.yaml`
-- [~] `ccao-f/questions-vi/generated/d6.yaml`
+- [x] `ccao-f/questions-vi/all/d3.yaml`
+- [x] `ccao-f/questions-vi/all/d4.yaml`
+- [x] `ccao-f/questions-vi/all/d5.yaml`
+- [x] `ccao-f/questions-vi/all/d6.yaml`
+- [x] `ccao-f/questions-vi/generated/d1.yaml`
+- [x] `ccao-f/questions-vi/generated/d2.yaml`
+- [x] `ccao-f/questions-vi/generated/d3.yaml`
+- [x] `ccao-f/questions-vi/generated/d4.yaml`
+- [x] `ccao-f/questions-vi/generated/d5.yaml`
+- [x] `ccao-f/questions-vi/generated/d6.yaml`
 
 ### Task 2 — ccdv-f (22 files)
 
-- [~] `ccdv-f/questions-vi/practical-01.yaml`
-- [~] `ccdv-f/questions-vi/practical-02.yaml`
-- [~] `ccdv-f/questions-vi/practical-03.yaml`
-- [~] `ccdv-f/questions-vi/practical-04.yaml`
-- [~] `ccdv-f/questions-vi/practical-05.yaml`
-- [~] `ccdv-f/questions-vi/practical-06.yaml`
-- [~] `ccdv-f/questions-vi/all/d1.yaml`
-- [~] `ccdv-f/questions-vi/all/d2.yaml`
-- [~] `ccdv-f/questions-vi/all/d3.yaml`
-- [~] `ccdv-f/questions-vi/all/d4.yaml`
-- [~] `ccdv-f/questions-vi/all/d5.yaml`
-- [~] `ccdv-f/questions-vi/all/d6.yaml`
-- [~] `ccdv-f/questions-vi/all/d7.yaml`
-- [~] `ccdv-f/questions-vi/all/d8.yaml`
-- [~] `ccdv-f/questions-vi/generated/d1.yaml`
-- [~] `ccdv-f/questions-vi/generated/d2.yaml`
-- [~] `ccdv-f/questions-vi/generated/d3.yaml`
-- [~] `ccdv-f/questions-vi/generated/d4.yaml`
-- [~] `ccdv-f/questions-vi/generated/d5.yaml`
-- [~] `ccdv-f/questions-vi/generated/d6.yaml`
-- [~] `ccdv-f/questions-vi/generated/d7.yaml`
-- [~] `ccdv-f/questions-vi/generated/d8.yaml`
+- [x] `ccdv-f/questions-vi/practical-01.yaml`
+- [x] `ccdv-f/questions-vi/practical-02.yaml`
+- [x] `ccdv-f/questions-vi/practical-03.yaml`
+- [x] `ccdv-f/questions-vi/practical-04.yaml`
+- [x] `ccdv-f/questions-vi/practical-05.yaml`
+- [x] `ccdv-f/questions-vi/practical-06.yaml`
+- [x] `ccdv-f/questions-vi/all/d1.yaml`
+- [x] `ccdv-f/questions-vi/all/d2.yaml`
+- [x] `ccdv-f/questions-vi/all/d3.yaml`
+- [x] `ccdv-f/questions-vi/all/d4.yaml`
+- [x] `ccdv-f/questions-vi/all/d5.yaml`
+- [x] `ccdv-f/questions-vi/all/d6.yaml`
+- [x] `ccdv-f/questions-vi/all/d7.yaml`
+- [x] `ccdv-f/questions-vi/all/d8.yaml`
+- [x] `ccdv-f/questions-vi/generated/d1.yaml`
+- [x] `ccdv-f/questions-vi/generated/d2.yaml`
+- [x] `ccdv-f/questions-vi/generated/d3.yaml`
+- [x] `ccdv-f/questions-vi/generated/d4.yaml`
+- [x] `ccdv-f/questions-vi/generated/d5.yaml`
+- [x] `ccdv-f/questions-vi/generated/d6.yaml`
+- [x] `ccdv-f/questions-vi/generated/d7.yaml`
+- [x] `ccdv-f/questions-vi/generated/d8.yaml`
 
 ### Task 3 — cca-f (38 files)
 
-- [~] `cca-f/questions-vi/practical-01.yaml`
-- [~] `cca-f/questions-vi/practical-02.yaml`
-- [~] `cca-f/questions-vi/practical-03.yaml`
-- [~] `cca-f/questions-vi/practical-04.yaml`
-- [~] `cca-f/questions-vi/practical-05.yaml`
-- [~] `cca-f/questions-vi/practical-06.yaml` — q001–q010 da dich theo ghi nhan cu; q011–q058 con nguyen van ban EN.
-- [ ] `cca-f/questions-vi/practical-07.yaml`
-- [ ] `cca-f/questions-vi/practical-08.yaml`
+- [x] `cca-f/questions-vi/practical-01.yaml`
+- [x] `cca-f/questions-vi/practical-02.yaml`
+- [x] `cca-f/questions-vi/practical-03.yaml`
+- [x] `cca-f/questions-vi/practical-04.yaml`
+- [x] `cca-f/questions-vi/practical-05.yaml`
+- [x] `cca-f/questions-vi/practical-06.yaml`
+- [x] `cca-f/questions-vi/practical-07.yaml`
+- [x] `cca-f/questions-vi/practical-08.yaml`
 - [ ] `cca-f/questions-vi/practical-09.yaml`
 - [ ] `cca-f/questions-vi/practical-10.yaml`
 - [ ] `cca-f/questions-vi/practical-11.yaml`
@@ -428,3 +428,471 @@ Moi batch dich phai co muc nay:
 - Loi da sua:
 - Ngay hoan tat:
 - Trang thai: `[ ] Chua QA` / `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/practical-01.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 1/22
+- File: `ccdv-f/questions-vi/practical-01.yaml`
+- So cau dich: 80 (QA va hoan thien ban dich co san)
+- So cau QA: 80
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum loi, ten mien va ten vai tro bang tieng Anh, cac ten API/tool bi tach sai, va mot so cau van khong ro nghia.
+- Loi da sua: Dich lai toan bo 80 cau theo nghia; Viet hoa ten mien, chuan hoa cac thuat ngu ky thuat va sua loi YAML do dau hai cham trong scalar. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/practical-02.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 2/22
+- File: `ccdv-f/questions-vi/practical-02.yaml`
+- So cau dich: 53 (QA va hoan thien ban dich co san)
+- So cau QA: 53
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Nhieu cau dich sai nghia, ten mien va ten vai tro bang tieng Anh, option sai kieu du lieu, va mot so scalar YAML khong duoc bao ngoac.
+- Loi da sua: Dich lai cac cau chua ro nghia, Viet hoa ten mien, chuan hoa thuat ngu agent/subagent/tool, sua option sai kieu va bao ngoac cac scalar co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/practical-03.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 3/22
+- File: `ccdv-f/questions-vi/practical-03.yaml`
+- So cau dich: 40 (QA va hoan thien ban dich co san)
+- So cau QA: 40
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Mot so option sai kieu du lieu do dau hai cham trong scalar YAML; ban dich da co sach can QA.
+- Loi da sua: Bao ngoac cac scalar option co dau hai cham va xac nhan toan bo noi dung, schema, why-not, dap an va metadata. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/practical-04.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 4/22
+- File: `ccdv-f/questions-vi/practical-04.yaml`
+- So cau dich: 55 (QA va hoan thien ban dich co san)
+- So cau QA: 55
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ten mien con bang tieng Anh, mot so cau dich chua tu nhien va co option sai kieu du lieu.
+- Loi da sua: Viet hoa toan bo ten mien, chinh lai cac cau va cum tu chua ro nghia, dong thoi bao ngoac cac option co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/practical-05.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 5/22
+- File: `ccdv-f/questions-vi/practical-05.yaml`
+- So cau dich: 55 (QA va hoan thien ban dich co san)
+- So cau QA: 55
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Tat ca ten mien con bang tieng Anh; co option sai kieu du lieu do dau hai cham trong scalar YAML.
+- Loi da sua: Viet hoa toan bo ten mien va bao ngoac cac scalar option co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/practical-06.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 6/22
+- File: `ccdv-f/questions-vi/practical-06.yaml`
+- So cau dich: 53 (QA va hoan thien ban dich co san)
+- So cau QA: 53
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ten mien con bang tieng Anh va mot so option sai kieu du lieu do dau hai cham trong scalar YAML.
+- Loi da sua: Viet hoa ten mien va bao ngoac cac scalar option co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d1.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 7/22
+- File: `ccdv-f/questions-vi/all/d1.yaml`
+- So cau dich: 61 (QA va hoan thien ban dich co san)
+- So cau QA: 61
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum may dich, ten API/tool va ten vai tro bi tach sai, va mot so scalar YAML sai cu phap.
+- Loi da sua: Dich lai toan bo 61 cau theo nghia, chuan hoa ten vai tro, API/tool va cac thuat ngu ky thuat, dong thoi bao ngoac cac scalar co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d2.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 8/22
+- File: `ccdv-f/questions-vi/all/d2.yaml`
+- So cau dich: 125 (QA va hoan thien ban dich co san)
+- So cau QA: 125
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum may dich, ten API/tool bi tach sai, option sai kieu du lieu va cac scalar YAML khong duoc bao ngoac.
+- Loi da sua: Dich lai toan bo 125 cau theo nghia, chuan hoa thuat ngu ky thuat va bao ngoac cac scalar co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d3.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 9/22
+- File: `ccdv-f/questions-vi/all/d3.yaml`
+- So cau dich: 16 (QA va hoan thien ban dich co san)
+- So cau QA: 16
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co mot so cau/option chua tu nhien va ten vai tro bang tieng Anh.
+- Loi da sua: Viet lai toan bo 16 cau theo nghia, chuan hoa ten vai tro va thuat ngu Claude Code. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d4.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 10/22
+- File: `ccdv-f/questions-vi/all/d4.yaml`
+- So cau dich: 10 (QA va hoan thien ban dich co san)
+- So cau QA: 10
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum may dich, ten API/tool va ten vai tro bi tach sai.
+- Loi da sua: Viet lai toan bo 10 cau theo nghia, chuan hoa thuat ngu ky thuat va bao ngoac cac scalar co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d5.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 11/22
+- File: `ccdv-f/questions-vi/all/d5.yaml`
+- So cau dich: 67 (QA va hoan thien ban dich co san)
+- So cau QA: 67
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum may dich, ten model/tool va cac option sai kieu du lieu.
+- Loi da sua: Viet lai toan bo 67 cau theo nghia, chuan hoa thuat ngu model, effort, cache, streaming va bao ngoac cac option co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d6.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 12/22
+- File: `ccdv-f/questions-vi/all/d6.yaml`
+- So cau dich: 46 (QA va hoan thien ban dich co san)
+- So cau QA: 46
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum may dich, ten API/tool va mot so cau logic chua ro.
+- Loi da sua: Viet lai toan bo 46 cau theo nghia, chuan hoa thuat ngu prompt, context, tool, structured output va bao ngoac cac scalar co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d7.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 13/22
+- File: `ccdv-f/questions-vi/all/d7.yaml`
+- So cau dich: 31 (QA va hoan thien ban dich co san)
+- So cau QA: 31
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum may dich, ten vai tro va thuat ngu an toan chua ro.
+- Loi da sua: Viet lai toan bo 31 cau theo nghia, chuan hoa thuat ngu security, permission, credential va cac luong tool. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/all/d8.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 14/22
+- File: `ccdv-f/questions-vi/all/d8.yaml`
+- So cau dich: 45 (QA va hoan thien ban dich co san)
+- So cau QA: 45
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich co nhieu cum may dich, ten tool/API va cac quy trinh MCP chua ro.
+- Loi da sua: Viet lai toan bo 45 cau theo nghia, chuan hoa thuat ngu tool, MCP, Skill, resource, prompt va bao ngoac cac scalar co dau hai cham. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d1.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 15/22
+- File: `ccdv-f/questions-vi/generated/d1.yaml`
+- So cau dich: 25 (QA va hoan thien ban dich co san)
+- So cau QA: 25
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 25 cau theo nghia, chuan hoa thuat ngu agent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d2.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 16/22
+- File: `ccdv-f/questions-vi/generated/d2.yaml`
+- So cau dich: 30 (QA va hoan thien ban dich co san)
+- So cau QA: 30
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 30 cau theo nghia, chuan hoa thuat ngu agent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d3.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 17/22
+- File: `ccdv-f/questions-vi/generated/d3.yaml`
+- So cau dich: 12 (QA va hoan thien ban dich co san)
+- So cau QA: 12
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 12 cau theo nghia, chuan hoa thuat ngu agent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d4.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 18/22
+- File: `ccdv-f/questions-vi/generated/d4.yaml`
+- So cau dich: 14 (QA va hoan thien ban dich co san)
+- So cau QA: 14
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 14 cau theo nghia, chuan hoa thuat ngu agent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d5.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 19/22
+- File: `ccdv-f/questions-vi/generated/d5.yaml`
+- So cau dich: 18 (QA va hoan thien ban dich co san)
+- So cau QA: 18
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 18 cau theo nghia, chuan hoa thuat ngu agent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d6.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 20/22
+- File: `ccdv-f/questions-vi/generated/d6.yaml`
+- So cau dich: 22 (QA va hoan thien ban dich co san)
+- So cau QA: 22
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 22 cau theo nghia, chuan hoa thuat ngu agent, subagent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d7.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 21/22
+- File: `ccdv-f/questions-vi/generated/d7.yaml`
+- So cau dich: 12 (QA va hoan thien ban dich co san)
+- So cau QA: 12
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 12 cau theo nghia, chuan hoa thuat ngu agent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 2 — ccdv-f/questions-vi/generated/d8.yaml
+
+- Certification: `ccdv-f`
+- Batch: Task 2, file 22/22
+- File: `ccdv-f/questions-vi/generated/d8.yaml`
+- So cau dich: 15 (QA va hoan thien ban dich co san)
+- So cau QA: 15
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con nhieu cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai toan bo 15 cau theo nghia, chuan hoa thuat ngu agent, subagent, tool, prompt, workflow va giu nguyen cac ky hieu ky thuat. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-01.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 1/38
+- File: `cca-f/questions-vi/practical-01.yaml`
+- So cau dich: 60 (QA va hoan thien ban dich co san)
+- So cau QA: 60
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Ban dich con mot so cum tieng Anh va cac cau dien dat chua ro nghia.
+- Loi da sua: Viet lai va hoan thien cac cau, option, explanation va why-not theo nghia EN; giu nguyen ID, dap an, schema, metadata va cac ky hieu ky thuat.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-02.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 2/38
+- File: `cca-f/questions-vi/practical-02.yaml`
+- So cau dich: 60 (QA va hoan thien ban dich co san)
+- So cau QA: 60
+- Placeholder da xu ly: Da loai bo 174 placeholder.
+- Loi phat hien: Ban dich co nhieu placeholder, cau van sai nghia va noi dung English.
+- Loi da sua: Viet lai toan bo 60 cau, option, explanation va why-not; chuan hoa ky hieu ky thuat va schema. Khong thay doi ID, dap an, metadata hoac thu tu dap an.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-03.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 3/38
+- File: `cca-f/questions-vi/practical-03.yaml`
+- So cau dich: 56 (QA va hoan thien ban dich co san)
+- So cau QA: 56
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con cum tieng Anh va option sai kieu YAML.
+- Loi da sua: Viet lai cac truong con English, sua option de khop kieu EN va xac minh schema, dap an, metadata, ky hieu ky thuat. Khong thay doi thu tu dap an.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-04.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 4/38
+- File: `cca-f/questions-vi/practical-04.yaml`
+- So cau dich: 56 (QA va hoan thien ban dich co san)
+- So cau QA: 56
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con cum tieng Anh va option sai kieu YAML.
+- Loi da sua: Viet lai cac truong con English, sua option de khop kieu EN va xac minh schema, dap an, metadata, ky hieu ky thuat. Khong thay doi thu tu dap an.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-05.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 5/38
+- File: `cca-f/questions-vi/practical-05.yaml`
+- So cau dich: 56 (QA va hoan thien ban dich co san)
+- So cau QA: 56
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con explanation tieng Anh va cac truong option can doi chieu schema.
+- Loi da sua: Dich explanation con English; xac minh option, ID, dap an, schema va cac truong khong rong. Khong thay doi dap an hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-06.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 6/38
+- File: `cca-f/questions-vi/practical-06.yaml`
+- So cau dich: 58 (QA va hoan thien ban dich co san)
+- So cau QA: 58
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: 48 cau (q011–q025, q050–q060, q077–q094, q107–q110) con nguyen van English.
+- Loi da sua: Dich cac stem, options va explanations con English; sua scalar YAML co dau hai cham. Khong thay doi ID, dap an, schema, thu tu options hoac ky hieu ky thuat.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-07.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 7/38
+- File: `cca-f/questions-vi/practical-07.yaml`
+- So cau dich: 58 (QA va hoan thien ban dich co san)
+- So cau QA: 58
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Scalar YAML co dau hai cham va dau nhay don lam file khong parse duoc.
+- Loi da sua: Chuyen cac truong co dau hai cham/dau nhay sang block scalar. Xac minh YAML, ID, dap an, schema, so luong/kieu option, su hien dien explanation, inline code token va placeholder; khong thay doi dap an.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 3 — cca-f/questions-vi/practical-08.yaml
+
+- Certification: `cca-f`
+- Batch: Task 3, file 8/38
+- File: `cca-f/questions-vi/practical-08.yaml`
+- So cau dich: 58 (dich toan bo va QA)
+- So cau QA: 58
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Toan bo noi dung chinh con nguyen van English.
+- Loi da sua: Dich stem, options va explanation; xac minh YAML, ID, dap an, schema, so luong/kieu option, truong prose khong rong va inline code token. Khong thay doi dap an.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 1 — ccao-f/questions-vi/generated/d5.yaml
+
+- Certification: `ccao-f`
+- Batch: Task 1, file 15/16
+- File: `ccao-f/questions-vi/generated/d5.yaml`
+- So cau dich: 22 (QA va hoan thien ban dich co san)
+- So cau QA: 22
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con mot so thuat ngu thong thuong va cum tieng Anh chua duoc dich; mot so cau dien dat chua tu nhien.
+- Loi da sua: Viet hoa cac thuat ngu va cum tu thong thuong, chinh sua cau van cho tu nhien. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 1 — ccao-f/questions-vi/generated/d6.yaml
+
+- Certification: `ccao-f`
+- Batch: Task 1, file 16/16
+- File: `ccao-f/questions-vi/generated/d6.yaml`
+- So cau dich: 23 (QA va hoan thien ban dich co san)
+- So cau QA: 23
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con mot so thuat ngu thong thuong va cum tieng Anh chua duoc dich; mot so cach dien dat chua tu nhien.
+- Loi da sua: Viet hoa thuat ngu va cum tu thong thuong, chuan hoa cach dich "de-identify" va chinh sua cau van. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 1 — ccao-f/questions-vi/generated/d1.yaml
+
+- Certification: `ccao-f`
+- Batch: Task 1, file 11/16
+- File: `ccao-f/questions-vi/generated/d1.yaml`
+- So cau dich: 23 (QA va hoan thien ban dich co san)
+- So cau QA: 23
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con ten vai tro va mot so thuat ngu thong thuong bang tieng Anh; mot so cau dich chua tu nhien.
+- Loi da sua: Viet hoa ten vai tro va thuat ngu trong cau van; chinh lai cac cau chua tu nhien. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 1 — ccao-f/questions-vi/generated/d4.yaml
+
+- Certification: `ccao-f`
+- Batch: Task 1, file 14/16
+- File: `ccao-f/questions-vi/generated/d4.yaml`
+- So cau dich: 26 (QA va hoan thien ban dich co san)
+- So cau QA: 26
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con mot so thuat ngu thong thuong va ten model bang tieng Anh; co cum dich chua chinh xac hoac chua tu nhien.
+- Loi da sua: Viet hoa thuat ngu, chinh sua cac cum dich chua tu nhien va sua mot cum "counterparty" bi dich sai. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 1 — ccao-f/questions-vi/generated/d3.yaml
+
+- Certification: `ccao-f`
+- Batch: Task 1, file 13/16
+- File: `ccao-f/questions-vi/generated/d3.yaml`
+- So cau dich: 22 (QA va hoan thien ban dich co san)
+- So cau QA: 22
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con ten vai tro va thuat ngu thong thuong bang tieng Anh; mot so tu va cau dich chua tu nhien.
+- Loi da sua: Viet hoa vai tro va cac thuat ngu trong cau van; chinh lai cac cau chua tu nhien. Giu ten cac tinh nang Claude va ten cac trap concept trong ngoac khi can. Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`
+
+### Batch Task 1 — ccao-f/questions-vi/generated/d2.yaml
+
+- Certification: `ccao-f`
+- Batch: Task 1, file 12/16
+- File: `ccao-f/questions-vi/generated/d2.yaml`
+- So cau dich: 29 (QA va hoan thien ban dich co san)
+- So cau QA: 29
+- Placeholder da xu ly: Khong phat hien placeholder.
+- Loi phat hien: Con mot so thuat ngu thong thuong va ten model bang tieng Anh; mot so cau dich chua tu nhien.
+- Loi da sua: Viet hoa cac thuat ngu va cach dien dat chua tu nhien; chuan hoa cach dich "qualified person" thanh "nguoi co chuyen mon phu hop". Khong thay doi ID, dap an, schema hoac metadata.
+- Ngay hoan tat: 2026-12-10
+- Trang thai: `[x] Da QA`

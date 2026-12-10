@@ -83,9 +83,9 @@ questions:
     Claude Code — cơ chế cấu hình cho yêu cầu của nhóm. Nhóm có ba yêu cầu về hành vi của Claude Code trong dự án: 1. Claude tuyệt đối không được sửa tệp trong thư mục db/migrations/; 2. Claude nên ưu tiên mô-đun logging tùy chỉnh thay cho console.log; 3. Sau mỗi lần chỉnh sửa, mọi tệp TypeScript phải được tự động định dạng bằng Prettier. Hiện cả ba yêu cầu đều được ghi trong CLAUDE.md của dự án. Trong một phiên tái cấu trúc phức tạp, nhà phát triển phát hiện Claude đã sửa tệp migration, vi phạm yêu cầu thứ nhất. Nên phân bổ lại các yêu cầu này vào những cơ chế cấu hình nào của Claude Code?
   options:
   - Viết lại cả ba yêu cầu trong CLAUDE.md bằng chỉ dẫn mạnh hơn, đồng thời thêm ví dụ few-shot cho thấy Claude từ chối sửa tệp migration và chạy Prettier sau khi chỉnh sửa.
-  - Cấu hình hooks cho cả ba: script PreToolUse hook chặn lệnh Edit nhắm đến db/migrations/, một script PreToolUse hook bổ sung ngữ cảnh về quy ước logging trước khi sửa, và PostToolUse hook chạy Prettier sau khi sửa TypeScript.
+  - 'Cấu hình hooks cho cả ba: script PreToolUse hook chặn lệnh Edit nhắm đến db/migrations/, một script PreToolUse hook bổ sung ngữ cảnh về quy ước logging trước khi sửa, và PostToolUse hook chạy Prettier sau khi sửa TypeScript.'
   - Thêm Edit:!/db/migrations/** vào permissions.deny trong cài đặt dự án, giữ ưu tiên logging trong CLAUDE.md và thêm PostToolUse hook cho công cụ Edit để chạy Prettier trên các tệp TypeScript đã đổi.
-  - Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng quy tắc theo đường dẫn: một quy tắc nhắm đến db/migrations/** để cấm sửa các tệp đó, các quy tắc khác nhắm đến **/*.ts cho quy ước logging và định dạng.
+  - 'Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng quy tắc theo đường dẫn: một quy tắc nhắm đến db/migrations/** để cấm sửa các tệp đó, các quy tắc khác nhắm đến **/*.ts cho quy ước logging và định dạng.'
   correct:
   - C
   explanation: ''
@@ -129,7 +129,7 @@ questions:
   - Viết đặc tả cho các yêu cầu đã biết, đánh dấu “TBD” ở những phần chưa rõ, rồi để Claude đề xuất giải pháp cho từng mục TBD trong lúc triển khai.
   - Dùng plan mode để phân tích cách triển khai endpoint /products hiện tại, sau đó cung cấp yêu cầu caching khi Claude giải thích cấu trúc mã hiện có.
   - Yêu cầu Claude phỏng vấn bạn về yêu cầu caching trước khi triển khai, làm rõ các vấn đề như chiến lược invalidation, các tầng cache, bảo đảm nhất quán và chế độ lỗi.
-  - Bắt đầu bằng yêu cầu tối thiểu: “Thêm Redis caching cho /products với TTL 5 phút.” Bổ sung tính năng và sửa lỗi bằng các prompt tiếp theo khi vấn đề xuất hiện trong quá trình kiểm thử.
+  - 'Bắt đầu bằng yêu cầu tối thiểu: “Thêm Redis caching cho /products với TTL 5 phút.” Bổ sung tính năng và sửa lỗi bằng các prompt tiếp theo khi vấn đề xuất hiện trong quá trình kiểm thử.'
   correct:
   - C
   explanation: ''
@@ -192,7 +192,7 @@ questions:
   stem: >-
     Mẫu agentic — giới hạn lượt của agent loop và tranh chấp thanh toán. Log production cho thấy khi xử lý tranh chấp thanh toán phức tạp cần hơn 6 lần gọi tool, agent đôi khi chạm giới hạn max_turns sau khi thu thập dữ liệu nhưng trước khi giải quyết xong hoặc chuyển cấp. Mục tiêu của nhóm là bảo đảm mọi tương tác với khách hàng kết thúc bằng việc giải quyết hoàn tất hoặc bàn giao cho người thật, bất kể agent loop dừng theo cách nào. Cách tiếp cận nào bảo đảm được điều này?
   options:
-  - Triển khai PreToolUse hook đếm số lần gọi tool và kết thúc loop bằng cách tự động chuyển cấp khi agent đạt 80% giới hạn max_turns.
+  - Triển khai hook pre-tool-use đếm số lần gọi tool và kết thúc loop bằng cách tự động chuyển cấp khi agent đạt 80% giới hạn max_turns.
   - Thêm chỉ dẫn trong system prompt yêu cầu agent gọi escalate_to_human kèm tóm tắt phát hiện mỗi khi xác định không thể giải quyết xong trong số lượt còn lại.
   - Chia quy trình thành hai lần gọi agent tuần tự — agent thứ nhất thu thập thông tin qua get_customer và lookup_order, sau đó agent thứ hai nhận dữ liệu và xử lý process_refund hoặc escalate_to_human; mỗi agent có ngân sách lượt riêng.
   - Thêm mã ở tầng điều phối để kiểm tra kết quả agent sau mỗi lần loop kết thúc — nếu loop dừng mà chưa giải quyết xong hoặc chuyển cấp, hãy gọi escalate_to_human bằng chương trình với ngữ cảnh hội thoại và kết quả tool đã tích lũy.
@@ -204,8 +204,8 @@ questions:
     Mẫu agentic — xử lý và khôi phục sau lỗi tool. Tài liệu tool use của Anthropic nêu: “Viết thông báo lỗi có tính hướng dẫn. Thay vì lỗi chung chung như ‘failed’, hãy cho biết vấn đề gì xảy ra và Claude nên thử bước nào tiếp theo.” Agent xử lý tranh chấp thanh toán dùng lookup_order; tool này bắt mọi exception và trả tool_result với is_error: true cùng thông báo “Tool execution failed”. Theo dõi cho thấy hai kiểu lỗi: agent thử lại lời gọi y hệt cho đến khi chạm giới hạn lượt, hoặc lập tức gọi escalate_to_human mà không thử tool thay thế. Thay đổi nào tuân theo khuyến nghị trong tài liệu và cung cấp cho Claude thông tin cần thiết để chọn hành động khôi phục phù hợp với từng loại lỗi?
   options:
   - Triển khai logic retry với exponential backoff bên trong từng tool để xử lý minh bạch lỗi tạm thời trước khi agent loop trả kết quả lỗi cho Claude.
-  - Bỏ is_error: true và trả chi tiết lỗi như nội dung tool thông thường, để Claude suy luận về phản hồi như dữ liệu thay vì xem đó là lỗi được gắn cờ có thể dẫn đến thử lại.
-  - Trả thông báo riêng theo loại lỗi cùng is_error: true, chẳng hạn “Không tìm thấy đơn hàng — hãy thử get_customer để tìm theo số điện thoại” với lỗi dữ liệu và “Database timeout (tạm thời) — thử lại có thể thành công” với lỗi hạ tầng.
+  - 'Bỏ is_error: true và trả chi tiết lỗi như nội dung tool thông thường, để Claude suy luận về phản hồi như dữ liệu thay vì xem đó là lỗi được gắn cờ có thể dẫn đến thử lại.'
+  - 'Trả thông báo riêng theo loại lỗi cùng is_error: true, chẳng hạn “Không tìm thấy đơn hàng — hãy thử get_customer để tìm theo số điện thoại” với lỗi dữ liệu và “Database timeout (tạm thời) — thử lại có thể thành công” với lỗi hạ tầng.'
   - Thêm bước phân loại lỗi trong agentic loop để chặn lỗi tool trước khi Claude thấy chúng, gắn nhãn “retry”, “try_alternative” hoặc “escalate”, rồi thêm khuyến nghị đó vào tool result.
   correct:
   - C
@@ -225,7 +225,7 @@ questions:
   stem: >-
     Mẫu agentic — phân biệt lỗi tool có thể thử lại và không thể thử lại. Tool process_refund trả về hai loại lỗi: lỗi kỹ thuật (“503 Service Unavailable”, “Connection timeout”) chỉ tạm thời (khoảng 5% số lần gọi) và lỗi nghiệp vụ (“Đơn hàng quá hạn đổi trả 30 ngày”, “Mặt hàng đã được hoàn tiền”) là cố định (khoảng 12%). Theo dõi cho thấy agent lãng phí 3–4 lượt thử lại các lỗi nghiệp vụ vốn không thể khắc phục. Hiện cả hai loại lỗi chỉ trả thông báo văn bản thuần cho Claude. Cách nào hiệu quả nhất để giảm lượt thử lại vô ích đồng thời cải thiện chất lượng phản hồi cho khách hàng?
   options:
-  - Trả về phản hồi lỗi có cấu trúc với retriable: false cho lỗi nghiệp vụ và phần giải thích thân thiện với khách hàng để Claude sử dụng.
+  - 'Trả về phản hồi lỗi có cấu trúc với retriable: false cho lỗi nghiệp vụ và phần giải thích thân thiện với khách hàng để Claude sử dụng.'
   - Thêm tool check_refund_eligibility bắt buộc phải gọi trước process_refund để ngăn vi phạm quy tắc nghiệp vụ.
   - Triển khai logic tự động thử lại ở cấp tool chỉ với lỗi kỹ thuật, còn lỗi nghiệp vụ được chuyển cho Claude mà không thử lại.
   - Thêm ví dụ few-shot minh họa cách phân biệt lỗi có thể thử lại và không thể thử lại bằng cách phân tích thông báo lỗi.
@@ -294,7 +294,7 @@ questions:
   - Nối chuỗi prompt — chia review thành các bước tuần tự, phân tích riêng từng khía cạnh (phong cách, bảo mật, tài liệu), rồi hợp nhất đầu ra ở bước tổng hợp cuối.
   - Một prompt toàn diện — đưa mọi chỉ dẫn vào một prompt và để mô hình xử lý đồng thời cả ba khía cạnh.
   - Định tuyến — trước tiên phân loại từng PR (tính năng, sửa lỗi, tái cấu trúc), sau đó định tuyến đến prompt review được tối ưu cho nhóm đó.
-  - Mô hình điều phối viên–worker — để một LLM trung tâm phân tích từng PR nhằm xác định động các bước kiểm tra cần thiết, rồi giao từng tác vụ con cho LLM worker chuyên biệt.
+  - Mô hình điều phối viên–worker — để một LLM trung tâm phân tích từng PR nhằm xác định động các bước kiểm tra cần thiết, rồi giao từng tác vụ con cho các LLM worker chuyên biệt.
   correct:
   - A
   explanation: ''
@@ -346,7 +346,7 @@ questions:
   stem: >-
     Trích xuất dữ liệu có cấu trúc — thiết kế schema để ngăn giá trị ảo giác. Thử nghiệm cho thấy khi tài liệu nguồn thiếu một số thông số, mô hình bịa ra giá trị nghe có vẻ hợp lý để điền các trường bắt buộc trong schema. Ví dụ, nếu tài liệu chỉ nêu kích thước, kết quả có thể bịa thêm “weight: 2.3 kg”. Thay đổi thiết kế schema nào xử lý hành vi ảo giác này hiệu quả nhất?
   options:
-  - Thêm chỉ dẫn tường minh vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu.”
+  - 'Thêm chỉ dẫn tường minh vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu.”'
   - Thực hiện xác thực ngữ nghĩa để kiểm tra mỗi giá trị trích xuất có xuất hiện trong hoặc có thể suy ra từ văn bản nguồn hay không.
   - Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn để mô hình có thể bỏ qua.
   - Thêm trường “confidence” bên cạnh mỗi thông số để mô hình tự báo độ chắc chắn, rồi lọc kết quả trích xuất có độ tin cậy thấp.
@@ -393,7 +393,7 @@ questions:
   - Triển khai retry loop bắt lỗi phân tích JSON và gửi lại prompt cho Claude kèm chi tiết lỗi, yêu cầu sửa đầu ra sai định dạng.
   - Thêm chỉ dẫn định dạng tường minh cùng ví dụ JSON vào prompt, nhấn mạnh Claude chỉ được trả JSON hợp lệ và không kèm văn bản khác.
   - Dùng regular expression để tìm và trích JSON từ văn bản phản hồi, xử lý trường hợp Claude thêm phần giải thích xung quanh khối JSON.
-  - Định nghĩa tool với JSON schema mô tả cấu trúc mong đợi, dùng tool use để ràng buộc đầu ra của Claude tuân thủ schema.
+  - Định nghĩa tool với JSON schema mô tả cấu trúc mong đợi, dùng tool use để ràng buộc đầu ra JSON của Claude tuân thủ schema.
   correct:
   - D
   explanation: ''
@@ -425,8 +425,8 @@ questions:
   options:
   - Thêm !db/migrations/** vào permissions.deny trong cài đặt dự án, giữ ưu tiên logging trong CLAUDE.md và thêm PostToolUse hook cho công cụ Edit để chạy Prettier trên các tệp TypeScript đã đổi.
   - Viết lại cả ba yêu cầu trong CLAUDE.md bằng chỉ dẫn mạnh hơn, đồng thời thêm ví dụ few-shot cho thấy Claude từ chối sửa tệp migration và chạy Prettier sau khi chỉnh sửa.
-  - Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng quy tắc theo đường dẫn: một quy tắc nhắm đến db/migrations/** để cấm sửa các tệp đó, các quy tắc khác nhắm đến **/*.ts cho quy ước logging và định dạng.
-  - Cấu hình hooks cho cả ba: script PreToolUse hook chặn lệnh Edit nhắm đến db/migrations/, một script PreToolUse hook bổ sung ngữ cảnh về quy ước logging trước khi sửa, và PostToolUse hook chạy Prettier sau khi sửa TypeScript.
+  - 'Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng quy tắc theo đường dẫn: một quy tắc nhắm đến db/migrations/** để cấm sửa các tệp đó, các quy tắc khác nhắm đến **/*.ts cho quy ước logging và định dạng.'
+  - 'Cấu hình hooks cho cả ba: script PreToolUse hook chặn lệnh Edit nhắm đến db/migrations/, một script PreToolUse hook bổ sung ngữ cảnh về quy ước logging trước khi sửa, và PostToolUse hook chạy Prettier sau khi sửa TypeScript.'
   correct:
   - A
   explanation: ''
@@ -454,7 +454,7 @@ questions:
   explanation: ''
 - id: jaysevak-147
   stem: >-
-    Claude Code — tổ chức tiêu chuẩn CLAUDE.md trong monorepo. Monorepo của bạn có các tiêu chuẩn lập trình dùng chung trong /docs/standards/: security-rules.md (cho service xử lý dữ liệu người dùng), testing-patterns.md (cho mọi package) và api-conventions.md (cho service cung cấp API). 15 package được tổ chức theo miền tính năng (/packages/auth/, /packages/billing/, /packages/notifications/, v.v.) mà tên gọi không cho biết package nào xử lý dữ liệu người dùng hoặc cung cấp API. Maintainer của package được kỳ vọng tự cấu hình môi trường phát triển cục bộ vì họ hiểu yêu cầu miền của package mình. Hiện mọi CLAUDE.md của package đều sao chép cả ba tiêu chuẩn, khiến các chỉ dẫn không liên quan cũng được áp dụng. Cách tiếp cận nào hiệu quả nhất?
+    Claude Code — tổ chức tiêu chuẩn CLAUDE.md trong monorepo. Monorepo của bạn có các tiêu chuẩn lập trình dùng chung trong /docs/standards/: security-rules.md (cho service xử lý dữ liệu người dùng), testing-patterns.md (cho mọi package) và api-conventions.md (cho service cung cấp API). 15 package được tổ chức theo miền tính năng (/packages/auth/, /packages/billing/, /packages/notifications/, v.v.) mà tên gọi không cho biết package nào xử lý dữ liệu người dùng hoặc cung cấp các API. Maintainer của package được kỳ vọng tự cấu hình môi trường phát triển cục bộ vì họ hiểu yêu cầu miền của package mình. Hiện mọi CLAUDE.md của package đều sao chép cả ba tiêu chuẩn, khiến các chỉ dẫn không liên quan cũng được áp dụng. Cách tiếp cận nào hiệu quả nhất?
   options:
   - Dùng @imports trong CLAUDE.md của từng package để tham chiếu riêng các tệp tiêu chuẩn liên quan, dựa trên hiểu biết miền của maintainer.
   - Tạo shared-standards.md dùng @imports để gộp cả ba tiêu chuẩn, rồi để CLAUDE.md của từng package import tệp đã gộp.
@@ -469,7 +469,7 @@ questions:
   options:
   - Viết đặc tả cho các yêu cầu đã biết, đánh dấu “TBD” ở những phần chưa rõ, rồi để Claude đề xuất giải pháp cho từng mục TBD trong lúc triển khai.
   - Yêu cầu Claude phỏng vấn bạn về yêu cầu caching trước khi triển khai, làm rõ các vấn đề như chiến lược invalidation, các tầng cache, bảo đảm nhất quán và chế độ lỗi.
-  - Bắt đầu bằng yêu cầu tối thiểu: “Thêm Redis caching cho /products với TTL 5 phút.” Bổ sung tính năng và sửa lỗi bằng các prompt tiếp theo khi vấn đề xuất hiện trong quá trình kiểm thử.
+  - 'Bắt đầu bằng yêu cầu tối thiểu: “Thêm Redis caching cho /products với TTL 5 phút.” Bổ sung tính năng và sửa lỗi bằng các prompt tiếp theo khi vấn đề xuất hiện trong quá trình kiểm thử.'
   - Dùng plan mode để phân tích cách triển khai endpoint /products hiện tại, sau đó cung cấp yêu cầu caching khi Claude giải thích cấu trúc mã hiện có.
   correct:
   - B
@@ -514,7 +514,7 @@ questions:
   - Nêu mục tiêu nghiên cứu và tiêu chí chất lượng (độ bao quát, sự đa dạng nguồn, tính cập nhật) thay vì quy trình từng bước, để subagent tự quyết định chiến lược tìm kiếm.
   - Thêm bước phân loại chủ đề để coordinator xếp yêu cầu thành “xác định rõ” hoặc “khám phá”, rồi dùng kiểu chỉ dẫn khác nhau cho từng loại.
   - Loại bỏ hoàn toàn chi tiết quy trình, chỉ giao mục tiêu đơn giản như “nghiên cứu kỹ X” và dựa vào năng lực chung của subagent.
-  - Thêm chỉ dẫn dự phòng rõ ràng vào hướng dẫn chi tiết: “Nếu các tìm kiếm được chỉ định trả về ít hơn N kết quả, hãy thử cách diễn đạt truy vấn khác trước khi báo thất bại.”
+  - 'Thêm chỉ dẫn dự phòng rõ ràng vào hướng dẫn chi tiết: “Nếu các tìm kiếm được chỉ định trả về ít hơn N kết quả, hãy thử cách diễn đạt truy vấn khác trước khi báo thất bại.”'
   correct:
   - A
   explanation: ''
@@ -610,7 +610,7 @@ questions:
   stem: >-
     Prompt caching — cache miss trong Message Batches API. Pipeline của bạn review khoảng 200 script migration cơ sở dữ liệu mỗi ngày bằng Message Batches API. Mỗi batch request có system prompt dùng chung dài 8.000 token, chứa hướng dẫn review migration và tài liệu schema, theo sau là script migration riêng. Bạn đã thêm breakpoint cache_control vào system prompt dùng chung trong mọi request, nhưng theo dõi cho thấy tỷ lệ cache hit chỉ đạt 32%, trong đó cache miss tập trung ở các request được xử lý muộn hơn trong cửa sổ batch. Thay đổi nào xử lý nguyên nhân gốc của cache miss mà không làm tăng độ trễ do xử lý tuần tự?
   options:
-  - Thêm request làm nóng cache với max_tokens: 0 ở đầu mỗi batch để tạo cache trước khi các request review chạy.
+  - 'Thêm request làm nóng cache với max_tokens: 0 ở đầu mỗi batch để tạo cache trước khi các request review chạy.'
   - Chia 200 request thành 10 batch tuần tự, mỗi batch 20 request; chỉ gửi batch tiếp theo sau khi batch trước hoàn tất để các request đủ gần nhau về thời gian và tái sử dụng cache.
   - Dùng TTL cache mở rộng 1 giờ thay cho TTL mặc định 5 phút trên các breakpoint cache.
   - Chuyển breakpoint cache_control khỏi system prompt sang nội dung từng script migration để cache các mẫu mã tương tự giữa các lần review.

@@ -2,7 +2,7 @@ source: jaysevak
 questions:
 - id: jaysevak-003
   stem: >-
-    Trích xuất dữ liệu có cấu trúc — bảo đảm JSON tuân thủ schema. Bạn đang xây dựng hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống lấy thông tin từ tài liệu phi cấu trúc, xác thực đầu ra bằng JSON schema và cần xử lý tốt các trường hợp biên cũng như tích hợp với các hệ thống downstream. Hệ thống phải trích xuất thông tin sự kiện từ thư mời lịch và xuất JSON tuân thủ nghiêm ngặt schema gồm các trường tiêu đề, ngày, giờ, địa điểm và người tham dự. Hệ thống downstream từ chối JSON sai định dạng hoặc không tuân thủ schema. Cách tiếp cận nào bảo đảm tuân thủ schema đáng tin cậy nhất?
+    Trích xuất dữ liệu có cấu trúc — bảo đảm JSON tuân thủ schema. Bạn đang xây dựng hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống lấy thông tin từ tài liệu phi cấu trúc, xác thực đầu ra bằng JavaScript Object Notation (JSON) schema và cần xử lý tốt các trường hợp biên cũng như tích hợp với các hệ thống downstream. Hệ thống phải trích xuất thông tin sự kiện từ thư mời lịch và xuất JSON tuân thủ nghiêm ngặt schema gồm các trường tiêu đề, ngày, giờ, địa điểm và người tham dự. Hệ thống downstream từ chối JSON sai định dạng hoặc không tuân thủ schema. Cách tiếp cận nào bảo đảm tuân thủ schema đáng tin cậy nhất?
   options:
   - Đưa chỉ dẫn định dạng JSON chi tiết và schema mục tiêu vào prompt, sau đó phân tích phản hồi văn bản của Claude thành JSON.
   - Điền trước phản hồi của Claude bằng dấu ngoặc nhọn mở để ép đầu ra JSON, rồi hoàn tất và phân tích phản hồi.
@@ -18,7 +18,7 @@ questions:
   - Thêm ví dụ few-shot minh họa cách xử lý cụm từ ghép, tiêu chí chỉ nhận kỹ năng được nêu rõ và mức độ chi tiết phù hợp cho từng mục.
   - >-
     Mở rộng schema thành {skill: string, confidence: float, source_quote: string}[] để lưu siêu dữ liệu trích xuất.
-  - Thêm giới hạn: “Tối đa 10–20 kỹ năng, mỗi mục một kỹ năng, chỉ lấy kỹ năng được nêu đích danh.”
+  - 'Thêm giới hạn: “Tối đa 10–20 kỹ năng, mỗi mục một kỹ năng, chỉ lấy kỹ năng được nêu đích danh.”'
   - Thêm bước hậu xử lý để ánh xạ kỹ năng vào taxonomy chuẩn và loại bỏ các mục tương tự bị trùng.
   correct:
   - A
@@ -119,7 +119,7 @@ questions:
   options:
   - Thực hiện xác thực ngữ nghĩa để kiểm tra mỗi giá trị trích xuất có xuất hiện trong hoặc có thể suy ra từ nội dung tài liệu nguồn hay không.
   - Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn để mô hình có thể bỏ qua.
-  - Thêm chỉ dẫn rõ ràng vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu”.
+  - 'Thêm chỉ dẫn rõ ràng vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu”.'
   - Thêm trường confidence bên cạnh mỗi thông số để mô hình tự báo độ chắc chắn, rồi lọc kết quả có độ tin cậy thấp.
   correct:
   - B
@@ -150,7 +150,7 @@ questions:
   explanation: ''
 - id: jaysevak-016
   stem: >-
-    Trích xuất dữ liệu có cấu trúc — lỗi xác thực ngữ nghĩa. Công cụ trích xuất hóa đơn dùng tool use với JSON schema nghiêm ngặt. Không xảy ra lỗi cú pháp JSON, nhưng 12% kết quả trích xuất không vượt qua xác thực ngữ nghĩa — ví dụ, tổng các dòng hàng không khớp tổng tiền đã trích xuất hoặc mã nhà cung cấp không đúng định dạng hợp lệ. Hiện các trường hợp này được chuyển sang kiểm tra thủ công. Cách nào hiệu quả nhất để giảm số lượng cần kiểm tra thủ công mà vẫn duy trì độ chính xác?
+    Trích xuất dữ liệu có cấu trúc — lỗi xác thực ngữ nghĩa. Công cụ trích xuất hóa đơn dùng tool use với JSON schema nghiêm ngặt. Không xảy ra lỗi cú pháp JSON, nhưng 12% kết quả trích xuất không vượt qua xác thực ngữ nghĩa — ví dụ, tổng các dòng hàng không khớp tổng tiền đã trích xuất hoặc mã nhà cung cấp (ID) không đúng định dạng hợp lệ. Hiện các trường hợp này được chuyển sang kiểm tra thủ công. Cách nào hiệu quả nhất để giảm số lượng cần kiểm tra thủ công mà vẫn duy trì độ chính xác?
   options:
   - Thử trích xuất lại tối đa ba lần khi xác thực thất bại và chấp nhận kết quả đầu tiên vượt qua xác thực.
   - Khi xác thực thất bại, gửi request tiếp theo kèm tài liệu, kết quả trích xuất và lỗi xác thực để mô hình sửa lại.
@@ -315,7 +315,7 @@ questions:
   explanation: ''
 - id: jaysevak-041
   stem: >-
-    Nghiên cứu đa tác tử — xử lý sự không chắc chắn nhất quán. Đánh giá production cho thấy báo cáo cuối xử lý mức độ không chắc chắn thiếu nhất quán. Đôi khi các phát hiện mâu thuẫn bị gộp thành một khẳng định chắc chắn, làm mất sắc thái; lúc khác báo cáo lại dè dặt quá mức, với quá nhiều điều kiện nên không hữu ích. Tác tử tìm kiếm web có thể báo “các nhà phân tích ngành ước tính quy mô thị trường 50 tỷ USD (phương pháp thay đổi)”, còn tác tử phân tích tài liệu báo “nghiên cứu bình duyệt ước tính 35 tỷ USD (±7 tỷ USD, khoảng tin cậy 95%)”. Điều phối viên hoặc tùy tiện chọn một con số, hoặc viết câu mơ hồ như “thị trường có thể từ 35 đến 50 tỷ USD tùy yếu tố”. Cách tiếp cận có hệ thống nào xử lý vấn đề tốt nhất?
+    Nghiên cứu đa tác tử — xử lý sự không chắc chắn nhất quán. Đánh giá production cho thấy báo cáo cuối xử lý mức độ không chắc chắn thiếu nhất quán. Đôi khi các phát hiện mâu thuẫn bị gộp thành một khẳng định chắc chắn, làm mất sắc thái; lúc khác báo cáo lại dè dặt quá mức, với quá nhiều điều kiện nên không hữu ích. Tác tử tìm kiếm web có thể báo “các nhà phân tích ngành ước tính quy mô thị trường 50 tỷ USD (phương pháp thay đổi)”, còn tác tử phân tích tài liệu báo “nghiên cứu bình duyệt ước tính 35 tỷ USD (±7 tỷ USD, 95% CI)”. Điều phối viên hoặc tùy tiện chọn một con số, hoặc viết câu mơ hồ như “thị trường có thể từ 35 đến 50 tỷ USD tùy yếu tố”. Cách tiếp cận có hệ thống nào xử lý vấn đề tốt nhất?
   options:
   - Cấu hình subagent chỉ báo cáo phát hiện vượt ngưỡng tin cậy cao, lọc thông tin không chắc chắn trước khi chuyển cho điều phối viên.
   - Yêu cầu tác tử tổng hợp chia báo cáo thành các mục rõ ràng, phân biệt phát hiện đã được xác lập với phát hiện còn tranh luận, đồng thời giữ nguyên cách diễn đạt của nguồn và bối cảnh phương pháp.
@@ -425,7 +425,7 @@ questions:
   explanation: ''
 - id: jaysevak-051
   stem: >-
-    Claude Code — đọc các tệp xung quanh. Pipeline chạy `claude -p --system-prompt "$PROMPT" < diff.txt`. Lượt rà soát hoàn tất và trả phản hồi, nhưng Claude chỉ nhận xét phần diff được truyền vào — không đọc các tệp liên quan trong repository để hiểu ngữ cảnh rộng hơn, kể cả khi thay đổi ảnh hưởng đến hàm được nhiều mô-đun khác gọi. Cần thay đổi cách gọi thế nào để Claude đọc các tệp liên quan trong repository mà vẫn áp dụng chỉ dẫn rà soát tùy chỉnh?
+    Claude Code — đọc các tệp xung quanh. Pipeline chạy claude -p \ --system-prompt "$PROMPT" \ < diff.txt. Lượt rà soát hoàn tất và trả phản hồi, nhưng Claude chỉ nhận xét phần diff được truyền vào — không đọc các tệp liên quan trong repository để hiểu ngữ cảnh rộng hơn, kể cả khi thay đổi ảnh hưởng đến hàm được nhiều mô-đun khác gọi. Cần thay đổi cách gọi thế nào để Claude đọc các tệp liên quan trong repository mà vẫn áp dụng chỉ dẫn rà soát tùy chỉnh?
   options:
   - Ngừng truyền diff qua stdin và nhúng nội dung diff vào prompt để Claude Code xử lý yêu cầu như phiên tác tử thay vì luồng dữ liệu.
   - Giữ --system-prompt và thêm --allowedTools "Read,Glob,Grep" để chế độ không tương tác -p cho phép các công cụ hệ thống tệp vốn bị tắt.
@@ -439,7 +439,7 @@ questions:
     Tối ưu chi phí API — Message Batches API. Pipeline của bạn tạo ghi chú phát hành vào cuối mỗi chu kỳ hàng tuần bằng cách phân loại và tóm tắt khoảng 200 commit. Mỗi commit hiện được gửi bằng một Messages API call riêng với Claude dòng Sonnet. Ghi chú không cần dùng cho đến sáng hôm sau, nên độ trễ khoảng 12 giờ là chấp nhận được. Nhóm cần giảm chi phí API trên mỗi token cho bước này nhưng giữ nguyên mô hình và prompt (không đổi dòng mô hình hay chất lượng đầu ra). Cách nào đáp ứng tất cả điều kiện?
   options:
   - Ghép cả 200 nội dung commit vào một Messages API request duy nhất và yêu cầu mô hình trả mọi bản tóm tắt trong cùng một phản hồi, vì ít request luôn làm giảm tổng chi phí token.
-  - Gửi 200 request qua Message Batches API với custom_id riêng biệt cho mỗi request và lấy kết quả khi batch hoàn tất; API này giảm 50% chi phí cho cả token đầu vào và đầu ra.
+  - Gửi 200 request qua Message Batches API với custom_ids riêng biệt cho mỗi request và lấy kết quả khi batch hoàn tất; API này giảm 50% chi phí cho cả token đầu vào và đầu ra.
   - Chuyển lời gọi tóm tắt từ mô hình dòng Sonnet sang dòng Haiku để tận dụng mức giá mỗi token thấp hơn của Haiku.
   - Gửi song song 200 Messages API request bằng kết nối đồng thời vì xử lý đồng thời làm giảm giá mỗi token API tính phí.
   correct:
@@ -460,8 +460,8 @@ questions:
   stem: >-
     Pipeline rà soát mã — giảm nhiễu từ mã được sinh tự động. Pipeline rà soát tự động tạo trung bình 16 phát hiện mỗi PR. Phản hồi của nhà phát triển chỉ ra ba loại nhiễu không mong muốn: (1) vấn đề phong cách và định dạng vốn đã được linter trong CI kiểm tra; (2) phát hiện trên mã template tự sinh trong src/gen/; (3) các mẫu helper render là quy ước có chủ đích của dự án nhưng bị gắn cờ vì trông giống anti-pattern phổ biến. Chỉ khoảng bốn phát hiện mỗi PR là lỗi logic thực sự. Cách nào hiệu quả nhất để giảm nhiễu mà vẫn phát hiện lỗi thật?
   options:
-  - Tạo REVIEW.md ở thư mục gốc repository, ghi quy tắc bỏ qua các kiểm tra đã được CI thực thi và các tệp tự sinh, đồng thời yêu cầu mọi phát hiện liên quan đến render phải dẫn chứng dòng mã thể hiện hành vi sai.
-  - Cấu hình các tệp workflow GitHub Actions riêng cho từng khu vực mã: một workflow bỏ qua mã tự sinh, một workflow có chỉ dẫn tùy chỉnh cho mã render và một workflow chung cho phần còn lại.
+  - 'Tạo REVIEW.md ở thư mục gốc repository, ghi quy tắc bỏ qua các kiểm tra đã được CI thực thi và các tệp tự sinh, đồng thời yêu cầu mọi phát hiện liên quan đến render phải dẫn chứng dòng mã thể hiện hành vi sai.'
+  - 'Cấu hình các tệp workflow GitHub Actions riêng cho từng khu vực mã: một workflow bỏ qua mã tự sinh, một workflow có chỉ dẫn tùy chỉnh cho mã render và một workflow chung cho phần còn lại.'
   - Thêm tham số prompt vào cấu hình GitHub Action, yêu cầu bỏ qua phát hiện trùng với linter, bỏ qua template tự sinh và áp dụng yêu cầu bằng chứng nghiêm ngặt hơn với vấn đề render.
   - Thêm giải thích chi tiết vào CLAUDE.md của dự án về các mẫu có chủ đích, việc CI xử lý lint và thư mục src/gen/ chứa template tự sinh.
   correct:
@@ -472,8 +472,8 @@ questions:
     Rà soát mã — khoảng trống bao phủ nhánh. Prompt rà soát mã của bạn bao gồm cả thay đổi triển khai và tệp kiểm thử tương ứng, nhưng nhận xét của LLM không chỉ ra các nhánh mã chưa được kiểm thử. Phân tích cho thấy mô hình nhận diện đúng các hàm hoàn toàn không có kiểm thử nhưng không phát hiện nhánh điều kiện hoặc nhánh xử lý lỗi chưa được bao phủ bên trong những hàm đã có kiểm thử. Cách nào cải thiện hiệu quả việc phát hiện khoảng trống bao phủ nhánh mà không làm pipeline phức tạp quá mức?
   options:
   - Thêm ví dụ few-shot về mã có nhánh chưa được kiểm thử, kèm nhận xét rà soát xác định trường hợp kiểm thử cụ thể còn thiếu.
-  - Cấu trúc lại prompt để xen kẽ phần triển khai và kiểm thử, trình bày mỗi hàm ngay trước các test case tương ứng.
-  - Tạo pipeline nhiều lượt: một lời gọi LLM trích xuất mọi nhánh điều kiện, lượt thứ hai đối chiếu từng nhánh với các test assertion.
+  - 'Cấu trúc lại prompt để xen kẽ phần triển khai và kiểm thử, trình bày mỗi hàm ngay trước các test case tương ứng.'
+  - 'Tạo pipeline nhiều lượt: một lời gọi LLM trích xuất mọi nhánh điều kiện, lượt thứ hai đối chiếu từng nhánh với các test assertion.'
   - Thêm chỉ dẫn rõ ràng yêu cầu mô hình liệt kê từng nhánh điều kiện và đường xử lý ngoại lệ, rồi xác minh mỗi nhánh có test assertion tương ứng.
   correct:
   - D
@@ -483,7 +483,7 @@ questions:
     Claude Code — giới hạn số lượt và chi phí. Trong lần thử nghiệm đầu tiên của pipeline rà soát tự động, bạn thấy việc rà soát PR lớn (hơn 50 tệp thay đổi) đôi khi mất hơn 20 phút và tốn 8–12 USD mỗi lần chạy do vòng lặp tác tử kéo dài — Claude đọc tệp, chạy công cụ phân tích và lặp lại nhiều lần. Nhóm cần mỗi lần gọi tự dừng khi đạt giới hạn cố định về số lượt và số tiền, được thực thi bởi chính Claude Code thay vì trình chạy job bên ngoài. Thay đổi cấu hình nào trực tiếp áp dụng cả hai giới hạn cho mỗi lần gọi?
   options:
   - Đặt --permission-mode compact để tự động từ chối các yêu cầu cấp quyền tool không nằm trong danh sách được cho phép rõ ràng.
-  - Đặt timeout-minutes: 5 cho bước GitHub Actions và theo dõi chi phí từng lượt chạy trong bảng điều khiển sử dụng Anthropic Console.
+  - 'Đặt timeout-minutes: 5 cho bước GitHub Actions và theo dõi chi phí từng lượt chạy trong bảng điều khiển sử dụng Anthropic Console.'
   - Thêm --max-turns 18 --max-budget-usd 2.00 vào lời gọi claude -p để giới hạn số lượt và chi tiêu.
   - Đổi cờ --model sang mô hình nhỏ hơn, rẻ hơn để mỗi lượt dùng ít token hơn và giảm chi phí từng lần gọi.
   correct:
@@ -515,7 +515,7 @@ questions:
   stem: >-
     Tạo kiểm thử — giảm kiểm thử ít giá trị. Công cụ tạo kiểm thử của bạn sinh unit test cho mã mới, nhưng đánh giá cho thấy 55% có giá trị thấp: assertion tầm thường chỉ kiểm tra hàm không ném exception, kiểm thử trùng với độ bao phủ hiện có hoặc bỏ qua quy ước fixture của nhóm. Làm thế nào để giảm số kiểm thử ít giá trị được tạo ra ngay từ đầu?
   options:
-  - Tạo kiểm thử theo hai giai đoạn: một lời gọi Claude thứ hai chấm điểm từng test theo tiêu chí chất lượng và lọc test điểm thấp trước khi trình bày cho nhà phát triển.
+  - 'Tạo kiểm thử theo hai giai đoạn: một lời gọi Claude thứ hai chấm điểm từng test theo tiêu chí chất lượng và lọc test điểm thấp trước khi trình bày cho nhà phát triển.'
   - Ghi tiêu chuẩn kiểm thử trong CLAUDE.md, bao gồm tiêu chí của test có giá trị, fixture hiện có và trường hợp nên dùng chúng, cùng ví dụ phân biệt kiểm thử hành vi có ý nghĩa với assertion tầm thường.
   - Thêm phân tích độ bao phủ sau khi tạo và tự động loại mọi test không tăng độ bao phủ dòng so với các test hiện có.
   - Chỉ tạo test trong thư mục có tỷ lệ chấp nhận cao theo số liệu lịch sử, tắt tính năng này ở khu vực mà test sinh ra thường cần chỉnh sửa nhiều.
@@ -582,8 +582,8 @@ questions:
     Trích xuất dữ liệu có cấu trúc — giá trị bịa đặt cho trường bắt buộc. Thử nghiệm cho thấy khi tài liệu nguồn thiếu một số thông số, mô hình bịa ra giá trị nghe có vẻ hợp lý để điền các trường bắt buộc trong schema. Ví dụ, nếu tài liệu chỉ nêu kích thước, kết quả có thể bịa thêm “weight: 2.3 kg”. Thay đổi thiết kế schema nào xử lý hành vi ảo giác này hiệu quả nhất?
   options:
   - Thêm trường confidence bên cạnh mỗi thông số để mô hình tự báo độ chắc chắn, rồi lọc kết quả trích xuất có độ tin cậy thấp.
-  - Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn, cho phép mô hình bỏ qua chúng.
-  - Thêm chỉ dẫn tường minh vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu.”
+  - 'Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn, cho phép mô hình bỏ qua chúng.'
+  - 'Thêm chỉ dẫn tường minh vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu.”'
   - Thực hiện xác thực ngữ nghĩa để kiểm tra mỗi giá trị trích xuất có xuất hiện trong hoặc có thể suy ra từ tài liệu nguồn hay không.
   correct:
   - B

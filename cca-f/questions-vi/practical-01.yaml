@@ -172,44 +172,44 @@ questions:
   scenario: Hệ thống nghiên cứu Multi-agent
   tags:
   - multi-agent-research-system
-  stem: Giám sát production cho thấy chất lượng tổng hợp không nhất quán. Khi kết quả tổng hợp khoảng 75K token, agent tổng hợp luôn trích dẫn thông tin từ 15K token đầu (tiêu đề/đoạn trích tìm kiếm web) và 10K token cuối (kết luận phân tích tài liệu), nhưng thường bỏ sót các phát hiện quan trọng trong 50K token ở giữa—ngay cả khi chúng trả lời trực tiếp câu hỏi nghiên cứu. Bạn nên tái cấu trúc đầu vào tổng hợp như thế nào?
+  stem: Giám sát production cho thấy chất lượng tổng hợp không nhất quán. Khi kết quả tổng hợp khoảng 75K token, tác nhân tổng hợp luôn trích dẫn thông tin từ 15K token đầu (tiêu đề/đoạn trích tìm kiếm web) và 10K token cuối (kết luận phân tích tài liệu), nhưng thường bỏ sót các phát hiện quan trọng trong 50K token ở giữa—ngay cả khi chúng trả lời trực tiếp câu hỏi nghiên cứu. Bạn nên tái cấu trúc đầu vào tổng hợp như thế nào?
   question: Bạn nên tái cấu trúc đầu vào tổng hợp như thế nào?
   options:
-  - Tóm tắt mọi đầu ra của subagent xuống dưới 20K token trước khi tổng hợp để giữ nội dung trong phạm vi xử lý đáng tin cậy của model.
-  - Truyền kết quả subagent theo luồng tới agent tổng hợp một cách tăng dần, xử lý xong hoàn toàn kết quả tìm kiếm web trước, rồi mới thêm kết quả phân tích tài liệu.
+  - Tóm tắt mọi đầu ra của tác nhân phụ xuống dưới 20K token trước khi tổng hợp để giữ nội dung trong phạm vi xử lý đáng tin cậy của mô hình.
+  - Truyền kết quả tác nhân phụ theo luồng tới tác nhân tổng hợp từng phần, xử lý xong hoàn toàn kết quả tìm kiếm web trước rồi mới thêm kết quả phân tích tài liệu.
   - Đặt bản tóm tắt các phát hiện chính ở đầu đầu vào tổng hợp và tổ chức các kết quả chi tiết với tiêu đề phần rõ ràng để dễ điều hướng hơn.
-  - Triển khai cơ chế xoay vòng, luân phiên kết quả của subagent nào xuất hiện trước giữa các tác vụ nghiên cứu để đảm bảo cả hai nguồn có vị trí đầu bằng nhau theo thời gian.
+  - Luân phiên tác nhân phụ nào xuất hiện trước giữa các tác vụ nghiên cứu để bảo đảm cả hai nguồn được đặt ở vị trí đầu với mức độ ngang nhau theo thời gian.
   correct:
   - C
-  explanation: Đặt bản tóm tắt các phát hiện chính ở đầu tận dụng hiệu ứng primacy để thông tin quan trọng nằm ở vị trí được xử lý đáng tin cậy nhất. Thêm các tiêu đề phần rõ ràng xuyên suốt giúp model điều hướng và chú ý đến nội dung ở giữa đầu vào, trực tiếp giảm thiểu hiện tượng “lost in the middle”.
+  explanation: Đặt bản tóm tắt các phát hiện chính ở đầu tận dụng hiệu ứng ưu tiên để thông tin quan trọng nằm ở vị trí được xử lý đáng tin cậy nhất. Thêm các tiêu đề phần rõ ràng xuyên suốt giúp mô hình điều hướng và chú ý đến nội dung ở giữa đầu vào, trực tiếp giảm thiểu hiện tượng “mất ở phần giữa”.
 - id: p-014
   scenario: Hệ thống nghiên cứu Multi-agent
   tags:
   - multi-agent-research-system
-  stem: Khi kiểm thử, tổng đầu ra kết hợp của agent tìm kiếm web (85K token gồm nội dung trang) và agent phân tích tài liệu (70K token gồm chuỗi suy luận) là 155K token, nhưng agent tổng hợp hoạt động tốt nhất với đầu vào dưới 50K token. Giải pháp nào hiệu quả nhất?
+  stem: Khi kiểm thử, tổng đầu ra kết hợp của tác nhân tìm kiếm web (85K token gồm nội dung trang) và tác nhân phân tích tài liệu (70K token gồm chuỗi suy luận) là 155K token, nhưng tác nhân tổng hợp hoạt động tốt nhất với đầu vào dưới 50K token. Giải pháp nào hiệu quả nhất?
   question: Giải pháp nào hiệu quả nhất?
   options:
-  - Sửa các agent upstream để trả về dữ liệu có cấu trúc (sự kiện chính, trích dẫn, điểm liên quan) thay vì nội dung và suy luận dài dòng.
-  - Thêm một agent tóm tắt trung gian để cô đọng các phát hiện trước khi chuyển cho bước tổng hợp.
-  - Để agent tổng hợp xử lý các phát hiện theo từng batch tuần tự, duy trì trạng thái giữa các lần gọi.
-  - Lưu các phát hiện vào vector database và cung cấp cho agent tổng hợp các tool tìm kiếm để truy vấn trong quá trình làm việc.
+  - Sửa các tác nhân thượng nguồn để trả về dữ liệu có cấu trúc (sự kiện chính, trích dẫn, điểm liên quan) thay vì nội dung và suy luận dài dòng.
+  - Thêm một tác nhân tóm tắt trung gian để cô đọng các phát hiện trước khi chuyển cho bước tổng hợp.
+  - Để tác nhân tổng hợp xử lý các phát hiện theo từng lô tuần tự, duy trì trạng thái giữa các lần gọi.
+  - Lưu các phát hiện vào cơ sở dữ liệu vector và cung cấp cho tác nhân tổng hợp các công cụ tìm kiếm để truy vấn trong quá trình làm việc.
   correct:
   - A
-  explanation: Sửa các agent upstream để trả về dữ liệu có cấu trúc giải quyết nguyên nhân gốc rễ bằng cách giảm lượng token ngay từ nguồn mà vẫn giữ thông tin thiết yếu. Cách này tránh truyền nội dung trang cồng kềnh và vết suy luận làm phình token mà không cải thiện bước tổng hợp.
+  explanation: Sửa các tác nhân thượng nguồn để trả về dữ liệu có cấu trúc giải quyết nguyên nhân gốc rễ bằng cách giảm lượng token ngay từ nguồn mà vẫn giữ thông tin thiết yếu. Cách này tránh truyền nội dung trang cồng kềnh và dấu vết suy luận làm phình token mà không cải thiện bước tổng hợp.
 - id: p-015
   scenario: Hệ thống nghiên cứu Multi-agent
   tags:
   - multi-agent-research-system
-  stem: Khi kiểm thử, bạn thấy agent tổng hợp thường cần xác minh các tuyên bố cụ thể trong lúc hợp nhất kết quả. Hiện tại, khi cần xác minh, agent tổng hợp trả quyền điều khiển về coordinator, nơi gọi agent tìm kiếm web rồi gọi lại agent tổng hợp cùng kết quả. Điều này thêm 2–3 vòng lặp mỗi tác vụ và tăng độ trễ 40%. Đánh giá của bạn cho thấy 85% các lần xác minh này là kiểm tra sự kiện đơn giản (ngày tháng, tên, số liệu) và 15% cần nghiên cứu sâu hơn. Cách tiếp cận nào giảm overhead hiệu quả nhất mà vẫn giữ độ tin cậy của hệ thống?
+  stem: Khi kiểm thử, bạn thấy tác nhân tổng hợp thường cần xác minh các tuyên bố cụ thể trong lúc hợp nhất kết quả. Hiện tại, khi cần xác minh, tác nhân tổng hợp trả quyền điều khiển về tác nhân điều phối, nơi gọi tác nhân tìm kiếm web rồi gọi lại tác nhân tổng hợp cùng kết quả. Cách này thêm 2–3 vòng lặp mỗi tác vụ và tăng độ trễ 40%. Đánh giá của bạn cho thấy 85% các lần xác minh này là kiểm tra sự kiện đơn giản (ngày tháng, tên, số liệu) và 15% cần nghiên cứu sâu hơn. Cách tiếp cận nào giảm chi phí phụ hiệu quả nhất mà vẫn giữ độ tin cậy của hệ thống?
   question: Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Cho agent tổng hợp quyền truy cập mọi tool tìm kiếm web để nó xử lý trực tiếp mọi nhu cầu xác minh mà không cần vòng lặp qua coordinator.
-  - Để agent tổng hợp tích lũy mọi nhu cầu xác minh và trả về dưới dạng batch cho coordinator ở cuối, sau đó coordinator gửi tất cả cho agent tìm kiếm web một lần.
-  - Để agent tìm kiếm web chủ động cache thêm ngữ cảnh xung quanh mỗi nguồn trong lúc nghiên cứu ban đầu, đề phòng agent tổng hợp cần xác minh.
-  - Cho agent tổng hợp một tool `verify_fact` có phạm vi giới hạn cho các kiểm tra đơn giản, đồng thời định tuyến các xác minh phức tạp qua coordinator tới agent tìm kiếm web.
+  - Cho tác nhân tổng hợp quyền truy cập mọi công cụ tìm kiếm web để nó xử lý trực tiếp mọi nhu cầu xác minh mà không cần vòng lặp qua tác nhân điều phối.
+  - Để tác nhân tổng hợp tích lũy mọi nhu cầu xác minh và trả về dưới dạng lô cho tác nhân điều phối ở cuối, sau đó tác nhân điều phối gửi tất cả cho tác nhân tìm kiếm web một lần.
+  - Để tác nhân tìm kiếm web chủ động lưu thêm ngữ cảnh xung quanh mỗi nguồn trong lúc nghiên cứu ban đầu, đề phòng tác nhân tổng hợp cần xác minh.
+  - Cho tác nhân tổng hợp một công cụ `verify_fact` có phạm vi giới hạn cho các kiểm tra đơn giản, đồng thời định tuyến các xác minh phức tạp qua tác nhân điều phối tới tác nhân tìm kiếm web.
   correct:
   - D
-  explanation: Một tool xác minh sự kiện có phạm vi giới hạn cho phép agent tổng hợp tự xử lý 85% các kiểm tra đơn giản, loại bỏ phần lớn vòng lặp, đồng thời giữ đường ủy quyền qua coordinator cho 15% xác minh phức tạp. Cách này áp dụng least privilege trong khi giảm đáng kể độ trễ.
+  explanation: Một công cụ xác minh sự kiện có phạm vi giới hạn cho phép tác nhân tổng hợp tự xử lý 85% các kiểm tra đơn giản, loại bỏ phần lớn vòng lặp, đồng thời giữ đường ủy quyền qua tác nhân điều phối cho 15% xác minh phức tạp. Cách này áp dụng nguyên tắc quyền tối thiểu trong khi giảm đáng kể độ trễ.
 - id: p-016
   scenario: Claude Code cho Continuous Integration
   tags:

@@ -31,7 +31,7 @@ questions:
   - Đưa công cụ `refund` vào danh sách `tools:` của `refund-investigator` và dựa vào chỉ dẫn trong system prompt yêu cầu tác tử luôn hỏi con người trước khi dùng công cụ.
   - Loại công cụ `refund` khỏi danh sách `tools:` của `refund-investigator` và xem như thiết kế đã hoàn tất, vì tác tử điều tra không còn cách nào thực hiện hoàn tiền.
   - Thêm quy tắc `permissions.ask` cho `mcp__billing__refund`, nhưng vẫn cấp trực tiếp công cụ `refund` trong danh sách `tools:` của `refund-investigator`, vì yêu cầu xác nhận sẽ chặn mọi hành động rủi ro.
-  - Loại hoàn toàn công cụ `refund` khỏi danh sách `tools:` của `refund-investigator`, đồng thời yêu cầu `permissions.ask` cho `mcp__billing__refund` ở mọi nơi công cụ này còn khả dụng (ví dụ: chỉ qua tác tử chính), để mọi hành động hoàn tiền thực tế luôn cần con người phê duyệt bất kể thành phần nào có công cụ.
+  - "Loại hoàn toàn công cụ `refund` khỏi danh sách `tools:` của `refund-investigator`, đồng thời yêu cầu `permissions.ask` cho `mcp__billing__refund` ở mọi nơi công cụ này còn khả dụng (ví dụ: chỉ qua tác tử chính), để mọi hành động hoàn tiền thực tế luôn cần con người phê duyệt bất kể thành phần nào có công cụ."
   explanation: >-
     Cần có đồng thời hai lớp độc lập để bảo đảm yêu cầu này. Thứ nhất, `tools:` là giới hạn kỹ thuật cứng: nếu `refund-investigator` không có công cụ `refund` trong danh sách, về mặt cấu trúc nó không thể gọi công cụ đó, bất kể kết luận suy luận ra sao. Thứ hai, `permissions.ask` kiểm soát hành động không thể đảo ngược tại đúng nơi thực thi — bất cứ thành phần nào còn được cấp công cụ `refund` (trong thiết kế này là tác tử chính) đều phải yêu cầu con người phê duyệt trước khi thực hiện. Mỗi lớp riêng lẻ đều chưa đủ; kết hợp cả hai sẽ kiểm soát được cả “ai có thể thử thực hiện” lẫn “lần thử cụ thể này có được cấp phép không”.
   why_not:
@@ -50,7 +50,7 @@ questions:
     Cách khắc phục nào phù hợp nhất?
   options:
   - Giảm độ dài đầu ra để phản hồi ngắn hơn và được tạo nhanh hơn.
-  - Chỉ nạp theo yêu cầu ngữ cảnh liên quan đến câu hỏi thực tế của khách hàng (ví dụ: dùng Skill định tuyến và truy xuất có mục tiêu), thay vì đưa mọi thứ vào mọi cuộc trò chuyện bất kể chủ đề.
+  - "Chỉ nạp theo yêu cầu ngữ cảnh liên quan đến câu hỏi thực tế của khách hàng (ví dụ: dùng Skill định tuyến và truy xuất có mục tiêu), thay vì đưa mọi thứ vào mọi cuộc trò chuyện bất kể chủ đề."
   - Chuyển cả bốn tài liệu vào CLAUDE.md để chúng tự động được nạp và luôn có trong mọi phiên.
   - Tóm tắt cả bốn tài liệu một lần thành một tài liệu tham khảo tổng hợp rồi nạp tài liệu đã tóm tắt đó (vẫn còn lớn) vào mọi cuộc trò chuyện.
   explanation: >-
@@ -73,7 +73,7 @@ questions:
   - Không có vấn đề gì — năm tác tử con mới, chạy song song và có phạm vi hẹp là mẫu phù hợp để kiểm tra năm hệ thống lịch độc lập.
   - Nên tạo các tác tử con bằng `fork` thay vì ngữ cảnh mới để mỗi tác tử kế thừa toàn bộ cuộc trò chuyện lên lịch và biết sẵn thời gian rảnh của bốn người còn lại.
   - Chỉ dùng một tác tử con để lần lượt xử lý cả năm hệ thống lịch trong một Work Order, tránh chi phí chạy năm tác tử riêng.
-  - Thiết kế phù hợp cho bước kiểm tra lịch rảnh song song ban đầu nhưng chưa hoàn chỉnh cho bước thương lượng: vì các tác tử con là anh em và không thấy kết quả của nhau, tác tử chính phải thu thập đủ cả năm kết quả rồi, nếu cần thương lượng, gửi một vòng Work Order mới, trong đó nêu rõ các khoảng thời gian cụ thể đã phát hiện là không phù hợp ở các lịch khác.
+  - "Thiết kế phù hợp cho bước kiểm tra lịch rảnh song song ban đầu nhưng chưa hoàn chỉnh cho bước thương lượng: vì các tác tử con là anh em và không thấy kết quả của nhau, tác tử chính phải thu thập đủ cả năm kết quả rồi, nếu cần thương lượng, gửi một vòng Work Order mới, trong đó nêu rõ các khoảng thời gian cụ thể đã phát hiện là không phù hợp ở các lịch khác."
   explanation: >-
     Thiết kế chạy song song trong ngữ cảnh mới là đúng cho giai đoạn đầu: năm hệ thống lịch thực sự độc lập và dùng thông tin xác thực khác nhau, nên mỗi hệ thống cần một tác tử con có phạm vi hẹp; không tác tử nào cần dữ liệu thô của các hệ thống còn lại để tự kiểm tra lịch rảnh. Thiếu sót nằm ở giai đoạn thứ hai: các tác tử con cùng cấp không tự động chia sẻ ngữ cảnh. Nếu thương lượng đòi hỏi đối chiếu những khung giờ đã biết là rảnh hoặc bận ở các lịch khác, tác tử chính phải thu thập đủ năm kết quả trước, rồi gửi một vòng Work Order mới, có mục tiêu rõ ràng và chỉ chứa những khoảng thời gian xung đột cụ thể. Thông tin đó không tự truyền giữa các tác tử con, dù nhiệm vụ của chúng có liên quan đến nhau đến đâu.
   why_not:
@@ -101,7 +101,7 @@ questions:
     B: >-
       Giả định người duyệt luôn nhận ra sự không khớp về khách thuê bị ẩn trong payload cài đặt. Đây không phải biện pháp kiểm soát thực tế hay có thể kiểm toán; mục tiêu của ranh giới kỹ thuật là không phụ thuộc vào việc con người phát hiện sai sót khi chịu áp lực thời gian.
     C: >-
-      Nhầm lẫn giữa `tools:` (những công cụ nào có thể được gọi) và phạm vi dữ liệu (bản ghi của khách thuê nào mà công cụ có thể truy cập). Giới hạn tác tử vào hai công cụ được đặt tên không cho biết truy vấn bên dưới những công cụ đó thao tác trên dữ liệu của khách thuê nào — đây không phải trục hạn chế phù hợp với rủi ro này.
+      Nhầm lẫn giữa `tools:` (những công cụ nào có thể được gọi) và phạm vi dữ liệu (bản ghi của khách thuê nào mà công cụ có thể truy cập). Giới hạn `tenant-admin-helper` vào hai công cụ được đặt tên không cho biết truy vấn bên dưới những công cụ đó thao tác trên dữ liệu của khách thuê nào — đây không phải trục hạn chế phù hợp với rủi ro này.
     D: >-
       Khắc phục quá mức bằng cách loại bỏ mọi khả năng ghi, làm mất trường hợp sử dụng hợp lệ của trợ lý quản trị; đồng thời vẫn không giải quyết vấn đề phạm vi dữ liệu ở thành phần khác có thể tiếp tục giữ quyền ghi.
 - id: ccdvf-mock01-q7
@@ -285,7 +285,7 @@ questions:
     Một trợ lý phát triển phần mềm làm việc trên một monorepo lớn. Những phương pháp kỹ thuật ngữ cảnh nào sau đây phù hợp với tác tử này? **(Chọn 3)**
   options:
   - Chỉ nạp vào ngữ cảnh những tệp hoặc hàm cụ thể liên quan đến tác vụ hiện tại, thay vì toàn bộ cây thư mục của kho lưu trữ.
-  - Tóm tắt hoặc trích xuất phát hiện có cấu trúc từ một lượt tìm kiếm khám phá trên diện rộng (ví dụ: grep hàng trăm tệp) trước khi đưa vào ngữ cảnh suy luận chính, thay vì dán mọi kết quả thô.
+  - "Tóm tắt hoặc trích xuất phát hiện có cấu trúc từ một lượt tìm kiếm khám phá trên diện rộng (ví dụ: grep hàng trăm tệp) trước khi đưa vào ngữ cảnh suy luận chính, thay vì dán mọi kết quả thô."
   - Giữ nguyên văn toàn bộ đầu ra của mọi lệnh gọi công cụ trong ngữ cảnh vô thời hạn, phòng khi cần dùng lại sau này.
   - Lưu các quy ước lập trình ít thay đổi của nhóm (kiểu đặt tên, bố cục thư mục) trong CLAUDE.md thay vì giải thích lại trong mỗi prompt.
   - Mỗi khi cần khám phá một phần chưa quen thuộc của codebase, luôn dùng `fork` để sau này có thể phát lại toàn bộ bản ghi khám phá vào ngữ cảnh chính nếu cần.
@@ -717,7 +717,7 @@ questions:
   - B
   - C
   stem: >-
-    Một pipeline CI chạy `claude -p` ở chế độ không tương tác trên kho lưu trữ có: (1) máy chủ MCP mới ở phạm vi Project trong `.mcp.json`, chưa từng được phê duyệt trong phiên nào trước đó; và (2) Skill `deploy-checklist` có trường `description` dài bất thường.
+    Một pipeline CI chạy `claude -p` ở chế độ không tương tác trên kho lưu trữ có: (1) máy chủ MCP mới ở phạm vi Project trong `.mcp.json`, chưa từng được phê duyệt trong phiên nào trước đó; và (2) Skill có trường `name` là `deploy-checklist` và trường `description` dài bất thường.
 
     Hai nhận định nào sau đây đúng với lượt chạy headless này? **(Chọn 2)**
   options:
@@ -819,9 +819,8 @@ questions:
   - >-
     Giới hạn kết nối MCP/thông tin xác thực của nguồn dữ liệu nội bộ để phiên hướng ra bên ngoài hoàn toàn không có tool nào có thể truy vấn nguồn đó.
   - Yêu cầu mô hình kiểm tra lại nội dung sắp chia sẻ có phải nội bộ hay không trước khi gửi mỗi câu trả lời.
-  - >-
-    Định tuyến mọi yêu cầu có khả năng liên quan đến nội dung nội bộ qua tác tử con có danh sách `tools:` không chứa kết nối đến nguồn dữ liệu nội bộ — tác tử này không thể truy xuất dữ liệu đó dù prompt được viết thế nào.
-  - Huấn luyện nhóm viết chỉ dẫn trong CLAUDE.md mạnh mẽ hơn (“CỰC KỲ QUAN TRỌNG: tuyệt đối không chia sẻ dữ liệu nội bộ”) vì chỉ dẫn nhấn mạnh hơn sẽ được tuân thủ đáng tin cậy hơn.
+  - "Định tuyến mọi yêu cầu có khả năng liên quan đến nội dung nội bộ qua tác tử con có danh sách `tools:` không chứa kết nối đến nguồn dữ liệu nội bộ — tác tử này không thể truy xuất dữ liệu đó dù prompt được viết thế nào."
+  - "Huấn luyện nhóm viết chỉ dẫn trong CLAUDE.md mạnh mẽ hơn (“CỰC KỲ QUAN TRỌNG: tuyệt đối không chia sẻ dữ liệu nội bộ”) vì chỉ dẫn nhấn mạnh hơn sẽ được tuân thủ đáng tin cậy hơn."
   explanation: >-
     Cả hai lựa chọn đều là biện pháp cấu trúc: giới hạn thông tin xác thực MCP khiến phiên hướng ra bên ngoài không có đường kỹ thuật nào đến dữ liệu nội bộ; cấp cho tác tử định tuyến danh sách `tools:` không có kết nối đến nguồn đó khiến nó không thể truy xuất dữ liệu bất kể prompt yêu cầu gì. Cả hai đều không phụ thuộc vào việc mô hình có chọn tuân thủ hay không.
   why_not:

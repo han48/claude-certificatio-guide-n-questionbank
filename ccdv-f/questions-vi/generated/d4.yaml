@@ -4,213 +4,213 @@ questions:
   correct:
   - C
   source: Chapter 4.1 Designing an evaluation
-  stem: Một nhóm xây dựng bộ đánh giá cho trợ lý định tuyến ticket, thu thập 200 ví dụ sạch, dễ do các kỹ sư viết. Hệ thống vượt qua bài kiểm tra nhưng thất bại thường xuyên trong production. Điều gì cần thay đổi trong bộ đánh giá?
+  stem: Một nhóm đang xây dựng bộ đánh giá cho trợ lý định tuyến ticket, thu thập 200 ví dụ sạch và dễ do kỹ sư viết. Hệ thống vượt qua bài kiểm tra nhưng thường xuyên thất bại trong production. Bộ đánh giá cần thay đổi như thế nào?
   options:
-  - Thu nhỏ bộ xuống 20 ví dụ để từng case có thể được xem xét thủ công.
-  - Thay thế bộ bằng các ví dụ tổng hợp do chính model đang được kiểm tra tạo ra.
-  - Lấy golden set từ traffic thực tế, bao gồm cả các case khó và hiếm gặp.
-  - Giữ nguyên bộ nhưng chỉ so sánh kết quả theo độ dài response trung bình.
-  explanation: Golden set có các đầu vào kèm đầu ra đúng hoặc rubric đã biết, được lấy từ traffic thực tế, bao gồm cả các case khó và hiếm gặp.
+  - Rút gọn bộ dữ liệu xuống còn 20 ví dụ để có thể xem xét từng case thủ công.
+  - Thay bộ dữ liệu bằng các ví dụ tổng hợp do chính model đang được kiểm tra tạo ra.
+  - Tạo golden set từ traffic thực tế, bao gồm cả các case khó và hiếm gặp.
+  - Giữ nguyên bộ dữ liệu nhưng chỉ so sánh kết quả theo độ dài response trung bình.
+  explanation: Golden set gồm các đầu vào kèm đầu ra đúng hoặc rubric đã biết, được lấy từ traffic thực tế và bao gồm cả các case khó lẫn hiếm gặp.
   why_not:
-    A: Ít ví dụ hơn không làm bộ mẫu đại diện hơn.
-    B: Các case do chính model đang kiểm tra tạo ra không phản ánh traffic thực tế.
-    D: Độ dài response là thước đo gián tiếp, và hướng dẫn yêu cầu đo lường mục tiêu chất lượng đã nêu.
+    A: Ít ví dụ hơn không làm bộ dữ liệu đại diện hơn.
+    B: Các case do chính model đang được kiểm tra tạo ra không phản ánh traffic thực tế.
+    D: Độ dài response chỉ là một chỉ báo gián tiếp, còn hướng dẫn yêu cầu đo mục tiêu chất lượng đã nêu.
 - id: g-d4-002
   correct:
   - D
   source: Chapter 4.1 Designing an evaluation
-  stem: Một nhóm sửa prompt để một case thất bại trở nên đúng, và một tuần sau người dùng báo cáo năm case khác bị hỏng. Thực hành nào sẽ phát hiện điều này?
+  stem: Một nhóm sửa prompt để một case thất bại trở nên đúng, nhưng một tuần sau người dùng báo cáo thêm năm case khác bị hỏng. Thực hành nào sẽ phát hiện vấn đề này?
   options:
-  - Kiểm tra thủ công bản sửa trên case thất bại duy nhất trước khi merge.
-  - Nhờ model tự xem xét prompt của nó để tìm tác dụng phụ.
-  - Tăng `max_tokens` trên mọi lần gọi để có chỗ cho các sửa đổi.
-  - Các bài kiểm tra hồi quy chạy trên mọi thay đổi prompt hoặc model.
-  explanation: Các bài kiểm tra hồi quy chạy trên mọi thay đổi prompt hoặc model, để bản sửa cho một case không làm hỏng năm case khác.
+  - Kiểm tra thủ công bản sửa trên đúng case thất bại đó trước khi merge.
+  - Nhờ model tự xem xét prompt để tìm tác dụng phụ.
+  - Tăng `max_tokens` ở mọi lần gọi để dành thêm chỗ cho các bản sửa.
+  - Chạy bài kiểm tra hồi quy với mọi thay đổi về prompt hoặc model.
+  explanation: Bài kiểm tra hồi quy chạy với mọi thay đổi về prompt hoặc model, để bản sửa cho một case không làm hỏng năm case khác.
   why_not:
     A: Chỉ kiểm tra case thất bại sẽ bỏ sót tác động lên các case còn lại.
-    B: Việc model tự xem xét không phải là chạy bài kiểm tra trên các case đã biết.
+    B: Model tự xem xét không phải là chạy bài kiểm tra với các case đã biết.
     C: Giới hạn đầu ra không liên quan đến việc phát hiện hồi quy.
 - id: g-d4-003
   correct:
   - C
   source: Chapter 4.1 Designing an evaluation
-  stem: Một kỹ sư viết bài đánh giá khẳng định chuỗi response phải khớp chính xác với một đoạn văn được lưu trữ. Các bài kiểm tra thất bại ngay cả khi câu trả lời đúng. Cách tiếp cận tốt hơn là gì?
+  stem: Một kỹ sư viết một bài đánh giá yêu cầu chuỗi response phải khớp chính xác với một đoạn văn được lưu trữ. Bài kiểm tra thất bại dù câu trả lời đúng. Cách tiếp cận tốt hơn là gì?
   options:
   - Giảm sampling temperature trên các model mới hơn cho đến khi đầu ra luôn khớp.
-  - Chuẩn hóa khoảng trắng và chữ hoa/thường, rồi giữ nguyên so sánh khớp chính xác.
+  - Chuẩn hóa khoảng trắng và chữ hoa/thường, rồi giữ nguyên phép so sánh khớp chính xác.
   - Kiểm tra hành vi theo cấu trúc và các thông tin chính, chẳng hạn như JSON hợp lệ.
-  - Chạy mỗi bài kiểm tra mười lần và đạt nếu một lần chạy khớp với văn bản được lưu trữ.
-  explanation: Hãy kiểm tra theo cấu trúc và các thông tin chính thay vì so sánh khớp chuỗi toàn bộ response, vì đầu ra thay đổi giữa các lần chạy.
+  - Chạy mỗi bài kiểm tra mười lần và cho qua nếu một lần chạy khớp với văn bản đã lưu.
+  explanation: Hãy kiểm tra cấu trúc và các thông tin chính thay vì so sánh khớp toàn bộ chuỗi response, vì đầu ra thay đổi giữa các lần chạy.
   why_not:
-    A: Các model mới nhất không nhận `temperature`, và không thể điều chỉnh để loại bỏ sự thay đổi.
-    B: Chuẩn hóa vẫn đòi hỏi cùng cách diễn đạt, trong khi cách diễn đạt thay đổi giữa các lần chạy.
-    D: Đạt qua một lần chạy may mắn che giấu sự biến đổi thực sự thay vì kiểm tra nó.
+    A: Các model mới nhất không nhận `temperature`, và không thể điều chỉnh tham số này để loại bỏ sự thay đổi.
+    B: Chuẩn hóa vẫn yêu cầu cùng cách diễn đạt, trong khi cách diễn đạt thay đổi giữa các lần chạy.
+    D: Cho qua dựa trên một lần khớp may mắn sẽ che giấu sự biến đổi thực tế thay vì kiểm tra nó.
 - id: g-d4-004
   correct:
   - A
   source: Chapter 4.1 Designing an evaluation
-  stem: Một nhóm dự định chấm điểm hàng nghìn đầu ra bằng một model đóng vai trò làm giám khảo. Điều gì phải xảy ra trước khi họ tin vào điểm số của nó?
+  stem: Một nhóm dự định chấm điểm hàng nghìn đầu ra bằng một model đóng vai trò giám khảo. Điều gì phải xảy ra trước khi họ tin vào điểm số của model?
   options:
-  - Hiệu chỉnh nó dựa trên dữ liệu có nhãn từ con người, đo mức độ đồng thuận, và sửa rubric.
+  - Hiệu chỉnh model dựa trên dữ liệu có nhãn từ con người, đo mức độ đồng thuận và sửa rubric.
   - Yêu cầu giám khảo giải thích từng điểm, rồi chấp nhận nếu văn bản trôi chảy.
   - Chạy giám khảo hai lần trên mỗi đầu ra và lấy trung bình hai điểm.
-  - Dùng model lớn nhất có sẵn làm giám khảo, điều này làm cho việc hiệu chỉnh không cần thiết.
-  explanation: 'Giám khảo LLM chỉ đáng tin khi đã được hiệu chỉnh dựa trên dữ liệu có nhãn từ con người: đo tần suất nó đồng ý với người và sửa rubric ở những nơi nó không đồng ý.'
+  - Dùng model lớn nhất có sẵn làm giám khảo, vì điều đó không cần hiệu chỉnh.
+  explanation: 'Giám khảo LLM chỉ đáng tin khi đã được hiệu chỉnh dựa trên dữ liệu có nhãn từ con người: đo mức độ đồng ý với con người và sửa rubric ở những nơi hai bên không đồng ý.'
   why_not:
-    B: Giải thích trôi chảy không nói lên điều gì về việc giám khảo có đồng ý với con người hay không.
-    C: Lấy trung bình hai lần chạy không phát hiện được thiên kiến hệ thống.
-    D: Kích thước không thay thế được sự đồng thuận được đo lường với con người.
+    B: Một lời giải thích trôi chảy không cho biết giám khảo có đồng ý với con người hay không.
+    C: Lấy trung bình hai lần chạy không phát hiện thiên kiến hệ thống.
+    D: Quy mô model không thay thế được mức độ đồng thuận đã đo với con người.
 - id: g-d4-005
   correct:
   - A
   - C
   source: Chapter 4.1 Designing an evaluation
-  stem: Một model giám khảo đang so sánh hai câu trả lời ứng viên, và nhóm nhận thấy nó thiên vị câu trả lời được hiển thị đầu tiên và ưa thích các câu dài hơn. Chọn HAI thiên kiến giám khảo đã biết mà điều này minh họa.
+  stem: Một model giám khảo đang so sánh hai câu trả lời ứng viên, và nhóm nhận thấy model ưu tiên câu trả lời xuất hiện đầu tiên và thích các câu trả lời dài hơn. Chọn HAI thiên kiến giám khảo đã biết mà tình huống này minh họa.
   options:
   - Hiệu ứng vị trí khi so sánh hai câu trả lời.
-  - Ưa thích các câu trả lời ngắn hơn và trực tiếp hơn.
-  - Thiên vị các câu trả lời dài hơn.
+  - Ưu tiên các câu trả lời ngắn hơn và trực tiếp hơn.
+  - Xu hướng ưu tiên các câu trả lời dài hơn.
   - Từ chối chấm điểm bất kỳ câu trả lời nào có chứa code.
-  - Luôn khớp điểm mà câu hỏi trước đó nhận được.
-  explanation: 'Hướng dẫn liệt kê các thiên kiến giám khảo đã biết: ưa thích câu trả lời dài hơn, ưa thích phong cách của chính mình, và hiệu ứng vị trí khi so sánh hai câu trả lời.'
+  - Luôn cho điểm giống câu hỏi trước đó.
+  explanation: 'Hướng dẫn liệt kê các thiên kiến giám khảo đã biết: ưu tiên câu trả lời dài hơn, ưu tiên phong cách của chính mình và hiệu ứng vị trí khi so sánh hai câu trả lời.'
   why_not:
-    B: Thiên kiến được ghi nhận nghiêng về câu trả lời dài hơn, không phải ngắn hơn.
-    D: Đây không phải là thiên kiến được liệt kê trong hướng dẫn.
-    E: Đây không phải là thiên kiến được liệt kê trong hướng dẫn.
+    B: Thiên kiến đã ghi nhận nghiêng về câu trả lời dài hơn, không phải ngắn hơn.
+    D: Đây không phải thiên kiến được liệt kê trong hướng dẫn.
+    E: Đây không phải thiên kiến được liệt kê trong hướng dẫn.
 - id: g-d4-006
   correct:
   - B
   source: Chapter 4.1 Designing an evaluation
-  stem: Một bộ đánh giá báo cáo độ chính xác tổng thể 91%, nhưng người dùng danh mục hoàn tiền liên tục phàn nàn. Thay đổi nào về chỉ số tốt nhất để giải quyết vấn đề này?
+  stem: Một bộ đánh giá báo cáo độ chính xác tổng thể là 91%, nhưng người dùng trong danh mục hoàn tiền liên tục phàn nàn. Thay đổi nào đối với các chỉ số sẽ giải quyết tốt nhất vấn đề này?
   options:
-  - Báo cáo một con số tổng hợp duy nhất với khoảng tin cậy xung quanh nó.
-  - Báo cáo độ chính xác theo từng danh mục, vì tổng hợp có thể che giấu một phân đoạn đang thất bại.
-  - Loại bỏ danh mục hoàn tiền khỏi bộ để cải thiện điểm tổng thể.
+  - Báo cáo một con số tổng hợp duy nhất kèm khoảng tin cậy.
+  - Báo cáo độ chính xác theo từng danh mục, vì phép tổng hợp có thể che giấu một phân đoạn đang thất bại.
+  - Loại bỏ danh mục hoàn tiền khỏi bộ dữ liệu để cải thiện điểm tổng thể.
   - Chuyển chỉ số sang độ dài response trung bình cho mọi danh mục.
-  explanation: Chỉ số có thể bảo vệ được là độ chính xác theo từng danh mục thay vì một con số tổng hợp duy nhất, có thể che giấu một phân đoạn đang thất bại.
+  explanation: Chỉ số đáng tin cậy là độ chính xác theo từng danh mục thay vì một con số tổng hợp duy nhất, vốn có thể che giấu một phân đoạn đang thất bại.
   why_not:
     A: Khoảng tin cậy vẫn gộp các phân đoạn lại.
-    C: Loại bỏ danh mục đang thất bại che giấu vấn đề.
-    D: Độ dài không phải là mục tiêu chất lượng đã nêu.
+    C: Loại bỏ danh mục đang thất bại sẽ che giấu vấn đề.
+    D: Độ dài không phải mục tiêu chất lượng đã nêu.
 - id: g-d4-007
   correct:
   - C
   source: Chapter 4.2 Diagnosing a failure
-  stem: Một trợ lý trả lời câu hỏi về tài liệu PDF chính sách tự tin tuyên bố thời gian hoàn tiền mà tài liệu không hề đề cập. Đây là dạng lỗi nào, và nguyên nhân thường gặp là gì?
+  stem: Một trợ lý trả lời câu hỏi về tài liệu PDF chính sách và tự tin tuyên bố một thời hạn hoàn tiền mà tài liệu không đề cập. Đây là dạng lỗi nào và nguyên nhân thường gặp là gì?
   options:
-  - Trôi dạt định dạng, do thiếu thực thi schema trên response.
+  - Trôi dạt định dạng, do không thực thi schema trên response.
   - Không hành động, do mô tả yếu trên tool truy xuất.
-  - Ảo giác, do thiếu grounding hoặc không có tùy chọn 'không tìm thấy'.
-  - Mất context, do chỉ dẫn ban đầu bị quên trong context quá dài.
-  explanation: Ảo giác là nội dung tự tin mà các nguồn không hỗ trợ. Nguyên nhân thường gặp là không có grounding hoặc không có quyền trả lời 'không tìm thấy'.
+  - Ảo giác, do thiếu grounding hoặc không có tùy chọn "không tìm thấy".
+  - Mất ngữ cảnh, do một chỉ dẫn ban đầu bị quên trong ngữ cảnh quá dài.
+  explanation: Ảo giác là nội dung tự tin nhưng không được các nguồn hỗ trợ. Nguyên nhân thường gặp là thiếu grounding hoặc không được phép trả lời "không tìm thấy".
   why_not:
-    A: Trôi dạt định dạng là về hình dạng đầu ra thay đổi giữa các lần chạy.
-    B: Không hành động nghĩa là trả lời từ bộ nhớ thay vì gọi tool.
-    D: Mất context nghĩa là các chỉ dẫn ban đầu bị quên trong context quá dài.
+    A: Trôi dạt định dạng là sự thay đổi hình thức đầu ra giữa các lần chạy.
+    B: Không hành động là trả lời từ bộ nhớ thay vì gọi tool.
+    D: Mất ngữ cảnh là các chỉ dẫn ban đầu bị quên trong ngữ cảnh quá dài.
 - id: g-d4-008
   correct:
   - A
   source: Chapter 4.2 Diagnosing a failure
-  stem: Một agent có tool `search_orders` liên tục trả lời các câu hỏi về đơn hàng từ bộ nhớ mà không gọi nó. Đây là dạng lỗi nào và bản sửa đầu tiên nên ở đâu?
+  stem: Một agent có tool `search_orders` liên tục trả lời câu hỏi về đơn hàng từ bộ nhớ mà không gọi tool. Đây là dạng lỗi nào và bản sửa đầu tiên nên tập trung ở đâu?
   options:
-  - Không hành động; tăng cường mô tả tool và chỉ dẫn.
-  - Ảo giác; thêm vòng lặp retry xung quanh câu trả lời cuối cho người dùng.
+  - Không hành động; củng cố mô tả tool và các chỉ dẫn.
+  - Ảo giác; thêm vòng lặp retry quanh câu trả lời cuối cho người dùng.
   - Từ chối; diễn đạt lại yêu cầu của người dùng hoặc chuyển sang handler khác.
-  - Trôi dạt định dạng; thêm JSON schema chỉ cho response cuối.
+  - Trôi dạt định dạng; chỉ thêm JSON schema cho response cuối.
   explanation: Không hành động là model trả lời từ bộ nhớ thay vì gọi tool, thường do mô tả tool hoặc chỉ dẫn yếu.
   why_not:
-    B: Vòng lặp retry xung quanh ảo giác chỉ tạo ra thêm ảo giác.
-    C: 'Từ chối biểu hiện qua `stop_reason: refusal`, không phải điều xảy ra ở đây.'
-    D: Hình dạng đầu ra không phải là vấn đề.
+    B: Vòng lặp retry quanh một câu ảo giác chỉ tạo ra thêm ảo giác.
+    C: 'Từ chối thể hiện qua `stop_reason: refusal`, không phải điều đang xảy ra ở đây.'
+    D: Hình thức đầu ra không phải là vấn đề.
 - id: g-d4-009
   correct:
   - D
   source: Chapter 4.2 Diagnosing a failure
-  stem: Đầu ra JSON của một pipeline có hình dạng đúng ở hầu hết các lần chạy nhưng đôi khi trả về với tên trường khác nhau. Bản sửa nào giải quyết nguyên nhân?
+  stem: JSON output của một pipeline có đúng hình dạng ở hầu hết các lần chạy nhưng đôi khi dùng tên trường khác. Bản sửa nào giải quyết nguyên nhân?
   options:
   - Retry yêu cầu cho đến khi tên trường tình cờ khớp.
-  - Tăng mức effort để model suy nghĩ kỹ hơn về tên.
+  - Tăng mức effort để model suy nghĩ kỹ hơn về tên trường.
   - Chuyển chỉ dẫn về tên trường xuống cuối tin nhắn user.
-  - Dùng structured outputs, và vẫn parse một cách phòng thủ.
-  explanation: Đúng đôi khi và sai lúc khác là trôi dạt định dạng, một vấn đề đầu ra của model. Bước đầu tiên là structured outputs kèm parse phòng thủ.
+  - Dùng structured outputs và vẫn parse một cách phòng thủ.
+  explanation: Đúng lúc này, sai lúc khác là trôi dạt định dạng, một vấn đề ở đầu ra của model. Bước đầu tiên là dùng structured outputs kèm parse phòng thủ.
   why_not:
-    A: Retry xung quanh lỗi đầu ra model không khắc phục nguyên nhân.
-    B: Thay đổi effort ảnh hưởng đến độ sâu suy luận, không phải tuân thủ schema.
-    C: Di chuyển một câu vẫn chưa được thực thi và có thể lại trôi dạt.
+    A: Retry quanh lỗi đầu ra của model không khắc phục nguyên nhân.
+    B: Thay đổi effort ảnh hưởng đến độ sâu suy luận, không phải việc tuân thủ schema.
+    C: Chuyển một câu vẫn chưa thực thi ràng buộc và có thể lại trôi dạt.
 - id: g-d4-010
   correct:
   - A
   source: Chapter 4.2 Diagnosing a failure
-  stem: Một ứng dụng nhận được lỗi 400 từ API vì tool schema không hợp lệ. Triệu chứng này chỉ đến tầng nào, và bước đầu tiên là gì?
+  stem: Một ứng dụng nhận lỗi 400 từ API vì tool schema không hợp lệ. Triệu chứng này chỉ về tầng nào và bước đầu tiên là gì?
   options:
   - Tích hợp, trong request của bạn; sửa request.
   - Hạ tầng; back off và retry.
   - Ngân sách token; tăng `max_tokens`.
   - Đầu ra model; chỉnh prompt và thêm ví dụ.
-  explanation: Lỗi 4xx hoặc từ chối schema là vấn đề tích hợp trong request của bạn, và bước đầu tiên là sửa nó.
+  explanation: Lỗi 4xx hoặc bị từ chối schema là vấn đề tích hợp trong request của bạn, và bước đầu tiên là sửa request.
   why_not:
-    B: Backoff dành cho các response 429 hoặc 529.
+    B: Backoff dành cho response 429 hoặc 529.
     C: Ngân sách token áp dụng khi đầu ra bị cắt giữa chừng.
     D: Thay đổi prompt giải quyết nội dung sai hoặc bịa đặt trong request hợp lệ.
 - id: g-d4-011
   correct:
   - B
   source: Chapter 4.2 Diagnosing a failure
-  stem: Người dùng báo cáo các bản tóm tắt dừng giữa chừng. Các request hợp lệ và không có mã lỗi nào xuất hiện. Đây là tầng nào, và điều gì cần kiểm tra đầu tiên?
+  stem: Người dùng báo cáo các bản tóm tắt dừng giữa chừng. Request hợp lệ và không có mã lỗi nào xuất hiện. Đây là tầng nào và điều gì cần kiểm tra trước tiên?
   options:
   - Đầu ra model; thêm ví dụ few-shot về các bản tóm tắt hoàn chỉnh.
   - Ngân sách token; kiểm tra `stop_reason`, rồi tăng giới hạn.
   - Hạ tầng; retry với exponential backoff và timeout dài hơn.
   - Tích hợp, hình dạng request; sửa các role xen kẽ.
-  explanation: Đầu ra bị cắt giữa chừng là tầng ngân sách token. Kiểm tra `stop_reason`, rồi tăng giới hạn hoặc dùng stream.
+  explanation: Đầu ra bị cắt giữa chừng thuộc tầng ngân sách token. Hãy kiểm tra `stop_reason`, rồi tăng giới hạn hoặc dùng stream.
   why_not:
     A: Các ví dụ không thay đổi giới hạn đầu ra.
     C: Không có response 429 hoặc 529 nào liên quan.
-    D: Lỗi role tạo ra lỗi 400, và không có lỗi nào xuất hiện.
+    D: Lỗi role tạo ra lỗi 400, nhưng không có lỗi nào xuất hiện.
 - id: g-d4-012
   correct:
   - C
   - E
   source: Chapter 4.2 Diagnosing a failure
-  stem: Một nhóm muốn có các trace cho phép họ quy một lỗi về một tầng thay vì đoán mò. Chọn HAI mục mà hướng dẫn nói cần ghi log.
+  stem: Một nhóm muốn có trace để xác định lỗi thuộc tầng nào thay vì đoán mò. Chọn HAI mục thông tin hướng dẫn nói cần ghi log.
   options:
-  - Chỉ văn bản câu trả lời cuối hiển thị cho người dùng.
+  - Chỉ văn bản câu trả lời cuối được hiển thị cho người dùng.
   - Chỉ các request trả về trạng thái lỗi.
-  - Toàn bộ request và response, số lượng token, và stop reason.
-  - Mẫu các lần gọi tool, chọn một lần mỗi tuần.
+  - Toàn bộ request và response, số lượng token và stop reason.
+  - Mẫu các lần gọi tool, được chọn một lần mỗi tuần.
   - Mọi lần gọi tool kèm đầu vào và đầu ra của nó.
-  explanation: Hãy ghi log toàn bộ request và response, số lượng token, stop reason, và mọi lần gọi tool kèm đầu vào và đầu ra của nó.
+  explanation: Hãy ghi log toàn bộ request và response, số lượng token, stop reason và mọi lần gọi tool kèm đầu vào và đầu ra của nó.
   why_not:
-    A: Chỉ văn bản cuối không thể quy một lỗi về một tầng.
-    B: Các request thành công nhưng có nội dung sai cũng cần log.
-    D: Hướng dẫn nói mọi lần gọi tool, không phải mẫu định kỳ.
+    A: Chỉ văn bản cuối không thể xác định lỗi thuộc tầng nào.
+    B: Các request thành công nhưng có nội dung sai cũng cần được ghi log.
+    D: Hướng dẫn yêu cầu ghi log mọi lần gọi tool, không phải lấy mẫu định kỳ.
 - id: g-d4-013
   correct:
   - D
   source: Chapter 4.2 Diagnosing a failure
-  stem: Một nhóm phát hiện trợ lý của họ bịa ra thông tin chi tiết đơn hàng. Một kỹ sư thêm vòng lặp retry yêu cầu tối đa năm lần cho đến khi bước validation đạt. Tại sao đây là kiểu sửa sai?
+  stem: Một nhóm phát hiện trợ lý của họ bịa ra thông tin chi tiết về đơn hàng. Một kỹ sư thêm vòng lặp retry, thử lại request tối đa năm lần cho đến khi bước validation đạt. Tại sao đây là kiểu sửa sai?
   options:
-  - Năm lần retry quá ít; vòng lặp nên chạy cho đến khi thành công.
-  - Retry không bao giờ được phép trên Messages API, dù lỗi là gì.
-  - Các bước validation không thể chạy sau khi đã nhận được response.
-  - Vòng lặp retry xung quanh ảo giác chỉ tạo ra thêm ảo giác.
-  explanation: 'Hãy sửa nguyên nhân, không phải triệu chứng: vòng lặp retry xung quanh ảo giác tạo ra thêm ảo giác. Hãy grounding câu trả lời và cho phép trả lời ''không tìm thấy''.'
+  - Năm lần retry là quá ít; vòng lặp nên chạy cho đến khi thành công.
+  - Retry không bao giờ được phép trên Messages API, bất kể lỗi là gì.
+  - Các bước validation không thể chạy sau khi đã nhận response.
+  - Vòng lặp retry quanh một câu ảo giác chỉ tạo ra thêm ảo giác.
+  explanation: 'Hãy sửa nguyên nhân, không phải triệu chứng: vòng lặp retry quanh một câu ảo giác tạo ra thêm ảo giác. Hãy grounding câu trả lời và cho phép trả lời "không tìm thấy".'
   why_not:
-    A: Vòng lặp không giới hạn tăng chi phí và vẫn không giải quyết vấn đề grounding.
-    B: Retry ổn với các lỗi thoáng qua; đây là lỗi đầu ra model.
-    C: Validation có thể chạy sau response và được khuyến khích.
+    A: Vòng lặp không giới hạn làm tăng chi phí và vẫn không giải quyết vấn đề grounding.
+    B: Retry ổn với các lỗi tạm thời; đây là lỗi đầu ra của model.
+    C: Có thể chạy validation sau response và đây là thực hành được khuyến khích.
 - id: g-d4-015
   correct:
   - C
   source: Chapter 4.2 Diagnosing a failure
-  stem: Cùng một đầu vào tạo ra hai câu trả lời khác nhau nhưng đều chấp nhận được ở hai lần chạy riêng biệt. Một đồng nghiệp nói hệ thống bị lỗi. Hướng dẫn nói gì về điều này?
+  stem: Cùng một đầu vào tạo ra hai câu trả lời khác nhau nhưng đều có thể chấp nhận được ở hai lần chạy riêng biệt. Một đồng nghiệp nói hệ thống bị lỗi. Hướng dẫn nói gì về tình huống này?
   options:
-  - Đây là dấu hiệu của bug và sẽ biến mất nếu `temperature` được đặt về 0 trên mọi model.
+  - Đây là dấu hiệu của bug và sẽ biến mất nếu đặt `temperature` bằng 0 trên mọi model.
   - Điều này luôn có nghĩa là golden set đã bị nhiễm bởi các bản sao.
-  - Tính không xác định bình thường hoặc prompt không rõ ràng; các bài kiểm tra nên cho phép sự biến đổi.
-  - Điều này có nghĩa là cần nâng cấp cấp model, vì các cấp thấp hơn thay đổi nhiều hơn.
-  explanation: Đầu ra không nhất quán là tính không xác định bình thường hoặc prompt không rõ ràng. Hãy thiết kế các bài kiểm tra cho phép biến đổi thay vì kỳ vọng đầu ra giống hệt nhau.
+  - Tính không tất định bình thường hoặc prompt không rõ ràng; bài kiểm tra nên cho phép sự biến đổi.
+  - Điều này có nghĩa cần nâng cấp model vì các cấp thấp hơn thay đổi nhiều hơn.
+  explanation: Đầu ra không nhất quán là tính không tất định bình thường hoặc do prompt không rõ ràng. Hãy thiết kế bài kiểm tra để cho phép sự biến đổi thay vì kỳ vọng đầu ra giống hệt nhau.
   why_not:
     A: Các model mới nhất không nhận `temperature`, nên không thể loại bỏ sự thay đổi bằng cách này.
-    B: Biến đổi giữa các lần chạy là thuộc tính của sampling, không phải ô nhiễm tập dữ liệu.
-    D: Cấp model không loại bỏ biến đổi sampling.
+    B: Sự biến đổi giữa các lần chạy là đặc tính của sampling, không phải do dữ liệu bị nhiễm.
+    D: Cấp model không loại bỏ sự biến đổi do sampling.

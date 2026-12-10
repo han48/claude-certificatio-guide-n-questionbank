@@ -13,7 +13,7 @@ questions:
   explanation: ''
 - id: jaysevak-172
   stem: >-
-    Claude Code — giới hạn số vòng lặp và chi phí trong CI review. Trong quá trình thử nghiệm pipeline review tự động, bạn nhận thấy review các PR lớn (hơn 50 tệp thay đổi) đôi khi mất hơn 20 phút và tốn 8–12 USD mỗi lần chạy do các vòng agentic kéo dài — Claude đọc tệp, chạy công cụ phân tích và lặp lại nhiều lần. Nhóm cần mỗi lần gọi tự dừng khi đạt số vòng lặp cố định và mức chi phí cố định, được Claude Code thực thi chứ không phải job runner bên ngoài. Thay đổi cấu hình nào trực tiếp áp dụng cả hai giới hạn cho từng lần gọi?
+    Claude Code — giới hạn số vòng lặp và chi phí trong CI review. Trong quá trình thử nghiệm pipeline review tự động, bạn nhận thấy review các PRs lớn (hơn 50 tệp thay đổi) đôi khi mất hơn 20 phút và tốn 8–12 USD mỗi lần chạy do các vòng agentic kéo dài — Claude đọc tệp, chạy công cụ phân tích và lặp lại nhiều lần. Nhóm cần mỗi lần gọi tự dừng khi đạt số vòng lặp cố định và mức chi phí cố định, được Claude Code thực thi chứ không phải job runner bên ngoài. Thay đổi cấu hình nào trực tiếp áp dụng cả hai giới hạn cho từng lần gọi?
   options:
   - Thêm --max-turns 30 --max-budget-usd 2.00 vào lệnh gọi claude -p để giới hạn số vòng lặp và chi phí.
   - 'Đặt timeout-minutes: 5 cho bước job GitHub Actions và theo dõi chi phí mỗi lần chạy qua bảng điều khiển mức sử dụng Anthropic Console.'
@@ -59,7 +59,7 @@ questions:
   stem: >-
     Claude Code — giảm việc tạo kiểm thử ít giá trị. Tính năng tạo kiểm thử của bạn sinh unit test cho mã mới, nhưng review cho thấy 55% có giá trị thấp: assertion tầm thường chỉ xác minh hàm không ném exception, kiểm thử trùng độ bao phủ hiện có hoặc bỏ qua quy ước fixture của nhóm. Làm thế nào để giảm ngay từ đầu tỷ lệ kiểm thử ít giá trị được tạo ra?
   options:
-  - Triển khai tạo kiểm thử hai giai đoạn: một lần gọi Claude thứ hai chấm điểm từng test theo tiêu chí chất lượng và lọc test điểm thấp trước khi trình kết quả cho nhà phát triển.
+  - 'Triển khai tạo kiểm thử hai giai đoạn: một lần gọi Claude thứ hai chấm điểm từng test theo tiêu chí chất lượng và lọc test điểm thấp trước khi trình kết quả cho nhà phát triển.'
   - Giới hạn việc tạo kiểm thử ở các thư mục có số liệu lịch sử cho thấy tỷ lệ chấp nhận cao hơn, tắt tính năng ở những khu vực mà test được tạo thường phải chỉnh sửa nhiều.
   - Thêm phân tích độ bao phủ sau khi tạo để tự động lọc mọi test không tăng độ bao phủ dòng so với các test hiện có.
   - Ghi tiêu chuẩn kiểm thử trong CLAUDE.md, bao gồm tiêu chí của test có giá trị, các fixture sẵn có cùng trường hợp sử dụng và ví dụ phân biệt kiểm thử hành vi có ý nghĩa với assertion tầm thường.
@@ -255,7 +255,7 @@ questions:
   explanation: Cải thiện mô tả MCP tool để giải thích khi nào nên dùng từng tool thay cho thao tác văn bản, đồng thời làm rõ đầu vào và đầu ra mong đợi. Agent chọn tool dựa trên mô tả của chúng. Mô tả sơ sài không cung cấp đủ thông tin để agent hiểu khi nào MCP tool chuyên biệt phù hợp hơn thao tác văn bản chung. Bổ sung trường hợp sử dụng, đầu vào/đầu ra mong đợi và ưu điểm so với phương án khác giúp agent chọn tool tốt hơn.
 - id: jaysevak-202
   stem: >-
-    Công cụ khảo sát codebase của bạn lưu session ID để kỹ sư có thể tiếp tục điều tra qua nhiều phiên làm việc. Hôm qua, một kỹ sư dành một giờ phân tích mô-đun xác thực cũ và xây dựng ngữ cảnh về kiến trúc cùng các phụ thuộc. Hôm nay họ muốn tiếp tục. Session ID còn hợp lệ, nhưng version control cho thấy 3 trong số 12 tệp agent đã đọc trước đó bị thay đổi qua một lần merge của đồng đội vào ban đêm. Cách tiếp cận nào cân bằng tốt nhất giữa hiệu quả và độ chính xác?
+    Công cụ khảo sát codebase của bạn lưu session IDs để kỹ sư có thể tiếp tục điều tra qua nhiều phiên làm việc. Hôm qua, một kỹ sư dành một giờ phân tích mô-đun xác thực cũ và xây dựng ngữ cảnh về kiến trúc cùng các phụ thuộc. Hôm nay họ muốn tiếp tục. Session ID còn hợp lệ, nhưng version control cho thấy 3 trong số 12 tệp agent đã đọc trước đó bị thay đổi qua một lần merge của đồng đội vào ban đêm. Cách tiếp cận nào cân bằng tốt nhất giữa hiệu quả và độ chính xác?
   options:
   - Tiếp tục phiên và yêu cầu agent đọc lại ngay cả 12 tệp đã phân tích trước đó.
   - Tiếp tục phiên mà không thông báo cho agent về các tệp đã thay đổi.
@@ -291,13 +291,13 @@ questions:
     Agent của bạn có tool update_game_score nhận các tham số game_date (string), home_team (string) và away_team (string). Log production cho thấy các vấn đề lặp lại: agent dùng biệt danh đội thay cho tên chính thức, định dạng ngày tháng không nhất quán và chọn nhầm trận khi hai đội tái đấu trong cùng mùa giải. Thay đổi giao diện tool nào ngăn các lỗi này hiệu quả nhất?
   options:
   - Thêm ràng buộc enum liệt kê tên hợp lệ cho cả hai tham số đội, đồng thời thêm regex buộc tham số ngày theo định dạng ISO 8601.
-  - Thay ba tham số bằng một tham số game_id và một tool tra cứu search_games riêng để trả về các ID trận đấu phù hợp.
+  - Thay ba tham số bằng một tham số game_id và một tool tra cứu search_games riêng để trả về các game IDs trận đấu phù hợp.
   - Thêm tham số season để phân biệt trận tái đấu, cùng cờ confirm_before_update trả về chi tiết trận đã xác định để agent xác minh trước khi lưu tỷ số.
   - Thêm ví dụ chi tiết vào mô tả tool, nêu định dạng ngày bắt buộc và danh sách đầy đủ tên đội chính thức.
   correct:
   - B
   explanation: >-
-    Thay ba tham số bằng một tham số game_id và một tool tra cứu search_games riêng để trả về các ID trận đấu phù hợp. Cách này loại bỏ đồng thời cả ba nhóm lỗi: tool tìm kiếm xử lý việc phân biệt trận đấu (tái đấu), trả về mã định danh chuẩn (không còn vấn đề biệt danh) và loại bỏ nhu cầu định dạng ngày tháng. Dùng game_id duy nhất khiến việc chọn nhầm trận là không thể, còn tool tìm kiếm cung cấp cách có cấu trúc để tìm đúng ID.
+    Thay ba tham số bằng một tham số game_id và một tool tra cứu search_games riêng để trả về các game IDs trận đấu phù hợp. Cách này loại bỏ đồng thời cả ba nhóm lỗi: tool tìm kiếm xử lý việc phân biệt trận đấu (tái đấu), trả về mã định danh chuẩn (không còn vấn đề biệt danh) và loại bỏ nhu cầu định dạng ngày tháng. Dùng game_id duy nhất khiến việc chọn nhầm trận là không thể, còn tool tìm kiếm cung cấp cách có cấu trúc để tìm đúng ID.
 - id: jaysevak-206
   stem: >-
     Agent của bạn có tool log_workout nhận exercise_type (string), value (number) và measurement (string). Theo dõi production cho thấy agent thường truyền các tổ hợp không khớp — dùng measurement: "reps" cho bài cardio như chạy bộ, hoặc measurement: "miles" cho bài sức mạnh như bench press. Các bài tập tự nhiên chia thành hai nhóm: cardio (đo theo thời gian hoặc quãng đường) và sức mạnh (đo theo số lần lặp và số hiệp). 23% lời gọi tool có tổ hợp không hợp lệ. Cách tiếp cận nào giảm các lỗi này hiệu quả nhất?
@@ -311,7 +311,7 @@ questions:
   explanation: Tách thành log_cardio_workout (có tham số duration_minutes hoặc distance_miles) và log_strength_workout (có tham số reps và sets). Chia thành hai tool chuyên biệt theo mục đích khiến các tổ hợp không hợp lệ trở thành bất khả thi về mặt cấu trúc. Schema của tool tự ràng buộc các tổ hợp tham số đúng — tool cardio chỉ nhận số đo thời gian/quãng đường, tool sức mạnh chỉ nhận số lần lặp/số hiệp. Cách này loại bỏ vấn đề không khớp ngay ở cấp thiết kế thay vì dựa vào việc agent phải nhớ tổ hợp hợp lệ.
 - id: jaysevak-207
   stem: >-
-    Agent của bạn có quyền truy cập hơn 50 API connector chuyên biệt cho các dịch vụ bên ngoài. Khi thư viện connector phát triển, độ chính xác chọn tool giảm còn 58%. Bạn thiết kế tool search_connectors(description) để tìm connector phù hợp, nhưng khi kiểm thử, agent thường bỏ qua bước tìm kiếm và gọi trực tiếp connector (thường là sai), hoặc tìm đúng nhưng vẫn chọn nhầm connector trong kết quả đã lọc. Nên thiết kế mẫu kết hợp tool thế nào để xử lý cả hai vấn đề?
+    Agent của bạn có quyền truy cập hơn 50 APIs connector chuyên biệt cho các dịch vụ bên ngoài. Khi thư viện connector phát triển, độ chính xác chọn tool giảm còn 58%. Bạn thiết kế tool search_connectors(description) để tìm connector phù hợp, nhưng khi kiểm thử, agent thường bỏ qua bước tìm kiếm và gọi trực tiếp connector (thường là sai), hoặc tìm đúng nhưng vẫn chọn nhầm connector trong kết quả đã lọc. Nên thiết kế mẫu kết hợp tool thế nào để xử lý cả hai vấn đề?
   options:
   - Thiết kế connector có xác thực tương thích tích hợp sẵn, trả lỗi mô tả rõ khi request không phù hợp.
   - Thiết kế tool tổng hợp find_and_execute(description, params) để tìm rồi lập tức thực thi connector khớp nhất.
@@ -327,7 +327,7 @@ questions:
   options:
   - Tên tham số dài dòng mã hóa gợi ý định dạng, chẳng hạn user_id_string_uuid_format.
   - Ràng buộc kiểu JSON Schema nghiêm ngặt, đánh dấu user_id là bắt buộc và định nghĩa fields_to_update là kiểu object.
-  - Mô tả tham số rõ ràng giải thích định dạng mong đợi, chẳng hạn “user_id: UUID của người dùng cần cập nhật (bắt buộc)”.
+  - 'Mô tả tham số rõ ràng giải thích định dạng mong đợi, chẳng hạn “user_id: UUID của người dùng cần cập nhật (bắt buộc)”.'
   - Phản hồi lỗi chi tiết giải thích lý do giá trị tham số không hợp lệ bị từ chối.
   correct:
   - B
@@ -348,7 +348,7 @@ questions:
     Tool send_notification của bạn gọi API nhắn tin bên thứ ba. Khi các dịch vụ này timeout trong lúc gửi, bạn không xác định được tin nhắn đã thực sự được gửi hay chưa. Hiện tool trả is_error: true cùng thông báo chung “Notification failed” cho mọi timeout. Theo dõi production cho thấy agent tự động thử lại các lỗi này, thường khiến người dùng nhận thông báo trùng lặp. Nên sửa phản hồi lỗi thế nào?
   options:
   - 'Trả is_error: true kèm thông báo thể hiện sự không chắc chắn: “Timeout — chưa rõ trạng thái. Tin nhắn có thể đã được gửi. Không thử lại.”'
-  - Trả is_error: false và phản hồi lại nội dung tin nhắn ban đầu.
+  - 'Trả is_error: false và phản hồi lại nội dung tin nhắn ban đầu.'
   - 'Trả is_error: true kèm thông báo khuyến khích thử lại: “Dịch vụ gửi tin nhắn tạm thời không khả dụng. Vui lòng thử gửi lại thông báo.”'
   - 'Trả is_error: true kèm trường có cấu trúc retry_safe: true cho timeout, phân biệt chúng với lỗi vĩnh viễn không nên thử lại.'
   correct:
@@ -365,7 +365,8 @@ questions:
   - Trả phản hồi thô của hãng kèm metadata nguồn, rồi mã hóa logic diễn giải riêng cho từng hãng trong system prompt.
   correct:
   - B
-  explanation: Return a normalized schema with status, estimated_delivery, delay_reason, and requires_action fields, converting carrier formats internally. Normalizing the response server-side gives the agent a consistent, predictable schema to reason about regardless of carrier. The agent doesn’t need to understand carrier-specific formats — it just needs actionable fields like status, estimated delivery, and whether action is required. This simplifies the agent’s reasoning and reduces errors from misinterpreting carrier-specific formats.
+  explanation: >-
+    Trả về schema đã chuẩn hóa gồm các trường status, estimated_delivery, delay_reason và requires_action, đồng thời chuyển đổi định dạng của từng hãng ở phía server. Chuẩn hóa phản hồi phía server giúp agent có schema nhất quán, dễ dự đoán để suy luận, bất kể hãng vận chuyển nào. Agent không cần hiểu định dạng riêng của từng hãng — chỉ cần các trường có thể hành động như trạng thái, thời gian giao dự kiến và việc có cần xử lý hay không. Cách này đơn giản hóa quá trình suy luận của agent và giảm lỗi do diễn giải sai định dạng đặc thù của hãng vận chuyển.
 - id: jaysevak-212
   stem: >-
     Tool delete_contact của CRM agent xử lý các yêu cầu như “xóa mục nhập trùng lặp của Acme Corp”. Cơ sở dữ liệu có các bản ghi tên tương tự nhau (ví dụ “Acme Corp”, “Acme Corporation”, “ACME Corp Inc.”), và số liệu cho thấy 8% thao tác xóa bị hoàn tác trong vòng 24 giờ do nhận diện nhầm bản ghi. Người dùng cũng phàn nàn rằng quy trình xác nhận nhiều bước hiện tại gây quá nhiều trở ngại cho các tác vụ dọn dẹp thường lệ. Cách nào giảm lỗi hiệu quả nhất mà vẫn duy trì hiệu suất quy trình?
@@ -382,7 +383,7 @@ questions:
   stem: >-
     Tool search_products của bạn truy vấn API danh mục bên ngoài, API này trả kết quả phân trang (50 mục mỗi request). Log production cho thấy truy vấn thường khớp hơn 200 sản phẩm, còn thiết kế hiện tại tự lấy mọi trang gây chậm 15–20 giây. Nên thiết kế lại cách xử lý phân trang thế nào?
   options:
-  - Thêm tham số max_pages (mặc định: 2) để kiểm soát số trang được lấy nội bộ.
+  - 'Thêm tham số max_pages (mặc định: 2) để kiểm soát số trang được lấy nội bộ.'
   - Triển khai xếp hạng mức độ liên quan phía server và chỉ trả về 50 mục phù hợp nhất.
   - Tạo các tool riêng search_products và fetch_more_results để phân trang.
   - Trả trang đầu tiên cùng tổng số kết quả khớp và cursor để lấy thêm các trang.
@@ -393,10 +394,10 @@ questions:
   stem: >-
     MCP server của bạn triển khai tool check_availability truy vấn API lịch bên ngoài. Khi kiểm thử, bạn gặp ba tình huống lỗi: (1) tool được gọi với request sai định dạng, thiếu tham số user_email bắt buộc; (2) API lịch trả 404 vì người dùng được chỉ định không tồn tại trong hệ thống lịch; và (3) API lịch trả 503 vì dịch vụ tạm thời không khả dụng. Theo thiết kế xử lý lỗi của MCP, nên báo cáo từng lỗi như thế nào?
   options:
-  - Báo lỗi 1 và 2 dưới dạng lỗi giao thức JSON-RPC; báo lỗi 3 dưới dạng kết quả tool với isError: true.
-  - Báo lỗi 1 dưới dạng lỗi giao thức JSON-RPC; báo lỗi 2 và 3 dưới dạng kết quả tool với isError: true.
+  - 'Báo lỗi 1 và 2 dưới dạng lỗi giao thức JSON-RPC; báo lỗi 3 dưới dạng kết quả tool với isError: true.'
+  - 'Báo lỗi 1 dưới dạng lỗi giao thức JSON-RPC; báo lỗi 2 và 3 dưới dạng kết quả tool với isError: true.'
   - Báo cả ba dưới dạng lỗi giao thức JSON-RPC.
-  - Báo cả ba dưới dạng kết quả tool với isError: true.
+  - 'Báo cả ba dưới dạng kết quả tool với isError: true.'
   correct:
   - B
   explanation: >-
@@ -464,7 +465,7 @@ questions:
     Tool process_refund trả về hai loại lỗi: lỗi kỹ thuật (“503 Service Unavailable”, “Connection timeout”) chỉ tạm thời (5% số lần gọi) và lỗi nghiệp vụ (“Đơn hàng quá hạn đổi trả 30 ngày”, “Mặt hàng đã được hoàn tiền”) là cố định (12%). Theo dõi cho thấy agent lãng phí 3–4 lượt thử lại các lỗi nghiệp vụ vốn không thể khắc phục. Hiện cả hai loại lỗi chỉ trả thông báo văn bản thuần cho Claude. Cách nào hiệu quả nhất để giảm lượt thử lại vô ích đồng thời cải thiện chất lượng phản hồi cho khách hàng?
   options:
   - Thêm tool check_refund_eligibility bắt buộc phải gọi trước process_refund để ngăn vi phạm quy tắc nghiệp vụ.
-  - Trả phản hồi lỗi có cấu trúc với retriable: false cho lỗi nghiệp vụ và phần giải thích thân thiện với khách hàng để Claude sử dụng.
+  - 'Trả phản hồi lỗi có cấu trúc với retriable: false cho lỗi nghiệp vụ và phần giải thích thân thiện với khách hàng để Claude sử dụng.'
   - Triển khai logic tự động thử lại ở cấp tool chỉ với lỗi kỹ thuật, còn lỗi nghiệp vụ được chuyển cho Claude mà không thử lại.
   - Thêm ví dụ few-shot minh họa cách phân biệt lỗi có thể thử lại và không thể thử lại bằng cách phân tích thông báo lỗi.
   correct:
@@ -477,7 +478,7 @@ questions:
   options:
   - Toàn bộ transcript hội thoại cùng mọi kết quả tool.
   - Chỉ chẩn đoán của bạn và số tiền cần hoàn.
-  - Bản tóm tắt có cấu trúc: customer ID, nguyên nhân gốc, số tiền hoàn và hành động đề xuất.
+  - 'Bản tóm tắt có cấu trúc: customer ID, nguyên nhân gốc, số tiền hoàn và hành động đề xuất.'
   - Nguyên văn khiếu nại ban đầu của khách hàng cùng các trích đoạn kết quả tool cho thấy giao dịch bị tính trùng.
   correct:
   - C
@@ -499,13 +500,13 @@ questions:
     Log production cho thấy xử lý lỗi không nhất quán: khi lookup_order thất bại, đôi khi agent thử lại hơn 5 lần (lãng phí nếu order ID không tồn tại), đôi khi chuyển cấp ngay (quá sớm với sự cố mạng tạm thời), đôi khi lại yêu cầu người dùng làm rõ (không phù hợp khi lỗi do quyền backend). Điều tra cho thấy MCP tool trả phản hồi lỗi đồng nhất: {"isError": true, "content": [{"type": "text", "text": "Operation failed"}]}. Agent không phân biệt được các loại lỗi. Cải thiện nào hiệu quả nhất?
   options:
   - Thêm ví dụ few-shot vào system prompt minh họa cách diễn giải mẫu thông báo lỗi và chọn phản hồi phù hợp cho từng loại.
-  - Cải thiện phản hồi lỗi bằng metadata có cấu trúc: gồm errorCategory (transient/validation/permission), isRetryable dạng boolean và mô tả nguyên nhân thất bại.
+  - 'Cải thiện phản hồi lỗi bằng metadata có cấu trúc: gồm errorCategory (transient/validation/permission), isRetryableboolean và mô tả nguyên nhân thất bại.'
   - Triển khai logic retry với exponential backoff trong MCP server cho mọi lỗi, chỉ trả kết quả cho agent sau khi hết số lần thử lại.
   - Tạo MCP tool analyze_error để agent gọi sau mỗi lỗi nhằm xác định loại lỗi và hành động được đề xuất.
   correct:
   - B
   explanation: >-
-    Cải thiện phản hồi lỗi bằng metadata có cấu trúc: gồm errorCategory (transient/validation/permission), isRetryable dạng boolean và mô tả nguyên nhân thất bại. Nguyên nhân gốc là agent nhận các phản hồi lỗi đồng nhất, không phân biệt. Bổ sung metadata có cấu trúc như loại lỗi và khả năng thử lại giúp agent đưa ra quyết định có căn cứ về việc thử lại, chuyển cấp hay yêu cầu làm rõ. Cách này hiệu quả hơn tool phân tích riêng (D), đáng tin cậy hơn ví dụ khớp mẫu (A) và linh hoạt hơn logic retry phía server không xử lý được mọi trường hợp (C).
+    Cải thiện phản hồi lỗi bằng metadata có cấu trúc: gồm errorCategory (transient/validation/permission), isRetryableboolean và mô tả nguyên nhân thất bại. Nguyên nhân gốc là agent nhận các phản hồi lỗi đồng nhất, không phân biệt. Bổ sung metadata có cấu trúc như loại lỗi và khả năng thử lại giúp agent đưa ra quyết định có căn cứ về việc thử lại, chuyển cấp hay yêu cầu làm rõ. Cách này hiệu quả hơn tool phân tích riêng (D), đáng tin cậy hơn ví dụ khớp mẫu (A) và linh hoạt hơn logic retry phía server không xử lý được mọi trường hợp (C).
 - id: jaysevak-224
   stem: >-
     Khách hàng gửi tin nhắn: “Thật bực mình. Tôi đã giải thích vấn đề hai lần mà vẫn chưa được giải quyết. Tôi MUỐN nói chuyện với người thật NGAY BÂY GIỜ.” Agent chưa gọi tool nào để điều tra tài khoản của họ. Agent nên làm gì?
