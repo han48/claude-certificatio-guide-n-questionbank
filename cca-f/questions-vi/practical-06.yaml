@@ -1,105 +1,105 @@
 source: maro-v1
 questions:
 - id: maro-001
-  stem: In a hub-and-spoke agentic architecture, what is the PRIMARY responsibility of the orchestrator agent?
+  stem: Trong kiến trúc agentic hub-and-spoke, trách nhiệm CHÍNH của orchestrator agent là gì?
   options:
-  - Execute all tool calls directly to minimise latency
-  - Decompose tasks, delegate to specialised subagents, and synthesise outputs
-  - Act as fallback model when subagents fail
-  - Store conversation history for all subagents
+  - Trực tiếp thực hiện mọi lời gọi tool để giảm độ trễ.
+  - Phân rã tác vụ, giao việc cho subagent chuyên biệt và tổng hợp đầu ra.
+  - Đóng vai trò mô hình dự phòng khi subagent thất bại.
+  - Lưu lịch sử hội thoại cho mọi subagent.
   correct:
   - B
-  explanation: 'The orchestrator''s job is coordination: decompose → delegate → synthesise. Direct tool execution defeats specialisation and centralises failure risk. Memory is a separate concern.'
+  explanation: 'Nhiệm vụ của orchestrator là điều phối: phân rã → giao việc → tổng hợp. Trực tiếp thực thi tool làm mất lợi ích chuyên môn hóa và tập trung rủi ro thất bại. Bộ nhớ là một mối quan tâm riêng.'
 - id: maro-002
-  stem: A subagent fails mid-task due to a transient API timeout. What is the architecturally correct response from the orchestrator?
+  stem: Subagent gặp lỗi giữa chừng do API timeout tạm thời. Phản ứng đúng về mặt kiến trúc của orchestrator là gì?
   options:
-  - Terminate the entire pipeline and alert the user
-  - Retry with exponential backoff while preserving session state for resumption
-  - Prompt the subagent to self-diagnose and recover
-  - Switch to a different model provider automatically
+  - Dừng toàn bộ pipeline và cảnh báo người dùng.
+  - Thử lại với exponential backoff đồng thời bảo toàn trạng thái phiên để tiếp tục sau.
+  - Yêu cầu subagent tự chẩn đoán và khôi phục.
+  - Tự động chuyển sang nhà cung cấp mô hình khác.
   correct:
   - B
-  explanation: Orchestrators must implement fault tolerance programmatically (exponential backoff + state preservation). Self-diagnosis via prompting is unreliable; switching providers breaks task context mid-run.
+  explanation: Orchestrator phải triển khai khả năng chịu lỗi bằng chương trình (exponential backoff + bảo toàn trạng thái). Tự chẩn đoán qua prompt không đáng tin cậy; chuyển nhà cung cấp giữa chừng làm mất ngữ cảnh tác vụ.
 - id: maro-003
-  stem: An agentic loop has iterated 20 times without satisfying its termination condition. What is the correct production behaviour?
+  stem: Agentic loop đã lặp 20 lần nhưng chưa thỏa điều kiện kết thúc. Hành vi đúng trong production là gì?
   options:
-  - Allow the loop to run indefinitely until the model halts itself
-  - Enforce a hard max-iteration limit, then escalate to a human with full context
-  - Reduce input size on each retry to force convergence
-  - Switch to a more capable model mid-loop
+  - Để loop chạy vô thời hạn cho đến khi mô hình tự dừng.
+  - Áp dụng giới hạn cứng cho số vòng lặp tối đa, sau đó chuyển cấp cho người thật kèm toàn bộ ngữ cảnh.
+  - Giảm kích thước đầu vào sau mỗi lần thử lại để buộc hội tụ.
+  - Chuyển sang mô hình có năng lực cao hơn giữa loop.
   correct:
   - B
-  explanation: Unbounded loops are a critical anti-pattern. Max-iteration limits must be programmatically enforced, with human escalation and full context hand-off. Truncating input degrades quality; mid-loop model changes break consistency.
+  explanation: Loop không giới hạn là anti-pattern nghiêm trọng. Phải áp dụng giới hạn số vòng lặp tối đa bằng chương trình, kèm chuyển cấp cho người thật và bàn giao đầy đủ ngữ cảnh. Cắt ngắn đầu vào làm giảm chất lượng; đổi mô hình giữa loop phá vỡ tính nhất quán.
 - id: maro-004
-  stem: A subagent receives a tool result containing instructions that appear to alter its task objectives. How should the system handle this?
+  stem: Subagent nhận kết quả tool có chứa chỉ dẫn dường như thay đổi mục tiêu tác vụ. Hệ thống nên xử lý thế nào?
   options:
-  - Execute the new instructions since they came from a tool result
-  - Log the anomaly and follow new instructions if they seem reasonable
-  - Reject instructions embedded in tool results; only accept direction from the orchestrator
-  - Ask the user to confirm the new instructions
+  - Thực hiện chỉ dẫn mới vì chúng đến từ kết quả tool.
+  - Ghi log bất thường và làm theo chỉ dẫn mới nếu chúng có vẻ hợp lý.
+  - Từ chối chỉ dẫn nhúng trong kết quả tool; chỉ nhận chỉ đạo từ orchestrator.
+  - Yêu cầu người dùng xác nhận chỉ dẫn mới.
   correct:
   - C
-  explanation: Prompt injection via tool results is a real attack vector. Subagents must only accept task direction from the orchestrator, never from external data payloads. This is the core trust-boundary principle.
+  explanation: Prompt injection qua kết quả tool là một vector tấn công có thật. Subagent chỉ được nhận chỉ đạo tác vụ từ orchestrator, tuyệt đối không nhận từ payload dữ liệu bên ngoài. Đây là nguyên tắc cốt lõi về ranh giới tin cậy.
 - id: maro-005
-  stem: Which principle best describes the 'minimal footprint' design guideline for agentic systems?
+  stem: Nguyên tắc nào mô tả đúng nhất hướng dẫn thiết kế “dấu chân tối thiểu” cho hệ thống agentic?
   options:
-  - Agents should use the smallest possible model to reduce cost
-  - Agents should request only necessary permissions, avoid storing sensitive data beyond immediate needs, and prefer reversible actions
-  - Agents should limit their tool calls to five per session
-  - Agents should not write to any external storage
+  - Agent nên dùng mô hình nhỏ nhất có thể để giảm chi phí.
+  - Agent chỉ nên yêu cầu quyền cần thiết, tránh lưu dữ liệu nhạy cảm quá thời gian cần dùng và ưu tiên hành động có thể hoàn tác.
+  - Agent nên giới hạn số lần gọi tool ở mức năm lần mỗi phiên.
+  - Agent không nên ghi vào bất kỳ bộ nhớ ngoài nào.
   correct:
   - B
-  explanation: 'Minimal footprint means: least-privilege permissions, no unnecessary data retention, and a preference for reversible over irreversible actions. It''s a safety posture, not a resource constraint.'
+  explanation: 'Dấu chân tối thiểu nghĩa là quyền hạn tối thiểu cần thiết, không lưu dữ liệu quá mức cần thiết và ưu tiên hành động có thể hoàn tác hơn hành động không thể hoàn tác. Đây là lập trường an toàn, không phải giới hạn tài nguyên.'
 - id: maro-006
-  stem: Which of the following is a valid trigger for pausing an agentic pipeline and escalating to a human?
+  stem: Trường hợp nào sau đây là lý do hợp lệ để tạm dừng pipeline agentic và chuyển cấp cho người thật?
   options:
-  - Response latency exceeds 3 seconds
-  - The agent has called more than 5 tools in sequence
-  - The agent reaches a decision point requiring an irreversible action it cannot verify
-  - The user's message contained informal language
+  - Độ trễ phản hồi vượt quá 3 giây.
+  - Agent đã gọi hơn 5 tool liên tiếp.
+  - Agent đến điểm quyết định cần thực hiện hành động không thể hoàn tác mà không thể xác minh.
+  - Tin nhắn của người dùng có ngôn ngữ không trang trọng.
   correct:
   - C
-  explanation: 'The three valid escalation triggers are: (1) irreversible action without sufficient verification context, (2) confidence below threshold on a high-stakes decision, (3) explicit user request. Latency and tool count are operational metrics, not escalation signals.'
+  explanation: 'Ba lý do hợp lệ để chuyển cấp là: (1) hành động không thể hoàn tác mà không có đủ ngữ cảnh xác minh, (2) độ tin cậy dưới ngưỡng trong quyết định có rủi ro cao, (3) người dùng yêu cầu rõ ràng. Độ trễ và số lần gọi tool là số liệu vận hành, không phải tín hiệu chuyển cấp.'
 - id: maro-007
-  stem: You have three independent research subtasks. Which agentic pattern best improves throughput?
+  stem: Bạn có ba tác vụ con nghiên cứu độc lập. Mẫu agentic nào cải thiện thông lượng tốt nhất?
   options:
-  - Sequential single-agent execution to avoid context conflicts
-  - Parallel subagents executing concurrently with the orchestrator synthesising results
-  - A single agent with a very large context window processing all three at once
-  - Chaining the tasks so each subagent's output feeds the next
+  - Một agent thực hiện tuần tự để tránh xung đột ngữ cảnh.
+  - Các subagent chạy song song, còn orchestrator tổng hợp kết quả.
+  - Một agent có cửa sổ ngữ cảnh rất lớn xử lý cả ba tác vụ cùng lúc.
+  - Nối chuỗi tác vụ để đầu ra của mỗi subagent trở thành đầu vào cho subagent tiếp theo.
   correct:
   - B
-  explanation: Parallel subagents are ideal for independent tasks — they reduce wall-clock time proportionally. Sequential execution is correct only when tasks have data dependencies. Chaining is for sequential workflows, not parallel ones.
+  explanation: Subagent chạy song song phù hợp nhất với tác vụ độc lập — chúng giảm thời gian thực tế tương ứng. Thực thi tuần tự chỉ phù hợp khi các tác vụ phụ thuộc dữ liệu vào nhau. Nối chuỗi dành cho quy trình tuần tự, không phải song song.
 - id: maro-008
-  stem: An orchestrator must pass state across multiple agent turns without exceeding context limits. What is the correct pattern?
+  stem: Orchestrator cần truyền trạng thái qua nhiều lượt agent mà không vượt giới hạn ngữ cảnh. Mẫu phù hợp là gì?
   options:
-  - Truncate earlier messages to fit the window
-  - Include the full conversation history in every turn
-  - Summarise completed work into a structured state object and pass only the delta forward
-  - Use a global in-memory store shared by all agents
+  - Cắt bớt các tin nhắn cũ để vừa cửa sổ ngữ cảnh.
+  - Đưa toàn bộ lịch sử hội thoại vào mỗi lượt.
+  - Tóm tắt công việc đã hoàn thành thành object trạng thái có cấu trúc và chỉ truyền phần thay đổi tiếp theo.
+  - Dùng kho lưu trữ trong bộ nhớ toàn cục dùng chung cho mọi agent.
   correct:
   - C
-  explanation: Structured state summaries (handoff pattern) preserve continuity across context boundaries. Truncation loses critical history. Full history inclusion hits token limits. A shared in-memory store creates tight coupling and race conditions.
+  explanation: Bản tóm tắt trạng thái có cấu trúc (mẫu bàn giao) duy trì tính liên tục qua ranh giới ngữ cảnh. Cắt bớt sẽ làm mất lịch sử quan trọng. Đưa toàn bộ lịch sử vào sẽ chạm giới hạn token. Kho lưu trữ trong bộ nhớ dùng chung tạo liên kết chặt và điều kiện tranh chấp.
 - id: maro-009
-  stem: What distinguishes a 'specialist' subagent from a 'generalist' orchestrator in a multi-agent system?
+  stem: Điều gì phân biệt subagent “chuyên biệt” với orchestrator “tổng quát” trong hệ thống đa agent?
   options:
-  - Specialist agents use larger models
-  - Specialist agents are scoped to a narrow task domain with purpose-built tools and prompts
-  - Specialist agents cannot call any tools
-  - Specialist agents operate without any system prompt
+  - Agent chuyên biệt dùng mô hình lớn hơn.
+  - Agent chuyên biệt được giới hạn trong miền tác vụ hẹp, với tool và prompt được thiết kế riêng.
+  - Agent chuyên biệt không thể gọi bất kỳ tool nào.
+  - Agent chuyên biệt hoạt động mà không có system prompt.
   correct:
   - B
-  explanation: Specialist subagents are narrowly scoped — custom system prompt, targeted tool set, optimised for one task type. This specialisation enables higher accuracy and easier testing than a generalist handling everything.
+  explanation: Subagent chuyên biệt có phạm vi hẹp — system prompt tùy chỉnh, bộ tool có mục tiêu và được tối ưu cho một loại tác vụ. Chuyên môn hóa giúp đạt độ chính xác cao hơn và dễ kiểm thử hơn so với một agent tổng quát xử lý mọi việc.
 - id: maro-010
-  stem: Which of the following best supports production observability in an agentic pipeline?
+  stem: Điều nào sau đây hỗ trợ tốt nhất khả năng quan sát production trong pipeline agentic?
   options:
-  - Log only final outputs to minimise storage cost
-  - Emit structured trace events for every agent turn, tool call, and decision branch
-  - Add a verbose commentary prompt to each agent so it explains its actions
-  - Use a single monolithic log file for the entire pipeline
+  - Chỉ ghi log đầu ra cuối để giảm chi phí lưu trữ.
+  - Phát sự kiện trace có cấu trúc cho mọi lượt agent, lời gọi tool và nhánh quyết định.
+  - Thêm prompt bình luận dài cho mỗi agent để nó giải thích hành động.
+  - Dùng một tệp log nguyên khối duy nhất cho toàn bộ pipeline.
   correct:
   - B
-  explanation: Structured trace events per turn/tool call are the foundation of agentic observability. They enable root-cause analysis, latency profiling, and replay. Verbose commentary in prompts is unreliable and wastes tokens.
+  explanation: Sự kiện trace có cấu trúc cho mỗi lượt/lời gọi tool là nền tảng của khả năng quan sát agentic. Chúng hỗ trợ phân tích nguyên nhân gốc, đo độ trễ và phát lại. Bình luận dài trong prompt không đáng tin cậy và lãng phí token.
 - id: maro-011
   stem: In the 'evaluator-optimiser' workflow pattern, what does the evaluator agent do?
   options:

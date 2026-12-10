@@ -1,15 +1,17 @@
 questions:
 - id: purcell-1.1
-  domain: Agents and Workflows
+  domain: Tác tử và quy trình công việc
   correct:
   - C
-  stem: 'Một đội hỗ trợ muốn xử lý mọi email đang được gửi theo cùng một cách: phân loại các yêu cầu, tìm kiếm tài khoản khách hàng, và soạn thảo một câu trả lời từ mẫu được chấp nhận. Các bước đều giống nhau cho mỗi email và không bao giờ thay đổi. Hình mẫu kiến trúc nào thích hợp nhất?'
+  stem: >-
+    Nhóm hỗ trợ muốn Claude xử lý mọi email đến theo cùng một quy trình: phân loại loại yêu cầu, tra cứu tài khoản khách hàng và soạn câu trả lời theo mẫu đã được phê duyệt. Các bước giống nhau với mọi email và không thay đổi. Mẫu kiến trúc nào phù hợp nhất?
   options:
-  - Một tác nhân tự động với truy cập công cụ mà lên kế hoạch của riêng mình tiếp cận cho mỗi email
-  - A Hệ thống đa tác nhân với một giám sát ủy quyền cho các đặc vụ chuyên gia
-  - A cố định luồng công việc nơi mỗi bước là một phân cách, dãy  TECH0  call
-  - A Một tác nhân quyết định thời gian chạy mà bước để thực hiện và theo thứ tự nào
-  explanation: 'Những bước này được biết trước, giống hệt với mỗi yêu cầu, và không bao giờ thay đổi — trường hợp xác định một luồng công việc cố định, cho thấy khả năng dự đoán trước, xác thực từng bước, và sửa lỗi với chi phí thấp nhất. Tại sao những người khác lại rơi ngắn: A và D thêm lên tự động kế hoạch trên một quá trình được biết đến đầy đủ không cần thiết; B thêm vào sự phức tạp phối hợp đa đặc biệt mà không có đặc điểm đặc biệt để biện minh cho nó.'
+  - Tác tử tự chủ có quyền truy cập công cụ và tự lập kế hoạch xử lý từng email.
+  - Hệ thống đa tác tử có một tác tử giám sát phân công việc cho các tác tử chuyên môn.
+  - Quy trình cố định, trong đó mỗi bước là một lệnh gọi LLM riêng biệt theo thứ tự.
+  - Một tác tử đơn lẻ tự quyết định khi chạy sẽ thực hiện những bước nào và theo thứ tự nào.
+  explanation: >-
+    Các bước đã được xác định trước, giống nhau với mọi yêu cầu và không thay đổi — đây chính là trường hợp phù hợp với quy trình cố định, giúp dự đoán được kết quả, xác thực từng bước và gỡ lỗi đơn giản với chi phí thấp nhất. Các phương án khác không phù hợp: A và D tạo thêm chi phí cho việc lập kế hoạch tự chủ dù quy trình đã biết rõ; B thêm độ phức tạp của việc phối hợp nhiều tác tử mà không có chuyên môn riêng biệt nào để biện minh.
 - id: purcell-1.2
   domain: Agents and Workflows
   correct:
@@ -22,16 +24,17 @@ questions:
   - Huấn luyện lại các chuyên gia khi độ chính xác của họ giảm xuống
   explanation: 'Công việc của một giám sát viên là dàn xếp lại: phá hủy yêu cầu, gửi cho các chuyên gia được trang bị tốt nhất, sau đó kết hợp kết quả thành một phản ứng không thể nhầm lẫn. Tại sao những người khác thất bại: một thất bại mục đích của đặc biệt hóa; C là một mối quan tâm tối ưu, không phải là vai trò của giám đốc; D nhầm lẫn giao diện với đào tạo mô hình, đó không phải là một cái gì đó các tác nhân làm vào thời gian chạy.'
 - id: purcell-1.3
-  domain: Agents and Workflows
+  domain: Tác tử và quy trình công việc
   correct:
   - D
-  stem: Một đặc vụ đứng gần phải nhớ sở thích của một người dùng (bị hạn chế nghiêm ngặt, yêu thích máy bay, giờ làm việc) qua các phiên họp có thể cách nhau vài tuần. Yêu cầu theo mẫu nào?
+  stem: Một tác tử trợ lý cá nhân cần ghi nhớ các tùy chọn lâu dài của người dùng (chế độ ăn kiêng, hãng hàng không ưa thích, giờ làm việc) qua các phiên có thể cách nhau vài tuần. Mẫu nào đáp ứng yêu cầu này?
   options:
-  - Tăng  TECH0  Vì vậy nhiều hơn của cuộc đối thoại phù hợp trong mỗi trả lời
-  - Dựa trên các dữ liệu đào tạo của mô hình để suy luận các ưu tiên của người dùng
-  - Quay lại mỗi cuộc đối thoại trước vào cửa sổ ngữ cảnh ở đầu mỗi phiên chạy
-  - Tùy thích bền bỉ đối với một cửa hàng trí nhớ bên ngoài và tải các sự kiện liên quan vào ngữ cảnh phiên chạy đầu
-  explanation: 'Mô hình không có bang giữa các phiên xử. Có thể kéo dài, xuyên suốt kiến thức thuộc về một cửa hàng trí nhớ bên ngoài, với chỉ những dữ kiện có liên quan được tìm thấy trong bối cảnh khi cần thiết — mẫu bộ nhớ tiêu chuẩn. Tại sao những người khác lại thiếu sót: A ảnh hưởng đến đầu ra, chứ không phải tính kiên trì; B phát minh ra những sự kiện về một người dùng cụ thể; C không co dãn, mở rộng cửa sổ ngữ cảnh, và cuối cùng vượt xa nó.'
+  - Tăng max_tokens để mỗi phản hồi chứa được nhiều nội dung hội thoại hơn.
+  - Dựa vào dữ liệu huấn luyện của mô hình để suy ra tùy chọn của người dùng.
+  - Đưa toàn bộ các cuộc hội thoại trước vào cửa sổ ngữ cảnh khi bắt đầu mỗi phiên.
+  - Lưu các tùy chọn vào một kho bộ nhớ bên ngoài và nạp những thông tin liên quan vào ngữ cảnh khi bắt đầu phiên.
+  explanation: >-
+    Mô hình không duy trì trạng thái giữa các phiên. Thông tin cần được lưu giữ lâu dài qua nhiều phiên nên nằm trong kho bộ nhớ bên ngoài; khi cần, chỉ truy xuất những dữ kiện liên quan vào ngữ cảnh — đây là mẫu bộ nhớ tiêu chuẩn cho tác tử. Các phương án khác không phù hợp: A ảnh hưởng đến độ dài đầu ra chứ không giúp lưu giữ thông tin; B sẽ bịa ra thông tin cụ thể về người dùng; C không thể mở rộng quy mô, làm phình cửa sổ ngữ cảnh và cuối cùng vượt quá giới hạn của cửa sổ.
 - id: purcell-1.4
   domain: Agents and Workflows
   correct:
@@ -44,62 +47,69 @@ questions:
   - Chuyển sang mô hình lớn hơn theo hướng dẫn một cách đáng tin cậy hơn
   explanation: 'Bất cứ điều gì phải xảy ra mỗi lần không nên phụ thuộc vào mô hình chọn để làm điều đó. Hooks thực hiện mã xác định các sự kiện xác định, bảo đảm kiểm tra chạy bất kể các mô hình quyết định. Tại sao những người khác lại thiếu sót: B và C cải thiện khả năng tuân thủ nhưng không thể bảo đảm điều đó; D vẫn là xác suất — một nâng cấp khả năng không phải là một cơ chế hành động.'
 - id: purcell-1.5
-  domain: Agents and Workflows
+  domain: Tác tử và quy trình công việc
   correct:
   - B
-  stem: Một ứng dụng gọi  TECH0   thông qua một ứng dụng chính thức  TECH1           BAR nhận gấp đôi  TECH3  429 mức độ phản hồi trong khi có gai giao thông. Nhà phát triển muốn những thất bại tạm thời được xử lý một cách lịch sự mà không cần phải phức tạp hóa logic mà  TECH4 đã cung cấp. Hành vi mặc định của  TECH5 là gì, và điều chỉnh nào là thích hợp?
+  stem: Ứng dụng gọi Claude thông qua SDK client chính thức của Anthropic đôi khi nhận phản hồi HTTP 429 do vượt giới hạn tốc độ khi lưu lượng tăng đột biến. Nhà phát triển muốn xử lý lỗi tạm thời phù hợp mà không lặp lại logic vốn đã có trong SDK. Hành vi mặc định của SDK là gì và nên điều chỉnh thế nào?
   options:
-  - Các  TECH0 không thực hiện retries; nhà phát triển phải bắt mỗi 429 và ngay lập tức resend yêu cầu trong một vòng lặp chặt chẽ cho đến khi nó thành công
-  - Các  TECH0  tự động retries tỷ lệ giới hạn lại yêu cầu một số nhỏ lần, tôn trọng hướng dẫn thử lại của máy phục vụ; tăng  TECH1    hoặc thêm lại cho gai bền vững
-  - A 429 Không cho phép phiên chạy, vì vậy ứng dụng phải hủy bỏ lịch sử đối thoại và bắt đầu một phiên chạy mới
-  - Các chương trình lưu trữ chỉ sẵn sàng trên các tin nhắn Batches  TECH0 , vì vậy ứng dụng phải di chuyển tất cả các giao thông của nó qua để chuyển đổi xử lý để có được bất kỳ hành vi thử lại ở tất cả các
-  explanation: 'Các yêu cầu  TECH0  SDK tự động thử lại lần hai theo mặc định, có thể cấu hình với  TECH1 , đợi trên đầu trang thử lại của máy phục vụ. Để duy trì quá tải, việc phủ lên phía sau ứng dụng hoặc kết nối phía trên là mẫu bên phải. Tại sao những người khác lại rơi ngắn: A — tàu SDKs với một lỗi suy luận được xây dựng lại, và ngay lập tức lặp lại tỷ lệ bị hạn chế nghiêm trọng hơn thay vì giải quyết nó; C — một chiếc 429 là một phản ứng thTTTK tạm thời, không phải là một lỗi điều chỉnh phiên chạy; cuộc trò chuyện này có thể tái diễn lại; — hành vi thử là một tính năng  BAR BAR , không phải là tính năng Batch TE3 ; để thay đổi hoàn toàn mô hình và không thử lại.'
+  - SDK không thử lại; nhà phát triển phải bắt từng phản hồi 429 và gửi lại yêu cầu ngay trong một vòng lặp liên tục cho đến khi thành công.
+  - SDK tự động thử lại các yêu cầu bị giới hạn tốc độ một số lần, tuân theo hướng dẫn retry-after của máy chủ; hãy tăng max_retries hoặc bổ sung backoff nếu đợt tăng tải kéo dài.
+  - Phản hồi 429 làm mất hiệu lực vĩnh viễn của phiên, vì vậy ứng dụng phải xóa lịch sử hội thoại và bắt đầu phiên mới.
+  - Chỉ có thể thử lại khi dùng Message Batches API, vì vậy ứng dụng phải chuyển toàn bộ lưu lượng sang xử lý theo lô mới có cơ chế thử lại.
+  explanation: >-
+    Các SDK của Anthropic tự động thử lại yêu cầu bị giới hạn tốc độ tối đa hai lần theo mặc định; có thể cấu hình bằng max_retries và chờ theo header retry-after do máy chủ chỉ định. Nếu tình trạng quá tải kéo dài, nên bổ sung backoff hoặc đưa yêu cầu vào hàng đợi ở phía ứng dụng. Các phương án khác không phù hợp: A bỏ qua cơ chế thử lại sẵn có của SDK; vòng lặp gửi lại liên tục sẽ khiến tình trạng giới hạn tốc độ nghiêm trọng hơn. C sai vì 429 là phản hồi giới hạn tốc độ tạm thời, không làm mất hiệu lực phiên; có thể thử lại cùng cuộc hội thoại. D sai vì thử lại là tính năng của client SDK, không phải Message Batches API; chuyển sang xử lý theo lô sẽ thay đổi mô hình gửi yêu cầu chứ không giải quyết vấn đề thử lại.
 - id: purcell-1.6
-  domain: Agents and Workflows
+  domain: Tác tử và quy trình công việc
   correct:
   - B
-  stem: 2 người khởi động đã xác nhận 1 mẫu đặc vụ và muốn nó sản xuất nhanh. Họ không có một đội cơ sở hạ tầng tận tụy và không có khả năng quản lý máy chủ, tăng trưởng, hoặc băng bó thời gian. Mô hình triển khai nào phù hợp nhất, và phần thưởng chính là gì?
+  stem: Một startup hai người đã xác thực nguyên mẫu tác tử và muốn nhanh chóng đưa nó vào môi trường production. Họ không có đội ngũ hạ tầng chuyên trách cũng như nguồn lực để quản lý máy chủ, khả năng mở rộng hoặc vá lỗi môi trường chạy. Mô hình triển khai nào phù hợp nhất và đánh đổi chính là gì?
   options:
-  - Tự hành động, tốc độ trao đổi cho khả năng phóng sớm hơn.
-  - Một  TECH0 quản lý triển khai, trao đổi một số kiểm soát cơ sở hạ tầng cho một con đường nhanh hơn, thấp hơn đầu để sản xuất
-  - Hành động tự chủ, bởi vì quản lý việc triển khai không thể điều hành các đặc vụ
-  - Cả hai — các tác nhân của loại này không thể có trách nhiệm được triển khai sản xuất mà không có một nhóm chuyên viên quản lý cơ sở hạ tầng
-  explanation: 'Quản lý,  TECH0  ma trận thực hiện việc gỡ bỏ toàn bộ gánh nặng cơ sở hạ tầng — sự kêu gọi đúng cho một nhóm nhỏ tối ưu hóa tốc độ. Chi phí được giảm xuống kiểm soát thời gian và môi trường. Tại sao những người khác lại rút ngắn: Một cuộc trao đổi; C là sai — có những của - lễ quản lý chính xác để vận hành các tác nhân; D là giả và lờ đi lựa chọn quản lý được thiết kế cho chính xác tình huống này.'
+  - Tự triển khai và đánh đổi tốc độ để có thể ra mắt sớm hơn.
+  - Triển khai được Anthropic lưu trữ và quản lý, đánh đổi một phần quyền kiểm soát hạ tầng để có con đường đưa vào production nhanh hơn, ít tốn công hơn.
+  - Tự triển khai vì mô hình triển khai được quản lý không thể chạy tác tử.
+  - Không mô hình nào — không thể triển khai có trách nhiệm loại tác tử này vào production nếu thiếu đội ngũ nền tảng chuyên trách quản lý hạ tầng.
+  explanation: >-
+    Mô hình triển khai được Anthropic lưu trữ và quản lý loại bỏ hoàn toàn gánh nặng hạ tầng — phù hợp với một nhóm nhỏ ưu tiên tốc độ. Đổi lại, nhóm có ít quyền kiểm soát hơn đối với môi trường chạy và hạ tầng bên dưới. Các phương án khác không phù hợp: A đảo ngược sự đánh đổi; C sai vì có dịch vụ được quản lý dành riêng để chạy tác tử; D sai và bỏ qua mô hình được quản lý vốn phù hợp chính với tình huống này.
 - id: purcell-1.7
-  domain: Agents and Workflows
+  domain: Tác tử và quy trình công việc
   correct:
   - A
-  stem: Một nhà phát triển triển triển một đặc vụ chạy dài được xây dựng với  TECH0  Agent TECH1 . Trong sản xuất, thỉnh thoảng tác nhân tiếp tục lặp đi lặp lại lâu hơn là mong đợi trong những nhiệm vụ mơ hồ, tích lũy chi phí đáng kể trước khi hoàn tất. Cách tiếp cận nào là đúng khi giới hạn vòng lặp và cho phép ứng dụng phát hiện có giới hạn?
+  stem: >-
+    Nhà phát triển triển khai một tác tử chạy dài được xây dựng bằng Claude Agent SDK. Trong môi trường production, đôi khi tác tử tiếp tục lặp lâu hơn dự kiến khi gặp các tác vụ mơ hồ, làm phát sinh chi phí đáng kể trước khi hoàn tất. Cách nào giới hạn đúng vòng lặp tác tử và cho phép ứng dụng phát hiện khi đã chạm giới hạn?
   options:
-  - 'Đặt  TECH0 và   TECH1  trong tùy chọn đặc vụ, sau đó kiểm tra các kiểu con kết quả:'
-  - Hướng dẫn mô hình trong hệ thống nhắc dừng lại sau một số lượt cố định, và quét kết xuất văn bản của nó cho từ "DONE" như là điều kiện chấm dứt
-  - Phụ thuộc vào  TECH0 được xây dựng trong mặc định giới hạn, mà chấm dứt bất kỳ vòng lặp tự động sau một số vòng lặp an toàn
-  - Đặt  TECH0  tới giá trị thấp để vòng lặp kết thúc tự nhiên một khi ngân sách hiệu suất xuất đã cạn
-  explanation: 'Các  TECH0 hỗ trợ biến và hạn chế ngân sách, và khi một trong hai đạt được nó sẽ trở về một kết quả Message với một kiểu con lỗi tương ứng ( TECH1                             ), mà kiểm tra ứng dụng xác định chính xác. Tại sao những người khác lại rơi ngắn: B — tự nhiên - đại từ dừng lại hướng dẫn và chuỗi không phù hợp với các điều kiện kết xuất là không đáng tin cậy; vòng nên được giới hạn và kiểm tra thông qua cấu trúc  TECH3 kết quả, không phải mô hình prose; C — giá trị trunate thấp (TECHCH4  tiềm năng mặc định; các tác nhân không hạn chế sẽ tiếp tục chạy trừ khi nhà phát triển đặt giới hạn rõ ràng; — D TE5         BAR  kết quả ra cho mỗi lần đáp ứng, chứ không phải số vòng lặp lại; giá trị trunate thấp (w BAR BAR BAR 7) thay vì vòng lặp lại.'
+  - Đặt max_turns và max_budget_usd trong tùy chọn của tác tử, sau đó kiểm tra kiểu con của ResultMessage để xác định error_max_turns hoặc error_max_budget_usd khi vòng lặp kết thúc.
+  - Hướng dẫn mô hình trong system prompt dừng sau một số lượt cố định, rồi tìm từ "DONE" trong văn bản đầu ra để xác định lúc kết thúc.
+  - Dựa vào giới hạn số lượt mặc định có sẵn trong SDK, vốn tự động dừng mọi vòng lặp sau một số lượt an toàn.
+  - Đặt max_tokens ở mức thấp để vòng lặp tự kết thúc khi dùng hết ngân sách token đầu ra.
+  explanation: >-
+    SDK hỗ trợ giới hạn số lượt và ngân sách. Khi chạm một trong các giới hạn này, SDK trả về ResultMessage với kiểu lỗi tương ứng (error_max_turns hoặc error_max_budget_usd), để ứng dụng có thể kiểm tra một cách xác định. Các phương án khác không phù hợp: B — chỉ dẫn dừng bằng ngôn ngữ tự nhiên và dò chuỗi trong văn bản đầu ra không phải điều kiện kết thúc đáng tin cậy; nên giới hạn vòng lặp và kiểm tra kết quả có cấu trúc của SDK, thay vì dựa vào văn bản do mô hình tạo ra. C — SDK không đặt giới hạn số lượt mặc định; tác tử không giới hạn sẽ tiếp tục chạy cho đến khi nhà phát triển đặt giới hạn rõ ràng. D — max_tokens giới hạn đầu ra của từng phản hồi chứ không giới hạn số vòng lặp; giá trị thấp sẽ cắt ngắn từng lượt (stop_reason: max_tokens), không giới hạn vòng lặp.
 - id: purcell-1.8
-  domain: Agents and Workflows
+  domain: Tác tử và quy trình công việc
   correct:
   - A
   - C
-  stem: Một đội đánh giá các khuôn khổ trừu tượng như Strids, LangGraph, và PydanticAI. Hai khả năng nào mà các khuôn khổ này chủ yếu cung cấp?
+  stem: Một nhóm đang đánh giá các framework trừu tượng hóa việc xây dựng tác tử như Strands, LangGraph và PydanticAI. Hai khả năng chính mà các framework này cung cấp là gì?
   options:
-  - Những hình ảnh trừu tượng được xây dựng sẵn cho các vòng lặp sử dụng công cụ, quản lý bang, và mô hình trong việc kêu gọi, vì vậy các đội không xây dựng một bộ giáp từ đầu
-  - A bảo đảm rằng đầu ra của tác vụ sẽ được xác định trên chạy
-  - Các mô hình cấu trúc cho việc sắp xếp các bước đa nhiệm vụ
-  - Loại trừ nhu cầu đánh giá, kể từ khi các đặc vụ được xây dựng trên một khuôn khổ đã được thiết lập đến được chuẩn bị trước bởi các nhà duy trì khuôn khổ
-  - Tự động chuyển đổi của bất kỳ dấu nhắc thành một mô hình tốt
-  explanation: 'Khung này tồn tại để cung cấp các giàn giáo: các vòng lặp đại diện, công cụ gửi và quản lý bang, cộng với các mẫu dàn xếp cấp cao hơn (graphs, gõ ống dẫn, phối hợp đa nhiệm vụ) cho nhiều bước. Tại sao những người còn lại không rút ngắn: B là không thể -  BAR TECH0  Mẫu vẫn không xác định bất kể khuôn khổ; D là sai — các đại lý khuôn khổ cần phải đánh giá như bất cứ ai khác; E nhầm lẫn việc dàn bài với việc huấn luyện mô hình.'
+  - Các lớp trừu tượng dựng sẵn cho vòng lặp sử dụng công cụ, quản lý trạng thái và gọi mô hình, để nhóm không phải tự xây dựng khung thực thi từ đầu.
+  - Đảm bảo đầu ra của tác tử có tính tất định giữa các lần chạy.
+  - Các mẫu có cấu trúc để điều phối quy trình nhiều bước và đa tác tử.
+  - Loại bỏ nhu cầu đánh giá, vì các tác tử dựa trên framework phổ biến đã được nhà duy trì framework xác thực sẵn.
+  - Tự động chuyển mọi prompt thành một mô hình đã tinh chỉnh.
+  explanation: >-
+    Framework cung cấp bộ khung cần thiết: vòng lặp tác tử, điều phối việc gọi công cụ và quản lý trạng thái; ngoài ra còn có các mẫu điều phối cấp cao hơn (đồ thị, pipeline có kiểu và phối hợp đa tác tử) cho tác vụ nhiều bước. Các phương án khác không đúng: B là không thể, vì việc lấy mẫu của LLM vẫn không mang tính tất định dù dùng framework nào; D sai vì tác tử dùng framework vẫn cần được đánh giá như các hệ thống khác; E nhầm lẫn công cụ điều phối với việc huấn luyện mô hình.
 - id: purcell-2.1
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - D
-  stem: 'Một yêu cầu kinh doanh cho biết: “Hãy dành thời gian trung bình đầu tiên để mua vé đến dưới 2 phút. Kiến trúc giải quyết đòi hỏi phải có dịch vụ  TECH0  mạnh mẽ. Điều gì sau đây là một yêu cầu cơ sở hạ tầng bắt nguồn từ điều này?'
+  stem: >-
+    Một yêu cầu kinh doanh nêu rõ: “Giảm thời gian phản hồi đầu tiên trung bình cho phiếu hỗ trợ xuống dưới hai phút.” Kiến trúc giải pháp cần một dịch vụ soạn thảo được Claude hỗ trợ. Yêu cầu hạ tầng nào sau đây được suy ra từ yêu cầu kinh doanh này?
   options:
-  - Các đại diện hỗ trợ muốn trả lời cho âm thanh thân thiện và trên màn hình
-  - Các công ty mục tiêu để cải thiện toàn bộ khách hàng-safection điểm trên tất cả các kênh hỗ trợ cho đến cuối năm nay
-  - Hệ thống sẽ tạo ra một câu trả lời gợi ý cho mỗi vé đến
-  - Dịch vụ phải tự động quy mô để xử lý 500 yêu cầu đồng thời tại đỉnh ngày tuần mà không bị xâm nhập mục tiêu độ trễ
-  explanation: 'Những đòi hỏi về cấu trúc cơ sở cần thiết để đạt được mục tiêu kinh doanh — khả năng, khả năng, sự phóng đại. Tự động tính đến một sự nhất trí tại một mục tiêu dễ dàng là chính xác như vậy. Tại sao những người khác lại thiếu sót: A là một thiết kế cho ăn ngay lập tức tùy thích giai điệu; B là mục tiêu kinh doanh, chứ không phải một yêu cầu bắt nguồn; C là một yêu cầu chức năng — những gì hệ thống làm, chứ không phải những gì nó chạy.'
+  - Nhân viên hỗ trợ muốn câu trả lời có giọng điệu thân thiện và đúng với thương hiệu.
+  - Công ty muốn cải thiện điểm hài lòng của khách hàng trên tất cả các kênh hỗ trợ vào cuối năm nay.
+  - Hệ thống phải tạo câu trả lời gợi ý cho mọi phiếu hỗ trợ gửi đến.
+  - Dịch vụ phải tự động mở rộng quy mô để xử lý 500 yêu cầu đồng thời vào giờ cao điểm trong ngày làm việc mà không vượt mục tiêu độ trễ.
+  explanation: >-
+    Yêu cầu hạ tầng mô tả các đặc tính nền tảng — năng lực, khả năng mở rộng và tính sẵn sàng — cần thiết để đạt mục tiêu kinh doanh. Tự động mở rộng để xử lý số lượng yêu cầu đồng thời xác định rõ với mục tiêu độ trễ chính là một yêu cầu như vậy. Các phương án khác không phù hợp: A là yêu cầu về giọng điệu, dùng để thiết kế prompt; B là mục tiêu kinh doanh chứ không phải yêu cầu được suy ra; C là yêu cầu chức năng, mô tả hệ thống làm gì chứ không phải hạ tầng cần để vận hành.
 - id: purcell-2.2
   domain: Applications and Integration
   correct:
@@ -125,38 +135,42 @@ questions:
   - Thi hành
   explanation: 'Theo dõi cách sản xuất, sửa chữa khuyết tật và quản lý việc nâng cấp có kiểm soát là việc xác định các hoạt động của giai đoạn hoạt động và bảo trì — giữ cho một hệ thống sống khỏe mạnh và hiện tại. Tại sao những người khác lại rút ngắn: A và C trước tòa nhà; D là tòa nhà. Cả ba đã hoàn thành khi hệ thống này hoạt động và được duy trì.'
 - id: purcell-2.4
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - C
-  stem: Người dùng trong một chương trình chat than phiền rằng những câu trả lời dài dường như là “trong nhiều giây trước khi hiển thị bất cứ điều gì. Tất cả các câu trả lời chất lượng và độ dài đều thích hợp. Cái nào thay đổi trực tiếp nhất về khiếu nại?
+  stem: >-
+    Người dùng ứng dụng chat phàn nàn rằng các câu trả lời dài dường như “bị treo” nhiều giây trước khi nội dung đầu tiên xuất hiện. Chất lượng và độ dài tổng thể của câu trả lời đều phù hợp. Thay đổi nào giải quyết trực tiếp nhất vấn đề này?
   options:
-  - Giảm  TECH0  vì vậy trả lời kết thúc sớm hơn
-  - Chuyển sang mô hình nhỏ hơn, nhanh hơn, bất kể hiệu ứng chất lượng
-  - Kích hoạt truyền như vậy bảng làm việc dần dần khi chúng được tạo ra
-  - 'Di chuyển các yêu cầu đến các tin nhắn Bates  TECH0 '
-  explanation: 'Các cuộc tấn công liên tục cảm thấy không ổn định: người dùng nhìn thấy các biểu tượng đầu tiên gần như ngay lập tức và đọc trong khi phần còn lại tạo ra. Toàn bộ thời gian thế hệ không thay đổi, nhưng cuộc treo cổ biến mất. Tại sao những người khác không trả lời được: Người dùng hài lòng vì những câu trả lời thiếu suy nghĩ; khi khiếu nại được trình bày thì chất B hy sinh, chứ không phải là tốc độ; chất D gia tăng nhanh chóng — hàng loạt chỉ dành cho những công việc có thể chờ đợi.'
+  - Giảm max_tokens để câu trả lời hoàn tất sớm hơn.
+  - Chuyển sang model nhỏ hơn, nhanh hơn, bất kể ảnh hưởng đến chất lượng.
+  - Bật chế độ streaming để token được hiển thị dần trong khi mô hình tạo nội dung.
+  - Chuyển các yêu cầu sang Message Batches API.
+  explanation: >-
+    Streaming giảm độ trễ cảm nhận: người dùng thấy những token đầu tiên gần như ngay lập tức và có thể đọc trong khi phần còn lại đang được tạo. Tổng thời gian tạo nội dung không đổi, nhưng cảm giác bị treo biến mất. Các phương án khác không phù hợp: A cắt ngắn những câu trả lời mà người dùng đã đánh giá là phù hợp; B hy sinh chất lượng trong khi vấn đề là cách hiển thị chứ không phải tốc độ tạo nội dung; D làm tăng đáng kể độ trễ — xử lý theo lô dành cho công việc có thể chờ.
 - id: purcell-2.5
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - B
-  stem: Một đội phải phân loại hai triệu vé hỗ trợ lưu trữ cho một kho dữ liệu. Kết quả là cần thiết trong vòng một hoặc hai ngày, không người dùng đang chờ đợi trên bất kỳ kết quả cá nhân, và chi phí là mối quan tâm chủ yếu. Cách nào phù hợp nhất?
+  stem: Một nhóm cần phân loại hai triệu phiếu hỗ trợ đã lưu trữ để nạp dữ liệu ban đầu vào kho dữ liệu. Kết quả cần có trong vòng một hoặc hai ngày, không người dùng nào đang chờ một kết quả cụ thể và chi phí là mối quan tâm hàng đầu. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Thông điệp đồng bộ  TECH0 cuộc gọi chạy song song với nhiều công nhân nhất có thể, vì vậy toàn bộ công việc kết thúc nhanh nhất có thể
-  - Thông điệp Bates  TECH0 , mà quá trình tải công việc lớn trong vòng 24 giờ tại một giảm giá
-  - Những cuộc gọi đồng bộ với nhiệt độ thấp hơn để giảm chi phí
-  - Những cuộc gọi đồng bộ với luồng có khả năng giảm chi phí
-  explanation: 'Đây là hàng chính điển: khối lượng lớn, độ chịu đựng, độ nhạy, độ nhạy chi phí. Các Bates TECH0 giao dịch bất hợp pháp để giảm giá và hoàn thành trong vòng 24 giờ. Tại sao những người khác không trả đủ tiền cho tốc độ mà không ai cần; C và D là nền kinh tế sai — nhiệt độ và truyền tải ảnh hưởng đến việc lấy mẫu và giao hàng, chứ không phải chi phí mỗi ngày.'
+  - Gửi các yêu cầu Messages API đồng bộ song song với nhiều worker nhất có thể để hoàn thành toàn bộ công việc nhanh nhất.
+  - Dùng Message Batches API để xử lý khối lượng công việc bất đồng bộ lớn trong vòng 24 giờ với mức chiết khấu.
+  - Gửi yêu cầu đồng bộ với temperature thấp hơn để giảm chi phí.
+  - Gửi yêu cầu đồng bộ và bật streaming để giảm chi phí.
+  explanation: >-
+    Đây là trường hợp điển hình cho xử lý theo lô: khối lượng rất lớn, có thể chờ kết quả và nhạy cảm về chi phí. Message Batches API đánh đổi việc nhận kết quả tức thì để có mức chiết khấu đáng kể trên mỗi token và hoàn tất trong vòng 24 giờ. Các phương án khác không phù hợp: A trả mức giá đầy đủ để đổi lấy tốc độ không cần thiết; C và D không giúp tiết kiệm thực sự vì temperature và streaming ảnh hưởng đến cách lấy mẫu và cách truyền kết quả, chứ không ảnh hưởng đến chi phí trên mỗi token.
 - id: purcell-2.6
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - A
-  stem: Một ứng dụng chi phí phải trích xuất các nhà buôn, ngày tháng, và tổng số từ các bức ảnh hóa đơn giấy mà người dùng tải lên. Các hình ảnh nên được cung cấp như thế nào để  TECH0 ?
+  stem: Ứng dụng quản lý chi phí cần trích xuất tên đơn vị bán hàng, ngày và tổng tiền từ ảnh hóa đơn giấy do người dùng tải lên. Nên cung cấp ảnh cho Claude như thế nào?
   options:
-  - Như các khối nội dung ảnh (cơ số 64- mã hóa hoặc URL) trong thông điệp, với một hướng dẫn văn bản mô tả nhiệm vụ lấy
-  - Là mô tả ngữ cảnh đơn giản của biên nhận được viết bởi người dùng
-  - Bằng cách đi ngang qua đường dẫn tập tin cục bộ của ảnh dạng một chuỗi trong dấu nhắc
-  - Ảnh không thể được xử lý trực tiếp; một dịch vụ nhận dạng kí tự riêng phải thay đổi trước hết mọi biên soạn để đơn giản hoá văn bản trước khi  TECH0   có liên quan
-  explanation: 'TECH0   chấp nhận đầu vào nhiều định dạng: các ảnh được cung cấp dạng khối nội dung (cơ số64 hay URL) trong một thông điệp, và mô hình đọc trực tiếp cùng với hướng dẫn văn bản. Tại sao những người khác lại thiếu sót: B đánh bại tự động hóa; C gửi một chuỗi mẫu không thể phân tích —  TECH1 BAR không bao giờ đọc hệ thống tập tin của bạn; D là sai — thị lực được xây dựng trong, không cần thiết phải có bước nghiệm bên ngoài.'
+  - Dưới dạng các khối nội dung hình ảnh (mã hóa base64 hoặc URL) trong thông điệp, kèm chỉ dẫn văn bản mô tả tác vụ cần trích xuất.
+  - Dưới dạng mô tả bằng văn bản thuần về hóa đơn do người dùng viết.
+  - Truyền đường dẫn tệp cục bộ của ảnh dưới dạng chuỗi trong prompt.
+  - Không thể xử lý ảnh trực tiếp; trước tiên phải dùng dịch vụ OCR riêng để chuyển mọi hóa đơn thành văn bản thuần rồi mới đưa Claude vào xử lý.
+  explanation: >-
+    Claude hỗ trợ đầu vào đa phương thức: ảnh được gửi dưới dạng khối nội dung (mã hóa base64 hoặc URL) trong thông điệp, và mô hình có thể đọc ảnh trực tiếp cùng với chỉ dẫn văn bản. Các phương án khác không phù hợp: B làm mất mục tiêu tự động hóa; C chỉ gửi một chuỗi đường dẫn mà mô hình không thể truy cập — API không đọc được hệ thống tệp của bạn; D sai vì khả năng xử lý hình ảnh đã được tích hợp sẵn, không cần bước OCR bên ngoài.
 - id: purcell-2.7
   domain: Applications and Integration
   correct:
@@ -169,38 +183,41 @@ questions:
   - Hộp diêm khớp trên một tiền tố nhắc ổn định; nội dung động đầu tiên thay đổi tiền tố mỗi yêu cầu, vì vậy không có gì xuôi dòng vào bộ nhớ tạm
   explanation: 'Chìa khóa bộ nhớ tạm trên một tiền tố chính xác, ổn định. Cấu trúc thúc đẩy nội dung ổn định trước tiên — hướng dẫn hệ thống, công cụ, nền tảng kiến thức chia sẻ, sau đó là điểm ngắt tạm thời — và nội dung năng động cuối cùng. Tại sao những người khác lại rút ngắn: A là ngược — có những dấu nhắc lớn; B không liên quan đến việc lưu tạm phù hợp; C mâu thuẫn với kịch bản, cho biết nền tảng kiến thức được chia sẻ qua các yêu cầu.'
 - id: purcell-2.8
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - B
-  stem: Một công ty ra lệnh rằng tất cả các công việc của AI đều được thực hiện thông qua thỏa thuận của tổ chức cung cấp mây cho dự luật, quản trị và điều khiển mạng lưới. Cả đội muốn xây dựng trên  TECH0 . Sự hiểu biết chính xác là gì?
+  stem: Doanh nghiệp yêu cầu mọi tác vụ AI phải chạy thông qua thỏa thuận hiện có với nhà cung cấp dịch vụ đám mây để đáp ứng yêu cầu về thanh toán, quản trị và kiểm soát mạng. Nhóm muốn xây dựng giải pháp trên Claude. Cách hiểu nào là chính xác?
   options:
-  - TECH0    chỉ sẵn sàng thông qua  TECH1   phần  1 TECH2 , do đó ngoại lệ cho nhiệm vụ là cần thiết
-  - Các mô hình có sẵn thông qua các nền tảng mây thứ ba như Amazon Bedrock và Google Vertex Al, vì vậy đội có thể tiêu thụ  TECH1   dưới sự thỏa thuận đám mây tồn tại
-  - 'Nền tảng đám mây thứ ba chỉ nhận được cũ hơn  BAR Các mô hình tốt hơn sau khi phát hành, vì vậy tuân theo các lực lượng ủy nhiệm đội vào một khả năng vĩnh viễn hạ thấp khả năng chống lại các bên đầu tiên  BAR ECH1  '
-  - Chạy  TECH0  thông qua một nền tảng đám mây loại bỏ nhu cầu kỹ sư và đánh giá nhắc
-  explanation: 'TECH0 được cung cấp thông qua các nhà cung cấp đám mây lớn, cho phép các doanh nghiệp giữ các sắp xếp thương mại và quản trị hiện tại của họ. Các mô hình là giống nhau; những thay đổi là những gì thay đổi là cơ học kêu gọi — auth, endpoints, và  TECH1  cấu hình. Tại sao những người khác lại thiếu sót: A và C thực tế là sai; D không phải là một sequiur — nền tảng thay đổi nơi yêu cầu được gửi đi, chứ không phải cách các ứng dụng phải được thiết kế.'
+  - Claude chỉ có thể được sử dụng thông qua API trực tiếp của Anthropic, vì vậy cần xin ngoại lệ đối với yêu cầu này.
+  - Các model Claude có trên những nền tảng đám mây của bên thứ ba như Amazon Bedrock và Google Vertex AI, nên nhóm có thể sử dụng Claude theo thỏa thuận đám mây hiện có.
+  - Các nền tảng đám mây bên thứ ba chỉ cung cấp những model Claude cũ rất lâu sau khi phát hành, nên tuân thủ yêu cầu sẽ buộc nhóm phải chấp nhận năng lực thấp hơn vĩnh viễn so với API trực tiếp.
+  - Chạy Claude thông qua nền tảng đám mây loại bỏ nhu cầu thiết kế prompt và đánh giá.
+  explanation: >-
+    Claude được cung cấp thông qua các nhà cung cấp đám mây lớn, cho phép doanh nghiệp tiếp tục dùng các thỏa thuận thương mại và cơ chế quản trị hiện có. Model vẫn như nhau; phần thay đổi là cách gọi, chẳng hạn như xác thực, endpoint và cấu hình SDK. Các phương án khác không phù hợp: A và C đưa ra thông tin sai về các kênh cung cấp dịch vụ; D không liên quan vì nền tảng chỉ thay đổi nơi gửi yêu cầu, chứ không thay đổi cách cần thiết kế ứng dụng.
 - id: purcell-2.9
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - C
-  stem: Một sự pha trộn sản xuất gián tiếp nhận được  TECH0  429 (giới hạn quá mức) và 529 (bị quá tải) phản ứng khi có gai giao thông. Yêu cầu hiện đang thử lại ngay lập tức trong vòng lặp chặt chẽ, làm cho vấn đề tệ hơn. Hành vi đúng của khách hàng là gì?
+  stem: Một tích hợp production đôi khi nhận phản hồi HTTP 429 (vượt giới hạn tốc độ) và 529 (quá tải) khi lưu lượng tăng đột biến. Hiện tại, các yêu cầu được thử lại ngay trong vòng lặp liên tục, khiến vấn đề nghiêm trọng hơn. Client nên xử lý thế nào?
   options:
-  - Xử lý 429 và 529 câu trả lời là lỗi nghiêm trọng trong ứng dụng và thả vĩnh viễn các yêu cầu bị ảnh hưởng mà không cần thử lại chúng
-  - Đổi mô hình bất cứ khi nào nhận được 429
-  - Thử lại với số mũ ngược và hoảng loạn, danh dự bất kỳ retry-Sau khi đầu trang, và đầu tổng cố gắng
-  - Tăng nhiệt độ để yêu cầu hoàn thành nhanh hơn
-  explanation: 'Lỗi khả năng giao thông kêu gọi lặp lại có tính năng sửa chữa: lùi lại theo cấp số nhân, thêm lo lắng để khách hàng không thử lại trong bước nhảy khóa, tôn trọng sự cố gắng của máy phục vụ sau khi hướng dẫn, và ràng buộc các nỗ lực. Tại sao những người khác lại thất bại: Một công việc bỏ đi có thể phục hồi; B không xác định được mức độ giới hạn và mức độ phức tạp; D là vô nghĩa — nhiệt độ ảnh hưởng đến việc lấy mẫu, chứ không phải khả năng vượt qua hoặc khả năng.'
+  - Xem phản hồi 429 và 529 là lỗi ứng dụng nghiêm trọng rồi xóa vĩnh viễn các yêu cầu bị ảnh hưởng mà không thử lại.
+  - Chuyển model mỗi khi nhận phản hồi 429.
+  - Thử lại với thời gian chờ tăng theo cấp số nhân và thêm độ trễ ngẫu nhiên, tuân theo header Retry-After nếu có, đồng thời giới hạn tổng số lần thử.
+  - Tăng temperature để các yêu cầu hoàn tất nhanh hơn.
+  explanation: >-
+    Lỗi quá tải tạm thời cần được xử lý bằng cơ chế thử lại có kiểm soát: tăng thời gian chờ theo cấp số nhân, thêm độ trễ ngẫu nhiên để các client không thử lại đồng loạt, tuân theo chỉ dẫn Retry-After của máy chủ và giới hạn số lần thử. Các phương án khác không phù hợp: A loại bỏ những yêu cầu có thể khôi phục; B không giải quyết tình trạng vượt giới hạn và còn làm hành vi phức tạp hơn; D không có ý nghĩa vì temperature ảnh hưởng đến việc lấy mẫu, không ảnh hưởng đến thông lượng hay năng lực xử lý.
 - id: purcell-2.10
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - A
-  stem: Dịch vụ  TECH0 tóm tắt 300 tài liệu độc lập trên mỗi chạy bằng cách gọi các thông điệp  TECH1  trong một vòng lặp. Mỗi cuộc gọi mất khoảng 20 giây, vì vậy một cuộc chạy hơn 90 phút. Kết quả cần thiết trong vòng vài phút. Phương pháp nào là đúng?
+  stem: Dịch vụ Python tóm tắt 300 tài liệu độc lập trong mỗi lần chạy bằng cách gọi Messages API tuần tự trong một vòng lặp for. Mỗi lần gọi mất khoảng 20 giây, nên một lượt chạy kéo dài hơn 90 phút. Kết quả cần có trong vài phút. Cách khắc phục kỹ thuật nào phù hợp?
   options:
-  - Cung cấp các yêu cầu đồng thời sử dụng một chức năng I/O với một giới hạn độ nhất định mà tôn trọng giới hạn tốc độ tài khoản
-  - Phân loại tất cả 300 tài liệu thành một yêu cầu lớn duy nhất, do đó, trên đầu gọi là mô phỏng trên toàn bộ cùng một lúc
-  - Giảm mỗi câu tóm tắt thành một câu nên gọi xong nhanh hơn
-  - 'Di chuyển công việc tải đến thông điệp Bates  TECH0 '
-  explanation: 'Các tài liệu đều độc lập, nên công việc tương đương với việc làm. Một sự đồng thuận đồng thuận với một smaphore biến 300 cuộc gọi đồng bộ thành những cuộc gọi chồng chéo nhau trong khi ở trong mức giới hạn — vài phút thay vì một tiếng rưỡi. Tại sao những người khác lại rơi ngắn: B rủi ro vượt quá cửa sổ ngữ cảnh và rối các kết quả không liên quan; C thay đổi sản phẩm để tránh một vấn đề kỹ thuật; D có một cửa sổ hoàn thành 24 giờ khi kết quả cần thiết trong phút.'
+  - Gửi các yêu cầu đồng thời bằng async I/O với giới hạn số tác vụ chạy cùng lúc, đồng thời tuân thủ giới hạn tốc độ của tài khoản.
+  - Nối cả 300 tài liệu vào một yêu cầu lớn duy nhất để dàn đều chi phí cho mỗi lần gọi trên toàn bộ lô.
+  - Rút ngắn mỗi bản tóm tắt còn một câu để các lệnh gọi hoàn tất nhanh hơn.
+  - Chuyển khối lượng công việc sang Message Batches API.
+  explanation: >-
+    Các tài liệu độc lập nên có thể xử lý song song. Gọi bất đồng bộ với giới hạn đồng thời bằng semaphore sẽ chồng lấp 300 lần gọi tuần tự trong khi vẫn tuân thủ giới hạn tốc độ — rút thời gian từ hơn 90 phút xuống còn vài phút. Các phương án khác không phù hợp: B có nguy cơ vượt cửa sổ ngữ cảnh và trộn lẫn kết quả của các tài liệu không liên quan; C thay đổi kết quả sản phẩm để né tránh vấn đề kỹ thuật; D có thời hạn hoàn tất 24 giờ, trong khi kết quả cần có trong vài phút.
 - id: purcell-2.11
   domain: Applications and Integration
   correct:
@@ -213,18 +230,19 @@ questions:
   - Lưu dấu nhắc trong điều khiển phiên bản, xem xét các thay đổi như mã, và triển khai chúng thông qua cùng một đường ống
   explanation: 'Nhắc nhở là mã nguồn xác định hành vi. Việc kiểm soát phiên bản cho phép lịch sử, lời cáo buộc, sự xem xét và sự quay lại; việc triển khai đường ống liên kết mọi sự thay đổi về việc sản xuất với một thực hiện có thể theo dõi được. Tại sao những người khác rơi ngắn: một thu hẹp có thể gây ra vấn đề mà không giải quyết nó; B là không đáng tin cậy, không bị ép buộc làm giả những gì git làm bản xứ; C ngăn chặn cải tiến cũng như hồi quy.'
 - id: purcell-2.12
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - B
   - D
-  stem: Một đội đang sử dụng  TECH0  để giúp phục hồi một dự luật di sản lớn với kiểm tra mạch máu. Hai thực hành nào làm giảm nguy cơ hồi quy?
+  stem: Một nhóm dùng Claude để tái cấu trúc một mô-đun thanh toán cũ, lớn và có độ bao phủ kiểm thử không đồng đều. Hai thực hành nào giúp giảm nguy cơ phát sinh lỗi hồi quy?
   options:
-  - Làm cho toàn bộ trả về trong một lớn cam kết vì vậy sự thay đổi là nguyên tử
-  - Thiết lập các thử nghiệm ký tự mà đặt xuống ứng xử hiện tại trước khi thay đổi bất kỳ mã lệnh nào
-  - Bỏ qua đánh giá mã cho các thay đổi AI do mô hình đã lý luận về chúng
-  - Sửa đổi dần dần, giữ cho phòng thử nghiệm màu xanh lá cây sau mỗi bước nhỏ
-  - Tắt CI trong khi phục hồi để tránh lỗi nhiễu
-  explanation: 'An toàn phục hồi quy mô lớn nằm trên hai quy tắc: khóa trong hành vi hiện có với các bài kiểm tra tính cách, sau đó di chuyển trong các bước được kiểm tra nhỏ để bất kỳ hồi quy được bắt ngay lập tức và là tầm thường để bisect. Tại sao những người khác rơi ngắn nhất: một tối đa hóa bán kính vụ nổ và làm cho phân loại không thể xảy ra; C loại bỏ các thay đổi CN kiểm tra kỹ lưỡng cần nhiều nhất; E tắt các tín hiệu mà bắt hồi quy.'
+  - Thực hiện toàn bộ đợt tái cấu trúc trong một commit lớn để thay đổi có tính nguyên tử.
+  - Viết các bài kiểm thử đặc tả hành vi hiện tại trước khi sửa đổi mã.
+  - Bỏ qua review mã đối với thay đổi do AI tạo vì mô hình đã tự suy luận về chúng.
+  - Tái cấu trúc từng bước nhỏ và giữ cho bộ kiểm thử luôn đạt sau mỗi bước.
+  - Tắt CI trong thời gian tái cấu trúc để tránh các lỗi gây nhiễu.
+  explanation: >-
+    Tái cấu trúc quy mô lớn an toàn dựa trên hai nguyên tắc: trước tiên dùng kiểm thử đặc tả để cố định hành vi hiện tại, sau đó thay đổi từng bước nhỏ đã được xác minh để phát hiện ngay mọi lỗi hồi quy và dễ dàng xác định nguyên nhân. Các phương án khác không phù hợp: A làm tăng phạm vi ảnh hưởng và khiến việc tìm commit gây lỗi gần như không thể; C loại bỏ khâu giám sát đặc biệt cần thiết với thay đổi do AI tạo; E tắt chính tín hiệu giúp phát hiện lỗi hồi quy.
 - id: purcell-2.13
   domain: Applications and Integration
   correct:
@@ -237,27 +255,29 @@ questions:
   - Phân tích các tài liệu thành 500 thẻ tín dụng
   explanation: 'Hãy phân biệt ranh giới nội dung — giới hạn rõ ràng cộng với chỉ dẫn xác định dữ liệu so với hướng dẫn — để mô hình phân biệt tài liệu nên phân tích từ hướng nó nên theo. Tại sao những người khác rơi ngắn: A không thay đổi làm thế nào nội dung được giải thích; B đẩy vấn đề thiết kế của ứng dụng lên người dùng và là không thể ép buộc; D mất nội dung trong khi văn bản bắt buộc vẫn có thể xuất hiện trong 500 thẻ đầu tiên.'
 - id: purcell-2.14
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - A
-  stem: Một mẫu thử nghiệm quản lý sản phẩm hành vi trong  TECH0 , là hạnh phúc với các kết quả, và ngạc nhiên rằng cùng một thông điệp người dùng hành động khác nhau khi đội kỹ thuật chạy qua  TECH1 . Lời giải thích nào dễ hiểu nhất?
+  stem: Quản lý sản phẩm thử nghiệm hành vi trên claude.ai, hài lòng với kết quả, rồi ngạc nhiên khi cùng các thông điệp người dùng lại cho kết quả khác trong quá trình đội kỹ thuật gọi API. Lời giải thích nào có khả năng đúng nhất?
   options:
-  - TECH0  áp dụng dấu nhắc hệ thống, công cụ và hành vi sản phẩm; các  TECH1    bắt đầu từ một phiến đá trắng, vì vậy những hướng dẫn này cần phải được tái tạo lại trong  TECH2   > Hệ thống nhắc
-  - 'Các  TECH0 sử dụng các mô hình chất lượng thấp hơn  TECH1 '
-  - 'Các  TECH0  ngẫu nhiên hóa đầu ra nhiều tích cực hơn  TECH1 '
-  - TECH0 BAR  Dần dần tinh chỉnh mô hình cơ bản của nó cho mỗi cuộc đối thoại của mỗi cá nhân, và  TECH1  không có cách nào truy cập mà tích hợp một người dùng mịn
-  explanation: 'Mỗi giao diện hình dạng hành vi khác nhau.  ECH0   các tàu với các nhắc hệ thống của riêng nó;  TECH1  cung cấp cho phát triển đầy đủ, trống điều khiển. Sự kiện này đòi hỏi phải cố ý tái sản xuất những chỉ dẫn đã muốn. Tại sao những người khác lại thiếu: B là sai — cùng một mô hình có sẵn; C là sai — các tham số mẫu được điều khiển trên  TECH2 ; D mô tả một cơ chế không tồn tại.'
+  - claude.ai áp dụng system prompt, công cụ và các hành vi sản phẩm riêng; API bắt đầu với cấu hình trống, nên cần tạo lại những chỉ dẫn đó trong system prompt gửi qua API.
+  - API sử dụng các mô hình chất lượng thấp hơn claude.ai.
+  - API ngẫu nhiên hóa đầu ra nhiều hơn claude.ai.
+  - claude.ai dần tinh chỉnh mô hình nền tảng theo hội thoại của từng người dùng, còn API không thể truy cập phần tinh chỉnh tích lũy đó.
+  explanation: >-
+    Mỗi giao diện có thể định hình hành vi theo cách khác nhau. claude.ai đi kèm system prompt và bộ công cụ riêng; API bắt đầu từ cấu hình trống và cho nhà phát triển toàn quyền kiểm soát. Muốn có hành vi tương đương, cần chủ động tái tạo những chỉ dẫn mong muốn. Các phương án khác không đúng: B sai vì có thể dùng cùng các mô hình; C sai vì nhà phát triển kiểm soát các tham số lấy mẫu qua API; D mô tả một cơ chế không tồn tại.
 - id: purcell-2.15
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - B
-  stem: Một trợ lý nội bộ giữ một cuộc trò chuyện dài mở cửa cả ngày. Người dùng nhận thấy rằng câu trả lời về nhiệm vụ mua sắm buổi chiều bị ảnh hưởng bởi các chi tiết từ cuộc thảo luận nhân sự không liên quan sáng nay. Thực tập nào?
+  stem: Một trợ lý nội bộ duy trì cùng một cuộc trò chuyện suốt cả ngày. Người dùng nhận thấy câu trả lời cho công việc mua sắm buổi chiều bị ảnh hưởng bởi thông tin từ cuộc thảo luận nhân sự không liên quan vào buổi sáng. Cách xử lý nào phù hợp?
   options:
-  - Tăng cửa sổ ngữ cảnh để cả hai tác vụ đều vừa vặn
-  - 'Vệ sinh phiên chạy: bắt đầu một phiên chạy mới (hoặc ngữ cảnh rõ ràng) cho mỗi nhiệm vụ độc lập'
-  - Thêm một hướng dẫn ở đầu mỗi nhiệm vụ mới nói với các mô hình để hoàn toàn bỏ qua tất cả mọi thứ trên câu hỏi hiện tại
-  - Giảm  BAR cho yêu cầu chiều
-  explanation: 'Tất cả mọi thứ trong cửa sổ ngữ cảnh là đầu vào trực tiếp. Công việc độc lập đáng được xem xét độc lập — cách sạch sẽ nhất để bảo đảm trước đó, vật liệu không liên quan không thể ảnh hưởng đến sản lượng hiện tại. Tại sao những người khác lại thiếu sót: A làm cho ao ô nhiễm lớn hơn, không sạch hơn; C là không đáng tin cậy — tài liệu này vẫn còn trong bối cảnh và vẫn còn được tham dự; chiều dài đầu ra bị hạn chế, không liên quan gì đến ô nhiễm.'
+  - Tăng cửa sổ ngữ cảnh để cả hai tác vụ đều vừa với cửa sổ.
+  - Tách phiên hợp lý: bắt đầu phiên mới hoặc xóa ngữ cảnh cho mỗi tác vụ độc lập.
+  - Khi bắt đầu mỗi tác vụ mới, yêu cầu mô hình hoàn toàn bỏ qua mọi nội dung trước câu hỏi hiện tại.
+  - Giảm max_tokens cho các yêu cầu buổi chiều.
+  explanation: >-
+    Mọi nội dung trong cửa sổ ngữ cảnh đều là đầu vào đang hoạt động. Các tác vụ độc lập nên dùng phiên riêng — đây là cách rõ ràng nhất để bảo đảm nội dung cũ, không liên quan không ảnh hưởng đến đầu ra hiện tại. Các phương án khác không phù hợp: A làm tăng lượng nội dung có thể gây nhiễu; C không đáng tin cậy vì nội dung trước đó vẫn nằm trong ngữ cảnh; D giới hạn độ dài đầu ra, không giải quyết việc lẫn ngữ cảnh.
 - id: purcell-2.16
   domain: Applications and Integration
   correct:
@@ -270,73 +290,79 @@ questions:
   - Pin sản xuất đến một mô hình xác định ngày tháng và di cư có chủ tâm, sau khi chạy các phòng đánh giá chống lại phát hành mới
   explanation: 'Điều chỉnh phiên bản mô hình làm cho nâng cấp một quyết định được kiểm soát thay vì một sự kiện chung quanh: sản xuất tiếp tục trên một hình ảnh được biết đến cho đến khi bản phát hành mới được xác nhận chống lại bản đánh giá của đội. Tại sao những người khác lại thiếu sót: Một công việc nhỏ thầm lặng thay vì ngăn ngừa sự gián đoạn; B không thể buộc người mẫu trong tương lai được thả ra; C là mê tín dị đoan — sự giải thoát không phải là cách dễ dàng.'
 - id: purcell-2.17
-  domain: Applications and Integration
+  domain: Ứng dụng và tích hợp
   correct:
   - A
   - C
-  stem: Hai trong số các thực hành sau thuộc về bộ quản lý âm thanh cho một ứng dụng  TECH0   dựa trên?
+  stem: Hai thực hành nào sau đây thuộc về quản lý cấu hình hiệu quả cho ứng dụng dựa trên Claude?
   options:
-  - Phiên bản nhắc nhở cùng với mã ứng dụng, với thay đổi lịch sử và xem lại
-  - Lưu  TECH0  phím  bên trong  BAR trong kho để mỗi môi trường được tái sử dụng
-  - Ghi lại phiên bản đã gắn kết cho mỗi môi trường để dev, dàn xếp và sản xuất được rõ ràng và kiểm toán
-  - Hãy để cho mỗi nhà phát triển giữ một bản sao của hệ thống nhanh chóng khuyến khích thử nghiệm
-  - Những thay đổi nhắc tạm bỏ từ tiến trình duyệt mã để giữ lặp lại nhanh
-  explanation: 'Quản lý cấu hình có nghĩa là mọi dữ liệu đầu vào định dạng hành vi — dấu nhắc, phiên bản mô hình, quan hệ phụ thuộc bổ sung — được phiên bản, xem xét và rõ ràng mỗi môi trường. Đó là những gì làm cho thay đổi có thể theo dõi và môi trường tái sử dụng. Tại sao những người khác lại bỏ qua: B đặt những bí mật vào nguồn kiểm soát, một sự thất bại an ninh; D bảo đảm sự trôi dạt giữa những gì các nhà phát triển thử nghiệm và những gì tàu; E loại bỏ đánh giá từ các thay đổi có khả năng thay đổi hành vi.'
+  - Quản lý phiên bản prompt cùng mã ứng dụng, bao gồm lịch sử thay đổi và review.
+  - Lưu API key trong settings.json của repository để bảo đảm mọi môi trường đều có thể tái tạo.
+  - Ghi lại phiên bản mô hình được ghim cho từng môi trường để dev, staging và production được xác định rõ và có thể kiểm tra.
+  - Để mỗi nhà phát triển giữ một bản system prompt riêng trên máy nhằm khuyến khích thử nghiệm.
+  - Miễn review mã cho các thay đổi chỉ liên quan đến prompt để tăng tốc độ lặp.
+  explanation: >-
+    Quản lý cấu hình nghĩa là mọi đầu vào xác định hành vi — prompt, phiên bản mô hình, phần phụ thuộc của plugin — đều được quản lý phiên bản, review và xác định rõ cho từng môi trường. Nhờ đó, thay đổi có thể truy vết và môi trường có thể tái tạo. Các phương án khác không phù hợp: B đưa secret vào mã nguồn, gây rủi ro bảo mật; D chắc chắn tạo ra khác biệt giữa những gì nhà phát triển kiểm thử và những gì được phát hành; E bỏ qua review đối với những thay đổi có khả năng ảnh hưởng đến hành vi nhất.
 - id: purcell-3.1
   domain: Claude Code
   correct:
   - B
-  stem: 'Một đội muốn tất cả các kỹ sư nhân bản kho của họ có cùng một   BAR  Các quy ước mật mã tự động: xây dựng các lệnh, ghi chú kiến trúc và tiêu chuẩn mã hóa. Các kỹ sư cá nhân vẫn có thể xếp những ưu tiên cá nhân lên hàng đầu. Điều này nên được cấu hình như thế nào?'
+  stem: Nhóm muốn mọi kỹ sư sao chép repository đều tự động nhận được cùng các quy ước Claude Code, gồm lệnh build, ghi chú kiến trúc và tiêu chuẩn viết mã. Mỗi kỹ sư vẫn cần có thể bổ sung tùy chọn cá nhân. Nên cấu hình thế nào?
   options:
-  - Email các quy ước cho nhóm và yêu cầu mọi người dán chúng vào mỗi phiên chạy
-  - 'Hãy cam kết một dự án cấp độ  TECH0 cho các hội nghị chung, và để cho các kỹ sư giữ sở thích cá nhân trong cấp độ người dùng TECH1   '
-  - 'Cho mỗi kỹ sư duy trì toàn bộ quy ước trong cấp độ người dùng của họ  TECH0 '
-  - Đặt toàn bộ quy ước vào tập tin  BAR TECH0 , đó là nơi  TECH1  Bộ mã đọc bối cảnh và quy ước dự án từ
-  explanation: 'Hệ thống phân cấp  TECH0 được thiết kế cho chính xác điều này: một tập tin cấp độ dự án được kiểm tra vào repo di chuyển với mã và áp dụng cho tất cả mọi người, trong khi người dùng cấp tự thích riêng ở trên. Tại sao những người khác lại rút ngắn: A là hướng dẫn và không bị ép buộc; C bảo đảm sự khác biệt và không cung cấp cho những người tham gia mới; D lẫn lộn vai trò của tập tin -  TECH1  giữ cấu hình như quyền hạn, không phải dự án văn cảnh và hội nghị.'
+  - Gửi email các quy ước cho nhóm và yêu cầu mọi người dán chúng vào từng phiên.
+  - Commit CLAUDE.md ở cấp dự án để chia sẻ quy ước, đồng thời để kỹ sư lưu tùy chọn cá nhân trong CLAUDE.md ở cấp người dùng.
+  - Yêu cầu mỗi kỹ sư tự duy trì toàn bộ quy ước trong CLAUDE.md ở cấp người dùng.
+  - Đưa toàn bộ quy ước vào settings.json của repository, nơi Claude Code đọc ngữ cảnh và quy ước của dự án.
+  explanation: >-
+    Cấu trúc phân cấp CLAUDE.md được thiết kế cho trường hợp này: tệp cấp dự án được commit vào repository, đi cùng mã nguồn và áp dụng cho mọi người; tệp cấp người dùng bổ sung các tùy chọn cá nhân. Các phương án khác không phù hợp: A phụ thuộc vào thao tác thủ công và không được thực thi; C chắc chắn dẫn đến khác biệt giữa các kỹ sư và không cung cấp quy ước cho người mới; D nhầm lẫn vai trò của tệp — settings.json chứa cấu hình như quyền hạn, không phải ngữ cảnh và quy ước dự án.
 - id: purcell-3.2
   domain: Claude Code
   correct:
   - C
-  stem: Một đội muốn  TECH0  Mật mã để tự động chạy trong đường ống CI để thử nghiệm sai lệch trong mỗi yêu cầu kéo — không có người tại một trạm cuối, đầu ra của đường ống. Khả năng nào khiến nó khả thi?
+  stem: Nhóm muốn Claude Code tự động chạy trong CI để phân loại các bài kiểm thử thất bại trên mỗi pull request — không có người thao tác tại terminal và đầu ra được CI thu nhận. Khả năng nào cho phép thực hiện việc này?
   options:
-  - Comment
-  - Mở một phiên họp tương tác trên trình điều hành và có các đường ống gõ yêu cầu vào nó như thể một con người đang ngồi tại thiết bị cuối
-  - Chế độ không đầu, khuyến khích  TECH0  Mã không phải là gián tiếp (Claude -p) với cấu hình quyền hạn thích hợp và đầu ra máy đọc được
-  - TECH0  Bộ mã không thể chạy bên ngoài phiên chạy thiết bị cuối tương tác
-  explanation: 'Chế độ không có đầu tồn tại cho bối cảnh chương trình: một không hoạt động gián đoạn duy nhất nhận dấu nhắc, chạy với quyền hạn trước công bố, và trở lại đầu ra các đường ống có thể thu và hành động. Tại sao những người khác lại rơi ngắn: quyền cai trị thúc đẩy, không phải là không hoạt động trong việc cầu xin; B không có con người để gõ hoặc giám sát; D là sai — hoạt động không đầu là một  BAR TECH0  Đặc điểm mã hóa.'
+  - Auto mode, chế độ này loại bỏ mọi yêu cầu cấp quyền trong phiên tương tác.
+  - Mở một phiên tương tác trên runner CI rồi để pipeline nhập yêu cầu như thể có người đang ngồi trước terminal.
+  - Chế độ headless: chạy Claude Code không tương tác bằng claude -p, với cấu hình quyền hạn phù hợp và đầu ra máy có thể đọc được.
+  - Claude Code không thể chạy bên ngoài một phiên terminal tương tác.
+  explanation: >-
+    Chế độ headless dành cho các tác vụ được gọi từ chương trình: một lệnh chạy không tương tác nhận prompt, thực thi với các quyền đã khai báo trước và trả về đầu ra để pipeline thu nhận và xử lý. Các phương án khác không phù hợp: A điều khiển việc hỏi cấp quyền chứ không cho phép chạy không tương tác; B không có người để nhập lệnh hoặc giám sát; D sai vì chạy headless là tính năng cốt lõi của Claude Code.
 - id: purcell-4.1
-  domain: Eval, Testing, and Debugging
+  domain: Đánh giá, kiểm thử và gỡ lỗi
   correct:
   - A
-  stem: Một trợ lý RAG-backed cho người dùng câu trả lời sai. Nhóm không thể biết lớp thu hồi đang trả lại tài liệu không liên quan hay mô hình đang hiểu sai những thứ tốt. Họ nên làm gì đầu tiên?
+  stem: Trợ lý dùng RAG đang trả lời sai cho người dùng. Nhóm chưa xác định được liệu lớp truy xuất trả về tài liệu không liên quan hay mô hình diễn giải sai những tài liệu phù hợp. Trước tiên, nhóm nên làm gì?
   options:
-  - Phân tích dấu vết của những yêu cầu bị thất bại — những tài liệu được thu thập, dấu nhắc được lắp ráp và kết quả mô hình — để cô lập nơi thất bại bắt đầu
-  - Viết lại các nhắc nhở hệ thống với mạnh mẽ hơn, mạnh mẽ hơn hướng dẫn bảo các mô hình là chính xác và chỉ dựa vào các tài liệu đã thu thập
-  - Nâng cấp lên mô hình lớn nhất có thể, mà lý luận mạnh mẽ hơn sẽ bù đắp cho thất bại bất kể lớp nào thực sự gây ra câu trả lời sai
-  - Thêm một ẩn số vào  TECH0  trong khi đội quyết định những gì cần thay đổi
-  explanation: 'Chẩn đoán trước khi điều trị. Dấu vết cho thấy những gì các mô hình thực sự nhận được và sản xuất ở mỗi bước, rõ ràng phân chia các thất bại tích hợp (không tốt) từ thất bại mô hình (đọc văn cảnh tốt) và mỗi có một sửa chữa khác nhau. Tại sao những người khác không đoán trước được: Tại một nguyên nhân có thể không tồn tại — không có sự sửa chữa kịp thời nào sai; C dùng tiền để che giấu một vấn đề chưa được chẩn đoán; D liên lạc với thất bại thay vì tìm ra.'
+  - Phân tích trace của các yêu cầu lỗi — tài liệu được truy xuất, prompt đã ghép và đầu ra của mô hình — để xác định lỗi bắt nguồn từ đâu.
+  - Viết lại system prompt với chỉ dẫn mạnh mẽ hơn, yêu cầu mô hình trả lời chính xác và chỉ dựa vào tài liệu đã truy xuất.
+  - Nâng cấp lên mô hình lớn nhất, hy vọng khả năng suy luận tốt hơn sẽ bù đắp lỗi bất kể lỗi thực sự nằm ở lớp nào.
+  - Thêm tuyên bố miễn trừ trách nhiệm vào giao diện trong khi nhóm quyết định thay đổi gì.
+  explanation: >-
+    Cần chẩn đoán trước khi xử lý. Trace cho thấy chính xác mô hình đã nhận và tạo ra nội dung gì ở từng bước, giúp phân biệt rõ lỗi ở lớp tích hợp (truy xuất sai) với lỗi của mô hình (đọc sai ngữ cảnh phù hợp); mỗi loại lỗi cần cách khắc phục khác nhau. Các phương án khác không phù hợp: B đoán nguyên nhân có thể không tồn tại — không prompt nào sửa được lỗi truy xuất; C tốn thêm chi phí để che lấp vấn đề chưa được chẩn đoán; D chỉ né tránh lỗi thay vì tìm ra nguyên nhân.
 - id: purcell-5.1
-  domain: Model Selection and Optimization
+  domain: Lựa chọn và tối ưu mô hình
   correct:
   - C
-  stem: Một đội tuân theo yêu cầu các đầu vào giống hệt nhau cho một ứng dụng  TECH0  luôn luôn sản xuất các kết quả theo thứ tự theo thứ tự, và một kỹ sư đề xuất thiết lập nhiệt độ đến 0 để đảm bảo điều đó. Sự hiểu biết chính xác là gì?
+  stem: Nhóm tuân thủ yêu cầu rằng các đầu vào giống hệt nhau gửi đến ứng dụng Claude luôn tạo ra đầu ra giống hệt nhau ở cấp độ byte; một kỹ sư đề xuất đặt temperature bằng 0 để bảo đảm điều đó. Cách hiểu nào là chính xác?
   options:
-  - Nhiệt độ 0 loại bỏ tất cả các độ ngẫu nhiên từ tiến trình lấy mẫu, vì vậy các đầu vào giống hệt nhau được đảm bảo sẽ sản xuất ra các kết quả theo định sẵn trên mỗi lần chạy
-  - 'Giải quyết có thể được đảm bảo bằng cách sửa chữa  TECH0 '
-  - ECH0  thế hệ không được đảm bảo xác định ngay cả tại nhiệt độ 0; thiết kế ứng dụng để chấp nhận biến thể, sử dụng hợp lệ và đánh giá
-  - Comment
-  explanation: 'Nhiệt độ 0 làm cho việc lấy mẫu tham lam và đầu ra ổn định hơn nhiều, nhưng nền tảng không bảo đảm thế hệ định nghĩa bit. Những thiết kế phong phú xác nhận kết quả chống lại yêu cầu thay vì lặp lại chính xác. Tại sao những người khác lại thiếu sót: Một cường quốc quá mức điều khiển nhiệt độ; B sửa chữa độ dài sinh ra, chứ không phải chọn lựa mang tính tượng trưng; D là giả — sự thay đổi truyền tải thay đổi, chứ không phải thế hệ.'
+  - Temperature bằng 0 loại bỏ hoàn toàn tính ngẫu nhiên khi lấy mẫu, nên đầu vào giống hệt nhau chắc chắn tạo ra đầu ra giống hệt từng byte trong mọi lần chạy.
+  - Có thể bảo đảm tính tất định bằng cách cố định cả max_tokens.
+  - LLM không được bảo đảm tạo đầu ra mang tính tất định ngay cả khi temperature bằng 0; hãy thiết kế ứng dụng để chấp nhận sai khác bằng cách xác thực đầu ra và dùng eval.
+  - Tính không tất định chỉ xảy ra khi bật streaming.
+  explanation: >-
+    Temperature bằng 0 khiến quá trình lấy mẫu theo hướng chọn token có xác suất cao nhất, giúp đầu ra ổn định hơn nhiều, nhưng nền tảng không bảo đảm kết quả giống hệt từng bit. Thiết kế vững chắc cần xác thực đầu ra theo yêu cầu thay vì giả định kết quả sẽ lặp lại chính xác. Các phương án khác không phù hợp: A phóng đại tác động của temperature; B chỉ cố định độ dài đầu ra chứ không cố định việc chọn token; D sai vì streaming thay đổi cách truyền kết quả, không thay đổi cách tạo kết quả.
 - id: purcell-5.2
-  domain: Model Selection and Optimization
+  domain: Lựa chọn và tối ưu mô hình
   correct:
   - B
-  stem: Một ứng dụng đệ trình một tài liệu có sức ép 160.000 đến một mô hình với cửa sổ văn cảnh 200.000 và yêu cầu  TECH0  20,000. Yêu cầu bị từ chối. Tại sao?
+  stem: Ứng dụng gửi tài liệu 190.000 token đến mô hình có cửa sổ ngữ cảnh 200.000 token và đặt max_tokens là 20.000. Yêu cầu bị từ chối. Vì sao?
   options:
-  - 'Tài liệu trên 100.000 thẻ tín dụng phải luôn luôn sử dụng Bates  TECH0 '
-  - 'Cửa sổ ngữ cảnh được chia sẻ bằng đầu vào và kết xuất: 160.000 thẻ nhập vào cộng với ngân sách đầu ra 20.000 lượng vượt quá cửa sổ'
-  - Không thể vượt quá 10% kích cỡ nhập
-  - Cửa sổ ngữ cảnh chỉ áp dụng cho các hiệu bài xuất, cho nên tài liệu nhập quá cỡ phải là nguồn gốc của vấn đề với yêu cầu này.
-  explanation: 'Cửa sổ ngữ cảnh là một ngân sách riêng lẻ bao gồm tất cả mọi thứ: dấu hiệu nhập và cấp tiêu dùng dành riêng phải khớp với nhau. Những đầu vào lớn đòi hỏi phải cắt tỉa, cắt giảm hoặc đặt chỗ xuất nhỏ hơn. Tại sao những quy tắc khác thiếu sót: A và C miêu tả những quy tắc không tồn tại; ngược lại cách cửa sổ hoạt động.'
+  - Tài liệu dài hơn 100.000 token luôn phải dùng Batches API.
+  - Cửa sổ ngữ cảnh dùng chung cho đầu vào và đầu ra: 190.000 token đầu vào cộng ngân sách đầu ra 20.000 token vượt quá giới hạn.
+  - max_tokens không thể vượt quá 10% kích thước đầu vào.
+  - Cửa sổ ngữ cảnh chỉ áp dụng cho token đầu ra, nên tài liệu đầu vào quá lớn hẳn là nguyên nhân khiến yêu cầu bị từ chối.
+  explanation: >-
+    Cửa sổ ngữ cảnh là ngân sách chung cho toàn bộ nội dung: số token đầu vào cộng với ngân sách đầu ra được dành trước phải nằm trong giới hạn. Với đầu vào lớn, cần rút gọn hoặc chia nhỏ nội dung, hoặc dành ngân sách đầu ra thấp hơn. Các phương án khác không phù hợp: A và C nêu ra những quy tắc không tồn tại; D đảo ngược cách hoạt động của cửa sổ ngữ cảnh.
 - id: purcell-5.3
   domain: Model Selection and Optimization
   correct:
@@ -349,16 +375,17 @@ questions:
   - 'Thêm các ví dụ đa chụp: hai hoặc ba mẫu đầu vào mỗi cặp với kết xuất chính xác định dạng muốn'
   explanation: 'Khi định dạng quan trọng, hiển thị đánh giá. Các ví dụ chụp đa chụp cho thấy định dạng đích một cách cụ thể, và các mô hình mô hình mô hình kết xuất của nó trên chúng nhiều hơn so với một mô tả bằng văn bản. Tại sao những người khác lại rút ngắn: Sự đa dạng gia tăng — ngược lại với mục tiêu; B loại bỏ sự hướng dẫn duy nhất tồn tại; C giúp đỡ ngoài lề nhưng lời miêu tả vẫn còn yếu hơn sự trình bày.'
 - id: purcell-5.4
-  domain: Model Selection and Optimization
+  domain: Lựa chọn và tối ưu mô hình
   correct:
   - B
-  stem: Một nhà phát triển là di chuyển một ứng dụng từ một mô hình  TECH0 cũ sử dụng một ngân sách tư duy có cấu hình bằng tay. Đối với thế hệ mô hình hiện tại, họ muốn  TECH1  để tự quyết định khi nào và có thể lý luận sâu bao nhiêu, trong khi vẫn giữ một đòn bẩy để trao đổi độ sâu lý luận chống lại chi phí hiệu quả. Cấu hình nào đạt được điều này?
+  stem: Nhà phát triển đang chuyển ứng dụng khỏi một mô hình Claude đời cũ dùng ngân sách token cho Extended Thinking được cấu hình thủ công. Với thế hệ mô hình hiện tại, họ muốn Claude tự quyết định khi nào và suy luận sâu đến mức nào, đồng thời vẫn có cách cân bằng độ sâu suy luận với chi phí token. Cấu hình nào đáp ứng yêu cầu này?
   options:
-  - Cứ tiếp tục thiết lập một giá trị lớn  TECH0, vì ngân sách tư duy cố định vẫn còn lại đề nghị kiểm soát mô hình hiện thời
-  - Bật khả năng tư duy thích nghi và sử dụng tham số nỗ lực như hướng dẫn mềm về bao nhiêu lý luận  TECH0  áp dụng
-  - Bật chế độ nhanh, làm giảm số lượng lý luận mô hình thực hiện như vậy trả lời hoàn tất sớm hơn
-  - Đặt nhiệt độ bằng không, mà vô hiệu hóa suy nghĩ hoàn toàn và ép buộc các mô hình trả lời trực tiếp
-  explanation: 'Trong chế độ thích nghi, suy nghĩ là tùy chọn cho mô hình:   TECH0  đánh giá độ phức tạp của mỗi yêu cầu và xác định xem có nên sử dụng bao nhiêu suy nghĩ mở rộng, trong khi tham số nỗ lực cung cấp hướng dẫn mềm mại về bao nhiêu suy nghĩ BAR cho mỗi yêu cầu. Mức độ nỗ lực thấp hơn sử dụng ít hiệu suất hơn mỗi lần lượt và giảm chi phí, cung cấp chính xác các đòn bẩy giảm giá được mô tả. Tại sao những người khác rơi ngắn: A -  TECH2  được đánh giá thấp trên các mô hình hiện thời để thích ứng suy nghĩ với tham số cố gắng; C — chế độ nhanh thay đổi kết quả ra, không phải hành vi lý luận; tốc độ và nỗ lực là chiều không gian độc lập; D — nhiệt độ điều khiển sự ngẫu nhiên và không có mối quan hệ với việc suy nghĩ được bật.'
+  - Tiếp tục đặt budget_tokens ở mức cao, vì ngân sách suy nghĩ cố định vẫn là cách được khuyến nghị để điều khiển các mô hình hiện tại.
+  - Bật adaptive thinking và dùng tham số effort làm chỉ dẫn mềm về mức độ suy luận Claude nên áp dụng.
+  - Bật Fast Mode, chế độ này giảm lượng suy luận để mô hình trả lời nhanh hơn.
+  - Đặt temperature bằng 0 để tắt hoàn toàn việc suy nghĩ và buộc mô hình trả lời trực tiếp.
+  explanation: >-
+    Ở chế độ adaptive thinking, mô hình có thể tự quyết định có suy nghĩ mở rộng hay không: Claude đánh giá độ phức tạp của từng yêu cầu rồi xác định có nên dùng suy nghĩ mở rộng và dùng ở mức nào; tham số effort đưa ra chỉ dẫn mềm về mức độ suy luận. Mức effort thấp hơn dùng ít token hơn mỗi lượt và giảm chi phí, đúng với nhu cầu cân bằng độ sâu và chi phí. Các phương án khác không phù hợp: A — budget_tokens đã lỗi thời trên các mô hình hiện tại, thay vào đó dùng adaptive thinking cùng tham số effort; C — Fast Mode tăng tốc độ tạo token đầu ra chứ không thay đổi cách suy luận, vì vậy tốc độ và effort là hai yếu tố độc lập; D — temperature điều khiển tính ngẫu nhiên khi lấy mẫu, không quyết định có bật suy nghĩ hay không.
 - id: purcell-5.5
   domain: Model Selection and Optimization
   correct:
@@ -382,16 +409,17 @@ questions:
   - Họ nên đợi ít nhất một năm trước khi nhận nuôi nó, bởi vì những mô hình mới được phát hành không thể dựa vào môi trường sản xuất cho đến khi cộng đồng rộng lớn hơn đã chứng minh được chúng.
   explanation: 'Nâng cấp mô hình là một thay đổi hành vi, không phải là một miếng vá thả. Những lời nhắc nhở được điều chỉnh để phát hành có thể tương tác khác nhau với cái tiếp theo, vì vậy phòng đánh giá là cổng: đo, so sánh, rồi cố tình di chuyển. Tại sao những người khác thiếu sót: A và C là sai — sự cải tiến tổng hợp không có nghĩa là bạn có hành vi giống nhau trong việc phân phối; D tạo ra một hạn chế không tồn tại.'
 - id: purcell-5.7
-  domain: Model Selection and Optimization
+  domain: Lựa chọn và tối ưu mô hình
   correct:
   - D
-  stem: Một đội đang quyết định giữa việc gọi vị trí này trực tiếp với mã  TECH1    và sử dụng một ứng dụng chính thức  TECH2             BAR . Những gì  TECH4  chủ yếu cung cấp?
+  stem: Nhóm đang cân nhắc gọi trực tiếp REST API bằng mã HTTP tự viết so với dùng client SDK chính thức của Anthropic. SDK chủ yếu cung cấp những gì?
   options:
-  - Giá trị hàng năm thấp hơn cho yêu cầu  TECH0   - non-đầu
-  - Truy cập vào các mô hình mà  ECH0  không phơi bày
-  - A Bảo đảm hợp đồng rằng yêu cầu gửi qua  TECH0  sẽ không bao giờ được giới hạn tỷ lệ, cho dù bao nhiêu giao thông ứng dụng gửi
-  - A bọc đã gõ qua  TECH0  xử lý xác thực, yêu cầu xây dựng, loại lỗi, retries, và chuỗi phân loại
-  explanation: 'SDKs kết thúc cùng một  TECH0  với các tiện ích kỹ thuật mà là tẻ nhạt và lỗi prone để quay tay: auth Headers, gõ yêu cầu/response đối tượng, lỗi cấu trúc, hành vi thử lại, và phân tích các sự kiện truyền tải. Tại sao những người khác lại thiếu sót: A, B và C đều sai — giá cả, mô hình có sẵn và giới hạn tốc độ là đặc tính của nền tảng, giống hệt với khách hàng bạn sử dụng.'
+  - Mức giá trên mỗi token thấp hơn cho các yêu cầu gửi qua SDK.
+  - Quyền truy cập vào các mô hình mà REST API không cung cấp.
+  - Cam kết hợp đồng rằng yêu cầu gửi qua SDK sẽ không bao giờ bị giới hạn tốc độ, bất kể lưu lượng ứng dụng lớn đến đâu.
+  - Lớp wrapper có kiểu cho REST API, xử lý xác thực, tạo yêu cầu, các loại lỗi, thử lại và phân tích dữ liệu truyền theo luồng.
+  explanation: >-
+    SDK bọc cùng REST API bằng các tiện ích kỹ thuật vốn tốn công và dễ sai nếu tự triển khai: header xác thực, đối tượng yêu cầu/phản hồi có kiểu, lỗi có cấu trúc, cơ chế thử lại và phân tích sự kiện streaming. Các phương án khác không đúng: A, B và C đều sai — giá cả, quyền truy cập mô hình và giới hạn tốc độ là thuộc tính của nền tảng, không phụ thuộc vào client đang dùng.
 - id: purcell-5.8
   domain: Model Selection and Optimization
   correct:
@@ -406,16 +434,17 @@ questions:
   - Viết một tiền tố cho bộ nhớ tạm chi phí bảo hiểm trên mức nhập cơ bản, mà trả tiền khi tiền tố được sử dụng lại
   explanation: 'Kinh tế căng thẳng: Bộ nhớ tạm ghi chi phí hơn một chút so với xử lý đầu vào thông thường, bộ nhớ tạm đọc một phần nhỏ của nó. Các mô hình chiến thắng bất cứ khi nào một tiền tố ổn định lớn được sử dụng lại đủ thời gian để mô phỏng văn bản. Tại sao những người khác lại giảm ngắn: một nhầm lẫn chi phí cơ học với mẫu thử - thế hệ tiếp tục không xác định; C là sai, mục nhập bộ nhớ tạm hết hạn sau một thời gian để sống; D là sai, hiệu xuất luôn luôn được tính theo mức bình thường.'
 - id: purcell-5.9
-  domain: Model Selection and Optimization
+  domain: Lựa chọn và tối ưu mô hình
   correct:
   - C
-  stem: Một nhóm điều hành một trợ lý tương tác với nhau trên  TECH0  Opus. Người dùng than phiền rằng phản ứng quá chậm trong các phiên họp. Cả đội xem xét việc nâng cấp thành một mô hình nhỏ hơn nhưng quan tâm đến việc mất chất lượng lý luận; các vấn đề nghiêm trọng hơn là chi phí cho việc tải công việc này. Lựa chọn nào phù hợp nhất?
+  stem: Nhóm chạy trợ lý gỡ lỗi trực tiếp, có tính tương tác, trên Claude Opus. Người dùng phàn nàn rằng phản hồi truyền quá chậm trong các phiên làm việc. Nhóm cân nhắc chuyển xuống mô hình nhỏ hơn nhưng lo mất chất lượng suy luận; với khối lượng công việc này, độ trễ quan trọng hơn chi phí. Lựa chọn nào phù hợp nhất?
   options:
-  - Chuyển công việc tải tới thông điệp Bates  TECH0  để cải thiện thông qua
-  - Cho phép suy nghĩ mở rộng để các mô hình lý do sâu sắc hơn trước khi trả lời
-  - 'Kích hoạt chế độ nhanh bằng cách chọn với tốc độ: "Nhanh" tham số, mà phục vụ cùng một mô hình Opus với kết quả nhanh hơn thế hệ sản xuất với giá cả cao trên một mực'
-  - Hạ cấp xuống mẫu nhỏ nhất, vì tất cả các  TECH0  mô hình tạo ra kết xuất tương đương cho việc gỡ lỗi nhiệm vụ
-  explanation: 'Chế độ nhanh cung cấp cho đến 2.5x tín hiệu đầu ra cao hơn một giây ở mức giá bảo hiểm cao nhất, tối ưu hóa với tốc độ: "Nhanh" và beode beta đầu nhanh — nó không phải là một mô hình khác, vì vậy chất lượng lý luận được bảo tồn trong khi tính năng tương tác cải thiện, phù hợp với một lượng công việc mà tốc độ lớn hơn chi phí. Tại sao những người khác lại thiếu sót: A — chế độ tương tác (và chế độ nhanh không có sẵn cho nó); B — mở rộng suy nghĩ bổ sung các biểu tượng trước câu trả lời, tăng thời gian và thời gian so với giảm; D — người mẫu có khả năng thương mại về tốc độ và chi phí; kịch bản rõ ràng quy tắc để hy sinh chất lượng, và chi phí là phụ.'
+  - Chuyển khối lượng công việc sang Message Batches API để tăng thông lượng.
+  - Bật Extended Thinking để mô hình suy luận sâu hơn trước khi trả lời.
+  - 'Bật Fast Mode bằng tham số speed: "fast"; chế độ này dùng cùng mô hình Opus nhưng tạo token đầu ra nhanh hơn với mức giá cao hơn trên mỗi token.'
+  - Chuyển xuống dòng mô hình nhỏ nhất vì mọi mô hình Claude đều tạo đầu ra tương đương cho tác vụ gỡ lỗi.
+  explanation: >-
+    Fast Mode tăng tốc độ tạo token đầu ra lên đến 2,5 lần với mức giá cao hơn; bật chế độ này bằng speed: "fast" và header beta của Fast Mode. Đây không phải mô hình khác, nên vẫn giữ chất lượng suy luận trong khi giảm độ trễ tương tác — phù hợp khi tốc độ quan trọng hơn chi phí. Các phương án khác không phù hợp: A — Batch API dành cho công việc có thể chờ, với kết quả trả về bất đồng bộ, trái ngược với phiên tương tác; chế độ nhanh cũng không dùng được với API này. B — Extended Thinking bổ sung token suy luận trước câu trả lời, làm tăng thời gian nhận phản hồi thay vì giảm. D — các dòng mô hình đánh đổi năng lực lấy tốc độ và chi phí; tình huống này không chấp nhận giảm chất lượng suy luận và nêu rõ chi phí là yếu tố thứ yếu.
 - id: purcell-6.1
   domain: Prompt and Context Engineering
   correct:
@@ -428,16 +457,17 @@ questions:
   - Trong một tài liệu bên ngoài mà mô hình được nói ra tồn tại
   explanation: 'Hệ thống so với vị trí người dùng là về độ bền: nhắc thiết lập ứng xử bền bỉ cho toàn bộ phiên chạy, trong khi người dùng quay có nội dung theo phần mở rộng. Quy tắc đứng vững thuộc về hệ thống. Tại sao những người khác lại rút ngắn: A là một công việc xoay vòng mọi lượt; C đặt ra những chỉ dẫn mà họ không có hiệu quả trước; D cho mô hình một tin đồn thay vì hướng dẫn — nội dung mà nó không thể thấy không thể chi phối nó.'
 - id: purcell-6.2
-  domain: Prompt and Context Engineering
+  domain: Kỹ thuật prompt và ngữ cảnh
   correct:
   - A
-  stem: Một tác nhân chạy dài tích lũy tất cả các kết quả thô — đầy đủ  TECH0   trọng tải, nội dung tập tin đầy đủ — trong bối cảnh của nó. Sau ba mươi bước, phản ứng chậm lại và đức tính lý luận rõ ràng làm suy giảm. Kĩ thuật nào nói về điều này?
+  stem: Một tác tử chạy lâu tích lũy mọi kết quả thô của công cụ — toàn bộ payload API và nội dung tệp — trong ngữ cảnh. Sau ba mươi bước, phản hồi chậm dần và chất lượng suy luận giảm rõ rệt. Kỹ thuật nào giải quyết vấn đề này?
   options:
-  - 'Prune và gọn gàng: dải hoặc tóm tắt công cụ in động từse kết xuất sau khi sử dụng, giữ lại quyết định và sự kiện then chốt'
-  - Nâng lên  TECH0  để mô hình có thể tạo ra câu trả lời dài hơn bất chấp tiếng ồn
-  - Chuyển sang mô hình với một cửa sổ ngữ cảnh lớn hơn nhiều và đơn giản là tiếp tục tích lũy các kết xuất công cụ thô như trước đây
-  - Hạ nhiệt độ để giúp người mẫu tập trung
-  explanation: 'Đây là khung cảnh bloat, và phương pháp khắc phục là vệ sinh, chứ không phải là phòng đầu: tỉa bớt các công cụ đầu ra và lịch sử gọn gàng thành tóm tắt, giữ cho cửa sổ đầy tín hiệu thay vì chất nổ cạn kiệt. Tại sao những người khác không đạt được kết quả: B địa chỉ xuất ra dài, chứ không phải tiếng động đầu vào; C hoãn lại lỗi tương tự với chi phí cao hơn — sự chú ý vẫn giảm thiểu số lượng lớn không thích hợp; D không loại bỏ một dấu hiệu bị lãng phí.'
+  - Cắt bỏ và cô đọng: sau khi dùng, rút gọn hoặc tóm tắt đầu ra dài của công cụ, chỉ giữ lại quyết định và dữ kiện quan trọng.
+  - Tăng max_tokens để mô hình có thể tạo câu trả lời dài hơn dù ngữ cảnh có nhiều nhiễu.
+  - Chuyển sang mô hình có cửa sổ ngữ cảnh lớn hơn nhiều rồi tiếp tục tích lũy đầu ra thô của công cụ như trước.
+  - Giảm temperature để giúp mô hình tập trung.
+  explanation: >-
+    Đây là tình trạng ngữ cảnh phình to; cách khắc phục là quản lý ngữ cảnh chứ không phải tăng sức chứa: loại bỏ đầu ra công cụ đã dùng và cô đọng lịch sử thành bản tóm tắt, để cửa sổ ngữ cảnh chứa thông tin hữu ích thay vì payload đã hết tác dụng. Các phương án khác không phù hợp: B xử lý độ dài đầu ra chứ không xử lý nhiễu đầu vào; C chỉ trì hoãn cùng một vấn đề với chi phí cao hơn — lượng nội dung không liên quan vẫn làm giảm khả năng tập trung; D không loại bỏ token nào bị lãng phí.
 - id: purcell-6.3
   domain: Prompt and Context Engineering
   correct:
@@ -472,18 +502,19 @@ questions:
   - Áp dụng hợp đồng bằng cách xóa mỗi đoạn thứ hai
   explanation: 'Với tài liệu dài, vấn đề cấu trúc là: đặt tài liệu lên hàng đầu và hướng dẫn và đặt câu hỏi sau đó. Mô hình sau đó đọc câu hỏi với nội dung đầy đủ đã trong tầm nhìn, mà đáng ngạc nhiên cải thiện hiệu suất văn bản dài. Tại sao những người khác lại thiếu sót: một bối cảnh phá hủy một câu hỏi hợp đồng có thể phụ thuộc vào; C câu trả lời về hợp đồng nói chung, không phải hợp đồng này; D bỏ đi một nửa thị lực vật chất vô hình.'
 - id: purcell-6.6
-  domain: Prompt and Context Engineering
+  domain: Kỹ thuật prompt và ngữ cảnh
   correct:
   - C
   - E
-  stem: Một mô hình nhập dữ liệu từ ứng dụng  TECH0 vào hệ thống xuôi dòng. Hai cách xử lý đầu ra là đúng?
+  stem: Ứng dụng Claude chuyển đầu ra của mô hình sang các hệ thống downstream. Hai cách xử lý đầu ra nào là đúng?
   options:
-  - 'Giả sử câu trả lời là hợp lệ  TECH0  khi dấu nhắc yêu cầu  TECH1 '
-  - Phản ứng phân tích sử dụng biểu thức chính quy viết tay chỉ, kể từ khi  TECH0  phân tích là quá nghiêm ngặt về định dạng để thực tế
-  - Kiểm tra kết cấu kết xuất chống lại giản đồ trước khi hệ thống hạ nguồn tiêu thụ nó
-  - Tăng nhiệt độ để làm cho kết xuất có cấu trúc đáng tin cậy hơn
-  - 'Xử lý trôi chảy, tự tin kết quả với hoài nghi: tự tin về giọng điệu không phải là bằng chứng của sự đúng đắn'
-  explanation: 'Việc tiêu thụ biện pháp phòng thủ có hai nửa: cơ khí (hệ thống ngày tháng chống lại một giản đồ và kế hoạch cho con đường thất bại) và biểu tượng (tiếng tự tin của một mô hình mang lại không có lệnh kiểm tra) Tại sao những người khác lại thất bại: A chính là giả định chính xác gây ra sự cố sản xuất; B thay thế phân loại chặt chẽ với mô hình mỏng manh phù hợp; D tăng tính đa dạng, làm cho kết quả ra ít đáng tin cậy.'
+  - Giả định phản hồi là JSON hợp lệ nếu prompt yêu cầu JSON.
+  - Chỉ phân tích phản hồi bằng regex tự viết vì parser JSON quá nghiêm ngặt về định dạng để dùng trong thực tế.
+  - Xác thực đầu ra có cấu trúc theo schema trước khi chuyển cho hệ thống downstream.
+  - Tăng temperature để đầu ra có cấu trúc đáng tin cậy hơn.
+  - Tiếp nhận đầu ra trôi chảy, có vẻ tự tin một cách thận trọng: giọng điệu tự tin không chứng minh nội dung chính xác.
+  explanation: >-
+    Xử lý đầu ra theo hướng phòng thủ có hai phần: phần cơ học (xác thực cấu trúc theo schema và chuẩn bị cách xử lý khi xác thực thất bại) và phần đánh giá độ tin cậy (giọng điệu tự tin của mô hình không phải bằng chứng; cần kiểm chứng các khẳng định quan trọng). Các phương án khác không phù hợp: A chính là giả định gây ra sự cố production; B thay parser chặt chẽ bằng dò mẫu mong manh; D làm tăng biến thiên, khiến đầu ra có cấu trúc kém đáng tin cậy hơn.
 - id: purcell-7.1
   domain: Security and Safety
   correct:
@@ -496,16 +527,17 @@ questions:
   - Chặn tất cả các email chứa từ “không biết xấu hổ
   explanation: 'Việc tiêm thuốc nhanh chóng có cấu trúc phòng thủ: nội dung không đáng tin cậy từ các hướng dẫn đáng tin cậy, giảm thiểu những gì công cụ có thể làm, và đặt điều khiển có thể áp dụng — chứ không mô hình thiện chí — giữa văn bản được tiêm và hành động hậu quả. Tại sao những người khác rơi ngắn: A là cố vấn, không phải là có thể thi hành; B làm cho hành vi thất thường mà không loại bỏ bề mặt tấn công; D thường xuyên được vượt qua bằng cách phân tích và chặn thư hợp pháp.'
 - id: purcell-7.2
-  domain: Security and Safety
+  domain: Bảo mật và an toàn
   correct:
   - A
-  stem: Một bản đánh giá an ninh tìm thấy một phím  TECH0          BAR được nhúng trong  TECH2  gói của một ứng dụng web công cộng, nơi mà bất cứ khách truy cập nào cũng có thể trích xuất nó. Điều trị đúng là gì?
+  stem: Đánh giá bảo mật phát hiện một Anthropic API key được nhúng trong JavaScript bundle của ứng dụng web công khai, nơi bất kỳ khách truy cập nào cũng có thể trích xuất khóa. Cần khắc phục thế nào?
   options:
-  - Xoay phím phơi bày ngay lập tức, di chuyển  TECH0  call nằm sau hậu phương máy chủ bên, và nạp chìa khóa từ một bộ quản lý bí mật vào thời gian chạy
-  - Phân tích các  TECH0  Vì vậy chìa khóa là khó tìm
-  - Thay tên biến phím để máy in không nhận ra nó
-  - Thêm một giới hạn tỷ lệ chặt chẽ để chìa khóa tiếp xúc để bất kỳ lạm dụng được bao gồm, và nếu không, rời khỏi kiến trúc ứng dụng chính xác như nó
-  explanation: 'Bất cứ thứ gì được chuyển đến trình duyệt đều được công bố. Chứng nhận được phơi bày được xem như bị tổn thương và xoay, và cấu trúc được sửa chữa: gọi điện thoại qua hậu phương, với chìa khóa được giữ trong một bộ quản lý bí mật, không bao giờ trong mã khách hàng hoặc kiểm soát nguồn. Tại sao những người khác lại rút ngắn: B và C là sự an toàn qua sự tối tăm — chìa khóa vẫn được giao cho mỗi khách truy cập; D hạn chế tỷ lệ thiệt hại của một giấy tờ bị lộ hoàn toàn.'
+  - Thu hồi và xoay vòng khóa bị lộ ngay lập tức, chuyển các lệnh gọi API sang backend phía máy chủ và nạp khóa lúc chạy từ secret manager.
+  - Làm rối mã JavaScript để khó tìm thấy khóa hơn.
+  - Đổi tên biến chứa khóa để công cụ thu thập dữ liệu không nhận ra.
+  - Đặt giới hạn tốc độ nghiêm ngặt cho khóa bị lộ để hạn chế lạm dụng, nhưng giữ nguyên kiến trúc ứng dụng.
+  explanation: >-
+    Bất kỳ nội dung nào gửi đến trình duyệt đều công khai. Cần xem thông tin xác thực bị lộ là đã bị xâm phạm và xoay vòng khóa, đồng thời sửa kiến trúc: chuyển lệnh gọi qua backend và giữ khóa trong secret manager, không đưa khóa vào mã phía client hoặc source control. Các phương án khác không phù hợp: B và C chỉ dựa vào việc che giấu — khóa vẫn được gửi đến mọi khách truy cập; D chỉ giới hạn tốc độ lạm dụng một khóa vẫn đang bị lộ hoàn toàn.
 - id: purcell-7.3
   domain: Security and Safety
   correct:
@@ -531,70 +563,77 @@ questions:
   - Tăng nhiệt độ để tác nhân cư xử thận trọng hơn
   explanation: 'Cặp đôi đáng tin cậy là sự thực thi xác định cộng với sự phán xét của con người: một cái móc trước khi thi hành quy tắc ngăn chặn sự phá hủy, và một cánh cổng chấp thuận đặt một người vào vòng lặp cho bất cứ điều gì có rủi ro cao và không thể đảo ngược. Tại sao những người khác không đạt được tiêu chuẩn: A là xác suất để có sự bảo đảm; C tối đa hóa bán kính vụ nổ — ngược lại với đặc quyền ít nhất; E sự hiểu lầm về nhiệt độ, điều này làm tăng sự ngẫu nhiên, chứ không phải cảnh giác.'
 - id: purcell-8.1
-  domain: Tools and MCP
+  domain: Công cụ và MCP
   correct:
   - B
-  stem: Một đặc vụ có hai công cụ,  TECH0 và  TECH1 , và thường xuyên gọi sai một. Những lời miêu tả hiện nay của họ là “tìm kiếm những mệnh lệnh của giáo hội và“ những hóa đơn. Phương pháp chữa trị nhẹ nhất là gì?
+  stem: Một tác tử có hai công cụ, search_orders và search_invoices, nhưng thường xuyên gọi nhầm công cụ. Mô tả hiện tại của chúng lần lượt là “tìm đơn hàng” và “tìm hóa đơn”. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Gỡ bỏ một trong những công cụ để mô hình không thể chọn sai
-  - Viết lại mô tả công cụ để chính xác những gì mỗi công cụ trở lại, khi nó nên được sử dụng, và làm thế nào hai khác nhau
-  - Thêm một công cụ định tuyến thứ ba mà chỉ công việc là quyết định của hai công cụ tìm kiếm nên được gọi cho bất kỳ yêu cầu cho các đại lý nhận được
-  - Tăng nhiệt độ vì vậy công cụ chọn lọc được khám phá rộng rãi hơn
-  explanation: 'Mô tả công cụ là hướng dẫn duy nhất của mô hình. Sự chính xác của sự lựa chọn đến từ những mô tả xác định mục đích, ranh giới, và sự gián đoạn giữa các công cụ tương tự — thành phần cao nhất của thiết kế công cụ. Tại sao những người khác lại rút ngắn: Một loại bỏ một khả năng cần thiết; C thêm vào sự đánh lạc hướng trong khi phần còn lại ẩn chứa; D thêm sự ngẫu nhiên vào một quyết định cần được rõ ràng.'
+  - Xóa một công cụ để mô hình không thể chọn nhầm.
+  - Viết lại mô tả công cụ để nêu chính xác dữ liệu mỗi công cụ trả về, khi nào nên dùng công cụ đó và điểm khác nhau giữa hai công cụ.
+  - Thêm công cụ định tuyến thứ ba chỉ để chọn một trong hai công cụ tìm kiếm cho mỗi yêu cầu.
+  - Tăng temperature để mô hình thử nhiều lựa chọn công cụ hơn.
+  explanation: >-
+    Mô tả công cụ là hướng dẫn duy nhất để mô hình lựa chọn. Muốn lựa chọn chính xác, mô tả cần nêu rõ mục đích, giới hạn và cách phân biệt các công cụ tương tự — đây là yếu tố có tác động lớn nhất trong thiết kế công cụ. Các phương án khác không phù hợp: A loại bỏ một khả năng cần thiết; C thêm một tầng trung gian trong khi sự mơ hồ ban đầu vẫn còn; D thêm tính ngẫu nhiên cho một quyết định cần sự rõ ràng.
 - id: purcell-8.2
-  domain: Tools and MCP
+  domain: Công cụ và MCP
   correct:
   - D
-  stem: Khi công cụ kiểm kê đặc vụ thất bại, nó đang trả về một chuỗi rỗng. Sau đó đặc vụ sẽ gây ảo giác hoặc lặp lại cuộc gọi giống hệt nhau vô thời hạn. Nên xử lý lỗi công cụ như thế nào?
+  stem: Khi công cụ kiểm tra hàng tồn kho của một tác tử gặp lỗi, hiện nó trả về chuỗi rỗng. Sau đó tác tử bịa số liệu hàng tồn kho hoặc lặp lại lệnh gọi y hệt vô thời hạn. Nên xử lý lỗi công cụ thế nào?
   options:
-  - Kết thúc toàn bộ tác nhân chạy trên bất kỳ lỗi công cụ
-  - Trả lại một đối tượng rỗng  TECH0  thay cho một chuỗi rỗng
-  - Có các công cụ nuốt lỗi bên trong và lặng lẽ trở lại kết quả gần nhất thành công thay thế, do đó, các đại lý không bao giờ nhìn thấy một thất bại
-  - Trả lại một lỗi có cấu trúc, thông tin trong kết quả — cái gì thất bại, tại sao và cái gì có thể thử — để mô hình có thể thích ứng
-  explanation: 'Kết quả công cụ là cửa sổ duy nhất của mô hình vào những gì đã xảy ra. Một lỗi mô tả chuyển đổi một ngõ cụt im lặng thành một cái gì đó tác nhân có thể lý luận về: hãy thử lại khác, sử dụng công cụ khác, hoặc nói với người dùng một cách trung thực. Tại sao những người khác lại rút ngắn: A làm cho mỗi lỗi tạm thời gây tử vong; B là sự im lặng tương tự trong các cú pháp khác nhau; C cung cấp dữ liệu cũ như mới — còn tệ hơn một thất bại trung thực.'
+  - Dừng toàn bộ tác tử mỗi khi có lỗi công cụ.
+  - Trả về đối tượng JSON rỗng thay cho chuỗi rỗng.
+  - Để công cụ tự xử lý lỗi rồi âm thầm trả về kết quả thành công gần nhất, để tác tử không bao giờ biết đã xảy ra lỗi.
+  - Trả về lỗi có cấu trúc và đầy đủ thông tin trong kết quả công cụ — lỗi gì xảy ra, vì sao và có thể thử cách nào — để mô hình điều chỉnh.
+  explanation: >-
+    Kết quả công cụ là nguồn thông tin duy nhất của mô hình về những gì đã xảy ra. Lỗi được mô tả rõ ràng biến ngõ cụt im lặng thành vấn đề tác tử có thể xử lý: thử lại theo cách khác, dùng công cụ khác hoặc thành thật báo cho người dùng. Các phương án khác không phù hợp: A khiến mọi lỗi tạm thời đều làm dừng tác tử; B chỉ giữ nguyên sự im lặng dưới cú pháp khác; C đưa dữ liệu cũ cho mô hình như thể còn mới — tệ hơn một lỗi được báo rõ.
 - id: purcell-8.3
-  domain: Tools and MCP
+  domain: Công cụ và MCP
   correct:
   - A
-  stem: Một nhóm nền tảng sở hữu một dịch vụ khách hàng-data nội bộ và muốn  TECH0 người dùng màn hình nền,  TECH1  Các phiên chạy mã, và hai ứng dụng tùy chỉnh cho tất cả sử dụng cùng một khả năng, duy trì và phiên bản trung tâm bởi nhóm nền tảng. Cách tiếp cận nào khớp?
+  stem: Nhóm nền tảng sở hữu một dịch vụ dữ liệu khách hàng nội bộ và muốn người dùng Claude Desktop, các phiên Claude Code và hai ứng dụng Claude tùy chỉnh cùng dùng một khả năng do nhóm nền tảng quản lý và đánh phiên bản tập trung. Cách tiếp cận nào phù hợp?
   options:
-  - Xây dựng một máy chủ BAR  Hiển thị các thao tác của dịch vụ như công cụ, vì vậy mỗi  TECH1 bề mặt    và ứng dụng kết nối với một tích hợp
-  - Thi hành một công cụ thẳng thắn định nghĩa riêng biệt bên trong mỗi bốn người tiêu dùng
-  - Dán dữ liệu hiện thời vào mỗi cuộc trò chuyện khi cần thiết
-  - Xuất bản tài liệu mật của dịch vụ và để cho mỗi mô hình tự tìm ra cách gọi điểm cuối nó cần từ các bác sĩ
-  explanation: 'Đây là đề xuất giá trị cốt lõi của  BAR : một máy phục vụ, một người chủ, một phiên bản — được tiêu thụ bởi bất kỳ máy  khách  nào TECH1 - có khả năng quản lý. Khả năng phát triển ở một nơi duy nhất thay vì trôi dạt qua bốn lần thực hiện. Tại sao những người khác lại rơi ngắn: B tạo ra bốn bản sao để giữ cho đồng bộ; C là hướng dẫn, cũ, và không thể tính; D tài liệu  TECH2              mà không cung cấp cho các mô hình bất kỳ phương tiện để gọi nó.'
+  - Xây dựng MCP server để công khai các thao tác của dịch vụ dưới dạng công cụ, nhờ đó mọi ứng dụng và bề mặt Claude kết nối đến cùng một tích hợp.
+  - Tạo riêng một định nghĩa công cụ tùy chỉnh trong từng ứng dụng trong số bốn ứng dụng.
+  - Dán dữ liệu khách hàng hiện tại vào từng cuộc trò chuyện khi cần.
+  - Phát hành tài liệu REST API nội bộ và để mỗi mô hình tự xác định cách gọi các endpoint cần thiết từ tài liệu.
+  explanation: >-
+    Đây là giá trị cốt lõi của MCP: một server, một đơn vị sở hữu, một phiên bản — có thể được mọi client hỗ trợ MCP sử dụng. Khả năng được phát triển tại một nơi thay vì phân kỳ giữa bốn cách triển khai. Các phương án khác không phù hợp: B tạo ra bốn bản sao cần đồng bộ; C là thủ công, nhanh lỗi thời và không thể mở rộng; D chỉ cung cấp tài liệu API mà không cho mô hình cách gọi API đó.
 - id: purcell-8.4
-  domain: Tools and MCP
+  domain: Công cụ và MCP
   correct:
   - C
-  stem: 'Một nhà phát triển đã xây dựng hai máy chủ  TECH0 : một gói các dòng lệnh địa phương cho máy của họ, một khác vạch trần một dịch vụ nội bộ mà nhiều khách hàng từ xa phải đạt được. Mô hình giao tiếp nào phù hợp với mỗi người?'
+  stem: >-
+    Nhà phát triển xây dựng hai MCP server: một server bọc các công cụ dòng lệnh cục bộ trên máy của họ, server còn lại cung cấp dịch vụ nội bộ dùng chung mà nhiều client từ xa trong công ty cần truy cập. Mẫu giao tiếp nào phù hợp với từng server?
   options:
-  - Cả hai phải sử dụng sdio, vì  TECH0  là một giao thức chỉ địa phương
-  - Máy chủ bán thân địa phương nên liên lạc qua  TECH0 , trong khi máy chủ chia sẻ nên sử dụng sdio làm phương tiện vận chuyển cho tất cả khách hàng của nó
-  - vận chuyển stdio cho máy phục vụ đơn cục bộ; một phương tiện truyền thông mạng như  TECH0   cho máy phục vụ từ xa dùng chung
-  - ' Máy phục vụ không dùng phương tiện; khách đọc trực tiếp mã lệnh của họ'
-  explanation: 'Giao thông theo địa hình: stdio là sự lựa chọn đơn giản khi khách hàng và máy chủ chia sẻ một máy tính và khách hàng tạo ra quá trình này; giao thông mạng tồn tại cho các máy chủ triển khai khi các dịch vụ chia sẻ có thể tiếp cận được bởi nhiều khách hàng từ xa. Tại sao những người khác lại thiếu sót: A là giả — phương tiện di chuyển từ xa là một phần của giao thức; B đảo ngược sự kết hợp; D hiểu lầm  TECH0 , đó là một giao thức liên lạc giữa các tiến trình.'
+  - Cả hai phải dùng stdio vì MCP chỉ là giao thức cục bộ.
+  - Server công cụ cục bộ nên giao tiếp qua HTTP, còn server dùng chung từ xa phải dùng stdio cho mọi client.
+  - Dùng stdio cho server chạy trên một máy cục bộ; dùng phương thức truyền qua mạng như Streamable HTTP cho server từ xa dùng chung.
+  - MCP server không dùng phương thức truyền tải; client đọc trực tiếp mã nguồn của server.
+  explanation: >-
+    Phương thức truyền tải phụ thuộc vào cấu trúc triển khai: stdio là lựa chọn đơn giản khi client và server cùng chạy trên một máy và client khởi chạy tiến trình server; phương thức truyền qua mạng phù hợp với server được triển khai thành dịch vụ dùng chung, có thể truy cập từ nhiều client từ xa. Các phương án khác không phù hợp: A sai vì giao thức có hỗ trợ truyền tải từ xa; B đảo ngược cách kết hợp; D hiểu sai MCP, vốn là giao thức giao tiếp giữa các tiến trình.
 - id: purcell-8.5
-  domain: Tools and MCP
+  domain: Công cụ và MCP
   correct:
   - B
-  stem: Một nhóm marketing muốn theo hướng dẫn giọng nói thương hiệu, mẫu tài liệu và danh sách kiểm tra — kiến thức thủ tục mà không có hệ thống bên ngoài nào để gọi. Kiến thức chỉ nên tải khi có liên quan hơn là chiếm giữ bối cảnh của mọi cuộc trò chuyện. Cơ chế nào phù hợp nhất?
+  stem: Nhóm marketing muốn Claude tuân theo hướng dẫn về giọng điệu thương hiệu, mẫu tài liệu và danh sách kiểm tra — đây là kiến thức quy trình, không cần gọi hệ thống bên ngoài. Chỉ nên nạp kiến thức khi cần thay vì chiếm chỗ trong ngữ cảnh của mọi cuộc trò chuyện. Cơ chế nào phù hợp nhất?
   options:
-  - 'Một máy chủ  TECH0 , vì mọi phần mở rộng đến  BAR ECH1  nên đi qua  TECH2  '
-  - 'A Kĩ năng: đã đóng gói hướng dẫn và tài liệu tham khảo rằng  TECH0 tải theo yêu cầu khi nhiệm vụ đòi hỏi nó'
-  - A Công cụ tự chọn với một hàm bộ mô tả chứa toàn bộ hướng dẫn kiểu dáng
-  - Hoàn thiện mô hình thương hiệu
-  explanation: 'Câu hỏi trao đổi: công cụ và  TECH0  là để làm ( hệ thống gọi, lấy dữ liệu trực tiếp); kỹ năng là để biết (các mẫu, tiêu chuẩn), được nạp dần dần khi thích hợp thay vì đánh thuế mỗi yêu cầu. Tại sao những người khác rơi ngắn: một sai sót  TECH1    nơi không có gì để kết nối; lạm dụng một trường Sứ đồ như một cửa hàng tài liệu, không có hành động để thực hiện; D là nặng, chậm cập nhật, và không cần thiết cho kiến thức tham khảo.'
+  - MCP server vì mọi phần mở rộng cho Claude đều phải dùng MCP.
+  - Skill: gói hướng dẫn và tài liệu tham khảo mà Claude nạp theo yêu cầu khi tác vụ cần đến.
+  - Công cụ tùy chỉnh có function schema chứa toàn bộ hướng dẫn về phong cách.
+  - Fine-tune một mô hình chuyên biệt cho thương hiệu.
+  explanation: >-
+    Điểm khác biệt là công cụ và MCP dùng để thực hiện hành động (gọi hệ thống, lấy dữ liệu trực tiếp), còn Skill dùng để cung cấp kiến thức (quy trình, mẫu, tiêu chuẩn) và được nạp dần khi có liên quan thay vì chiếm ngữ cảnh của mọi yêu cầu. Các phương án khác không phù hợp: A dùng MCP khi không có hệ thống nào cần kết nối; C biến trường schema thành nơi lưu tài liệu dù không có hành động nào cần thực hiện; D cồng kềnh, chậm cập nhật và không cần thiết cho kiến thức tham khảo.
 - id: purcell-8.6
-  domain: Tools and MCP
+  domain: Công cụ và MCP
   correct:
   - A
   - D
-  stem: Một đội đang thiết kế dụng cụ cho một đặc vụ mới. Hai thực hành nào phản ánh việc xây dựng công cụ tốt nhất?
+  stem: Nhóm đang thiết kế bộ công cụ cho một tác tử mới. Hai thực hành nào sau đây phản ánh đúng nguyên tắc xây dựng bộ công cụ?
   options:
-  - Giữ các công cụ nhỏ và có mục đích, với mỗi công cụ có một trách nhiệm riêng biệt, không overlapping
-  - Mở ra mỗi điểm cuối của mỗi  TECH0  như công cụ riêng của nó, vì vậy các tác vụ luôn luôn có sự linh hoạt tối đa có thể
-  - Tên công cụ chung ( TECH0 ,  TECH1  ) Vì vậy mô hình không thiên vị bởi tên
-  - Thiết kế công cụ đầu ra để trở lại ngắn gọn, trường liên quan thay vì tải nguyên, bảo tồn ngân sách ngữ cảnh
-  - Cung cấp một số công cụ chồng chéo cho cùng một nhiệm vụ để mô hình có thể chọn yêu thích của nó
-  explanation: 'Các dụng cụ tốt được quản lý giao diện, không phải  TECH0  gương: vài công cụ, mỗi công việc rõ ràng, được cắt tỉa kết quả các tác vụ có thể mang theo. Cả hai đều chọn sự chính xác và hiệu quả văn cảnh theo sau sự kiềm chế đó. Tại sao những người khác lại thiếu sót: B và E tạo ra những sự mơ hồ làm suy giảm lựa chọn công cụ; C loại bỏ những tên tín hiệu ngữ nghĩa cung cấp — mô tả tên gọi là một tính năng, chứ không phải thành kiến.'
+  - Giữ bộ công cụ nhỏ gọn và có mục đích; mỗi công cụ đảm nhiệm trách nhiệm riêng, không chồng lấn.
+  - Công khai từng endpoint của mọi API nội bộ thành một công cụ riêng để tác tử luôn có mức linh hoạt tối đa.
+  - Đặt tên chung cho các công cụ (tool_1, tool_2) để tên không làm mô hình thiên vị.
+  - Thiết kế đầu ra công cụ chỉ trả về các trường ngắn gọn, liên quan thay vì toàn bộ payload thô để tiết kiệm ngân sách ngữ cảnh.
+  - Cung cấp nhiều công cụ chồng lấn cho cùng một tác vụ để mô hình tự chọn công cụ ưa thích.
+  explanation: >-
+    Bộ công cụ tốt là giao diện được tuyển chọn, không phải bản sao của API: ít công cụ, mỗi công cụ có mục đích rõ ràng và trả về kết quả đã rút gọn để tác tử có thể giữ trong ngữ cảnh. Sự kiềm chế này vừa cải thiện độ chính xác khi chọn công cụ vừa tiết kiệm ngữ cảnh. Các phương án khác không phù hợp: B và E tạo ra sự mơ hồ làm giảm độ chính xác khi chọn công cụ; C loại bỏ tín hiệu ngữ nghĩa mà tên mô tả cung cấp — tên gọi rõ nghĩa là ưu điểm, không phải thiên vị.

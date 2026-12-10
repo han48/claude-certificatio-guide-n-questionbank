@@ -1,187 +1,211 @@
 source: jaysevak
 questions:
 - id: jaysevak-003
-  stem: Trích dẫn dữ liệu cấu trúc - đáng tin cậy  BAR  Schema Compliance Bạn đang xây dựng một hệ thống khai thác dữ liệu có cấu trúc sử dụng  TECH1 . Hệ thống chiết xuất thông tin từ tài liệu chưa cấu hình, xác nhận kết xuất bằng cách sử dụng ký hiệu đối tượng  TECH2                    ) các giản đồ, và duy trì các trường hợp cạnh cao và tích hợp với hệ thống xuôi dòng. Hệ thống của bạn cần phải lấy chi tiết sự kiện từ giấy mời lịch và kết quả  BAR TECH4  mà hoàn toàn phù hợp với một giản đồ với các trường tiêu đề, ngày, thời gian, vị trí và người tham dự. Hệ thống xuôi dòng từ chối bất kỳ biến dạng hoặc không tuân thủ  TECH5 . Phương pháp nào cung cấp cho chúng ta sự vâng phục đáng tin cậy nhất?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — bảo đảm JSON tuân thủ schema. Bạn đang xây dựng hệ thống trích xuất dữ liệu có cấu trúc bằng Claude. Hệ thống lấy thông tin từ tài liệu phi cấu trúc, xác thực đầu ra bằng JSON schema và cần xử lý tốt các trường hợp biên cũng như tích hợp với các hệ thống downstream. Hệ thống phải trích xuất thông tin sự kiện từ thư mời lịch và xuất JSON tuân thủ nghiêm ngặt schema gồm các trường tiêu đề, ngày, giờ, địa điểm và người tham dự. Hệ thống downstream từ chối JSON sai định dạng hoặc không tuân thủ schema. Cách tiếp cận nào bảo đảm tuân thủ schema đáng tin cậy nhất?
   options:
-  - Bao gồm chi tiết  TECH0 định dạng hướng và giản đồ trong dấu nhắc của bạn, sau đó phân tích phản ứng văn bản của  TECH1    BAR .
-  - Phản ứng của  TECH0  với một cái móng để ép buộc đầu ra BAR , sau đó hoàn thành và phân tích phản ứng.
-  - Phụ thêm những hướng dẫn như “Chỉ liệt kê hợp lệ     BAR  tương ứng với giản đồ chính xác và thử lại logic để mở lại khi  TECH1  đT thất bại.
-  - Định nghĩa một công cụ với mục tiêu giản đồ là tham số nhập và có  TECH0  gọi nó với dữ liệu chiết xuất.
+  - Đưa chỉ dẫn định dạng JSON chi tiết và schema mục tiêu vào prompt, sau đó phân tích phản hồi văn bản của Claude thành JSON.
+  - Điền trước phản hồi của Claude bằng dấu ngoặc nhọn mở để ép đầu ra JSON, rồi hoàn tất và phân tích phản hồi.
+  - Thêm chỉ dẫn như “Chỉ xuất JSON hợp lệ khớp chính xác với schema” và thử lại bằng prompt mới khi phân tích JSON thất bại.
+  - Định nghĩa một tool có input schema mục tiêu rồi yêu cầu Claude gọi tool đó với dữ liệu đã trích xuất.
   correct:
   - D
   explanation: ''
 - id: jaysevak-004
-  stem: 'Chương trình Trích dẫn dữ liệu cấu trúc - Kế hoạch kỹ thuật Giản đồ của bạn bao gồm một kỹ năng: chuỗi [] lĩnh vực. Việc giám sát sản xuất tiết lộ ba vấn đề nhất quán: (1) các cụm từ hợp chất như “                     BAR  đôi khi được giữ như một mục nhập, đôi khi bị chia ra; (2) kỹ năng ẩn chứa thỉnh thoảng xuất hiện trong việc trích xuất; (3) những tài liệu tương tự tạo ra độ dài các dãy khác nhau một cách tự nhiên (5-10 chống 40+). Lời nhắc nhở của bạn hiện đang nói: “Hãy tận dụng mọi kỹ năng được đề cập đến. Sự cải tiến nào là hữu hiệu nhất?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — schema cho danh sách kỹ năng. Schema có trường skills kiểu string[]. Giám sát production phát hiện ba vấn đề về tính nhất quán: (1) cụm từ ghép như “Python and SQL” đôi khi được giữ thành một mục, đôi khi bị tách; (2) đôi lúc kết quả có cả kỹ năng được hàm ý nhưng không nêu rõ; (3) tài liệu tương tự tạo ra danh sách dài khác nhau đáng kể (5–10 mục so với hơn 40). Prompt hiện chỉ nói “Trích xuất mọi kỹ năng được nhắc đến”. Cải tiến nào hiệu quả nhất?
   options:
-  - Thêm vài ví dụ chụp ảnh cho thấy cụm từ phức hợp xử lý, đề cập rõ các tiêu chuẩn, và mục nhập thích hợp.
-  - 'Làm giàu giản đồ tới{s kill: chuỗi, tự tin: nổi,  TECH0 : string} [] để lấy siêu dữ liệu chiết xuất.'
-  - 'Thêm những hạn chế: “Tọa độ tối đa 10-20 kỹ năng, một kỹ năng cho mỗi mục nhập, chỉ có tên rõ ràng.'
-  - Thêm  TECH0  đi ngược lại bình thường mà các kỹ năng bản đồ cho một phân loại chính thống và các mục tương tự.
+  - Thêm ví dụ few-shot minh họa cách xử lý cụm từ ghép, tiêu chí chỉ nhận kỹ năng được nêu rõ và mức độ chi tiết phù hợp cho từng mục.
+  - >-
+    Mở rộng schema thành {skill: string, confidence: float, source_quote: string}[] để lưu siêu dữ liệu trích xuất.
+  - Thêm giới hạn: “Tối đa 10–20 kỹ năng, mỗi mục một kỹ năng, chỉ lấy kỹ năng được nêu đích danh.”
+  - Thêm bước hậu xử lý để ánh xạ kỹ năng vào taxonomy chuẩn và loại bỏ các mục tương tự bị trùng.
   correct:
   - A
   explanation: ''
 - id: jaysevak-005
-  stem: Rút ra dữ liệu cấu trúc - Trình đơn nhà hàng Đường ống dẫn khai thác của bạn xử lý thực đơn nhà hàng và phải xuất ra cấu trúc  BAR với các lĩnh vực cho tên mục, mô tả, giá cả và thẻ ăn kiêng. Một số thực đơn dùng định dạng không nhất quán — giá là “12 đô - la so với 12.00 đô - la, thông tin về chế độ ăn uống như là biểu tượng chống văn bản. Cách nào đáng tin cậy nhất?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — thực đơn nhà hàng. Pipeline trích xuất của bạn xử lý thực đơn nhà hàng và phải xuất JSON có cấu trúc với các trường tên món, mô tả, giá và nhãn chế độ ăn uống. Một số thực đơn dùng định dạng không nhất quán — giá ghi “$12” hoặc “$12.00”, thông tin chế độ ăn uống thể hiện bằng biểu tượng hoặc văn bản. Cách tiếp cận nào đáng tin cậy nhất?
   options:
-  - Yêu cầu tìm kiếm nhiều lần trên mỗi tài liệu và chọn dạng thông thường nhất.
-  - Định nghĩa một giản đồ xuất nghiêm ngặt và bao gồm các quy tắc chuẩn hóa trong dấu nhắc.
-  - Xuất dữ liệu dạng-là và chuẩn hóa định dạng trong mã  TECH0  xử lý sau khi  TECH1  trả về.
-  - Sử dụng riêng biệt đòi hỏi mỗi lĩnh vực để đảm bảo nhất quán xử lý mỗi loại.
+  - Yêu cầu nhiều lần trích xuất cho mỗi tài liệu rồi chọn định dạng xuất hiện phổ biến nhất.
+  - Định nghĩa schema đầu ra nghiêm ngặt và đưa quy tắc chuẩn hóa vào prompt.
+  - Trích xuất dữ liệu nguyên trạng rồi chuẩn hóa định dạng bằng mã hậu xử lý sau khi Claude trả kết quả.
+  - Gọi trích xuất riêng cho từng trường để bảo đảm xử lý nhất quán cho từng loại dữ liệu.
   correct:
   - B
   explanation: ''
 - id: jaysevak-006
-  stem: 'Trích dẫn dữ liệu cấu trúc - Phân loại tài liệu Các đường ống dẫn khai thác nhận được những tài liệu khác nhau — một số là hóa đơn, số khác là hợp đồng, và một số là biên lai. Bạn đã xác định các công cụ chiết xuất riêng, mỗi công cụ có   TECH0  * được điều chỉnh theo kiểu tài liệu. Trong quá trình thử nghiệm, bạn quan sát thấy rằng với  TECH1  : "auto",  TECH2   đôi khi trả về văn bản đối thoại thay vì gọi một công cụ chiết xuất, gây ra thất bại dưới hạ nguồn. Bạn cần chắc chắn cấu trúc kết xuất mà không biết kiểu tài liệu trước. Cách nào hữu hiệu nhất?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — phân loại loại tài liệu. Pipeline nhận nhiều loại tài liệu: hóa đơn, hợp đồng và biên lai. Bạn đã định nghĩa các tool trích xuất riêng, mỗi tool có JSON schema phù hợp với loại tài liệu. Khi thử nghiệm với tool_choice: "auto", đôi khi Claude trả lời bằng văn bản hội thoại thay vì gọi tool trích xuất, khiến bước downstream bị lỗi. Bạn cần đầu ra có cấu trúc được bảo đảm nhưng chưa biết trước loại tài liệu. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Hợp nhất tất cả các tài liệu thành một công cụ khai thác duy nhất và ép buộc công cụ đó.
-  - Thêm một cuộc gọi phân loại sơ bộ, sau đó gọi lần thứ hai với  TECH0  buộc phải xác định công cụ.
-  - 'Giữ  TECH0 : "tự động" với hướng dẫn nhắc hệ thống yêu cầu sử dụng công cụ.'
-  - 'Đặt  TECH0 : " any" với tất cả các công cụ chiết xuất được xác định.'
+  - Hợp nhất mọi loại tài liệu vào một tool trích xuất duy nhất có schema chung rồi ép gọi tool đó.
+  - Thêm một lần gọi phân loại sơ bộ, sau đó gọi lần thứ hai với tool_choice bị ép vào tool trích xuất đã xác định.
+  - >-
+    Giữ tool_choice: "auto" và thêm chỉ dẫn trong system prompt yêu cầu dùng tool.
+  - >-
+    Đặt tool_choice: "any" trong khi khai báo tất cả các tool trích xuất.
   correct:
   - B
   explanation: ''
 - id: jaysevak-007
-  stem: Trích dẫn dữ liệu cấu trúc - Tiếp tục Hệ thống này cần phải lấy thông tin về ứng cử viên (tên, chi tiết liên lạc, kỹ năng, kinh nghiệm làm việc, giáo dục) từ các bản tải lên. Các dữ liệu chiết xuất phải hoàn toàn phù hợp với một  BAR TECH0  giản đồ, vì các trường còn thiếu hoặc loại dữ liệu không đúng sẽ gây ra thất bại về phía xuôi dòng. Cách nào đáng tin cậy nhất để đảm bảo kết quả của  TECH1  phù hợp với giản đồ?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — trích xuất hồ sơ xin việc. Hệ thống cần lấy thông tin ứng viên (tên, thông tin liên lạc, kỹ năng, kinh nghiệm làm việc, học vấn) từ hồ sơ được tải lên. Dữ liệu trích xuất phải tuân thủ nghiêm ngặt một JSON schema đã định trước, vì thiếu trường bắt buộc hoặc sai kiểu dữ liệu sẽ khiến bước xác thực downstream thất bại. Cách nào đáng tin cậy nhất để bảo đảm đầu ra Claude luôn khớp schema?
   options:
-  - Xác định một công cụ với một bộ màu nhập tương ứng với cấu trúc yêu cầu của bạn  TECH0    và lấy dữ liệu từ  TECH1    đáp ứng TECH2  .
-  - Tạo hai cuộc gọi riêng biệt  TECH0 --- trước tiên lấy thông tin như là văn bản, sau đó yêu cầu  TECH1   để định dạng văn bản đó là TECH2    .
-  - Bao gồm chi tiết  TECH0  định dạng hướng và một mẫu ví dụ mẫu trong dấu nhắc hệ thống, yêu cầu  TECH1   để xuất chỉ có giá trị  TECH2    .
-  - Parse TECH0  đáp ứng văn bản với các mẫu regex để trích xuất  TECH1  đối tượng, bằng cách thử lại logic cho phản ứng dạng sai.
+  - Định nghĩa tool có input schema khớp với cấu trúc JSON bắt buộc rồi trích xuất dữ liệu từ phản hồi tool_use của Claude.
+  - Thực hiện hai API call riêng — lần đầu lấy thông tin dưới dạng văn bản, lần sau yêu cầu Claude định dạng văn bản đó thành JSON.
+  - Đưa chỉ dẫn định dạng JSON chi tiết và ví dụ mẫu vào system prompt, yêu cầu Claude chỉ xuất JSON hợp lệ.
+  - Dùng regex để trích xuất đối tượng JSON từ phản hồi văn bản của Claude, kèm cơ chế thử lại nếu phản hồi sai định dạng.
   correct:
   - A
   explanation: ''
 - id: jaysevak-008
-  stem: Trích dẫn dữ liệu cấu trúc - Tiến trình tiến hành chặt chẽ Đội của anh đang lấy dữ liệu có cấu trúc từ 50.000 hợp đồng pháp lý với thời hạn 2 tuần. Thử nghiệm đầu tiên với 500 tài liệu mẫu cho thấy 82% thông qua  TECH0  cho phép kiểm tra trong lần thử đầu tiên, trong khi 18% còn lại thất bại do các vấn đề khác nhau — trường thiếu yêu cầu, ngày tháng sai, và các bữa tiệc được xác định sai. Tài liệu thất bại thường cần được điều chỉnh nhanh chóng để nhắm vào chế độ thất bại cụ thể trước khi khai thác thành công. Chiến lược xử lý hàng loạt nào là hiệu quả nhất trong khi vẫn đáp ứng được hạn chót?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — chiến lược xử lý hàng loạt. Nhóm của bạn phải trích xuất dữ liệu có cấu trúc từ 50.000 hợp đồng pháp lý trong thời hạn hai tuần. Thử nghiệm ban đầu trên 500 tài liệu cho thấy 82% vượt qua xác thực JSON schema ngay lần đầu; 18% còn lại thất bại do nhiều vấn đề — thiếu trường bắt buộc, ngày sai định dạng và xác định nhầm các bên. Tài liệu thất bại thường cần 2–3 lần tinh chỉnh prompt nhắm vào nguyên nhân cụ thể trước khi trích xuất thành công. Chiến lược xử lý hàng loạt nào tiết kiệm chi phí nhất mà vẫn kịp thời hạn?
   options:
-  - Sử dụng thời gian thực  BAR cho tất cả 50.000 tài liệu kể từ khi hàng  TECH1  24 giờ xử lý cửa sổ của 24 giờ tạo ra rủi ro không thể chấp nhận được.
-  - Chia tài liệu thành 10 mẻ nhỏ mỗi mẻ 5.000, phân tích kết quả và tinh chế các dấu nhắc giữa các mẻ đá để cải thiện chất lượng chiết xuất.
-  - Gửi tất cả 50 nghìn tài liệu qua mẻ  TECH0 , sau đó gửi các xuất thất bại trong các mẻ tiếp theo — tinh lọc các dấu nhắc giữa mỗi mẻ — cho đến khi mọi tài liệu được ký kết.
-  - Quá trình 2000 tài liệu mẫu thông qua thời gian thực để xác định các mẫu lỗi và các dấu nhắc tinh luyện, sau đó chuyển đổi tất cả 50.000 với các dấu nhắc tối ưu hóa.
+  - Dùng API thời gian thực cho cả 50.000 tài liệu vì thời gian xử lý 24 giờ của Batch API tạo ra rủi ro không thể chấp nhận được cho hạn chót.
+  - Chia tài liệu thành 10 batch tuần tự, mỗi batch 5.000 tài liệu; phân tích kết quả và tinh chỉnh prompt giữa các batch để cải thiện dần chất lượng trích xuất.
+  - Gửi cả 50.000 tài liệu qua Batch API, sau đó gửi các trường hợp trích xuất thất bại theo từng batch tiếp theo, tinh chỉnh prompt giữa các batch cho đến khi mọi tài liệu vượt xác thực.
+  - Xử lý 2.000 tài liệu mẫu bằng API thời gian thực để xác định kiểu lỗi và tinh chỉnh prompt, sau đó xử lý hàng loạt cả 50.000 tài liệu bằng prompt đã tối ưu.
   correct:
   - D
   explanation: ''
 - id: jaysevak-009
-  stem: 'Trích dẫn dữ liệu cấu trúc - Phát hiện lỗi tự tin cao Các tuyến đường của hệ thống tài liệu với sự tự tin giải cứu dưới 85% để xem xét con người. Một cuộc kiểm toán hàng quý tiết lộ rằng 12% số lần khai thác tự tin cao (>85%) cũng bao gồm những lỗi - trường hợp mà mô hình tìm thấy các giá trị hợp lý nhưng không chính xác. Các nguồn lỗi khác nhau: Các bảng so sánh cho thấy số lượng đối thủ, phụ kiện tham khảo các biến thể sản phẩm khác nhau, và giải thích sai các mô hình. Bạn cần một chiến lược bền vững để bắt những sai lầm tự tin cao và đo lường liệu sự cải thiện có giảm tỷ lệ sai sót theo thời gian hay không. Cách nào hữu hiệu nhất?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — phát hiện lỗi có độ tin cậy cao. Hệ thống chuyển tài liệu có độ tin cậy trích xuất dưới 85% sang người kiểm tra. Kiểm toán hàng quý cho thấy 12% kết quả có độ tin cậy cao (trên 85%) vẫn có lỗi — trường hợp mô hình chọn giá trị có vẻ hợp lý nhưng không chính xác. Nguồn lỗi khác nhau: bảng so sánh thông số đối thủ cạnh tranh, phụ lục đề cập biến thể sản phẩm khác và cách diễn đạt mơ hồ bị mô hình hiểu sai. Bạn cần một chiến lược bền vững để phát hiện lỗi có độ tin cậy cao và đo lường liệu cải tiến có làm giảm tỷ lệ lỗi theo thời gian. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Quá trình kiểm tra ngẫu nhiên dựa vào ngẫu nhiên xem xét tỷ lệ phần trăm cố định của việc khai thác tự tin hàng tuần, cho phép đo lường tỷ lệ lỗi và phát hiện mẫu mới.
-  - Thêm một giấy phép xác nhận lại từ mỗi tài liệu có độ tự tin cao, đánh dấu các vụ án nơi hai nỗ lực khai thác tạo ra kết quả khác nhau.
-  - Giảm ngưỡng tự tin từ 85% xuống 70%, định lượng một số lượng lớn hơn để con người xem xét.
-  - Những quy tắc tự tin mà lá cờ bao gồm các bảng so sánh hoặc phụ tùng để xem xét bất kể điểm tự tin.
+  - Thực hiện lấy mẫu ngẫu nhiên phân tầng, hằng tuần kiểm tra một tỷ lệ cố định các kết quả có độ tin cậy cao để đo tỷ lệ lỗi và phát hiện kiểu lỗi mới.
+  - Thêm lượt xác minh thứ hai để trích xuất lại từ mỗi tài liệu có độ tin cậy cao, đánh dấu các trường hợp hai lần trích xuất cho kết quả khác nhau.
+  - Hạ ngưỡng tin cậy từ 85% xuống 70% để chuyển nhiều kết quả hơn sang người kiểm tra.
+  - Viết quy tắc heuristic để đánh dấu tài liệu có bảng so sánh hoặc phụ lục cần kiểm tra bất kể điểm tin cậy.
   correct:
   - A
   explanation: ''
 - id: jaysevak-010
-  stem: 'Việc khai thác dữ liệu được cấu trúc - giá trị không đồng nhất của nguồn theo dõi cho thấy rằng đôi khi đặc điểm này có vẻ mâu thuẫn trong tài liệu gốc. Thí dụ, một phần tóm tắt có thể nói: “Batter: 4.000m Ah đầy đủ trong khi bảng thông số chi tiết cho thấy“ Battery: 4200m Ah. Hiện tại bản tóm tắt sử dụng một  BAR  trường . Sự mâu thuẫn này xảy ra trong khoảng 15% các tài liệu, và phân tích lịch sử xác nhận bảng số liệu chi tiết chính xác hơn 90% thời gian. Cách nào hữu hiệu nhất?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — các giá trị nguồn không nhất quán. Giám sát cho thấy thông số đôi khi không nhất quán trong cùng tài liệu. Ví dụ, phần tóm tắt có thể ghi “Battery: 4000mAh”, trong khi bảng thông số chi tiết ghi “Battery: 4200mAh”. Schema hiện tại có một trường battery_capacity_mah duy nhất. Tình trạng này xảy ra trong khoảng 15% tài liệu và phân tích lịch sử xác nhận bảng thông số chi tiết chính xác hơn trong 90% trường hợp. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Bao gồm hướng dẫn chiết xuất xác định là thích giá trị từ bảng số liệu chi tiết khi có nhiều giá trị, giữ cho giản đồ giá trị đơn.
-  - Giải quyết các kết quả có giá trị mâu thuẫn, yêu cầu sửa chữa tài liệu gốc trước khi xử lý.
-  - Thêm một   trường  TECH0   BAR  mà cờ không nhất quán, kích hoạt đánh giá hướng dẫn xem tài liệu bị ảnh hưởng.
-  - Thay đổi sang một lĩnh vực đa dạng thu thập tất cả các giá trị tìm thấy với vị trí nguồn của họ, cho phép hệ thống dòng chảy áp dụng các quy tắc ưu tiên.
+  - Hướng dẫn trích xuất ưu tiên giá trị trong bảng thông số chi tiết khi có nhiều giá trị, đồng thời giữ schema một giá trị duy nhất.
+  - Thêm xác thực schema để từ chối kết quả có giá trị mâu thuẫn, yêu cầu sửa tài liệu nguồn trước khi xử lý.
+  - Thêm trường conflict_detected kiểu boolean để đánh dấu mâu thuẫn và chuyển các tài liệu bị ảnh hưởng sang kiểm tra thủ công.
+  - Đổi trường thành mảng chứa mọi giá trị tìm được cùng vị trí nguồn để hệ thống downstream áp dụng quy tắc ưu tiên.
   correct:
   - A
   explanation: ''
 - id: jaysevak-011
-  stem: 'Rút ra dữ liệu có cấu trúc - Các biện pháp thông tin Hệ thống của anh đã hoạt động được 3 tuần và các nhà phê bình đã sửa chữa 847 lần khai thác. Phân tích cho thấy một mô hình tái diễn: Khi các công thức dùng những phép đo lường không chính thức như “một số lượng nhỏ hoặc một tia chớp, mô hình phát minh ra một số lượng hoặc một cánh đồng trống — kế toán 23% tất cả các sự sửa chữa. Bạn nên dùng phản hồi này như thế nào để cải thiện tính chính xác của việc khai thác?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — cách xử lý số đo không chính thức. Hệ thống đã hoạt động ba tuần và người kiểm tra đã sửa 847 kết quả trích xuất. Phân tích cho thấy một kiểu lỗi lặp lại: khi công thức nấu ăn dùng số đo không chính thức như “một nắm” hoặc “một chút”, mô hình hoặc tự bịa ra lượng cụ thể, hoặc để trống trường — chiếm 23% tổng số lần sửa. Nên dùng phản hồi này thế nào để cải thiện độ chính xác trích xuất?
   options:
-  - 'Cập nhật các  BAR 0 schema để thêm một «   TECH1     enum trường (đã chuẩn bị BAR TECH2        '
-  - Thêm vài ví dụ chụp vào dấu hiệu của bạn hiển thị đúng cách xử lý các đo lường không chính thức — lấy ra các động từ nguyên thay vì chuyển đổi hoặc loại bỏ chúng.
-  - Thực hiện một lớp xử lý  TECH0 sử dụng mô hình phù hợp để phát hiện các cụm từ đo lường không chính thức trong văn bản mã nguồn và tự động mở rộng các giá trị khi việc chiết xuất là trống.
-  - Được rồi.
+  - Cập nhật JSON schema để thêm trường enum measurement_type (precise/informal).
+  - Thêm ví dụ few-shot vào prompt minh họa cách xử lý đúng số đo không chính thức — trích xuất nguyên văn thay vì quy đổi hoặc bỏ sót.
+  - Tạo lớp hậu xử lý dùng nhận dạng mẫu để phát hiện cụm từ chỉ số đo không chính thức trong văn bản nguồn và tự động điền khi kết quả trích xuất bị trống.
+  - Fine-tune mô hình bằng 847 kết quả trích xuất đã được sửa.
   correct:
   - B
   explanation: ''
 - id: jaysevak-012
-  stem: 'Trích dẫn dữ liệu cấu trúc - Kiến trúc ống dẫn xử lý Hệ thống khai thác của bạn xử lý hai loại tài liệu: báo cáo chuẩn trong tháng (được phân loại sau khi xử lý) và báo cáo ngoại lệ cấp bách (phải cảnh báo kinh doanh trong vòng 30 phút biên nhận). Cả hai đều sử dụng cùng một  TECH0 schema. Bạn muốn giảm thiểu chi phí  TECH1 trong khi đáp ứng các yêu cầu độ trong suốt. Anh nên thiết kế đường ống xử lý như thế nào?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — kiến trúc pipeline xử lý. Hệ thống xử lý hai loại tài liệu: báo cáo tháng thông thường (được lưu trữ sau khi xử lý) và báo cáo ngoại lệ khẩn cấp (phải phát cảnh báo nghiệp vụ trong vòng 30 phút kể từ khi nhận). Cả hai dùng cùng một JSON schema. Bạn muốn giảm chi phí API mà vẫn đáp ứng yêu cầu về độ trễ. Nên thiết kế pipeline thế nào?
   options:
-  - Gửi tất cả tài liệu tới các thông điệp thời gian thực  BAR TECH0  để đảm bảo xử lý sự cố định trên các kiểu tài liệu.
-  - Gửi tất cả tài liệu cho Batch  TECH0  với  TECH1  để theo dõi. Khi có kết quả, hãy lập tức xử lý các tài liệu khẩn cấp và cảnh báo trì hoãn về ngoại lệ.
-  - Con đường báo cáo cho Batch  TECH0  cho 50% chi phí tiết kiệm, và lộ trình ngoại lệ khẩn cấp báo cáo cho thông điệp thời gian thực BAR TECH1 .
-  - Sắp xếp mọi tài liệu và hàng giờ, đánh dấu các tài liệu khẩn cấp để xử lý khi kết quả hàng loạt trở lại.
+  - Gửi mọi tài liệu qua Messages API thời gian thực để bảo đảm độ trễ xử lý nhất quán giữa các loại tài liệu.
+  - Gửi mọi tài liệu qua Batch API với custom_ids để theo dõi. Khi có kết quả, xử lý ngay tài liệu khẩn cấp và gửi cảnh báo trễ cho các trường hợp ngoại lệ.
+  - Đưa báo cáo thông thường qua Batch API để tiết kiệm 50% chi phí, và báo cáo ngoại lệ khẩn cấp qua Messages API thời gian thực.
+  - Xếp hàng mọi tài liệu và gửi theo batch mỗi giờ; đánh dấu tài liệu khẩn cấp để xử lý nhanh khi có kết quả batch.
   correct:
   - C
   explanation: ''
 - id: jaysevak-013
-  stem: Nghiên cứu dữ liệu được cấu trúc - Phòng chống ảo giác bằng cách kiểm tra Trường học tùy chọn tiết lộ rằng khi tài liệu nguồn thiếu những đặc điểm đặc trưng nhất định, mô hình này tạo ra những giá trị âm thanh hợp lý để đáp ứng các trường yêu cầu của bạn. Chẳng hạn, một tài liệu đề cập đến chỉ những chiều không gian được tạo ra “khoảng 2.3kg trong sản lượng chiết xuất. Thiết kế nào thay đổi hiệu quả nhất đối với hành vi ảo giác này?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — ngăn ảo giác bằng trường tùy chọn. Thử nghiệm cho thấy khi tài liệu nguồn thiếu một số thông số, mô hình bịa ra giá trị nghe có vẻ hợp lý để điền các trường bắt buộc trong schema. Ví dụ, tài liệu chỉ nêu kích thước nhưng kết quả lại bịa thêm “weight: 2.3 kg”. Thay đổi thiết kế schema nào xử lý hành vi ảo giác này hiệu quả nhất?
   options:
-  - Chứng nhận ngữ pháp xác nhận mỗi giá trị chiết xuất xuất xuất xuất hiện hoặc có thể suy ra từ tài liệu gốc.
-  - Thay đổi các trường không tồn tại trong tài liệu nguồn từ cần thiết cho đến tùy chọn, cho phép mô hình này loại bỏ chúng.
-  - Thêm chỉ thị rõ ràng vào dấu nhắc nêu ra “Chỉ trích thông tin ghi rõ trong tài liệu; dùng đoạn giữ chỗ để tìm các giá trị còn thiếu
-  - Thêm vào một “ruộng tự tin dọc theo từng chi tiết cụ thể nơi mà mô hình cho thấy sự chắc chắn của nó, sau đó loại bỏ các sự tách biệt ít tự tin.
+  - Thực hiện xác thực ngữ nghĩa để kiểm tra mỗi giá trị trích xuất có xuất hiện trong hoặc có thể suy ra từ nội dung tài liệu nguồn hay không.
+  - Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn để mô hình có thể bỏ qua.
+  - Thêm chỉ dẫn rõ ràng vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu”.
+  - Thêm trường confidence bên cạnh mỗi thông số để mô hình tự báo độ chắc chắn, rồi lọc kết quả có độ tin cậy thấp.
   correct:
   - B
   explanation: ''
 - id: jaysevak-014
-  stem: Trích dẫn dữ liệu cấu trúc - Trích dẫn vật liệu không nhất quán Hệ thống chiết xuất của bạn phân tích e-commerce sản phẩm mô tả để chiết xuất các đặc điểm như kích thước, trọng lượng và nguyên liệu vào  TECH0  . Mặc dù có một bản tóm lược rõ ràng, nhưng mô hình này tách rời “ruộng vật liệu ” một cách mâu thuẫn — đôi khi trở lại“ di chúc hòa hợp với nhau, những lần khác “Cotton TECH1  mix g mix, và thỉnh thoảng loại bỏ cánh đồng khi thông tin vật chất rõ ràng có mặt ở nguồn. Cách nào hữu hiệu nhất để cải thiện tính nhất quán?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — trích xuất chất liệu không nhất quán. Hệ thống phân tích mô tả sản phẩm thương mại điện tử để trích xuất các thông số như kích thước, trọng lượng và chất liệu vào JSON. Dù đã có schema rõ ràng, mô hình trích xuất trường “materials” không nhất quán — lúc trả về “cotton blend”, lúc “Cotton/Polyester mix”, đôi khi lại bỏ trường dù nguồn nêu rõ chất liệu. Cách nào hiệu quả nhất để cải thiện tính nhất quán?
   options:
-  - Chuyển sang một người mẫu có khả năng hơn vì sự tách rời không thuận lợi cho thấy khả năng mô hình không đủ.
-  - Hãy làm cho “các vật liệu cần thiết cho lĩnh vực này thay vì tùy chọn trong giản đồ để bắt mô hình phải luôn luôn chiết xuất một giá trị.
-  - Thêm vài ảnh chụp hiển thị cặp nhập hoàn chỉnh với định dạng mô tả vật liệu được chuẩn hoá.
-  - Đặt nhiệt độ thành 0 để loại bỏ sự ngẫu nhiên và đảm bảo các kết quả nhất định.
+  - Chuyển sang dòng mô hình mạnh hơn vì trích xuất không nhất quán cho thấy năng lực mô hình hiện tại chưa đủ.
+  - Đặt trường “materials” thành bắt buộc thay vì tùy chọn trong schema để buộc mô hình luôn trích xuất một giá trị.
+  - Thêm 2–3 ví dụ few-shot gồm cặp đầu vào/đầu ra hoàn chỉnh với cách chuẩn hóa mô tả chất liệu.
+  - Đặt temperature bằng 0 để loại bỏ tính ngẫu nhiên và bảo đảm đầu ra xác định.
   correct:
   - C
   explanation: ''
 - id: jaysevak-015
-  stem: 'Trích dẫn dữ liệu cấu trúc - Sắp xếp công cụ Đường ống của bạn sử dụng một công cụ gọi là  TECH0  với  TECH1 schema cho chi tiết giấy. Bạn cũng đã xác định  TECH2    và  TECH3  công cụ để làm giàu. Trong cuộc thử nghiệm, bạn nhận thấy rằng khi người dùng bao gồm những yêu cầu như: “Hãy mở rộng siêu dữ liệu và nói cho tôi biết nó được viện dẫn như thế nào, thì đôi khi người ta gọi  TECH5      thứ nhất, thất bại vì nó cần phải có DI  TECH6   sẽ cung cấp. Cách nào hữu hiệu nhất để bảo đảm việc lấy siêu dữ liệu từ cấu trúc?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — thứ tự gọi tool. Pipeline dùng tool extract_metadata với JSON schema cho thông tin bài báo. Bạn cũng đã định nghĩa các tool lookup_citations và verify_doi để làm giàu dữ liệu. Khi thử nghiệm, nếu người dùng yêu cầu như “trích xuất metadata và cho tôi biết bài báo được trích dẫn thế nào”, Claude đôi khi gọi lookup_citations trước và thất bại vì tool đó cần DOI mà extract_metadata mới cung cấp. Cách nào hiệu quả nhất để bảo đảm trích xuất metadata có cấu trúc diễn ra trước?
   options:
-  - Đặt  TECH0      để                                                                                          sau đó sau khi nhận siêu dữ liệu được chiết xuất .
-  - Đặt  TECH0    để “bất kỳ  BAR ECH1 BAR phải sử dụng một công cụ, kết hợp với các hướng dẫn thời gian hệ thống trước TECH2   .
-  - Đặt  TECH0   để “tự động đặt lại các định nghĩa công cụ vì vậy  TECH1    xuất hiện đầu tiên trong danh sách các công cụ, vì  TECH2   ưu tiên các công cụ đã liệt kê trước đó.
-  - 'Đặt  TECH0      thành dạng{": "công cụ", "tên": " TECH1  " [cho mỗi  TECH2     cuộc gọi trong đường ống, bảo đảm BAR TE3  Luôn luôn chiết xuất siêu dữ liệu trước khi có thể xảy ra.'
+  - >-
+    Đặt tool_choice thành {"type": "tool", "name": "extract_metadata"} rồi xử lý các yêu cầu làm giàu ở những lượt sau, sau khi đã nhận metadata trích xuất.
+  - Đặt tool_choice thành “any” để buộc Claude gọi tool, đồng thời thêm chỉ dẫn ưu tiên extract_metadata trong system prompt.
+  - Đặt tool_choice thành “auto” và đưa định nghĩa extract_metadata lên đầu danh sách tools vì Claude ưu tiên các tool được liệt kê trước.
+  - >-
+    Đặt tool_choice thành {"type": "tool", "name": "extract_metadata"} cho mọi API call trong pipeline để luôn trích xuất metadata trước khi làm giàu.
   correct:
   - A
   explanation: ''
 - id: jaysevak-016
-  stem: Trích dẫn dữ liệu cấu trúc - Việc thẩm tra hệ thống thất bại Công cụ lấy hóa đơn sử dụng với  TECH0 schemas nghiêm ngặt.   Không bao giờ có lỗi cú pháp nào xảy ra, nhưng 12% số lần trích dẫn không hợp lệ về ngữ pháp — chẳng hạn, số lượng hàng không tổng cộng với tổng số chiết xuất, hoặc số ID của nhà cung cấp không khớp với định dạng hợp lệ. Những lỗi này hiện thời đường dẫn đến đánh giá bằng tay. Cách nào hữu hiệu nhất để giảm âm lượng duyệt bằng tay trong khi vẫn chính xác?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — lỗi xác thực ngữ nghĩa. Công cụ trích xuất hóa đơn dùng tool use với JSON schema nghiêm ngặt. Không xảy ra lỗi cú pháp JSON, nhưng 12% kết quả trích xuất không vượt qua xác thực ngữ nghĩa — ví dụ, tổng các dòng hàng không khớp tổng tiền đã trích xuất hoặc mã nhà cung cấp không đúng định dạng hợp lệ. Hiện các trường hợp này được chuyển sang kiểm tra thủ công. Cách nào hiệu quả nhất để giảm số lượng cần kiểm tra thủ công mà vẫn duy trì độ chính xác?
   options:
-  - Hãy thử tách ra đến 3 lần khi hợp lệ hóa thất bại, chấp nhận kết quả đầu tiên cho qua hợp lệ.
-  - Khi việc hợp lệ bị lỗi, hãy yêu cầu theo dõi tài liệu, chiết xuất và xác nhận lỗi để sửa chữa mô hình.
-  - Thao tác  TECH0  xử lý logic mà tự động sửa lỗi thông thường, chẳng hạn tính lại tổng số từ mục dòng khi tổng số không khớp.
-  - Thêm các hạn chế giản đồ với mô tả trường chi tiết để ngăn chặn mô hình tạo ra giá trị không hợp lệ ban đầu.
+  - Thử trích xuất lại tối đa ba lần khi xác thực thất bại và chấp nhận kết quả đầu tiên vượt qua xác thực.
+  - Khi xác thực thất bại, gửi request tiếp theo kèm tài liệu, kết quả trích xuất và lỗi xác thực để mô hình sửa lại.
+  - Viết logic hậu xử lý tự động sửa các lỗi phổ biến, chẳng hạn tính lại tổng từ các dòng hàng khi tổng không khớp.
+  - Thêm ràng buộc schema nghiêm ngặt hơn cùng mô tả trường chi tiết để ngăn mô hình tạo giá trị không hợp lệ ngay từ đầu.
   correct:
   - B
   explanation: ''
 - id: jaysevak-017
-  stem: Trích dẫn dữ liệu cấu trúc - Độ dài ngữ cảnh được mở rộng bằng batch Sau khi bạn hoàn tất 10.000 tài liệu hàng ngày, 300 tài liệu (3%) thất bại với “ TECH0 BAR lỗi. Tập tin kết quả nhận diện mỗi lỗi bởi  TECH1 . Đâu là cách hiệu quả nhất để xử lý những thất bại này?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — vượt quá độ dài ngữ cảnh trong batch. Sau khi batch 10.000 tài liệu hằng ngày hoàn tất, 300 tài liệu (3%) thất bại với lỗi “context_length_exceeded”. Tệp kết quả xác định từng trường hợp lỗi bằng custom_id. Cách tiết kiệm chi phí nhất để xử lý các trường hợp này là gì?
   options:
-  - Tái tạo lại toàn bộ 10.000 tài liệu bằng cách sử dụng một bộ nối mô hình với một cửa sổ lớn hơn.
-  - Tăng tham số  TECH0  cho 300 tài liệu bị lỗi và phục hồi chúng trong một mẻ mới.
-  - Chỉ có 300 tài liệu thất bại sau khi tách chúng ra thành những mảnh nhỏ hơn, sau đó kết hợp các phần chiết xuất.
-  - Xử lý lại toàn bộ mẻ với khả năng lưu tạm thời để giảm chi phí thử lại yêu cầu với các nhắc hệ thống giống hệt.
+  - Gửi lại toàn bộ batch 10.000 tài liệu bằng dòng mô hình có cửa sổ ngữ cảnh lớn hơn.
+  - Tăng tham số max_tokens cho 300 tài liệu lỗi rồi gửi lại chúng trong batch mới.
+  - Chỉ gửi lại 300 tài liệu thất bại sau khi chia chúng thành các phần nhỏ hơn, rồi kết hợp các kết quả trích xuất từng phần.
+  - Xử lý lại toàn bộ batch với prompt caching để giảm chi phí gửi lại request có system prompt giống hệt.
   correct:
   - C
   explanation: ''
 - id: jaysevak-021
-  stem: 'Tinh thần thử thách đặc vụ Người đại diện của bạn đã phân tích một mô-đun dịch vụ phức tạp — đọc 23 tập tin gốc, theo dõi yêu cầu chảy, và nhận diện lỗi khi xử lý mẫu. Một nhà phát triển muốn so sánh hai chiến lược thử nghiệm trước khi cam kết với một: kiểm tra kết quả cuối cùng với các dịch vụ bên ngoài bị chế nhạo và các thử nghiệm chụp ảnh mong đợi đầu ra. Họ cần phải tự phát triển hai cách tiếp cận để đánh giá đánh đổi. Bạn nên quản lý các buổi họp như thế nào?'
+  stem: >-
+    Tác tử — so sánh chiến lược kiểm thử. Tác tử của bạn đã phân tích một mô-đun dịch vụ phức tạp: đọc 23 tệp mã nguồn, lần theo luồng request và nhận diện các mẫu xử lý lỗi. Một nhà phát triển muốn so sánh hai chiến lược kiểm thử trước khi chọn: kiểm thử end-to-end với dịch vụ bên ngoài được mock và kiểm thử snapshot ghi lại đầu ra mong đợi. Họ cần phát triển độc lập cả hai cách tiếp cận để đánh giá sự đánh đổi. Nên quản lý các phiên làm việc thế nào?
   options:
-  - Tiếp tục phiên phân tích với  TECH0  Kích hoạt, tạo một nhánh riêng biệt cho mỗi chiến lược thử nghiệm.
-  - Tiếp tục trong phiên điều trị ban đầu, phát triển các bài kiểm tra từ đầu đến cuối, sau đó kiểm tra chụp ảnh một cách thường xuyên.
-  - Xuất ra những phát hiện quan trọng của phiên chạy phân tích, rồi tạo hai phiên chạy mới tham khảo tập tin này.
-  - Bắt đầu hai phiên điều trị mới, đọc lại các tập tin nguồn liên quan trước khi bắt đầu.
+  - Tiếp tục phiên phân tích với fork_session được bật, tạo một nhánh phiên riêng cho mỗi chiến lược kiểm thử.
+  - Tiếp tục trong phiên gốc, lần lượt phát triển kiểm thử end-to-end rồi kiểm thử snapshot.
+  - Xuất các phát hiện chính của phiên phân tích ra tệp, rồi tạo hai phiên mới tham chiếu tệp đó.
+  - Bắt đầu hai phiên mới, để mỗi phiên tự đọc lại các tệp mã nguồn liên quan trước khi bắt đầu.
   correct:
   - A
   explanation: ''
 - id: jaysevak-023
-  stem: Đặc vụ - Một phiên chạy có tên Một kỹ sư dùng  TECH0  Mã ngày hôm qua để điều tra dòng chảy xác thực trong một khối đá thừa kế, xây dựng một bối cảnh quan trọng trong vòng 2 giờ. Hôm nay cô ấy muốn tiếp tục điều tra cụ thể đó. Cô ấy đã làm việc trên ba cơ sở mật mã khác kể từ đó và biết rằng phiên họp này được đặt tên là “Auth-deve-deve. Chị nên tiếp tục như thế nào?
+  stem: >-
+    Tác tử — tiếp tục một phiên có tên. Hôm qua, một kỹ sư dùng Claude Code để điều tra luồng xác thực trong một monolith cũ và tích lũy nhiều ngữ cảnh trong phiên làm việc kéo dài hai giờ. Hôm nay cô ấy muốn tiếp tục chính cuộc điều tra đó. Từ hôm qua đến nay, cô đã làm việc trên ba codebase khác và biết phiên cần tiếp tục có tên “auth-deep-dive”. Cô nên tiếp tục thế nào?
   options:
-  - Sử dụng --sation-id với các  TECH0  từ tập tin sao chép phiên chạy ngày hôm qua.
-  - Sử dụng -- tiếp tục để tiếp tục để tiếp tục mà các cuộc trò chuyện gần đây nhất tắt.
-  - Bắt đầu lại và đọc lại tập tin.
-  - Sử dụng --resume auth-dive để tải mà phiên chạy cụ thể bằng tên.
+  - Dùng --session-id với UUID lấy từ tệp bản ghi phiên hôm qua.
+  - Dùng --continue để tiếp tục cuộc trò chuyện gần nhất.
+  - Bắt đầu phiên mới và đọc lại các tệp tương tự.
+  - Dùng --resume auth-deep-dive để tải đúng phiên theo tên.
   correct:
   - D
   explanation: ''
 - id: jaysevak-024
-  stem: Danh sách & phân phốị.. Một kỹ sư yêu cầu đặc vụ của bạn thêm vào một bài kiểm tra toàn diện vào một mã di sản với 200 tập tin và ít có tin tức kiểm tra. Kỹ sư không ấn định phải ưu tiên các mô - đun nào. Làm thế nào để đặc vụ phân tích nhiệm vụ mở này?
+  stem: >-
+    Tác tử — ưu tiên phạm vi kiểm thử. Một kỹ sư yêu cầu tác tử bổ sung bộ kiểm thử toàn diện cho codebase cũ gồm 200 tệp và hiện có rất ít kiểm thử. Kỹ sư chưa chỉ định mô-đun nào cần ưu tiên. Tác tử nên phân rã nhiệm vụ mở này thế nào?
   options:
-  - Hệ thống đọc tất cả 200 tập tin để tạo một bảng kiểm tra chức năng đầy đủ trước khi viết bất kỳ bài kiểm tra nào, đảm bảo kế hoạch kiểm tra tài khoản cho mỗi chức năng trước khi bắt đầu.
-  - Sử dụng Glob và Grep để lập bản đồ cơ sở mã hóa, xác định các mô- đun có nhiều điểm nổi bật, tạo một kế hoạch ưu tiên cho các khu vực cao, và xem xét lại khi phát hiện quan hệ phụ thuộc.
-  - Bắt đầu viết các bài kiểm tra cho mô-đun đầu tiên theo thứ tự chữ cái, sử dụng các lỗi kiểm tra và nhập khẩu để tìm ra các tập tin liên quan một cách hữu cơ.
-  - Tạo một lịch thử nghiệm cố định dựa trên cấu trúc thư mục, tổng hợp nỗ lực ngang nhau cho mỗi thư mục cấp cao bất kể độ phức tạp mã hay tầm quan trọng kinh doanh.
+  - Đọc có hệ thống cả 200 tệp để lập danh sách đầy đủ mọi hàm trước khi viết kiểm thử, bảo đảm kế hoạch bao quát từng hàm.
+  - Dùng Glob và Grep để lập bản đồ cấu trúc codebase, xác định mô-đun phụ thuộc nhiều, lập kế hoạch ưu tiên các khu vực có tác động cao và điều chỉnh kế hoạch khi phát hiện thêm phụ thuộc.
+  - Bắt đầu viết kiểm thử cho mô-đun đầu tiên theo thứ tự bảng chữ cái, rồi dựa vào lỗi kiểm thử và import để tự nhiên tìm các tệp liên quan.
+  - Lập lịch kiểm thử cố định theo cấu trúc thư mục, chia đều công sức cho từng thư mục cấp cao bất kể độ phức tạp mã hay tầm quan trọng nghiệp vụ.
   correct:
   - B
   explanation: ''
 - id: jaysevak-025
-  stem: 'Đặc vụ - Nguồn lao động đaPhase Một kỹ sư đệ trình hai yêu cầu: - Yêu cầu A: “Hãy nói tên của người dùngdata để lấy thông tin Người dùng ở khắp nơi. Yêu cầu B: “Các lỗi bất thường được xử lý trong suốt mô-đun xử lý dữ liệu — thêm  TECH0  khối, thông điệp lỗi có ý nghĩa, và đảm bảo thất bại không âm thầm làm hỏng dữ liệu. Cho yêu cầu nào xác định một luồng công việc đa giai đoạn rõ ràng (như phân tích kỹ thuật phân tích kỹ thuật chỉnh sửa) chất lượng kết quả tốt nhất?'
+  stem: >-
+    Tác tử — lợi ích của quy trình nhiều giai đoạn. Một kỹ sư đưa ra hai yêu cầu: Yêu cầu A: “Đổi tên hàm getUserData thành fetchUserProfile ở mọi nơi đang dùng hàm đó.” Yêu cầu B: “Cải thiện xử lý lỗi trong toàn bộ mô-đun xử lý dữ liệu — thêm khối try/catch, thông báo lỗi có ý nghĩa và bảo đảm lỗi không âm thầm làm hỏng dữ liệu.” Với yêu cầu nào, việc chỉ định quy trình nhiều giai đoạn rõ ràng (chẳng hạn phân tích → đề xuất → triển khai kèm rà soát) cải thiện chất lượng kết quả nhiều nhất?
   options:
   - Yêu cầu A, nhiệm vụ thay đổi tên hàm
   - Yêu cầu B, nhiệm vụ xử lý lỗi
@@ -191,372 +215,409 @@ questions:
   - B
   explanation: ''
 - id: jaysevak-031
-  stem: Đặc vụ - Điều tra 500 lỗi qua lớp Một nhà phát triển yêu cầu đặc vụ điều tra tại sao một  TECH0  endpoint đặc biệt trả lại 500 lỗi. Cơ sở mã có 200+ tập tin và người phát triển không biết các thành phần nào liên quan. Đặc vụ phải theo dõi lỗi thông qua định tuyến, phần mềm giữa, logic kinh doanh và các lớp cơ sở dữ liệu. Cách giải quyết nào có hiệu quả nhất?
+  stem: >-
+    Tác tử — điều tra lỗi 500 qua nhiều lớp. Nhà phát triển yêu cầu tác tử tìm hiểu vì sao một endpoint API cụ thể đôi khi trả về lỗi 500. Codebase có hơn 200 tệp và nhà phát triển chưa biết những thành phần nào liên quan. Tác tử cần lần theo lỗi qua routing, middleware, logic nghiệp vụ và các lớp cơ sở dữ liệu. Cách phân rã nhiệm vụ nào hiệu quả nhất?
   options:
-  - Chạy các nhân viên công nhân song song cùng một lúc điều tra tất cả bốn lớp, sau đó tổng hợp các phát hiện của họ để xác định vị trí các lỗi.
-  - Nhờ tác nhân tạo ra các tiểu đề điều tra dựa trên những gì nó khám phá ở mỗi bước, điều chỉnh kế hoạch khám phá của nó như những thông tin mới về đường dẫn lỗi xuất hiện.
-  - Định nghĩa một trình tự cố định của việc điều tra bước lên trước — gep cho các mẫu lỗi, sau đó đọc bộ xử lý lỗi, rồi kiểm tra các bộ phận cơ sở dữ liệu, rồi xem xét phần giữa — thực hiện mỗi bước bất kể các phát hiện trung gian.
-  - Bảo đặc vụ đầu tiên lập một kế hoạch toàn diện bản đồ tất cả các con đường mã hóa thông qua điểm cuối trước khi bắt đầu bất kỳ cuộc thám hiểm tập tin hoặc đọc mã.
+  - Chạy các tác tử worker song song để điều tra cả bốn lớp cùng lúc, sau đó tổng hợp kết quả nhằm xác định nguồn gốc lỗi.
+  - Để tác tử tạo các bước điều tra tiếp theo dựa trên những gì phát hiện được ở từng bước, điều chỉnh kế hoạch khám phá khi có thông tin mới về đường đi của lỗi.
+  - Định trước trình tự điều tra cố định — grep tìm mẫu lỗi, đọc bộ xử lý lỗi, kiểm tra truy vấn cơ sở dữ liệu rồi xem middleware — và thực hiện mọi bước bất kể kết quả trung gian.
+  - Yêu cầu tác tử lập kế hoạch toàn diện, lập bản đồ mọi đường đi mã trong endpoint trước khi bắt đầu khám phá tệp hoặc đọc mã.
   correct:
   - B
   explanation: ''
 - id: jaysevak-033
-  stem: Nghiên cứu đa ngành - Phân phối tiểu dụng Trong việc sản xuất, những báo cáo cuối cùng thường chứa những lời tuyên bố mà không có nguồn gốc thích hợp. Điều tra cho thấy rằng trong khi các đại lý tìm kiếm web và phân tích tài liệu một cách đúng đắn gắn kết các trích dẫn vào kết quả của họ, các đại lý tổng hợp mất theo dõi mà nguồn hỗ trợ kết luận khi kết hợp tìm kiếm. Sự thay đổi kiến trúc nào hữu hiệu nhất?
+  stem: >-
+    Nghiên cứu đa tác tử — gắn nguồn trích dẫn. Trong production, báo cáo cuối thường có nhận định không gắn nguồn phù hợp. Điều tra cho thấy tác tử tìm kiếm web và tác tử phân tích tài liệu đính kèm trích dẫn chính xác vào đầu ra, nhưng tác tử tổng hợp mất dấu nguồn nào hỗ trợ kết luận nào khi kết hợp các phát hiện. Thay đổi kiến trúc nào hiệu quả nhất?
   options:
-  - Cần tất cả các đặc vụ phụ để xuất bản bản bản đồ mã nguồn yêu cầu mà tác nhân tổng hợp phải bảo tồn và hợp nhất khi kết hợp các phát hiện từ nhiều nguồn.
-  - Bảo điều phối viên tiêm mã nguồn nhận diện mã nguồn vào văn bản trước khi gỡ bỏ, sau đó phân tích những tiền tố này tại thế hệ báo cáo để tái tạo các trích dẫn.
-  - Thêm một bước xác minh nơi máy phát điện báo cáo sử dụng tương tự ngữ nghĩa so với nguồn gốc để tái tạo lại những xác nhận đến từ những tài liệu nào.
-  - Duy trì các bản ghi chép đầy đủ của tất cả các tương tác phụ và thêm vào một tác nhân phân giải để phân tích bản ghi và xác định các cáo buộc trước khi thế hệ báo cáo.
+  - Yêu cầu mọi subagent xuất ánh xạ claim–nguồn có cấu trúc; tác tử tổng hợp phải giữ lại và hợp nhất các ánh xạ đó khi kết hợp phát hiện từ nhiều nguồn.
+  - Yêu cầu điều phối viên thêm tiền tố mã định danh nguồn vào văn bản trước mỗi lần chuyển giao, rồi phân tích các tiền tố này khi tạo báo cáo để dựng lại trích dẫn.
+  - Thêm bước xác minh để tác tử tạo báo cáo dùng độ tương đồng ngữ nghĩa với nguồn gốc nhằm dựng lại claim bắt nguồn từ tài liệu nào.
+  - Lưu toàn bộ bản ghi các tương tác giữa subagent rồi thêm một tác tử phân giải trích dẫn để phân tích log và xác định nguồn trước khi tạo báo cáo.
   correct:
   - A
   explanation: ''
 - id: jaysevak-034
-  stem: 'Khám phá đa đại diện - Yêu cầu tổng hợp chậm Theo dõi sản xuất cho thấy rằng những câu hỏi tiếp theo như: “Hãy giả sử những gì chúng ta học về xu hướng thị trường luôn mất 40+s. Điều tra cho thấy người điều phối sinh ra trợ lý tổng hợp cho mỗi yêu cầu tóm tắt, vượt qua 80K+ tín hiệu tìm kiếm tích lũy. Điều phối viên đã có những phát hiện này trong bối cảnh của nó từ việc soạn thảo nghiên cứu. Cách nào hữu hiệu nhất để cải thiện thời gian đáp ứng cho những bản tóm tắt này?'
+  stem: >-
+    Nghiên cứu đa tác tử — yêu cầu tóm tắt chậm. Theo dõi production cho thấy các câu hỏi tiếp nối như “Tóm tắt những gì chúng ta đã tìm hiểu về xu hướng thị trường” thường mất hơn 40 giây. Điều tra cho thấy điều phối viên khởi chạy subagent tổng hợp cho mỗi yêu cầu tóm tắt và truyền hơn 80K token phát hiện tích lũy. Điều phối viên đã có các phát hiện này trong ngữ cảnh khi điều phối nghiên cứu. Cách hiệu quả nhất để cải thiện thời gian phản hồi của các yêu cầu tóm tắt tiếp theo là gì?
   options:
-  - Bản tóm tắt trước và bộ nhớ tạm ở nhiều hạt mỗi khi có phát hiện mới.
-  - Spawn các phụ tùng tổng hợp với ít ngữ cảnh hơn và yêu cầu nó yêu cầu phát hiện cụ thể từ điều phối viên trên Demand.
-  - Bảo điều phối viên xử lý các yêu cầu tóm tắt trực tiếp bằng cách sử dụng ngữ cảnh hiện có của nó, hỗ trợ cho việc sản xuất các phân tích phức tạp.
-  - Hiệu lực nhanh chóng kẹp phụ tổng hợp để giảm chi phí di chuyển các nghiên cứu tương tự.
+  - Tạo trước và cache bản tóm tắt ở nhiều mức độ chi tiết mỗi khi tích lũy phát hiện mới.
+  - Khởi chạy subagent tổng hợp với ít ngữ cảnh hơn và yêu cầu nó lấy các phát hiện cụ thể từ điều phối viên theo yêu cầu.
+  - Để điều phối viên tự xử lý các yêu cầu tóm tắt đơn giản bằng ngữ cảnh sẵn có, chỉ khởi chạy subagent cho phân tích phức tạp.
+  - Bật prompt caching cho subagent tổng hợp để giảm chi phí chuyển đi chuyển lại cùng dữ liệu nghiên cứu.
   correct:
   - C
   explanation: ''
 - id: jaysevak-035
-  stem: Khám phá đa đại diện - Bao gồm đầy đủ Tác nhân tổng hợp hoàn tất giấy thông hành đầu tiên nhưng đánh dấu ba câu hỏi quan trọng trong cuộc nghiên cứu vẫn chưa được giải đáp vì các nhân viên tìm kiếm và phân tích tài liệu trên web không tìm thấy thông tin có liên quan về các tiểu đề cụ thể này. Người điều phối hiện đang báo cáo trực tiếp cho thế hệ, tạo ra các báo cáo không đầy đủ. Sự thay đổi nào sẽ giúp cải thiện việc nghiên cứu đầy đủ?
+  stem: >-
+    Nghiên cứu đa tác tử — nghiên cứu chưa bao phủ đầy đủ. Tác tử tổng hợp hoàn thành lượt đầu và đánh dấu ba câu hỏi nghiên cứu quan trọng chưa được trả lời vì tác tử tìm kiếm web và tác tử phân tích tài liệu không tìm thấy thông tin liên quan cho các chủ đề phụ đó. Hiện điều phối viên chuyển thẳng sang tạo báo cáo, dẫn đến nội dung chưa đầy đủ. Thay đổi nào cải thiện độ bao phủ nghiên cứu hiệu quả nhất?
   options:
-  - Cho điều phối viên đánh giá kết xuất tổng hợp cho các khoảng trống, sau đó tăng tốc lại cho các tác nhân tìm kiếm và phân tích tài liệu trên web với các yêu cầu mục tiêu trước khi tham gia tổng hợp lại.
-  - Tăng độ rộng ban đầu của các yêu cầu được gửi tới việc tìm kiếm và phân tích tài liệu trên web để giảm khả năng thiếu thông tin cần thiết.
-  - Cung cấp cho các đại lý tổng hợp trực tiếp truy cập vào các công cụ tìm kiếm web để nó có thể tự động điền vào các khoảng trống kiến thức mà không trả lại điều khiển cho người điều phối.
-  - Hãy cho đại diện báo cáo ghi chú những câu hỏi nghiên cứu nào không thể được giải đáp, vì vậy người dùng hiểu giới hạn của kết quả cuối cùng.
+  - Để điều phối viên đánh giá đầu ra tổng hợp nhằm tìm khoảng trống, rồi giao lại nhiệm vụ cho tác tử tìm kiếm web và tác tử phân tích tài liệu bằng các truy vấn mục tiêu trước khi gọi tác tử tổng hợp lần nữa.
+  - Mở rộng phạm vi truy vấn ban đầu gửi cho tác tử tìm kiếm web và tác tử phân tích tài liệu để giảm khả năng bỏ sót thông tin liên quan.
+  - Cho tác tử tổng hợp truy cập trực tiếp công cụ tìm kiếm web để tự lấp khoảng trống kiến thức mà không cần trả quyền điều khiển cho điều phối viên.
+  - Yêu cầu tác tử tạo báo cáo ghi rõ câu hỏi nghiên cứu nào chưa có lời giải để người dùng hiểu giới hạn của kết quả cuối.
   correct:
   - A
   explanation: ''
 - id: jaysevak-036
-  stem: Nghiên cứu đa ngành - Định dạng Tổng hợp A đang mở rộng hệ thống nghiên cứu vượt ra ngoài một công cụ tìm kiếm web bằng cách thêm các nguồn dữ liệu đặc biệt. Họ thêm vào một đặc vụ tài chính có cấu trúc  BAR TECH1  với thu nhập, lề, và tỷ lệ tăng trưởng; một đặc vụ giám sát tin tức trả lời tóm tắt những phát triển gần đây; và một nhân viên phân tích bằng sáng chế mà trả về danh sách các khu vực công nghệ. Nhân viên tổng hợp kết hợp những thứ này vào cuộc họp điều hành. Hiện nay, nó chuyển tất cả mọi thứ sang điểm chính, gây ra sự so sánh tài chính mất đi sự rõ ràng và tin tức tóm tắt để mất dòng chảy câu chuyện. Điều gì sẽ cải thiện chất lượng báo cáo?
+  stem: >-
+    Nghiên cứu đa tác tử — xử lý định dạng khi tổng hợp. Người dùng mở rộng hệ thống nghiên cứu vốn chỉ có một tác tử tìm kiếm web bằng cách thêm các nguồn dữ liệu chuyên biệt: tác tử API tài chính trả về JSON có cấu trúc về doanh thu, biên lợi nhuận và tốc độ tăng trưởng; tác tử theo dõi tin tức trả về phần tóm tắt dạng văn xuôi về diễn biến gần đây; tác tử phân tích bằng sáng chế trả về danh sách có cấu trúc về lĩnh vực công nghệ. Tác tử tổng hợp kết hợp dữ liệu thành bản tóm tắt điều hành. Hiện tại, nó chuyển tất cả thành gạch đầu dòng, khiến so sánh tài chính mất tính rõ ràng dạng bảng và phần tin tức mất mạch văn. Thay đổi nào cải thiện chất lượng bản tóm tắt nhiều nhất?
   options:
-  - Thêm lớp chuyển đổi định dạng giữa các tiểu tác nhân và tổng hợp biến tất cả kết xuất thành biểu tượng trung gian chung
-  - Cập nhật các đại lý tổng hợp để trình bày mỗi loại nội dung phù hợp - dữ liệu tài chính như bàn, tin tức là văn bản
-  - Tiêu chuẩn hoá mọi đầu ra con để tóm tắt lại bằng chuỗi trực tiếp
-  - Tiêu chuẩn hóa tất cả các đầu ra con tới  BAR với các lĩnh vực để yêu cầu, bằng chứng, nguồn và tự tin
+  - Thêm lớp chuyển đổi định dạng giữa các subagent và tác tử tổng hợp để biến mọi đầu ra thành một biểu diễn trung gian chung.
+  - Cập nhật tác tử tổng hợp để trình bày từng loại nội dung phù hợp — dữ liệu tài chính dưới dạng bảng, tin tức dưới dạng văn xuôi.
+  - Chuẩn hóa đầu ra của mọi subagent thành bản tóm tắt văn xuôi có trích dẫn nội dòng.
+  - Chuẩn hóa đầu ra của mọi subagent thành JSON gồm các trường claim, evidence, source và confidence.
   correct:
   - B
   explanation: ''
 - id: jaysevak-037
-  stem: Cuộc nghiên cứu đa đại loại - Tài liệu Gap trong người dùng đường ống nghiêm ngặt báo cáo cuối cùng đôi khi thiếu các tiểu sử cụ thể. Điều tra cho thấy tác nhân phân tích tài liệu thường xác định khoảng trống - chẳng hạn, ghi nhận “các nguồn thu hồi thảo luận về xác thực   BAR  nhưng thiếu thông tin về các mẫu cập nhật thẻ tín hiệu - nhưng dưới đường ống chặt chẽ hiện thời, sự hiểu biết này không thể hoạt động vì việc tìm kiếm đã hoàn tất. Sự thay đổi kiến trúc nào hữu hiệu nhất?
+  stem: >-
+    Nghiên cứu đa tác tử — khoảng trống phân tích tài liệu trong pipeline tuần tự. Người dùng nhận thấy báo cáo cuối đôi khi thiếu chiều sâu ở một số chủ đề phụ. Điều tra cho thấy tác tử phân tích tài liệu thường phát hiện khoảng trống — chẳng hạn ghi nhận “các nguồn đã truy xuất đề cập đến xác thực API nhưng thiếu thông tin về cách làm mới token” — nhưng trong pipeline tuần tự hiện tại, phát hiện này không thể được xử lý vì bước tìm kiếm đã kết thúc. Thay đổi kiến trúc nào hiệu quả nhất?
   options:
-  - Cho người điều chỉnh xem xét kết xuất của kết quả cho các chỉ số khoảng trống và tìm kiếm lại bằng các bản sao bị lỗi khi phát hiện.
-  - Bảo đặc vụ phân tích báo cáo khoảng trống cụ thể cho điều phối viên, kích hoạt việc tìm kiếm mục tiêu và phân tích lại cho đến khi đủ.
-  - Thêm một tác nhân nghiên cứu trước khi giai đoạn tìm kiếm phân hủy chủ đề thành các câu hỏi phụ cụ thể.
-  - Cho đại lý tổng hợp gắn sự tự tin vào mỗi khu vực và các vùng cờ không đủ bảo hiểm để xem xét bằng tay.
+  - Yêu cầu điều phối viên xem kết quả phân tích để tìm dấu hiệu thiếu sót, rồi chạy lại tìm kiếm bằng truy vấn bổ sung dựa trên khoảng trống đã phát hiện.
+  - Yêu cầu tác tử phân tích báo cáo rõ các khoảng trống cho điều phối viên; điều phối viên sẽ kích hoạt tìm kiếm có mục tiêu và gọi lại tác tử phân tích cho đến khi thông tin đủ.
+  - Thêm tác tử lập kế hoạch nghiên cứu trước giai đoạn tìm kiếm để chia chủ đề thành các câu hỏi phụ cụ thể.
+  - Yêu cầu tác tử tổng hợp gắn điểm tin cậy vào từng mục và đánh dấu phần bao phủ chưa đủ để người dùng kiểm tra thủ công.
   correct:
   - B
   explanation: ''
 - id: jaysevak-038
-  stem: Nghiên cứu đa gen - Đặc vụ tổng hợp không thể hoàn thành tác vụ Sau khi các đại lý tìm kiếm web và phân tích tài liệu hoàn thành nhiệm vụ của họ, điều phối viên yêu cầu các đại lý tổng hợp. Tuy nhiên, tác nhân tổng hợp đáp ứng rằng nó không thể hoàn thành nhiệm vụ vì không có nghiên cứu nào được cung cấp. Nguyên nhân có thể là gì?
+  stem: >-
+    Nghiên cứu đa tác tử — tác tử tổng hợp không thể hoàn thành nhiệm vụ. Sau khi tác tử tìm kiếm web và tác tử phân tích tài liệu hoàn tất công việc, điều phối viên gọi tác tử tổng hợp. Tuy nhiên, tác tử tổng hợp cho biết không thể hoàn thành nhiệm vụ vì không nhận được kết quả nghiên cứu nào. Nguyên nhân có khả năng nhất là gì?
   options:
-  - Các đặc vụ phụ cần phải chia sẻ một kết nối đơn  TECH0  để hiệu lực khả năng tự động chia sẻ ngữ cảnh giữa các tổ hợp.
-  - Cửa sổ tổng hợp không đủ rộng để giữ kết quả tổng hợp từ cả hai tác nhân trước.
-  - Tác nhân tổng hợp cần những công cụ có thể lấy kết quả trực tiếp từ lịch sử cuộc trò chuyện của các đặc vụ khác.
-  - Người điều phối không bao gồm các đầu ra của các tác nhân trước đó trong dấu nhắc của tác nhân tổng hợp.
+  - Các subagent cần dùng chung một kết nối API để cho phép tự động chia sẻ ngữ cảnh giữa các lần gọi.
+  - Cửa sổ ngữ cảnh của tác tử tổng hợp quá nhỏ để chứa đầu ra kết hợp của hai tác tử trước.
+  - Tác tử tổng hợp cần công cụ lấy kết quả trực tiếp từ lịch sử hội thoại của các tác tử khác.
+  - Điều phối viên đã không đưa đầu ra của các tác tử trước vào prompt gửi cho tác tử tổng hợp.
   correct:
   - D
   explanation: ''
 - id: jaysevak-039
-  stem: Nghiên cứu đa ngành - Nguồn phân phối thất bại trong quá trình tổng hợp Các tác nhân tổng hợp nhận được tóm tắt tìm kiếm từ các tác nhân tìm kiếm và phân tích tài liệu trên web, sau đó gửi một bản tóm tắt được thống nhất đến máy phát điện báo cáo. Trong quá trình thử nghiệm, bạn phát hiện ra những báo cáo tạo ra xác nhận sự thật mà không cần trích dẫn chính xác máy phát điện báo cáo không thể quy cho nguồn gốc vì siêu dữ liệu đã bị mất trong các bước tóm tắt. Cách nào hữu hiệu nhất để đảm bảo nguồn gốc chính đáng trong các báo cáo cuối cùng?
+  stem: >-
+    Nghiên cứu đa tác tử — mất thông tin nguồn khi tóm tắt. Tác tử tổng hợp nhận các phát hiện đã tóm tắt từ tác tử tìm kiếm web và tác tử phân tích tài liệu, rồi chuyển bản tóm tắt hợp nhất cho tác tử tạo báo cáo. Khi thử nghiệm, bạn phát hiện báo cáo đưa ra nhận định thực tế nhưng thiếu trích dẫn phù hợp — tác tử tạo báo cáo không thể liên kết nhận định với nguồn gốc vì metadata đã bị mất trong các bước tóm tắt. Cách nào hiệu quả nhất để bảo đảm gắn nguồn chính xác trong báo cáo cuối?
   options:
-  - Bỏ qua tóm tắt và gửi kết xuất thô đầy đủ từ việc tìm kiếm web và phân tích tài liệu trực tiếp tới máy phát điện báo cáo.
-  - Hướng dẫn tác nhân tổng hợp tới các tham khảo mã nguồn nhúng nội dung trong văn bản tóm tắt của nó bằng định dạng xác định nhất định.
-  - Có mỗi đặc vụ đầu ra dữ liệu phân chia nội dung từ siêu dữ liệu mã nguồn (URL, tên tài liệu, số trang).
-  - Cho máy phát điện báo cáo truy vấn đặc vụ tìm kiếm web để tái phân tích nguồn cho yêu cầu trong báo cáo cuối cùng.
+  - Bỏ qua bước tóm tắt và gửi toàn bộ đầu ra thô từ tác tử tìm kiếm web và phân tích tài liệu trực tiếp cho tác tử tạo báo cáo.
+  - Yêu cầu tác tử tổng hợp nhúng tham chiếu nguồn nội dòng vào phần tóm tắt theo một định dạng trích dẫn nhất quán.
+  - Yêu cầu mỗi tác tử xuất dữ liệu có cấu trúc, tách phần tóm tắt nội dung khỏi metadata nguồn (URL, tên tài liệu, số trang).
+  - Yêu cầu tác tử tạo báo cáo truy vấn tác tử tìm kiếm web để tìm lại nguồn cho từng nhận định trong báo cáo cuối.
   correct:
   - C
   explanation: ''
 - id: jaysevak-040
-  stem: Khám phá đa đại diện - Quản lý Nhà nước sau khi ống dẫn sụp đổ Các đường ống nghiên cứu đa đặc vụ của anh bị hỏng sau khi xử lý 12 tài liệu. Nhân viên tìm kiếm web đã xác định được nguồn tin liên quan, bộ phân tích tài liệu đã hoàn thành một phần trích xuất, và bộ tổng hợp đã bắt đầu nhận diện mẫu. Anh cần phải tiếp tục xử lý mà không cần phải lặp lại công việc hay mất đi lòng trung thành với những phát hiện trước đó. Phương pháp quản lý bang nào là tốt nhất để cân bằng thông tin trung thành với hiệu quả ngữ cảnh khi phục hồi trạng thái tác nhân?
+  stem: >-
+    Nghiên cứu đa tác tử — quản lý trạng thái sau sự cố pipeline. Pipeline nghiên cứu đa tác tử bị lỗi sau khi xử lý 12 trong số 28 tài liệu. Tác tử tìm kiếm web đã tìm được nguồn liên quan, tác tử phân tích tài liệu mới trích xuất được một phần, còn tác tử tổng hợp đã bắt đầu nhận diện mẫu. Bạn cần tiếp tục xử lý mà không lặp lại công việc hoặc làm mất độ trung thực của các phát hiện trước. Cách quản lý trạng thái nào cân bằng tốt nhất giữa độ trung thực thông tin và hiệu quả ngữ cảnh khi khôi phục trạng thái tác tử?
   options:
-  - Cho mỗi đặc vụ duy trì hồ sơ trạng thái kiên trì của riêng mình và tải lại một cách độc lập vào đầu mỗi phiên họp.
-  - Hãy tiếp tục ghi lại cuộc trò chuyện của người điều phối gồm tất cả các đại biểu và những người hưởng ứng công việc, cung cấp thông tin này cho các đặc vụ khi tiếp tục công việc.
-  - Chỉ mục mọi kết xuất của tác vụ trong một cửa hàng véc- tơ chia sẻ. Khi lặp lại, mỗi đặc vụ yêu cầu cửa hàng tìm kiếm ngữ nghĩa để lấy lại những kết quả có liên quan trước khi tìm thấy.
-  - Có mỗi đặc vụ kiên trì một cấu trúc xuất khẩu đến một địa điểm đã biết. Nói lại, người điều phối nạp bản kê khai và tiêm tình trạng liên quan vào các dấu hiệu đặc vụ.
+  - Yêu cầu mỗi tác tử duy trì tệp trạng thái bền vững riêng và tự nạp lại tệp đó khi bắt đầu mỗi phiên.
+  - Lưu log hội thoại của điều phối viên, gồm mọi lần giao việc và phản hồi, rồi cung cấp log đó cho các tác tử khi tiếp tục.
+  - Lập chỉ mục mọi đầu ra của tác tử trong kho vector dùng chung. Khi tiếp tục, từng tác tử truy vấn kho bằng tìm kiếm ngữ nghĩa để lấy lại phát hiện trước liên quan.
+  - Yêu cầu mỗi tác tử lưu bản xuất có cấu trúc tại vị trí đã biết. Khi tiếp tục, điều phối viên nạp manifest và đưa trạng thái liên quan vào prompt của tác tử.
   correct:
   - D
   explanation: ''
 - id: jaysevak-041
-  stem: Nghiên cứu đa khoa - những bài phê bình không chắc chắn cho thấy sự không chắc chắn trong các báo cáo cuối cùng. Đôi khi những phát hiện mâu thuẫn nhau được tổng hợp lại thành một tuyên bố tự tin (làm mất sắc thái), trong khi những lần khác báo cáo vượt quá các tiêu chuẩn quá mức (không có ích). Khi tác nhân tìm kiếm trên web trả lời “các nhà phân tích tư pháp ước lượng kích thước thị trường 50B (người theo đạo đức học khác nhau) và tác nhân phân tích tài liệu trả lời“ được xem xét kỹ hơn thì ước tính 35B, 95% CI), người điều phối viên có thể chọn một cách tùy theo yếu tố, hoặc chọn một tuyên bố mơ hồ như “ siêu thị có thể là 35B - 50 đô la. Cách tốt nhất để đối phó là gì?
+  stem: >-
+    Nghiên cứu đa tác tử — xử lý sự không chắc chắn nhất quán. Đánh giá production cho thấy báo cáo cuối xử lý mức độ không chắc chắn thiếu nhất quán. Đôi khi các phát hiện mâu thuẫn bị gộp thành một khẳng định chắc chắn, làm mất sắc thái; lúc khác báo cáo lại dè dặt quá mức, với quá nhiều điều kiện nên không hữu ích. Tác tử tìm kiếm web có thể báo “các nhà phân tích ngành ước tính quy mô thị trường 50 tỷ USD (phương pháp thay đổi)”, còn tác tử phân tích tài liệu báo “nghiên cứu bình duyệt ước tính 35 tỷ USD (±7 tỷ USD, khoảng tin cậy 95%)”. Điều phối viên hoặc tùy tiện chọn một con số, hoặc viết câu mơ hồ như “thị trường có thể từ 35 đến 50 tỷ USD tùy yếu tố”. Cách tiếp cận có hệ thống nào xử lý vấn đề tốt nhất?
   options:
-  - Cấu hình các đặc vụ phụ để chỉ báo cáo tìm thấy đáp ứng một ngưỡng tự tin cao, lọc thông tin không rõ ràng trước khi nó đến người điều khiển.
-  - Chỉ thị cho tác nhân tổng hợp để cấu trúc báo cáo với các phần rõ ràng phân biệt rõ ràng các phát hiện được thiết lập tốt từ những phát hiện đã được tranh cãi, bảo tồn các nhân vật gốc và ngữ cảnh phương pháp.
-  - Thêm một mật vụ tham khảo chéo tìm kiếm thông qua các nguồn, chỉ qua xác nhận tổng hợp được chứng thực bởi ít nhất hai nguồn độc lập.
-  - Tăng một lớp tự tin cân chỉnh mà bình thường hóa biểu thức không chắc chắn dưới đặc vụ để tiêu chuẩn hóa điểm xác suất (0-1) sau đó cân nặng tìm kiếm bởi sự tự tin được điều chỉnh của họ.
+  - Cấu hình subagent chỉ báo cáo phát hiện vượt ngưỡng tin cậy cao, lọc thông tin không chắc chắn trước khi chuyển cho điều phối viên.
+  - Yêu cầu tác tử tổng hợp chia báo cáo thành các mục rõ ràng, phân biệt phát hiện đã được xác lập với phát hiện còn tranh luận, đồng thời giữ nguyên cách diễn đạt của nguồn và bối cảnh phương pháp.
+  - Thêm subagent xác minh để đối chiếu phát hiện giữa các nguồn và chỉ chuyển cho tác tử tổng hợp các nhận định được ít nhất hai nguồn độc lập xác nhận.
+  - Thêm lớp hiệu chỉnh độ tin cậy để chuẩn hóa cách biểu đạt sự không chắc chắn của subagent thành điểm xác suất (0.0–1.0), sau đó lấy trung bình có trọng số theo điểm đã hiệu chỉnh.
   correct:
   - B
   explanation: ''
 - id: jaysevak-042
-  stem: Nghiên cứu đa đại diện - Cung cấp văn bản cho Subgent tổng hợp Sau khi tìm kiếm và phân tích tài liệu trên web trợ giúp cho việc hoàn thành nhiệm vụ của họ, điều phối viên cần phải tạo ra các phụ tùng tổng hợp để tổng hợp các phát hiện. Phương pháp chính xác để cung cấp thông tin tổng hợp là gì?
+  stem: >-
+    Nghiên cứu đa tác tử — cung cấp ngữ cảnh cho subagent tổng hợp. Sau khi các subagent tìm kiếm web và phân tích tài liệu hoàn thành nhiệm vụ, điều phối viên cần khởi chạy subagent tổng hợp để tổng hợp các phát hiện. Cách đúng để cung cấp thông tin cần thiết cho subagent tổng hợp là gì?
   options:
-  - Bao gồm những khám phá đầy đủ từ cả hai đặc vụ trực tiếp trong dấu nhắc tổng hợp
-  - Spawn subgent chỉ với mô tả tác vụ ngắn, phụ thuộc vào tự động thừa kế ngữ cảnh từ điều phối viên
-  - Gửi các bộ nhận diện tham khảo và cấu hình các đặc vụ phụ có quyền đọc đến một cửa hàng trí nhớ chia sẻ nơi các đặc vụ khác gửi kết quả của họ
-  - Cung cấp subgent với định nghĩa công cụ cho phép nó yêu cầu xuất từ các subgent khác thông qua gọi lại
+  - Đưa toàn bộ phát hiện từ cả hai subagent trực tiếp vào prompt của subagent tổng hợp.
+  - Chỉ cung cấp mô tả tác vụ ngắn và dựa vào việc tự động kế thừa ngữ cảnh từ điều phối viên.
+  - Truyền mã tham chiếu và cấp quyền đọc cho subagent vào kho bộ nhớ dùng chung nơi các subagent khác lưu kết quả.
+  - Cung cấp định nghĩa tool cho phép subagent yêu cầu đầu ra từ các subagent khác thông qua callback.
   correct:
   - A
   explanation: ''
 - id: jaysevak-043
-  stem: Nghiên cứu đa ngành - Cách làm báp têm cho tính chất truy vấn Trong việc sản xuất, bạn quan sát những câu hỏi kiểm tra sự thật đơn giản này ( TECH0 ), “Năm nào Hiệp định khí hậu Paris được ký kết? Nghiên cứu phức tạp được lợi ích từ các đường ống đầy đủ. Phân phối truy vấn của bạn rất đa dạng và phát triển khi người dùng khám phá các ứng dụng mới. Cách nào hữu hiệu nhất để tối ưu hóa sự phức tạp khác nhau?
+  stem: >-
+    Nghiên cứu đa tác tử — tối ưu hóa theo độ phức tạp của truy vấn. Trong production, các câu hỏi kiểm chứng sự kiện đơn giản như “Hiệp định Khí hậu Paris được ký năm nào?” lần lượt đi qua cả bốn subagent, mất hơn 40 giây và tiêu tốn nhiều token cho mỗi truy vấn. Nghiên cứu so sánh phức tạp cần pipeline đầy đủ. Truy vấn của bạn đa dạng và thay đổi khi người dùng khám phá ứng dụng mới. Cách nào hiệu quả nhất để tối ưu cho các mức độ phức tạp khác nhau?
   options:
-  - Bảo điều phối viên phân tích từng yêu cầu và quyết định xem ai là đặc vụ phụ dựa trên đánh giá các yêu cầu truy vấn.
-  - Cấu trúc phân loại dựa trên mẫu được phân loại theo cấu trúc (so sánh với phân tích) và bản đồ mỗi phân loại đến một tổ hợp phụ đã xác định sẵn.
-  - Tạo ra một con đường nhanh cho các câu hỏi thực tế mà vượt qua hoàn toàn các đặc vụ, định tuyến tất cả các thông tin khác thông qua các đường ống đầy đủ để đảm bảo sự nghiên cứu cặn kẽ.
-  - Huấn luyện một classifier phức tạp truy vấn về dữ liệu lịch sử để dự đoán các tổ hợp nhỏ tối ưu, huấn luyện lại định kỳ khi mô hình truy vấn tiến hóa.
+  - Để điều phối viên phân tích từng truy vấn và tự quyết định cần gọi những subagent nào dựa trên yêu cầu của truy vấn.
+  - Dùng định tuyến theo mẫu để phân loại truy vấn (một sự kiện, so sánh hay phân tích) và ánh xạ mỗi loại sang tổ hợp subagent định sẵn.
+  - Tạo đường xử lý nhanh cho câu hỏi sự kiện để bỏ qua hoàn toàn subagent; đưa mọi câu hỏi khác qua pipeline đầy đủ nhằm bảo đảm nghiên cứu kỹ lưỡng.
+  - Huấn luyện bộ phân loại độ phức tạp truy vấn trên dữ liệu lịch sử đã gán nhãn để dự đoán tổ hợp subagent tối ưu, rồi huấn luyện lại định kỳ khi mẫu truy vấn thay đổi.
   correct:
   - A
   explanation: ''
 - id: jaysevak-044
-  stem: Nghiên cứu đa ngành - Chiến thuật truyền tải văn bảnStencils Sau khi công cụ tìm kiếm web tìm thấy 25 nguồn tài liệu (120K, tác nhân phân tích tài liệu trích ra những cái nhìn sâu sắc chủ yếu (15K) và tác nhân tổng hợp tạo ra một bản nháp tường thuật mạch lạc (3Ksigns), người điều phối phải chuyển ngữ cảnh cho người đại diện báo cáo cho kết quả cuối cùng bằng các mã nguồn đúng. Chiến lược vượt qua ngữ cảnh nào mang lại sự cân bằng tốt nhất về sự trọn vẹn và hiệu quả?
+  stem: >-
+    Nghiên cứu đa tác tử — chiến lược truyền ngữ cảnh. Sau khi tác tử tìm kiếm web tìm được 25 nguồn (120K token nội dung thô), tác tử phân tích tài liệu trích xuất các ý chính (15K token), còn tác tử tổng hợp soạn bản nháp mạch lạc (3K token), điều phối viên cần chuyển ngữ cảnh cho tác tử tạo báo cáo để tạo đầu ra cuối cùng có trích dẫn nguồn chính xác. Chiến lược truyền ngữ cảnh nào cân bằng tốt nhất giữa độ đầy đủ và hiệu quả?
   options:
-  - Thông báo tóm tắt về tất cả các giai đoạn trước đó để bảo tồn các phát hiện chính và tính chất của chúng chỉ bằng tên.
-  - Chỉ qua được bản phác thảo tổng hợp và có một kết hợp  TECH0  xử lý đường ống tương ứng với các nguồn và chèn các trích dẫn sau khi báo cáo được tạo ra.
-  - Chuyển toàn bộ bối cảnh tích lũy từ các đặc vụ trước.
-  - Chuyển bản phác thảo tổng hợp cùng với một chỉ mục mã nguồn có cấu trúc mà bản đồ chìa khóa xác nhận địa chỉ Mạng gốc và đoạn trích thích hợp.
+  - Truyền bản tóm tắt cô đọng của mọi giai đoạn trước, giữ lại phát hiện chính và chỉ gắn chúng với tên nguồn.
+  - Chỉ truyền bản nháp tổng hợp rồi dùng pipeline hậu xử lý riêng để đối chiếu các claim với nguồn và chèn trích dẫn sau khi tạo báo cáo.
+  - Truyền toàn bộ ngữ cảnh tích lũy từ tất cả các tác tử trước đó.
+  - Truyền bản nháp tổng hợp cùng chỉ mục nguồn có cấu trúc, ánh xạ các claim chính tới URL nguồn và đoạn trích liên quan.
   correct:
   - D
   explanation: ''
 - id: jaysevak-045
-  stem: 'Khám phá đa đại diện - Giải thích dữ liệu tạm thời Khi nghiên cứu “nhận dạng năng lượng mới, công cụ tìm kiếm trên web trả lại số liệu thống kê gần đây (2024: 35%) trong khi tác nhân phân tích tài liệu chiết xuất dữ liệu từ báo cáo nội bộ (2021: 18%). Các tác nhân tổng hợp không chính xác đánh dấu những nguồn này là mâu thuẫn thay vì nhận ra dữ liệu cho thấy sự tăng trưởng theo thời gian. Sự thay đổi nào tốt nhất cho phép tác nhân tổng hợp giải thích chính xác sự khác biệt về thời gian?'
+  stem: >-
+    Nghiên cứu đa tác tử — diễn giải dữ liệu theo thời gian. Khi nghiên cứu về “mức độ áp dụng năng lượng tái tạo”, tác tử tìm kiếm web trả về số liệu gần đây (năm 2024: mức áp dụng 35%), còn tác tử phân tích tài liệu trích số liệu từ báo cáo nội bộ (năm 2021: 18%). Tác tử tổng hợp đánh dấu nhầm đây là các nguồn mâu thuẫn thay vì nhận ra số liệu cho thấy mức tăng theo thời gian. Thay đổi nào giúp tác tử tổng hợp diễn giải đúng các khác biệt theo thời gian?
   options:
-  - Cấu hình công cụ tìm kiếm web chỉ trả lại kết quả từ 6 tháng qua.
-  - Chỉ thị cho tác nhân tổng hợp luôn coi dữ liệu gần đây nhất là có thẩm quyền và đặt những phát hiện cũ ở một phần phụ lục lịch sử riêng biệt.
-  - Cần có đặc vụ phụ để bao gồm việc xuất bản hoặc thu thập dữ liệu ngày tháng trong kết quả có cấu trúc.
-  - Thêm một tác nhân giải quyết xung đột tự động bỏ đi dữ liệu cũ khi dữ liệu mới hơn tồn tại cùng một cỡ.
+  - Cấu hình tác tử tìm kiếm web chỉ trả về kết quả trong sáu tháng gần nhất.
+  - Hướng dẫn tác tử tổng hợp luôn coi số liệu mới nhất là có thẩm quyền và chuyển phát hiện cũ vào phụ lục lịch sử riêng.
+  - Yêu cầu subagent đưa ngày xuất bản hoặc ngày thu thập dữ liệu vào đầu ra có cấu trúc.
+  - Thêm tác tử giải quyết xung đột để tự động loại bỏ dữ liệu cũ khi có dữ liệu mới hơn cho cùng chỉ số.
   correct:
   - C
   explanation: ''
 - id: jaysevak-046
-  stem: 'Đa gent - Không thực hiện thao tác phụ Đặc vụ điều phối có cấu hình cho 4 đặc vụ chuyên biệt, mỗi đặc vụ có mô tả, dấu nhắc, và hạn chế công cụ. Trong cuộc thử nghiệm, bạn để ý thấy người điều phối lý do chính xác để giao phó những thông điệp như: “Tôi sẽ yêu cầu nhân viên tìm kiếm web tìm kiếm nguồn tài liệu về chủ đề này, nhưng chưa bao giờ xảy ra vụ tử hình dưới quyền. Sau đó, người điều phối tiếp tục làm như phái đoàn đã xảy ra và tiếp tục với những thông tin chưa hoàn chỉnh. Bản ghi cho thấy không có lỗi. Nguyên nhân có thể là gì?'
+  stem: >-
+    Đa tác tử — điều phối viên không thực thi việc ủy quyền. Tác tử điều phối đã được cấu hình AgentDefinitions cho cả bốn subagent chuyên biệt, mỗi subagent có mô tả, prompt và giới hạn công cụ phù hợp. Khi thử nghiệm, điều phối viên suy luận đúng lúc cần ủy quyền và tạo thông điệp như “Tôi sẽ nhờ tác tử tìm kiếm web tìm nguồn về chủ đề này”, nhưng không có subagent nào thực sự chạy. Sau đó, điều phối viên hành xử như thể đã ủy quyền và tiếp tục với thông tin chưa đầy đủ. Log không có lỗi. Nguyên nhân có khả năng nhất là gì?
   options:
-  - Các công cụ được điều phối không cho phép bao gồm “Task vội vàng, vì vậy nó có thể lý luận về phái đại biểu, nó không thể gọi công cụ cần thiết để sinh ra những người hậu cần.
-  - Các đặc vụ đã được cấu hình đúng, nhưng hệ thống của người điều hành không liệt kê rõ các loại vi phạm sẵn có, ngăn không cho người ta gọi mẫu đó.
-  - Sự cô lập trong bối cảnh đặc biệt đồng nghĩa với việc mô tả công việc từ điều phối viên không tự động đến những phụ tùng; bạn cần phải xác định rõ bối cảnh ở ClaudeAgentOptions.
-  - Thiết lập «  TECH0 » của điều phối viên là quá thấp, khiến công cụ tác vụ bị tắt trước khi có thể xác định tham số kiểu con.
+  - Cấu hình allowedTools của điều phối viên không có “Task”, nên dù có thể suy luận về việc ủy quyền, nó không gọi được tool cần thiết để khởi chạy subagent.
+  - AgentDefinitions đã được cấu hình đúng, nhưng system prompt của điều phối viên không liệt kê rõ các loại subagent hiện có nên mô hình không biết có thể gọi chúng.
+  - Việc cô lập ngữ cảnh của subagent khiến mô tả tác vụ từ điều phối viên không tự động được chuyển tiếp; cần cấu hình chuyển tiếp ngữ cảnh tường minh trong ClaudeAgentOptions.
+  - max_tokens của điều phối viên quá thấp, khiến lời gọi Task bị cắt trước khi chỉ định được tham số loại subagent.
   correct:
   - A
   explanation: ''
 - id: jaysevak-047
-  stem: Nhiều đại biểu - Giám sát con chạy hiện thời cho thấy giai đoạn nghiên cứu mất nhiều thời gian hơn dự kiến. Phân tích tiết lộ rằng điều phối viên yêu cầu trợ giúp tìm kiếm web, chờ phản ứng của nó, sau đó yêu cầu phân tích tài liệu phụ thuộc và chờ đợi một lần nữa. Những nhiệm vụ này là độc lập - cũng không yêu cầu đầu ra của người kia. Làm thế nào bạn có thể sửa đổi hệ thống để chạy các subgent đồng thời?
+  stem: >-
+    Đa tác tử — chạy subagent đồng thời. Theo dõi production cho thấy giai đoạn nghiên cứu lâu hơn dự kiến. Phân tích cho thấy điều phối viên gọi subagent tìm kiếm web, chờ phản hồi rồi mới gọi subagent phân tích tài liệu và tiếp tục chờ. Hai tác vụ này độc lập — không tác vụ nào cần đầu ra của tác vụ kia. Nên sửa hệ thống thế nào để chạy các subagent đồng thời?
   options:
-  - Tạo ra một lớp dàn nhạc đặc trưng bên ngoài các tác nhân tạo ra các sợi song song, mỗi cặp điều phối riêng biệt, sau đó tổng hợp kết quả.
-  - Cấu hình trình điều phối để phát ra cả hai cuộc gọi Công cụ Tác Vụ (để tìm kiếm và phân tích tài liệu trên web) trong một thông điệp trả lời riêng lẻ thay vì qua các lần trao đổi khác nhau.
-  - Hãy thêm chỉ thị chi tiết vào hệ thống của người điều hành, nhanh chóng giải thích lợi ích của việc thi hành song song và yêu cầu cả hai bên cùng một lúc.
-  - Chuyển cả hai đặc vụ để sử dụng một mô hình Haiku-tier thay vì Sonnet để giảm thời gian hành hình cá nhân.
+  - Tạo lớp điều phối bất đồng bộ bên ngoài tác tử để khởi chạy các luồng song song, mỗi luồng chạy một cặp điều phối viên–subagent riêng, rồi tổng hợp kết quả.
+  - Cấu trúc điều phối viên để phát ra cả hai lời gọi Task (tìm kiếm web và phân tích tài liệu) trong cùng một thông điệp phản hồi thay vì ở các lượt hội thoại riêng.
+  - Thêm chỉ dẫn chi tiết vào system prompt của điều phối viên, giải thích lợi ích hiệu năng của chạy song song và yêu cầu gọi cả hai subagent cùng lúc.
+  - Chuyển cả hai subagent sang mô hình dòng Haiku thay vì Sonnet để giảm thời gian thực thi riêng lẻ.
   correct:
   - B
   explanation: ''
 - id: jaysevak-048
-  stem: 'Comment Bản đánh giá mã tự động của anh đang thiếu lỗi chính xác trong yêu cầu kéo. Điều tra cho thấy việc ôn lại một cách nhanh chóng bao gồm lời chỉ dẫn: “Chỉ có những vấn đề quan trọng mà chắc chắn gây ra thất bại trong việc sản xuất. Bỏ qua những mối quan tâm nhỏ nhặt và bất cứ điều gì bạn không chắc chắn. Các nhà phát triển xác nhận rằng một số lỗi sót là lỗi logic thật sự mà mô hình đã điều tra nhưng đã không báo cáo. Nhóm đòi hỏi đầu ra duyệt vẫn được cấu trúc (hay tìm có gắn thẻ siêu dữ liệu) và có thể hoạt động. Thay đổi nhanh chóng cả hai loại bỏ nguyên nhân của các phát hiện bị đàn áp và bảo tồn cấu trúc, đánh dấu đầu ra cho lọc xuôi dòng?'
+  stem: >-
+    Rà soát mã tự động — bỏ sót lỗi thực sự. Công cụ rà soát mã tự động của bạn bỏ sót lỗi thực sự trong pull request. Điều tra cho thấy prompt yêu cầu: “Chỉ nêu vấn đề nghiêm trọng chắc chắn gây lỗi production. Bỏ qua vấn đề nhỏ và mọi điều bạn không chắc chắn.” Nhà phát triển xác nhận một số lỗi bị bỏ sót là lỗi logic có thật mà mô hình đã xem xét nhưng quyết định không báo cáo. Nhóm cần đầu ra rà soát có cấu trúc (mỗi phát hiện kèm metadata) và có thể hành động. Thay đổi prompt nào vừa loại bỏ nguyên nhân khiến phát hiện bị kìm lại, vừa giữ đầu ra có cấu trúc để lọc ở bước downstream?
   options:
-  - Cho phép tư duy mở rộng và hướng dẫn mô hình lý luận từng bước một về mỗi thay đổi mã trước khi đưa ra bài phê bình.
-  - Loại bỏ tất cả các hướng dẫn liên quan nghiêm trọng từ dấu nhắc và để mô hình sử dụng quyết định mặc định của nó về những gì cần báo cáo.
-  - Chỉ thị cho mô hình báo cáo tất cả các phát hiện với mức độ tự tin và mức độ nghiêm trọng, hoãn lại việc lọc tới một bước xuôi dòng.
-  - Thêm một đánh giá thứ hai mà đọc lại đoạn văn bằng cùng dấu nhắc, tìm kiếm bất cứ điều gì vượt qua đầu tiên có thể đã bỏ lỡ.
+  - Bật extended thinking và yêu cầu mô hình suy luận từng bước về mỗi thay đổi mã trước khi đưa ra đánh giá.
+  - Xóa mọi chỉ dẫn về mức độ nghiêm trọng khỏi prompt và để mô hình tự quyết định nội dung cần báo cáo.
+  - Yêu cầu mô hình báo cáo mọi phát hiện kèm mức độ tin cậy và nhãn mức độ nghiêm trọng, rồi chuyển việc lọc sang bước downstream.
+  - Thêm lượt rà soát thứ hai để đọc lại diff bằng cùng prompt và tìm vấn đề lượt đầu có thể đã bỏ sót.
   correct:
   - C
   explanation: ''
 - id: jaysevak-049
-  stem: 'Bộ mã tự động ôn lại - tạo ra những tích cực giả Sau khi triển khai đánh giá mã tự động, các nhà phát triển báo cáo rằng khoảng 35% các phát hiện đã đánh dấu là dương tính sai đi vào các khuôn mẫu nhất định: các gợi ý kiểu mẫu mâu thuẫn với các hội nghị nhóm, cảnh báo an ninh cho các mẫu an toàn trong bối cảnh triển khai của bạn, và các đề nghị hiệu quả sẽ làm giảm hiệu suất sử dụng cụ thể của bạn. Bạn muốn giảm bớt những tích cực sai lầm trong khi duy trì khả năng bắt được những vấn đề thật sự. Cách nào tốt nhất giúp mô hình tổng quát hóa sự phán đoán của nó thành những mẫu mã mới mà nó chưa từng thấy?'
+  stem: >-
+    Rà soát mã tự động — giảm cảnh báo sai. Sau khi triển khai công cụ rà soát mã tự động, nhà phát triển báo cáo khoảng 35% phát hiện bị gắn cờ là dương tính giả và lặp lại theo một số kiểu: gợi ý về phong cách mâu thuẫn với quy ước nhóm, cảnh báo bảo mật về mẫu an toàn trong môi trường triển khai của bạn, và đề xuất hiệu năng làm giảm hiệu quả trong trường hợp sử dụng cụ thể. Bạn muốn giảm dương tính giả mà vẫn phát hiện được vấn đề thật. Cách nào giúp mô hình khái quát phán đoán tốt nhất với các mẫu mã mới chưa từng gặp?
   options:
-  - Thêm chỉ thị vào hệ thống của bạn thúc đẩy bạn “giữ gìn sự trật tự,“ chỉ có cờ là vấn đề rõ rệt, “xem xét một số kiểu mẫu có thể có chủ đích.
-  - Bao gồm vài ví dụ chụp ảnh trong dấu chấm than của bạn hiển thị các đoạn mã được chú giải mà phân biệt các mẫu được chấp nhận và các vấn đề chính xác trong mỗi loại.
-  - Thao tác  TECH0  xử lý sử dụng từ khóa tương ứng với việc lọc tìm ra những từ như “sự hòa hợp, từ ngữ, từ ngữ, hay“ từ chối.
-  - Tạo một đặc tả ghi đầy đủ về mọi mẫu không nên đánh dấu, rồi bao gồm tài liệu đầy đủ này trong nhắc hệ thống.
+  - Thêm chỉ dẫn vào system prompt như “thận trọng”, “chỉ nêu vấn đề chắc chắn” và “cân nhắc khả năng một số mẫu là có chủ đích”.
+  - Thêm ví dụ few-shot vào prompt với các đoạn mã có chú thích, phân biệt mẫu được chấp nhận với vấn đề thực sự trong từng nhóm.
+  - Dùng xử lý hậu kỳ dựa trên từ khóa để lọc phát hiện có các từ như “quy ước”, “phụ thuộc ngữ cảnh” hoặc “đánh đổi”.
+  - Viết tài liệu đặc tả toàn diện liệt kê mọi mẫu không nên gắn cờ, rồi đưa toàn bộ tài liệu vào system prompt.
   correct:
   - B
   explanation: ''
 - id: jaysevak-050
-  stem: Bộ mã tự động ôn lại - Giải quyết các sai sót Xem xét tự động của bạn tạo ra nhiều phát hiện trên mỗi PR, nhưng phản hồi của người phát triển cho thấy khoảng một nửa được xem là “không đáng nói. Phân tích cho thấy những khám phá bị bác bỏ thường là chính xác về mặt kỹ thuật nhưng bao gồm những sở thích hoặc kiểu mẫu nhỏ được chấp nhận trong cơ sở mật mã của bạn. Trước khi thêm vào sự phức tạp về cơ sở hạ tầng, sự thay đổi nhanh chóng nào sẽ làm giảm hiệu quả nhất sự sa thải trong khi tiếp tục phát hiện những vấn đề thật sự?
+  stem: >-
+    Rà soát mã tự động — giảm phát hiện bị bác bỏ. Công cụ rà soát tự động của bạn tạo nhiều phát hiện trong mỗi PR, nhưng phản hồi của nhà phát triển cho thấy khoảng một nửa bị bác bỏ là “không đáng xử lý”. Phân tích cho thấy các phát hiện bị bác bỏ thường đúng về kỹ thuật nhưng chỉ liên quan đến sở thích nhỏ về phong cách hoặc các mẫu được chấp nhận trong codebase. Trước khi thêm cơ sở hạ tầng phức tạp, thay đổi thiết kế prompt nào giảm phát hiện bị bác bỏ hiệu quả nhất mà vẫn phát hiện vấn đề thực sự?
   options:
-  - Thực hiện một mô hình phân loại thứ hai mà lọc  TECH0 phát hiện dựa trên sự chấp nhận của nhà phát triển dự đoán
-  - Thêm hướng dẫn yêu cầu  TECH0  để đánh giá sự tự tin của mỗi tìm kiếm (1-10) và chỉ bao gồm tìm kiếm xếp hạng 8 hoặc cao hơn
-  - Phụ thêm chỉ thị “chỉ báo cáo những gì bạn tìm được là những vấn đề thật sự
-  - Thêm tiêu chuẩn rõ ràng để định nghĩa vấn đề nào cần báo cáo (bugs, an ninh) so với bỏ qua (kiểu quản trị, mẫu cục bộ)
+  - Triển khai mô hình phân loại thứ hai để lọc phát hiện của Claude dựa trên khả năng nhà phát triển chấp nhận.
+  - Yêu cầu Claude chấm độ tin cậy của mỗi phát hiện từ 1–10 và chỉ đưa vào các phát hiện đạt 8 trở lên.
+  - Thêm chỉ dẫn “chỉ báo cáo những phát hiện mà bạn tin chắc là vấn đề thực sự”.
+  - Đưa ra tiêu chí rõ ràng về vấn đề cần báo cáo (lỗi, bảo mật) và vấn đề cần bỏ qua (phong cách nhỏ, quy ước cục bộ).
   correct:
   - D
   explanation: ''
 - id: jaysevak-051
-  stem: 'Tập tin  TECH0  Code Review - Đọc tập tin xung quanh Đường ống của bạn chạy:  TECH1  -p\ -- System-prompt "$PT" \ <  TECH2  \ Các bản đánh giá hoàn tất và trở lại phản hồi, nhưng  TECH3  chỉ bình luận về văn bản di chuyển ống - nó không bao giờ đọc các tập tin xung quanh trong kho kiểm tra để hiểu bối cảnh rộng hơn, ngay cả khi các biến thể thay đổi một chức năng được gọi bởi nhiều mô-đun khác. Sự thay đổi nào trong lời thỉnh cầu sẽ gây ra  TECH4  đọc tập tin liên quan trong kho trong khi vẫn còn áp dụng hướng dẫn phê duyệt riêng của bạn?'
+  stem: >-
+    Claude Code — đọc các tệp xung quanh. Pipeline chạy `claude -p --system-prompt "$PROMPT" < diff.txt`. Lượt rà soát hoàn tất và trả phản hồi, nhưng Claude chỉ nhận xét phần diff được truyền vào — không đọc các tệp liên quan trong repository để hiểu ngữ cảnh rộng hơn, kể cả khi thay đổi ảnh hưởng đến hàm được nhiều mô-đun khác gọi. Cần thay đổi cách gọi thế nào để Claude đọc các tệp liên quan trong repository mà vẫn áp dụng chỉ dẫn rà soát tùy chỉnh?
   options:
-  - Dừng ống dẫn thông qua stdin và thay vào đó nhúng nội dung phân cách bên trong chuỗi dấu nhắc, vì vậy  TECH0  Mật mã coi đó như một cuộc họp đặc vụ thay vì một cuộc xử lý dòng suối.
-  - Giữ -- hệ thống prompt và thêm -- cho phép các công cụ "đã đọc,Gball,Grep" để các chế độ không tương tác -p cho phép hệ thống tập tin mà nó tắt.
-  - Thay thế -- hệ thống-propt bằng --append-propt hệ thống do đó, hướng dẫn duyệt của bạn được thêm vào  TECH0  Các dấu nhắc mặc định của code thay vì viết quá nhiều hướng dẫn xây dựng để sử dụng các công cụ định vị tập tin.
-  - Gỡ bỏ -- hệ thống-prompt hoàn toàn và đặt các hướng dẫn ôn lại vào một tập tin  TECH0   tại repo root, vì -- hệ thống-propt không tương thích với công cụ sử dụng dưới -p.
+  - Ngừng truyền diff qua stdin và nhúng nội dung diff vào prompt để Claude Code xử lý yêu cầu như phiên tác tử thay vì luồng dữ liệu.
+  - Giữ --system-prompt và thêm --allowedTools "Read,Glob,Grep" để chế độ không tương tác -p cho phép các công cụ hệ thống tệp vốn bị tắt.
+  - Thay --system-prompt bằng --append-system-prompt để thêm chỉ dẫn rà soát vào prompt mặc định của Claude Code, thay vì ghi đè hướng dẫn tích hợp về đọc tệp và điều hướng mã.
+  - Bỏ --system-prompt và đặt chỉ dẫn rà soát trong CLAUDE.md ở thư mục gốc repo vì --system-prompt không tương thích với việc dùng tool trong -p.
   correct:
   - C
   explanation: ''
 - id: jaysevak-052
-  stem: ECH0  Cos Optimization - Thông điệp Bates TECH1   Đường ống của bạn bao gồm một ghi chú giải phóng rằng bước phân loại và tóm tắt khoảng 200 cam kết vào cuối mỗi tuần. Mỗi cam kết đang được gửi như là một thông điệp riêng biệt <TECH2    cú điện thoại bằng cách sử dụng một mô hình Sonnet-tier TECH3  . Những lời ghi chú này không cần thiết cho đến sáng hôm sau (những người có kinh nguyệt có khoảng 12 tiếng được chấp nhận). Đội của bạn cần phải giảm chi phí cho bước này trong khi giữ cùng một mô hình và dấu nhắc (không thay đổi chất lượng khớp hay chất lượng xuất). Cách tiếp cận nào thỏa mãn tất cả những hạn chế này?
+  stem: >-
+    Tối ưu chi phí API — Message Batches API. Pipeline của bạn tạo ghi chú phát hành vào cuối mỗi chu kỳ hàng tuần bằng cách phân loại và tóm tắt khoảng 200 commit. Mỗi commit hiện được gửi bằng một Messages API call riêng với Claude dòng Sonnet. Ghi chú không cần dùng cho đến sáng hôm sau, nên độ trễ khoảng 12 giờ là chấp nhận được. Nhóm cần giảm chi phí API trên mỗi token cho bước này nhưng giữ nguyên mô hình và prompt (không đổi dòng mô hình hay chất lượng đầu ra). Cách nào đáp ứng tất cả điều kiện?
   options:
-  - Phân loại tất cả 200 tin nhắn vào một thông điệp riêng lẻ yêu cầu  TECH0   và mô hình trả lại tất cả các tóm tắt trong một phản ứng, vì ít yêu cầu luôn luôn giảm toàn bộ chi phí bảo đảm.
-  - Gửi 200 yêu cầu cho các tin nhắn Bates  TECH0  với độc     BAR và lấy kết quả một khi mẻ kết thúc, áp dụng giảm giá 50% cho tất cả các thẻ nhập và hiệu xuất.
-  - Chuyển cuộc gọi tóm tắt từ mô hình Sonnet-tier sang mô hình Haiku-tier để tận dụng tỷ lệ thuận lợi hơn của Haiku.
-  - Phát hành 200 thông điệp  TECH0   yêu cầu song song sử dụng các kết nối đồng thời, vì sự nhất trí làm giảm giá hàng đầu được sạc bởi  TECH1  .
+  - Ghép cả 200 nội dung commit vào một Messages API request duy nhất và yêu cầu mô hình trả mọi bản tóm tắt trong cùng một phản hồi, vì ít request luôn làm giảm tổng chi phí token.
+  - Gửi 200 request qua Message Batches API với custom_id riêng biệt cho mỗi request và lấy kết quả khi batch hoàn tất; API này giảm 50% chi phí cho cả token đầu vào và đầu ra.
+  - Chuyển lời gọi tóm tắt từ mô hình dòng Sonnet sang dòng Haiku để tận dụng mức giá mỗi token thấp hơn của Haiku.
+  - Gửi song song 200 Messages API request bằng kết nối đồng thời vì xử lý đồng thời làm giảm giá mỗi token API tính phí.
   correct:
   - B
   explanation: ''
 - id: jaysevak-053
-  stem: Công cụ ôn lại mã - Phân tích tích ngữ pháp Bạn xây dựng một công cụ kiểm tra mã  TECH0 để phân tích yêu cầu kéo và kết quả kết quả tìm thấy. Mỗi lần tìm thấy là một đối tượng  TECH1 với  TECH2                                                                      BAR                      ECH                                                                                                                                               Các nhà phát triển có thể nhấp vào “không hiểu rõ về bất kỳ phát hiện nào mà họ cho là không hữu ích - hiện tại 35% của việc tìm kiếm  TECH6  đã loại bỏ. Bạn muốn phân tích những sự sa thải này để hiểu hệ thống của bạn đang trở nên sai lầm và cải thiện những lời nhắc nhở phù hợp. Điều gì đã thay đổi cấu trúc xuất của bạn tốt nhất sẽ hỗ trợ phân tích này?
+  stem: >-
+    Công cụ rà soát mã — phân tích các phát hiện bị bác bỏ. Bạn xây dựng công cụ rà soát mã dùng LLM để phân tích pull request và xuất các phát hiện có cấu trúc. Mỗi phát hiện là đối tượng JSON gồm file_path, line_number, issue_category (ví dụ “security”, “style”) và description. Nhà phát triển có thể bấm “dismiss” với phát hiện họ cho là không hữu ích; hiện có 35% phát hiện bị bác bỏ. Bạn muốn phân tích các trường hợp này để hiểu hệ thống sai ở đâu và cải thiện prompt. Thay đổi nào trong cấu trúc đầu ra hỗ trợ việc phân tích tốt nhất?
   options:
-  - Mở rộng lĩnh vực mô tả để có những lời giải thích chi tiết hơn về lý do tại sao mỗi vấn đề được giải quyết và cách sửa đổi.
-  - Thêm  TECH0  trường thu âm mã được xây dựng (  TECH1  , “số vòng lặp có chữ) gây ra mỗi phát hiện.
-  - Loại bỏ các  TECH0 lĩnh vực và theo dõi giải quyết tỷ lệ tại cấp tìm kiếm cá nhân chỉ.
-  - Thêm một trường  TECH0 (0. 0-1) và bộ lọc tìm kiếm dưới một ngưỡng được chỉnh sửa chống lại tốc độ bỏ qua lịch sử.
+  - Mở rộng trường description để giải thích chi tiết hơn vì sao vấn đề quan trọng và cách khắc phục.
+  - Thêm trường detected_pattern để ghi lại cấu trúc mã (ví dụ “biến vòng lặp chỉ có một ký tự”) đã kích hoạt phát hiện.
+  - Xóa trường issue_category và chỉ theo dõi tỷ lệ dismiss ở cấp từng phát hiện.
+  - Thêm trường model_confidence (0.0–1.0) và lọc phát hiện dưới ngưỡng được hiệu chỉnh theo tỷ lệ dismiss trong quá khứ.
   correct:
   - B
   explanation: ''
 - id: jaysevak-054
-  stem: 'Code Review - Tạo tiếng ồn từ mã đã tạo ra Đường ống kiểm tra tự động tạo ra trung bình 16 phát hiện trên mỗi PR. Phản hồi nhà phát triển tiết lộ ba loại nhiễu không mong muốn: (1) vấn đề kiểu và định dạng đã được thực hiện bởi litter trong CI, (2) việc tìm kiếm trên mã mẫu tự động dưới dạng sc TECH  0 và (3) tạo ra các mô hình trợ giúp có chủ tâm dự án nhưng  TECH1    được đánh dấu bởi chúng giống như các chương trình chống người lớn. Chỉ có 4 phát hiện trên 1 PR là lỗi logic thực sự. Cách nào hữu hiệu nhất để giảm bớt tiếng ồn này trong khi bảo vệ việc phát hiện những vấn đề thật?'
+  stem: >-
+    Pipeline rà soát mã — giảm nhiễu từ mã được sinh tự động. Pipeline rà soát tự động tạo trung bình 16 phát hiện mỗi PR. Phản hồi của nhà phát triển chỉ ra ba loại nhiễu không mong muốn: (1) vấn đề phong cách và định dạng vốn đã được linter trong CI kiểm tra; (2) phát hiện trên mã template tự sinh trong src/gen/; (3) các mẫu helper render là quy ước có chủ đích của dự án nhưng bị gắn cờ vì trông giống anti-pattern phổ biến. Chỉ khoảng bốn phát hiện mỗi PR là lỗi logic thực sự. Cách nào hiệu quả nhất để giảm nhiễu mà vẫn phát hiện lỗi thật?
   options:
-  - Tạo một  TECH0  ở gốc kho với các quy tắc bỏ qua cho việc kiểm tra và tạo ra tập tin, và một yêu cầu xác thực mà vẽ tìm thấy liên quan phải được trích dẫn một dòng cụ thể hiển thị hành vi sai.
-  - Cấu hình tách  TECH0  Các tập tin hoạt động lưu lượng công việc cho mỗi khu vực mã-một cho tạo ra mã với các phát hiện bị đàn áp, một để dịch mã với các hướng dẫn xem xét tùy chỉnh, và một luồng công việc chung cho mọi thứ khác.
-  - Thêm tham số nhắc đến các cấu hình hành động  TECH0 với hướng dẫn để ngăn chặn lit-duplicate tìm kiếm, bỏ qua các mã mẫu tạo, và áp dụng các yêu cầu bằng chứng chặt chẽ hơn để giải các vấn đề liên quan.
-  - Thêm những lời giải thích chi tiết cho thư mục của dự án chứa mã mẫu tự động.
+  - Tạo REVIEW.md ở thư mục gốc repository, ghi quy tắc bỏ qua các kiểm tra đã được CI thực thi và các tệp tự sinh, đồng thời yêu cầu mọi phát hiện liên quan đến render phải dẫn chứng dòng mã thể hiện hành vi sai.
+  - Cấu hình các tệp workflow GitHub Actions riêng cho từng khu vực mã: một workflow bỏ qua mã tự sinh, một workflow có chỉ dẫn tùy chỉnh cho mã render và một workflow chung cho phần còn lại.
+  - Thêm tham số prompt vào cấu hình GitHub Action, yêu cầu bỏ qua phát hiện trùng với linter, bỏ qua template tự sinh và áp dụng yêu cầu bằng chứng nghiêm ngặt hơn với vấn đề render.
+  - Thêm giải thích chi tiết vào CLAUDE.md của dự án về các mẫu có chủ đích, việc CI xử lý lint và thư mục src/gen/ chứa template tự sinh.
   correct:
   - D
   explanation: ''
 - id: jaysevak-055
-  stem: Code Review - Ổ cắm Chi nhánh Các lời nhắc duyệt mã của bạn bao gồm cả các thay đổi thực hiện lẫn tập tin thử nghiệm tương ứng, nhưng các ghi chú  TECH0  xem xét của   không chỉ ra các đường dẫn mã chưa kiểm tra. Phân tích cho thấy các mô hình cờ chính xác chức năng không có kiểm tra, nhưng không thể xác định khi nào các nhánh điều kiện hoặc các đường dẫn sai trong các chức năng thử nghiệm thiếu bảo vệ. Cách nào là hiệu quả nhất để cải thiện việc phát hiện các lỗ hổng thông tin mà không cần phức tạp hóa đường ống?
+  stem: >-
+    Rà soát mã — khoảng trống bao phủ nhánh. Prompt rà soát mã của bạn bao gồm cả thay đổi triển khai và tệp kiểm thử tương ứng, nhưng nhận xét của LLM không chỉ ra các nhánh mã chưa được kiểm thử. Phân tích cho thấy mô hình nhận diện đúng các hàm hoàn toàn không có kiểm thử nhưng không phát hiện nhánh điều kiện hoặc nhánh xử lý lỗi chưa được bao phủ bên trong những hàm đã có kiểm thử. Cách nào cải thiện hiệu quả việc phát hiện khoảng trống bao phủ nhánh mà không làm pipeline phức tạp quá mức?
   options:
-  - Bao gồm vài ví dụ chụp ảnh cho thấy mã với một chi nhánh được phát hiện cặp với bình luận đánh giá xác định trường hợp bị mất cụ thể
-  - Xây dựng lại các nhắc để liên tục thực hiện và kiểm tra, trình bày mỗi chức năng ngay sau đó bằng các trường hợp thử nghiệm của nó
-  - Thực hiện một đường ống đa cầu nơi mà tách biệt  TECH0    gọi đầu tiên trích xuất tất cả các chi nhánh điều kiện, sau đó tham khảo chéo mỗi so với yêu cầu kiểm tra trong một lần thứ hai
-  - Thêm hướng dẫn rõ ràng hướng dẫn mô hình để liệt kê mỗi chi nhánh và đường dẫn ngoại lệ, sau đó xác nhận mỗi có một lời khẳng định thử nghiệm tương ứng
+  - Thêm ví dụ few-shot về mã có nhánh chưa được kiểm thử, kèm nhận xét rà soát xác định trường hợp kiểm thử cụ thể còn thiếu.
+  - Cấu trúc lại prompt để xen kẽ phần triển khai và kiểm thử, trình bày mỗi hàm ngay trước các test case tương ứng.
+  - Tạo pipeline nhiều lượt: một lời gọi LLM trích xuất mọi nhánh điều kiện, lượt thứ hai đối chiếu từng nhánh với các test assertion.
+  - Thêm chỉ dẫn rõ ràng yêu cầu mô hình liệt kê từng nhánh điều kiện và đường xử lý ngoại lệ, rồi xác minh mỗi nhánh có test assertion tương ứng.
   correct:
   - D
   explanation: ''
 - id: jaysevak-056
-  stem: TECH0  Mã Review - Bản in và Cost trong lần thử nghiệm đầu tiên của ống dẫn phê bình tự động, bạn chú ý rằng đánh giá trên PRs lớn (50+các tập tin thay đổi) thỉnh thoảng mất hơn 20 phút và chi phí 8-12 mỗi lần chạy do các vòng lặp đặc vụ rộng lớn -        TE1  đọc tập tin, chạy công cụ phân tích và lặp lại nhiều lần. Đội của bạn cần mỗi trong các yêu cầu để hủy bỏ một khi nó đạt được một số lượng nhất định số lượng lặp và một đồng đô la cố định, thực thi bởi  TECH2  Mật mã hơn là người chạy việc xung quanh. Sự thay đổi nào trực tiếp áp dụng cho cả hai cái nón một lần?
+  stem: >-
+    Claude Code — giới hạn số lượt và chi phí. Trong lần thử nghiệm đầu tiên của pipeline rà soát tự động, bạn thấy việc rà soát PR lớn (hơn 50 tệp thay đổi) đôi khi mất hơn 20 phút và tốn 8–12 USD mỗi lần chạy do vòng lặp tác tử kéo dài — Claude đọc tệp, chạy công cụ phân tích và lặp lại nhiều lần. Nhóm cần mỗi lần gọi tự dừng khi đạt giới hạn cố định về số lượt và số tiền, được thực thi bởi chính Claude Code thay vì trình chạy job bên ngoài. Thay đổi cấu hình nào trực tiếp áp dụng cả hai giới hạn cho mỗi lần gọi?
   options:
-  - Đặt tùy chọn « --per-mode » để tự động-deny bất kỳ yêu cầu công cụ nào không được phép rõ ràng trong bộ được phép.
-  - 'Đặt giờ- phút: 5 trên các  TECH0  Actions bước và theo dõi chi phí chạy qua bảng điều khiển dùng  TECH1  .'
-  - Thêm --max-bash-budget 2.00 để  TECH0 --p trong lời đề nghị chấm dứt và chi tiêu.
-  - Chuyển cờ -- mô hình thành mô hình nhỏ hơn, rẻ hơn vì vậy mỗi vòng lặp sử dụng ít đồ vật hơn và chi phí mỗi cuộc gọi thấp hơn.
+  - Đặt --permission-mode compact để tự động từ chối các yêu cầu cấp quyền tool không nằm trong danh sách được cho phép rõ ràng.
+  - Đặt timeout-minutes: 5 cho bước GitHub Actions và theo dõi chi phí từng lượt chạy trong bảng điều khiển sử dụng Anthropic Console.
+  - Thêm --max-turns 18 --max-budget-usd 2.00 vào lời gọi claude -p để giới hạn số lượt và chi tiêu.
+  - Đổi cờ --model sang mô hình nhỏ hơn, rẻ hơn để mỗi lượt dùng ít token hơn và giảm chi phí từng lần gọi.
   correct:
   - C
   explanation: ''
 - id: jaysevak-057
-  stem: Code Review - Phát hiện lỗi qua tập tin Đường ống của bạn xem xét mỗi PR sử dụng một cuộc gọi  TECH0   với một dấu nhắc tĩnh chứa văn bản lỗi và phân vùng của mỗi tập tin đã thay đổi không bao gồm. Các bài ôn lại được đăng một cách tỉ mỉ và không chặn sự sáng tạo PR. Các nhà phát triển báo cáo rằng các nhà phê bình thường xuyên bỏ lỡ các lỗi liên quan đến tương tác qua tập tin ví dụ, PR thay đổi các tham số của một hàm nhưng các đánh giá không đánh dấu trong tập tin không thay đổi mà vẫn sử dụng thứ tự đối số cũ. Đánh giá cho thấy có lỗi ngang tập tin với 35% sự cố sản xuất từ việc xem xét PR. Sự thay đổi nào hiệu quả nhất trong thiết kế ôn lại của bạn?
+  stem: >-
+    Rà soát mã — phát hiện lỗi xuyên tệp. Pipeline của bạn rà soát mỗi PR bằng một API call duy nhất với prompt tĩnh chứa diff và toàn bộ nội dung của từng tệp đã thay đổi; các tệp không đổi không được đưa vào. Nhận xét rà soát được đăng bất đồng bộ và không chặn việc tạo PR. Nhà phát triển cho biết công cụ thường bỏ sót lỗi do tương tác giữa các tệp — ví dụ, PR đổi thứ tự tham số của hàm nhưng người rà soát không phát hiện các chỗ gọi trong tệp không đổi vẫn dùng thứ tự đối số cũ. Đánh giá cho thấy lỗi xuyên tệp chiếm 35% sự cố production liên quan đến PR đã rà soát. Thay đổi nào hiệu quả nhất cho thiết kế rà soát?
   options:
-  - Sử dụng phân tích tĩnh để xây dựng một đồ thị quan hệ phụ thuộc của mã đã thay đổi, sau đó mở rộng dấu nhắc để bao gồm tất cả các tập tin trong hai tham số phụ thuộc của bất kỳ tập tin đã thay đổi.
-  - Chạy thông qua đánh giá song song trên mỗi tập tin đã thay đổi với phụ thuộc trực tiếp bao gồm trong mỗi thẻ, sau đó tổng hợp và làm phức tạp phát hiện bằng cách gọi tóm tắt cuối cùng.
-  - Thiết kế lại bản đánh giá như là một công việc đặc vụ có giới hạn nơi mô hình có thể đọc tập tin và tìm kiếm cơ sở mã thông qua các công cụ, theo các tài liệu tham khảo để kiểm tra tìm kiếm chéo tập tin.
-  - Thêm các hướng dẫn tư duy yêu cầu mô hình liệt kê tất cả các tham khảo bên ngoài trong phân vùng, sau đó lý do từng bước một về việc làm thế nào mỗi thay đổi có thể ảnh hưởng đến người gọi trong các tập tin khác.
+  - Dùng phân tích tĩnh để dựng đồ thị phụ thuộc của mã đã đổi, rồi mở rộng prompt để đưa vào mọi tệp nằm trong phạm vi hai bước phụ thuộc của bất kỳ tệp nào thay đổi.
+  - Chạy lượt rà soát song song cho từng tệp thay đổi, đưa các tệp phụ thuộc trực tiếp vào từng lượt, rồi tổng hợp và loại trùng phát hiện bằng một lời gọi tóm tắt cuối.
+  - Thiết kế lại việc rà soát thành tác vụ agentic có giới hạn số lượt, cho phép mô hình đọc tệp và tìm kiếm codebase bằng tools, lần theo tham chiếu để xác minh phát hiện xuyên tệp.
+  - Thêm chỉ dẫn chain-of-thought yêu cầu mô hình liệt kê mọi tham chiếu bên ngoài trong diff rồi suy luận từng bước về ảnh hưởng của mỗi thay đổi đến các bên gọi ở tệp khác.
   correct:
   - C
   explanation: ''
 - id: jaysevak-058
-  stem: Code Review Bản xem xét tự động của bạn gọi các  TECH1                                             BAR  công cụ  BAR  trở về một     TE5  dãy tìm kiếm ( ngoài TECH6  ,                                     và mô tả ) Trong khi thử nghiệm trên một PR lớn chạm 30+ tập tin, các phản ứng vào giới hạn  TECH8     và đầu ra bị cắt giữa TECH9 , làm cho ống dẫn của bạn bị lỗi. Cách nào hữu hiệu nhất để giải quyết vấn đề này?
+  stem: >-
+    Rà soát mã — đầu ra JSON bị cắt. Công cụ rà soát tự động gọi Claude API cho mỗi PR bằng tool_use với tool report_findings, trả về mảng JSON các đối tượng phát hiện (mỗi đối tượng có file_path, line_number, severity, category và description). Khi thử nghiệm PR lớn có hơn 30 tệp, phản hồi chạm giới hạn max_tokens và bị cắt giữa JSON, khiến trình phân tích của pipeline thất bại. Cách xử lý nào hiệu quả nhất?
   options:
-  - Thêm lý luận thử lại phát hiện ra  TECH0  và thay đổi yêu cầu bằng hướng dẫn chỉ báo cáo những phát hiện quan trọng và nghiêm trọng.
-  - Chuyển từ  TECH0  để nhắc BAR TECH1  để trả lại các tìm kiếm như một danh sách đánh dấu.
-  - Chia bản đánh giá thành nhiều  TECH0   cuộc gọi mà mỗi người phân tích một tập tin con của tập tin đã thay đổi, sau đó trộn kết quả tìm kiếm kết quả.
-  - Tăng  TECH0   lên tối đa của mô hình và hướng dẫn   TECH1  để tìm mô tả dưới 50 từ mỗi từ.
+  - Thêm cơ chế thử lại để phát hiện JSON bị cắt và gửi lại request với chỉ dẫn chỉ báo cáo phát hiện nghiêm trọng và mức độ cao.
+  - Thay tool_use bằng yêu cầu Claude trả phát hiện dưới dạng danh sách Markdown.
+  - Chia lượt rà soát thành nhiều API call, mỗi call phân tích một nhóm tệp đã thay đổi, rồi gộp các mảng kết quả phát hiện.
+  - Tăng max_tokens lên mức tối đa của mô hình và yêu cầu Claude giữ mỗi mô tả phát hiện dưới 50 từ.
   correct:
   - C
   explanation: ''
 - id: jaysevak-059
-  stem: 'Thế hệ thử nghiệm - Thử nghiệm giảm Thế hệ thử nghiệm của bạn đưa ra các bài kiểm tra mã mới, nhưng các bài phê bình cho thấy 55% là giá trị thấp: khẳng định tầm thường rằng chỉ có các chức năng xác thực mới không bỏ qua ngoại lệ, các cuộc thử nghiệm phức tạp hóa tin tức, hoặc bỏ qua các hội nghị cố định của đội. Làm thế nào để giảm tốc độ các xét nghiệm giá trị thấp được tạo ra ngay từ đầu?'
+  stem: >-
+    Tạo kiểm thử — giảm kiểm thử ít giá trị. Công cụ tạo kiểm thử của bạn sinh unit test cho mã mới, nhưng đánh giá cho thấy 55% có giá trị thấp: assertion tầm thường chỉ kiểm tra hàm không ném exception, kiểm thử trùng với độ bao phủ hiện có hoặc bỏ qua quy ước fixture của nhóm. Làm thế nào để giảm số kiểm thử ít giá trị được tạo ra ngay từ đầu?
   options:
-  - Thực hiện một thế hệ hai điểm nơi mà một lần thứ hai  TECH0   gọi điểm số mỗi bài kiểm tra chống lại các tiêu chuẩn chất lượng, lọc ra các bài kiểm tra ít phân tích trước khi trình bày kết quả cho các nhà phát triển.
-  - Các tiêu chuẩn thử tài liệu trong  TECH0  bao gồm các tiêu chuẩn thử nghiệm có giá trị, có sẵn với các trường hợp có chủ đích sử dụng, và ví dụ phân biệt các thử nghiệm hành vi có ý nghĩa và xác nhận nhỏ.
-  - Thêm phân tích bảo mật của  TECH0 vào đó tự động lọc ra bất kỳ thử nghiệm sinh ra nào mà không tăng độ bảo vệ dòng vượt quá những gì các cuộc thử nghiệm đã cung cấp.
-  - Giới hạn thế hệ thử nghiệm đến thư mục nơi mà số liệu lịch sử cho thấy mức độ chấp nhận cao hơn, vô hiệu hóa nó cho những vùng mà các cuộc thử nghiệm tạo ra luôn đòi hỏi phải có sự chỉnh sửa nặng.
+  - Tạo kiểm thử theo hai giai đoạn: một lời gọi Claude thứ hai chấm điểm từng test theo tiêu chí chất lượng và lọc test điểm thấp trước khi trình bày cho nhà phát triển.
+  - Ghi tiêu chuẩn kiểm thử trong CLAUDE.md, bao gồm tiêu chí của test có giá trị, fixture hiện có và trường hợp nên dùng chúng, cùng ví dụ phân biệt kiểm thử hành vi có ý nghĩa với assertion tầm thường.
+  - Thêm phân tích độ bao phủ sau khi tạo và tự động loại mọi test không tăng độ bao phủ dòng so với các test hiện có.
+  - Chỉ tạo test trong thư mục có tỷ lệ chấp nhận cao theo số liệu lịch sử, tắt tính năng này ở khu vực mà test sinh ra thường cần chỉnh sửa nhiều.
   correct:
   - B
   explanation: ''
 - id: jaysevak-060
-  stem: Bộ nhớ được ôn lại và không tích cực thêm Sau khi triển khai bản đánh giá tự động, bạn nhận thấy độ chính xác cao nhưng sự nhận thức thấp - bọ thực sự đang trượt qua mà không bị phát hiện. Điều tra cho thấy dấu hiệu của bạn chỉ dẫn  TECH0  để “chỉ báo cáo những vấn đề tự tin cao mà bạn chắc chắn về sự suy xét và“ đứng về phía không bình luận. Các nhà phát triển đánh giá cao tiếng ồn thấp, nhưng một tình trạng chủng tộc gây ra việc sản xuất bị phát hiện trong một bản tin PR và không được báo cáo. Bạn cần cải thiện đáng kể khả năng phát hiện lỗi trong khi giữ tỷ lệ dương sai cho đội của bạn. Cách nào hữu hiệu nhất?
+  stem: >-
+    Rà soát mã — tăng recall mà không làm tăng dương tính giả. Sau khi triển khai công cụ rà soát tự động, bạn thấy precision cao nhưng recall thấp — lỗi thật vẫn lọt qua. Điều tra cho thấy prompt yêu cầu Claude “chỉ báo cáo vấn đề có độ tin cậy cao mà bạn chắc chắn” và “ưu tiên không đưa ra nhận xét”. Nhà phát triển thích ít nhiễu, nhưng một race condition gây sự cố production đã hiện diện trong PR được rà soát mà không bị báo cáo. Bạn cần cải thiện đáng kể khả năng phát hiện lỗi trong khi giữ tỷ lệ dương tính giả ở mức nhóm chấp nhận được. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Thêm vài ví dụ chụp chi tiết chứng minh phân loại lỗi  TECH0  nên cờ BAR điều kiện chạy mã, vô giá trị tham khảo, lỗi xử lý khoảng trống - trong khi giữ hướng dẫn lọc độ tin cậy cao để duy trì mức độ chính xác hiện thời.
-  - Chia bài đánh giá thành một giai đoạn tìm kiếm nơi mục tiêu của họ là cập nhật mọi vấn đề tiềm năng với sự tự tin và độ quan trọng siêu dữ liệu và một giai đoạn riêng biệt mà ngưỡng những phát hiện đó.
-  - Mở rộng cửa sổ ngữ cảnh bằng cách bao gồm cả tập tin thử ra liên quan, lịch sử gần đây      BAR  và biểu đồ phụ thuộc của mô- đun bên cạnh trục phạm, tạo ra các tín hiệu TECH1    giàu hơn để đánh giá mức độ nghiêm trọng của vấn đề.
-  - Loại bỏ các hướng dẫn lọc bảo thủ và nhắc  TECH0  để báo cáo tất cả các vấn đề tiềm năng, sau đó áp dụng một bộ lọc chương trình để deduplicate và ngăn chặn phân loại mà tạo ra tích cực sai.
+  - Thêm ví dụ few-shot chi tiết về các loại lỗi cần gắn cờ — race condition, tham chiếu null, thiếu xử lý lỗi — nhưng vẫn giữ chỉ dẫn lọc độ tin cậy cao để duy trì precision hiện tại.
+  - Chia quy trình thành giai đoạn phát hiện nhằm bao quát mọi vấn đề tiềm ẩn và gắn metadata độ tin cậy/mức độ nghiêm trọng, sau đó có giai đoạn riêng đặt ngưỡng cho các phát hiện đó.
+  - Mở rộng ngữ cảnh bằng cách thêm các tệp kiểm thử liên quan, lịch sử git gần đây và đồ thị phụ thuộc của mô-đun bên cạnh diff để Claude có thêm tín hiệu đánh giá mức độ nghiêm trọng.
+  - Bỏ chỉ dẫn lọc thận trọng và yêu cầu Claude báo cáo mọi vấn đề tiềm ẩn, sau đó dùng bộ lọc lập trình để loại trùng và chặn các nhóm từng gây dương tính giả.
   correct:
   - B
   explanation: ''
 - id: jaysevak-061
-  stem: Comment Người phê bình tự động của bạn sử dụng một dấu hiệu duy nhất bao gồm các vấn đề an ninh,  TECH0  thiết kế, và hợp lý kinh doanh sửa chữa. Bộ đánh giá của bạn cho thấy sự thu hồi mạnh mẽ cho việc tìm ra bản thiết kế (82%) nhưng thiếu nhớ về các vụ hợp lý kinh doanh trong giải đố (34%). Khi bạn thêm một vài ví dụ về lỗi logic vào dấu nhắc, sự nhớ lại logic tăng lên 41% nhưng  TECH2  - thiết kế nhớ lại giảm xuống 68%. Làm thế nào bạn có thể nói về sự đánh đổi này để cải thiện việc phát hiện trên cả hai loại?
+  stem: >-
+    Rà soát mã — đánh đổi recall giữa các nhóm vấn đề. Công cụ rà soát tự động dùng một prompt duy nhất cho vấn đề bảo mật, thiết kế API và tính đúng đắn của logic nghiệp vụ. Bộ eval cho thấy recall với phát hiện thiết kế API tốt (82%) nhưng recall với trường hợp biên của logic nghiệp vụ trong chấm điểm quiz thấp (34%). Khi thêm ví dụ few-shot về lỗi logic vào prompt, recall logic tăng lên 41% nhưng recall thiết kế API giảm còn 68%. Nên xử lý sự đánh đổi này thế nào để cải thiện khả năng phát hiện ở cả hai nhóm?
   options:
-  - Thay thế các ví dụ chụp vài hình với một danh sách chi tiết về các trường hợp logic cạnh cụ thể để xác minh, chẳng hạn như chia bởi zero trong tính toán điểm và điều kiện giới hạn trong ngưỡng chấm điểm.
-  - Cung cấp cho kho chứa đầy đủ như bối cảnh thay vì chỉ thay đổi tập tin và mã vùng xung quanh, cung cấp cho mô hình nhìn sâu hơn vào các mô hình logic kinh doanh.
-  - Nâng cấp cho một mô hình có khả năng hơn, vì lý luận mạnh mẽ hơn của nó sẽ xử lý cả hai loại quan tâm trong một dấu nhắc và loại bỏ việc đánh đổi.
-  - Chia bài đánh giá thành những gợi ý tập trung riêng biệt một cho an ninh và  TECH0    thiết kế, một cho logic kinh doanh - dạy với những ví dụ tận tâm, sau đó củng cố tìm kiếm trước khi đăng.
+  - Thay ví dụ few-shot bằng checklist chi tiết về trường hợp biên logic cần kiểm tra, chẳng hạn chia cho 0 khi tính điểm và điều kiện biên trong ngưỡng chấm điểm.
+  - Cung cấp toàn bộ repository làm ngữ cảnh thay vì chỉ tệp thay đổi và mã xung quanh, để mô hình hiểu sâu hơn các mẫu logic nghiệp vụ.
+  - Nâng cấp lên dòng mô hình mạnh hơn vì khả năng suy luận tốt hơn sẽ xử lý cả hai nhóm vấn đề trong cùng prompt và loại bỏ sự đánh đổi recall.
+  - Chia việc rà soát thành các prompt tập trung riêng — một prompt cho bảo mật và thiết kế API, một prompt cho logic nghiệp vụ — mỗi prompt có ví dụ riêng, rồi tổng hợp phát hiện trước khi đăng.
   correct:
   - D
   explanation: ''
 - id: jaysevak-062
-  stem: Trích dẫn dữ liệu cấu trúc - Cửa sổ và độ chính xác ngữ cảnh Hệ thống khai thác của bạn sử dụng  TECH0  với một      BAR bản tóm tắt 12 trường và mô tả chi tiết, tổng cộng là khoảng 2.500 bảng hiệu cho định nghĩa đầy đủ công cụ. Xử lý tài liệu dưới 150K tín hiệu cho thấy chính xác 98%. Đối với tài liệu giữa 175-90K, độ chính xác giảm xuống 71%, với thông tin từ thứ ba cuối cùng luôn luôn bị bỏ sót. Cửa sổ ngữ cảnh của mô hình là 200K. Nguyên nhân có thể là gì?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — cửa sổ ngữ cảnh và độ chính xác. Hệ thống trích xuất dùng tool_use với JSON schema gồm 12 trường và mô tả chi tiết; định nghĩa tool hoàn chỉnh chiếm khoảng 2.500 token. Tài liệu dưới 150K token được xử lý với độ chính xác 98%. Với tài liệu dài 175–190K token, độ chính xác giảm còn 71% và thông tin ở một phần ba cuối thường bị bỏ sót. Cửa sổ ngữ cảnh của mô hình là 200K token. Nguyên nhân có khả năng nhất là gì?
   options:
-  - Công cụ Kết hợp với các nhắc hệ thống và nội dung tài liệu, tổng số tiến tới giới hạn ngữ cảnh, xử lý kết thúc của sự thống nhất.
-  - Mô hình này phân phối sự chú ý theo chiều dài đầu vào, khiến những trường được đề cập chỉ một lần gần cuối tài liệu để nhận được sự tập trung không đầy đủ.
-  - Những tài liệu dài vượt quá sự chú ý hiệu quả của mô hình, bất kể giới hạn về ngữ cảnh, khiến nội dung bị suy thoái một cách chính xác.
-  - Schemas 8-10 trường làm tăng độ phức tạp của quyết định trong thế hệ tham số, giảm tính chính xác chiết xuất độc lập với chiều dài tài liệu.
+  - Định nghĩa tool tiêu tốn token đầu vào trong ngữ cảnh. Khi cộng với system prompt và tài liệu, tổng token gần chạm giới hạn, làm suy giảm khả năng xử lý phần cuối tài liệu.
+  - Mô hình phân bổ sự chú ý theo độ dài đầu vào, khiến các trường chỉ được nhắc một lần gần cuối tài liệu không nhận đủ tập trung.
+  - Tài liệu rất dài vượt quá khả năng chú ý hiệu quả của mô hình dù vẫn nằm trong giới hạn ngữ cảnh, làm giảm độ chính xác với nội dung xa phần chỉ dẫn prompt.
+  - Schema có hơn 8–10 trường làm tăng độ phức tạp của quyết định khi tạo tham số, khiến độ chính xác trích xuất giảm bất kể độ dài tài liệu.
   correct:
   - A
   explanation: ''
 - id: jaysevak-064
-  stem: Cấu trúc dữ liệu Trích dẫn - Đánh giá Long Meetings đánh giá cho thấy 94% độ chính xác chiết xuất trên bản ghi chép phiên họp ngắn ( TECH0 60 phút) nơi mà các cuộc thảo luận lan rộng và thông tin then chốt được phân tán khắp nơi. Cả hai chiều đều khớp với khung cảnh cửa sổ. Hình mẫu nào giúp cải thiện chính xác hơn trên những tài liệu phức tạp và dài dòng?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — biên bản họp dài. Đánh giá cho thấy độ chính xác trích xuất đạt 94% với biên bản họp ngắn (dưới 30 phút), nhưng chỉ 68% với biên bản dài (trên 60 phút), trong đó thảo luận lan man và thông tin quan trọng nằm rải rác. Cả hai độ dài đều nằm trong cửa sổ ngữ cảnh của mô hình. Mẫu xử lý nào cải thiện hiệu quả nhất độ chính xác trên tài liệu dài và phức tạp?
   options:
-  - Chia các bản sao dài thành từng đoạn, lấy riêng từ mỗi mẫu, rồi trộn và làm phức tạp kết quả.
-  - Thêm một bước hướng dẫn mà mô hình tóm tắt các cuộc thảo luận và kết luận quan trọng trước khi thực hiện cấu trúc khai thác.
-  - Thêm vài ví dụ chụp ảnh cho thấy việc thu thập chính xác từ các cuộc họp dài với thông tin rải rác.
-  - Nâng cấp một người mẫu có khả năng hơn cho nhiệm vụ giải cứu.
+  - Chia biên bản dài thành các đoạn, trích xuất riêng từ từng đoạn rồi hợp nhất và loại trùng kết quả.
+  - Thêm bước tiền xử lý để mô hình tóm tắt các thảo luận và kết luận chính trước khi trích xuất dữ liệu có cấu trúc.
+  - Thêm ví dụ few-shot về trích xuất chính xác từ các cuộc họp dài có thông tin rải rác.
+  - Nâng cấp lên dòng mô hình mạnh hơn cho tác vụ trích xuất.
   correct:
   - B
   explanation: ''
 - id: jaysevak-065
-  stem: Rút ra dữ liệu có cấu trúc - tạo ra những sự chiết xuất sai lầm Hệ thống của bạn chiết xuất siêu dữ liệu (ngày, địa điểm, tổ chức,   TECH0  ) từ các bài báo dùng   BAR bản vẽ giản đồ BAR  với tất cả các trường vô giá trị. Trong khi đánh giá, bạn quan sát mô hình này thường tạo ra những giá trị hợp lý nhưng không đúng đắn cho các lĩnh vực chưa được đề cập trong bài báo. Cách nào hữu hiệu nhất để giảm thiểu những cuộc khai thác sai lầm này?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — giảm trích xuất sai. Hệ thống lấy metadata sự kiện (ngày, địa điểm, đơn vị tổ chức, attendee_count) từ bài báo bằng JSON schema có các trường cho phép null. Khi đánh giá, bạn thấy mô hình thường tạo giá trị có vẻ hợp lý nhưng sai cho trường không được bài báo đề cập — chẳng hạn trả về “500” cho attendee_count dù nguồn không có thông tin về số người tham dự. Cách nào hiệu quả nhất để giảm các giá trị trích xuất sai này?
   options:
-  - Nâng cấp cho một người mẫu có khả năng hơn với việc cải thiện việc làm theo hướng dẫn để giảm bớt những khuynh hướng ảo giác.
-  - Thêm chỉ thị nhanh chóng để trả lại vô giá trị cho bất cứ lĩnh vực nào mà thông tin không được trình bày trực tiếp trong nguồn.
-  - Làm cho tất cả các trường giản đồ yêu cầu (không thể gỡ bỏ) với các quy tắc hợp lệ chặt chẽ để đảm bảo các mô hình chỉ xuất có thể kiểm tra dữ liệu.
-  - Thêm một bước  TECH0  xử lý bằng lần thứ hai gọi BAR  để kiểm tra mỗi giá trị chiết xuất tồn tại trong tài liệu gốc.
+  - Nâng cấp lên dòng mô hình mạnh hơn có khả năng làm theo chỉ dẫn tốt hơn để giảm xu hướng ảo giác.
+  - Thêm chỉ dẫn prompt yêu cầu trả về null cho trường nếu thông tin không được nêu trực tiếp trong nguồn.
+  - Đặt tất cả trường schema thành bắt buộc (không cho phép null) và áp dụng quy tắc xác thực nghiêm ngặt để mô hình chỉ xuất dữ liệu có thể kiểm chứng.
+  - Thêm bước hậu xử lý bằng một lần gọi LLM thứ hai để xác minh từng giá trị trích xuất có trong tài liệu nguồn hay không.
   correct:
   - B
   explanation: ''
 - id: jaysevak-067
-  stem: Việc khai quật dữ liệu cấu trúc - các giá trị được xây dựng cho kiểm tra yêu cầu Fields tiết lộ rằng khi tài liệu nguồn thiếu những đặc điểm cụ thể nào đó, mô hình này tạo ra những giá trị âm thanh hợp lý để đáp ứng các lĩnh vực yêu cầu của bạn. Chẳng hạn, một tài liệu đề cập đến chỉ những chiều không gian được tạo ra “khoảng 2.3kg trong sản lượng chiết xuất. Thiết kế nào thay đổi hiệu quả nhất đối với hành vi ảo giác này?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — giá trị bịa đặt cho trường bắt buộc. Thử nghiệm cho thấy khi tài liệu nguồn thiếu một số thông số, mô hình bịa ra giá trị nghe có vẻ hợp lý để điền các trường bắt buộc trong schema. Ví dụ, nếu tài liệu chỉ nêu kích thước, kết quả có thể bịa thêm “weight: 2.3 kg”. Thay đổi thiết kế schema nào xử lý hành vi ảo giác này hiệu quả nhất?
   options:
-  - Thêm vào một “ruộng tự tin dọc theo từng chi tiết cụ thể nơi mà mô hình cho thấy sự chắc chắn của nó, sau đó loại bỏ các sự tách biệt ít tự tin.
-  - Thay đổi các trường không tồn tại trong tài liệu nguồn từ cần thiết cho đến tùy chọn, cho phép mô hình này loại bỏ chúng.
-  - 'Thêm chỉ thị rõ ràng vào lời nhắc nhở nói: “Chỉ trích thông tin được ghi rõ trong tài liệu; dùng đoạn giữ chỗ để tìm các giá trị còn thiếu.'
-  - Chứng nhận ngữ pháp xác nhận mỗi giá trị chiết xuất xuất xuất xuất hiện hoặc có thể suy ra từ tài liệu gốc.
+  - Thêm trường confidence bên cạnh mỗi thông số để mô hình tự báo độ chắc chắn, rồi lọc kết quả trích xuất có độ tin cậy thấp.
+  - Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn, cho phép mô hình bỏ qua chúng.
+  - Thêm chỉ dẫn tường minh vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu.”
+  - Thực hiện xác thực ngữ nghĩa để kiểm tra mỗi giá trị trích xuất có xuất hiện trong hoặc có thể suy ra từ tài liệu nguồn hay không.
   correct:
   - B
   explanation: ''
 - id: jaysevak-068
-  stem: Trích dẫn dữ liệu cấu trúc - kiểm tra trước khi tự động hóa Hệ thống của anh đã hoạt động với 100% sự đánh giá con người trong 3 tháng. Phân tích cho thấy rằng các cuộc khai thác với sự tự tin mô hình thúc90% có tổng cộng 97% độ chính xác. Để giảm số lượng người phê bình, anh lên kế hoạch tự động hóa việc khai thác tự tin cao. Trước khi triển khai, bước nào là quan trọng nhất?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — xác thực trước khi tự động hóa. Trong ba tháng, hệ thống của bạn được người kiểm tra xem xét 100%. Phân tích cho thấy kết quả trích xuất có độ tin cậy mô hình từ 90% trở lên đạt độ chính xác tổng thể 97%. Để giảm khối lượng công việc của người kiểm tra, bạn dự định tự động hóa các kết quả có độ tin cậy cao. Trước khi triển khai, bước xác thực nào quan trọng nhất?
   options:
-  - Chạy một phi công 2 tuần định tuyến 25% các cuộc khai thác tự tin cao trực tiếp đến hệ thống xuôi dòng và báo cáo lỗi.
-  - So sánh chính xác tại ngưỡng tự tin khác (85%, 90%, 95%) để tìm sự cắt giảm tối ưu mà tối đa hóa tự động hóa trong khi giảm thiểu lỗi.
-  - Phân tích chính xác theo kiểu tài liệu và trường để xác minh việc lấy lòng tin cao thực hiện một cách nhất quán trên tất cả các đoạn, không chỉ tổng hợp lại.
-  - Kiểm tra rằng 97% chính xác đáp ứng yêu cầu cho tất cả các hệ thống hạ nguồn tiêu thụ dữ liệu chiết xuất.
+  - Thử nghiệm thí điểm hai tuần, chuyển 25% kết quả trích xuất độ tin cậy cao trực tiếp đến các hệ thống downstream và theo dõi báo cáo lỗi.
+  - So sánh độ chính xác ở các ngưỡng tin cậy khác nhau (85%, 90%, 95%) để tìm ngưỡng tối ưu hóa tự động hóa đồng thời giảm lỗi.
+  - Phân tích độ chính xác theo loại tài liệu và từng trường để xác minh kết quả độ tin cậy cao nhất quán trên mọi phân khúc, không chỉ trong số liệu tổng hợp.
+  - Xác minh độ chính xác 97% đáp ứng yêu cầu của mọi hệ thống downstream sử dụng dữ liệu trích xuất.
   correct:
   - C
   explanation: ''
 - id: jaysevak-070
-  stem: Trích dẫn dữ liệu cấu trúc - Hóa đơn dòng mục đấu với tổng số Đường ống dẫn khai thác của bạn xử lý hóa đơn và chiết xuất các sản phẩm đường dây, phụ, tiền thuế, và tổng số tiền lớn. Trong quá trình đánh giá, bạn khám phá ra rằng trong 16% các lần khai thác, tổng số lượng các món hàng chiết xuất không khớp với tổng số lượng chiết xuất lớn do các lỗi nhận dạng từ tài liệu nguồn, đôi khi do lỗi chiết xuất của mô hình. Hệ thống kế toán dòng chảy từ chối hồ sơ với tổng số không khớp. Cách nào hữu hiệu nhất để cải thiện tính đáng tin cậy?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — các dòng hàng trên hóa đơn và tổng cộng. Pipeline trích xuất xử lý hóa đơn và lấy các dòng hàng, tổng phụ, thuế và tổng tiền. Đánh giá cho thấy 16% kết quả có tổng các dòng hàng không khớp với tổng tiền — đôi khi do lỗi OCR trong tài liệu nguồn, đôi khi do lỗi trích xuất của mô hình. Hệ thống kế toán downstream từ chối bản ghi có tổng không khớp. Cách nào hiệu quả nhất để tăng độ tin cậy của việc trích xuất?
   options:
-  - Thực hiện  TECH0  xử lý mà tự động điều chỉnh mục dòng một cách tỉ lệ khi tổng số của họ không khớp với tổng số đã ghi.
-  - Thêm vài ví dụ chụp ảnh cho thấy hóa đơn nơi chiết xuất các mục dòng một cách chính xác tổng kết lại với tổng số được ghi rõ, khuyến khích mô hình sản xuất ra các phép chiết xuất toán học nhất quán.
-  - Trích ra mục hàng và tổng số độc lập, sau đó sử dụng một mô hình hợp lệ riêng biệt để hòa giải các điểm khác nhau bằng cách xác định giá trị chiết xuất nào là đúng nhất.
-  - Thêm một “ trường [TECH0] nơi mà các mô hình tổng hợp các món hàng dòng được chiết xuất bên cạnh một“  BAR  trường [TECH1]  háu. Hồ sơ cờ để con người xem xét khi giá trị khác nhau.
+  - Tạo bước hậu xử lý tự động điều chỉnh tỷ lệ các dòng hàng khi tổng của chúng không khớp với tổng tiền được ghi trên hóa đơn.
+  - Thêm ví dụ few-shot về hóa đơn trong đó tổng các dòng hàng trích xuất khớp với tổng tiền, khuyến khích mô hình tạo kết quả nhất quán về mặt toán học.
+  - Trích xuất riêng các dòng hàng và tổng tiền, rồi dùng mô hình xác thực riêng để đối soát sai lệch bằng cách xác định giá trị nào có khả năng chính xác nhất.
+  - Thêm trường calculated_total để mô hình cộng các dòng hàng đã trích xuất, bên cạnh trường stated_total. Đánh dấu bản ghi cần người kiểm tra khi hai giá trị khác nhau.
   correct:
   - D
   explanation: ''
 - id: jaysevak-073
-  stem: Trích dẫn dữ liệu cấu trúc - Trường không cần thiết Sau khi thực hiện công cụ sử dụng với các định nghĩa giản đồ nghiêm ngặt,  TECH0  lỗi cú pháp được loại bỏ, nhưng 5% các trích xuất vẫn còn có hợp lệ  TECH1    với các mảng trống hoặc giá trị vô giá trị cho trường cần thiết như trích dẫn và phương pháp. Kiểm tra các điểm tiết lộ rằng tài liệu gốc chứa thông tin này, nhưng với các định dạng khác nhau - các định dạng thẳng đứng chống lại các bản sao, các phần phương pháp tương ứng với chi tiết nhúng trong phần giới thiệu. Cách nào hữu hiệu nhất để đối phó với những thất bại này?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — trường bắt buộc bị để trống. Sau khi triển khai tool use với định nghĩa schema nghiêm ngặt, lỗi cú pháp JSON đã được loại bỏ nhưng 5% kết quả vẫn là JSON hợp lệ có mảng rỗng hoặc giá trị null ở trường bắt buộc như citations và methodology. Kiểm tra mẫu cho thấy tài liệu nguồn có thông tin đó nhưng trình bày theo nhiều cách — trích dẫn nội dòng hoặc trong thư mục tài liệu tham khảo, methodology ở mục riêng hoặc lồng trong phần giới thiệu. Cách hiệu quả nhất để xử lý lỗi này là gì?
   options:
-  - Xây dựng lớp cân bằng dựa trên regex khi mô hình không lấy được.
-  - Thêm một vài ví dụ chụp được minh họa lấy từ tài liệu với các cấu trúc khác nhau - cho thấy làm thế nào để nhận diện các trích dẫn khác nhau về định dạng và chi tiết phương pháp định vị trên các phần.
-  - Thử lại logic mà yêu cầu tái kết thúc khi hợp lệ phát hiện trường trống cần thiết.
-  - Sửa đổi giản đồ của bạn để tạo tùy chọn trích dẫn và phương pháp, và đánh dấu hồ sơ không đầy đủ để xem xét bằng tay thay vì bị lỗi.
+  - Xây dựng lớp hậu xử lý dựa trên regex để quét tài liệu nguồn tìm mẫu trích dẫn và từ khóa methodology, rồi điền vào trường trống khi mô hình không trích xuất được.
+  - Thêm ví dụ few-shot về tài liệu có cấu trúc khác nhau, minh họa cách tìm trích dẫn ở nhiều định dạng và xác định thông tin methodology ở các loại mục khác nhau.
+  - Thêm logic thử lại để gửi lại request khi xác thực phát hiện trường bắt buộc bị trống.
+  - Sửa schema để citations và methodology là tùy chọn, đồng thời đánh dấu bản ghi thiếu thông tin để người kiểm tra xử lý thay vì làm xác thực thất bại.
   correct:
   - B
   explanation: ''

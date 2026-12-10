@@ -1,562 +1,619 @@
 source: jaysevak
 questions:
 - id: jaysevak-074
-  stem: Structured Data Extraction - Semantic Errors and Reviewer Allocation After deployment, you find that 12% of extractions contain semantic errors that pass JSON schema validation (e.g., a duration like “30 minutes” incorrectly placed in an ingredient quantity field). Human reviewers have capacity to check only 20% of extractions. Which approach most effectively allocates reviewer attention?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — lỗi ngữ nghĩa và phân bổ công việc kiểm tra. Sau khi triển khai, bạn phát hiện 12% kết quả trích xuất có lỗi ngữ nghĩa nhưng vẫn vượt qua xác thực JSON schema (ví dụ, thời lượng “30 phút” bị đặt nhầm vào trường số lượng nguyên liệu). Người kiểm tra chỉ đủ khả năng kiểm tra 20% kết quả. Cách nào phân bổ sự chú ý của họ hiệu quả nhất?
   options:
-  - Prioritize review of all extractions where required fields are empty or explicitly marked as not found.
-  - Randomly sample 20% of extractions for review, using corrections to track accuracy and identify error patterns.
-  - Have the model output field-level confidence scores, then calibrate review thresholds using a labeled validation set.
-  - Review all extractions from documents with formatting anomalies such as unusual layouts or mixed content types.
+  - Ưu tiên kiểm tra tất cả kết quả có trường bắt buộc để trống hoặc được đánh dấu rõ là không tìm thấy.
+  - Lấy mẫu ngẫu nhiên 20% kết quả để kiểm tra, dùng các chỉnh sửa để theo dõi độ chính xác và nhận diện kiểu lỗi.
+  - Yêu cầu mô hình xuất điểm tin cậy cho từng trường, rồi hiệu chỉnh ngưỡng kiểm tra bằng tập xác thực đã gán nhãn.
+  - Kiểm tra mọi kết quả từ tài liệu có bất thường về định dạng như bố cục lạ hoặc nhiều loại nội dung trộn lẫn.
   correct:
   - C
   explanation: ''
 - id: jaysevak-075
-  stem: Structured Data Extraction - Pydantic Validation Failures Monitoring shows 12% of extractions fail Pydantic validation with specific errors like “expected float for quantity, got ‘2 to 3’”. Retrying these requests without modification produces identical failures. What’s the most effective approach to recover from these validation failures?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — lỗi xác thực Pydantic. Theo dõi cho thấy 12% kết quả trích xuất không vượt qua xác thực Pydantic với lỗi cụ thể như “expected float for quantity, got ‘2 to 3’”. Gửi lại các request mà không sửa đổi vẫn tạo ra đúng lỗi cũ. Cách nào hiệu quả nhất để xử lý các lỗi xác thực này?
   options:
-  - Implement a secondary pipeline using a larger model tier to reprocess documents that fail validation.
-  - Set temperature to 0 to eliminate output variability and ensure consistent formatting.
-  - Pre-process source documents to standardize problematic formats before sending them for extraction.
-  - Send a follow-up request including the validation error, asking the model to correct its output.
+  - Tạo pipeline phụ dùng dòng mô hình lớn hơn để xử lý lại tài liệu không vượt qua xác thực.
+  - Đặt temperature bằng 0 để loại bỏ biến thiên đầu ra và bảo đảm định dạng nhất quán.
+  - Tiền xử lý tài liệu nguồn để chuẩn hóa định dạng có vấn đề trước khi gửi đi trích xuất.
+  - Gửi request tiếp theo kèm lỗi xác thực và yêu cầu mô hình sửa đầu ra.
   correct:
   - D
   explanation: ''
 - id: jaysevak-077
-  stem: Claude Code - Iterating on Data Migration Script You’ve asked Claude to write a data migration script, but the initial output doesn’t correctly handle records with null values in required fields. What’s the most effective way to iterate toward a working solution?
+  stem: >-
+    Claude Code — lặp cải tiến script di chuyển dữ liệu. Bạn yêu cầu Claude viết script di chuyển dữ liệu, nhưng đầu ra ban đầu xử lý không đúng các bản ghi có giá trị null ở trường bắt buộc. Cách hiệu quả nhất để lặp cải tiến đến giải pháp hoạt động được là gì?
   options:
-  - Provide a test case with example input containing null values and the expected output, then ask Claude to fix it.
-  - Describe the null value problem in detail and ask Claude to regenerate the entire script with improved edge case handling.
-  - Add “think harder about edge cases” to your prompt and request a complete rewrite of the migration logic.
-  - Manually edit the generated code to fix the null handling, then continue working with Claude on other parts.
+  - Cung cấp test case có đầu vào ví dụ chứa giá trị null và đầu ra mong đợi, rồi yêu cầu Claude sửa lỗi.
+  - Mô tả chi tiết vấn đề giá trị null và yêu cầu Claude tạo lại toàn bộ script với cách xử lý trường hợp biên tốt hơn.
+  - Thêm “hãy suy nghĩ kỹ hơn về các trường hợp biên” vào prompt và yêu cầu viết lại toàn bộ logic di chuyển dữ liệu.
+  - Tự sửa mã được tạo để xử lý null, rồi tiếp tục làm các phần khác với Claude.
   correct:
   - A
   explanation: ''
 - id: jaysevak-078
-  stem: Claude Code - Critical Bug Fix Approach A critical bug is affecting production users. Error logs show exceptions in the OrderProcessing module with a clear stack trace pointing to a specific function. You haven’t worked with this module before. What’s the most effective approach?
+  stem: >-
+    Claude Code — cách xử lý lỗi nghiêm trọng. Một lỗi nghiêm trọng đang ảnh hưởng người dùng production. Log lỗi cho thấy exception trong mô-đun OrderProcessing và stack trace chỉ rõ một hàm cụ thể. Bạn chưa từng làm việc với mô-đun này. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Use direct execution to examine the stack trace, read the relevant code, and implement a fix once you identify the root cause.
-  - Start with direct execution to gather initial information, then switch to plan mode to design a comprehensive solution before implementing any changes.
-  - Use plan mode to analyze the error in context of the module’s design, enumerate potential root causes, and prioritize fixes systematically.
-  - Enter plan mode to explore the module’s architecture and dependencies before attempting any fixes.
+  - Dùng chế độ thực thi trực tiếp để xem stack trace, đọc mã liên quan và triển khai bản sửa sau khi xác định nguyên nhân gốc.
+  - Bắt đầu bằng thực thi trực tiếp để thu thập thông tin ban đầu, sau đó chuyển sang plan mode để thiết kế giải pháp toàn diện trước khi sửa mã.
+  - Dùng plan mode để phân tích lỗi trong bối cảnh thiết kế mô-đun, liệt kê nguyên nhân gốc có thể có và ưu tiên cách sửa một cách có hệ thống.
+  - Vào plan mode để tìm hiểu kiến trúc và các phụ thuộc của mô-đun trước khi thử sửa lỗi.
   correct:
   - A
   explanation: ''
 - id: jaysevak-079
-  stem: Claude Code - Inconsistent Error Handling Conventions You’ve documented API error handling conventions in a CLAUDE.md file at your project root, specifying that endpoint handlers should use a custom ApiError class. After several sessions, you notice Claude Code sometimes follows these conventions and sometimes uses generic try/catch blocks with string messages. The inconsistency appears random across different coding sessions. What’s the most efficient first diagnostic step?
+  stem: >-
+    Claude Code — quy ước xử lý lỗi không nhất quán. Bạn đã ghi quy ước xử lý lỗi API trong CLAUDE.md ở thư mục gốc dự án, yêu cầu handler của endpoint dùng lớp ApiError tùy chỉnh. Sau vài phiên, bạn nhận thấy Claude Code lúc thì tuân theo quy ước, lúc lại dùng try/catch chung với thông báo dạng chuỗi. Sự không nhất quán xuất hiện ngẫu nhiên giữa các phiên lập trình. Bước chẩn đoán đầu tiên hiệu quả nhất là gì?
   options:
-  - Add more detailed code examples to your CLAUDE.md showing the exact ApiError usage pattern for different endpoint types.
-  - Run /memory to check which memory files are loaded and verify your CLAUDE.md is included.
-  - Search for conflicting instructions in ~/.claude/CLAUDE.md or ~/.claude/rules/ that might override your project conventions.
-  - Create path-specific rules in .claude/rules/handlers.md with YAML frontmatter scoping the error handling instructions to your API handler files.
+  - Thêm ví dụ mã chi tiết hơn vào CLAUDE.md, minh họa cách dùng ApiError chính xác cho từng loại endpoint.
+  - Chạy /memory để xem các tệp memory nào được nạp và xác minh CLAUDE.md có trong đó.
+  - Tìm chỉ dẫn xung đột trong ~/.claude/CLAUDE.md hoặc ~/.claude/rules/ có thể ghi đè quy ước dự án.
+  - Tạo quy tắc theo đường dẫn trong .claude/rules/handlers.md, dùng YAML frontmatter để giới hạn chỉ dẫn xử lý lỗi cho các tệp API handler.
   correct:
   - C
   explanation: ''
 - id: jaysevak-080
-  stem: Claude Code - CLAUDE.md Organization for Multi-File-Type Repository Your infrastructure-as-code repository includes Terraform modules (/terraform/), Kubernetes manifests (/kubernetes/), and CI/CD pipeline scripts (/pipelines/). Each requires different conventions, but your single root CLAUDE.md has grown to 500+ lines. When developers work on Kubernetes files, Terraform-specific rules load into context unnecessarily, consuming tokens. What is the best approach to reorganize to only relevant guidance loads when editing specific file types?
+  stem: >-
+    Claude Code — tổ chức CLAUDE.md cho repository nhiều loại tệp. Repository infrastructure-as-code của bạn có mô-đun Terraform (/terraform/), manifest Kubernetes (/kubernetes/) và script CI/CD (/pipelines/). Mỗi loại cần quy ước khác nhau, nhưng CLAUDE.md ở thư mục gốc đã dài hơn 500 dòng. Khi nhà phát triển làm việc với tệp Kubernetes, các quy tắc riêng cho Terraform vẫn được nạp vào ngữ cảnh và tốn token không cần thiết. Nên tổ chức lại thế nào để chỉ dẫn phù hợp chỉ được nạp khi sửa từng loại tệp?
   options:
-  - Split content into subdirectory CLAUDE.md files (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md, etc.) so Claude loads directory-specific guidance.
-  - Keep the root CLAUDE.md and use @imports/import syntax to modularly include tool-specific guidance files from separate documents.
-  - Restructure the root CLAUDE.md into clearly labeled sections with headers (e.g., “## Terraform Conventions”), improving organization and readability.
-  - 'Create files in .claude/rules/ with YAML frontmatter path-scoping (e.g., path: /terraform/**), loading rules only when editing matching files.'
+  - Tách nội dung thành các tệp CLAUDE.md trong thư mục con (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md, v.v.) để Claude nạp chỉ dẫn riêng theo thư mục.
+  - Giữ CLAUDE.md gốc và dùng cú pháp @imports/import để đưa linh hoạt các tệp chỉ dẫn riêng vào.
+  - Sắp xếp lại CLAUDE.md gốc thành các mục có tiêu đề rõ ràng (ví dụ “## Quy ước Terraform”) để dễ đọc và dễ tra cứu.
+  - >-
+    Tạo tệp trong .claude/rules/ với YAML frontmatter giới hạn theo đường dẫn (ví dụ path: /terraform/**), để chỉ nạp quy tắc khi sửa các tệp khớp.
   correct:
   - D
   explanation: ''
 - id: jaysevak-081
-  stem: Claude Code - MCP Server Prompts Your team has connected a custom MCP server that provides DevOps workflow templates. The server exposes several MCP prompts (such as deploy_checklist and incident_response) in addition to tools. How do these MCP prompts become accessible within Claude Code?
+  stem: >-
+    Claude Code — prompt từ MCP server. Nhóm của bạn đã kết nối một MCP server tùy chỉnh cung cấp các mẫu quy trình DevOps. Ngoài tools, server còn cung cấp một số MCP prompt (chẳng hạn deploy_checklist và incident_response). Các prompt MCP này được truy cập trong Claude Code như thế nào?
   options:
-  - They appear as slash commands (e.g., /mcp_servername_deploy_checklist) that you can invoke, with arguments passed after the command name.
-  - They are surfaced as @-mentionable resources alongside files, fetched and attached to your message when referenced.
-  - They are added to Claude Code’s tool registry alongside the server’s tools, invoked automatically by the model when relevant to the task.
-  - They are automatically prepended to every conversation as additional system-level context, influencing Claude’s behavior throughout the session.
+  - Chúng xuất hiện dưới dạng slash command (ví dụ /mcp_servername_deploy_checklist) để gọi, với đối số được truyền sau tên lệnh.
+  - Chúng hiển thị như resource có thể @mention bên cạnh tệp, được tải và đính kèm vào tin nhắn khi được tham chiếu.
+  - Chúng được thêm vào registry tool của Claude Code cùng với tools của server và được mô hình tự gọi khi phù hợp với tác vụ.
+  - Chúng tự động được thêm vào đầu mọi cuộc hội thoại như ngữ cảnh cấp system bổ sung, ảnh hưởng đến Claude trong suốt phiên.
   correct:
   - A
   explanation: ''
 - id: jaysevak-082
-  stem: 'Claude Code - Configuration Mechanisms for Team Requirements Your team has three requirements for Claude Code’s behavior in your project: 1. Claude must never modify files in the db/migrations/ directory 2. Claude should prefer your custom logging module over console.log 3. All TypeScript files must be auto-formatted with Prettier after every edit All three are currently written as instructions in your project’s CLAUDE.md. During a complex refactoring session, a developer discovers that Claude edited a migration file, violating requirement #1. How should you restructure these requirements across Claude Code’s configuration mechanisms?'
+  stem: >-
+    Claude Code — cơ chế cấu hình cho yêu cầu của nhóm. Nhóm có ba yêu cầu về hành vi của Claude Code trong dự án: 1. Claude tuyệt đối không được sửa tệp trong thư mục db/migrations/; 2. Claude nên ưu tiên mô-đun logging tùy chỉnh thay cho console.log; 3. Sau mỗi lần chỉnh sửa, mọi tệp TypeScript phải được tự động định dạng bằng Prettier. Hiện cả ba yêu cầu đều được ghi trong CLAUDE.md của dự án. Trong một phiên tái cấu trúc phức tạp, nhà phát triển phát hiện Claude đã sửa tệp migration, vi phạm yêu cầu thứ nhất. Nên phân bổ lại các yêu cầu này vào những cơ chế cấu hình nào của Claude Code?
   options:
-  - Rewrite all three requirements in CLAUDE.md using stronger directive language and add few-shot examples that demonstrate Claude refusing to edit migration files and running Prettier after edits.
-  - 'Configure hooks for all three: a PreToolUse hook script that blocks Edit calls targeting db/migrations/, a PreToolUse hook script that adds logging convention context before edits, and a PostToolUse hook that runs Prettier after TypeScript edits.'
-  - Add Edit:!/db/migrations/** to permissions.deny in the project settings, keep the logging preference in CLAUDE.md, and add a PostToolUse hook on the Edit tool that runs Prettier on changed TypeScript files.
-  - 'Move all three requirements into .claude/rules/ as path-scoped rules: one targeting db/migrations/** that forbids editing those files, and others targeting **/*.ts for the logging convention and formatting instruction.'
+  - Viết lại cả ba yêu cầu trong CLAUDE.md bằng chỉ dẫn mạnh hơn, đồng thời thêm ví dụ few-shot cho thấy Claude từ chối sửa tệp migration và chạy Prettier sau khi chỉnh sửa.
+  - Cấu hình hooks cho cả ba: script PreToolUse hook chặn lệnh Edit nhắm đến db/migrations/, một script PreToolUse hook bổ sung ngữ cảnh về quy ước logging trước khi sửa, và PostToolUse hook chạy Prettier sau khi sửa TypeScript.
+  - Thêm Edit:!/db/migrations/** vào permissions.deny trong cài đặt dự án, giữ ưu tiên logging trong CLAUDE.md và thêm PostToolUse hook cho công cụ Edit để chạy Prettier trên các tệp TypeScript đã đổi.
+  - Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng quy tắc theo đường dẫn: một quy tắc nhắm đến db/migrations/** để cấm sửa các tệp đó, các quy tắc khác nhắm đến **/*.ts cho quy ước logging và định dạng.
   correct:
   - C
   explanation: ''
 - id: jaysevak-083
-  stem: Claude Code - Shared Skill File Placement Your team frequently migrates React components to Vue. You’ve written a step-by-step workflow for Claude Code to follow during each migration, and you want every developer on the team to invoke it by typing /migrate-component. The workflow should stay in sync as the team iterates on it. Where should you place the skill file?
+  stem: >-
+    Claude Code — vị trí đặt skill dùng chung. Nhóm của bạn thường xuyên chuyển các component React sang Vue. Bạn đã viết quy trình từng bước để Claude Code thực hiện mỗi lần chuyển đổi và muốn mọi nhà phát triển trong nhóm gọi quy trình bằng lệnh /migrate-component. Quy trình cần luôn được đồng bộ khi nhóm tiếp tục cải tiến. Nên đặt tệp skill ở đâu?
   options:
-  - In .claude/skills/migrate-component/SKILL.md at the project root, committed to version control.
-  - In the project’s .claude/settings.json using a skillOverrides entry to register and define the workflow.
-  - As a detailed instruction block in the project’s root CLAUDE.md file.
-  - In ~/.claude/skills/migrate-component/SKILL.md on each developer’s machine.
+  - Trong .claude/skills/migrate-component/SKILL.md ở thư mục gốc dự án và commit vào version control.
+  - Trong .claude/settings.json của dự án, dùng mục skillOverrides để đăng ký và định nghĩa quy trình.
+  - Dưới dạng một khối chỉ dẫn chi tiết trong CLAUDE.md ở thư mục gốc dự án.
+  - Trong ~/.claude/skills/migrate-component/SKILL.md trên máy của từng nhà phát triển.
   correct:
   - A
   explanation: ''
 - id: jaysevak-084
-  stem: 'Claude Code - Following Existing Patterns for New Module You’re implementing a new payment processing module that must follow your project’s established patterns for database transactions, error handling, and audit logging. You’ve identified three existing modules that exemplify these patterns: db_utils.py, error_handlers.py, and audit_logger.py. This is a one-off integration task—these patterns are well-documented in your team wiki and don’t need additional project-level documentation. What’s the most effective approach?'
+  stem: >-
+    Claude Code — tuân theo mẫu sẵn có khi tạo mô-đun mới. Bạn đang triển khai mô-đun xử lý thanh toán mới và cần tuân theo các mẫu đã có trong dự án về transaction cơ sở dữ liệu, xử lý lỗi và audit logging. Bạn đã xác định ba mô-đun tiêu biểu cho các mẫu này: db_utils.py, error_handlers.py và audit_logger.py. Đây là tác vụ tích hợp một lần; các mẫu đã được ghi rõ trên wiki của nhóm và không cần bổ sung tài liệu cấp dự án. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Add documentation of each pattern to your CLAUDE.md file, establishing them as project conventions that Claude will apply automatically.
-  - Ask Claude to explore your codebase to find and understand the transaction, error handling, and logging patterns before generating the new module.
-  - Describe the patterns from the three modules in natural language in your prompt, explaining the transaction handling approach, error format, and logging conventions Claude should follow.
-  - Use @ references to include the three modules directly in your prompt, giving Claude concrete code examples of the patterns to follow.
+  - Thêm tài liệu mô tả từng mẫu vào CLAUDE.md để thiết lập chúng thành quy ước dự án mà Claude tự động áp dụng.
+  - Yêu cầu Claude khảo sát codebase để tìm hiểu các mẫu transaction, xử lý lỗi và logging trước khi tạo mô-đun mới.
+  - Mô tả bằng ngôn ngữ tự nhiên các mẫu trong ba mô-đun ở prompt, giải thích cách xử lý transaction, định dạng lỗi và quy ước logging cần tuân theo.
+  - Dùng tham chiếu @ để đưa trực tiếp ba mô-đun vào prompt, cung cấp cho Claude ví dụ mã cụ thể về các mẫu cần tuân theo.
   correct:
   - D
   explanation: ''
 - id: jaysevak-085
-  stem: 'Claude Code - Code Review Checklist Workflow Your team wants Claude to follow a detailed code review checklist (8 items covering API changes, test coverage, documentation, security, etc.) when reviewing pull requests. The team also uses Claude extensively for other tasks: writing new features, debugging production issues, and generating documentation. Currently, developers paste the checklist at the start of each review session. Which approach best addresses this workflow need?'
+  stem: >-
+    Claude Code — quy trình checklist review mã. Nhóm muốn Claude tuân theo checklist review mã chi tiết gồm 8 mục (bao gồm thay đổi API, độ bao phủ kiểm thử, tài liệu, bảo mật, v.v.) khi rà soát pull request. Nhóm cũng thường xuyên dùng Claude cho các tác vụ khác như viết tính năng mới, gỡ lỗi production và tạo tài liệu. Hiện nhà phát triển dán checklist vào đầu mỗi phiên review. Cách nào đáp ứng nhu cầu quy trình này tốt nhất?
   options:
-  - Create a /review slash command containing the checklist, invoked when starting reviews.
-  - Add the checklist to the project’s CLAUDE.md file under a “Code Review” section.
-  - Create a dedicated review subagent with the checklist embedded in its configuration.
-  - Configure plan mode as the default for code review sessions.
+  - Tạo slash command /review chứa checklist và gọi lệnh này khi bắt đầu review.
+  - Thêm checklist vào CLAUDE.md của dự án trong mục “Code Review”.
+  - Tạo subagent chuyên review với checklist được nhúng trong cấu hình.
+  - Cấu hình plan mode làm chế độ mặc định cho các phiên review mã.
   correct:
   - A
   explanation: ''
 - id: jaysevak-086
-  stem: Claude Code - Iterative Caching Implementation You’re implementing a caching layer for API responses to speed up the /products endpoint. You have a rough idea—Redis with a 5-minute TTL—but you’re new to production caching and aren’t sure what other considerations a robust implementation requires. What’s the most effective way to start your iterative workflow?
+  stem: >-
+    Claude Code — triển khai caching theo hướng lặp. Bạn đang xây dựng lớp caching cho API response để tăng tốc endpoint /products. Bạn có ý tưởng sơ bộ là dùng Redis với TTL 5 phút, nhưng chưa có kinh nghiệm về caching production và chưa biết một triển khai vững chắc cần cân nhắc thêm những gì. Cách hiệu quả nhất để bắt đầu quy trình lặp là gì?
   options:
-  - Write a specification with your known requirements and “TBD” markers for uncertain areas, having Claude propose solutions for each TBD as it implements.
-  - Use plan mode to analyze the current /products endpoint implementation, then provide your caching requirements once Claude explains how the existing code is structured.
-  - Ask Claude to interview you about the caching requirements before implementing, surfacing considerations like invalidation strategies, cache layers, consistency guarantees, and failure modes.
-  - 'Start with a minimal request: “Add Redis caching to /products with 5-minute TTL.” Add features and fix issues through follow-up prompts as problems surface during testing.'
+  - Viết đặc tả cho các yêu cầu đã biết, đánh dấu “TBD” ở những phần chưa rõ, rồi để Claude đề xuất giải pháp cho từng mục TBD trong lúc triển khai.
+  - Dùng plan mode để phân tích cách triển khai endpoint /products hiện tại, sau đó cung cấp yêu cầu caching khi Claude giải thích cấu trúc mã hiện có.
+  - Yêu cầu Claude phỏng vấn bạn về yêu cầu caching trước khi triển khai, làm rõ các vấn đề như chiến lược invalidation, các tầng cache, bảo đảm nhất quán và chế độ lỗi.
+  - Bắt đầu bằng yêu cầu tối thiểu: “Thêm Redis caching cho /products với TTL 5 phút.” Bổ sung tính năng và sửa lỗi bằng các prompt tiếp theo khi vấn đề xuất hiện trong quá trình kiểm thử.
   correct:
   - C
   explanation: ''
 - id: jaysevak-087
-  stem: 'Claude Code - Iterating on PDF Report Formatting Issues You’ve asked Claude Code to build a PDF report generation feature. The initial implementation queries the database correctly, but the output has formatting issues: table columns are too narrow causing content truncation, dates display without proper formatting, and page break handling is incorrect. You’ve noticed these issues interact—changing column widths affects how dates render, and page breaks depend on content height. What’s the most effective approach for iterating toward a working solution?'
+  stem: >-
+    Claude Code — lặp cải tiến lỗi định dạng báo cáo PDF. Bạn yêu cầu Claude Code xây dựng tính năng tạo báo cáo PDF. Bản triển khai đầu truy vấn cơ sở dữ liệu chính xác, nhưng đầu ra có lỗi định dạng: cột bảng quá hẹp làm nội dung bị cắt, ngày tháng không được định dạng đúng và ngắt trang không chính xác. Bạn nhận thấy các vấn đề liên quan với nhau — đổi độ rộng cột ảnh hưởng cách hiển thị ngày tháng, còn ngắt trang phụ thuộc chiều cao nội dung. Cách hiệu quả nhất để lặp cải tiến đến giải pháp hoạt động tốt là gì?
   options:
-  - Start fresh with a detailed prompt specifying all formatting requirements upfront.
-  - Provide all three issues in a single detailed message with exact specifications for each, allowing Claude to address them together in one update.
-  - Show Claude an example of a correctly formatted report and ask it to match that output, rather than listing the specific technical issues.
-  - Address the column width issue first with specific measurements, verify it works, then fix date formatting within the corrected columns, then adjust page breaks—testing after each change.
+  - Bắt đầu lại với prompt chi tiết, nêu trước toàn bộ yêu cầu định dạng.
+  - Gửi cả ba vấn đề trong một tin nhắn chi tiết, kèm thông số chính xác cho từng vấn đề để Claude xử lý đồng thời trong một lần cập nhật.
+  - Cho Claude xem ví dụ báo cáo được định dạng đúng và yêu cầu làm theo đầu ra đó, thay vì liệt kê các vấn đề kỹ thuật cụ thể.
+  - Xử lý độ rộng cột trước bằng số đo cụ thể và xác minh kết quả, sau đó sửa định dạng ngày trong các cột đã điều chỉnh, rồi sửa ngắt trang — kiểm thử sau mỗi thay đổi.
   correct:
   - D
   explanation: ''
 - id: jaysevak-088
-  stem: 'Claude Code - Authentication Library Migration A security audit requires updating your authentication library from v2 to v3. The migration guide documents breaking changes: authenticate() now returns a Promise instead of accepting a callback, the user type has restructured fields, and three deprecated methods were removed. Grep shows the library is imported in 45 files across several modules. What’s the most effective approach?'
+  stem: >-
+    Claude Code — di chuyển thư viện xác thực. Một đợt kiểm tra bảo mật yêu cầu nâng thư viện xác thực từ v2 lên v3. Hướng dẫn di chuyển nêu các thay đổi không tương thích: authenticate() hiện trả về Promise thay vì nhận callback, kiểu user đã thay đổi cấu trúc trường và ba phương thức deprecated đã bị gỡ bỏ. Kết quả grep cho thấy thư viện được import trong 45 tệp thuộc nhiều mô-đun. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Update the dependency version, run the test suite, and use Claude Code to fix each failure as it appears.
-  - Create a custom slash command encapsulating the migration transformations, then execute it against each file without prior codebase exploration.
-  - Enter plan mode to explore library usage across modules, map affected code paths, then create a migration strategy before implementing.
-  - Paste the migration guide’s breaking changes into your prompt and use direct execution to update all usages across the 45 files.
+  - Cập nhật phiên bản dependency, chạy bộ kiểm thử và dùng Claude Code sửa từng lỗi khi chúng xuất hiện.
+  - Tạo slash command tùy chỉnh bao gồm các chuyển đổi cần thiết, rồi chạy lệnh trên từng tệp mà không khảo sát codebase trước.
+  - Vào plan mode để khảo sát cách dùng thư viện trên các mô-đun, lập bản đồ những luồng mã bị ảnh hưởng, rồi xây dựng chiến lược di chuyển trước khi triển khai.
+  - Dán các thay đổi không tương thích từ hướng dẫn di chuyển vào prompt và dùng thực thi trực tiếp để cập nhật mọi chỗ sử dụng trong 45 tệp.
   correct:
   - C
   explanation: ''
 - id: jaysevak-089
-  stem: 'Claude Code - Enforcing Consistent Code Formatting Your team’s CLAUDE.md includes a rule: “Use 4-space indentation and always run Prettier formatting.” Despite this, code reviews reveal that roughly 30% of files Claude Code generates use inconsistent formatting—sometimes 2-space indentation, sometimes missing trailing commas. Adding emphasis (“IMPORTANT: You MUST use Prettier formatting”) reduces violations to about 15%, but doesn’t eliminate them. What is the most effective way to ensure all generated code is consistently formatted?'
+  stem: >-
+    Claude Code — đảm bảo định dạng mã nhất quán. CLAUDE.md của nhóm có quy tắc: “Dùng thụt lề 4 dấu cách và luôn chạy Prettier.” Dù vậy, review mã cho thấy khoảng 30% tệp do Claude Code tạo ra có định dạng không nhất quán — đôi khi thụt lề 2 dấu cách, đôi khi thiếu dấu phẩy cuối. Nhấn mạnh thêm (“QUAN TRỌNG: BẮT BUỘC dùng định dạng Prettier”) giảm vi phạm xuống khoảng 15% nhưng không loại bỏ được. Cách hiệu quả nhất để bảo đảm mọi mã được tạo đều có định dạng nhất quán là gì?
   options:
-  - Extract the formatting rules into a dedicated skill that Claude loads automatically when generating code, with more detailed examples of correct formatting.
-  - Add a Stop hook with a prompt-based check that evaluates whether generated code follows formatting standards and prompts Claude to fix violations.
-  - Configure a PostToolUse hook with an Edit/Write matcher that automatically runs Prettier on each file Claude modifies.
-  - Split the formatting rules into path-scoped .claude/rules/ files that load when Claude works on matching file types.
+  - Tách quy tắc định dạng thành skill riêng để Claude tự động nạp khi tạo mã, kèm ví dụ chi tiết hơn về định dạng đúng.
+  - Thêm Stop hook có bước kiểm tra dựa trên prompt để đánh giá mã được tạo có theo chuẩn định dạng hay không và yêu cầu Claude sửa lỗi.
+  - Cấu hình PostToolUse hook với matcher Edit/Write để tự động chạy Prettier trên mỗi tệp Claude chỉnh sửa.
+  - Chia quy tắc định dạng thành các tệp .claude/rules/ giới hạn theo đường dẫn, được nạp khi Claude làm việc với loại tệp tương ứng.
   correct:
   - C
   explanation: ''
 - id: jaysevak-090
-  stem: Claude Code - Complex Graph Traversal Algorithm Implementation You’re implementing a complex graph traversal algorithm with specific performance requirements and edge cases to handle (disconnected nodes, cycles, weighted edges). You want to structure your workflow for efficient iterative refinement with Claude. What approach will most effectively enable progressive improvement across multiple iterations?
+  stem: >-
+    Claude Code — triển khai thuật toán duyệt đồ thị phức tạp. Bạn đang triển khai thuật toán duyệt đồ thị với yêu cầu hiệu năng cụ thể và các trường hợp biên cần xử lý (nút rời rạc, chu trình, cạnh có trọng số). Bạn muốn tổ chức quy trình làm việc để cải tiến lặp hiệu quả với Claude. Cách tiếp cận nào hỗ trợ tốt nhất việc cải thiện dần qua nhiều vòng lặp?
   options:
-  - Write a test suite covering expected behavior, edge cases, and performance requirements before implementation. Ask Claude to write code that passes the tests, then iterate by sharing test failures with each refinement request.
-  - Provide Claude with a detailed natural language specification of the algorithm, including all requirements and edge cases. Review each output manually and provide descriptive feedback on what behavior needs to change.
-  - Have Claude extensively research the algorithm and create a detailed implementation plan using extended thinking, then implement the complete solution based on that plan.
-  - Provide Claude with a reference implementation from documentation, then ask it to rewrite the code to match your codebase style and add the required edge case handling, comparing outputs against the reference.
+  - Trước khi triển khai, viết bộ kiểm thử bao quát hành vi mong đợi, trường hợp biên và yêu cầu hiệu năng. Yêu cầu Claude viết mã vượt qua các kiểm thử, rồi tiếp tục lặp bằng cách chia sẻ lỗi kiểm thử trong mỗi yêu cầu tinh chỉnh.
+  - Cung cấp cho Claude đặc tả thuật toán chi tiết bằng ngôn ngữ tự nhiên, gồm mọi yêu cầu và trường hợp biên. Tự xem xét từng đầu ra và mô tả hành vi cần thay đổi.
+  - Yêu cầu Claude nghiên cứu kỹ thuật toán và lập kế hoạch triển khai chi tiết bằng extended thinking, rồi triển khai giải pháp hoàn chỉnh theo kế hoạch.
+  - Cung cấp mã tham khảo từ tài liệu, yêu cầu Claude viết lại theo phong cách codebase và bổ sung xử lý trường hợp biên, sau đó so sánh đầu ra với bản tham khảo.
   correct:
   - A
   explanation: ''
 - id: jaysevak-091
-  stem: Claude Code - Real-Time Updates Architecture Decision You’re tasked with adding real-time updates to the application. This could be implemented using WebSockets, Server-Sent Events, or polling, each with different complexity, browser support, and infrastructure requirements. What’s the most effective way to begin this task?
+  stem: >-
+    Claude Code — quyết định kiến trúc cập nhật theo thời gian thực. Bạn được giao thêm tính năng cập nhật theo thời gian thực cho ứng dụng. Có thể triển khai bằng WebSockets, Server-Sent Events hoặc polling; mỗi phương án có độ phức tạp, mức hỗ trợ trình duyệt và yêu cầu hạ tầng khác nhau. Cách hiệu quả nhất để bắt đầu tác vụ này là gì?
   options:
-  - Use direct execution to implement polling first, then evaluate whether to upgrade to WebSockets later.
-  - Enter plan mode to explore the architecture, evaluate trade-offs, and present options for team approval before implementing.
-  - Start direct execution with WebSockets, then refactor if infrastructure issues arise.
-  - Use direct execution with a prompt asking Claude to analyze all approaches and implement the one it determines is best.
+  - Dùng thực thi trực tiếp để triển khai polling trước, rồi đánh giá sau xem có nên nâng cấp lên WebSockets hay không.
+  - Vào plan mode để khảo sát kiến trúc, đánh giá các đánh đổi và trình bày phương án để nhóm phê duyệt trước khi triển khai.
+  - Bắt đầu thực thi trực tiếp với WebSockets, rồi tái cấu trúc nếu phát sinh vấn đề hạ tầng.
+  - Dùng thực thi trực tiếp với prompt yêu cầu Claude phân tích mọi phương án và triển khai phương án mà nó cho là tốt nhất.
   correct:
   - B
   explanation: ''
 - id: jaysevak-092
-  stem: Agentic Patterns - Agent Loop Turn Limit and Billing Disputes Production logs show that when the agent handles complex billing disputes requiring 6+ tool calls, it sometimes exhausts its max_turns limit after gathering data but before completing resolution or escalating. The team’s goal is to guarantee that every customer interaction ends with either a completed resolution or a human handoff, regardless of how the agent loop terminates. Which approach achieves this guarantee?
+  stem: >-
+    Mẫu agentic — giới hạn lượt của agent loop và tranh chấp thanh toán. Log production cho thấy khi xử lý tranh chấp thanh toán phức tạp cần hơn 6 lần gọi tool, agent đôi khi chạm giới hạn max_turns sau khi thu thập dữ liệu nhưng trước khi giải quyết xong hoặc chuyển cấp. Mục tiêu của nhóm là bảo đảm mọi tương tác với khách hàng kết thúc bằng việc giải quyết hoàn tất hoặc bàn giao cho người thật, bất kể agent loop dừng theo cách nào. Cách tiếp cận nào bảo đảm được điều này?
   options:
-  - Implement a pre-tool-use hook that counts tool invocations and terminates the loop with an automatic escalation once the agent reaches 80% of its max_turns limit.
-  - Add system prompt instructions telling the agent to call escalate_to_human with a summary of its findings whenever it determines it cannot complete resolution within its remaining actions.
-  - Split the workflow into two sequential agent invocations—a first agent gathers information via get_customer and lookup_order, then a second agent receives that data and handles process_refund or escalate_to_human, each with separate turn budgets.
-  - Add orchestration-layer code that checks the agent’s outcome after each loop termination—if the loop ended without a completed resolution or escalation, programmatically call escalate_to_human with the accumulated conversation context and tool results.
+  - Triển khai PreToolUse hook đếm số lần gọi tool và kết thúc loop bằng cách tự động chuyển cấp khi agent đạt 80% giới hạn max_turns.
+  - Thêm chỉ dẫn trong system prompt yêu cầu agent gọi escalate_to_human kèm tóm tắt phát hiện mỗi khi xác định không thể giải quyết xong trong số lượt còn lại.
+  - Chia quy trình thành hai lần gọi agent tuần tự — agent thứ nhất thu thập thông tin qua get_customer và lookup_order, sau đó agent thứ hai nhận dữ liệu và xử lý process_refund hoặc escalate_to_human; mỗi agent có ngân sách lượt riêng.
+  - Thêm mã ở tầng điều phối để kiểm tra kết quả agent sau mỗi lần loop kết thúc — nếu loop dừng mà chưa giải quyết xong hoặc chuyển cấp, hãy gọi escalate_to_human bằng chương trình với ngữ cảnh hội thoại và kết quả tool đã tích lũy.
   correct:
   - D
   explanation: ''
 - id: jaysevak-093
-  stem: 'Agentic Patterns - Tool Error Handling and Recovery Anthropic’s tool use documentation states: “Write instructive error messages. Instead of generic errors like ‘failed’, include what went wrong and what Claude should try next.” A billing dispute agent uses lookup_order, which catches all exceptions and returns a tool_result with is_error: true and the message “Tool execution failed”. Monitoring shows two failure modes: the agent retries the identical call until hitting the turn limit, or it immediately calls escalate_to_human without trying alternative tools. Which change follows the documented recommendation and gives Claude the information it needs to select the correct recovery action for each error type?'
+  stem: >-
+    Mẫu agentic — xử lý và khôi phục sau lỗi tool. Tài liệu tool use của Anthropic nêu: “Viết thông báo lỗi có tính hướng dẫn. Thay vì lỗi chung chung như ‘failed’, hãy cho biết vấn đề gì xảy ra và Claude nên thử bước nào tiếp theo.” Agent xử lý tranh chấp thanh toán dùng lookup_order; tool này bắt mọi exception và trả tool_result với is_error: true cùng thông báo “Tool execution failed”. Theo dõi cho thấy hai kiểu lỗi: agent thử lại lời gọi y hệt cho đến khi chạm giới hạn lượt, hoặc lập tức gọi escalate_to_human mà không thử tool thay thế. Thay đổi nào tuân theo khuyến nghị trong tài liệu và cung cấp cho Claude thông tin cần thiết để chọn hành động khôi phục phù hợp với từng loại lỗi?
   options:
-  - Implement retry logic with exponential backoff inside each tool implementation so transient errors are resolved transparently within the tool before any failure result is surfaced to Claude in the agent loop.
-  - 'Remove is_error: true and return the error details as normal tool content, so Claude reasons about the response as data rather than treating it as a flagged failure condition that biases retry behavior.'
-  - 'Return error-type-specific messages with is_error: true, e.g., “Order not found—try get_customer to search by phone” for data errors and “Database timeout (transient)—retry should succeed” for infrastructure errors.'
-  - Add an error classification step in the agentic loop that intercepts tool errors before Claude sees them, tags each as “retry,” “try_alternative,” or “escalate,” and appends that recommendation to the tool result.
+  - Triển khai logic retry với exponential backoff bên trong từng tool để xử lý minh bạch lỗi tạm thời trước khi agent loop trả kết quả lỗi cho Claude.
+  - Bỏ is_error: true và trả chi tiết lỗi như nội dung tool thông thường, để Claude suy luận về phản hồi như dữ liệu thay vì xem đó là lỗi được gắn cờ có thể dẫn đến thử lại.
+  - Trả thông báo riêng theo loại lỗi cùng is_error: true, chẳng hạn “Không tìm thấy đơn hàng — hãy thử get_customer để tìm theo số điện thoại” với lỗi dữ liệu và “Database timeout (tạm thời) — thử lại có thể thành công” với lỗi hạ tầng.
+  - Thêm bước phân loại lỗi trong agentic loop để chặn lỗi tool trước khi Claude thấy chúng, gắn nhãn “retry”, “try_alternative” hoặc “escalate”, rồi thêm khuyến nghị đó vào tool result.
   correct:
   - C
   explanation: ''
 - id: jaysevak-099
-  stem: 'Agentic Patterns - Agent Loop Termination Mechanism A customer contacts the agent about a warranty claim on a power drill. Resolving this requires multiple sequential tool calls: get_customer to look up their account, lookup_order to find the purchase details, and then either process_refund or escalate_to_human depending on warranty eligibility. You’re implementing the agentic loop that orchestrates these steps using the Claude API. What is the primary mechanism your application uses to determine whether to continue the loop or stop?'
+  stem: >-
+    Mẫu agentic — cơ chế kết thúc agent loop. Khách hàng liên hệ agent về yêu cầu bảo hành máy khoan. Để xử lý, cần gọi tuần tự nhiều tool: get_customer để tra cứu tài khoản, lookup_order để tìm thông tin mua hàng, sau đó gọi process_refund hoặc escalate_to_human tùy theo điều kiện bảo hành. Bạn đang triển khai agent loop điều phối các bước này bằng Claude API. Cơ chế chính nào để ứng dụng xác định tiếp tục loop hay dừng?
   options:
-  - You manually set the tool_choice parameter to “none” after the final expected tool call to force Claude to stop requesting tools.
-  - You check whether Claude’s response contains a text content block—if text is present, the agent has produced its final answer and the loop should exit.
-  - You track the number of tool calls made and exit the loop once a preconfigured maximum is reached.
-  - You check the stop_reason field in each API response—the loop continues while it equals “tool_use” and exits when it changes to “end_turn” or another terminal value.
+  - Tự đặt tham số tool_choice thành “none” sau lần gọi tool cuối dự kiến để buộc Claude ngừng yêu cầu tool.
+  - Kiểm tra phản hồi của Claude có chứa khối nội dung văn bản hay không — nếu có văn bản, agent đã đưa ra câu trả lời cuối và loop nên kết thúc.
+  - Theo dõi số lần gọi tool và thoát loop khi đạt giới hạn tối đa đã cấu hình.
+  - Kiểm tra trường stop_reason trong từng phản hồi API — loop tiếp tục khi giá trị là “tool_use” và thoát khi chuyển thành “end_turn” hoặc trạng thái kết thúc khác.
   correct:
   - D
   explanation: ''
 - id: jaysevak-100
-  stem: 'Agentic Patterns - Distinguishing Retriable vs Non-Retriable Tool Errors Your process_refund tool returns two types of errors: technical errors (“503 Service Unavailable”, “Connection timeout”) that are transient (~5% of calls), and business errors (“Order exceeds 30-day return window”, “Item already refunded”) that are permanent (~12% of calls). Monitoring shows the agent wastes 3-4 turns retrying business errors that can never succeed. Currently, both error types return only a plain text message to Claude. What’s the most effective way to reduce wasted retries while improving customer-facing response quality?'
+  stem: >-
+    Mẫu agentic — phân biệt lỗi tool có thể thử lại và không thể thử lại. Tool process_refund trả về hai loại lỗi: lỗi kỹ thuật (“503 Service Unavailable”, “Connection timeout”) chỉ tạm thời (khoảng 5% số lần gọi) và lỗi nghiệp vụ (“Đơn hàng quá hạn đổi trả 30 ngày”, “Mặt hàng đã được hoàn tiền”) là cố định (khoảng 12%). Theo dõi cho thấy agent lãng phí 3–4 lượt thử lại các lỗi nghiệp vụ vốn không thể khắc phục. Hiện cả hai loại lỗi chỉ trả thông báo văn bản thuần cho Claude. Cách nào hiệu quả nhất để giảm lượt thử lại vô ích đồng thời cải thiện chất lượng phản hồi cho khách hàng?
   options:
-  - 'Return structured error responses with retriable: false for business errors and a customer-friendly explanation for Claude to use.'
-  - Add a check_refund_eligibility tool that must be called before process_refund to prevent business rule violations.
-  - Implement automatic retry logic at the tool level for technical errors only, passing business errors to Claude without retries.
-  - Add few-shot examples showing how to distinguish retriable from non-retriable errors by parsing error message text.
+  - Trả về phản hồi lỗi có cấu trúc với retriable: false cho lỗi nghiệp vụ và phần giải thích thân thiện với khách hàng để Claude sử dụng.
+  - Thêm tool check_refund_eligibility bắt buộc phải gọi trước process_refund để ngăn vi phạm quy tắc nghiệp vụ.
+  - Triển khai logic tự động thử lại ở cấp tool chỉ với lỗi kỹ thuật, còn lỗi nghiệp vụ được chuyển cho Claude mà không thử lại.
+  - Thêm ví dụ few-shot minh họa cách phân biệt lỗi có thể thử lại và không thể thử lại bằng cách phân tích thông báo lỗi.
   correct:
   - A
   explanation: ''
 - id: jaysevak-101
-  stem: Agentic Patterns - Tool Selection Accuracy with Semantically Overlapping Tools After expanding the agent’s MCP tools with delivery-specific capabilities (check_delivery_status, contact_driver, issue_credit, apply_promo_code, update_delivery_address, reschedule_delivery), the total tool count has grown from 4 to 10. Your evaluation suite shows tool selection accuracy has dropped from 88% to 71%. Log analysis reveals the majority of errors involve the agent selecting between semantically overlapping tools—calling issue_credit when process_refund was correct, and calling check_delivery_status when lookup_order already returns the needed data. Which approach structurally eliminates the semantic overlap identified in the logs as the error source?
+  stem: >-
+    Mẫu agentic — độ chính xác chọn tool khi các tool chồng lấn về ngữ nghĩa. Sau khi mở rộng MCP tool của agent với các khả năng dành cho giao hàng (check_delivery_status, contact_driver, issue_credit, apply_promo_code, update_delivery_address, reschedule_delivery), tổng số tool tăng từ 4 lên 10. Bộ eval cho thấy độ chính xác chọn tool giảm từ 88% xuống 71%. Phân tích log chỉ ra phần lớn lỗi xảy ra khi agent chọn giữa các tool có ý nghĩa gần nhau — gọi issue_credit thay vì process_refund, hoặc gọi check_delivery_status trong khi lookup_order đã trả về dữ liệu cần thiết. Cách tiếp cận nào loại bỏ về mặt cấu trúc sự chồng lấn ngữ nghĩa được xác định là nguyên nhân lỗi?
   options:
-  - Split the tools across two sub-agents—a “financial resolution” agent with process_refund, issue_credit, and apply_promo_code, and a “delivery operations” agent with the remaining delivery tools—with a coordinator routing between them.
-  - Enable the tool search tool with defer_loading on the six new tools, keeping the original four always loaded, so the agent dynamically discovers specialized tools only when needed.
-  - Consolidate semantically overlapping tools—merge issue_credit and process_refund into a single resolve_compensation tool with an action parameter, and fold check_delivery_status into lookup_order with an optional include_tracking flag.
-  - Add few-shot examples to the system prompt demonstrating correct selection for each ambiguous tool pair, such as showing when issue_credit applies versus when process_refund is appropriate.
+  - Chia các tool cho hai subagent — một agent “xử lý tài chính” có process_refund, issue_credit và apply_promo_code; một agent “vận hành giao hàng” có các tool giao hàng còn lại — với coordinator định tuyến giữa hai agent.
+  - Bật tool search với defer_loading cho sáu tool mới, giữ bốn tool ban đầu luôn được nạp để agent khám phá động các tool chuyên biệt khi cần.
+  - Hợp nhất các tool chồng lấn ngữ nghĩa — gộp issue_credit và process_refund thành tool resolve_compensation với tham số action, đồng thời gộp check_delivery_status vào lookup_order bằng cờ include_tracking tùy chọn.
+  - Thêm ví dụ few-shot vào system prompt, minh họa lựa chọn đúng cho từng cặp tool mơ hồ, chẳng hạn khi nào dùng issue_credit thay vì process_refund.
   correct:
   - C
   explanation: ''
 - id: jaysevak-107
-  stem: 'Agentic Patterns - Multi-MCP Server Context Exhaustion Your productivity agent connects to three MCP servers: an issue tracker (search_issues, get_issue, create_comment), a documentation wiki (search_docs, get_page, list_spaces), and a database explorer (run_query, get_schema, list_databases). When engineers ask cross-system questions like “What database tables are affected by the authentication refactor in PROJ-1234?”, monitoring shows the agent makes 8-10 sequential tool calls, frequently issues exploratory calls because it lacks visibility into what content each server contains, and exhausts context space before completing complex investigations. What architectural change best leverages MCP capabilities to address these issues?'
+  stem: >-
+    Mẫu agentic — cạn ngữ cảnh khi dùng nhiều MCP server. Agent năng suất của bạn kết nối với ba MCP server: hệ thống theo dõi issue (search_issues, get_issue, create_comment), wiki tài liệu (search_docs, get_page, list_spaces) và công cụ khám phá cơ sở dữ liệu (run_query, get_schema, list_databases). Khi kỹ sư hỏi về nhiều hệ thống như “Những bảng cơ sở dữ liệu nào bị ảnh hưởng bởi đợt tái cấu trúc xác thực trong PROJ-1234?”, theo dõi cho thấy agent gọi tuần tự 8–10 tool, thường gọi khám phá vì không biết mỗi server chứa nội dung gì, rồi cạn ngữ cảnh trước khi hoàn tất điều tra phức tạp. Thay đổi kiến trúc nào tận dụng tốt nhất khả năng của MCP để giải quyết các vấn đề này?
   options:
-  - Add a prepare_investigation tool to each server that accepts a natural language question and returns relevant content summaries.
-  - Add an orchestrator that routes questions to a single server based on keywords.
-  - Expose each server’s content catalog as MCP resources—issue summaries, documentation hierarchy, database schemas.
-  - Consolidate all three servers into a unified MCP server with cross-referencing capabilities.
+  - Thêm tool prepare_investigation vào mỗi server, nhận câu hỏi bằng ngôn ngữ tự nhiên và trả về bản tóm tắt nội dung liên quan.
+  - Thêm bộ điều phối định tuyến câu hỏi đến một server duy nhất dựa trên từ khóa.
+  - Công khai danh mục nội dung của từng server dưới dạng MCP resource — tóm tắt issue, cấu trúc phân cấp tài liệu và schema cơ sở dữ liệu.
+  - Hợp nhất cả ba server thành một MCP server duy nhất có khả năng tham chiếu chéo.
   correct:
   - C
   explanation: ''
 - id: jaysevak-110
-  stem: 'Agentic Patterns - MCP Server Tool Access You’ve configured your Claude agent with three MCP servers: one for git operations, one for Jira ticket management, and one for documentation search. When a user asks the agent to “create a branch for JIRA-23 and add documentation links to the ticket,” how does the agent access tools across these servers?'
+  stem: >-
+    Mẫu agentic — truy cập tool từ MCP server. Bạn đã cấu hình Claude agent với ba MCP server: một server thao tác git, một server quản lý ticket Jira và một server tìm kiếm tài liệu. Khi người dùng yêu cầu agent “tạo branch cho JIRA-23 và thêm liên kết tài liệu vào ticket”, agent truy cập các tool trên những server này như thế nào?
   options:
-  - You must specify which MCP server to use for each turn, and the agent can only access one server’s tools at a time.
-  - The agent queries each server sequentially to determine which handles each tool, routing calls based on tool name prefixes.
-  - Tools from all configured MCP servers are discovered at connection time and available simultaneously to the agent.
-  - The agent automatically selects the most relevant server based on the request and loads only that server’s tools.
+  - Bạn phải chỉ định MCP server nào sẽ dùng ở mỗi lượt, và agent chỉ truy cập được tool của một server tại một thời điểm.
+  - Agent truy vấn tuần tự từng server để xác định server nào xử lý từng tool, rồi định tuyến lời gọi theo tiền tố tên tool.
+  - Các tool từ mọi MCP server đã cấu hình được phát hiện khi kết nối và đồng thời sẵn sàng cho agent sử dụng.
+  - Agent tự chọn server phù hợp nhất dựa trên yêu cầu và chỉ nạp tool của server đó.
   correct:
   - C
   explanation: ''
 - id: jaysevak-112
-  stem: Claude Code - Task Decomposition for Intermittent API Errors A developer asks the agent to investigate why a specific API endpoint intermittently returns 500 errors. The codebase has 200+ files and the developer doesn’t know which components are involved. The agent must trace the error through routing, middleware, business logic, and database layers. What task decomposition approach would be most effective?
+  stem: >-
+    Claude Code — phân rã tác vụ điều tra lỗi API không liên tục. Nhà phát triển yêu cầu agent điều tra lý do một endpoint API thỉnh thoảng trả về lỗi 500. Codebase có hơn 200 tệp và nhà phát triển chưa biết những thành phần nào liên quan. Agent cần truy vết lỗi qua các tầng routing, middleware, logic nghiệp vụ và cơ sở dữ liệu. Cách phân rã tác vụ nào hiệu quả nhất?
   options:
-  - Have the agent first create a comprehensive plan mapping all code paths through the endpoint before beginning any file exploration or code reading.
-  - Run parallel worker agents that simultaneously investigate all four layers, then synthesize their findings to identify where the error originates.
-  - Define a fixed sequence of investigation steps upfront—grep for error patterns, then read error handlers, then check database queries, then examine middleware—executing each step regardless of intermediate findings.
-  - Have the agent dynamically generate investigation subtasks based on what it discovers at each step, adapting its exploration plan as new information about the error path emerges.
+  - Yêu cầu agent lập kế hoạch toàn diện, ánh xạ mọi luồng mã qua endpoint trước khi bắt đầu khảo sát tệp hoặc đọc mã.
+  - Chạy các worker agent song song để đồng thời điều tra cả bốn tầng, rồi tổng hợp phát hiện nhằm xác định nơi phát sinh lỗi.
+  - Định nghĩa trước chuỗi bước điều tra cố định — grep mẫu lỗi, đọc bộ xử lý lỗi, kiểm tra truy vấn cơ sở dữ liệu rồi xem middleware — và thực hiện từng bước bất kể phát hiện trước đó.
+  - Yêu cầu agent linh hoạt tạo các tác vụ con điều tra dựa trên những gì phát hiện được ở mỗi bước, điều chỉnh kế hoạch khi có thêm thông tin về đường đi của lỗi.
   correct:
   - D
   explanation: ''
 - id: jaysevak-113
-  stem: Claude Code - Finding Import Dependencies in Monorepo An engineer asks the agent to find all files in the monorepo that import the @company/auth package to understand how authentication is used across services. Which built-in tool is most appropriate for this task?
+  stem: >-
+    Claude Code — tìm các phụ thuộc import trong monorepo. Kỹ sư yêu cầu agent tìm mọi tệp trong monorepo import package @company/auth để hiểu cách xác thực được sử dụng giữa các service. Công cụ tích hợp nào phù hợp nhất với tác vụ này?
   options:
-  - Read, starting with package.json files to trace dependency declarations.
-  - Bash, to execute find --type d --name "*auth*" and explore matching directories.
-  - Grep, to search for the import statement pattern across file contents.
-  - Glob, to find files with “auth” in their filename or path.
+  - Read, bắt đầu từ các tệp package.json để truy vết khai báo dependency.
+  - Bash, chạy find --type d --name "*auth*" để tìm và khám phá các thư mục khớp.
+  - Grep, tìm mẫu câu lệnh import trong nội dung tệp.
+  - Glob, tìm các tệp có “auth” trong tên hoặc đường dẫn.
   correct:
   - C
   explanation: ''
 - id: jaysevak-119
-  stem: 'Agentic Patterns - Code Review Task Decomposition Your code review assistant needs to analyze pull requests and provide feedback on three aspects: code style compliance, potential security issues, and documentation completeness. Each aspect requires reading files, running analysis tools, and generating a report section. The review process follows the same three-step workflow for every PR. Which task decomposition pattern is most appropriate for this workflow?'
+  stem: >-
+    Mẫu agentic — phân rã tác vụ review mã. Trợ lý review mã cần phân tích pull request và phản hồi về ba khía cạnh: tuân thủ phong cách mã, vấn đề bảo mật tiềm ẩn và mức độ đầy đủ của tài liệu. Mỗi khía cạnh cần đọc tệp, chạy công cụ phân tích và tạo một phần báo cáo. Quy trình review luôn theo cùng ba bước cho mỗi PR. Mẫu phân rã tác vụ nào phù hợp nhất với quy trình này?
   options:
-  - Prompt chaining—break the review into sequential steps where each aspect (style, security, documentation) is analyzed separately, with outputs combined in a final synthesis step.
-  - Single comprehensive prompt—include all instructions in one prompt and let the model handle all three aspects simultaneously.
-  - Routing—classify each PR by type (feature, bugfix, refactor) first, then route to different review prompts optimized for that category.
-  - Orchestrator-workers—have a central LLM analyze each PR to dynamically determine which checks are needed, then delegate to specialized worker LLMs for each identified subtask.
+  - Nối chuỗi prompt — chia review thành các bước tuần tự, phân tích riêng từng khía cạnh (phong cách, bảo mật, tài liệu), rồi hợp nhất đầu ra ở bước tổng hợp cuối.
+  - Một prompt toàn diện — đưa mọi chỉ dẫn vào một prompt và để mô hình xử lý đồng thời cả ba khía cạnh.
+  - Định tuyến — trước tiên phân loại từng PR (tính năng, sửa lỗi, tái cấu trúc), sau đó định tuyến đến prompt review được tối ưu cho nhóm đó.
+  - Mô hình điều phối viên–worker — để một LLM trung tâm phân tích từng PR nhằm xác định động các bước kiểm tra cần thiết, rồi giao từng tác vụ con cho LLM worker chuyên biệt.
   correct:
   - A
   explanation: ''
 - id: jaysevak-120
-  stem: Claude Code - Integrating Jira Ticket Data Engineers frequently ask the agent to cross-reference code changes with Jira tickets during reviews—checking ticket descriptions, acceptance criteria, and recent comments. This currently requires manually copy-pasting content into conversations. The team wants the agent to access this standard Jira ticket data directly. What’s the most effective approach?
+  stem: >-
+    Claude Code — tích hợp dữ liệu ticket Jira. Trong lúc review, kỹ sư thường yêu cầu agent đối chiếu thay đổi mã với ticket Jira — kiểm tra mô tả ticket, tiêu chí chấp nhận và bình luận gần đây. Hiện việc này đòi hỏi sao chép nội dung thủ công vào hội thoại. Nhóm muốn agent truy cập trực tiếp dữ liệu ticket Jira tiêu chuẩn. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Build a custom MCP server wrapping Jira’s API with tools designed specifically for this team’s code review workflow.
-  - Integrate an existing Jira MCP server that exposes tickets, comments, and metadata through discoverable tool interfaces.
-  - Use the Bash tool with curl to call Jira’s REST API, including authentication headers and parsing JSON responses inline.
-  - Export Jira tickets to markdown files in the repository that the agent accesses using the Read tool.
+  - Xây dựng MCP server tùy chỉnh bọc Jira API với các tool được thiết kế riêng cho quy trình review mã của nhóm.
+  - Tích hợp Jira MCP server hiện có, cung cấp ticket, bình luận và metadata qua các giao diện tool có thể khám phá.
+  - Dùng Bash với curl để gọi Jira REST API, bao gồm header xác thực và phân tích JSON response ngay trong lệnh.
+  - Xuất ticket Jira thành tệp Markdown trong repository để agent truy cập bằng công cụ Read.
   correct:
   - B
   explanation: ''
 - id: jaysevak-124
-  stem: Structured Data Extraction - Reliable JSON Schema Compliance Your system must extract event details from calendar invitations and output JSON that strictly conforms to a schema with fields for title, date, time, location, and attendees. Downstream systems reject any malformed or non-conformant JSON. What approach provides the most reliable schema compliance?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — bảo đảm tuân thủ JSON schema đáng tin cậy. Hệ thống của bạn cần trích xuất thông tin sự kiện từ thư mời lịch và xuất JSON tuân thủ nghiêm ngặt schema có các trường title, date, time, location và attendees. Các hệ thống downstream từ chối JSON sai định dạng hoặc không tuân thủ schema. Cách tiếp cận nào bảo đảm tuân thủ schema đáng tin cậy nhất?
   options:
-  - Append instructions like “Output only valid JSON matching the schema exactly” and implement retry logic to re-prompt when JSON parsing fails.
-  - Define a tool with your target schema as input parameters and have Claude call it with the extracted data.
-  - Include detailed JSON formatting instructions and the target schema in your prompt, then parse Claude’s text response as JSON.
-  - Pre-fill Claude’s response with an opening brace to force JSON output, then complete and parse the response.
+  - Thêm chỉ dẫn như “Chỉ xuất JSON hợp lệ khớp chính xác với schema” và triển khai logic retry để gửi lại prompt khi phân tích JSON thất bại.
+  - Định nghĩa tool với schema mục tiêu làm tham số đầu vào và yêu cầu Claude gọi tool đó với dữ liệu đã trích xuất.
+  - Đưa chỉ dẫn định dạng JSON chi tiết và schema mục tiêu vào prompt, rồi phân tích phản hồi văn bản của Claude thành JSON.
+  - Điền sẵn dấu ngoặc nhọn mở đầu vào phản hồi của Claude để buộc xuất JSON, rồi hoàn tất và phân tích phản hồi.
   correct:
   - B
   explanation: ''
 - id: jaysevak-127
-  stem: Structured Data Extraction - Message Batches API Batching Strategy Documents arrive continuously throughout business hours and need structured data extracted. To reduce costs, you want to use the Message Batches API (50% discount, up-to-24-hour processing window). Your SLA specifies that extraction results must be available within 30 hours of document arrival with 99.9% reliability. Which batching strategy is most appropriate?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — chiến lược gom batch cho Message Batches API. Tài liệu đến liên tục trong giờ làm việc và cần được trích xuất dữ liệu có cấu trúc. Để giảm chi phí, bạn muốn dùng Message Batches API (giảm 50%, thời gian xử lý tối đa 24 giờ). SLA yêu cầu kết quả trích xuất có trong vòng 30 giờ kể từ khi tài liệu đến với độ tin cậy 99,9%. Chiến lược gom batch nào phù hợp nhất?
   options:
-  - Submit batches every 4 hours containing documents from that window.
-  - Submit a single batch at end of day containing all documents from that day.
-  - Use the real-time API for all documents instead of batch processing.
-  - Submit batches every 6 hours containing documents from that window.
+  - Gửi batch mỗi 4 giờ, chứa các tài liệu đến trong khoảng thời gian đó.
+  - Gửi một batch duy nhất vào cuối ngày, chứa mọi tài liệu nhận được trong ngày.
+  - Dùng API thời gian thực cho mọi tài liệu thay vì xử lý theo batch.
+  - Gửi batch mỗi 6 giờ, chứa các tài liệu đến trong khoảng thời gian đó.
   correct:
   - D
   explanation: ''
 - id: jaysevak-128
-  stem: Structured Data Extraction - Ensuring Metadata Extraction Before Enrichment Your pipeline uses a tool called extract_metadata with a JSON schema for paper details. You’ve also defined lookup_citations and verify_doi tools for enrichment. During testing, you notice that when users include requests like “extract the metadata and tell me how cited it is,” Claude sometimes calls lookup_citations first, which fails because it needs the DOI that extract_metadata would provide. What’s the most effective way to ensure structured metadata extraction happens first?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — bảo đảm trích xuất metadata trước khi làm giàu. Pipeline của bạn dùng tool extract_metadata với JSON schema cho thông tin bài báo. Bạn cũng định nghĩa các tool lookup_citations và verify_doi để làm giàu dữ liệu. Khi kiểm thử, bạn nhận thấy nếu người dùng yêu cầu như “trích xuất metadata và cho tôi biết bài này được trích dẫn thế nào”, Claude đôi khi gọi lookup_citations trước và thất bại vì tool cần DOI mà extract_metadata mới cung cấp. Cách hiệu quả nhất để bảo đảm metadata có cấu trúc được trích xuất trước là gì?
   options:
-  - Set tool_choice to “auto” and reorder the tool definitions so extract_metadata appears first in the tools array, since Claude prioritizes earlier-listed tools.
-  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} and process the enrichment requests in subsequent turns after receiving the extracted metadata.'
-  - 'Set tool_choice to {"type": "tool", "name": "extract_metadata"} for every API call in the pipeline, ensuring Claude always extracts metadata before any enrichment can occur.'
-  - Set tool_choice to “any” so Claude must use a tool, combined with system prompt instructions prioritizing extract_metadata.
+  - Đặt tool_choice thành “auto” và sắp xếp lại định nghĩa tool để extract_metadata đứng đầu mảng tools, vì Claude ưu tiên tool được liệt kê trước.
+  - 'Đặt tool_choice thành {"type": "tool", "name": "extract_metadata"} và xử lý các yêu cầu làm giàu ở những lượt tiếp theo sau khi nhận metadata đã trích xuất.'
+  - 'Đặt tool_choice thành {"type": "tool", "name": "extract_metadata"} cho mọi API call trong pipeline, bảo đảm Claude luôn trích xuất metadata trước khi có thể làm giàu.'
+  - Đặt tool_choice thành “any” để buộc Claude dùng tool, kết hợp với chỉ dẫn trong system prompt ưu tiên extract_metadata.
   correct:
   - B
   explanation: ''
 - id: jaysevak-129
-  stem: 'Structured Data Extraction - Schema Design to Prevent Hallucinated Values Testing reveals that when source documents are missing certain specifications, the model fabricates plausible-sounding values to satisfy your schema’s required fields. For example, a document mentioning only dimensions receives a fabricated “weight: 2.3 kg” in the extraction output. What schema design change most effectively addresses this hallucination behavior?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — thiết kế schema để ngăn giá trị ảo giác. Thử nghiệm cho thấy khi tài liệu nguồn thiếu một số thông số, mô hình bịa ra giá trị nghe có vẻ hợp lý để điền các trường bắt buộc trong schema. Ví dụ, nếu tài liệu chỉ nêu kích thước, kết quả có thể bịa thêm “weight: 2.3 kg”. Thay đổi thiết kế schema nào xử lý hành vi ảo giác này hiệu quả nhất?
   options:
-  - Add explicit instructions to the prompt stating “only extract information explicitly stated in the document; use placeholder text for missing values.”
-  - Implement semantic validation that verifies each extracted value appears in or can be inferred from the source document text.
-  - Change fields that may not exist in source documents from required to optional, allowing the model to omit them.
-  - Add a “confidence” field alongside each specification where the model self-reports its certainty, then filter out low-confidence extractions.
+  - Thêm chỉ dẫn tường minh vào prompt: “Chỉ trích xuất thông tin được nêu rõ trong tài liệu; dùng văn bản giữ chỗ cho giá trị còn thiếu.”
+  - Thực hiện xác thực ngữ nghĩa để kiểm tra mỗi giá trị trích xuất có xuất hiện trong hoặc có thể suy ra từ văn bản nguồn hay không.
+  - Chuyển các trường có thể không xuất hiện trong tài liệu nguồn từ bắt buộc thành tùy chọn để mô hình có thể bỏ qua.
+  - Thêm trường “confidence” bên cạnh mỗi thông số để mô hình tự báo độ chắc chắn, rồi lọc kết quả trích xuất có độ tin cậy thấp.
   correct:
   - C
   explanation: ''
 - id: jaysevak-130
-  stem: Structured Data Extraction - Human Review Routing Strategy Your extraction pipeline validates outputs against JSON schemas, but you need to implement human review given limited reviewer capacity (they can handle approximately 5% of total extraction volume). What’s the most effective basis for selecting which extractions to route for human review?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — chiến lược định tuyến để người kiểm tra. Pipeline trích xuất của bạn xác thực đầu ra theo JSON schema, nhưng bạn cần triển khai bước người kiểm tra vì năng lực có hạn (họ chỉ xử lý được khoảng 5% tổng lượng trích xuất). Cơ sở hiệu quả nhất để chọn kết quả nào cần chuyển cho người kiểm tra là gì?
   options:
-  - Route extractions where the model indicates low confidence or where source documents contain ambiguous or contradictory information.
-  - Route extractions for review only when downstream systems report data quality issues or processing failures.
-  - Randomly sample 5% of extractions for review.
-  - Route extractions containing specific high-priority entity types (e.g., financial figures, dates) for human review, regardless of extraction confidence.
+  - Chuyển các kết quả mà mô hình cho biết có độ tin cậy thấp hoặc tài liệu nguồn chứa thông tin mơ hồ hay mâu thuẫn.
+  - Chỉ chuyển kết quả để review khi hệ thống downstream báo vấn đề chất lượng dữ liệu hoặc lỗi xử lý.
+  - Lấy mẫu ngẫu nhiên 5% kết quả trích xuất để review.
+  - Chuyển các kết quả có loại thực thể ưu tiên cao (ví dụ số liệu tài chính, ngày tháng) cho người kiểm tra bất kể độ tin cậy trích xuất.
   correct:
   - A
   explanation: ''
 - id: jaysevak-131
-  stem: 'Structured Data Extraction - Handling Evolving Enum Values Your extraction uses tool use with a JSON schema where property_type is defined as an enum: ["house", "apartment", "condo", "townhouse"]. After deployment, 8% of extractions fail schema validation. Investigation reveals listings mention many uncommon property types—“studio”, “loft”, “duplex”, “mobile home”, “tiny house”, “converted warehouse”—and new types continue appearing regularly. What’s the most effective long-term solution?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — xử lý các giá trị enum liên tục thay đổi. Hệ thống trích xuất dùng tool use với JSON schema, trong đó property_type được định nghĩa là enum: ["house", "apartment", "condo", "townhouse"]. Sau khi triển khai, 8% kết quả không vượt qua xác thực schema. Điều tra cho thấy tin đăng có nhiều loại bất động sản ít phổ biến — “studio”, “loft”, “duplex”, “mobile home”, “tiny house”, “converted warehouse” — và các loại mới vẫn thường xuyên xuất hiện. Giải pháp dài hạn hiệu quả nhất là gì?
   options:
-  - Change property_type from an enum to a free-form string and implement a normalization step in post-processing.
-  - Continuously expand the enum to include newly observed property types and add monitoring for additional edge cases.
-  - Add few-shot examples to your prompt demonstrating how to map unexpected property types to the closest existing enum value.
-  - Add an “other” value to your enum with a separate property_type_detail string field for specifics when “other” is selected.
+  - Đổi property_type từ enum thành chuỗi tự do và triển khai bước chuẩn hóa trong hậu xử lý.
+  - Liên tục mở rộng enum để thêm loại bất động sản mới được quan sát và bổ sung theo dõi các trường hợp biên khác.
+  - Thêm ví dụ few-shot vào prompt, minh họa cách ánh xạ loại bất động sản bất ngờ vào giá trị enum hiện có gần nhất.
+  - Thêm giá trị “other” vào enum cùng trường chuỗi property_type_detail để ghi cụ thể khi chọn “other”.
   correct:
   - D
   explanation: ''
 - id: jaysevak-132
-  stem: 'Structured Data Extraction - Schema Modification for Ambiguous Reviews The system processes product reviews using tool use with a defined schema: rating (integer 1-5), pros (string array), cons (string array), and overall_sentiment (enum: positive, negative, mixed). Testing reveals two issues with brief or ambiguous reviews (~20% of the dataset): (1) for reviews like “Great product!”, Claude fabricates specific pros and cons rather than indicating this information isn’t explicitly stated, and (2) for sarcastic reviews like “Well that was… interesting”, Claude picks sentiment arbitrarily since there’s no option for ambiguous cases. What schema modification best addresses both issues?'
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — chỉnh schema cho đánh giá mơ hồ. Hệ thống xử lý đánh giá sản phẩm bằng tool use với schema đã định nghĩa: rating (số nguyên 1–5), pros (mảng chuỗi), cons (mảng chuỗi) và overall_sentiment (enum: positive, negative, mixed). Kiểm thử phát hiện hai vấn đề với các đánh giá ngắn hoặc mơ hồ (khoảng 20% tập dữ liệu): (1) với đánh giá như “Sản phẩm tuyệt vời!”, Claude bịa ra ưu và nhược điểm cụ thể thay vì cho biết thông tin đó không được nêu rõ; (2) với đánh giá mỉa mai như “Chà, chuyện đó… thú vị đấy”, Claude chọn cảm xúc tùy tiện vì không có lựa chọn cho trường hợp mơ hồ. Thay đổi schema nào xử lý tốt nhất cả hai vấn đề?
   options:
-  - Allow empty arrays for pros/cons as valid output, and add “unclear” to the sentiment enum.
-  - Make pros and cons optional fields, and add “neutral” and “unclear” to the sentiment enum.
-  - Allow null values for pros/cons, and add “unclear” to the sentiment enum.
-  - Add an extraction_confidence field (0.0-1.0) for each value, and filter outputs where any confidence falls below a threshold.
+  - Cho phép mảng rỗng ở pros/cons là đầu ra hợp lệ và thêm “unclear” vào enum cảm xúc.
+  - Đặt pros và cons thành trường tùy chọn, đồng thời thêm “neutral” và “unclear” vào enum cảm xúc.
+  - Cho phép giá trị null ở pros/cons và thêm “unclear” vào enum cảm xúc.
+  - Thêm trường extraction_confidence (0.0–1.0) cho từng giá trị và lọc đầu ra có bất kỳ độ tin cậy nào thấp hơn ngưỡng.
   correct:
   - A
   explanation: ''
 - id: jaysevak-135
-  stem: Structured Data Extraction - Ensuring Valid JSON Output Your extraction pipeline occasionally receives responses that don’t parse as valid JSON, causing downstream processing failures. The current implementation prompts Claude to return JSON in the response text and then parses it. What is the most reliable approach to ensure Claude returns valid, schema-compliant structured data?
+  stem: >-
+    Trích xuất dữ liệu có cấu trúc — bảo đảm JSON đầu ra hợp lệ. Pipeline trích xuất của bạn đôi khi nhận phản hồi không phân tích được thành JSON hợp lệ, gây lỗi xử lý downstream. Triển khai hiện tại yêu cầu Claude trả JSON trong phần văn bản phản hồi rồi phân tích nội dung đó. Cách đáng tin cậy nhất để bảo đảm Claude trả dữ liệu có cấu trúc hợp lệ, tuân thủ schema là gì?
   options:
-  - Implement a retry loop that catches JSON parse errors and re-prompts Claude with the error details, asking it to correct the malformed output.
-  - Add explicit formatting instructions to the prompt with JSON examples, emphasizing that Claude must return only valid JSON with no surrounding text.
-  - Use regular expressions to locate and extract JSON from the response text, handling cases where Claude includes explanatory text around the JSON block.
-  - Define a tool with a JSON schema specifying the expected structure, using tool use to constrain Claude’s output to schema-compliant JSON.
+  - Triển khai retry loop bắt lỗi phân tích JSON và gửi lại prompt cho Claude kèm chi tiết lỗi, yêu cầu sửa đầu ra sai định dạng.
+  - Thêm chỉ dẫn định dạng tường minh cùng ví dụ JSON vào prompt, nhấn mạnh Claude chỉ được trả JSON hợp lệ và không kèm văn bản khác.
+  - Dùng regular expression để tìm và trích JSON từ văn bản phản hồi, xử lý trường hợp Claude thêm phần giải thích xung quanh khối JSON.
+  - Định nghĩa tool với JSON schema mô tả cấu trúc mong đợi, dùng tool use để ràng buộc đầu ra của Claude tuân thủ schema.
   correct:
   - D
   explanation: ''
 - id: jaysevak-137
-  stem: Claude Code - Debugging Unfamiliar Module with Clear Stack Trace A critical bug is affecting production users. Error logs show exceptions in the OrderProcessing module with a clear stack trace pointing to a specific function. You haven’t worked with this module before. What’s the most effective approach?
+  stem: >-
+    Claude Code — gỡ lỗi mô-đun chưa quen với stack trace rõ ràng. Một lỗi nghiêm trọng đang ảnh hưởng người dùng production. Log lỗi cho thấy exception trong mô-đun OrderProcessing và stack trace chỉ rõ một hàm cụ thể. Bạn chưa từng làm việc với mô-đun này. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Use plan mode to analyze the error in context of the module’s design, enumerate potential root causes, and prioritize fixes systematically.
-  - Start with direct execution to gather initial information, then switch to plan mode to design a comprehensive solution before implementing any changes.
-  - Enter plan mode to explore the module’s architecture and dependencies before attempting any fixes.
-  - Use direct execution to examine the stack trace, read the relevant code, and implement a fix once you identify the root cause.
+  - Dùng plan mode để phân tích lỗi trong bối cảnh thiết kế mô-đun, liệt kê nguyên nhân gốc có thể có và ưu tiên cách sửa một cách có hệ thống.
+  - Bắt đầu bằng thực thi trực tiếp để thu thập thông tin ban đầu, sau đó chuyển sang plan mode để thiết kế giải pháp toàn diện trước khi sửa mã.
+  - Vào plan mode để tìm hiểu kiến trúc và các phụ thuộc của mô-đun trước khi thử sửa lỗi.
+  - Dùng thực thi trực tiếp để xem stack trace, đọc mã liên quan và triển khai bản sửa sau khi xác định nguyên nhân gốc.
   correct:
   - D
   explanation: ''
 - id: jaysevak-138
-  stem: 'Claude Code - Following Established Patterns for New Module You’re implementing a new payment processing module that must follow your project’s established patterns for database transactions, error handling, and audit logging. You’ve identified three existing modules that exemplify these patterns: db_utils.py, error_handlers.py, and audit_logger.py. This is a one-off integration task—these patterns are well-documented in your team wiki and don’t need additional project-level documentation. What’s the most effective approach?'
+  stem: >-
+    Claude Code — tuân theo mẫu sẵn có khi tạo mô-đun mới. Bạn đang triển khai mô-đun xử lý thanh toán mới và cần tuân theo các mẫu đã có trong dự án về transaction cơ sở dữ liệu, xử lý lỗi và audit logging. Bạn đã xác định ba mô-đun tiêu biểu cho các mẫu này: db_utils.py, error_handlers.py và audit_logger.py. Đây là tác vụ tích hợp một lần; các mẫu đã được ghi rõ trên wiki của nhóm và không cần bổ sung tài liệu cấp dự án. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Describe the patterns from the three modules in natural language in your prompt, explaining the transaction handling approach, error format, and logging conventions Claude should follow.
-  - Use @ references to include the three modules directly in your prompt, giving Claude concrete code examples of the patterns to follow.
-  - Add documentation of each pattern to your CLAUDE.md file, establishing them as project conventions that Claude will apply automatically.
-  - Ask Claude to explore your codebase to find and understand the transaction, error handling, and logging patterns before generating the new module.
+  - Mô tả bằng ngôn ngữ tự nhiên các mẫu trong ba mô-đun ở prompt, giải thích cách xử lý transaction, định dạng lỗi và quy ước logging cần tuân theo.
+  - Dùng tham chiếu @ để đưa trực tiếp ba mô-đun vào prompt, cung cấp cho Claude ví dụ mã cụ thể về các mẫu cần tuân theo.
+  - Thêm tài liệu mô tả từng mẫu vào CLAUDE.md để thiết lập chúng thành quy ước dự án mà Claude tự động áp dụng.
+  - Yêu cầu Claude khảo sát codebase để tìm hiểu các mẫu transaction, xử lý lỗi và logging trước khi tạo mô-đun mới.
   correct:
   - B
   explanation: ''
 - id: jaysevak-139
-  stem: 'Claude Code - Restructuring Configuration Mechanisms Your team has three requirements for Claude Code’s behavior in your project: 1. Claude must never modify files in the db/migrations/ directory 2. Claude should prefer your custom logging module over console.log 3. All TypeScript files must be auto-formatted with Prettier after every edit All three are currently written as instructions in your project’s CLAUDE.md. During a complex refactoring session, a developer discovers that Claude edited a migration file, violating requirement #1. How should you restructure these requirements across Claude Code’s configuration mechanisms?'
+  stem: >-
+    Claude Code — tái cấu trúc các cơ chế cấu hình. Nhóm có ba yêu cầu về hành vi của Claude Code trong dự án: 1. Claude tuyệt đối không được sửa tệp trong thư mục db/migrations/; 2. Claude nên ưu tiên mô-đun logging tùy chỉnh thay cho console.log; 3. Sau mỗi lần chỉnh sửa, mọi tệp TypeScript phải được tự động định dạng bằng Prettier. Hiện cả ba yêu cầu đều được ghi trong CLAUDE.md của dự án. Trong một phiên tái cấu trúc phức tạp, nhà phát triển phát hiện Claude đã sửa tệp migration, vi phạm yêu cầu thứ nhất. Nên phân bổ lại các yêu cầu này vào những cơ chế cấu hình nào của Claude Code?
   options:
-  - Add !db/migrations/** to permissions.deny in the project settings, keep the logging preference in CLAUDE.md, and add a PostToolUse hook on the Edit tool that runs Prettier on changed TypeScript files.
-  - Rewrite all three requirements in CLAUDE.md using stronger directive language and add few-shot examples that demonstrate Claude refusing to edit migration files and running Prettier after edits.
-  - 'Move all three requirements into .claude/rules/ as path-scoped rules: one targeting db/migrations/** that forbids editing those files, and others targeting **/*.ts for the logging convention and formatting.'
-  - 'Configure hooks for all three: a PreToolUse hook script that blocks Edit calls targeting db/migrations/, a PreToolUse hook script that adds logging convention context before edits, and a PostToolUse hook that runs Prettier after TypeScript edits.'
+  - Thêm !db/migrations/** vào permissions.deny trong cài đặt dự án, giữ ưu tiên logging trong CLAUDE.md và thêm PostToolUse hook cho công cụ Edit để chạy Prettier trên các tệp TypeScript đã đổi.
+  - Viết lại cả ba yêu cầu trong CLAUDE.md bằng chỉ dẫn mạnh hơn, đồng thời thêm ví dụ few-shot cho thấy Claude từ chối sửa tệp migration và chạy Prettier sau khi chỉnh sửa.
+  - Chuyển cả ba yêu cầu vào .claude/rules/ dưới dạng quy tắc theo đường dẫn: một quy tắc nhắm đến db/migrations/** để cấm sửa các tệp đó, các quy tắc khác nhắm đến **/*.ts cho quy ước logging và định dạng.
+  - Cấu hình hooks cho cả ba: script PreToolUse hook chặn lệnh Edit nhắm đến db/migrations/, một script PreToolUse hook bổ sung ngữ cảnh về quy ước logging trước khi sửa, và PostToolUse hook chạy Prettier sau khi sửa TypeScript.
   correct:
   - A
   explanation: ''
 - id: jaysevak-140
-  stem: Claude Code - Simple Conditional Addition Approach You need to add a date validation check ensuring event dates are in the future. This requires adding a conditional statement to one existing function in a single file. What is the most appropriate approach?
+  stem: >-
+    Claude Code — cách tiếp cận cho thay đổi điều kiện đơn giản. Bạn cần thêm bước xác thực ngày để bảo đảm ngày sự kiện nằm trong tương lai. Việc này chỉ cần thêm một câu lệnh điều kiện vào một hàm hiện có trong một tệp. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Enter plan mode to analyze how the validation might impact other parts of the reservation flow.
-  - Enter plan mode first to create a detailed implementation strategy before making the change.
-  - Use direct execution to make the change.
-  - Start with extended thinking mode enabled to ensure thorough reasoning about the validation logic.
+  - Vào plan mode để phân tích việc xác thực có thể ảnh hưởng thế nào đến các phần khác của luồng đặt chỗ.
+  - Trước tiên vào plan mode để lập chiến lược triển khai chi tiết rồi mới thay đổi.
+  - Dùng thực thi trực tiếp để thực hiện thay đổi.
+  - Bật extended thinking mode trước để suy luận kỹ về logic xác thực.
   correct:
   - C
   explanation: ''
 - id: jaysevak-142
-  stem: Claude Code - MCP Server Configuration Scopes Your team is configuring MCP servers in Claude Code. You want to add a shared venue lookup server that all team members should have access to, and you personally want to add an experimental music playlist server that only you are testing. Which configuration approach correctly applies MCP server scopes?
+  stem: >-
+    Claude Code — phạm vi cấu hình MCP server. Nhóm của bạn đang cấu hình MCP server trong Claude Code. Bạn muốn thêm server tra cứu địa điểm dùng chung để mọi thành viên trong nhóm đều truy cập được, đồng thời muốn thêm server playlist nhạc thử nghiệm chỉ mình bạn kiểm tra. Cách cấu hình nào áp dụng đúng phạm vi MCP server?
   options:
-  - Add both servers to your local ~/.claude.json
-  - Add venue server to ~/.claude.json and playlist server to .mcp.json
-  - Add both servers to the project-level .mcp.json file
-  - Add venue server to .mcp.json and playlist server to ~/.claude.json
+  - Thêm cả hai server vào ~/.claude.json cục bộ của bạn.
+  - Thêm server địa điểm vào ~/.claude.json và server playlist vào .mcp.json.
+  - Thêm cả hai server vào tệp .mcp.json cấp dự án.
+  - Thêm server địa điểm vào .mcp.json và server playlist vào ~/.claude.json.
   correct:
   - D
   explanation: ''
 - id: jaysevak-147
-  stem: 'Claude Code - Monorepo CLAUDE.md Standards Organization Your monorepo contains shared coding standards in /docs/standards/: security-rules.md (for services handling user data), testing-patterns.md (for all packages), and api-conventions.md (for API-facing services). Your 15 packages are organized by feature domain (/packages/auth/, /packages/billing/, /packages/notifications/, etc.) without naming conventions indicating which handle user data or expose APIs. Package maintainers are expected to configure their own local development settings, as they understand their package’s domain requirements. Currently, all package CLAUDE.md files duplicate all three standards, applying irrelevant guidance. What’s the most effective approach?'
+  stem: >-
+    Claude Code — tổ chức tiêu chuẩn CLAUDE.md trong monorepo. Monorepo của bạn có các tiêu chuẩn lập trình dùng chung trong /docs/standards/: security-rules.md (cho service xử lý dữ liệu người dùng), testing-patterns.md (cho mọi package) và api-conventions.md (cho service cung cấp API). 15 package được tổ chức theo miền tính năng (/packages/auth/, /packages/billing/, /packages/notifications/, v.v.) mà tên gọi không cho biết package nào xử lý dữ liệu người dùng hoặc cung cấp API. Maintainer của package được kỳ vọng tự cấu hình môi trường phát triển cục bộ vì họ hiểu yêu cầu miền của package mình. Hiện mọi CLAUDE.md của package đều sao chép cả ba tiêu chuẩn, khiến các chỉ dẫn không liên quan cũng được áp dụng. Cách tiếp cận nào hiệu quả nhất?
   options:
-  - Use @imports in each package’s CLAUDE.md to reference only the specific standard files relevant to that package, based on the maintainer’s domain knowledge.
-  - Create a shared-standards.md that uses @imports to combine all three standards, then have each package’s CLAUDE.md import that combined file.
-  - Put all standards in the root CLAUDE.md with override instructions like “ignore security-rules.md when working in packages that don’t handle user data.”
-  - Create .claude/rules/ files for each standard with YAML frontmatter paths listing every package directory where that standard should apply.
+  - Dùng @imports trong CLAUDE.md của từng package để tham chiếu riêng các tệp tiêu chuẩn liên quan, dựa trên hiểu biết miền của maintainer.
+  - Tạo shared-standards.md dùng @imports để gộp cả ba tiêu chuẩn, rồi để CLAUDE.md của từng package import tệp đã gộp.
+  - Đặt mọi tiêu chuẩn trong CLAUDE.md gốc kèm chỉ dẫn ghi đè như “bỏ qua security-rules.md khi làm việc với package không xử lý dữ liệu người dùng”.
+  - Tạo tệp .claude/rules/ cho từng tiêu chuẩn, dùng đường dẫn YAML frontmatter liệt kê mọi thư mục package mà tiêu chuẩn đó áp dụng.
   correct:
   - A
   explanation: ''
 - id: jaysevak-148
-  stem: Claude Code - Starting Iterative Workflow for Caching Implementation You’re implementing a caching layer for API responses to speed up the /products endpoint. You have a rough idea—Redis with a 5-minute TTL—but you’re new to production caching and aren’t sure what other considerations a robust implementation requires. What’s the most effective way to start your iterative workflow?
+  stem: >-
+    Claude Code — bắt đầu quy trình lặp để triển khai caching. Bạn đang xây dựng lớp caching cho API response để tăng tốc endpoint /products. Bạn có ý tưởng sơ bộ là dùng Redis với TTL 5 phút, nhưng chưa có kinh nghiệm về caching production và chưa biết một triển khai vững chắc cần cân nhắc thêm những gì. Cách hiệu quả nhất để bắt đầu quy trình lặp là gì?
   options:
-  - Write a specification with your known requirements and “TBD” markers for uncertain areas, having Claude propose solutions for each TBD as it implements.
-  - Ask Claude to interview you about the caching requirements before implementing, surfacing considerations like invalidation strategies, cache layers, consistency guarantees, and failure modes.
-  - 'Start with a minimal request: “Add Redis caching to /products with 5-minute TTL.” Add features and fix issues through follow-up prompts as problems surface during testing.'
-  - Use plan mode to analyze the current /products endpoint implementation, then provide your caching requirements once Claude explains how the existing code is structured.
+  - Viết đặc tả cho các yêu cầu đã biết, đánh dấu “TBD” ở những phần chưa rõ, rồi để Claude đề xuất giải pháp cho từng mục TBD trong lúc triển khai.
+  - Yêu cầu Claude phỏng vấn bạn về yêu cầu caching trước khi triển khai, làm rõ các vấn đề như chiến lược invalidation, các tầng cache, bảo đảm nhất quán và chế độ lỗi.
+  - Bắt đầu bằng yêu cầu tối thiểu: “Thêm Redis caching cho /products với TTL 5 phút.” Bổ sung tính năng và sửa lỗi bằng các prompt tiếp theo khi vấn đề xuất hiện trong quá trình kiểm thử.
+  - Dùng plan mode để phân tích cách triển khai endpoint /products hiện tại, sau đó cung cấp yêu cầu caching khi Claude giải thích cấu trúc mã hiện có.
   correct:
   - B
   explanation: ''
 - id: jaysevak-151
-  stem: Claude Code - Path-Scoped Rules for Infrastructure Repo Your infrastructure-as-code repository includes Terraform modules (/terraform/), Kubernetes manifests (/kubernetes/), and CI/CD pipeline scripts (/pipelines/). Each requires different conventions, but your single root CLAUDE.md has grown to 500+ lines. When developers work on Kubernetes files, Terraform-specific rules load into context unnecessarily, consuming tokens. What is the best approach to reorganize so only relevant guidance loads when editing specific file types?
+  stem: >-
+    Claude Code — quy tắc theo đường dẫn cho repository hạ tầng. Repository infrastructure-as-code của bạn có mô-đun Terraform (/terraform/), manifest Kubernetes (/kubernetes/) và script CI/CD (/pipelines/). Mỗi loại cần quy ước khác nhau, nhưng CLAUDE.md ở thư mục gốc đã dài hơn 500 dòng. Khi nhà phát triển làm việc với tệp Kubernetes, các quy tắc riêng cho Terraform vẫn được nạp vào ngữ cảnh và tốn token không cần thiết. Nên tổ chức lại thế nào để chỉ dẫn phù hợp chỉ được nạp khi sửa từng loại tệp?
   options:
-  - Keep the root CLAUDE.md and use @path/to/import syntax to modularly include tool-specific guidance files from separate documents.
-  - Split content into subdirectory CLAUDE.md files (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md), so Claude loads directory-specific guidance.
-  - Restructure the root CLAUDE.md into clearly labeled sections with headers (e.g., “## Terraform Conventions”), improving organization and readability.
-  - 'Create files in .claude/rules/ with YAML frontmatter path scoping (e.g., paths: ["terraform/**/*"]), loading rules only when editing matching files.'
+  - Giữ CLAUDE.md gốc và dùng cú pháp @path/to/import để đưa linh hoạt các tệp chỉ dẫn riêng vào.
+  - Tách nội dung thành CLAUDE.md trong thư mục con (/terraform/CLAUDE.md, /kubernetes/CLAUDE.md) để Claude nạp chỉ dẫn riêng theo thư mục.
+  - Sắp xếp lại CLAUDE.md gốc thành các mục có tiêu đề rõ ràng (ví dụ “## Quy ước Terraform”) để dễ đọc và tra cứu.
+  - 'Tạo tệp trong .claude/rules/ với YAML frontmatter giới hạn theo đường dẫn (ví dụ paths: ["terraform/**/*"]), để chỉ nạp quy tắc khi sửa các tệp khớp.'
   correct:
   - D
   explanation: ''
 - id: jaysevak-152
-  stem: Agentic Patterns - Addressing Depth Gaps in Research Pipeline Users report that final reports sometimes lack depth on specific subtopics. Investigation shows that the document analysis agent frequently identifies gaps—for instance, noting “the retrieved sources discuss API authentication but lack details on token refresh patterns”—but under the current strict pipeline, this insight isn’t actionable since search has already completed. What’s the most effective architectural change?
+  stem: >-
+    Mẫu agentic — khắc phục thiếu chiều sâu trong pipeline nghiên cứu. Người dùng phản ánh báo cáo cuối đôi khi thiếu chiều sâu ở một số chủ đề con. Điều tra cho thấy agent phân tích tài liệu thường nhận ra khoảng trống — chẳng hạn ghi chú “các nguồn tìm được bàn về xác thực API nhưng thiếu chi tiết về cơ chế làm mới token” — nhưng với pipeline tuần tự hiện tại, phát hiện này không thể hành động vì bước tìm kiếm đã kết thúc. Thay đổi kiến trúc nào hiệu quả nhất?
   options:
-  - Add a research planning agent before the search phase that decomposes topics into specific sub-questions.
-  - Have the analysis agent report specific gaps to the coordinator, which triggers targeted searches and re-invokes analysis until sufficient.
-  - Have the coordinator review analysis output for gap indicators and re-invoke search with gap-informed queries when gaps are detected.
-  - Have the synthesis agent attach confidence scores to each section and flag areas with insufficient coverage for manual review.
+  - Thêm agent lập kế hoạch nghiên cứu trước bước tìm kiếm để phân rã chủ đề thành các câu hỏi con cụ thể.
+  - Yêu cầu agent phân tích báo các khoảng trống cụ thể cho coordinator, để coordinator kích hoạt tìm kiếm có mục tiêu và gọi lại bước phân tích cho đến khi đủ thông tin.
+  - Yêu cầu coordinator rà đầu ra phân tích để tìm dấu hiệu thiếu nội dung và gọi lại tìm kiếm bằng truy vấn dựa trên các khoảng trống đó.
+  - Yêu cầu agent tổng hợp gắn điểm tin cậy cho từng phần và đánh dấu nội dung chưa đủ bao quát để người kiểm tra xử lý.
   correct:
   - B
   explanation: ''
 - id: jaysevak-153
-  stem: Agentic Patterns - Coordinator Not Spawning Subagents The coordinator agent has AgentDefinitions configured for all four specialized subagents, each with appropriate descriptions, prompts, and tool restrictions. During testing, you notice the coordinator correctly reasons about when to delegate—it generates messages like “I’ll ask the web search agent to find sources on this topic”—but no subagent execution ever occurs. The coordinator then proceeds as if the delegation happened and continues with incomplete information. Logs show no errors. What is the most likely cause?
+  stem: >-
+    Mẫu agentic — coordinator không khởi chạy subagent. Coordinator agent đã được cấu hình AgentDefinitions cho cả bốn subagent chuyên biệt, mỗi subagent có mô tả, prompt và giới hạn tool phù hợp. Khi kiểm thử, bạn thấy coordinator suy luận đúng lúc cần giao việc — tạo thông báo như “Tôi sẽ nhờ agent tìm kiếm web tìm nguồn về chủ đề này” — nhưng không có subagent nào thực sự chạy. Coordinator tiếp tục như thể đã giao việc và làm việc với thông tin chưa đầy đủ. Log không có lỗi. Nguyên nhân có khả năng nhất là gì?
   options:
-  - The AgentDefinitions are configured correctly, but the coordinator’s system prompt doesn’t explicitly list the available subagent types, preventing the model from knowing they can be invoked.
-  - The coordinator’s max_tokens setting is too low, causing the Task tool invocation to be truncated before the subagent type parameter can be specified.
-  - The coordinator’s allowedTools configuration doesn’t include “Task”, so while it can reason about delegation, it cannot invoke the tool required to spawn subagents.
-  - Subagent context isolation means task descriptions from the coordinator don’t automatically reach subagents; you need to configure explicit context forwarding in ClaudeAgentOptions.
+  - AgentDefinitions được cấu hình đúng, nhưng system prompt của coordinator không liệt kê rõ các loại subagent hiện có, khiến mô hình không biết có thể gọi chúng.
+  - Cấu hình max_tokens của coordinator quá thấp, làm lời gọi Task bị cắt trước khi có thể chỉ định tham số loại subagent.
+  - Cấu hình allowedTools của coordinator không có “Task”, nên dù có thể suy luận về việc giao việc, nó không thể gọi tool cần thiết để khởi chạy subagent.
+  - Việc cô lập ngữ cảnh của subagent khiến mô tả tác vụ từ coordinator không tự động được chuyển tới subagent; cần cấu hình chuyển tiếp ngữ cảnh tường minh trong ClaudeAgentOptions.
   correct:
   - C
   explanation: ''
 - id: jaysevak-154
-  stem: 'Agentic Patterns - Improving Subagent Adaptability The coordinator provides detailed step-by-step instructions to the web search subagent, specifying exact search queries, source priorities, and date filters. Production monitoring reveals three issues: (1) the subagent reports “insufficient results” rather than trying alternative approaches when pre-specified searches fail, (2) research quality drops for emerging topics that don’t match expected patterns, and (3) the subagent rarely surfaces valuable tangential sources. What’s the most effective way to improve subagent adaptability?'
+  stem: >-
+    Mẫu agentic — cải thiện khả năng thích ứng của subagent. Coordinator cung cấp chỉ dẫn từng bước rất chi tiết cho subagent tìm kiếm web, nêu chính xác truy vấn, ưu tiên nguồn và bộ lọc ngày tháng. Theo dõi production cho thấy ba vấn đề: (1) khi tìm kiếm theo chỉ định không hiệu quả, subagent báo “không đủ kết quả” thay vì thử cách khác; (2) chất lượng nghiên cứu giảm với chủ đề mới nổi không theo mẫu dự kiến; (3) subagent hiếm khi phát hiện các nguồn liên quan ngoài lề nhưng có giá trị. Cách hiệu quả nhất để tăng khả năng thích ứng của subagent là gì?
   options:
-  - Specify research goals and quality criteria (coverage breadth, source diversity, recency) rather than procedural steps, letting the subagent determine its search strategy.
-  - Implement a topic classification step where the coordinator categorizes requests as “well-defined” or “exploratory” and uses different instruction styles for each category.
-  - Remove procedural details entirely, delegating with simple goals like “research X thoroughly” and relying on the subagent’s general capabilities.
-  - 'Add explicit fallback directives to the detailed instructions: “If specified searches yield fewer than N results, attempt alternative query formulations before reporting failure.”'
+  - Nêu mục tiêu nghiên cứu và tiêu chí chất lượng (độ bao quát, sự đa dạng nguồn, tính cập nhật) thay vì quy trình từng bước, để subagent tự quyết định chiến lược tìm kiếm.
+  - Thêm bước phân loại chủ đề để coordinator xếp yêu cầu thành “xác định rõ” hoặc “khám phá”, rồi dùng kiểu chỉ dẫn khác nhau cho từng loại.
+  - Loại bỏ hoàn toàn chi tiết quy trình, chỉ giao mục tiêu đơn giản như “nghiên cứu kỹ X” và dựa vào năng lực chung của subagent.
+  - Thêm chỉ dẫn dự phòng rõ ràng vào hướng dẫn chi tiết: “Nếu các tìm kiếm được chỉ định trả về ít hơn N kết quả, hãy thử cách diễn đạt truy vấn khác trước khi báo thất bại.”
   correct:
   - A
   explanation: ''
 - id: jaysevak-155
-  stem: Agentic Patterns - Improving Tool Reliability with Ambiguous Instructions The document analysis agent has a single analyze_document tool that takes a document and a free-text instruction parameter. During evaluation, requests like “extract the key financial metrics” often return narrative summaries, while “summarize the methodology” sometimes returns raw data tables. The synthesis agent reports that 35% of analysis results require re-requests with clarified instructions. What’s the most effective way to improve reliability?
+  stem: >-
+    Mẫu agentic — cải thiện độ tin cậy của tool với chỉ dẫn mơ hồ. Agent phân tích tài liệu có một tool analyze_document nhận tài liệu và tham số chỉ dẫn dạng văn bản tự do. Khi đánh giá, yêu cầu như “trích xuất các chỉ số tài chính chính” thường trả về bản tóm tắt dạng văn xuôi, còn “tóm tắt phương pháp luận” đôi khi lại trả về bảng dữ liệu thô. Agent tổng hợp báo cáo 35% kết quả phân tích cần gửi yêu cầu lại với chỉ dẫn rõ hơn. Cách hiệu quả nhất để tăng độ tin cậy là gì?
   options:
-  - Enhance the tool description with detailed examples showing how different instruction phrasings should map to different output formats.
-  - Have the coordinator pre-classify each analysis request before passing instructions to the document analysis agent.
-  - Keep the single tool but add an analysis_type enum parameter requiring explicit selection between extraction, summarization, and verification modes.
-  - Split the generic tool into purpose-specific tools—extract_data_points, summarize_content, verify_claim_against_source—each with defined input/output contracts.
+  - Cải thiện mô tả tool bằng ví dụ chi tiết cho thấy cách các cách diễn đạt chỉ dẫn khác nhau tương ứng với định dạng đầu ra khác nhau.
+  - Yêu cầu coordinator phân loại trước từng yêu cầu phân tích rồi mới chuyển chỉ dẫn cho agent phân tích tài liệu.
+  - Giữ tool duy nhất nhưng thêm tham số enum analysis_type yêu cầu chọn rõ chế độ trích xuất, tóm tắt hoặc xác minh.
+  - Chia tool chung thành các tool chuyên biệt theo mục đích — extract_data_points, summarize_content, verify_claim_against_source — mỗi tool có hợp đồng đầu vào/đầu ra riêng.
   correct:
   - D
   explanation: ''
 - id: jaysevak-156
-  stem: Agentic Patterns - State Management for Crashed Multi-Agent Pipeline Your multi-agent research pipeline crashed after processing 12 of 28 documents. The web search agent had identified relevant sources, the document analyzer had partially completed extraction, and the synthesizer had begun pattern identification. You need to resume processing without repeating work or losing fidelity of prior findings. What state management approach best balances information fidelity with context efficiency when restoring agent state?
+  stem: >-
+    Mẫu agentic — quản lý trạng thái khi pipeline đa tác tử gặp sự cố. Pipeline nghiên cứu đa tác tử của bạn bị dừng sau khi xử lý 12 trong số 28 tài liệu. Agent tìm kiếm web đã xác định được nguồn liên quan, agent phân tích tài liệu hoàn tất một phần việc trích xuất và agent tổng hợp đã bắt đầu nhận diện quy luật. Bạn cần tiếp tục xử lý mà không lặp lại công việc hoặc làm mất độ trung thực của phát hiện trước đó. Cách quản lý trạng thái nào cân bằng tốt nhất giữa độ trung thực thông tin và hiệu quả sử dụng ngữ cảnh khi khôi phục trạng thái agent?
   options:
-  - Index all agent outputs in a shared vector store. When resuming, each agent queries the store using semantic search to retrieve relevant prior findings.
-  - Have each agent maintain its own persistent state file and reload it independently at the start of each session.
-  - Persist the coordinator’s conversation log containing all task delegations and responses, providing this to agents when resuming.
-  - Have each agent persist a structured export to a known location. On resume, the coordinator loads the manifest and injects relevant state into agent prompts.
+  - Lập chỉ mục mọi đầu ra của agent trong vector store dùng chung. Khi tiếp tục, từng agent truy vấn store bằng tìm kiếm ngữ nghĩa để lấy lại các phát hiện trước đó có liên quan.
+  - Yêu cầu mỗi agent duy trì tệp trạng thái bền vững riêng và tự nạp lại tệp đó khi bắt đầu mỗi phiên.
+  - Lưu log hội thoại của coordinator gồm mọi lần giao tác vụ và phản hồi, rồi cung cấp log đó cho các agent khi tiếp tục.
+  - Yêu cầu mỗi agent lưu bản xuất có cấu trúc vào vị trí đã biết. Khi tiếp tục, coordinator nạp manifest và đưa trạng thái liên quan vào prompt của agent.
   correct:
   - D
   explanation: ''
 - id: jaysevak-157
-  stem: Agentic Patterns - Passing Information Between Subagents After the web search and document analysis subagents complete their tasks, the coordinator needs to spawn the synthesis subagent to synthesize the findings. What is the correct approach for providing the synthesis subagent with the information it needs?
+  stem: >-
+    Mẫu agentic — truyền thông tin giữa các subagent. Sau khi subagent tìm kiếm web và phân tích tài liệu hoàn thành công việc, coordinator cần khởi chạy subagent tổng hợp để tổng hợp các phát hiện. Cách đúng để cung cấp thông tin cần thiết cho subagent tổng hợp là gì?
   options:
-  - Pass reference identifiers and configure the subagent with read access to a shared memory store where other subagents deposited their results.
-  - Provide the subagent with tool definitions that allow it to request outputs from other subagents via callbacks.
-  - Include the complete findings from both subagents directly in the synthesis subagent’s prompt.
-  - Spawn the subagent with only a brief task description, relying on automatic context inheritance from the coordinator.
+  - Truyền mã tham chiếu và cấu hình subagent có quyền đọc shared memory store nơi các subagent khác lưu kết quả.
+  - Cung cấp cho subagent định nghĩa tool cho phép yêu cầu đầu ra từ các subagent khác qua callback.
+  - Đưa toàn bộ phát hiện từ cả hai subagent trực tiếp vào prompt của subagent tổng hợp.
+  - Khởi chạy subagent chỉ với mô tả tác vụ ngắn, dựa vào việc tự động kế thừa ngữ cảnh từ coordinator.
   correct:
   - C
   explanation: ''
 - id: jaysevak-158
-  stem: Agentic Patterns - Improving Research Completeness with Feedback Loop The synthesis agent completes its initial pass but flags that three key research questions remain unanswered because the web search and document analysis agents didn’t find relevant information on those specific subtopics. The coordinator currently proceeds directly to report generation, producing reports with incomplete coverage. What change would most effectively improve research completeness?
+  stem: >-
+    Mẫu agentic — cải thiện tính đầy đủ của nghiên cứu bằng vòng phản hồi. Agent tổng hợp hoàn tất lượt đầu nhưng đánh dấu ba câu hỏi nghiên cứu quan trọng chưa được trả lời vì agent tìm kiếm web và phân tích tài liệu không tìm thấy thông tin liên quan cho các chủ đề con đó. Hiện coordinator chuyển thẳng sang tạo báo cáo, dẫn đến báo cáo có nội dung chưa đầy đủ. Thay đổi nào cải thiện tính đầy đủ của nghiên cứu hiệu quả nhất?
   options:
-  - Have the report generation agent note which research questions couldn’t be answered, so users understand the limitations of the final output.
-  - Give the synthesis agent direct access to web search tools so it can autonomously fill knowledge gaps without returning control to the coordinator.
-  - Increase the initial breadth of queries sent to web search and document analysis to reduce the probability of missing relevant information.
-  - Have the coordinator evaluate synthesis output for gaps, then re-delegate to web search and document analysis with targeted queries before invoking synthesis again.
+  - Yêu cầu agent tạo báo cáo ghi rõ câu hỏi nghiên cứu nào chưa trả lời được để người dùng hiểu giới hạn của đầu ra cuối.
+  - Cho agent tổng hợp quyền truy cập trực tiếp vào tool tìm kiếm web để tự lấp khoảng trống kiến thức mà không cần trả quyền điều khiển cho coordinator.
+  - Mở rộng phạm vi truy vấn ban đầu gửi cho agent tìm kiếm web và phân tích tài liệu để giảm khả năng bỏ sót thông tin liên quan.
+  - Yêu cầu coordinator đánh giá đầu ra tổng hợp để tìm khoảng trống, rồi giao lại cho agent tìm kiếm web và phân tích tài liệu bằng truy vấn có mục tiêu trước khi gọi lại agent tổng hợp.
   correct:
   - D
   explanation: ''
 - id: jaysevak-159
-  stem: Agentic Patterns - Information Flow Between Subagents The web search agent has gathered several relevant sources for a research topic. The document analysis agent now needs to examine these sources. How does information typically flow between these two specialized subagents?
+  stem: >-
+    Mẫu agentic — luồng thông tin giữa các subagent. Agent tìm kiếm web đã thu thập một số nguồn liên quan đến chủ đề nghiên cứu. Giờ agent phân tích tài liệu cần xem xét các nguồn đó. Thông tin thường được truyền giữa hai subagent chuyên biệt này như thế nào?
   options:
-  - The coordinator receives the web search agent’s output and includes relevant findings in the prompt when invoking the document analysis agent.
-  - Both agents access a shared memory store where the web search agent writes findings and the document analysis agent reads them.
-  - The agents communicate through an event-driven message queue, with the document analysis agent subscribing to web search completion events.
-  - The web search agent directly invokes the document analysis agent, passing the discovered sources as parameters.
+  - Coordinator nhận đầu ra của agent tìm kiếm web và đưa các phát hiện liên quan vào prompt khi gọi agent phân tích tài liệu.
+  - Cả hai agent truy cập shared memory store, nơi agent tìm kiếm web ghi phát hiện và agent phân tích tài liệu đọc chúng.
+  - Các agent giao tiếp qua message queue hướng sự kiện, trong đó agent phân tích tài liệu đăng ký nhận sự kiện hoàn tất tìm kiếm web.
+  - Agent tìm kiếm web trực tiếp gọi agent phân tích tài liệu và truyền các nguồn tìm được làm tham số.
   correct:
   - A
   explanation: ''
 - id: jaysevak-160
-  stem: Agentic Patterns - Improving Briefing Quality with Mixed Content Types A user is expanding the research system beyond its single web search agent by adding specialized data sources. They add a financial API agent that returns structured JSON with revenue, margins, and growth rates; a news monitoring agent that returns prose summaries of recent developments; and a patent analysis agent that returns structured lists of technology areas. The synthesis agent combines these into executive briefings. Currently, it converts everything to bullet points, causing financial comparisons to lose tabular clarity and news summaries to lose narrative flow. What change would most improve briefing quality?
+  stem: >-
+    Mẫu agentic — nâng cao chất lượng bản tóm lược với nhiều loại nội dung. Người dùng mở rộng hệ thống nghiên cứu vượt ra ngoài agent tìm kiếm web duy nhất bằng cách bổ sung các nguồn dữ liệu chuyên biệt. Họ thêm agent API tài chính trả JSON có cấu trúc với doanh thu, biên lợi nhuận và tốc độ tăng trưởng; agent theo dõi tin tức trả tóm tắt dạng văn xuôi về diễn biến gần đây; và agent phân tích bằng sáng chế trả danh sách có cấu trúc về các lĩnh vực công nghệ. Agent tổng hợp kết hợp các nội dung này thành bản tóm lược điều hành. Hiện agent chuyển tất cả thành gạch đầu dòng, khiến so sánh tài chính mất sự rõ ràng của bảng và phần tóm tắt tin tức mất mạch văn xuôi. Thay đổi nào cải thiện chất lượng bản tóm lược tốt nhất?
   options:
-  - Update the synthesis agent to render each content type appropriately—financial data as tables, news as prose.
-  - Add a format conversion layer between subagents and synthesis that transforms all outputs to a common intermediate representation.
-  - Standardize all subagent outputs to JSON with fields for claim, evidence, source, and confidence.
-  - Standardize all subagent outputs to prose summaries with inline citations.
+  - Cập nhật agent tổng hợp để trình bày từng loại nội dung phù hợp — dữ liệu tài chính dưới dạng bảng, tin tức dưới dạng văn xuôi.
+  - Thêm tầng chuyển đổi định dạng giữa các subagent và agent tổng hợp để chuyển mọi đầu ra về một biểu diễn trung gian chung.
+  - Chuẩn hóa đầu ra của mọi subagent thành JSON với các trường claim, evidence, source và confidence.
+  - Chuẩn hóa đầu ra của mọi subagent thành tóm tắt văn xuôi có trích dẫn nội dòng.
   correct:
   - A
   explanation: ''
 - id: jaysevak-165
-  stem: 'Agentic Patterns - Temporal Data Interpretation in Synthesis When researching “renewable energy adoption,” the web search agent returns recent statistics (2024: 35% adoption) while the document analysis agent extracts data from internal reports (2021: 18% adoption). The synthesis agent incorrectly flags these as contradictory sources rather than recognizing the data shows growth over time. What change would best enable the synthesis agent to correctly interpret such temporal differences?'
+  stem: >-
+    Mẫu agentic — diễn giải dữ liệu theo thời gian khi tổng hợp. Khi nghiên cứu “mức độ áp dụng năng lượng tái tạo”, agent tìm kiếm web trả về số liệu gần đây (năm 2024: mức áp dụng 35%), còn agent phân tích tài liệu trích số liệu từ báo cáo nội bộ (năm 2021: 18%). Agent tổng hợp đánh dấu nhầm đây là các nguồn mâu thuẫn thay vì nhận ra số liệu cho thấy mức tăng theo thời gian. Thay đổi nào giúp agent tổng hợp diễn giải đúng các khác biệt theo thời gian?
   options:
-  - Add a conflict resolution agent that automatically discards older data when newer data exists for the same metric.
-  - Require subagents to include publication or data collection dates in their structured outputs.
-  - Configure the web search agent to only return results from the past 6 months.
-  - Instruct the synthesis agent to always treat the most recent data as authoritative and place older findings in a separate historical appendix.
+  - Thêm agent giải quyết xung đột để tự động loại bỏ dữ liệu cũ khi có dữ liệu mới hơn cho cùng chỉ số.
+  - Yêu cầu subagent đưa ngày xuất bản hoặc ngày thu thập dữ liệu vào đầu ra có cấu trúc.
+  - Cấu hình agent tìm kiếm web chỉ trả kết quả trong sáu tháng gần nhất.
+  - Hướng dẫn agent tổng hợp luôn xem dữ liệu mới nhất là có thẩm quyền và chuyển phát hiện cũ vào phụ lục lịch sử riêng.
   correct:
   - B
   explanation: ''
 - id: jaysevak-166
-  stem: Agentic Patterns - Poor Tool Selection with Shared Tool Access You’ve configured the system so that all four subagents have access to the complete set of 18 tools. During testing, agents frequently call tools outside their specialization—the synthesis agent attempts web searches, and the report generator tries to analyze documents. What is the primary cause of this poor tool selection behavior?
+  stem: >-
+    Mẫu agentic — chọn tool kém khi cùng được truy cập toàn bộ tool. Bạn cấu hình hệ thống để cả bốn subagent đều truy cập được toàn bộ 18 tool. Khi kiểm thử, các agent thường gọi tool nằm ngoài chuyên môn — agent tổng hợp thử tìm kiếm web, còn agent tạo báo cáo lại cố phân tích tài liệu. Nguyên nhân chính của hành vi chọn tool kém này là gì?
   options:
-  - The tool definitions consume too much context window space, leaving insufficient room for task content.
-  - Choosing from 18 tools instead of 4-5 relevant ones increases decision complexity beyond reliable selection thresholds.
-  - The agents’ role descriptions in their system prompts conflict with having access to tools outside that role.
-  - The coordinator cannot track which capabilities each subagent has, leading to misrouted tasks.
+  - Định nghĩa tool chiếm quá nhiều cửa sổ ngữ cảnh, không còn đủ chỗ cho nội dung tác vụ.
+  - Phải chọn giữa 18 tool thay vì 4–5 tool liên quan làm tăng độ phức tạp quyết định vượt quá ngưỡng chọn đáng tin cậy.
+  - Mô tả vai trò trong system prompt của agent xung đột với việc chúng được truy cập tool ngoài vai trò đó.
+  - Coordinator không thể theo dõi năng lực của từng subagent, dẫn đến giao nhầm tác vụ.
   correct:
   - B
   explanation: ''
 - id: jaysevak-168
-  stem: Prompt Caching - Cache Misses in Message Batches API Your pipeline reviews approximately 200 database migration scripts daily using the Message Batches API. Each batch request includes a shared 8,000-token system prompt containing migration review guidelines and schema documentation, followed by the individual migration script. You’ve added cache_control breakpoints on the shared system prompt in every request, but monitoring shows cache hit rates of only 32%, with cache misses concentrated on requests processed later in the batch window. Which change will address the root cause of these cache misses without adding sequential processing latency?
+  stem: >-
+    Prompt caching — cache miss trong Message Batches API. Pipeline của bạn review khoảng 200 script migration cơ sở dữ liệu mỗi ngày bằng Message Batches API. Mỗi batch request có system prompt dùng chung dài 8.000 token, chứa hướng dẫn review migration và tài liệu schema, theo sau là script migration riêng. Bạn đã thêm breakpoint cache_control vào system prompt dùng chung trong mọi request, nhưng theo dõi cho thấy tỷ lệ cache hit chỉ đạt 32%, trong đó cache miss tập trung ở các request được xử lý muộn hơn trong cửa sổ batch. Thay đổi nào xử lý nguyên nhân gốc của cache miss mà không làm tăng độ trễ do xử lý tuần tự?
   options:
-  - 'Add pre-warming requests with max_tokens: 0 at the beginning of each batch to seed the cache before the review requests execute.'
-  - Split the 200 requests into 10 sequential batches of 20, submitting each only after the previous completes, to keep requests temporally close enough for cache reuse.
-  - Use the extended 1-hour cache TTL instead of the default 5-minute TTL on your cache breakpoints.
-  - Move the cache_control breakpoints from the system prompt to the individual migration script content to cache similar code patterns across reviews.
+  - Thêm request làm nóng cache với max_tokens: 0 ở đầu mỗi batch để tạo cache trước khi các request review chạy.
+  - Chia 200 request thành 10 batch tuần tự, mỗi batch 20 request; chỉ gửi batch tiếp theo sau khi batch trước hoàn tất để các request đủ gần nhau về thời gian và tái sử dụng cache.
+  - Dùng TTL cache mở rộng 1 giờ thay cho TTL mặc định 5 phút trên các breakpoint cache.
+  - Chuyển breakpoint cache_control khỏi system prompt sang nội dung từng script migration để cache các mẫu mã tương tự giữa các lần review.
   correct:
   - C
   explanation: ''
