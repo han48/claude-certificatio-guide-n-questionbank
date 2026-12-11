@@ -1,93 +1,93 @@
 source: heyalexchoi
 questions:
 - id: heyalexchoi-q34
-  scenario: Công cụ năng suất dành cho nhà phát triển
+  scenario: Công cụ nâng cao năng suất nhà phát triển
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: '`.mcp.json` được chia sẻ của bạn cần mã thông báo GitHub để xác thực máy chủ MCP, nhưng bạn không được cam kết bí mật. Mẫu đúng là gì?'
+  stem: 'Tệp `.mcp.json` dùng chung cần GitHub token để xác thực máy chủ MCP, nhưng bạn không được commit bí mật. Mẫu cấu hình đúng là gì?'
   options:
-  - 'Sử dụng mở rộng biến môi trường, ví dụ: `${GITHUB_TOKEN}`, trong `.mcp.json`.'
-  - Cam kết mã thông báo nhưng thêm `.mcp.json` vào `.gitignore`.
-  - Thay vào đó hãy dán mã thông báo vào CLAUDE.md.
-  - Lưu trữ mã thông báo trong nhận xét trong `.mcp.json`.
+  - 'Dùng phép mở rộng biến môi trường, chẳng hạn `${GITHUB_TOKEN}`, trong `.mcp.json`.'
+  - Commit token rồi thêm `.mcp.json` vào `.gitignore`.
+  - Dán token vào CLAUDE.md.
+  - Lưu token trong comment của `.mcp.json`.
   correct:
   - A
-  explanation: Sử dụng bản mở rộng env var `${GITHUB_TOKEN}` trong `.mcp.json` để bí mật không được cam kết. Việc bỏ qua mã thông báo đã cam kết (B), CLAUDE.md (C) và nhận xét (D) đều làm rò rỉ hoặc đặt sai bí mật.
+  explanation: Dùng phép mở rộng biến môi trường `${GITHUB_TOKEN}` trong `.mcp.json` để không commit bí mật. Commit token rồi bỏ qua nó bằng Git (B), đưa vào CLAUDE.md (C) hoặc comment (D) đều làm lộ bí mật hoặc đặt sai chỗ.
 - id: heyalexchoi-q35
-  scenario: Công cụ năng suất dành cho nhà phát triển
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Đối mặt với cơ sở mã dài 200 nghìn dòng không quen thuộc, cách hiệu quả nhất theo ngữ cảnh để tổng đài viên xây dựng sự hiểu biết là gì?
+  scenario: Công cụ nâng cao năng suất nhà phát triển
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Khi đối mặt với codebase xa lạ dài 200.000 dòng, cách nào giúp tác nhân xây dựng hiểu biết hiệu quả nhất về mặt ngữ cảnh?
   options:
-  - Đọc trước mọi tệp để xây dựng một mô hình tinh thần hoàn chỉnh.
-  - Bắt đầu với Grep để tìm điểm nhập, sau đó sử dụng Đọc để theo dõi quá trình nhập và theo dõi các luồng tăng dần.
-  - Sử dụng Glob để liệt kê tất cả các tệp, sau đó tóm tắt tên tệp.
-  - Yêu cầu người dùng dán toàn bộ cơ sở mã vào lời nhắc.
+  - Đọc trước mọi tệp để xây dựng mô hình tổng thể hoàn chỉnh.
+  - Bắt đầu bằng Grep để tìm điểm vào, sau đó dùng Read để lần theo import và luồng thực thi từng bước.
+  - Dùng Glob liệt kê mọi tệp rồi tóm tắt tên tệp.
+  - Yêu cầu người dùng dán toàn bộ codebase vào prompt.
   correct:
   - B
-  explanation: 'Xây dựng sự hiểu biết dần dần: Grep các điểm nhập, sau đó Đọc để theo dõi quá trình nhập và theo dõi các luồng. Đọc mọi thứ (A), tóm tắt tên tệp (C) và dán bối cảnh lãng phí cơ sở mã (D).'
+  explanation: 'Xây dựng hiểu biết theo từng bước: dùng Grep tìm điểm vào, sau đó Read để lần theo import và luồng thực thi. Đọc mọi thứ (A), tóm tắt tên tệp (C) và dán toàn bộ codebase vào ngữ cảnh (D) đều gây lãng phí.'
 - id: heyalexchoi-q36
-  scenario: Công cụ năng suất dành cho nhà phát triển
+  scenario: Công cụ nâng cao năng suất nhà phát triển
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Tác nhân của bạn liên tục thực hiện các cuộc gọi công cụ khám phá chỉ để khám phá dữ liệu nào tồn tại (vấn đề nào, tài liệu nào, bảng DB nào). Làm cách nào MCP có thể giảm chi phí này?
+  stem: Tác nhân liên tục gọi công cụ để khám phá dữ liệu hiện có (issue nào, tài liệu nào, bảng cơ sở dữ liệu nào). MCP có thể giảm phần công việc dư thừa này bằng cách nào?
   options:
-  - Hiển thị danh mục nội dung (tóm tắt vấn đề, phân cấp tài liệu, lược đồ cơ sở dữ liệu) dưới dạng tài nguyên MCP để tác nhân có khả năng hiển thị mà không cần gọi công cụ khám phá.
-  - Tăng số lượng công cụ có sẵn cho đại lý.
-  - Lưu vào bộ đệm mọi kết quả của công cụ trong CLAUDE.md.
-  - Thêm một công cụ `list_all_resources` duy nhất mà nhân viên gọi một lần để kết xuất mọi vấn đề, tài liệu và bảng.
+  - Cung cấp danh mục nội dung (tóm tắt issue, cấu trúc tài liệu, schema cơ sở dữ liệu) dưới dạng tài nguyên MCP để tác nhân có thể xem mà không cần gọi công cụ khám phá.
+  - Tăng số lượng công cụ có sẵn cho tác nhân.
+  - Lưu đệm mọi kết quả công cụ trong CLAUDE.md.
+  - Thêm công cụ `list_all_resources` để tác nhân gọi một lần và liệt kê mọi issue, tài liệu và bảng.
   correct:
   - A
-  explanation: Hiển thị danh mục nội dung (tóm tắt vấn đề, phân cấp tài liệu, lược đồ DB) dưới dạng MCP *tài nguyên* để cung cấp cho tác nhân khả năng hiển thị mà không cần gọi công cụ khám phá. Nhiều công cụ hơn (B) làm ảnh hưởng đến việc lựa chọn; bộ nhớ đệm trong CLAUDE.md (C) đã cũ; một công cụ kết xuất mọi thứ (D) vẫn tốn một bối cảnh cuộc gọi và lũ lụt - tài nguyên là môi trường nguyên thủy phù hợp.
+  explanation: Cung cấp danh mục nội dung (tóm tắt issue, cấu trúc tài liệu, schema cơ sở dữ liệu) dưới dạng *tài nguyên* MCP để tác nhân có thể xem mà không cần gọi công cụ khám phá. Thêm công cụ (B) làm giảm độ tin cậy khi lựa chọn; bộ đệm trong CLAUDE.md (C) sẽ lỗi thời; công cụ liệt kê tất cả (D) vẫn tốn một lượt gọi và làm ngập ngữ cảnh — tài nguyên là cơ chế phù hợp.
 - id: heyalexchoi-q37
-  scenario: Công cụ năng suất dành cho nhà phát triển
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Trong quá trình khám phá nhiều giai đoạn của một hệ thống lớn, bối cảnh của tác nhân chính sẽ chứa đầy đầu ra khám phá dài dòng và các câu trả lời sẽ giảm đi. Cách giảm thiểu tốt nhất là gì?
+  scenario: Công cụ nâng cao năng suất nhà phát triển
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Trong quá trình khám phá hệ thống lớn qua nhiều giai đoạn, ngữ cảnh của tác nhân chính bị lấp đầy bởi kết quả dài dòng và chất lượng câu trả lời giảm sút. Biện pháp giảm thiểu tốt nhất là gì?
   options:
-  - Ủy quyền việc khám phá chi tiết cho các tác nhân phụ để trả về bản tóm tắt, trong khi tác nhân chính duy trì sự phối hợp cấp cao; yêu cầu các đặc vụ duy trì các tập tin trên bảng ghi nhớ để tìm những phát hiện quan trọng.
-  - Chuyển sang mô hình bối cảnh lớn hơn để tất cả kết quả khám phá đều phù hợp cùng một lúc.
-  - Vô hiệu hóa tất cả đầu ra công cụ.
-  - Tự động cắt bớt mọi kết quả của công cụ xuống một vài dòng đầu tiên trước khi đi vào ngữ cảnh.
+  - Giao việc khám phá dài dòng cho các tác nhân phụ để chúng trả về bản tóm tắt, trong khi tác nhân chính tập trung điều phối ở cấp cao; yêu cầu các tác nhân duy trì tệp scratchpad ghi lại phát hiện quan trọng.
+  - Chuyển sang mô hình có cửa sổ ngữ cảnh lớn hơn để chứa toàn bộ kết quả khám phá cùng lúc.
+  - Tắt toàn bộ đầu ra của công cụ.
+  - Tự động cắt mọi kết quả công cụ xuống vài dòng đầu trước khi đưa vào ngữ cảnh.
   correct:
   - A
-  explanation: Ủy quyền việc khám phá chi tiết cho các tác nhân phụ để trả về bản tóm tắt trong khi tác nhân chính điều phối; sử dụng tập tin Scratchpad cho những phát hiện quan trọng. Mô hình bối cảnh lớn hơn (B) chỉ làm chậm quá trình pha loãng; vô hiệu hóa đầu ra của công cụ (C) hoặc cắt bớt nó một cách mù quáng (D) sẽ loại bỏ thông tin mà tác nhân cần.
+  explanation: Giao việc khám phá dài dòng cho các tác nhân phụ để chúng trả về bản tóm tắt, còn tác nhân chính điều phối; dùng tệp scratchpad lưu các phát hiện quan trọng. Mô hình có cửa sổ ngữ cảnh lớn hơn (B) chỉ trì hoãn việc ngữ cảnh bị loãng; tắt đầu ra công cụ (C) hoặc cắt bớt một cách mù quáng (D) sẽ loại bỏ thông tin tác nhân cần.
 - id: heyalexchoi-q38
-  scenario: Công cụ năng suất dành cho nhà phát triển
+  scenario: Công cụ nâng cao năng suất nhà phát triển
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Tác nhân lạm dụng công cụ `fetch_url` chung bằng cách chuyển cho nó các URL không phải tài liệu, gây ra lỗi. Bạn muốn nó chỉ hoạt động trên các tài liệu hợp lệ. Thiết kế công cụ tốt hơn là gì?
+  stem: Tác nhân dùng sai công cụ tổng quát `fetch_url` khi truyền các URL không trỏ đến tài liệu, gây lỗi. Bạn muốn công cụ chỉ xử lý tài liệu hợp lệ. Thiết kế nào tốt hơn?
   options:
-  - Thay thế `fetch_url` bằng công cụ `load_document` bị ràng buộc để xác thực URL tài liệu, kèm theo mô tả giải thích ranh giới của nó.
-  - Thêm cảnh báo nhắc nhở hệ thống không chuyển các URL xấu tới `fetch_url`.
-  - Cung cấp cho đại lý nhiều công cụ URL hơn để nó có các tùy chọn.
-  - Xóa tất cả các công cụ URL và để tác nhân đoán nội dung.
+  - Thay `fetch_url` bằng công cụ `load_document` có phạm vi giới hạn, xác thực URL tài liệu và mô tả rõ ranh giới sử dụng.
+  - Thêm cảnh báo vào system prompt để không truyền URL không hợp lệ cho `fetch_url`.
+  - Cấp cho tác nhân thêm công cụ URL để có nhiều lựa chọn hơn.
+  - Gỡ tất cả công cụ URL và để tác nhân đoán nội dung.
   correct:
   - A
-  explanation: Thay thế `fetch_url` chung bằng `load_document` bị ràng buộc để xác thực các URL tài liệu với mô tả ranh giới rõ ràng. Cảnh báo kịp thời (B), nhiều công cụ hơn (C) và loại bỏ công cụ (D) yếu hơn.
+  explanation: Thay công cụ tổng quát `fetch_url` bằng `load_document` có phạm vi giới hạn, xác thực URL tài liệu và mô tả ranh giới rõ ràng. Cảnh báo trong prompt (B), thêm công cụ (C) và gỡ công cụ (D) đều kém hiệu quả hơn.
 - id: heyalexchoi-q39
-  scenario: Công cụ năng suất dành cho nhà phát triển
-  domain: Kiến trúc và điều phối tác nhân
-  stem: 'Nhiệm vụ này có kết thúc mở: "thêm các thử nghiệm toàn diện vào cơ sở mã cũ này". Tác nhân nên phân hủy nó như thế nào?'
+  scenario: Công cụ nâng cao năng suất nhà phát triển
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: 'Nhiệm vụ có phạm vi mở: "bổ sung bộ kiểm thử toàn diện cho codebase cũ này". Tác nhân nên phân rã nhiệm vụ như thế nào?'
   options:
-  - Tạo một tệp thử nghiệm khổng lồ bao gồm mọi thứ cùng một lúc.
-  - Trước tiên, hãy lập bản đồ cấu trúc, xác định các khu vực có tác động cao, sau đó tạo kế hoạch ưu tiên để điều chỉnh khi phát hiện ra các phần phụ thuộc (phân tách động).
-  - Sử dụng một đường dẫn tuần tự cố định để kiểm tra các tệp theo thứ tự bảng chữ cái.
-  - Từ chối cho đến khi người dùng chỉ định mọi trường hợp thử nghiệm.
+  - Tạo một tệp kiểm thử khổng lồ bao quát mọi thứ cùng lúc.
+  - Trước tiên lập bản đồ cấu trúc, xác định các khu vực có tác động lớn, rồi tạo kế hoạch ưu tiên có thể điều chỉnh khi phát hiện phần phụ thuộc (phân rã động).
+  - Dùng quy trình tuần tự cố định để kiểm thử các tệp theo thứ tự bảng chữ cái.
+  - Từ chối cho đến khi người dùng chỉ định từng trường hợp kiểm thử.
   correct:
   - B
-  explanation: 'Các nhiệm vụ mở yêu cầu phân tách động: cấu trúc bản đồ, xác định các khu vực có tác động cao, xây dựng kế hoạch ưu tiên thích ứng với bề mặt phụ thuộc. Một tệp khổng lồ (A), đường dẫn theo bảng chữ cái (C) và từ chối (D) đều sai.'
+  explanation: 'Nhiệm vụ có phạm vi mở cần được phân rã động: lập bản đồ cấu trúc, xác định khu vực có tác động lớn, xây dựng kế hoạch ưu tiên có thể thích ứng khi phát hiện phần phụ thuộc. Một tệp khổng lồ (A), quy trình theo thứ tự bảng chữ cái (C) và từ chối (D) đều không phù hợp.'
 - id: heyalexchoi-q40
-  scenario: Công cụ năng suất dành cho nhà phát triển
+  scenario: Công cụ nâng cao năng suất nhà phát triển
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Bạn cần tích hợp Jira tiêu chuẩn cho đại lý của mình. Có một máy chủ MCP cộng đồng được duy trì tốt cho Jira. Cách tiếp cận được đề xuất là gì?
+  stem: Bạn cần tích hợp Jira tiêu chuẩn cho tác nhân. Có một máy chủ MCP cộng đồng cho Jira được duy trì tốt. Cách tiếp cận nào được khuyến nghị?
   options:
-  - Sử dụng máy chủ MCP cộng đồng hiện có để tích hợp tiêu chuẩn; đặt trước các máy chủ tùy chỉnh cho quy trình làm việc của từng nhóm cụ thể.
-  - Luôn xây dựng máy chủ MCP tùy chỉnh để bạn kiểm soát mọi thứ.
+  - Dùng máy chủ MCP cộng đồng hiện có cho tích hợp tiêu chuẩn; chỉ xây dựng máy chủ tùy chỉnh cho quy trình riêng của nhóm.
+  - Luôn tự xây dựng máy chủ MCP để kiểm soát mọi thứ.
   - Tránh MCP và gọi Jira REST API qua Bash.
-  - Chỉ sử dụng các công cụ tích hợp sẵn; MCP không cần thiết cho Jira.
+  - Chỉ dùng công cụ tích hợp; Jira không cần MCP.
   correct:
   - A
-  explanation: Ưu tiên máy chủ MCP cộng đồng được duy trì tốt để tích hợp tiêu chuẩn (Jira); đặt trước các máy chủ tùy chỉnh cho quy trình làm việc của từng nhóm cụ thể. Các lệnh gọi Luôn tùy chỉnh (B), Bash REST (C) và chỉ cài sẵn (D) sẽ bổ sung thêm khoảng trống về chi phí hoặc khả năng.
+  explanation: Ưu tiên máy chủ MCP cộng đồng được duy trì tốt cho tích hợp tiêu chuẩn như Jira; dành máy chủ tùy chỉnh cho quy trình riêng của nhóm. Luôn tự xây dựng (B), gọi REST API qua Bash (C) hoặc chỉ dùng công cụ tích hợp (D) làm tăng chi phí hoặc tạo khoảng trống về chức năng.
 - id: heyalexchoi-q41
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Quy trình của bạn chạy `claude "Analyze this pull request for security issues"` nhưng công việc bị treo vô thời hạn, chờ đầu vào tương tác. Sửa đúng không?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Quy trình CI chạy `claude "Analyze this pull request for security issues"` nhưng tác vụ bị treo vô thời hạn vì chờ đầu vào tương tác. Cách khắc phục đúng là gì?
   options:
   - 'Thêm cờ `-p` (`--print`): `claude -p "Analyze this pull request for security issues"`.'
   - Đặt `CLAUDE_HEADLESS=true` trước khi chạy.
@@ -95,11 +95,11 @@ questions:
   - Thêm cờ `--batch`.
   correct:
   - A
-  explanation: '`claude -p` (`--print`) chạy không tương tác: xử lý lời nhắc, in ra thiết bị xuất chuẩn, thoát. `CLAUDE_HEADLESS=true` (B) và `--batch` (D) là hư cấu; `< /dev/null` (C) là một bản hack chứ không phải cơ chế được ghi lại. *(Heuristic #10)*'
+  explanation: '`claude -p` (`--print`) chạy ở chế độ không tương tác: xử lý prompt, in kết quả ra stdout rồi thoát. `CLAUDE_HEADLESS=true` (B) và `--batch` (D) là các tùy chọn hư cấu; `< /dev/null` (C) là mẹo lách chứ không phải cơ chế được tài liệu hóa. *(Heuristic #10)*'
 - id: heyalexchoi-q42
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Công việc CI của bạn cần các kết quả đánh giá của Mã Claude dưới dạng đầu ra có thể phân tích cú pháp bằng máy để nó có thể đăng chúng dưới dạng nhận xét PR nội tuyến. Bạn sử dụng cờ nào?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Tác vụ CI cần nhận kết quả đánh giá của Claude Code ở định dạng máy có thể phân tích để đăng thành nhận xét nội tuyến trên PR. Bạn dùng những cờ nào?
   options:
   - '`--output-format json` cùng với `--json-schema`.'
   - '`--format pretty` và phân tích văn bản.'
@@ -107,280 +107,280 @@ questions:
   - '`--resume` với tên phiên.'
   correct:
   - A
-  explanation: '`--output-format json` với `--json-schema` mang lại đầu ra có cấu trúc có thể phân tích cú pháp bằng máy cho các nhận xét PR nội tuyến. Các lá cờ khác là hư cấu hoặc không liên quan.'
+  explanation: '`--output-format json` cùng `--json-schema` tạo đầu ra có cấu trúc để máy phân tích và đăng nhận xét nội tuyến trên PR. Các cờ còn lại là hư cấu hoặc không liên quan.'
 - id: heyalexchoi-q43
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Các nhà phát triển phàn nàn rằng trình đánh giá tự động gắn cờ quá nhiều kết quả dương tính giả về độ chính xác của nhận xét, làm xói mòn lòng tin. Hướng dẫn hiện tại cho biết "kiểm tra xem nhận xét có chính xác không." Làm thế nào để bạn cải thiện độ chính xác?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Nhà phát triển phàn nàn rằng trình đánh giá tự động báo quá nhiều kết quả dương tính giả khi kiểm tra độ chính xác của comment, làm suy giảm niềm tin. Chỉ dẫn hiện tại ghi "kiểm tra xem comment có chính xác không." Làm thế nào để tăng độ chính xác?
   options:
-  - Thêm "hãy thận trọng và chỉ báo cáo những phát hiện có độ tin cậy cao."
-  - 'Thay thế hướng dẫn mơ hồ bằng tiêu chí rõ ràng: "chỉ gắn cờ nhận xét khi hành vi được xác nhận của nó mâu thuẫn với hành vi mã thực tế."'
-  - Chỉ chạy kiểm tra độ chính xác của nhận xét đối với các nhận xét dài hơn hai dòng để giảm âm lượng.
-  - Yêu cầu người mẫu kiểm tra lại từng phát hiện hai lần.
+  - Thêm chỉ dẫn "hãy thận trọng và chỉ báo cáo phát hiện có độ tin cậy cao."
+  - 'Thay chỉ dẫn mơ hồ bằng tiêu chí rõ ràng: "chỉ đánh dấu comment khi hành vi mà comment khẳng định mâu thuẫn với hành vi thực tế của mã."'
+  - Chỉ kiểm tra comment dài hơn hai dòng để giảm số lượng kết quả.
+  - Yêu cầu mô hình kiểm tra lại từng phát hiện hai lần.
   correct:
   - B
-  explanation: 'Thay thế hướng dẫn mơ hồ bằng một tiêu chí phân loại rõ ràng ("chỉ gắn cờ một nhận xét khi hành vi được xác nhận của nó mâu thuẫn với hành vi mã thực tế"). “Hãy thận trọng/tự tin cao độ” (A) không làm sắc nét quy tắc; hạn chế những nhận xét nào được kiểm tra (C) giảm số lượng nhưng không giảm *tỷ lệ* dương tính giả; kiểm tra hai lần (D) chỉ áp dụng lại tiêu chí mơ hồ tương tự. *(Heuristic #3)*'
+  explanation: 'Thay chỉ dẫn mơ hồ bằng tiêu chí phân loại rõ ràng ("chỉ đánh dấu comment khi hành vi mà comment khẳng định mâu thuẫn với hành vi thực tế của mã"). "Thận trọng/độ tin cậy cao" (A) không làm rõ quy tắc; giới hạn loại comment được kiểm tra (C) giảm số lượng nhưng không giảm *tỷ lệ* dương tính giả; kiểm tra hai lần (D) chỉ lặp lại cùng tiêu chí mơ hồ. *(Heuristic #3)*'
 - id: heyalexchoi-q44
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: PR sửa đổi 14 tệp. Đánh giá một lần của bạn (tất cả các tệp cùng một lúc) đưa ra phản hồi chi tiết về một số tệp, nhận xét hời hợt về những tệp khác, bỏ sót các lỗi rõ ràng và thậm chí đưa ra phản hồi trái ngược nhau. Bạn nên tái cơ cấu như thế nào?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Một PR sửa đổi 14 tệp. Lượt rà soát một lần của bạn (xem mọi tệp cùng lúc) đưa ra phản hồi chi tiết cho một số tệp, nhận xét sơ sài cho các tệp khác, bỏ sót lỗi rõ ràng và thậm chí đưa ra phản hồi mâu thuẫn. Nên tổ chức lại quy trình thế nào?
   options:
-  - 'Chia thành các lượt tập trung: phân tích từng tệp riêng lẻ để tìm các sự cố cục bộ, sau đó chạy một lượt tập trung vào tích hợp riêng biệt để kiểm tra luồng dữ liệu trên nhiều tệp.'
-  - Yêu cầu các nhà phát triển chia các PR lớn thành 3–4 tệp gửi.
-  - Chuyển sang mô hình cấp cao hơn với cửa sổ ngữ cảnh lớn hơn để có được một lần vượt qua lớn.
-  - Chạy ba lượt độc lập trên PR đầy đủ và chỉ gắn cờ các vấn đề xuất hiện trong ≥2 lần chạy.
+  - 'Chia thành các lượt tập trung: phân tích từng tệp riêng để tìm vấn đề cục bộ, sau đó chạy một lượt riêng tập trung vào tích hợp để kiểm tra luồng dữ liệu giữa các tệp.'
+  - Yêu cầu nhà phát triển chia PR lớn thành các lần gửi chỉ gồm 3–4 tệp.
+  - Dùng mô hình cấp cao hơn có cửa sổ ngữ cảnh lớn hơn để rà soát toàn bộ trong một lượt.
+  - Chạy ba lượt độc lập trên toàn bộ PR và chỉ đánh dấu vấn đề xuất hiện trong ít nhất hai lượt.
   correct:
   - A
-  explanation: 'Nhiều lượt: phân tích cục bộ trên mỗi tệp + một lượt tích hợp nhiều tệp riêng biệt - khắc phục tình trạng giảm chú ý và phản hồi mâu thuẫn. Đẩy công việc cho các nhà phát triển (B), cửa sổ ngữ cảnh lớn hơn (C) và cơ chế đồng thuận 3 (D, ngăn chặn các lỗi thực sự bị phát hiện không liên tục) đều sai. *(Heuristic #12)*'
+  explanation: 'Rà soát nhiều lượt: phân tích cục bộ từng tệp + một lượt tích hợp riêng giữa các tệp — khắc phục tình trạng phân tán chú ý và phản hồi mâu thuẫn. Đẩy việc chia nhỏ cho nhà phát triển (B), tăng cửa sổ ngữ cảnh (C) và lấy đồng thuận từ ba lượt (D, có thể bỏ qua lỗi thật chỉ được phát hiện không thường xuyên) đều không phù hợp. *(Heuristic #12)*'
 - id: heyalexchoi-q45
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Phiên Claude tương tự đã tạo ra một đoạn mã hiện đang xem xét nó và thiếu các vấn đề nhỏ. Tại sao và điều gì tốt hơn?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Cùng phiên Claude đã tạo ra một đoạn mã nay lại rà soát đoạn mã đó và bỏ sót các vấn đề tinh vi. Vì sao, và cách nào tốt hơn?
   options:
-  - Phiên này ổn; chỉ cần thêm "xem xét cẩn thận" vào lời nhắc.
-  - Một phiên vẫn giữ nguyên bối cảnh lý luận tạo ra nó, khiến nó ít có khả năng đặt câu hỏi về các quyết định của chính mình hơn; sử dụng một trường hợp đánh giá độc lập không có bối cảnh lý luận trước đó.
-  - Cho phép suy nghĩ mở rộng và xem lại trong cùng một phiên.
-  - Yêu cầu cùng một phiên đọc lại sự khác biệt của chính nó từ đầu trước khi xem xét, để thiết lập lại quan điểm của nó.
+  - Phiên đó vẫn ổn; chỉ cần thêm "rà soát thật cẩn thận" vào prompt.
+  - Phiên làm việc vẫn giữ lại ngữ cảnh suy luận đã dùng để tạo mã nên ít có xu hướng chất vấn quyết định của chính nó; hãy dùng một phiên rà soát độc lập không có ngữ cảnh suy luận trước đó.
+  - Bật extended thinking rồi rà soát lại trong cùng phiên.
+  - Yêu cầu cùng phiên đọc lại diff của chính nó từ đầu trước khi rà soát để làm mới góc nhìn.
   correct:
   - B
-  explanation: Một phiên vẫn giữ nguyên lý do tạo ra nó, do đó, nó có xu hướng bảo vệ các quyết định của chính mình; sử dụng một trường hợp đánh giá độc lập không có bối cảnh trước đó. "Xem xét cẩn thận" (A), suy nghĩ mở rộng trong cùng một phiên (C) và yêu cầu cùng một phiên "đọc lại từ đầu" (D), tất cả đều để lại bối cảnh tạo ra thành kiến.
+  explanation: Phiên làm việc vẫn giữ ngữ cảnh suy luận khi tạo mã nên có xu hướng bảo vệ quyết định của chính mình; hãy dùng một phiên rà soát độc lập, không có ngữ cảnh trước đó. "Rà soát thật cẩn thận" (A), extended thinking trong cùng phiên (C) và yêu cầu cùng phiên "đọc lại từ đầu" (D) đều giữ nguyên ngữ cảnh tạo ra thiên lệch.
 - id: heyalexchoi-q46
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Sau những lần cam kết mới, người đánh giá của bạn sẽ chạy lại và đăng các nhận xét trùng lặp về các vấn đề mà họ đã gắn cờ. Làm thế nào để bạn ngăn chặn điều này?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Sau khi có commit mới, trình rà soát chạy lại và đăng comment trùng lặp về những vấn đề đã được đánh dấu. Làm thế nào để ngăn việc này?
   options:
-  - Đưa các phát hiện đánh giá trước vào ngữ cảnh và hướng dẫn Claude chỉ báo cáo các vấn đề mới hoặc chưa được giải quyết.
-  - Xóa tất cả các nhận xét trước mỗi lần chạy.
-  - Chỉ chạy đánh giá một lần cho mỗi PR, không bao giờ chạy trên các bản cập nhật.
-  - Băm văn bản của từng nhận xét và bỏ qua việc đăng bất kỳ hàm băm nào xuất hiện trong lần chạy trước.
+  - Đưa các phát hiện từ lần rà soát trước vào ngữ cảnh và yêu cầu Claude chỉ báo cáo vấn đề mới hoặc chưa được xử lý.
+  - Xóa mọi comment cũ trước mỗi lần chạy.
+  - Chỉ rà soát PR một lần, không chạy lại khi có cập nhật.
+  - Tạo hash cho nội dung từng comment và bỏ qua việc đăng hash đã xuất hiện trong lần chạy trước.
   correct:
   - A
-  explanation: Bao gồm những phát hiện trước đó trong bối cảnh và hướng dẫn "chỉ báo cáo các vấn đề mới hoặc vẫn chưa được giải quyết." Xóa nhận xét trước (B) sẽ mất dấu vết kiểm tra; xem xét một lần mỗi lần PR (C) bỏ lỡ hồi quy; Việc trích xuất hàm băm văn bản (D) không thành công đối với các phát hiện được diễn đạt lại hoặc số dòng bị dịch chuyển và không thể phân biệt được cố định với mở.
+  explanation: Đưa các phát hiện trước đó vào ngữ cảnh và yêu cầu "chỉ báo cáo vấn đề mới hoặc vẫn chưa được xử lý". Xóa comment cũ (B) làm mất dấu vết kiểm tra; chỉ rà soát PR một lần (C) sẽ bỏ sót hồi quy; khử trùng lặp bằng hash văn bản (D) thất bại khi phát hiện được diễn đạt lại hoặc số dòng thay đổi, đồng thời không phân biệt được vấn đề đã sửa với vấn đề còn mở.
 - id: heyalexchoi-q47
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Định dạng đầu ra của người đánh giá của bạn không nhất quán — đôi khi nó đưa ra mức độ nghiêm trọng, đôi khi không, đôi khi đề xuất cách khắc phục, đôi khi không — khiến việc đăng nhận xét có cấu trúc trở nên khó khăn. Hướng dẫn chi tiết chưa sửa được. Điều gì hiệu quả nhất?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Định dạng đầu ra của trình rà soát không nhất quán — lúc có mức độ nghiêm trọng, lúc không; lúc có đề xuất khắc phục, lúc không — khiến việc đăng comment có cấu trúc trở nên khó khăn. Chỉ dẫn chi tiết vẫn chưa khắc phục được. Cách nào hiệu quả nhất?
   options:
-  - Cung cấp một số ví dụ minh họa chính xác định dạng đầu ra mong muốn (vị trí, vấn đề, mức độ nghiêm trọng, cách khắc phục được đề xuất).
-  - Thêm "luôn luôn nhất quán" vào lời nhắc.
-  - Chuyển đổi mô hình.
-  - Viết một bản mô tả văn xuôi thậm chí còn chi tiết hơn về định dạng được yêu cầu.
+  - Cung cấp một vài ví dụ few-shot thể hiện chính xác định dạng đầu ra mong muốn (vị trí, vấn đề, mức độ nghiêm trọng, cách khắc phục đề xuất).
+  - Thêm "luôn nhất quán" vào prompt.
+  - Đổi mô hình.
+  - Viết mô tả bằng văn xuôi chi tiết hơn nữa về định dạng yêu cầu.
   correct:
   - A
-  explanation: Các ví dụ ngắn gọn thể hiện định dạng đầu ra chính xác (vị trí, vấn đề, mức độ nghiêm trọng, cách khắc phục) đạt được tính nhất quán khi chỉ có hướng dẫn không thành công. “Hãy nhất quán” (B) là mơ hồ; mô hình chuyển đổi (C) không nhắm mục tiêu định dạng; viết văn xuôi thậm chí còn chi tiết hơn (D) chính xác là những gì thân bài nói đã thất bại.
+  explanation: Ví dụ few-shot thể hiện chính xác định dạng đầu ra (vị trí, vấn đề, mức độ nghiêm trọng, cách khắc phục) giúp đạt tính nhất quán khi chỉ dẫn đơn thuần không hiệu quả. "Luôn nhất quán" (B) còn mơ hồ; đổi mô hình (C) không nhắm đúng vấn đề định dạng; viết văn xuôi chi tiết hơn (D) chính là cách đã thất bại theo đề bài.
 - id: heyalexchoi-q48
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: 'Hai quy trình công việc CI sử dụng các lệnh gọi Claude theo thời gian thực: (1) kiểm tra chặn trước khi hợp nhất trong đó các nhà phát triển chờ đợi và (2) báo cáo nợ kỹ thuật qua đêm. Người quản lý của bạn đề xuất chuyển CẢ HAI sang Lô tin nhắn API để tiết kiệm 50%. Bạn đánh giá điều này như thế nào?'
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Hai quy trình CI dùng lệnh gọi Claude theo thời gian thực: (1) kiểm tra chặn trước khi merge khiến nhà phát triển phải chờ và (2) báo cáo nợ kỹ thuật chạy qua đêm. Quản lý đề xuất chuyển CẢ HAI sang Message Batches API để tiết kiệm 50%. Bạn đánh giá đề xuất này thế nào?'
   options:
-  - Chỉ sử dụng xử lý hàng loạt cho báo cáo nợ kỹ thuật qua đêm; giữ các cuộc gọi thời gian thực (đồng bộ) để kiểm tra việc chặn trước khi hợp nhất.
-  - Di chuyển cả hai sang hàng loạt bằng cách bỏ phiếu trạng thái.
-  - Giữ cả hai thời gian thực để tránh các vấn đề về thứ tự kết quả hàng loạt.
-  - Chuyển cả hai sang hàng loạt với thời gian chờ dự phòng theo thời gian thực.
+  - Chỉ dùng xử lý theo lô cho báo cáo nợ kỹ thuật qua đêm; giữ lệnh gọi thời gian thực (đồng bộ) cho bước kiểm tra chặn trước khi merge.
+  - Chuyển cả hai sang xử lý theo lô và thăm dò trạng thái.
+  - Giữ cả hai chạy theo thời gian thực để tránh vấn đề về thứ tự kết quả theo lô.
+  - Chuyển cả hai sang xử lý theo lô, kèm cơ chế dự phòng chạy theo thời gian thực khi hết thời gian chờ.
   correct:
   - A
-  explanation: 'Báo cáo hàng loạt qua đêm có độ trễ chấp nhận được (tiết kiệm 50%, tối đa 24 giờ, không có SLA); giữ các cuộc gọi đồng bộ để kiểm tra trước khi hợp nhất chặn nơi nhà phát triển chờ đợi. Việc kết hợp quy trình chặn (B, D) sẽ phá vỡ yêu cầu chờ đợi; giữ cả thời gian thực (C) sẽ bỏ lỡ việc tiết kiệm và đọc sai mối tương quan `custom_id`. *(Heuristic #11)*'
+  explanation: 'Có thể xử lý theo lô báo cáo qua đêm vốn chấp nhận được độ trễ (tiết kiệm 50%, tối đa 24 giờ, không có SLA); giữ lệnh gọi đồng bộ cho bước kiểm tra chặn trước merge vì nhà phát triển đang chờ kết quả. Xử lý theo lô quy trình chặn (B, D) vi phạm yêu cầu chờ; giữ cả hai theo thời gian thực (C) bỏ lỡ khoản tiết kiệm và hiểu sai cách đối chiếu bằng `custom_id`. *(Heuristic #11)*'
 - id: heyalexchoi-q49
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Thế hệ thử nghiệm được gọi bằng CI của bạn tiếp tục tạo ra các thử nghiệm có giá trị thấp trùng lặp với phạm vi bao phủ hiện có và bỏ qua các tiêu chuẩn cũng như cố định của nhóm bạn. Làm thế nào để bạn cải thiện nó?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Công cụ tạo kiểm thử được gọi từ CI liên tục sinh ra kiểm thử ít giá trị, trùng lặp với phạm vi hiện có và bỏ qua quy ước cùng fixture của nhóm. Làm thế nào để cải thiện?
   options:
-  - Ghi lại các tiêu chuẩn kiểm tra, tiêu chí kiểm tra có giá trị và các thiết bị cố định có sẵn trong CLAUDE.md, đồng thời cung cấp các tệp kiểm tra hiện có trong ngữ cảnh để việc tạo tránh phạm vi trùng lặp.
-  - Tạo nhiều thử nghiệm hơn để điều gì đó hữu ích được thực hiện.
-  - Tăng giới hạn mã thông báo đầu ra tối đa để có thể ghi các tệp kiểm tra dài hơn, kỹ lưỡng hơn.
-  - Cho phép suy nghĩ mở rộng để mô hình lý luận lâu hơn về mỗi bài kiểm tra.
+  - Ghi lại quy ước kiểm thử, tiêu chí kiểm thử hữu ích và fixture hiện có trong CLAUDE.md; đồng thời đưa các tệp kiểm thử hiện tại vào ngữ cảnh để tránh tạo nội dung trùng lặp.
+  - Tạo thêm kiểm thử với hy vọng sẽ có một số kiểm thử hữu ích.
+  - Tăng giới hạn token đầu ra để mô hình có thể viết các tệp kiểm thử dài và kỹ lưỡng hơn.
+  - Bật extended thinking để mô hình suy luận lâu hơn về từng bài kiểm thử.
   correct:
   - A
-  explanation: Ghi lại các tiêu chuẩn kiểm tra, tiêu chí có giá trị và nội dung cố định trong CLAUDE.md, đồng thời cung cấp các tệp kiểm tra hiện có để việc tạo tránh phạm vi phủ sóng trùng lặp. Tạo nhiều thử nghiệm hơn (B), cho phép kết quả đầu ra dài hơn (C) hoặc cho phép suy nghĩ mở rộng (D) không giúp ích gì khi mô hình không thể nhìn thấy những gì đã được đề cập.
+  explanation: Ghi lại quy ước, tiêu chí kiểm thử hữu ích và fixture trong CLAUDE.md; cung cấp các tệp kiểm thử hiện có để tránh trùng lặp phạm vi. Tạo thêm kiểm thử (B), tăng độ dài đầu ra (C) hoặc bật extended thinking (D) không giúp ích khi mô hình không biết những gì đã được kiểm thử.
 - id: heyalexchoi-q50
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Một danh mục đánh giá (kiểu nitpicks) có tỷ lệ dương tính giả rất cao, làm giảm niềm tin của nhà phát triển vào các danh mục chính xác (lỗi, bảo mật). Hành động tạm thời hợp lý là gì?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Một hạng mục rà soát (bắt bẻ tiểu tiết về phong cách) có tỷ lệ dương tính giả rất cao, khiến nhà phát triển mất niềm tin vào các hạng mục chính xác như lỗi và bảo mật. Hành động tạm thời hợp lý là gì?
   options:
-  - Tạm thời vô hiệu hóa danh mục có tỷ lệ dương tính giả cao trong khi bạn cải thiện lời nhắc của danh mục đó, duy trì niềm tin vào các danh mục chính xác.
-  - Giữ tất cả các danh mục trên; các nhà phát triển nên học cách bỏ qua tiếng ồn.
-  - Hạ ngưỡng tin cậy trên tất cả các danh mục.
-  - Hợp nhất tất cả các danh mục vào một nhóm "vấn đề".
+  - Tạm thời tắt hạng mục có tỷ lệ dương tính giả cao trong khi cải thiện prompt của hạng mục đó, nhằm giữ niềm tin vào các hạng mục chính xác.
+  - Bật tất cả hạng mục; nhà phát triển nên học cách bỏ qua nhiễu.
+  - Hạ ngưỡng tin cậy cho mọi hạng mục.
+  - Gộp mọi hạng mục vào một nhóm "vấn đề".
   correct:
   - A
-  explanation: Tạm thời vô hiệu hóa danh mục có tỷ lệ dương tính giả cao đồng thời cải thiện lời nhắc của nó, duy trì niềm tin vào các danh mục chính xác. Dung túng tiếng ồn (B), hạ thấp ngưỡng trên toàn cầu (C, *tăng* dương tính giả) và hợp nhất các danh mục (D) làm xói mòn lòng tin hơn nữa.
+  explanation: Tạm thời tắt hạng mục có tỷ lệ dương tính giả cao trong khi cải thiện prompt để giữ niềm tin vào các hạng mục chính xác. Chấp nhận nhiễu (B), hạ ngưỡng toàn cục (C, làm *tăng* dương tính giả) và gộp các hạng mục (D) đều tiếp tục làm xói mòn niềm tin.
 - id: heyalexchoi-q51
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Bạn cần đảm bảo đầu ra JSON tuân thủ lược đồ và tiếp tục nhận được JSON không đúng định dạng (dấu phẩy ở cuối, dấu ngoặc kép không thoát) khi bạn yêu cầu mô hình "phản hồi bằng JSON". Cách tiếp cận đáng tin cậy nhất là gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Bạn cần đầu ra JSON chắc chắn tuân thủ schema, nhưng khi yêu cầu mô hình "trả lời bằng JSON", bạn thường nhận được JSON sai định dạng (dấu phẩy thừa ở cuối, dấu ngoặc kép chưa escape). Cách tiếp cận nào đáng tin cậy nhất?
   options:
-  - Xác định công cụ trích xuất bằng lược đồ JSON và sử dụng công cụ sử dụng (`tool_use`) để nhận đầu ra có cấu trúc từ lệnh gọi công cụ.
-  - Thêm "đảm bảo JSON hợp lệ" vào lời nhắc.
-  - Xử lý hậu kỳ đầu ra văn bản bằng bước sửa chữa JSON của biểu thức chính quy.
-  - Hướng dẫn mô hình bọc đầu ra của nó trong khối mã ```json để mô hình phân tích cú pháp rõ ràng.
+  - Định nghĩa công cụ trích xuất bằng JSON schema rồi dùng `tool_use` để nhận đầu ra có cấu trúc từ lệnh gọi công cụ.
+  - Thêm câu "đảm bảo JSON hợp lệ" vào prompt.
+  - Hậu xử lý đầu ra văn bản bằng bước sửa JSON dựa trên biểu thức chính quy.
+  - Hướng dẫn mô hình đặt đầu ra trong khối mã ```json để có thể phân tích cú pháp.
   correct:
   - A
-  explanation: Việc sử dụng công cụ với lược đồ JSON là con đường đáng tin cậy nhất để đảm bảo đầu ra tuân thủ lược đồ và loại bỏ các lỗi cú pháp JSON. Những lời cầu xin nhanh chóng (B), sửa chữa biểu thức chính quy (C) và yêu cầu một khối ```json có rào chắn (D) đều để lại hiệu lực cho cơ hội.
+  explanation: Dùng công cụ với JSON schema là cách đáng tin cậy nhất để bảo đảm đầu ra tuân thủ schema và loại bỏ lỗi cú pháp JSON. Nài nỉ trong prompt (B), sửa bằng biểu thức chính quy (C) và yêu cầu khối ```json (D) đều để tính hợp lệ phụ thuộc vào may rủi.
 - id: heyalexchoi-q52
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Một số tài liệu nguồn thiếu trường "tax_id". Với trường `tax_id` bắt buộc, mô hình đôi khi tạo ra một giá trị có vẻ hợp lý. Bạn thiết kế lược đồ như thế nào để ngăn chặn điều này?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Một số tài liệu nguồn không có trường "tax_id". Khi `tax_id` là trường bắt buộc, đôi lúc mô hình bịa ra một giá trị trông có vẻ hợp lý. Nên thiết kế schema thế nào để ngăn việc này?
   options:
-  - Đặt `tax_id` thành trường optional/nullable để mô hình trả về null khi nguồn không chứa nó.
-  - Giữ nó theo yêu cầu và thêm "không tạo nên giá trị" vào lời nhắc.
-  - '`tax_id` mặc định thành một chuỗi trống trong quá trình xử lý hậu kỳ.'
-  - Giữ trường bắt buộc nhưng thêm một vài ví dụ về ảnh hiển thị trường này được để trống khi nguồn thiếu trường.
+  - Đặt `tax_id` thành trường tùy chọn/nullable để mô hình trả về null khi nguồn không có giá trị này.
+  - Giữ trường bắt buộc và thêm câu "không bịa giá trị" vào prompt.
+  - Đặt giá trị mặc định của `tax_id` thành chuỗi rỗng trong bước hậu xử lý.
+  - Giữ trường bắt buộc nhưng thêm một vài ví dụ few-shot cho thấy trường này để trống khi nguồn không có dữ liệu.
   correct:
   - A
-  explanation: Tạo các trường nguồn có thể thiếu optional/nullable để mô hình trả về null thay vì chế tạo. Trường bắt buộc có "không tạo nên các giá trị" (B) hoặc một ví dụ trống một vài cảnh quay (D) vẫn gây áp lực về mặt cấu trúc cho việc chế tạo; mặc định xử lý hậu kỳ (C) ẩn khoảng trống thay vì hiển thị nó.
+  explanation: Đặt các trường có thể thiếu trong nguồn thành tùy chọn/nullable để mô hình trả về null thay vì bịa dữ liệu. Trường bắt buộc kèm chỉ dẫn "không bịa giá trị" (B) hoặc ví dụ few-shot để trống (D) vẫn tạo áp lực cấu trúc buộc mô hình phải bịa; đặt giá trị mặc định ở bước hậu xử lý (C) che giấu dữ liệu thiếu thay vì thể hiện rõ.
 - id: heyalexchoi-q53
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Trường "document_type" của bạn phải xử lý một tập hợp các danh mục đã biết nhưng cũng phải chứa các loại mới, không lường trước được một cách khéo léo. Thiết kế lược đồ tốt nhất là gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Trường `document_type` cần xử lý một tập hợp danh mục đã biết nhưng vẫn linh hoạt tiếp nhận những loại mới chưa dự đoán được. Thiết kế schema nào tốt nhất?
   options:
-  - Một danh sách các danh mục đã biết cộng với giá trị `"other"` được ghép nối với trường chi tiết văn bản tự do để phân loại có thể mở rộng.
+  - Enum gồm các danh mục đã biết, cộng thêm giá trị `"other"` đi kèm trường chi tiết dạng văn bản tự do để có thể mở rộng phân loại.
   - Một trường chuỗi văn bản tự do duy nhất.
-  - Một enum bắt buộc không có giá trị thoát (thất bại nếu không xác định).
-  - Một boolean cho mỗi danh mục.
+  - Enum bắt buộc không có giá trị dự phòng (báo lỗi nếu gặp loại chưa biết).
+  - Một trường boolean cho mỗi danh mục.
   correct:
   - A
-  explanation: Danh sách các danh mục đã biết + `"other"` + trường chi tiết văn bản tự do xử lý các danh mục đã biết và mở rộng một cách duyên dáng. Văn bản tự do (B) mất cấu trúc; một enum nghiêm ngặt không có lối thoát (C) không thành công về tính mới; booleans cho mỗi loại (D) là vụng về.
+  explanation: Enum gồm danh mục đã biết + `"other"` + trường chi tiết dạng văn bản tự do vừa xử lý các loại đã biết vừa linh hoạt mở rộng. Văn bản tự do (B) làm mất cấu trúc; enum nghiêm ngặt không có giá trị dự phòng (C) thất bại với loại mới; dùng boolean cho từng loại (D) rất bất tiện.
 - id: heyalexchoi-q54
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Xác thực lược đồ không thành công khi trích xuất vì giá trị rơi vào trường sai. Chiến lược thử lại hiệu quả nhất là gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Việc xác thực schema thất bại vì giá trị trích xuất nằm trong nhầm trường. Chiến lược thử lại nào hiệu quả nhất?
   options:
-  - Gửi yêu cầu tiếp theo bao gồm tài liệu gốc, trích xuất không thành công và lỗi xác thực cụ thể để hướng dẫn chỉnh sửa.
-  - Hãy thử lại yêu cầu tương tự không thay đổi một vài lần.
-  - Chia tài liệu thành các phần nhỏ hơn và chạy trích xuất trên từng phần.
-  - Bỏ qua tài liệu và ghi lại nó là không thể xử lý được.
+  - Gửi yêu cầu tiếp theo kèm tài liệu gốc, kết quả trích xuất lỗi và thông báo xác thực cụ thể để hướng dẫn sửa lỗi.
+  - Thử lại cùng một yêu cầu không thay đổi vài lần.
+  - Chia tài liệu thành các phần nhỏ hơn rồi chạy trích xuất trên từng phần.
+  - Bỏ qua tài liệu và ghi nhận là không thể xử lý.
   correct:
   - A
-  explanation: 'Thử lại với lỗi phản hồi: bao gồm tài liệu gốc, trích xuất không thành công và lỗi xác thực cụ thể. Những lần thử lại giống hệt nhau (B) lặp lại sai lầm; giới hạn kích thước mục tiêu chunking (C), không phải lỗi giá trị đặt sai vị trí; bỏ qua (D) sẽ mất bản ghi.'
+  explanation: 'Thử lại kèm phản hồi lỗi: cung cấp tài liệu gốc, kết quả trích xuất không đạt và lỗi xác thực cụ thể. Thử lại y nguyên (B) sẽ lặp lại sai sót; chia nhỏ (C) xử lý giới hạn kích thước chứ không phải lỗi đặt nhầm trường; bỏ qua (D) làm mất bản ghi.'
 - id: heyalexchoi-q55
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Việc trích xuất "contract_end_date" liên tục không được xác thực. Khi kiểm tra, ngày tháng không có trong tài liệu nguồn. Việc thử lại kèm theo phản hồi có giúp ích không?
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Trường `contract_end_date` liên tục không vượt qua xác thực. Khi kiểm tra, bạn thấy ngày này không có trong tài liệu nguồn. Thử lại kèm phản hồi lỗi có giúp ích không?
   options:
-  - Có — nhiều lần thử lại hơn cuối cùng sẽ hiển thị giá trị.
-  - Không — việc thử lại không có tác dụng khi thông tin bắt buộc không có trong nguồn (so với lỗi format/structural mà việc thử lại có thể khắc phục); định tuyến đến một nguồn hoặc con người khác hoặc làm cho trường này thành vô hiệu.
-  - Có — nếu bạn tăng nhiệt độ trong mỗi lần thử lại.
-  - Có - nếu bạn thêm nhiều ví dụ về vài cảnh quay.
+  - Có — thử lại nhiều lần hơn rồi cuối cùng giá trị cũng sẽ xuất hiện.
+  - Không — thử lại không giúp ích khi thông tin bắt buộc không có trong nguồn (khác với lỗi định dạng/cấu trúc có thể sửa bằng cách thử lại); hãy chuyển sang nguồn khác hoặc con người rà soát, hoặc đặt trường thành nullable.
+  - Có — nếu tăng temperature sau mỗi lần thử lại.
+  - Có — nếu thêm nhiều ví dụ few-shot.
   correct:
   - B
-  explanation: Việc thử lại không giúp ích gì khi thông tin đơn giản là không có trong nguồn (không giống như lỗi format/structural). Đặt trường thành null, định tuyến đến nguồn khác hoặc gửi cho con người. Tăng nhiệt độ (C) hoặc thêm vài lần bắn (D) không thể tạo ra dữ liệu bị thiếu.
+  explanation: Thử lại không giúp ích khi thông tin không có trong nguồn (khác với lỗi định dạng/cấu trúc). Đặt trường thành nullable, chuyển sang nguồn khác hoặc yêu cầu con người rà soát. Tăng temperature (C) hay thêm ví dụ few-shot (D) không thể tạo ra dữ liệu còn thiếu.
 - id: heyalexchoi-q56
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Bạn có một số lược đồ trích xuất và đối với một tài liệu nhất định, bạn không chắc chắn lược đồ nào áp dụng nhưng bạn muốn đảm bảo mô hình gọi một trong số chúng (không trả về văn xuôi). Cài đặt `tool_choice` là gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Bạn có một số schema trích xuất và không chắc schema nào phù hợp với một tài liệu cụ thể, nhưng muốn bảo đảm mô hình gọi một trong số các công cụ đó (không trả về văn xuôi). Nên đặt `tool_choice` thế nào?
   options:
-  - '`"any"` - mô hình phải gọi một công cụ nhưng có thể chọn công cụ nào.'
-  - '`"auto"` - thay vào đó, mô hình có thể trả về văn bản.'
-  - Một công cụ cụ thể bắt buộc `{"type":"tool","name":"..."}` — luôn giống nhau.
-  - Không cần cài đặt `tool_choice`.
+  - '`"any"` — mô hình bắt buộc phải gọi một công cụ nhưng có thể tự chọn công cụ nào.'
+  - '`"auto"` — mô hình có thể trả về văn bản thay vì gọi công cụ.'
+  - Ép buộc một công cụ cụ thể bằng `{"type":"tool","name":"..."}` — luôn là cùng một công cụ.
+  - Không cần đặt `tool_choice`.
   correct:
   - A
-  explanation: '`"any"` buộc phải gọi công cụ (không phải văn xuôi) trong khi cho phép mô hình chọn lược đồ nào. `"auto"` (B) có thể trả về văn bản; một công cụ cụ thể bắt buộc (C) sai khi bạn không biết áp dụng công cụ nào; không có cài đặt (D) không đảm bảo lệnh gọi công cụ.'
+  explanation: '`"any"` bắt buộc gọi công cụ (không trả về văn xuôi) nhưng vẫn để mô hình chọn schema phù hợp. `"auto"` (B) có thể trả về văn bản; ép buộc một công cụ cụ thể (C) không phù hợp khi chưa biết công cụ nào áp dụng; không đặt giá trị (D) không bảo đảm sẽ gọi công cụ.'
 - id: heyalexchoi-q57
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Bạn chỉ muốn gửi những trích đoạn thực sự không chắc chắn tới những người đánh giá, những người có năng lực hạn chế. Làm thế nào để bạn hiệu chỉnh điều này?
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Bạn chỉ muốn chuyển các trường hợp trích xuất thực sự không chắc chắn cho người rà soát, vì năng lực của họ có hạn. Nên hiệu chỉnh quy trình này thế nào?
   options:
-  - Có điểm tin cậy ở cấp trường đầu ra của mô hình và hiệu chỉnh các ngưỡng đánh giá bằng cách sử dụng bộ xác thực được gắn nhãn; định tuyến các trường hợp low-confidence/ambiguous sang người.
-  - Gửi ngẫu nhiên 10% cố định của tất cả các lần trích xuất cho con người.
-  - Gửi mọi thứ cho con người để được an toàn.
-  - Hãy tin tưởng trực tiếp vào câu nói "Tôi tự tin" của người mẫu.
+  - Yêu cầu mô hình xuất điểm tin cậy ở cấp trường, hiệu chỉnh ngưỡng rà soát bằng tập xác thực đã gán nhãn, rồi chuyển các trường hợp tin cậy thấp/mơ hồ cho con người.
+  - Gửi ngẫu nhiên một tỷ lệ cố định 10% kết quả trích xuất cho con người.
+  - Chuyển mọi kết quả cho con người để bảo đảm an toàn.
+  - Tin trực tiếp vào lời tự nhận "Tôi tự tin" của mô hình.
   correct:
   - A
-  explanation: Đưa ra điểm tin cậy ở cấp trường và ngưỡng hiệu chỉnh bằng bộ xác thực được gắn nhãn; định tuyến low-confidence/ambiguous đến con người. Ngẫu nhiên 10% (B) và mọi thứ (C) công suất lãng phí; tin cậy sự tự tin tự báo cáo (D) được hiệu chỉnh kém.
+  explanation: Xuất điểm tin cậy ở cấp trường và hiệu chỉnh ngưỡng bằng tập xác thực đã gán nhãn; chuyển trường hợp tin cậy thấp/mơ hồ cho con người. Lấy mẫu ngẫu nhiên 10% (B) hoặc chuyển mọi thứ (C) đều lãng phí năng lực; tin vào độ tin cậy tự báo cáo (D) thường không được hiệu chỉnh tốt.
 - id: heyalexchoi-q58
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Hệ thống trích xuất của bạn báo cáo độ chính xác tổng hợp là 97% và bạn có xu hướng bỏ qua việc đánh giá của con người. Rủi ro là gì và kiểm tra đúng là gì?
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Hệ thống trích xuất báo độ chính xác tổng hợp 97%, khiến bạn muốn bỏ khâu rà soát của con người. Rủi ro là gì và cần kiểm tra điều gì?
   options:
-  - Không có rủi ro - 97% là đủ cao; bỏ đánh giá.
-  - Độ chính xác tổng hợp có thể che dấu hiệu suất kém trên các loại hoặc trường tài liệu cụ thể; phân tích độ chính xác theo loại tài liệu và phân đoạn trường (và sử dụng lấy mẫu ngẫu nhiên phân tầng để đo lỗi liên tục) trước khi giảm đánh giá.
-  - Rủi ro duy nhất là độ trễ; chỉ cần tăng tốc nó lên.
-  - Đào tạo lại mô hình về lỗi 3%.
+  - Không có rủi ro — 97% là đủ cao; hãy bỏ khâu rà soát.
+  - Độ chính xác tổng hợp có thể che giấu hiệu suất kém ở một số loại tài liệu hoặc trường cụ thể; hãy phân tích độ chính xác theo loại tài liệu và trường (đồng thời lấy mẫu ngẫu nhiên phân tầng để tiếp tục đo lường lỗi) trước khi giảm mức rà soát.
+  - Rủi ro duy nhất là độ trễ; chỉ cần tăng tốc hệ thống.
+  - Huấn luyện lại mô hình trên 3% trường hợp lỗi.
   correct:
   - B
-  explanation: Độ chính xác tổng hợp có thể che giấu hiệu suất yếu trên tài liệu cụ thể types/fields; phân tích độ chính xác theo loại và trường tài liệu (lấy mẫu ngẫu nhiên phân tầng để đo lường liên tục) trước khi giảm đánh giá. Bỏ đánh giá (A), chỉ tốc độ (C) và đào tạo lại (D, ngoài phạm vi) là sai.
+  explanation: Độ chính xác tổng hợp có thể che giấu hiệu suất yếu ở một số loại tài liệu/trường nhất định; hãy phân tích độ chính xác theo loại tài liệu và trường, đồng thời lấy mẫu ngẫu nhiên phân tầng để đo lường liên tục trước khi giảm rà soát. Bỏ rà soát (A), chỉ tập trung vào tốc độ (C) và huấn luyện lại (D, không đúng trọng tâm) đều sai.
 - id: heyalexchoi-q59
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Việc sử dụng công cụ với lược đồ JSON nghiêm ngặt đã loại bỏ lỗi cú pháp JSON của bạn, nhưng bạn vẫn nhận được hóa đơn trong đó các chi tiết đơn hàng không tính tổng bằng tổng số đã nêu. Điều này cho bạn biết điều gì và làm thế nào để bạn nắm bắt được nó?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Dùng công cụ với JSON schema nghiêm ngặt đã loại bỏ lỗi cú pháp JSON, nhưng bạn vẫn nhận được hóa đơn có tổng các dòng hàng không khớp với tổng tiền được ghi. Điều này cho biết điều gì và làm sao phát hiện lỗi này?
   options:
-  - Các lược đồ nghiêm ngặt đảm bảo tính chính xác; đây chắc hẳn là một lỗi phân tích cú pháp.
-  - Lược đồ loại bỏ lỗi cú pháp nhưng KHÔNG loại bỏ lỗi ngữ nghĩa; trích xuất `calculated_total` cùng với `stated_total` và gắn cờ những khác biệt (hoặc thêm một boolean `conflict_detected`).
-  - Thêm các ràng buộc về loại và định dạng chặt chẽ hơn vào trường `total` trong lược đồ.
-  - Thêm hướng dẫn nhắc nhở yêu cầu mô hình kiểm tra kỹ xem tổng các chi tiết đơn hàng có bằng tổng không.
+  - Schema nghiêm ngặt bảo đảm tính chính xác; đây chắc chắn là lỗi phân tích cú pháp.
+  - Schema loại bỏ lỗi cú pháp nhưng KHÔNG loại bỏ lỗi ngữ nghĩa; trích xuất `calculated_total` cùng `stated_total` và đánh dấu chênh lệch (hoặc thêm boolean `conflict_detected`).
+  - Thêm ràng buộc kiểu và định dạng nghiêm ngặt hơn cho trường `total` trong schema.
+  - Thêm chỉ dẫn yêu cầu mô hình kiểm tra kỹ tổng các dòng hàng có khớp với tổng tiền hay không.
   correct:
   - B
-  explanation: Các lược đồ nghiêm ngặt loại bỏ các lỗi cú pháp nhưng không loại bỏ các lỗi ngữ nghĩa (các mục hàng không tính tổng). Trích xuất `calculated_total` cùng với `stated_total` để gắn cờ những khác biệt (hoặc thêm `conflict_detected`). Đây không phải là lỗi phân tích cú pháp (A); các ràng buộc kiểu chặt chẽ hơn (C) vẫn chỉ xác nhận cấu trúc chứ không phải số học; lời nhắc "kiểm tra kỹ phép toán" (D) mang tính xác suất, không phải là kết quả chắc chắn.
+  explanation: Schema nghiêm ngặt loại bỏ lỗi cú pháp chứ không loại bỏ lỗi ngữ nghĩa (tổng các dòng hàng không khớp). Trích xuất `calculated_total` cùng `stated_total` để đánh dấu chênh lệch (hoặc thêm `conflict_detected`). Đây không phải lỗi phân tích cú pháp (A); ràng buộc kiểu chặt hơn (C) chỉ xác thực cấu trúc chứ không kiểm tra phép tính; chỉ dẫn "kiểm tra kỹ phép tính" (D) mang tính xác suất, không bảo đảm phát hiện lỗi.
 - id: heyalexchoi-q60
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Bạn xử lý hàng loạt 100 tài liệu thông qua Message Batches API. Tám thất bại vì chúng vượt quá giới hạn ngữ cảnh. Làm thế nào để bạn xử lý những thất bại một cách hiệu quả?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Bạn xử lý theo lô 100 tài liệu bằng Message Batches API. Tám tài liệu thất bại vì vượt giới hạn ngữ cảnh. Xử lý các lỗi này hiệu quả thế nào?
   options:
-  - Chỉ gửi lại những tài liệu bị lỗi (được xác định bởi `custom_id`) với những sửa đổi như chia nhỏ những tài liệu quá khổ.
-  - Gửi lại toàn bộ lô 100.
-  - Chuyển toàn bộ đường dẫn sang cuộc gọi đồng bộ.
-  - Loại bỏ 8 lỗi và chấp nhận bảo hiểm 92%.
+  - Chỉ gửi lại những tài liệu thất bại (xác định bằng `custom_id`) sau khi điều chỉnh, chẳng hạn chia nhỏ tài liệu quá lớn.
+  - Gửi lại toàn bộ lô gồm 100 tài liệu.
+  - Chuyển toàn bộ quy trình sang các lệnh gọi đồng bộ.
+  - Bỏ qua 8 trường hợp lỗi và chấp nhận mức bao phủ 92%.
   correct:
   - A
-  explanation: Chỉ gửi lại những tài liệu bị lỗi (bởi `custom_id`) có sửa đổi như chia nhỏ những tài liệu quá khổ. Nộp lại toàn bộ chi phí 100 (B) chất thải; chuyển sang đồng bộ hóa (C) sửa quá mức; loại bỏ (D) mất bảo hiểm.
+  explanation: Chỉ gửi lại tài liệu thất bại (dựa trên `custom_id`) sau khi điều chỉnh, chẳng hạn chia nhỏ tài liệu quá lớn. Gửi lại cả 100 tài liệu (B) gây lãng phí; chuyển toàn bộ sang đồng bộ (C) là phản ứng quá mức; bỏ qua lỗi (D) làm giảm mức bao phủ.
 - id: heyalexchoi-q61
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Nhân viên hỗ trợ của bạn chỉ giải quyết được 55% trường hợp trong lần liên hệ đầu tiên, thấp hơn nhiều so với mục tiêu 80%. Nhật ký cho thấy nó tăng cường các trường hợp đơn giản mà nó có thể xử lý (thay thế thiệt hại tiêu chuẩn bằng bằng chứng ảnh) trong khi cố gắng tự giải quyết các trường hợp phức tạp yêu cầu ngoại lệ về chính sách. Điều gì cải thiện hiệu chỉnh báo cáo một cách hiệu quả nhất?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân hỗ trợ chỉ giải quyết được 55% vụ việc ngay lần liên hệ đầu tiên, thấp hơn nhiều so với mục tiêu 80%. Nhật ký cho thấy tác nhân chuyển cấp những vụ việc đơn giản vốn có thể tự xử lý (đổi hàng bị hư hỏng thông thường khi có ảnh làm bằng chứng), đồng thời cố tự giải quyết những vụ việc phức tạp cần ngoại lệ chính sách. Cách nào cải thiện hiệu quả nhất khả năng quyết định khi nào cần chuyển cấp?
   options:
-  - Thêm tiêu chí báo cáo rõ ràng vào lời nhắc của hệ thống, với một vài ví dụ ngắn gọn minh họa thời điểm chuyển cấp so với giải quyết tự động.
-  - Yêu cầu nhân viên tự báo cáo điểm tin cậy từ 1–10 trước mỗi phản hồi và tự động chuyển đến con người khi nó giảm xuống dưới ngưỡng.
-  - Huấn luyện một trình phân loại riêng biệt về các yêu cầu lịch sử để dự đoán những yêu cầu nào cần được chuyển lên trước khi tác nhân chính bắt đầu.
-  - Chạy phân tích cảm tính về tin nhắn của khách hàng và tăng cường khi cảm xúc tiêu cực vượt quá ngưỡng.
+  - Thêm tiêu chí chuyển cấp rõ ràng vào system prompt, kèm ví dụ few-shot cho biết khi nào cần chuyển cấp và khi nào nên tự xử lý.
+  - Yêu cầu tác nhân tự báo điểm tin cậy từ 1–10 trước mỗi phản hồi và tự động chuyển cho nhân viên nếu điểm thấp hơn ngưỡng.
+  - Huấn luyện bộ phân loại riêng trên các phiếu hỗ trợ cũ để dự đoán yêu cầu nào cần chuyển cấp trước khi tác nhân chính bắt đầu.
+  - Phân tích cảm xúc trong tin nhắn khách hàng và chuyển cấp khi cảm xúc tiêu cực vượt ngưỡng.
   correct:
   - A
-  explanation: 'Thêm tiêu chí leo thang rõ ràng với một vài ví dụ ngắn gọn — điều này trực tiếp giải quyết nguyên nhân cốt lõi: ranh giới quyết định không rõ ràng và đây là bước đi tương xứng đầu tiên trước khi thêm cơ sở hạ tầng. Độ tin cậy tự báo cáo (B) được hiệu chỉnh kém (đại lý đã tự tin sai trong các trường hợp khó). Trình phân loại được đào tạo (C) được thiết kế quá mức - dữ liệu được gắn nhãn + cơ sở hạ tầng ML trước khi thử tối ưu hóa kịp thời. Phân tích tình cảm (D) giải quyết một vấn đề khác; sự thất vọng không tương quan với trường hợp *độ phức tạp*. *(Heuristic #3 — tiêu chí rõ ràng + vài lần bắn qua confidence/ML/sentiment.)*'
+  explanation: 'Bổ sung tiêu chí chuyển cấp rõ ràng kèm ví dụ few-shot — cách này trực tiếp xử lý nguyên nhân gốc là ranh giới quyết định chưa rõ, đồng thời là bước phù hợp trước khi bổ sung hạ tầng. Điểm tin cậy do tác nhân tự báo (B) thường không được hiệu chỉnh tốt (tác nhân vốn đã tự tin nhưng xử lý sai các vụ việc khó). Bộ phân loại riêng (C) là giải pháp quá phức tạp — chưa thử tối ưu prompt đã phải chuẩn bị dữ liệu gán nhãn và hạ tầng ML. Phân tích cảm xúc (D) giải quyết vấn đề khác; sự bực bội không đồng nghĩa với vụ việc có *độ phức tạp* cao. *(Heuristic #3 — ưu tiên tiêu chí rõ ràng + few-shot thay vì độ tin cậy tự báo/ML/phân tích cảm xúc.)*'
 - id: heyalexchoi-q62
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Đại lý hoàn tiền của bạn thỉnh thoảng thử lại `process_refund` sau khi hết thời gian chờ mạng và một số khách hàng đã được hoàn tiền hai lần. Điều gì đáng tin cậy nhất ngăn chặn việc thực thi kép?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Tác nhân hoàn tiền đôi khi thử lại `process_refund` sau khi mạng hết thời gian chờ, khiến một số khách hàng được hoàn tiền hai lần. Cách nào ngăn chặn việc thực thi trùng lặp đáng tin cậy nhất?
   options:
-  - 'Tạo `process_refund` bình thường: yêu cầu đại lý chuyển một khóa bình thường duy nhất cho mỗi lần hoàn tiền để các lần thử lại cùng một yêu cầu sẽ được loại bỏ trùng lặp ở phía máy chủ.'
-  - Thêm hướng dẫn theo lời nhắc của hệ thống yêu cầu đại lý không bao giờ thử lại khoản tiền hoàn lại có thể đã thành công.
-  - Kết thúc cuộc gọi trong try/catch để loại bỏ các lỗi hết thời gian chờ và tiếp tục.
-  - Tắt hoàn toàn tính năng tự động thử lại để chỉ thực hiện hoàn tiền một lần.
+  - 'Làm cho `process_refund` có tính idempotent: yêu cầu tác nhân gửi một idempotency key duy nhất cho mỗi lần hoàn tiền để máy chủ loại bỏ trùng lặp các lần thử lại cùng yêu cầu.'
+  - Thêm chỉ dẫn trong system prompt yêu cầu tác nhân không bao giờ thử lại khoản hoàn tiền có thể đã thành công.
+  - Bọc lệnh gọi trong try/catch để bỏ qua lỗi hết thời gian chờ rồi tiếp tục.
+  - Tắt hoàn toàn tính năng tự động thử lại để mỗi khoản hoàn tiền chỉ được thử một lần.
   correct:
   - A
-  explanation: 'Khóa tạm thời giúp việc thử lại an toàn một cách xác định: máy chủ loại bỏ các lần lặp lại của cùng một yêu cầu, do đó, lần thử lại do hết thời gian chờ không thể hoàn lại tiền gấp đôi. Hướng dẫn nhắc nhở không thử lại (B) có tính xác suất và nhân viên không thể biết chắc chắn liệu cuộc gọi đầu tiên có kết thúc hay không. Nuốt thời gian chờ (C) sẽ mất kết quả và có thể bỏ qua khoản tiền hoàn lại thực sự cần thiết. Việc tắt tính năng thử lại (D) sửa lỗi quá mức — giờ đây, thời gian chờ tạm thời sẽ gây ra khoản tiền hoàn lại *bị bỏ lỡ*. *(Độ tin cậy của D5: được thiết kế để thử lại an toàn, không chỉ ngăn chặn chúng.)*'
+  explanation: 'Idempotency key giúp thử lại an toàn theo cách xác định: máy chủ loại bỏ các lần lặp của cùng yêu cầu nên lần thử lại sau khi hết thời gian chờ không thể hoàn tiền hai lần. Chỉ dẫn không thử lại trong prompt (B) mang tính xác suất, còn tác nhân không thể biết chắc lệnh gọi đầu tiên đã được xử lý hay chưa. Bỏ qua lỗi hết thời gian chờ (C) làm mất kết quả và có thể khiến một khoản hoàn tiền thực sự cần thiết bị bỏ sót. Tắt thử lại (D) là phản ứng quá mức — lỗi hết thời gian chờ tạm thời sẽ khiến khoản hoàn tiền *không được thực hiện*. *(Độ tin cậy D5: thiết kế để thử lại an toàn, đừng chỉ ngăn thử lại.)*'
 - id: heyalexchoi-q63
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Điều phối viên nghiên cứu của bạn tạo ra năm tác nhân phụ tìm kiếm song song, sau đó là tác nhân tổng hợp. Hai trong số năm tìm kiếm phụ thuộc vào các thực thể được phát hiện bởi một phần ba (bạn không biết tên công ty cho đến khi tìm kiếm đầu tiên trả về), do đó, việc chạy cả năm tìm kiếm cùng một lúc sẽ mang lại kết quả trống cho hai tìm kiếm phụ thuộc. Thiết kế tốt nhất là gì?
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối nghiên cứu khởi chạy đồng thời năm tác nhân phụ tìm kiếm, sau đó giao kết quả cho tác nhân tổng hợp. Hai trong số năm lượt tìm kiếm phụ thuộc vào các thực thể do lượt tìm kiếm thứ ba phát hiện (chỉ biết tên công ty sau khi lượt tìm kiếm đầu tiên trả về), nên nếu chạy cả năm cùng lúc thì hai lượt phụ thuộc sẽ không có kết quả. Thiết kế nào tốt nhất?
   options:
-  - 'Giai đoạn thực hiện công việc: trước tiên hãy chạy tìm kiếm khám phá, sau đó thực hiện song song các tìm kiếm phụ thuộc sau khi biết đầu vào của chúng, sau đó tổng hợp.'
-  - Chạy song song cả năm tác nhân nhưng cung cấp cho hai tác nhân phụ thuộc công cụ tìm kiếm trên web để chúng có thể tự khám phá các thực thể.
-  - Tăng giới hạn lặp lại để điều phối viên chạy lại các tìm kiếm trống cho đến khi chúng trả về dữ liệu.
-  - Hợp nhất tất cả năm tìm kiếm vào một dấu nhắc tác nhân phụ lớn để không thiếu thứ gì.
+  - 'Chia công việc thành các giai đoạn: chạy lượt tìm kiếm khám phá trước, sau đó khởi chạy song song các lượt tìm kiếm phụ thuộc khi đã biết đầu vào, rồi tổng hợp kết quả.'
+  - Chạy cả năm lượt song song nhưng cấp công cụ tìm kiếm web cho hai tác nhân phụ thuộc để chúng tự tìm các thực thể.
+  - Tăng giới hạn vòng lặp để tác nhân điều phối chạy lại các lượt tìm kiếm rỗng cho đến khi có dữ liệu.
+  - Gộp cả năm lượt tìm kiếm vào một prompt lớn cho tác nhân phụ để không bỏ sót nội dung.
   correct:
   - A
-  explanation: 'Sự phụ thuộc có tính cấu trúc, do đó hãy phân giai đoạn: tìm kiếm khám phá trước tiên, sau đó thực hiện song song các tìm kiếm phụ thuộc khi đầu vào của chúng tồn tại, sau đó tổng hợp. Việc cung cấp cho các tác nhân phụ thuộc công cụ tìm kiếm riêng của họ (B) sẽ trùng lặp công việc khám phá và gây ra sự không nhất quán. Tăng giới hạn lặp lại (C) sẽ chạy lại các tìm kiếm tương tự mà không bao giờ cung cấp đầu vào bị thiếu. Một dấu nhắc khổng lồ được hợp nhất (D) hy sinh tính song song và phạm vi tập trung, tạo ra sự suy giảm sự chú ý. *(D1 — quá trình phân tách phải tôn trọng sự phụ thuộc dữ liệu; chỉ song song hóa các giai đoạn độc lập.)*'
+  explanation: 'Sự phụ thuộc mang tính cấu trúc nên cần chia giai đoạn: chạy lượt tìm kiếm khám phá trước, khởi chạy song song các lượt phụ thuộc sau khi đã có đầu vào, rồi mới tổng hợp. Cấp công cụ tìm kiếm riêng cho các tác nhân phụ thuộc (B) sẽ lặp lại công việc khám phá và dễ tạo kết quả không nhất quán. Tăng giới hạn vòng lặp (C) chỉ chạy lại các truy vấn mà vẫn thiếu đầu vào. Gộp tất cả vào một prompt lớn (D) làm mất tính song song và phạm vi tập trung, đồng thời khiến sự chú ý bị phân tán. *(D1 — phân rã phải tôn trọng phụ thuộc dữ liệu; chỉ chạy song song các giai đoạn độc lập.)*'
 - id: heyalexchoi-q64
-  scenario: Công cụ năng suất dành cho nhà phát triển
+  scenario: Công cụ nâng cao năng suất nhà phát triển
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Tác nhân mã hóa của bạn có 28 công cụ, một số công cụ có mục đích chồng chéo (`search_code`, `find_symbol`, `grep_repo`, `locate_definition`). Nó thường xuyên chọn sai hoặc gọi nhiều lần theo thứ tự. Ngoài việc cải thiện các mô tả, thay đổi cấu trúc hiệu quả nhất là gì?
+  stem: Tác nhân lập trình có 28 công cụ, trong đó một số công cụ có chức năng chồng lấn (`search_code`, `find_symbol`, `grep_repo`, `locate_definition`). Tác nhân thường chọn sai hoặc gọi nhiều công cụ nối tiếp nhau. Ngoài việc cải thiện mô tả, thay đổi cấu trúc nào hiệu quả nhất?
   options:
-  - Hợp nhất các công cụ tìm kiếm chồng chéo thành một công cụ được mô tả rõ ràng với tham số `mode`, giảm sự mơ hồ khi lựa chọn.
-  - Thêm một siêu công cụ liệt kê mọi công cụ và mục đích của nó để nhân viên hỗ trợ có thể tra cứu trước khi chọn.
-  - Tăng ngân sách lý luận của mô hình để mô hình cân nhắc lâu hơn trước khi chọn công cụ.
-  - Sắp xếp lại các định nghĩa công cụ để công cụ tìm kiếm được sử dụng phổ biến nhất xuất hiện đầu tiên trong danh sách.
+  - Gộp các công cụ tìm kiếm chồng lấn thành một công cụ được mô tả rõ ràng, có tham số `mode`, để giảm sự mơ hồ khi lựa chọn.
+  - Thêm meta-tool liệt kê mọi công cụ và chức năng để tác nhân tra cứu trước khi chọn.
+  - Tăng ngân sách suy luận của mô hình để mô hình cân nhắc lâu hơn trước khi chọn công cụ.
+  - Sắp xếp lại định nghĩa công cụ để công cụ tìm kiếm được dùng thường xuyên nhất đứng đầu danh sách.
   correct:
   - A
-  explanation: 'Việc hợp nhất các công cụ gần như trùng lặp thành một công cụ được mô tả rõ ràng với tham số `mode` sẽ loại bỏ sự mơ hồ về lựa chọn tại nguồn của nó (quá nhiều công cụ chồng chéo làm giảm chất lượng lựa chọn). Công cụ meta tra cứu (B) thêm một chuyến đi khứ hồi và vẫn để lại sự mơ hồ giữa các công cụ gần như trùng lặp. Ngân sách hợp lý hơn (C) không thể phân biệt được các công cụ thực sự chồng chéo. Công cụ *đặt hàng* trong lược đồ (D) không thúc đẩy việc lựa chọn một cách đáng tin cậy. *(Heuristic #9 — ít đặc quyền nhất / ít công cụ hơn, rõ ràng hơn.)*'
+  explanation: 'Gộp các công cụ gần trùng lặp thành một công cụ được mô tả rõ, có tham số `mode`, sẽ loại bỏ nguyên nhân gây mơ hồ (quá nhiều công cụ chồng lấn làm giảm độ tin cậy khi chọn). Meta-tool tra cứu (B) thêm một lượt trao đổi nhưng vẫn để lại sự mơ hồ giữa các công cụ tương tự. Tăng ngân sách suy luận (C) không thể phân biệt các công cụ thực sự chồng lấn. Thứ tự công cụ trong schema (D) cũng không định hướng lựa chọn một cách đáng tin cậy. *(Heuristic #9 — đặc quyền tối thiểu / ít công cụ hơn nhưng rõ ràng hơn.)*'
 - id: heyalexchoi-q65
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Lược đồ trích xuất của bạn hoạt động với hóa đơn phẳng, nhưng một số tài liệu chứa số lượng mục hàng có thể thay đổi, mỗi mục có trường con (mô tả, số lượng, đơn giá). Mô hình đôi khi làm phẳng chúng hoặc làm rơi vật phẩm. Thiết kế lược đồ nào nắm bắt được điều này một cách đáng tin cậy nhất?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Schema trích xuất hoạt động với hóa đơn có cấu trúc phẳng, nhưng một số tài liệu có số lượng dòng hàng thay đổi và mỗi dòng gồm các trường con (mô tả, số lượng, đơn giá). Đôi khi mô hình làm phẳng cấu trúc hoặc bỏ sót dòng hàng. Thiết kế schema nào ghi nhận dữ liệu này đáng tin cậy nhất?
   options:
-  - Xác định `line_items` là một mảng các đối tượng có lược đồ con cố định (`description`, `quantity`, `unit_price`), để mỗi mục được xác thực về mặt cấu trúc.
-  - Thêm các trường được đánh số (`item_1_desc`, `item_2_desc`, …) lên đến mức tối đa để bao gồm hóa đơn dự kiến ​​lớn nhất.
-  - Ghi lại tất cả các mục hàng dưới dạng một khối văn bản tự do duy nhất và phân tích cú pháp chúng ở phía dưới trong một bước riêng biệt.
-  - Giữ lược đồ phẳng nhưng hướng dẫn mô hình trong lời nhắc cẩn thận để bao gồm mọi mục hàng.
+  - Định nghĩa `line_items` là mảng các đối tượng có schema con cố định (`description`, `quantity`, `unit_price`) để xác thực cấu trúc của từng dòng hàng.
+  - Thêm các trường được đánh số (`item_1_desc`, `item_2_desc`, …) đến một giới hạn đủ lớn để bao quát hóa đơn lớn nhất dự kiến.
+  - Ghi toàn bộ dòng hàng vào một khối văn bản tự do duy nhất rồi phân tích cú pháp ở bước riêng phía sau.
+  - Giữ schema phẳng nhưng nhắc trong prompt rằng mô hình phải cẩn thận đưa vào mọi dòng hàng.
   correct:
   - A
-  explanation: 'Lập mô hình sự lặp lại theo cấu trúc: `line_items` dưới dạng một mảng các đối tượng với lược đồ con cố định xác thực từng mục và các trường con của nó. Các trường được đánh số (B) giới hạn lược đồ số lượng và lãng phí, phá vỡ các hóa đơn lớn hơn. Khối văn bản tự do (C) giới thiệu lại kết quả đầu ra có cấu trúc của vấn đề phân tích cú pháp nhằm loại bỏ. Lời nhắc nhở trên lược đồ phẳng (D) mang tính xác suất - lược đồ con mảng thực thi việc thu thập. *(D4 — khớp hình dạng lược đồ với hình dạng của dữ liệu.)*'
+  explanation: 'Mô hình hóa dữ liệu lặp lại theo cấu trúc: định nghĩa `line_items` là mảng đối tượng có schema con cố định để xác thực từng dòng và trường con. Các trường đánh số (B) giới hạn số dòng và làm schema cồng kềnh, đồng thời thất bại với hóa đơn lớn hơn dự kiến. Khối văn bản tự do (C) lại đưa vào vấn đề phân tích cú pháp mà đầu ra có cấu trúc nhằm loại bỏ. Lời nhắc trên schema phẳng (D) chỉ mang tính xác suất — schema mảng mới thực thi việc ghi nhận đầy đủ. *(D4 — hình dạng schema cần khớp với hình dạng dữ liệu.)*'

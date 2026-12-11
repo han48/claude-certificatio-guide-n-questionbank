@@ -686,245 +686,245 @@ questions:
   source: '1.7'
   verified: '2026-11-18'
 - id: hculap-001
-  scenario: Customer Support Resolution Agent
-  stem: A customer support resolution agent built with the Claude Agent SDK reaches backend systems through custom MCP tools (get_customer, lookup_order, process_refund, escalate_to_human). The engineering team wrote a wrapper loop that ends the conversation whenever the assistant's text matches a closing phrase like "let me know if there's anything else." Production logs show that in 11% of sessions the loop terminates while a tool_use block is still pending, so the refund is never actually executed. What is the correct way to drive the agentic loop?
+  scenario: Tác nhân giải quyết hỗ trợ khách hàng
+  stem: Một tác nhân giải quyết hỗ trợ khách hàng dựng bằng Claude Agent SDK truy cập các hệ thống backend qua các công cụ MCP tuỳ chỉnh (get_customer, lookup_order, process_refund, escalate_to_human). Nhóm kỹ thuật viết một vòng lặp bao ngoài kết thúc cuộc hội thoại khi văn bản của trợ lý khớp một cụm kết thúc như "vui lòng cho tôi biết nếu còn điều gì khác". Nhật ký production cho thấy trong 11% phiên, vòng lặp kết thúc trong khi một khối tool_use vẫn đang chờ, nên khoản hoàn tiền không được thực thi. Cách nào là đúng để điều khiển vòng lặp agentic?
   options:
-  - Terminate only when stop_reason is end_turn; whenever stop_reason is tool_use, execute the requested tool, append the tool_result to the message list, and continue the loop.
-  - Expand the regex allowlist of closing phrases so it recognizes every polite sign-off the model might emit before stopping.
-  - Add a max-iteration cap and stop the loop once the assistant produces two consecutive text-only responses.
-  - Run a lightweight intent classifier on each assistant message to decide whether the turn represents a genuine completion.
+  - Chỉ kết thúc khi stop_reason là end_turn; khi stop_reason là tool_use, hãy thực thi công cụ được yêu cầu, thêm tool_result vào danh sách message rồi tiếp tục vòng lặp.
+  - Mở rộng danh sách regex cho các cụm kết thúc để nhận diện mọi lời tạm biệt lịch sự mà model có thể tạo ra trước khi dừng.
+  - Thêm giới hạn tối đa số vòng lặp và dừng vòng lặp khi trợ lý tạo hai response chỉ có text liên tiếp.
+  - Chạy một bộ phân loại ý định nhẹ trên từng message của trợ lý để quyết định lượt đó có thực sự hoàn tất hay không.
   correct:
   - A
-  explanation: The agentic loop must be driven by the API's stop_reason signal, not by parsing natural-language content. tool_use means the model wants a tool run, so you execute it, append the tool_result, and iterate; end_turn is the only correct termination signal.
+  explanation: Vòng lặp agentic phải được điều khiển bởi tín hiệu stop_reason của API, không phải bằng cách phân tích nội dung ngôn ngữ tự nhiên. tool_use có nghĩa là model muốn chạy công cụ, nên hãy thực thi, thêm tool_result rồi tiếp tục; end_turn là tín hiệu kết thúc duy nhất đúng.
   why_not:
-    B: Matching closing phrases (B) is exactly the brittle text-parsing that caused the bug and will still misfire.
-    C: An iteration cap plus consecutive text heuristic (C) can truncate legitimate multi-step work and still ignores stop_reason.
-    D: A classifier (D) is over-engineering that reintroduces natural-language inference where a deterministic protocol field already gives the answer.
+    B: Khớp các cụm kết thúc (B) chính là cách phân tích văn bản mong manh đã gây ra lỗi và vẫn có thể nhận sai.
+    C: Giới hạn số vòng lặp cộng với quy tắc heuristic về hai response text liên tiếp (C) có thể cắt đứt công việc nhiều bước hợp lệ đồng thời vẫn bỏ qua stop_reason.
+    D: Bộ phân loại (D) là giải pháp quá cầu kỳ, đưa ngôn ngữ tự nhiên quay lại nơi mà một trường giao thức xác định đã cho câu trả lời.
 - id: hculap-002
-  scenario: Customer Support Resolution Agent
-  stem: When the support agent invokes escalate_to_human, human agents report they must re-read the entire raw conversation to understand each case, and average handle time for escalated tickets has risen. What should the agent do at the moment of escalation to fix this?
+  scenario: Tác nhân giải quyết hỗ trợ khách hàng
+  stem: Khi tác nhân hỗ trợ gọi escalate_to_human, nhân viên hỗ trợ cho biết họ phải đọc lại toàn bộ cuộc hội thoại thô để hiểu từng trường hợp, đồng thời thời gian xử lý trung bình của ticket đã leo thang. Tác nhân nên làm gì ngay lúc leo thang để khắc phục?
   options:
-  - Attach the full untrimmed transcript of the conversation so the human has complete information.
-  - Enable extended thinking on the escalation turn so the model reasons longer before handing off.
-  - Escalate earlier in ambiguous cases so humans receive tickets before much conversation has accumulated.
-  - Produce a structured handoff summary — the customer's issue, verified identifiers, tool results and account state gathered, actions already attempted, and the specific recommended next step.
+  - Đính kèm toàn bộ bản ghi không cắt của cuộc hội thoại để con người có đủ thông tin.
+  - Bật extended thinking ở lượt leo thang để model suy luận lâu hơn trước khi bàn giao.
+  - Leo thang sớm hơn trong các trường hợp mơ hồ để nhân viên nhận ticket trước khi cuộc hội thoại tích luỹ quá nhiều.
+  - Tạo bản tóm tắt bàn giao có cấu trúc — vấn đề của khách hàng, mã định danh đã xác minh, kết quả công cụ và trạng thái tài khoản đã thu thập, các hành động đã thử, cùng bước tiếp theo cụ thể được đề xuất.
   correct:
   - D
-  explanation: 'Effective human handoff requires a structured summary that front-loads exactly what the human needs: the problem, confirmed identifiers, what was tried, and a recommendation. That is what removes the re-reading burden and shortens handle time.'
+  explanation: 'Bàn giao cho con người hiệu quả cần một bản tóm tắt có cấu trúc nêu ngay những gì nhân viên cần: vấn đề, mã định danh đã xác nhận, những gì đã thử và một đề xuất. Đây là cách loại bỏ gánh nặng đọc lại và rút ngắn thời gian xử lý.'
   why_not:
-    A: Dumping the full transcript (A) is the current failure mode — it forces the human to reconstruct the case themselves.
-    B: Extended thinking (B) improves the model's own reasoning but produces no artifact for the human.
-    C: Escalating earlier (C) changes when tickets arrive, not the missing information problem, and would likely lower first-contact resolution.
+    A: Đổ toàn bộ bản ghi (A) chính là chế độ thất bại hiện tại — buộc nhân viên phải tự ghép lại toàn bộ trường hợp.
+    B: Extended thinking (B) cải thiện suy luận của chính model nhưng không tạo ra tài liệu hỗ trợ cho nhân viên.
+    C: Leo thang sớm hơn (C) thay đổi thời điểm ticket đến chứ không giải quyết thiếu thông tin, và có thể làm giảm tỷ lệ giải quyết ngay lần liên hệ đầu tiên.
 - id: hculap-003
-  scenario: Customer Support Resolution Agent
-  stem: Company policy states that any refund above \$500 must be approved by a manager rather than auto-issued. The support agent, however, has autonomously called process_refund for amounts over \$500 in several audited cases. What is the best way to guarantee the policy holds?
+  scenario: Tác nhân giải quyết hỗ trợ khách hàng
+  stem: Chính sách công ty quy định mọi khoản hoàn tiền trên \$500 phải được người quản lý phê duyệt thay vì tự động phát hành. Tuy nhiên, tác nhân hỗ trợ đã tự chủ gọi process_refund cho các khoản trên \$500 trong nhiều trường hợp được kiểm toán. Cách nào tốt nhất để bảo đảm chính sách được tuân thủ?
   options:
-  - Add a PreToolUse interception hook on process_refund that blocks any call with an amount over \$500 and redirects the flow to escalate_to_human.
-  - Add a line to the system prompt instructing the agent to always escalate refunds over \$500 instead of processing them.
-  - Remove process_refund from the agent's toolset entirely so every refund is handled by a human.
-  - Fine-tune the model on historical tickets so it learns the \$500 threshold from past manager approvals.
+  - Thêm hook chặn PreToolUse trên process_refund để chặn mọi lượt gọi có số tiền trên \$500 và chuyển luồng sang escalate_to_human.
+  - Thêm một dòng trong system prompt bảo tác nhân luôn leo thang các khoản hoàn tiền trên \$500 thay vì xử lý.
+  - Loại hoàn toàn process_refund khỏi bộ công cụ của tác nhân để con người xử lý mọi khoản hoàn tiền.
+  - Fine-tune model trên các ticket lịch sử để nó học ngưỡng \$500 từ các lần người quản lý phê duyệt.
   correct:
   - A
-  explanation: A policy violation that must never occur calls for an interception (PreToolUse) hook that deterministically blocks the disallowed process_refund call and redirects to escalation. The hook enforces the threshold regardless of what the model decides.
+  explanation: Khi vi phạm chính sách không được phép xảy ra, cần hook chặn (PreToolUse) để dứt khoát chặn lượt gọi process_refund không được phép và chuyển sang leo thang. Hook áp dụng ngưỡng bất kể model quyết định thế nào.
   why_not:
-    B: A prompt instruction (B) is advisory and is precisely what the audited violations bypassed.
-    C: Removing the tool (C) throws away all legitimate sub-\$500 automation and tanks first-contact resolution.
-    D: Fine-tuning (D) is heavy, slow, and still probabilistic — it cannot promise the hard \$500 boundary is never crossed.
+    B: Chỉ dẫn trong prompt (B) mang tính khuyến nghị và chính là thứ mà các vi phạm được kiểm toán đã vượt qua.
+    C: Loại bỏ công cụ (C) sẽ làm mất toàn bộ tự động hoá hợp lệ cho khoản dưới \$500 và làm giảm giải quyết ngay lần liên hệ đầu tiên.
+    D: Fine-tune (D) nặng, chậm và vẫn mang tính xác suất — không thể bảo đảm ranh giới cứng \$500 không bao giờ bị vượt.
 - id: hculap-004
   scenario: Customer Support Resolution Agent
-  stem: get_customer and lookup_order call two different backend systems that return dates in different formats (ISO vs. US) and amounts with inconsistent currency notation. Logs show the model occasionally misreads these heterogeneous fields, e.g., treating a refund amount in the wrong units. What is the most robust remedy?
+  stem: get_customer và lookup_order gọi đến hai hệ thống backend khác nhau, trả về ngày theo định dạng khác nhau (ISO và US) và số tiền với ký hiệu tiền tệ không nhất quán. Log cho thấy model đôi khi đọc sai các trường không đồng nhất này, ví dụ nhầm đơn vị của khoản hoàn tiền. Cách xử lý nào vững chắc nhất?
   options:
-  - Instruct the model in the system prompt to normalize all dates and currency values before reasoning about them.
-  - Add a PostToolUse hook that normalizes each tool's raw output into one canonical schema before it is appended to the context.
-  - Increase the context window so the model has more room to keep the varied formats straight.
-  - Spin up a dedicated formatting subagent that the coordinator calls after every backend lookup.
+  - Hướng dẫn model trong system prompt tự chuẩn hóa toàn bộ ngày tháng và giá trị tiền tệ trước khi suy luận.
+  - Thêm hook PostToolUse để chuẩn hóa đầu ra thô của từng tool về một schema chính tắc duy nhất trước khi thêm vào context.
+  - Tăng cửa sổ context để model có thêm không gian theo dõi các định dạng khác nhau.
+  - Khởi chạy một subagent định dạng chuyên dụng mà coordinator gọi sau mỗi lần truy vấn backend.
   correct:
   - B
-  explanation: A PostToolUse hook is the designed mechanism for normalizing heterogeneous tool output into a consistent schema before it ever reaches the model, eliminating the ambiguity deterministically.
+  explanation: Hook PostToolUse là cơ chế được thiết kế để chuẩn hóa đầu ra không đồng nhất từ tool về một schema nhất quán trước khi đến model, loại bỏ sự mơ hồ một cách tất định.
   why_not:
-    A: Asking the model to normalize in-prompt (A) leaves the same error-prone inference in place — the source of the current misreads.
-    C: A larger context window (C) addresses volume, not format inconsistency, and does nothing for unit confusion.
-    D: A separate formatting subagent (D) adds a full round-trip and orchestration overhead for a transformation a hook performs inline and reliably.
+    A: Yêu cầu model tự chuẩn hóa trong prompt (A) vẫn giữ nguyên suy luận dễ sai — chính là nguồn gốc của các lỗi đọc sai hiện tại.
+    C: Cửa sổ context lớn hơn (C) giải quyết vấn đề dung lượng, không phải sự không nhất quán về định dạng, và không giúp gì cho việc nhầm đơn vị.
+    D: Một subagent định dạng riêng (D) thêm một vòng lặp đầy đủ và chi phí điều phối cho một phép biến đổi mà hook thực hiện ngay tại chỗ và đáng tin cậy hơn.
 - id: hculap-005
   scenario: Customer Support Resolution Agent
-  stem: The coordinator has already run get_customer and confirmed the account, then spawns subagents to check order history and refund eligibility in parallel. Those subagents return results that contradict the confirmed account — some even re-run get_customer and pick a different customer match. What is the correct fix?
+  stem: Coordinator đã chạy get_customer và xác nhận tài khoản, sau đó sinh ra các subagent để kiểm tra lịch sử đơn hàng và điều kiện hoàn tiền song song. Các subagent đó trả về kết quả mâu thuẫn với tài khoản đã xác nhận — một số thậm chí chạy lại get_customer và chọn một khách hàng khác. Cách sửa đúng là gì?
   options:
-  - Enlarge the shared context window so the subagents can see the coordinator's earlier turns.
-  - Store the confirmed customer record in a global variable that the SDK automatically injects into every subagent.
-  - Instruct each subagent to call get_customer itself at the start so it independently establishes the account.
-  - Include the coordinator's already-verified findings — the confirmed customer record and identifiers — explicitly in each subagent's Task prompt, since subagents do not inherit the coordinator's conversation context.
+  - Mở rộng cửa sổ context dùng chung để các subagent có thể thấy các lượt trước của coordinator.
+  - Lưu bản ghi khách hàng đã xác nhận vào một biến toàn cục mà SDK tự động truyền vào mọi subagent.
+  - Hướng dẫn từng subagent tự gọi get_customer lúc khởi đầu để tự thiết lập tài khoản.
+  - Đưa các kết quả đã xác minh của coordinator — bản ghi khách hàng đã xác nhận và các định danh — vào Task prompt của từng subagent một cách tường minh, vì subagent không kế thừa context hội thoại của coordinator.
   correct:
   - D
-  explanation: Subagents run with their own fresh context and do not inherit the coordinator's conversation, so any prior findings they must use have to be passed explicitly in the Task prompt. Handing each subagent the confirmed customer record eliminates the contradictions and the redundant lookups.
+  explanation: Subagent chạy với context mới hoàn toàn và không kế thừa hội thoại của coordinator, vì vậy bất kỳ kết quả nào cần dùng đều phải được truyền tường minh trong Task prompt. Đưa bản ghi khách hàng đã xác nhận vào từng subagent sẽ loại bỏ mâu thuẫn và các lần truy vấn thừa.
   why_not:
-    A: Enlarging a "shared" context window (A) misdescribes the architecture — there is no shared window to grow across the hub-and-spoke boundary.
-    B: There is no SDK mechanism that auto-injects a global variable into subagents (B); it is a plausible-sounding non-feature.
-    C: Having each subagent re-run get_customer (C) is exactly what produced the divergent matches and duplicates work.
+    A: Mở rộng cửa sổ context "dùng chung" (A) mô tả sai kiến trúc — không có cửa sổ dùng chung nào để mở rộng qua ranh giới hub-and-spoke.
+    B: SDK không có cơ chế tự động truyền biến toàn cục vào subagent (B); đây là tính năng nghe có vẻ hợp lý nhưng không tồn tại.
+    C: Để từng subagent tự chạy lại get_customer (C) chính xác là nguyên nhân tạo ra các kết quả khác nhau và làm trùng lặp công việc.
 - id: hculap-006
   scenario: Multi-Agent Research System
-  stem: 'The synthesis subagent''s reports read as generic overviews: in 30% of runs they omit the specific figures and named sources the web-search subagent surfaced. Tracing shows the Task prompt sent to the synthesis subagent contains only the report topic and formatting instructions. What is the best fix?'
+  stem: 'Báo cáo của subagent tổng hợp đọc như các tổng quan chung chung: trong 30% số lần chạy, chúng bỏ sót các con số cụ thể và nguồn được đặt tên mà subagent tìm kiếm web đã tìm thấy. Truy vết cho thấy Task prompt gửi đến subagent tổng hợp chỉ chứa chủ đề báo cáo và hướng dẫn định dạng. Cách sửa tốt nhất là gì?'
   options:
-  - Increase the coordinator's context window so more findings stay resident across delegations
-  - Have the coordinator embed the web-search and document-analysis findings verbatim in the synthesis subagent's Task prompt
-  - Add a 'recall the earlier research' instruction to the synthesis subagent's system prompt
-  - Give the synthesis subagent its own web-search tool so it can re-gather the missing figures
+  - Tăng cửa sổ context của coordinator để nhiều kết quả hơn được lưu lại qua các lần ủy quyền
+  - Để coordinator nhúng trực tiếp các kết quả tìm kiếm web và phân tích tài liệu vào Task prompt của subagent tổng hợp
+  - Thêm hướng dẫn "nhớ lại nghiên cứu trước" vào system prompt của subagent tổng hợp
+  - Cấp cho subagent tổng hợp tool tìm kiếm web riêng để nó có thể tự thu thập lại các số liệu còn thiếu
   correct:
   - B
-  explanation: Subagents do not inherit the coordinator's conversation context; in a hub-and-spoke topology the coordinator must pass prior findings explicitly in the Task prompt, so embedding the web-search and document-analysis results verbatim is the fix.
+  explanation: Subagent không kế thừa context hội thoại của coordinator; trong mô hình hub-and-spoke, coordinator phải truyền các kết quả trước đó tường minh trong Task prompt, vì vậy nhúng trực tiếp kết quả tìm kiếm web và phân tích tài liệu chính là cách sửa đúng.
   why_not:
-    A: A larger context window (A) does not cross the process boundary into a freshly spawned subagent.
-    C: Instructing it to 'recall' earlier research (C) fails because the subagent starts with no prior turns to recall.
-    D: Giving it its own search tool (D) is wrong scope and over-engineering — it duplicates work and diverges from the evidence already gathered.
+    A: Cửa sổ context lớn hơn (A) không vượt qua ranh giới tiến trình vào subagent vừa được sinh ra.
+    C: Hướng dẫn nó "nhớ lại" nghiên cứu trước (C) không có tác dụng vì subagent bắt đầu mà không có lượt trước nào để nhớ.
+    D: Cấp tool tìm kiếm riêng cho nó (D) sai phạm vi và quá phức tạp — làm trùng lặp công việc và tạo ra bằng chứng khác với những gì đã thu thập.
 - id: hculap-007
   scenario: Multi-Agent Research System
-  stem: The coordinator dispatches three independent regional web-search subagents (EU, US, APAC), but issues each Task call only after the previous subagent returns. End-to-end research latency is about 3x the slowest single search. What change most reduces latency?
+  stem: Coordinator điều phối ba subagent tìm kiếm web theo vùng độc lập (EU, US, APAC), nhưng chỉ gọi từng Task sau khi subagent trước đó trả về. Độ trễ đầu cuối của quá trình nghiên cứu khoảng gấp 3 lần tìm kiếm đơn chậm nhất. Thay đổi nào giảm độ trễ nhiều nhất?
   options:
-  - Emit all three Task calls in a single assistant response so the subagents execute concurrently
-  - Merge the three regional searches into one subagent that loops over regions internally
-  - Add a fixed iteration cap so the coordinator stops waiting after a set number of rounds
-  - Set tool_choice to 'any' so the coordinator selects tools faster
+  - Phát ra cả ba lệnh gọi Task trong một assistant response duy nhất để các subagent chạy đồng thời
+  - Gộp ba tìm kiếm theo vùng vào một subagent lặp qua các vùng nội bộ
+  - Thêm giới hạn số vòng lặp cố định để coordinator ngừng chờ sau một số vòng nhất định
+  - Đặt tool_choice thành 'any' để coordinator chọn tool nhanh hơn
   correct:
   - A
-  explanation: Parallel subagents are launched by issuing multiple Task calls in one assistant response; because the three regional searches are independent, doing so collapses their latency to roughly the slowest single search.
+  explanation: Các subagent song song được khởi chạy bằng cách phát ra nhiều lệnh gọi Task trong một assistant response; vì ba tìm kiếm theo vùng độc lập nhau, làm vậy sẽ rút ngắn độ trễ xuống xấp xỉ bằng tìm kiếm đơn chậm nhất.
   why_not:
-    B: Merging into one looping subagent (B) removes the parallelism and the per-region differentiation.
-    C: An iteration cap (C) does not address latency and risks dropping regions entirely.
-    D: tool_choice 'any' (D) governs which tool the model picks, not whether subagents run concurrently.
+    B: Gộp vào một subagent lặp (B) loại bỏ cả tính song song lẫn sự khác biệt theo vùng.
+    C: Giới hạn số vòng lặp (C) không giải quyết độ trễ và có thể bỏ sót một số vùng hoàn toàn.
+    D: tool_choice 'any' (D) điều khiển tool nào model chọn, không liên quan đến việc các subagent có chạy đồng thời hay không.
 - id: hculap-008
   scenario: Multi-Agent Research System
-  stem: A newly configured coordinator answers research questions directly from its own knowledge instead of delegating; its attempts to invoke subagents never appear in the trace. The subagent definitions exist and work when tested standalone. What is the root cause?
+  stem: Một coordinator mới được cấu hình trả lời câu hỏi nghiên cứu trực tiếp từ kiến thức của chính nó thay vì ủy quyền; các lần nó cố gọi subagent không bao giờ xuất hiện trong trace. Các định nghĩa subagent tồn tại và hoạt động khi kiểm thử độc lập. Nguyên nhân gốc rễ là gì?
   options:
-  - The subagents were registered at user scope while the coordinator runs at project scope
-  - The coordinator's model is too small to plan multi-agent delegation
-  - The coordinator's allowedTools list omits 'Task', so it cannot spawn subagents
-  - tool_choice is forced to a specific tool, blocking delegation
+  - Các subagent được đăng ký ở phạm vi user trong khi coordinator chạy ở phạm vi project
+  - Model của coordinator quá nhỏ để lên kế hoạch ủy quyền đa agent
+  - Danh sách allowedTools của coordinator bỏ qua 'Task', nên nó không thể sinh subagent
+  - tool_choice bị ép buộc vào một tool cụ thể, chặn việc ủy quyền
   correct:
   - C
-  explanation: To spawn subagents the coordinator's allowedTools must include 'Task'; when it is absent the coordinator has no delegation mechanism and silently answers on its own, exactly as observed.
+  explanation: Để sinh subagent, allowedTools của coordinator phải bao gồm 'Task'; khi thiếu, coordinator không có cơ chế ủy quyền và tự trả lời trong im lặng, đúng như quan sát.
   why_not:
-    A: Scope mismatch (A) is not the gating mechanism for spawning and the subagents work standalone.
-    B: Model size (B) does not explain a total absence of delegation attempts — the capability is simply not exposed.
-    D: A forced tool_choice (D) would produce visible forced tool calls, not silent non-delegation.
+    A: Không khớp phạm vi (A) không phải cơ chế kiểm soát việc sinh subagent và các subagent hoạt động độc lập.
+    B: Kích thước model (B) không giải thích được việc hoàn toàn vắng bóng các lần thử ủy quyền — năng lực đơn giản là không được hiển thị.
+    D: tool_choice bị ép buộc (D) sẽ tạo ra các lệnh gọi tool bị ép buộc hiển thị, không phải im lặng không ủy quyền.
 - id: hculap-009
   scenario: Multi-Agent Research System
-  stem: For open-ended briefs like 'assess the competitive landscape for X', the coordinator runs a fixed three-step chain (search then summarize then format). Reviewers note the reports consistently miss emerging subtopics that only surface mid-investigation. What orchestration change best fits this workload?
+  stem: 'Với các brief mở như "đánh giá bối cảnh cạnh tranh cho X", coordinator chạy một chuỗi ba bước cố định (tìm kiếm rồi tóm tắt rồi định dạng). Người đánh giá nhận thấy báo cáo liên tục bỏ sót các chủ đề mới nổi chỉ xuất hiện giữa chừng cuộc điều tra. Thay đổi điều phối nào phù hợp nhất với khối lượng công việc này?'
   options:
-  - Add few-shot examples of good reports to the formatting step
-  - Raise the temperature of the synthesis subagent to encourage broader coverage
-  - Keep the fixed chain but add a second formatting pass
-  - Switch to dynamic decomposition so the coordinator spawns follow-up subtasks based on what earlier findings reveal
+  - Thêm các ví dụ few-shot về báo cáo tốt vào bước định dạng
+  - Tăng temperature của subagent tổng hợp để khuyến khích phạm vi bao phủ rộng hơn
+  - Giữ chuỗi cố định nhưng thêm một lượt định dạng thứ hai
+  - Chuyển sang phân rã động để coordinator sinh các nhiệm vụ con tiếp theo dựa trên kết quả mà các phát hiện trước đó tiết lộ
   correct:
   - D
-  explanation: 'Open-ended investigation calls for dynamic decomposition, where the coordinator spawns follow-up subtasks in response to what earlier findings reveal; a fixed chain suits only predictable, well-defined multi-aspect work and structurally cannot chase subtopics it did not pre-plan.
+  explanation: 'Điều tra mở đầu cần phân rã động, nơi coordinator sinh các nhiệm vụ con tiếp theo dựa trên kết quả mà các phát hiện trước đó tiết lộ; chuỗi cố định chỉ phù hợp với công việc đa chiều có thể dự đoán và được xác định rõ ràng, về mặt cấu trúc không thể theo đuổi các chủ đề chưa được lên kế hoạch trước.
 
-    - **Why A and C are wrong:** Few-shot formatting examples (A) and a second formatting pass (C) improve presentation, not investigative coverage.'
+    - **Tại sao A và C sai:** Các ví dụ định dạng few-shot (A) và một lượt định dạng thứ hai (C) cải thiện trình bày, không phải độ bao phủ điều tra.'
   why_not:
-    B: Raising temperature (B) adds randomness, not the adaptive depth that surfaces emerging subtopics.
+    B: Tăng temperature (B) thêm ngẫu nhiên, không phải độ sâu thích ứng để phát hiện các chủ đề mới nổi.
 - id: hculap-010
   scenario: Multi-Agent Research System
-  stem: After the shared search and document-analysis phase completes, stakeholders want two report variants from the same evidence — a one-page executive brief and a technical deep-dive — without re-running the costly searches. What is the best way to produce both?
+  stem: Sau khi giai đoạn tìm kiếm và phân tích tài liệu dùng chung hoàn tất, các bên liên quan muốn hai biến thể báo cáo từ cùng một bằng chứng — một tóm tắt điều hành một trang và một phân tích kỹ thuật chuyên sâu — mà không cần chạy lại các tìm kiếm tốn kém. Cách tốt nhất để tạo ra cả hai là gì?
   options:
-  - Continue the same session, generate the brief, then ask for the deep-dive in the next turn
-  - Fork the session at the end of the research phase into two branches, one per report variant
-  - Start two fresh sessions and re-run the search subagents for each
-  - Increase the context window so both reports fit in one generation
+  - Tiếp tục cùng phiên, tạo tóm tắt, rồi yêu cầu phân tích chuyên sâu ở lượt tiếp theo
+  - Fork phiên ở cuối giai đoạn nghiên cứu thành hai nhánh, mỗi nhánh một biến thể báo cáo
+  - Khởi tạo hai phiên mới và chạy lại các subagent tìm kiếm cho mỗi phiên
+  - Tăng cửa sổ context để cả hai báo cáo đều vừa trong một lần sinh
   correct:
   - B
-  explanation: fork_session creates divergent branches that share all prior state, so forking after the research phase lets each branch produce one variant from the same gathered evidence without re-searching.
+  explanation: fork_session tạo ra các nhánh phân kỳ chia sẻ toàn bộ trạng thái trước đó, vì vậy fork sau giai đoạn nghiên cứu cho phép mỗi nhánh tạo ra một biến thể từ cùng bằng chứng đã thu thập mà không cần tìm kiếm lại.
   why_not:
-    A: Continuing one session (A) entangles both outputs in a single history and biases the deep-dive on the already-generated brief.
-    C: Two fresh sessions (C) wastefully re-run the expensive searches.
-    D: A bigger context window (D) is unrelated to branching divergent outputs.
+    A: Tiếp tục một phiên (A) làm rối cả hai đầu ra trong một lịch sử duy nhất và khiến phân tích chuyên sâu bị ảnh hưởng bởi tóm tắt đã được tạo.
+    C: Hai phiên mới (C) lãng phí khi phải chạy lại các tìm kiếm tốn kém.
+    D: Cửa sổ context lớn hơn (D) không liên quan đến việc phân nhánh các đầu ra phân kỳ.
 - id: hculap-011
   scenario: Multi-Agent Research System
-  stem: Logs show the document-analysis subagent attempting to invoke the web-search subagent directly to fill gaps, producing routing errors and duplicated searches. How should the topology be corrected?
+  stem: Log cho thấy subagent phân tích tài liệu cố gọi trực tiếp subagent tìm kiếm web để lấp các khoảng trống, dẫn đến lỗi định tuyến và tìm kiếm trùng lặp. Cần sửa cấu trúc liên kết như thế nào?
   options:
-  - 'Route all requests through the coordinator: subagents return gaps to it, and it dispatches any follow-up web searches'
-  - Let subagents call each other but add a lock to prevent duplicate searches
-  - Merge the document-analysis and web-search subagents into one general subagent
-  - Give every subagent the full tool set so none needs to call another
+  - 'Chuyển tất cả yêu cầu qua coordinator: subagent trả các khoảng trống về cho nó, và nó điều phối các tìm kiếm web tiếp theo'
+  - Cho phép subagent gọi nhau nhưng thêm lock để ngăn tìm kiếm trùng lặp
+  - Gộp subagent phân tích tài liệu và tìm kiếm web thành một subagent chung
+  - Cấp cho mọi subagent bộ tool đầy đủ để không cái nào cần gọi cái khác
   correct:
   - A
-  explanation: 'The correct topology is hub-and-spoke: subagents report findings and gaps back to the coordinator, which dispatches any follow-up work — peer-to-peer subagent calls are the defect.'
+  explanation: 'Cấu trúc liên kết đúng là hub-and-spoke: subagent báo cáo kết quả và khoảng trống về coordinator, và coordinator điều phối mọi công việc tiếp theo — các lệnh gọi ngang hàng giữa subagent là lỗi thiết kế.'
   why_not:
-    B: Adding a lock (B) legitimizes and entrenches the wrong topology.
-    C: Merging the two subagents (C) collapses the intended specialization and differentiation.
-    D: Giving every subagent the full tool set (D) over-provisions tools, degrades tool selection, and still bypasses the coordinator's orchestration.
+    B: Thêm lock (B) hợp thức hóa và cố định cấu trúc sai.
+    C: Gộp hai subagent (C) làm mất đi sự chuyên biệt hóa và phân biệt mà thiết kế hướng đến.
+    D: Cấp bộ tool đầy đủ cho mọi subagent (D) dư thừa tool, làm giảm chất lượng chọn tool, và vẫn bỏ qua điều phối của coordinator.
 - id: hculap-012
   scenario: Multi-Agent Research System
-  stem: A weekly market report is produced by --resume of a named coordinator session. This week the report cites last week's prices as current, because the resumed session replays cached web-search tool results. What is the best fix?
+  stem: Báo cáo thị trường hàng tuần được tạo bằng --resume một phiên coordinator được đặt tên. Tuần này báo cáo trích dẫn giá tuần trước như là giá hiện tại, vì phiên được tiếp tục phát lại các kết quả tool tìm kiếm web đã cache. Cách sửa tốt nhất là gì?
   options:
-  - Fork the prior session so the stale results are copied into a new branch
-  - Keep using --resume but instruct the coordinator to ignore old tool outputs
-  - Increase the context window so both old and new results coexist
-  - Start a fresh session, inject a concise summary of the prior report's conclusions, and re-run the searches
+  - Fork phiên trước để các kết quả lỗi thời được sao chép vào nhánh mới
+  - Tiếp tục dùng --resume nhưng hướng dẫn coordinator bỏ qua các đầu ra tool cũ
+  - Tăng cửa sổ context để cả kết quả cũ và mới cùng tồn tại
+  - Khởi tạo phiên mới, truyền vào một bản tóm tắt ngắn gọn các kết luận của báo cáo trước, và chạy lại các tìm kiếm
   correct:
   - D
-  explanation: When prior tool results are stale, the right move is to start fresh with an injected summary of the earlier conclusions and re-run the searches, so the report is grounded in current data rather than replayed cached results.
+  explanation: Khi các kết quả tool trước đó đã lỗi thời, cách đúng là khởi tạo lại với một bản tóm tắt các kết luận trước đó được truyền vào và chạy lại các tìm kiếm, để báo cáo được dựa trên dữ liệu hiện tại thay vì phát lại kết quả đã cache.
   why_not:
-    A: Forking (A) copies the stale tool outputs into the new branch, preserving the problem.
-    B: Prompt-based suppression under --resume (B) is unreliable and the outdated results still occupy context.
-    C: A larger window (C) keeps the stale data resident, compounding the confusion.
+    A: Fork (A) sao chép các đầu ra tool lỗi thời vào nhánh mới, giữ nguyên vấn đề.
+    B: Chặn bằng prompt dưới --resume (B) không đáng tin cậy và các kết quả lỗi thời vẫn chiếm context.
+    C: Cửa sổ lớn hơn (C) giữ dữ liệu lỗi thời, làm phức tạp thêm sự nhầm lẫn.
 - id: hculap-013
   scenario: Multi-Agent Research System
-  stem: 'The coordinator''s agentic loop sometimes stops before the report subagent has run: it ends whenever the latest assistant text contains the phrase ''research complete''. Intermittently the synthesis subagent uses that phrase mid-analysis, halting the workflow. How should loop termination be driven?'
+  stem: 'Vòng lặp agentic của coordinator đôi khi dừng trước khi subagent báo cáo chạy: nó kết thúc bất cứ khi nào văn bản assistant mới nhất chứa cụm từ "research complete". Thỉnh thoảng subagent tổng hợp dùng cụm từ đó giữa chừng phân tích, làm dừng quy trình. Việc kết thúc vòng lặp nên được điều khiển như thế nào?'
   options:
-  - Add a minimum iteration count before the coordinator is allowed to stop
-  - Use a stricter regex that also requires the word 'final'
-  - Continue the loop while stop_reason is tool_use (appending each tool result) and stop only on end_turn
-  - Have a classifier judge whether the report is truly finished
+  - Thêm số vòng lặp tối thiểu trước khi coordinator được phép dừng
+  - Dùng regex chặt hơn cũng yêu cầu từ 'final'
+  - Tiếp tục vòng lặp khi stop_reason là tool_use (thêm từng kết quả tool) và chỉ dừng khi end_turn
+  - Dùng một bộ phân loại để đánh giá báo cáo đã thực sự hoàn thành chưa
   correct:
   - C
-  explanation: The agentic loop must be driven by the API's stop_reason — continue and append the tool result while stop_reason is tool_use, and terminate only on end_turn — never by parsing the model's natural-language text.
+  explanation: Vòng lặp agentic phải được điều khiển bởi stop_reason của API — tiếp tục và thêm kết quả tool khi stop_reason là tool_use, chỉ kết thúc khi end_turn — không bao giờ dựa vào việc phân tích văn bản ngôn ngữ tự nhiên của model.
   why_not:
-    A: A minimum iteration count (A) masks the bug with an arbitrary floor.
-    B: A stricter regex (B) still parses assistant text and remains brittle.
-    D: A classifier (D) is over-engineering for a deterministic termination signal the API already provides.
+    A: Số vòng lặp tối thiểu (A) che giấu lỗi bằng một ngưỡng tùy ý.
+    B: Regex chặt hơn (B) vẫn phân tích văn bản assistant và vẫn dễ hỏng.
+    D: Bộ phân loại (D) là quá phức tạp cho một tín hiệu kết thúc tất định mà API đã cung cấp sẵn.
 - id: hculap-014
   scenario: Developer Productivity with Claude
-  stem: A coordinator agent is asked to produce a migration plan for a 400,000-line legacy billing monolith. The engineer hard-codes an upfront decomposition into five subagent tasks (billing, invoicing, tax, reporting, auth). Production runs show the final plan omits an entire 'dunning' subsystem and a currency-conversion layer that no subagent was ever assigned. What is the most effective decomposition strategy?
+  stem: Một coordinator agent được yêu cầu tạo kế hoạch di trú cho một monolith thanh toán legacy 400.000 dòng. Kỹ sư hardcode một phân rã trước với năm nhiệm vụ subagent (billing, invoicing, tax, reporting, auth). Các lần chạy production cho thấy kế hoạch cuối cùng bỏ sót toàn bộ hệ thống con 'dunning' và một lớp chuyển đổi tiền tệ mà không subagent nào được giao. Chiến lược phân rã hiệu quả nhất là gì?
   options:
-  - Raise the coordinator's maximum iteration count so it has more turns to notice the missing subsystems on its own
-  - Run an initial mapping pass that enumerates the repository's actual modules, then dynamically spawn one subagent per discovered component
-  - Expand the fixed list from five to twelve subagent tasks based on the engineer's prior knowledge of the billing domain
-  - Give the coordinator a larger context window so the entire monolith fits inside a single prompt
+  - Tăng số vòng lặp tối đa của coordinator để nó có thêm lượt tự phát hiện các hệ thống con còn thiếu
+  - Chạy một lượt lập bản đồ ban đầu để liệt kê các module thực tế của repository, rồi động sinh một subagent cho mỗi thành phần được phát hiện
+  - Mở rộng danh sách cố định từ năm lên mười hai nhiệm vụ subagent dựa trên kiến thức trước của kỹ sư về lĩnh vực thanh toán
+  - Cấp cho coordinator cửa sổ context lớn hơn để toàn bộ monolith vừa trong một prompt duy nhất
   correct:
   - B
-  explanation: 'For unfamiliar or legacy code you cannot know the true structure in advance, so any static decomposition guarantees blind spots — exactly the omitted ''dunning'' and currency layers. The governing pattern is mapping-then-adaptive decomposition: discover the real module structure first, then decompose against what actually exists, which is why B is correct.'
+  explanation: 'Với code không quen hoặc legacy, bạn không thể biết cấu trúc thực trước, nên bất kỳ phân rã tĩnh nào đều đảm bảo có điểm mù — đúng như các lớp ''dunning'' và chuyển đổi tiền tệ bị bỏ sót. Mẫu chính là lập bản đồ-rồi-phân rã thích ứng: khám phá cấu trúc module thực trước, rồi phân rã theo những gì thực sự tồn tại — đó là lý do B đúng.'
   why_not:
-    A: A is wrong because more iterations do not change the coverage of a fixed assignment list.
-    C: C is still a static decomposition bounded by incomplete prior knowledge — the missing subsystems were unknown, so listing more names from memory does not surface them.
-    D: D confuses context size with decomposition; the failure is missed coverage, not insufficient window.
+    A: A sai vì nhiều vòng lặp hơn không thay đổi độ bao phủ của danh sách giao việc cố định.
+    C: C vẫn là phân rã tĩnh bị giới hạn bởi kiến thức trước không đầy đủ — các hệ thống con còn thiếu không được biết đến, nên liệt kê thêm tên từ trí nhớ không làm xuất hiện chúng.
+    D: D nhầm lẫn kích thước context với phân rã; lỗi là độ bao phủ bị bỏ sót, không phải cửa sổ không đủ.
 - id: hculap-015
   scenario: Developer Productivity with Claude
-  stem: The coordinator spawns a subagent with a single Task call to trace how a payment webhook propagates through the `orders` module. Logs show the subagent re-runs Grep to rediscover the entrypoint the coordinator had already located two turns earlier, and reaches a conclusion that contradicts the coordinator's established finding. What is the root cause?
+  stem: Coordinator sinh một subagent bằng một lệnh gọi Task duy nhất để truy vết cách một payment webhook lan truyền qua module `orders`. Log cho thấy subagent chạy lại Grep để tái phát hiện entrypoint mà coordinator đã xác định hai lượt trước, và đạt đến kết luận mâu thuẫn với phát hiện đã được thiết lập của coordinator. Nguyên nhân gốc rễ là gì?
   options:
-  - The subagent's allowedTools list is missing the Task tool, so it cannot delegate the trace further
-  - The Message Batches API strips prior turns, so the multi-turn context was silently dropped
-  - Subagents do not inherit the coordinator's conversation, so prior findings must be passed explicitly in the Task prompt
-  - tool_choice was set to "auto" instead of forcing the Grep tool for the trace
+  - Danh sách allowedTools của subagent thiếu tool Task, nên nó không thể ủy quyền truy vết thêm
+  - Message Batches API loại bỏ các lượt trước, nên context đa lượt bị mất âm thầm
+  - Subagent không kế thừa hội thoại của coordinator, nên các phát hiện trước phải được truyền tường minh trong Task prompt
+  - tool_choice được đặt thành "auto" thay vì ép buộc tool Grep cho việc truy vết
   correct:
   - C
-  explanation: In a hub-and-spoke design each subagent starts with a clean context and sees only what the coordinator writes into its Task prompt, so unless prior findings are passed in, the subagent rediscovers and can contradict them — making C correct.
+  explanation: Trong thiết kế hub-and-spoke, mỗi subagent bắt đầu với context mới và chỉ thấy những gì coordinator viết vào Task prompt, nên trừ khi các phát hiện trước được truyền vào, subagent sẽ tái phát hiện và có thể mâu thuẫn với chúng — làm cho C đúng.
   why_not:
-    A: A is wrong because the Task tool governs spawning further subagents, not inheriting context.
-    B: 'B is irrelevant: interactive delegation does not run through the Batches API.'
-    D: D is wrong because tool_choice controls which tool is invoked, not whether earlier conclusions are carried over.
+    A: A sai vì tool Task điều khiển việc sinh thêm subagent, không phải kế thừa context.
+    B: 'B không liên quan: ủy quyền tương tác không chạy qua Batches API.'
+    D: D sai vì tool_choice kiểm soát tool nào được gọi, không phải việc các kết luận trước có được mang theo hay không.
 - id: hculap-016
   scenario: Developer Productivity with Claude
-  stem: An engineer runs `--resume` on a named exploration session from three days ago to continue a refactor. Since then a teammate moved several files and renamed a package. The resumed agent replays cached Read and Grep results from the old history and proposes edits against paths that no longer exist. What is the best way to continue the work?
+  stem: Một kỹ sư chạy `--resume` trên một phiên khám phá được đặt tên từ ba ngày trước để tiếp tục refactor. Kể từ đó một đồng nghiệp đã di chuyển một số file và đổi tên package. Agent được tiếp tục phát lại các kết quả Read và Grep được cache từ lịch sử cũ và đề xuất chỉnh sửa theo các đường dẫn không còn tồn tại. Cách tốt nhất để tiếp tục công việc là gì?
   options:
-  - Use `--resume` but manually enlarge the context window so more of the stale history is retained
-  - '`fork_session` from the three-day-old session to branch the work onto a new line'
-  - Re-run the same session with `/compact` to shrink the stale tool outputs before editing
-  - Start a fresh session and inject a short summary of the prior conclusions, discarding the stale tool results
+  - Dùng `--resume` nhưng thủ công mở rộng cửa sổ context để giữ lại nhiều lịch sử lỗi thời hơn
+  - '`fork_session` từ phiên ba ngày trước để rẽ nhánh công việc lên một luồng mới'
+  - Chạy lại cùng phiên với `/compact` để thu gọn các đầu ra tool lỗi thời trước khi chỉnh sửa
+  - Khởi tạo phiên mới và truyền vào một bản tóm tắt ngắn các kết luận trước đó, bỏ đi các kết quả tool lỗi thời
   correct:
   - D
-  explanation: When prior tool results are stale, replaying them drives edits against a state of the world that no longer holds; the fix is to keep the conclusions but re-ground on the current tree — start fresh with an injected summary, so D is correct.
+  explanation: Khi các kết quả tool trước đó đã lỗi thời, việc phát lại chúng sẽ dẫn đến chỉnh sửa theo trạng thái của thế giới không còn tồn tại; cách sửa là giữ các kết luận nhưng neo lại trên cây hiện tại — khởi tạo phiên mới với bản tóm tắt được truyền vào, vì vậy D đúng.
   why_not:
-    A: A is wrong because retaining more stale history is the problem, not a lack of window.
-    B: B still carries the stale Read/Grep results into the fork.
-    C: C compacts (summarizes) the stale outputs rather than replacing them with fresh reads of the moved files, so the wrong paths persist.
+    A: A sai vì giữ lại nhiều lịch sử lỗi thời hơn chính là vấn đề, không phải thiếu cửa sổ.
+    B: B vẫn mang theo các kết quả Read/Grep lỗi thời vào fork.
+    C: C thu gọn (tóm tắt) các đầu ra lỗi thời thay vì thay thế bằng các lần đọc mới của các file đã di chuyển, nên các đường dẫn sai vẫn tồn tại.
 - id: calvinchengx-007
   stem: 'After running on "impact of AI on creative industries," each subagent completes successfully but the final reports cover only visual arts, missing music, writing, and film production. The coordinator decomposed the topic into: "AI in digital art creation," "AI in graphic design," and "AI in photography." What is the most likely root cause?'
   options:
@@ -2616,7 +2616,7 @@ questions:
   - 'A quarterly licence audit: list the project''s dependencies, look up each licence, compare the list with the approved-licence policy.'
   - Finding out why sign-up conversion in one region fell by a fifth during a week that held a marketing campaign, a price change and two deploys.
   - Judging whether an acquired company's codebase can be merged into the platform, starting from its repository and its build files.
-  - 'A localisation release: extract the new interface strings, translate them, then check every translation for missing placeholders.'
+  - 'Một bản phát hành bản địa hoá: trích xuất các chuỗi giao diện mới, dịch chúng, rồi kiểm tra từng bản dịch xem có thiếu placeholder hay không.'
   - Mapping which services of an undocumented payments platform hold personal data, following each service's calls to the next one.
   correct:
   - A

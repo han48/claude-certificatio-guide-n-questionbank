@@ -1,386 +1,386 @@
 source: utkarsh
 questions:
 - id: utkarsh-e1-24
-  scenario: Multi-Agent Research System
-  stem: A search subagent times out. What should it report back to the coordinator?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  stem: Một tác nhân phụ tìm kiếm hết thời gian. Nó nên báo cáo điều gì cho điều phối viên?
   options:
-  - An empty result set marked as a success
-  - 'Structured error context: failure type, what was attempted, any partial results, possible alternatives'
-  - A generic "search unavailable" string
-  - Nothing — silently retry indefinitely without reporting
+  - Một tập kết quả rỗng được đánh dấu là thành công
+  - 'Ngữ cảnh lỗi có cấu trúc: loại lỗi, nội dung đã thử, mọi kết quả một phần, các phương án thay thế'
+  - Một chuỗi chung chung "dịch vụ tìm kiếm không khả dụng"
+  - Không làm gì — im lặng thử lại vô hạn
   correct:
   - B
-  explanation: Structured error context (failure type, attempted action, partial results, alternatives) lets the coordinator make an informed recovery decision. Silently succeeding (A) or vague strings (C) hide information; runaway retries (D) risk resource exhaustion without reporting.
+  explanation: Ngữ cảnh lỗi có cấu trúc (loại lỗi, hành động đã thử, kết quả một phần, phương án thay thế) cho phép điều phối viên đưa ra quyết định khôi phục dựa trên thông tin đầy đủ. Thành công giả (A) hoặc chuỗi mơ hồ (C) che giấu thông tin; thử lại không kiểm soát (D) có nguy cơ cạn kiệt tài nguyên mà không báo cáo.
   domain: D2, D5
 - id: utkarsh-e1-46
-  scenario: Claude Code for Continuous Integration
-  stem: A single-pass review across a 15-file PR produces inconsistent depth — some files get thorough feedback, others get superficial comments, and the same pattern is flagged in one file but approved in another. What's the fix?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Một lượt review duy nhất trên một PR gồm 15 tệp tạo ra độ sâu không nhất quán — một số tệp nhận phản hồi kỹ lưỡng, tệp khác chỉ nhận bình luận sơ sài, và cùng một mẫu được cờ ở tệp này nhưng được chấp thuận ở tệp khác. Cách khắc phục là gì?
   options:
-  - Use a model with a larger context window
-  - Split into per-file local-analysis passes, plus a separate cross-file integration pass
-  - Require developers to submit smaller PRs
-  - Run the same single pass three times and vote on findings
+  - Dùng mô hình có cửa sổ ngữ cảnh lớn hơn
+  - Chia thành các lượt phân tích cục bộ theo từng tệp, cộng với một lượt tích hợp xuyên tệp riêng
+  - Yêu cầu nhà phát triển gửi PR nhỏ hơn
+  - Chạy cùng một lượt duy nhất ba lần rồi bỏ phiếu về các phát hiện
   correct:
   - B
-  explanation: Splitting into per-file passes plus a separate cross-file integration pass avoids the attention dilution causing inconsistent, contradictory findings.
+  explanation: Chia thành các lượt theo từng tệp cộng lượt tích hợp xuyên tệp riêng tránh tình trạng loãng chú ý gây ra các phát hiện không nhất quán và mâu thuẫn.
   domain: D1, D4
 - id: utkarsh-e1-49
-  scenario: Claude Code for Continuous Integration
-  stem: A CI review pipeline needs its findings to be reliably parseable by a downstream bot that posts PR comments. Which is the most robust approach?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Một quy trình CI cần các phát hiện có thể phân tích đáng tin cậy bằng bot hạ nguồn để đăng bình luận PR. Cách tiếp cận mạnh nhất là gì?
   options:
-  - Ask the model nicely in the prompt to "format your response as JSON"
-  - Use `--output-format json` with a `--json-schema` to enforce structure
-  - Parse the model's free-text output with regular expressions
-  - Manually reformat the output after each run
+  - Hỏi mô hình trong prompt để định dạng phản hồi dưới dạng JSON
+  - Dùng `--output-format json` cùng `--json-schema` để bắt buộc cấu trúc
+  - Phân tích đầu ra văn bản tự do bằng biểu thức chính quy
+  - Định dạng lại thủ công đầu ra sau mỗi lần chạy
   correct:
   - B
-  explanation: Enforced structured output via CLI flags is far more reliable than asking nicely in a prompt or parsing free text with regex.
+  explanation: Đầu ra có cấu trúc bắt buộc qua cờ CLI đáng tin cậy hơn nhiều so với yêu cầu trong prompt hoặc phân tích văn bản tự do bằng regex.
   domain: D3, D4
 - id: utkarsh-e1-55
-  scenario: Structured Data Extraction
-  stem: Two tools have nearly identical descriptions, causing selection confusion, and you've already rewritten both descriptions with clear boundaries — but genuinely ambiguous edge cases still cause mistakes. What's the next lever?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  stem: Hai công cụ có mô tả gần giống nhau, gây nhầm lẫn khi lựa chọn, và bạn đã viết lại mô tả của cả hai với ranh giới rõ ràng — nhưng các trường hợp biên thực sự mơ hồ vẫn gây sai. Đòn bẩy tiếp theo là gì?
   options:
-  - 2–4 few-shot examples showing correct selection with reasoning for the ambiguous cases
-  - Force `tool_choice` to always pick one tool
-  - Merge the tools into one
-  - Increase `max_tokens`
+  - 2–4 ví dụ few-shot thể hiện lựa chọn đúng kèm lý luận cho các trường hợp mơ hồ
+  - Buộc `tool_choice` luôn chọn một công cụ
+  - Hợp nhất các công cụ thành một
+  - Tăng `max_tokens`
   correct:
   - A
-  explanation: Once description improvements are exhausted, few-shot examples with reasoning are the next lever for genuinely ambiguous residual cases.
+  explanation: Khi việc cải thiện mô tả đã cạn kiệt, các ví dụ few-shot có lý luận là đòn bẩy tiếp theo cho các trường hợp cịn lại thực sự mơ hồ.
   domain: D2, D4
 - id: utkarsh-e2-22
-  scenario: Multi-Agent Research System
-  stem: A web-search subagent times out mid-query. What should it return to the coordinator?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  stem: Một tác nhân phụ tìm kiếm web hết thời gian giữa truy vấn. Nó nên trả lại điều gì cho điều phối viên?
   options:
-  - An empty result set marked as a successful query
-  - A retry loop that continues indefinitely until it succeeds
-  - Nothing — the coordinator should assume failure from a lack of response
-  - 'Structured error context: failure type, what was attempted, any partial results, and possible alternatives'
+  - Một tập kết quả rỗng được đánh dấu là truy vấn thành công
+  - Một vòng lặp thử lại tiếp tục vô hạn cho đến khi thành công
+  - Không trả gì — điều phối viên nên giả định lỗi do thiếu phản hồi
+  - 'Ngữ cảnh lỗi có cấu trúc: loại lỗi, nội dung đã thử, mọi kết quả một phần và các phương án thay thế'
   correct:
   - D
-  explanation: Structured failure context (failure type, what was attempted, partial results, alternatives) lets the coordinator make an informed recovery decision; masking it as success (A), retrying forever (B), or going silent (C) all destroy that information.
+  explanation: Ngữ cảnh lỗi có cấu trúc (loại lỗi, nội dung đã thử, kết quả một phần, phương án thay thế) cho phép điều phối viên đưa ra quyết định khôi phục dựa trên thông tin; che giấu thành công (A), thử lại mãi mãi (B) hoặc im lặng (C) đều phá hủy thông tin đó.
   domain: D5/D2
 - id: utkarsh-e2-30
-  scenario: Multi-Agent Research System
-  stem: Structured findings from subagents should separate content from metadata. Which of these best exemplifies that separation?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  stem: Các phát hiện có cấu trúc từ tác nhân phụ nên tách nội dung khỏi siêu dữ liệu. Đâu là ví dụ minh họa tốt nhất cho sự tách biệt đó?
   options:
-  - Separate fields for `claim`, `evidence_excerpt`, `source_url`, and `publication_date`
-  - A markdown-formatted paragraph with inline citations
-  - 'A single string like `"Retail vacancy hit 18% (Source: CBRE, March 2026, cbre.com/report-2026)"`'
-  - A raw dump of the source webpage's HTML
+  - Các trường riêng cho `claim`, `evidence_excerpt`, `source_url` và `publication_date`
+  - Một đoạn văn định dạng markdown kèm trích dẫn nội tuyến
+  - 'Một chuỗi đơn lẻ như `"Retail vacancy hit 18% (Source: CBRE, March 2026, cbre.com/report-2026)"`'
+  - Kết xuất thô HTML của trang web nguồn
   correct:
   - A
-  explanation: Separate fields for claim, excerpt, source, and date keep content and provenance metadata independently addressable through further processing; a formatted string (C) or prose paragraph (B) bakes metadata into content where it's easily lost or mis-parsed.
+  explanation: Các trường riêng cho claim, excerpt, source và date cho phép truy cập độc lập nội dung và siêu dữ liệu xuất xứ trong xử lý tiếp theo; chuỗi định dạng (C) hoặc đoạn văn (B) gộp siêu dữ liệu vào nội dung, khiến chúng dễ bị mất hoặc phân tích sai.
   domain: D1/D5
 - id: utkarsh-e2-40
-  scenario: Developer Productivity with Claude
-  stem: A developer is asked to add comprehensive tests to a legacy codebase with no existing test coverage and unclear module boundaries. What task-decomposition approach fits best?
+  scenario: Năng suất phát triển với Claude
+  stem: Một nhà phát triển được yêu cầu bổ sung kiểm thử toàn diện cho codebase cũ không có độ phủ kiểm thử và ranh giới module không rõ. Cách phân rã công việc nào phù hợp nhất?
   options:
-  - Map the codebase structure first, identify high-impact areas, then build a prioritized plan that adapts as dependencies are discovered
-  - A fixed, fully pre-specified sequential checklist decided before any exploration
-  - Escalate to a human immediately since the task is too undefined for an agent
-  - Write tests for every file in alphabetical order
+  - Lập bản đồ cấu trúc codebase trước, xác định khu vực tác động cao, rồi xây kế hoạch ưu tiên có khả năng thích ứng khi phát hiện phụ thuộc
+  - Một checklist tuần tự cố định, được chỉ định đầy đủ trước mọi bước khám phá
+  - Chuyển ngay cho con người vì tác vụ quá chưa xác định đối với agent
+  - Viết kiểm thử cho mọi tệp theo thứ tự bảng chữ cái
   correct:
   - A
-  explanation: 'This is the textbook adaptive-decomposition case: with unclear module boundaries, mapping structure and prioritizing as dependencies are discovered beats any fixed upfront checklist, which can''t account for what hasn''t been explored yet.'
+  explanation: 'Đây là trường hợp kinh điển phân rã thích ứng: khi ranh giới module không rõ, lập bản đồ cấu trúc và ưu tiên khi phát hiện phụ thuộc tốt hơn checklist cố định ban đầu, vốn không thể tính đến điều chưa được khám phá.'
   domain: D1/D3
 - id: utkarsh-e3-20
-  scenario: Claude Code for Continuous Integration
-  stem: The same Claude Code session that generated a bug fix is also used, immediately afterward, to review that fix before merge — and subtle logic errors keep slipping through to a human reviewer instead. What's the underlying issue?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Cùng phiên Claude Code đã tạo bản vá lỗi sau đó, ngay lập tức, được dùng để review bản vá trước khi merge — nhưng các lỗi logic tinh vi vẫn lọt qua tới người review. Vấn đề cơ bản là gì?
   options:
-  - The context window is too small to hold both the fix and the review
-  - The session retains reasoning from generation and is less likely to challenge its own prior decisions; use an independent instance for review
-  - '`--output-format json` wasn''t enabled during review'
-  - The prompt needs more few-shot examples of what bugs look like
+  - Cửa sổ ngữ cảnh quá nhỏ để chứa cả bản vá và review
+  - Phiên lưu lại lập luận tạo ra nên ít có khả năng thách thức các quyết định vừa đưa ra; dùng một instance độc lập để review
+  - '`--output-format json` không được bật trong lúc review'
+  - Prompt cần thêm ví dụ few-shot về dạng lỗi
   correct:
   - B
-  explanation: The session retains its own generation reasoning and is structurally less inclined to challenge decisions it just made, so an independent review instance is the fix — not a config flag (C) or more few-shot examples (D). This exact pattern shows up in both the CI/CD-workflow material and the multi-instance-review material, so it genuinely straddles both domains rather than being a clean D3-vs-D4 call.
+  explanation: Phiên lưu lại lập luận tạo ra của chính nó và về mặt cấu trúc ít có xu hướng thách thức các quyết định vừa đưa ra, nên instance review độc lập mới là cách khắc phục — không phải cờ cấu hình (C) hay thêm few-shot (D). Mẫu này xuất hiện trong cả tài liệu quy trình CI/CD và tài liệu review đa instance, nên thực sự nằm ở hai miền thay vì phân biệt rạch ròi D3/D4.
   domain: D3/D4
 - id: utkarsh-e4-17
-  scenario: Code Generation with Claude Code
-  stem: A developer spends 90 minutes exploring a legacy data-processing module before asking Claude to write a new version of a core function. The generated code is syntactically clean and passes a quick smoke test, but it silently violates a constraint documented in a code comment the developer read in the first 20 minutes of exploration — a comment Claude never referenced when generating the new version. What should have been set up during the exploration phase to prevent this?
+  scenario: Tạo mã với Claude Code
+  stem: Một nhà phát triển dành 90 phút khám phá module xử lý dữ liệu cũ trước khi yêu cầu Claude viết phiên bản mới của một hàm lõi. Mã tạo ra sạch về cú pháp và qua smoke test nhanh, nhưng âm thầm vi phạm ràng buộc được ghi trong comment code mà nhà phát triển đã đọc trong 20 phút đầu khám phá — một comment mà Claude không tham chiếu khi tạo phiên bản mới. Điều gì lẽ ra phải được thiết lập trong giai đoạn khám phá để ngăn điều này?
   options:
-  - Use the `Explore` subagent to keep verbose discovery output out of the main context, and have Claude maintain a scratchpad file recording critical constraints found along the way
-  - Start a brand-new session for the implementation step so old exploration context doesn't interfere
-  - Ask for a larger context window so nothing needs to be dropped during the session
-  - Switch to plan mode specifically to review the findings before implementation begins
+  - Dùng tác nhân phụ `Explore` để giữ đầu ra khám phá dài dòng khỏi ngữ cảnh chính, và yêu cầu Claude duy trì tệp scratchpad ghi lại các ràng buộc quan trọng gặp trong quá trình khám phá
+  - Bắt đầu phiên hoàn toàn mới cho bước triển khai để ngữ cảnh khám phá cũ không can thiệp
+  - Yêu cầu cửa sổ ngữ cảnh lớn hơn để không phải bỏ sót gì trong phiên
+  - Chuyển sang plan mode để review kết quả khám phá trước khi bắt đầu triển khai
   correct:
   - A
-  explanation: 'A scratchpad file capturing constraints discovered during exploration — paired with the `Explore` subagent to keep the verbose search process itself out of the main context — is the direct fix for exactly this failure mode: a constraint noticed early gets silently dropped by the time implementation happens. A fresh session (B) or a bigger context window (C) don''t capture and resurface the constraint; they just change how much gets forgotten and when.'
+  explanation: 'Tệp scratchpad ghi lại ràng buộc phát hiện trong khám phá — kết hợp tác nhân phụ `Explore` để giữ quy trình tìm kiếm dài dòng ngoài ngữ cảnh chính — là cách sửa trực tiếp cho chế độ thất bại này: ràng buộc được ghi nhận sớm bị mất khi đến lúc triển khai. Phiên mới (B) hoặc cửa sổ ngữ cảnh lớn hơn (C) không ghi lại và đưa ràng buộc ra lại; chúng chỉ thay đổi mức quên và thời điểm quên.'
   domain: D3, D5
 - id: utkarsh-e4-20
-  scenario: Code Generation with Claude Code
-  stem: A developer spends over two hours exploring a large, unfamiliar monorepo — reading 40+ files, tracing call chains, and building a mental model of a thread-safety requirement documented in a file read early in the session. Near the end of the session, they ask Claude to refactor the module for readability. The refactor passes unit tests but breaks a downstream integration test because it violates that early thread-safety requirement — which Claude never cites or references while making the change. What should have been done differently during exploration?
+  scenario: Tạo mã với Claude Code
+  stem: Một nhà phát triển dành hơn hai giờ khám phá một monorepo lớn, không quen thuộc — đọc hơn 40 tệp, truy vết chuỗi gọi và xây mô hình tinh thần về yêu cầu an toàn luồng được ghi trong tệp đọc sớm trong phiên. Gần cuối phiên, họ yêu cầu Claude tái cấu trúc module để dễ đọc. Việc tái cấu trúc vượt qua unit test nhưng làm hỏng integration test phía sau vì vi phạm yêu cầu an toàn luồng đó — yêu cầu mà Claude không trích dẫn hay tham chiếu khi thay đổi. Điều gì lẽ ra phải làm khác trong giai đoạn khám phá?
   options:
-  - Run `/compact` after every new file is read, aggressively trimming context to make room for new information
-  - Maintain a scratchpad file recording critical constraints, assumptions, and invariants discovered during exploration, so they can be explicitly rechecked before any later implementation step
-  - Restart the session every 90 minutes to avoid context window saturation
-  - Only ever use the `Explore` subagent for discovery, and always implement in a completely fresh session afterward
+  - Chạy `/compact` sau mỗi tệp mới, cắt ngữ cảnh mạnh để nhường chỗ cho thông tin mới
+  - Duy trì scratchpad ghi ràng buộc, giả định và bất biến quan trọng phát hiện trong khám phá, để được kiểm tra rõ ràng trước mọi bước triển khai
+  - Khởi động lại phiên sau mỗi 90 phút để tránh bão hòa cửa sổ ngữ cảnh
+  - Chỉ dùng tác nhân phụ `Explore` để khám phá, và luôn triển khai trong phiên hoàn toàn mới
   correct:
   - B
-  explanation: A scratchpad recording constraints and invariants discovered during exploration is what lets a later implementation step recheck against them explicitly, instead of relying on the model to spontaneously recall something read an hour earlier in a long session. Aggressive `/compact` (A) and periodic restarts (C) both actively discard the very information that needed to be preserved.
+  explanation: Scratchpad ghi ràng buộc và bất biến phát hiện trong khám phá cho phép bước triển khai sau đó kiểm tra lại rõ ràng, thay vì phụ thuộc mô hình tự nhớ điều đã đọc một giờ trước trong phiên dài. `/compact` mạnh (A) và khởi động lại định kỳ (C) đều loại bỏ chính thông tin cần được bảo toàn.
   domain: D3, D5
 - id: utkarsh-e4-24
-  scenario: Multi-Agent Research System
-  stem: 'A document-analysis subagent queries a restricted research database for licensing information. Every failure — expired license, database outage, malformed input, or a valid search with zero matching records — comes back as `{"isError": true, "message": "Request failed"}`. The coordinator can''t reliably decide whether to retry, reformat the input, escalate for license renewal, or move on with a documented coverage gap. What should the tool result include instead?'
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  stem: 'Một tác nhân phụ phân tích tài liệu truy vấn cơ sở dữ liệu nghiên cứu bị hạn chế để lấy thông tin cấp phép. Mọi lỗi — giấy phép hết hạn, cơ sở dữ liệu ngừng hoạt động, đầu vào sai định dạng hoặc tìm kiếm hợp lệ không có bản ghi phù hợp — đều trả về `{"isError": true, "message": "Request failed"}`. Điều phối viên không thể quyết định đáng tin cậy có nên thử lại, định dạng lại đầu vào, xin gia hạn cấp phép hay tiếp tục với một khoảng trống bao phủ đã ghi. Kết quả công cụ thay vào đó nên gồm gì?'
   options:
-  - A generic success/failure boolean, leaving recovery logic entirely to the coordinator's judgment
-  - 'Structured error context: category (expired/timeout/validation/not-found), whether retrying is worthwhile, what was attempted, and a suggested next step'
-  - A confidence score reflecting how sure the subagent is that the call actually failed
-  - A verbose internal log of every retry the subagent already attempted, for the coordinator to replay
+  - Một boolean thành công/thất bại chung chung, để logic khôi phục hoàn toàn do điều phối viên quyết định
+  - 'Ngữ cảnh lỗi có cấu trúc: category (expired/timeout/validation/not-found), retrying có đáng giá hay không, nội dung đã thử và bước tiếp theo được đề xuất'
+  - Điểm tự tin phản ánh mức độ chắc chắn của tác nhân phụ rằng cuộc gọi thực sự thất bại
+  - Nhật ký nội bộ dài dòng về mọi lần thử lại mà tác nhân phụ đã thực hiện, để điều phối viên phát lại
   correct:
   - B
-  explanation: Categorized error context — cause, retryability, what was attempted, and a suggested next step — is what lets the coordinator make an informed recovery decision instead of guessing. A bare boolean (A) or a self-reported confidence score (C) don't distinguish a temporary outage from a permission problem, which is exactly the ambiguity causing unpredictable recovery here.
+  explanation: Ngữ cảnh lỗi được phân loại — nguyên nhân, khả năng thử lại, nội dung đã thử và bước tiếp theo được đề xuất — cho phép điều phối viên đưa ra quyết định khôi phục có căn cứ thay vì đoán. Boolean thô (A) hoặc điểm tự tin do tác nhân tự báo (C) không phân biệt ngừng hoạt động tạm thời với vấn đề quyền, đúng là nguồn mơ hồ gây ra recovery không thể dự đoán.
   domain: D2, D5
 - id: utkarsh-e4-31
-  scenario: Developer Productivity with Claude
-  stem: A developer asks Claude to "find all places where the request handler deserializes payloads without a null check" while investigating intermittent null-pointer exceptions. Claude runs `Grep`, finds 14 matching files, reads three of them, and concludes with a vague "most callers look safe." Asked for a specific prioritized list of entry points to review, Claude admits it only read a small fraction of the 14 matches. What's the most direct fix for the next investigation?
+  scenario: Năng suất phát triển với Claude
+  stem: Một nhà phát triển yêu cầu Claude "tìm mọi nơi request handler giải tuần tự payload khi không có kiểm tra null" trong lúc điều tra lỗi null-pointer định kỳ. Claude chạy `Grep`, tìm thấy 14 tệp phù hợp, đọc ba tệp và kết luận chung chung "hầu hết caller có vẻ an toàn". Khi được yêu cầu danh sách ưu tiên cụ thể các entry point cần review, Claude thừa nhận chỉ đọc một phần nhỏ trong 14 kết quả. Cách sửa trực tiếp nhất cho lần điều tra tiếp theo là gì?
   options:
-  - Increase the context window so Claude can read all 14 files in one pass
-  - Maintain a scratchpad file recording each candidate file's path, line number, and null-check status as it's checked, before synthesizing a final answer
-  - Replace `Grep` with a more elaborate `Bash find` pipeline to pre-filter matches
-  - Add a system-prompt instruction telling Claude to "be thorough" when reviewing security-sensitive code
+  - Tăng cửa sổ ngữ cảnh để Claude có thể đọc cả 14 tệp trong một lượt
+  - Duy trì scratchpad ghi đường dẫn tệp, số dòng và trạng thái kiểm tra null của từng ứng viên khi được kiểm tra, trước khi tổng hợp câu trả lời cuối
+  - Thay `Grep` bằng pipeline `Bash find` phức tạp hơn để lọc trước
+  - Thêm hướng dẫn system-prompt bảo Claude "hãy kỹ lưỡng" khi review mã nhạy cảm bảo mật
   correct:
   - B
-  explanation: A scratchpad tracking each candidate's path, line number, and status as it's actually checked gives Claude a persistent record to synthesize from, instead of drawing a conclusion from a small, arbitrary subset of the 14 matches. A bigger context window (A) doesn't force the remaining 11 files to actually get checked, and "be thorough" (D) is a probabilistic instruction, not a structural fix.
+  explanation: Scratchpad theo dõi đường dẫn, số dòng và trạng thái của từng ứng viên khi thực sự được kiểm tra cho Claude một bản ghi bền bỉ để tổng hợp, thay vì rút kết luận từ một tập con nhỏ tùy ý trong 14 kết quả. Cửa sổ ngữ cảnh lớn hơn (A) không bắt buộc 11 tệp còn lại thực sự được kiểm tra, còn "hãy kỹ lưỡng" (D) là hướng dẫn xác suất, không phải sửa cấu trúc.
   domain: D2, D5
 - id: utkarsh-e4-37
-  scenario: Developer Productivity with Claude
-  stem: After three hours exploring a monorepo's service-to-service communication, Claude has answered several detailed questions correctly, citing specific classes. On the next question — about the same system — Claude says it "doesn't have enough context to be specific." Asked to recall a class name it named accurately 15 minutes earlier, it now proposes a slightly different, incorrect name. What's happening, and what's the most direct fix?
+  scenario: Năng suất phát triển với Claude
+  stem: Sau ba giờ khám phá giao tiếp service-to-service trong monorepo, Claude đã trả lời chính xác nhiều câu hỏi chi tiết, trích dẫn các class cụ thể. Với câu hỏi tiếp theo — về cùng hệ thống — Claude nói "không có đủ ngữ cảnh để cụ thể". Khi được yêu cầu nhắc lại tên class mà nó đã nêu chính xác 15 phút trước, Claude đề xuất tên hơi khác và sai. Điều gì đang xảy ra và cách sửa trực tiếp nhất là gì?
   options:
-  - The context window is full; restart the session
-  - The agent's grip on earlier specifics is degrading as the conversation grows; maintain a scratchpad file recording key class names, interface boundaries, and dependency relationships, and reference it in later prompts
-  - The developer's questions have become too vague; ask more specific, narrowly-scoped questions instead
-  - Reduce `max_tokens` so responses stay short enough to avoid straining context
+  - Cửa sổ ngữ cảnh đã đầy; khởi động lại phiên
+  - Độ nắm bắt chi tiết cũ của tác nhân đang suy giảm khi cuộc hội thoại dài ra; duy trì scratchpad ghi tên class chính, ranh giới interface và quan hệ phụ thuộc, rồi tham chiếu nó trong prompt sau
+  - Câu hỏi của nhà phát triển đã quá mơ hồ; đặt câu hỏi cụ thể, hẹp phạm vi hơn
+  - Giảm `max_tokens` để phản hồi ngắn lại và tránh căng ngữ cảnh
   correct:
   - B
-  explanation: This is context degradation over a long session — earlier specifics get lost even though the conversation is still "about" the same system. A scratchpad recording key class names and relationships, referenced in later prompts, is the direct mitigation. Restarting (A) throws away three hours of legitimate exploration.
+  explanation: Đây là suy giảm ngữ cảnh trong phiên dài — các chi tiết trước bị mất dù cuộc hội thoại vẫn "về" cùng hệ thống. Scratchpad ghi tên class và quan hệ chính, được tham chiếu trong prompt sau, là biện pháp giảm thiểu trực tiếp. Khởi động lại (A) bỏ đi ba giờ khám phá hợp lệ.
   domain: D2, D5
 - id: utkarsh-e4-39
-  scenario: Developer Productivity with Claude
-  stem: A team's custom MCP server for repo analysis is configured in `.mcp.json` with `${GIT_API_TOKEN}` for credential expansion. A teammate launches Claude Code and the server fails to initialize with an error that the environment variable isn't set — even though they've added `export GIT_API_TOKEN=...` to their `~/.bashrc`. What's actually going on, and what's the fix?
+  scenario: Năng suất phát triển với Claude
+  stem: MCP server tùy chỉnh của một nhóm để phân tích repo được cấu hình trong `.mcp.json` với `${GIT_API_TOKEN}` để mở rộng credential. Một đồng nghiệp khởi chạy Claude Code nhưng server không khởi tạo được vì báo biến môi trường chưa đặt — dù họ đã thêm `export GIT_API_TOKEN=...` vào `~/.bashrc`. Điều gì thực sự đang xảy ra và cách khắc phục là gì?
   options:
-  - Credentials referenced via environment-variable expansion only work from `~/.claude.json`, not `.mcp.json`
-  - A variable set in `~/.bashrc` only applies to shells that source that file when they start; if Claude Code was launched from a shell or process that never sourced it, the variable simply isn't in its environment — export it in the current terminal session (or set it at the OS/session level) before launching Claude Code
-  - The syntax is wrong; it must be `${GIT_API_TOKEN:-default}`, since bare `${VAR}` isn't supported
-  - Environment-variable expansion isn't supported in `.mcp.json` at all; the token must be hardcoded or read from a separate `.env` file
+  - Credential được tham chiếu qua mở rộng biến môi trường chỉ hoạt động trong `~/.claude.json`, không phải `.mcp.json`
+  - Biến đặt trong `~/.bashrc` chỉ áp dụng cho shell nguồn tệp đó khi khởi động; nếu Claude Code được mở từ shell hoặc tiến trình chưa source tệp này, biến đơn giản không nằm trong môi trường — hãy export trong phiên terminal hiện tại (hoặc đặt ở cấp OS/phiên) trước khi khởi chạy Claude Code
+  - Cú pháp sai; phải dùng `${GIT_API_TOKEN:-default}` vì `${VAR}` rỗng không được hỗ trợ
+  - Mở rộng biến môi trường không được hỗ trợ trong `.mcp.json`; token phải hardcode hoặc đọc từ tệp `.env` riêng
   correct:
   - B
-  explanation: A variable exported only in `~/.bashrc` is available to shells that source that file at startup — it doesn't automatically propagate to every process on the machine. If Claude Code was launched from a context that never sourced `.bashrc`, the variable simply isn't present in its environment. The fix is ensuring the variable is actually set in the shell/session Claude Code is launched from — this is standard environment-variable scoping, not an `.mcp.json` syntax or location problem (A, C, D).
+  explanation: Biến chỉ được export trong `~/.bashrc` chỉ có ở các shell source tệp đó khi khởi động — nó không tự lan truyền đến mọi tiến trình của máy. Nếu Claude Code được mở từ ngữ cảnh không source `.bashrc`, biến không xuất hiện trong môi trường. Cách sửa là đảm bảo biến thực sự được đặt trong shell/phiên khởi chạy Claude Code — đây là phạm vi biến môi trường chuẩn, không phải vấn đề cú pháp hay vị trí `.mcp.json` (A, C, D).
   domain: D2, D3
 - id: utkarsh-e4-40
-  scenario: Developer Productivity with Claude
-  stem: 'A team wants an exploration phase (read-only: `Read`, `Grep`, `Bash` restricted to read-only commands) to hand off to a separate modification phase (`Read`, `Write`, `Edit`) once a refactor target is identified — without maintaining two entirely disconnected agents. What''s the best way to enforce this tool scoping?'
+  scenario: Năng suất phát triển với Claude
+  stem: 'Một nhóm muốn giai đoạn khám phá (chỉ đọc: `Read`, `Grep`, `Bash` chỉ chạy lệnh đọc) bàn giao cho giai đoạn sửa đổi riêng (`Read`, `Write`, `Edit`) sau khi xác định target tái cấu trúc — mà không duy trì hai agent hoàn toàn rời rạc. Cách tốt nhất để bắt buộc phạm vi công cụ là gì?'
   options:
-  - Configure `allowedTools` at each agent/role definition so exploration and modification each only ever have access to the tools appropriate for that phase
-  - Build two fully separate agent definitions that share no context whatsoever between phases
-  - Use a single agent and rely on prompt instructions telling it which tools to avoid during the exploration phase
-  - Use hooks to dynamically intercept and block any tool call not on the current phase's approved list
+  - Cấu hình `allowedTools` tại từng định nghĩa agent/role để khám phá và sửa đổi chỉ truy cập công cụ phù hợp với giai đoạn
+  - Tạo hai định nghĩa agent hoàn toàn riêng biệt không chia sẻ ngữ cảnh giữa các giai đoạn
+  - Dùng một agent duy nhất và dựa vào hướng dẫn prompt để nó tránh công cụ trong giai đoạn khám phá
+  - Dùng hooks để động intercept và chặn mọi tool call ngoài danh sách được duyệt của giai đoạn hiện tại
   correct:
   - A
-  explanation: '`allowedTools` scoped at the agent/role definition is exactly the mechanism for restricting which tools are available during which phase, without needing two fully disconnected agents (B) or relying on prompt instructions alone (C) to enforce what should be a hard boundary.'
+  explanation: '`allowedTools` giới hạn tại định nghĩa agent/role chính là cơ chế hạn chế công cụ khả dụng theo từng giai đoạn, không cần hai agent hoàn toàn rời rạc (B) hoặc dựa riêng vào hướng dẫn prompt (C) để bắt buộc ranh giới vốn nên là ranh giới cứng.'
   domain: D1, D2
 - id: utkarsh-e4-45
-  scenario: Claude Code for Continuous Integration
-  stem: 'A CI reviewer is configured to emit `--output-format json` with a `--json-schema`, and a downstream bot parses that JSON to post PR comments. The bot has recently started rejecting otherwise-valid runs because a finding''s text field contains a literal `{` or `}` (e.g., "O{n} complexity" or "refactor: {old} → {new}"), which trips up a naive bracket-counting step the bot added as an extra sanity check before parsing. What''s the most robust fix?'
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: 'Một CI reviewer được cấu hình xuất `--output-format json` với `--json-schema`, và bot hạ nguồn phân tích JSON đó để đăng bình luận PR. Bot gần đây bắt đầu từ chối các lượt chạy hợp lệ vì trường text của phát hiện chứa `{` hoặc `}` nguyên văn (ví dụ: "O{n} complexity" hoặc "refactor: {old} → {new}"), làm một bước kiểm đếm ngoặc thô bot thêm vào trước phân tích bị kích hoạt. Cách sửa mạnh nhất là gì?'
   options:
-  - Have the bot search for the first `[` in the raw response and parse only from there onward
-  - 'Add a prompt instruction: "output JSON only, no prose before or after"'
-  - Remove the bot's ad hoc bracket-sanity-check step and parse directly against the enforced `--json-schema`, since schema-enforced output is already structurally reliable and the extra heuristic is what's actually misfiring on legitimate content
-  - Have the bot trigger a second review run with a different prompt whenever the first one fails to parse
+  - Cho bot tìm ký tự `[` đầu tiên trong phản hồi thô rồi phân tích chỉ phần từ đó trở đi
+  - 'Thêm hướng dẫn prompt: "chỉ xuất JSON, không có văn bản trước hoặc sau"'
+  - Gỡ bước kiểm đếm ngoặc ad hoc của bot và phân tích trực tiếp theo `--json-schema` bắt buộc, vì đầu ra đã được bắt buộc theo schema và heuristic bổ sung mới là nguyên nhân kích hoạt sai trên nội dung hợp lệ
+  - Bảo bot chạy lại review với prompt khác mỗi khi lượt đầu tiên không phân tích được
   correct:
   - C
-  explanation: '`--output-format json` with `--json-schema` already produces structurally enforced, schema-valid JSON; the bracket-counting sanity check the bot added on top is a redundant heuristic that misfires on legitimate finding text containing `{`/`}`. Removing that extra, unnecessary check and parsing directly against the enforced schema is more robust than patching around it with string-search heuristics (A) or hoping a prompt instruction (B) prevents `{`/`}` from ever appearing in prose.'
+  explanation: '`--output-format json` cùng `--json-schema` đã tạo JSON hợp lệ theo schema có cấu trúc bắt buộc; kiểm đếm ngoặc mà bot thêm vào là heuristic thừa và kích hoạt sai khi text phát hiện hợp lệ chứa `{`/`}`. Gỡ bước kiểm tra thừa và phân tích trực tiếp theo schema bắt buộc mạnh hơn việc vá bằng tìm chuỗi (A) hoặc hi vọng prompt (B) ngăn `{`/`}` xuất hiện.'
   domain: D3, D4
 - id: utkarsh-e4-47
-  scenario: Claude Code for Continuous Integration
-  stem: A team splits large PR reviews into (1) per-file local-analysis passes and (2) a cross-file integration pass for API-contract and shared-type issues — but both stages currently run as two prompts inside one long-lived session. In practice, the integration pass re-flags issues the per-file pass already caught, and by the time the integration prompt runs, the accumulated session context has grown large enough that its findings get noticeably less precise. What's the best architectural fix?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Một nhóm chia review PR lớn thành (1) các lượt phân tích cục bộ từng tệp và (2) lượt tích hợp xuyên tệp cho API-contract và shared type — nhưng cả hai giai đoạn hiện chạy như hai prompt trong cùng một phiên sống lâu. Trên thực tế, lượt tích hợp lại gắn cờ các vấn đề lượt từng tệp đã bắt, và khi prompt tích hợp chạy, ngữ cảnh tích lũy đã đủ lớn khiến phát hiện kém chính xác hơn. Cách sửa kiến trúc tốt nhất là gì?
   options:
-  - Keep both stages in the same session, separated by a clear divider comment, and instruct the model not to repeat findings from the prior stage
-  - Run each stage as a separate `-p` CLI invocation with fresh context, passing the per-file findings into the integration invocation's input so it can focus only on genuinely new cross-file issues
-  - Merge both stages into one comprehensive prompt that analyzes every file at once for full consistency
-  - Run the per-file passes in parallel, but still run the integration pass afterward inside the same accumulated session
+  - Giữ cả hai giai đoạn trong cùng phiên, ngăn cách bằng comment phân chia rõ ràng và yêu cầu mô hình không lặp lại phát hiện của giai đoạn trước
+  - Chạy mỗi giai đoạn như một invocation `-p` riêng với ngữ cảnh mới, truyền phát hiện từng tệp vào input của invocation tích hợp để nó chỉ tập trung vào vấn đề xuyên tệp thực sự mới
+  - Hợp nhất cả hai giai đoạn thành một prompt toàn diện phân tích mọi tệp cùng lúc để nhất quán tuyệt đối
+  - Chạy các lượt từng tệp song song, nhưng vẫn chạy lượt tích hợp sau đó trong cùng phiên tích lũy
   correct:
   - B
-  explanation: Running each stage as its own fresh `-p` invocation avoids both the session-bloat precision loss and the re-flagging problem, as long as the per-file findings are explicitly passed into the integration invocation so it knows what's already been caught and can focus on genuinely new cross-file issues. Keeping both stages in one long session (A, D) preserves the very context accumulation causing the precision loss.
+  explanation: Chạy mỗi giai đoạn bằng invocation `-p` riêng tránh cả mất độ chính xác do ngữ cảnh quá tải và trùng phát hiện, miễn là phát hiện từng tệp được truyền rõ vào invocation tích hợp để nó biết điều đã bắt và tập trung vào vấn đề xuyên tệp thực sự mới. Giữ cả hai giai đoạn trong cùng phiên dài (A, D) bảo toàn chính nguyên nhân làm mất độ chính xác.
   domain: D3, D4
 - id: utkarsh-e4-50
-  scenario: Claude Code for Continuous Integration
-  stem: 'A CI-facing project `CLAUDE.md` has grown past 650 lines: API design conventions, a deployment-readiness checklist, test-writing standards, migration guidelines, and detailed false-positive-reduction criteria for 15+ finding categories, all loaded on every single invocation regardless of what''s actually being reviewed. Reviews are now missing context from the actual diff and producing vaguer findings, and logs show a large share of the context budget going to configuration rather than the code under review. What''s the most effective fix?'
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: 'Một project hướng đến CI có `CLAUDE.md` đã vượt 650 dòng: quy ước thiết kế API, checklist readiness triển khai, tiêu chuẩn viết test, hướng dẫn migration và tiêu chí giảm false-positive chi tiết cho hơn 15 loại phát hiện, tất cả đều tải trong mọi invocation dù nội dung review nào. Các review giờ thiếu ngữ cảnh của diff thực tế và cho phát hiện mơ hồ hơn, đồng thời log cho thấy phần lớn ngân sách ngữ cảnh dùng cho cấu hình thay vì mã đang review. Cách sửa hiệu quả nhất là gì?'
   options:
-  - Split `CLAUDE.md` into several files connected with `@path` imports, so the content is easier for humans to navigate
-  - 'Move file-type- or path-specific guidance (e.g., migration rules scoped to `paths: ["**/migrations/*"]`) into `.claude/rules/`, and keep only genuinely universal guidance in `CLAUDE.md`'
-  - Cut `CLAUDE.md` down to under 100 lines of high-level guidance and rely on the model's general training knowledge for the rest
-  - Build a custom `/review` skill that dynamically selects which subset of guidance to load based on which files changed in the PR
+  - Chia `CLAUDE.md` thành nhiều tệp liên kết bằng import `@path`, để nội dung dễ điều hướng cho con người
+  - 'Chuyển hướng dẫn theo loại tệp hoặc đường dẫn (ví dụ quy tắc migration giới hạn `paths: ["**/migrations/*"]`) vào `.claude/rules/`, và chỉ giữ hướng dẫn thực sự phổ quát trong `CLAUDE.md`'
+  - Rút `CLAUDE.md` xuống dưới 100 dòng hướng dẫn cấp cao và dựa vào kiến thức huấn luyện chung của mô hình cho phần còn lại
+  - Xây skill `/review` tùy chỉnh tự động chọn tập hướng dẫn cần nạp theo tệp thay đổi trong PR
   correct:
   - B
-  explanation: Moving path- or category-specific guidance into `.claude/rules/` with scoped frontmatter means it only loads for matching files, freeing up context budget for the actual diff being reviewed. `@path` imports (A) still get fully expanded into context regardless of relevance, and gutting `CLAUDE.md` to under 100 lines (C) throws away guidance the team still needs, just less selectively than option B.
+  explanation: Chuyển hướng dẫn theo đường dẫn hoặc loại vào `.claude/rules/` với frontmatter giới hạn nghĩa là nó chỉ tải cho tệp khớp, giải phóng ngân sách ngữ cảnh cho chính diff đang review. Import `@path` (A) vẫn được mở rộng hoàn toàn vào ngữ cảnh dù có liên quan hay không, còn rút gọn `CLAUDE.md` dưới 100 dòng (C) bỏ đi hướng dẫn nhóm vẫn cần, chỉ kém chọn lọc hơn B.
   domain: D3, D4
 - id: utkarsh-e4-56
-  scenario: Structured Data Extraction
-  stem: 'A single document has both receipt-like fields (vendor, total, date) and invoice-like fields (itemized line items, subtotal). Two purpose-built tools exist — `extract_receipt` and `extract_invoice` — and merging them would bloat both schemas. With `tool_choice: "auto"`, the model sometimes picks receipt (losing line-item detail) and sometimes picks invoice (fabricating a PO number that doesn''t exist on the document). The team needs both the line-item data and the receipt-style category field, without a bloated unified schema. What''s the best design?'
+  scenario: Trích xuất dữ liệu có cấu trúc
+  stem: 'Một tài liệu có cả trường kiểu receipt (vendor, total, date) và trường kiểu invoice (itemized line items, subtotal). Có hai công cụ chuyên dụng — `extract_receipt` và `extract_invoice` — và hợp nhất chúng sẽ phồng cả schema. Với `tool_choice: "auto"`, mô hình đôi khi chọn receipt (mất chi tiết line-item) và đôi khi chọn invoice (bịa ra PO number không tồn tại trong tài liệu). Nhóm cần cả dữ liệu line-item và trường category kiểu receipt, mà không dùng schema thống nhất phình to. Thiết kế tốt nhất là gì?'
   options:
-  - Merge into one universal schema, marking invoice-only fields as optional
-  - 'Keep `tool_choice: "any"` with sharpened, non-overlapping descriptions distinguishing point-of-sale receipts from formal itemized invoices, and add a validation step: if the extraction doesn''t match the detected document type, return a structured error and let the model retry against the corrected schema'
-  - Add a `classify_document_type` tool that must run first, before either extractor can be invoked
-  - 'Keep `tool_choice: "auto"` and just add stronger prompt language about when each tool applies'
+  - Hợp nhất thành một schema phổ quát, đánh dấu các trường chỉ dành cho invoice là optional
+  - 'Giữ `tool_choice: "any"` với mô tả sắc nét, không chồng lấn phân biệt point-of-sale receipt và formal itemized invoice, và thêm bước validation: nếu extraction không khớp loại tài liệu phát hiện, trả structured error và để mô hình thử lại theo schema đã sửa'
+  - Thêm công cụ `classify_document_type` phải chạy trước, trước khi cả hai extractor được gọi
+  - 'Giữ `tool_choice: "auto"` và chỉ thêm ngôn ngữ prompt mạnh hơn về lúc nào mỗi công cụ áp dụng'
   correct:
   - B
-  explanation: Sharpened, mutually exclusive tool descriptions reduce ambiguity up front, and a validation step that checks the extraction against the detected document type — returning a structured error and allowing a corrected retry when they don't match — handles the genuinely ambiguous cases that description quality alone won't fully resolve. A merged schema (A) is explicitly what the team is trying to avoid.
+  explanation: Mô tả công cụ sắc nét, loại trừ nhau giảm mơ hồ ngay từ đầu, và bước validation kiểm tra extraction với loại tài liệu phát hiện — trả structured error và cho phép thử lại khi không khớp — xử lý các trường hợp mơ hồ còn lại mà chỉ cải thiện mô tả không giải quyết triệt để. Schema hợp nhất (A) chính là điều nhóm đang tránh.
   domain: D2, D4
 - id: utkarsh-e5-20
-  scenario: Code Generation with Claude Code
-  stem: 'A developer spends four hours refactoring a component library. Two hours in, Claude reads and correctly restates an explicit architectural constraint: "all async operations must use Suspense; no raw promises directly in JSX." At hour four, asked to add a new async feature, Claude writes a component that awaits a promise directly inside a `useEffect`, violating that constraint without comment. The developer points it out, Claude fixes it, and then the same category of violation resurfaces an hour later in a different component. What would most reliably prevent this recurrence?'
+  scenario: Tạo mã với Claude Code
+  stem: 'Một nhà phát triển dành bốn giờ tái cấu trúc thư viện component. Sau hai giờ, Claude đọc và đúng khi nhắc lại ràng buộc kiến trúc rõ ràng: "all async operations must use Suspense; no raw promises directly in JSX." Đến giờ thứ tư, khi được yêu cầu thêm tính năng async mới, Claude viết component await promise trực tiếp trong `useEffect`, vi phạm ràng buộc mà không comment. Nhà phát triển chỉ ra, Claude sửa, nhưng cùng loại vi phạm lại xuất hiện một giờ sau trong component khác. Điều gì sẽ ngăn tái diễn đáng tin cậy nhất?'
   options:
-  - Restart the session every two hours to keep context "fresh"
-  - Maintain a scratchpad file (e.g., a running constraints doc) recording critical architectural invariants as they're discovered, and have Claude reference it before generating new async code — giving the constraint a durable source of truth instead of relying on it staying salient in a long, growing conversation
-  - Run a context-compaction command every hour regardless of what's happening
-  - Ask Claude to restate the constraint out loud every 30 minutes
+  - Khởi động lại phiên mỗi hai giờ để giữ ngữ cảnh "fresh"
+  - Duy trì scratchpad (ví dụ tài liệu ràng buộc chạy) ghi các bất biến kiến trúc quan trọng khi chúng được phát hiện, và yêu cầu Claude tham chiếu trước khi tạo mã async — biến ràng buộc thành nguồn sự thật bền vững thay vì dựa vào nó còn nổi bật trong cuộc hội thoại dài
+  - Chạy context-compaction command mỗi giờ dù tình huống thế nào
+  - Yêu cầu Claude nhắc lại ràng buộc bằng lời mỗi 30 phút
   correct:
   - B
-  explanation: A running scratchpad of architectural constraints, checked before generating new code in the affected area, gives a long session a durable place for a constraint to live outside the conversation's own "salience," which is what silently erodes as the session grows and moves on to new topics. Restarting periodically (A) or compacting on a fixed schedule (C) don't specifically preserve this kind of constraint — they just change what else gets lost along with it.
+  explanation: Scratchpad liên tục của các ràng buộc kiến trúc, được kiểm tra trước khi tạo mã mới trong khu vực bị ảnh hưởng, cho phiên dài một nơi bền vững để ràng buộc tồn tại ngoài "độ nổi bật" của cuộc hội thoại — thứ âm thầm suy yếu khi phiên dài ra và chuyển sang chủ đề mới. Khởi động lại định kỳ (A) hoặc compact theo lịch cố định (C) không bảo toàn đặc biệt loại ràng buộc này — chúng chỉ thay đổi phần bị mất cùng nó.
   domain: D3, D5
 - id: utkarsh-e5-38
-  scenario: Developer Productivity with Claude
-  stem: A coordinator delegates codebase analysis across three subagents — one traces API handlers, one traces database writes, one analyzes tests — and each returns its findings as free-form prose summaries. When an implementation-focused step later tries to act on those summaries, it struggles to cite exact file paths, line numbers, or code snippets, since the prose only describes what was found in general terms. What change most improves reliability downstream?
+  scenario: Năng suất phát triển với Claude
+  stem: Một điều phối viên phân tán phân tích codebase cho ba tác nhân phụ — một truy vết API handler, một truy vết database write, một phân tích test — và mỗi tác nhân trả về bản tóm tắt văn bản tự do. Khi một bước tập trung triển khai sau đó cố hành động trên các bản tóm tắt, nó khó trích dẫn đường dẫn tệp, số dòng hoặc code snippet chính xác, vì văn bản chỉ mô tả chung những gì tìm thấy. Thay đổi nào cải thiện độ tin cậy hạ nguồn nhất?
   options:
-  - Have the coordinator manually go back through the prose afterward and try to reconstruct file paths and line numbers from it
-  - Reduce the number of subagents to one or two so there's less to reconcile
-  - Require each subagent to return structured findings — the claim, the exact file path, a line range, and a short source excerpt — instead of unstructured prose, so precise attribution survives all the way through to the implementation step
-  - Merge every subagent's findings into a single combined document and have the implementation step search for the referenced code itself
+  - Yêu cầu điều phối viên tự đi lại văn bản sau đó và cố dựng đường dẫn tệp và số dòng
+  - Giảm số tác nhân phụ xuống một hoặc hai để ít thứ phải hòa giải hơn
+  - Yêu cầu mỗi tác nhân phụ trả về phát hiện có cấu trúc — claim, đường dẫn tệp chính xác, line range và source excerpt ngắn — thay vì văn bản không cấu trúc, để attribution chính xác tồn tại đến bước triển khai
+  - Hợp nhất mọi phát hiện vào một tài liệu duy nhất và để bước triển khai tự tìm mã được tham chiếu
   correct:
   - C
-  explanation: Structured findings (claim, file path, line range, source excerpt) preserve exactly the precision that free-form prose summaries lose — without them, a later step has to try to reconstruct file-level detail from a paragraph that was never designed to carry it. Manually reconstructing that detail after the fact (A) is error-prone and doesn't scale, and merging everything into one document (D) doesn't restore detail that was never captured in the first place.
+  explanation: Phát hiện có cấu trúc (claim, đường dẫn tệp, line range, source excerpt) bảo toàn chính xác độ chính xác mà tóm tắt văn bản tự do làm mất — nếu không có, bước sau phải cố dựng chi tiết cấp tệp từ đoạn văn không được thiết kế để mang nó. Tái dựng thủ công sau đó (A) dễ sai và không mở rộng được, còn hợp nhất mọi thứ (D) không khôi phục chi tiết vốn chưa được ghi lại.
   domain: D1, D2
 - id: utkarsh-e5-39
-  scenario: Developer Productivity with Claude
-  stem: A team wants a slash command that only ever operates on files matching a specific pattern (e.g., generated API client files under a particular directory), regardless of which developer runs it or what else is open in their session. They configure this by adding `disallowedTools` to the command's own definition to block file types outside that pattern. In testing, the command still successfully edits files outside the intended pattern when a developer runs it from a broader working context. What's actually going wrong?
+  scenario: Năng suất phát triển với Claude
+  stem: Một nhóm muốn slash command chỉ thao tác trên tệp khớp pattern cụ thể (ví dụ tệp generated API client trong một thư mục nhất định), bất kể developer nào chạy hoặc trong phiên đang mở thêm gì. Họ cấu hình bằng cách thêm `disallowedTools` vào định nghĩa riêng của command để chặn loại tệp ngoài pattern. Trong kiểm thử, command vẫn sửa được tệp ngoài pattern mong muốn khi developer chạy từ working context rộng. Điều gì thực sự đang sai?
   options:
-  - '`disallowedTools` blocks entire tools (like `Edit` or `Write`) from being used at all — it has no concept of restricting a tool to only certain file paths, so it cannot enforce a pattern-based boundary on its own; a path-based restriction needs to be enforced elsewhere, such as through a hook that inspects the target path before allowing the edit'
-  - '`disallowedTools` only applies to MCP tools, never to built-in tools like `Edit` and `Write`'
-  - The command definition is being overridden by a broader project-level configuration every time
-  - '`disallowedTools` requires an accompanying `allowed-tools` entry to take effect at all'
+  - '`disallowedTools` chặn toàn bộ công cụ (như `Edit` hoặc `Write`) khỏi việc sử dụng — nó không có khái niệm giới hạn công cụ chỉ với đường dẫn tệp nhất định, nên không thể tự bắt buộc ranh giới theo pattern; giới hạn theo đường dẫn cần được bắt buộc ở nơi khác, chẳng hạn hook kiểm tra target path trước khi cho phép edit'
+  - '`disallowedTools` chỉ áp dụng cho MCP tool, không bao giờ áp dụng cho built-in tool như `Edit` và `Write`'
+  - Định nghĩa command bị cấu hình cấp project rộng ghi đè mỗi lần
+  - '`disallowedTools` cần một mục `allowed-tools` đi kèm mới có hiệu lực'
   correct:
   - A
-  explanation: '`disallowedTools` operates at the level of whole tools, not individual file paths within a tool''s use — it can prevent `Edit` from being used at all, but it has no mechanism for saying "only allow edits to files matching this pattern." Enforcing a path-based restriction requires something that actually inspects the target path before the edit happens, such as a hook, not a tool-level allow/deny list.'
+  explanation: '`disallowedTools` hoạt động ở cấp toàn bộ công cụ, không phải từng đường dẫn tệp trong công cụ — nó có thể ngăn hoàn toàn `Edit`, nhưng không có cơ chế nói "chỉ cho phép edit tệp khớp pattern này". Bắt buộc giới hạn theo đường dẫn cần cơ chế thực sự kiểm tra target path trước khi edit, chẳng hạn hook, chứ không phải danh sách cho phép/chặn công cụ.'
   domain: D2, D3
 - id: utkarsh-e5-40
-  scenario: Developer Productivity with Claude
-  stem: A developer-productivity agent needs to hand off from a broad, exploratory investigation phase to a narrow, high-precision code-modification phase for the same task, without losing the context gathered during exploration. Using two entirely separate agent definitions with no shared context would solve the tool-scoping problem but would also force the modification phase to start blind. What approach best preserves context while still narrowing tool access for the second phase?
+  scenario: Năng suất phát triển với Claude
+  stem: Một agent năng suất phát triển cần bàn giao từ giai đoạn điều tra khám phá rộng sang giai đoạn sửa đổi mã hẹp, độ chính xác cao cho cùng tác vụ, mà không mất ngữ cảnh thu thập trong khám phá. Dùng hai định nghĩa agent hoàn toàn riêng biệt không chia sẻ ngữ cảnh có thể giải bài toán phạm vi công cụ nhưng buộc giai đoạn sửa đổi bắt đầu mù. Cách nào vừa bảo toàn ngữ cảnh vừa thu hẹp quyền công cụ của giai đoạn thứ hai?
   options:
-  - Keep a single agent and rely on prompt instructions to describe which tools are appropriate for which phase, without changing what's actually available
-  - Delegate the modification phase to a subagent that receives the exploration phase's key findings explicitly in its invocation prompt, and is scoped to a narrower toolset appropriate for making the actual edits — preserving continuity through the handoff while still tightening tool access for the higher-risk phase
-  - Run the whole task in one phase with all tools available throughout, since narrowing access isn't worth the coordination overhead
-  - Have the developer manually copy relevant findings into a new session before the modification phase begins
+  - Giữ một agent duy nhất và dựa vào prompt để mô tả công cụ phù hợp cho từng giai đoạn, không thay đổi công cụ thực tế có sẵn
+  - Ủy thác giai đoạn sửa đổi cho một tác nhân phụ nhận rõ các phát hiện chủ yếu của giai đoạn khám phá trong prompt invocation, và được giới hạn bộ công cụ hẹp phù hợp để sửa — bảo toàn tính liên tục qua bàn giao trong khi siết quyền truy cập công cụ cho giai đoạn rủi ro cao
+  - Chạy toàn bộ tác vụ trong một giai đoạn với mọi công cụ luôn có sẵn vì siết quyền truy cập không đáng chi phí điều phối
+  - Yêu cầu nhà phát triển tự sao kết quả liên quan vào phiên mới trước giai đoạn sửa đổi
   correct:
   - B
-  explanation: Delegating the modification phase to a subagent that receives the exploration phase's key findings explicitly, while restricting its own toolset to what modification actually needs, preserves the continuity a fully separate, context-blind agent (the alternative being ruled out here) would lose, while still tightening tool access for the riskier, higher-precision phase.
+  explanation: Ủy thác giai đoạn sửa đổi cho tác nhân phụ nhận rõ phát hiện chủ yếu của giai đoạn khám phá, đồng thời giới hạn bộ công cụ đúng nhu cầu sửa đổi, bảo toàn tính liên tục mà agent hoàn toàn riêng biệt nhưng không có ngữ cảnh sẽ mất, trong khi siết quyền truy cập công cụ cho giai đoạn rủi ro, độ chính xác cao.
   domain: D1, D2
 - id: utkarsh-e5-47
-  scenario: Claude Code for Continuous Integration
-  stem: A `PostToolUse` hook runs a code formatter after every file write, keeping the repository consistently formatted. A code-review job separately reads source files to analyze them and produce line-numbered findings as JSON. Because the review job's own file reads don't trigger the formatter, that's not the issue — instead, a separate process reformats the PR's files as part of an unrelated pre-review step, and the review job's line numbers, computed after that reformatting, no longer line up with the original PR diff's line numbers. Posted comments end up pointing at the wrong lines. What's the underlying issue, and the fix?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Một hook `PostToolUse` chạy code formatter sau mọi lần ghi tệp, giữ repository nhất quán về định dạng. Một code-review job đọc riêng tệp nguồn để phân tích và tạo phát hiện có số dòng dưới dạng JSON. Vì việc đọc tệp của chính review job không kích hoạt formatter nên đó không phải vấn đề — thay vào đó, một tiến trình riêng định dạng lại tệp PR trong bước tiền review không liên quan, và số dòng của review job được tính sau khi định dạng lại không còn khớp số dòng của PR diff gốc. Bình luận đăng lên bị trỏ sai dòng. Vấn đề cốt lõi và cách sửa là gì?
   options:
-  - The review job should read from a snapshot of the files exactly as they existed in the PR diff, before any reformatting step touches them, so its line numbers stay aligned with what reviewers actually see in the diff
-  - The formatter is changing line counts when it shouldn't; configure it to never alter line counts, even when reformatting
-  - This is expected and unavoidable; the review prompt should instruct the model to guess at likely line-number drift
-  - The review job needs a larger context window so it can somehow account for the reformatting on its own
+  - Review job nên đọc snapshot của tệp đúng như chúng tồn tại trong PR diff, trước mọi bước định dạng lại chạm tới, để số dòng khớp phần reviewer thực sự thấy trong diff
+  - Formatter đang thay đổi số dòng; cấu hình nó không bao giờ thay đổi số dòng kể cả khi định dạng lại
+  - Điều này được kỳ vọng và không thể tránh; prompt review nên bảo mô hình đoán độ trôi số dòng
+  - Review job cần cửa sổ ngữ cảnh lớn hơn để tự tính đến việc định dạng lại
   correct:
   - A
-  explanation: Once a separate process reformats the PR's files before review reads them, any line numbers the review computes are aligned to the reformatted version, not to the diff reviewers are actually looking at. Reading from a snapshot taken before that reformatting step keeps the review's line numbers aligned with the PR diff itself, which is what the posted comments need to match.
+  explanation: Khi tiến trình riêng định dạng lại tệp PR trước khi review đọc, mọi số dòng review tính sẽ khớp bản đã định dạng lại, không phải diff mà reviewer đang xem. Đọc snapshot được chụp trước bước định dạng giữ số dòng review khớp chính PR diff, đúng thứ bình luận cần trỏ tới.
   domain: D3, D4
 - id: utkarsh-e5-50
-  scenario: Claude Code for Continuous Integration
-  stem: A test-generation job runs in a completely fresh session for each PR, producing tests that technically pass locally but consistently fail once merged into the team's CI suite — because they use generic ad hoc mocking instead of the repository's established test harness, custom fixtures, and helper utilities. The invocation only receives the changed code; none of the team's testing conventions or available utilities are documented anywhere the generation step can see them. What combination of changes would most improve generated test quality here?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Một công việc test-generation chạy trong phiên hoàn toàn mới cho mỗi PR, tạo test kỹ thuật vượt local nhưng nhất quán thất bại khi hợp nhất vào CI suite của nhóm — vì dùng mocking ad hoc chung thay vì test harness, fixture tùy chỉnh và utility helper đã thiết lập của repository. Invocation chỉ nhận mã thay đổi; không quy ước kiểm thử hay utility khả dụng nào được tài liệu hóa nơi bước tạo test có thể thấy. Tổ hợp thay đổi nào cải thiện chất lượng test được tạo ở đây nhất?
   options:
-  - Move testing guidance to an external wiki that developers are expected to read themselves; tests will improve once humans internalize the conventions
-  - Document the team's testing conventions, available fixtures/helpers, and test-harness setup in `CLAUDE.md` so every test-generation invocation has that context available, and include a short example showing correct use of the existing test infrastructure
-  - Restrict test generation to only the simplest, dependency-free utility functions
-  - Stop using Claude Code for test generation on anything that depends on shared test infrastructure
+  - Chuyển hướng dẫn test sang wiki bên ngoài mà nhà phát triển tự được kỳ vọng đọc; test sẽ cải thiện sau khi con người nội tâm hóa quy ước
+  - Tài liệu hóa quy ước test, fixture/helper khả dụng và thiết lập test-harness trong `CLAUDE.md` để mọi invocation tạo test có ngữ cảnh đó, kèm ví dụ ngắn minh họa cách dùng đúng hạ tầng test hiện có
+  - Giới hạn tạo test chỉ cho utility function đơn giản, không phụ thuộc
+  - Ngừng dùng Claude Code để tạo test cho mọi thứ phụ thuộc hạ tầng test dùng chung
   correct:
   - B
-  explanation: The generated tests fail in CI because nothing in the invocation describes the team's actual test infrastructure; documenting conventions, fixtures, and helpers in `CLAUDE.md` (giving every invocation that context) combined with a concrete example of correct usage (showing, not just telling, what "correct" looks like) directly targets the missing information, rather than relying on developers to catch it after the fact or restricting generation to only the simplest possible cases.
+  explanation: Test được tạo thất bại trong CI vì invocation không mô tả hạ tầng test thực tế của nhóm; tài liệu hóa quy ước, fixture và helper trong `CLAUDE.md` (cho mọi invocation ngữ cảnh đó) kết hợp ví dụ cụ thể về cách dùng đúng (minh họa thay vì chỉ kể) trực tiếp nhắm tới thông tin đang thiếu, thay vì dựa nhà phát triển bắt sau hoặc giới hạn tạo test chỉ ở trường hợp đơn giản.
   domain: D3, D4
 - id: utkarsh-e5-56
-  scenario: Structured Data Extraction
-  stem: Two extraction tools, one for pulling out defined terms from a contract and one for pulling out the parties' actual obligations, both currently have descriptions that vaguely claim to cover "important contract terms." Developers have observed that the terms-extraction tool is sometimes relied on to also capture obligations, leading to silently incomplete extractions when it doesn't. What's the most effective first fix?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  stem: Hai công cụ trích xuất — một lấy defined terms từ hợp đồng, một lấy obligations thực tế của các bên — hiện có mô tả đều mơ hồ tự nhận bao phủ "important contract terms". Các nhà phát triển thấy công cụ trích terms đôi khi được dùng để lấy cả obligations, dẫn đến extraction âm thầm thiếu sót. Cách sửa đầu tiên hiệu quả nhất là gì?
   options:
-  - Rewrite both descriptions to explicitly separate their scope — state precisely what each tool does and doesn't cover, with a short example for each, so the overlap in "important contract terms" no longer blurs the boundary
-  - Force the pipeline to always call both tools on every document regardless of content
-  - Merge the two tools into a single combined extraction tool
-  - Add a validation check after extraction that tries to detect whether obligations are missing from the output
+  - Viết lại mô tả của cả hai để tách rõ phạm vi — nêu chính xác mỗi công cụ làm gì và không làm gì, kèm ví dụ ngắn cho từng công cụ, để giao nhau trong cụm "important contract terms" không còn làm mờ ranh giới
+  - Buộc pipeline luôn gọi cả hai công cụ cho mọi tài liệu dù nội dung thế nào
+  - Hợp nhất hai công cụ thành một công cụ trích xuất kết hợp
+  - Thêm bước validation sau extraction để cố phát hiện obligations thiếu trong đầu ra
   correct:
   - A
-  explanation: Both tools currently describe themselves with the same vague phrase ("important contract terms"), which is exactly what's letting one substitute for the other. Rewriting the descriptions to state precisely what each does and doesn't cover, with an example apiece, removes the ambiguity directly — well ahead of forcing both tools to always run (B) or merging them outright (C), which gives up the distinction the team wants to keep.
+  explanation: Cả hai công cụ hiện mô tả bằng cùng cụm mơ hồ ("important contract terms"), chính điều cho phép công cụ thay thế nhau. Viết lại mô tả để nêu chính xác phạm vi làm/không làm và ví dụ cho từng công cụ loại bỏ trực tiếp mơ hồ — trước khi buộc cả hai luôn chạy (B) hoặc hợp nhất (C), điều bỏ mất phân biệt nhóm muốn giữ.
   domain: D2, D4
 - id: utkarsh-e6-20
-  scenario: Code Generation with Claude Code
-  stem: 'A developer is deep into a four-hour refactoring session, having created 25+ new utility functions along the way. The session started with an explicit constraint: "every new utility function must include a full parameter/return-type doc comment." Around the three-and-a-half-hour mark, Claude quietly stops following that convention and starts writing bare one-line comments on new utilities instead. The developer doesn''t want to restart and lose the accumulated refactoring context. What''s the most effective fix?'
+  scenario: Tạo mã với Claude Code
+  stem: 'Một nhà phát triển đang sâu trong phiên tái cấu trúc bốn giờ, đã tạo hơn 25 utility function mới. Phiên bắt đầu với ràng buộc rõ: "every new utility function must include a full parameter/return-type doc comment." Khoảng phút ba giờ rưỡi, Claude âm thầm ngừng tuân quy ước và bắt đầu viết comment một dòng trên utility mới. Nhà phát triển không muốn khởi động lại và mất ngữ cảnh tái cấu trúc tích lũy. Cách sửa hiệu quả nhất là gì?'
   options:
-  - Restart the session to reset context and re-establish the constraint from scratch
-  - Maintain a short scratchpad file stating the doc-comment constraint explicitly, and have Claude check it before writing a new utility, giving the rule a durable anchor outside the flow of an increasingly long conversation
-  - Increase `max_tokens` so Claude has more room to "remember" the constraint
-  - Repeat the constraint verbally in the chat with extra emphasis whenever it's noticed slipping
+  - Khởi động lại phiên để đặt lại ngữ cảnh và thiết lập lại ràng buộc từ đầu
+  - Duy trì một scratchpad ngắn nêu rõ ràng buộc doc-comment, và bảo Claude kiểm tra nó trước khi viết utility mới, cho quy tắc một neo bền ngoài luồng hội thoại ngày càng dài
+  - Tăng `max_tokens` để Claude có thêm chỗ "ghi nhớ" ràng buộc
+  - Lặp lại ràng buộc bằng lời trong chat và nhấn mạnh hơn khi phát hiện nó trượt
   correct:
   - B
-  explanation: A short scratchpad stating the constraint explicitly, checked before writing a new utility, gives the rule a durable anchor outside the conversation's own shifting "salience" — which is what quietly erodes over a long session and is why the convention started slipping around hour three and a half. Restarting (A) throws away the accumulated refactoring context the developer explicitly wants to keep, and repeating the constraint verbally (D) is exactly the kind of reminder that already stopped working once.
+  explanation: Scratchpad ngắn nêu ràng buộc rõ ràng, được kiểm tra trước khi viết utility mới, cho quy tắc một neo bền ngoài "độ nổi bật" thay đổi của cuộc hội thoại — thứ âm thầm suy yếu trong phiên dài và vì sao quy ước bắt đầu trượt quanh giờ ba rưỡi. Khởi động lại (A) bỏ ngữ cảnh tái cấu trúc tích lũy mà nhà phát triển muốn giữ, còn lặp lại bằng lời (D) chính là loại nhắc nhở đã ngừng hiệu lực.
   domain: D3, D5
 - id: utkarsh-e6-39
-  scenario: Developer Productivity with Claude
-  stem: 'A generic `refactor_code` tool handles three unrelated jobs — renaming symbols globally, restructuring module boundaries, and updating dependency declarations — and CI/CD runs occasionally apply the wrong one of the three (e.g., a symbol-rename operation gets applied where a module-boundary restructure was actually needed, causing cascading breakage). The team splits it into three purpose-specific tools: `rename_symbols`, `restructure_modules`, `update_dependencies`. To further reduce the odds of the wrong tool being applied to the wrong kind of change specifically in CI/CD, what should also be added?'
+  scenario: Năng suất phát triển với Claude
+  stem: 'Một công cụ `refactor_code` chung xử lý ba công việc không liên quan — đổi tên symbol toàn cầu, tái cấu trúc ranh giới module và cập nhật khai báo dependency — và các lượt CI/CD thỉnh thoảng áp dụng sai công việc (ví dụ đổi tên symbol được áp dụng khi thực ra cần tái cấu trúc ranh giới module, gây phá vỡ dây chuyền). Nhóm chia thành ba công cụ chuyên dụng: `rename_symbols`, `restructure_modules`, `update_dependencies`. Để giảm thêm xác suất công cụ sai được áp dụng cho thay đổi sai, đặc biệt trong CI/CD, cần thêm gì?'
   options:
-  - A `PreToolUse` hook that inspects which of the three new tools is being invoked together with its target path, and blocks the call if that combination doesn't make sense for the kind of change actually being made (e.g., blocking a `rename_symbols` call whose target sits inside a migrations directory)
-  - Set `tool_choice` to force one specific tool for every CI/CD invocation, regardless of task
-  - Increase `max_tokens` so the agent has more room to reason before choosing
-  - Move all refactoring guidance out of `CLAUDE.md` and into a custom `/refactor` skill that must be invoked manually every time
+  - Hook `PreToolUse` kiểm tra công cụ nào trong ba công cụ đang được gọi cùng target path, và chặn cuộc gọi nếu tổ hợp không hợp lý với loại thay đổi đang làm (ví dụ chặn `rename_symbols` có target trong thư mục migrations)
+  - Đặt `tool_choice` buộc một công cụ cụ thể cho mọi invocation CI/CD, bất kể tác vụ
+  - Tăng `max_tokens` để agent có thêm chỗ lý luận trước khi chọn
+  - Chuyển mọi hướng dẫn tái cấu trúc khỏi `CLAUDE.md` sang skill `/refactor` tùy chỉnh chỉ phải invoke thủ công mỗi lần
   correct:
   - A
-  explanation: A `PreToolUse` hook that inspects the specific tool being called together with its target path is what can actually block a mismatched combination (like a rename operation aimed at a migrations directory) before it executes — this is a real, path-aware enforcement mechanism, unlike `.claude/rules/`, which scopes what *guidance text* loads for matching files but has no ability to restrict which *tools* are available based on path. Forcing one tool globally via `tool_choice` (B) would break the other two legitimate use cases, and more reasoning room (C) or a manually-invoked skill (D) don't add any actual enforcement.
+  explanation: Hook `PreToolUse` kiểm tra công cụ cụ thể cùng target path là thứ thực sự có thể chặn tổ hợp sai (như rename nhắm thư mục migrations) trước khi thực thi — cơ chế bắt buộc nhận biết đường dẫn thực, không giống `.claude/rules/`, chỉ giới hạn văn bản hướng dẫn tải cho tệp khớp nhưng không thể hạn chế công cụ theo đường dẫn. Buộc một công cụ toàn cục qua `tool_choice` (B) sẽ phá hai use case hợp lệ khác, còn thêm chỗ lý luận (C) hoặc skill thủ công (D) không tạo bắt buộc thực tế.
   domain: D2, D3
 - id: utkarsh-e6-40
-  scenario: Developer Productivity with Claude
-  stem: 'A coordinator splits codebase exploration across several subagents, each with `Read`, `Grep`, and its own specialized MCP tools. When something goes wrong, the three subagents report failures in three different shapes: one returns structured JSON with `error_type`/`is_recoverable` fields, another returns free-text error prose, and a third returns an empty result set marked as a plain success. The coordinator''s recovery logic can''t reliably decide whether to retry, escalate, or proceed with partial data, because it''s working from three incompatible failure formats. What should be fixed first, and why does it span two domains at once?'
+  scenario: Năng suất phát triển với Claude
+  stem: 'Một điều phối viên chia khám phá codebase cho nhiều tác nhân phụ, mỗi tác nhân có `Read`, `Grep` và MCP tool chuyên dụng riêng. Khi có sự cố, ba tác nhân báo lỗi ba hình dạng khác: một trả structured JSON với trường `error_type`/`is_recoverable`, một trả prose lỗi tự do và một trả tập rỗng được đánh dấu plain success. Logic recovery của điều phối viên không thể đáng tin cậy quyết định thử lại, chuyển cấp hay tiếp tục với dữ liệu một phần, vì đang dùng ba định dạng lỗi không tương thích. Cần sửa điều gì trước, và vì sao nó nằm ở hai miền cùng lúc?'
   options:
-  - Add normalization logic inside the coordinator that translates all three formats into one internal shape
-  - Standardize what every subagent's underlying tools report on failure — a consistent `errorCategory`, `isRetryable`, and actionable context — which is a tool-design fix that in turn is what makes a reliable, consistent coordinator-level retry/escalation policy possible in the first place
-  - Merge all the subagents into one larger agent so there's only one place errors can come from
-  - Give each subagent its own `PostToolUse` hook that normalizes its own errors before reporting back to the coordinator
+  - Thêm logic chuẩn hóa trong điều phối viên để dịch cả ba định dạng thành một shape nội bộ
+  - Chuẩn hóa điều công cụ nền của mọi tác nhân phụ báo khi lỗi — `errorCategory`, `isRetryable` và actionable context nhất quán — đây là sửa thiết kế công cụ, đồng thời là tiền đề để có chính sách retry/escalation cấp điều phối viên đáng tin cậy
+  - Hợp nhất mọi tác nhân phụ thành một agent lớn để chỉ còn một nơi lỗi xuất phát
+  - Cấp cho mỗi tác nhân phụ hook `PostToolUse` riêng để chuẩn hóa lỗi trước khi báo về điều phối viên
   correct:
   - B
-  explanation: Standardizing what tools report on failure is a tool-design fix (D2) that's the actual prerequisite for a reliable coordinator-level retry/escalation policy (D1) — without a consistent shape to react to, no amount of coordinator-side logic (A) can reliably tell the three formats apart. Merging subagents (C) or pushing normalization down into each subagent separately (D) both sidestep fixing the inconsistency at its source.
+  explanation: Chuẩn hóa điều công cụ báo khi lỗi là sửa thiết kế công cụ (D2), đồng thời là tiền đề thực tế cho chính sách retry/escalation cấp điều phối viên (D1) — nếu không có shape nhất quán để phản ứng, logic điều phối viên (A) dù bao nhiêu cũng không phân biệt chắc chắn ba định dạng. Hợp nhất tác nhân (C) hoặc đẩy chuẩn hóa xuống từng tác nhân riêng (D) đều né sửa mất nhất quán tại nguồn.
   domain: D1, D2
 - id: utkarsh-e6-47
-  scenario: Claude Code for Continuous Integration
-  stem: A PR accumulates new commits as a developer responds to earlier feedback. Each commit triggers a fresh review run, but because upstream lines were deleted, several newly-generated findings reference line numbers that belonged to the *previous* commit's version of the file — so a comment reading "line 215 has a concurrency bug" now points at code that isn't even related to that issue anymore. How should the pipeline handle this across commits?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Một PR tích lũy commit mới khi nhà phát triển phản hồi feedback trước đó. Mỗi commit kích hoạt lượt review mới, nhưng vì các dòng upstream bị xóa, nhiều phát hiện mới tham chiếu số dòng thuộc bản tệp của commit trước — nên comment "line 215 has a concurrency bug" giờ trỏ tới mã không liên quan với vấn đề. Pipeline nên xử lý xuyên commit thế nào?
   options:
-  - Stop re-running review after the first commit and only ever review the final version once
-  - After each run, export findings (with their file/line references) to a state file; on the next run, before posting anything new, drop any previously-tracked finding whose referenced line no longer exists in the current diff, and only post genuinely new issues
-  - Regenerate a full-context diff and manually recompute every old line reference by hand before each new review
-  - Post every finding as-is, with a blanket disclaimer that line numbers may have shifted since it was originally flagged
+  - Ngừng chạy lại review sau commit đầu tiên và chỉ review phiên bản cuối một lần
+  - Sau mỗi lần chạy, export phát hiện (kèm tham chiếu tệp/dòng) vào state file; ở lần chạy tiếp theo, trước khi đăng gì mới, bỏ mọi phát hiện đã theo dõi có dòng tham chiếu không còn trong diff hiện tại, chỉ đăng vấn đề thực sự mới
+  - Tái tạo full-context diff và thủ công tính lại mọi tham chiếu dòng cũ trước mỗi review mới
+  - Đăng mọi phát hiện nguyên trạng, kèm disclaimer chung rằng số dòng có thể đã trôi kể từ khi cờ được gắn
   correct:
   - B
-  explanation: Persisting prior findings and then explicitly dropping any that no longer correspond to a real location in the current diff — before deciding what's actually new — keeps the review current with the code as it stands, without silently mislabeling old, no-longer-relevant lines as bugs in the new code. Reviewing only the final commit (A) throws away the benefit of fast per-commit feedback; manual line renumbering (C) doesn't scale; a blanket disclaimer (D) doesn't fix the underlying misattribution.
+  explanation: Giữ prior findings rồi bỏ rõ ràng phát hiện không còn tương ứng vị trí thực trong diff hiện tại — trước khi quyết định cái nào mới — giữ review cập nhật với mã hiện tại, thay vì âm thầm gắn nhãn sai dòng cũ không còn liên quan là lỗi trong mã mới. Chỉ review commit cuối (A) bỏ lợi ích feedback theo từng commit; tính lại dòng thủ công (C) không mở rộng; disclaimer chung (D) không sửa attribution sai.
   domain: D3, D4
 - id: utkarsh-e6-50
-  scenario: Claude Code for Continuous Integration
-  stem: Review standards genuinely differ by PR type — "breaking-changes" PRs need strict API-compatibility analysis, "performance-optimization" PRs need benchmarking evidence, "documentation" PRs need no code review at all — and a single do-everything prompt has become unmaintainable. The team wants to load the right guidance for the right PR type without hand-rolling a large conditional block inside one prompt. How should this actually be structured?
+  scenario: Claude Code cho Tích hợp liên tục
+  stem: Tiêu chuẩn review thực sự khác theo loại PR — PR "breaking-changes" cần phân tích strict API-compatibility, PR "performance-optimization" cần benchmark evidence, PR "documentation" không cần code review — và một prompt do-everything đơn lẻ đã khó bảo trì. Nhóm muốn nạp hướng dẫn đúng cho đúng loại PR mà không tự viết khối conditional lớn trong một prompt. Cách cấu trúc thực tế là gì?
   options:
-  - Use shell environment variables in the CI job to swap in a different `CLAUDE.md` file depending on PR type before invoking Claude Code
-  - Add a `labels` field to `.claude/rules/` frontmatter so Claude Code automatically detects the PR's GitHub labels and loads the matching rule file on its own
-  - Create separate skills for each review type (e.g., `/review-breaking-changes`, `/review-performance`, `/review-docs`), each with its type-specific guidance built in, and have the CI job read the PR's actual labels (via the GitHub API) and invoke whichever skill matches
-  - Keep everything in one prompt and add `if`/`then` conditional logic to the review-invocation script itself
+  - Dùng biến môi trường shell trong CI job để đổi tệp `CLAUDE.md` theo loại PR trước khi invoke Claude Code
+  - Thêm trường `labels` vào frontmatter `.claude/rules/` để Claude Code tự phát hiện GitHub labels của PR và nạp rule file phù hợp
+  - Tạo các skill riêng cho mỗi loại review (ví dụ `/review-breaking-changes`, `/review-performance`, `/review-docs`), mỗi skill có hướng dẫn theo loại, và để CI job đọc label thực của PR (qua GitHub API) rồi invoke skill khớp
+  - Giữ mọi thứ trong một prompt và thêm logic conditional `if`/`then` vào script invocation review
   correct:
   - C
-  explanation: Separate skills, each carrying the guidance specific to one review type, with the CI job itself reading the PR's real labels (via the GitHub API, which is ordinary CI scripting, not a Claude-Code-specific feature) and invoking the matching skill, uses only real, documented building blocks. There's no `labels` field in `.claude/rules/` frontmatter — path-scoped rules only match against file paths Claude actually reads locally, not external metadata like GitHub labels, so option B describes a capability that doesn't exist. Swapping `CLAUDE.md` files via environment variables (A) is a real but clunkier alternative to the same end, and keeping everything in one prompt with inline conditionals (D) is exactly the unmaintainable pattern the team is trying to get away from.
+  explanation: Các skill riêng, mỗi skill mang hướng dẫn cho một loại review, cùng CI job tự đọc label thực của PR (qua GitHub API — scripting CI thông thường, không phải tính năng riêng của Claude Code) rồi invoke skill khớp, dùng các building block thực và có tài liệu. Không có trường `labels` trong frontmatter `.claude/rules/` — rule theo đường dẫn chỉ khớp tệp cục bộ Claude đọc, không phải metadata bên ngoài như GitHub labels, nên B mô tả năng lực không tồn tại. Đổi `CLAUDE.md` bằng biến môi trường (A) là phương án thực nhưng cồng kềnh; giữ mọi thứ trong một prompt có điều kiện (D) chính là mẫu khó bảo trì nhóm muốn thoát.
   domain: D3, D4
 - id: utkarsh-e6-56
-  scenario: Structured Data Extraction
-  stem: Two extraction tools — one for software license agreements, one for software purchase orders — both have clear, detailed descriptions with examples and non-examples. Documents that are genuinely both at once (e.g., "we are purchasing 50 seats of Software X under the following license terms...") still get routed to the wrong single tool often enough to cause schema mismatches, and neither more prompt clarification nor more few-shot examples has closed the gap. What architectural change would most reliably handle documents that are genuinely, structurally ambiguous like this?
+  scenario: Trích xuất dữ liệu có cấu trúc
+  stem: 'Hai công cụ trích xuất — một cho software license agreement, một cho software purchase order — đều có mô tả rõ, chi tiết kèm examples và non-examples. Tài liệu thực sự thuộc cả hai (ví dụ: "we are purchasing 50 seats of Software X under the following license terms...") vẫn thường được route sai sang một công cụ đơn, gây schema mismatch, dù thêm prompt clarification hay few-shot cũng không khép khoảng cách. Thay đổi kiến trúc nào xử lý đáng tin cậy nhất tài liệu thực sự, cấu trúc mơ hồ như này?'
   options:
-  - Add an explicit document-type classification step first — licensing, purchase, or hybrid — and route based on that classification's result rather than asking either extraction tool to also do double duty as a classifier
-  - 'Switch from `tool_choice: "any"` to `"auto"` so the model can decline to extract at all if it''s unsure'
-  - Force `tool_choice` to always select one specific tool (say, the purchase-order tool) regardless of content
-  - Merge both tools into a single, multi-purpose extraction tool
+  - Thêm bước phân loại loại tài liệu rõ ràng trước — licensing, purchase hoặc hybrid — rồi route theo kết quả thay vì yêu cầu một trong hai công cụ extraction cũng kiêm classifier
+  - 'Chuyển từ `tool_choice: "any"` sang `"auto"` để mô hình có thể từ chối extraction nếu không chắc'
+  - Buộc `tool_choice` luôn chọn một công cụ cụ thể (chẳng hạn purchase-order tool) bất kể nội dung
+  - Hợp nhất hai công cụ thành một công cụ extraction đa mục đích
   correct:
   - A
-  explanation: When a document is genuinely, structurally both things at once, no amount of sharpening either extraction tool's own description will fully resolve the ambiguity, because the ambiguity is a property of the document, not the tool definitions; an explicit classification step (including a genuine "hybrid" outcome) that then routes accordingly is what actually handles that case, rather than asking one of the two extraction tools to also silently double as a classifier.
+  explanation: Khi tài liệu thực sự vừa hai loại, việc sắc nét mô tả công cụ extraction không thể hoàn toàn giải mơ hồ, vì mơ hồ thuộc tính của tài liệu chứ không phải định nghĩa công cụ; bước phân loại rõ ràng (bao gồm kết quả hybrid thật) rồi route theo kết quả mới xử lý trường hợp đó, thay vì yêu cầu một trong hai công cụ extraction âm thầm kiêm luôn classifier.
   domain: D2, D4

@@ -1,222 +1,222 @@
 source: gmusliaj-agents
 questions:
 - id: gmusliaj-agents-001
-  domain: Multi-Agent Orchestration
-  stem: A legal research pipeline runs 12 subagents sequentially, each searching a different jurisdiction's case database. The full pipeline takes 180 seconds. A peer suggests running all 12 in parallel. Jurisdiction research is fully independent — no subagent depends on another's results. What is the expected outcome and the correct implementation mechanism?
+  domain: Điều phối đa tác nhân
+  stem: Một quy trình nghiên cứu pháp lý chạy 12 tác nhân phụ tuần tự, mỗi tác nhân tìm kiếm cơ sở dữ liệu án lệ của một khu vực pháp lý khác nhau. Toàn bộ quy trình mất 180 giây. Một đồng nghiệp đề xuất chạy cả 12 tác nhân song song. Việc nghiên cứu theo khu vực pháp lý hoàn toàn độc lập — không tác nhân phụ nào phụ thuộc vào kết quả của tác nhân khác. Kết quả dự kiến và cơ chế triển khai đúng là gì?
   options:
-  - Parallel execution reduces latency to ~15 seconds; implement by invoking all 12 subagents via the `Task` tool in a single coordinator turn before awaiting any results
-  - Parallel execution is unsafe because subagents share the coordinator's context window and may overwrite each other's findings — sequential execution with context isolation is required for independent tasks
-  - Parallel execution of subagents is only supported within a single agent's tool calls, not across multiple subagents — the Agent SDK requires explicit sequential chaining via the `handoff` mechanism
-  - Parallel execution reduces latency to ~15 seconds but requires routing all 12 subagents through the Batch API to avoid per-minute rate limits; direct parallel `Task` invocations will be throttled
+  - Việc thực thi song song giảm độ trễ xuống khoảng ~15 giây; triển khai bằng cách gọi cả 12 tác nhân phụ qua công cụ `Task` trong một lượt điều phối duy nhất trước khi chờ bất kỳ kết quả nào
+  - Việc thực thi song song không an toàn vì các tác nhân phụ dùng chung cửa sổ ngữ cảnh của điều phối viên và có thể ghi đè các phát hiện của nhau — cần thực thi tuần tự với cô lập ngữ cảnh cho các tác vụ độc lập
+  - Việc thực thi song song các tác nhân phụ chỉ được hỗ trợ trong các lượt gọi công cụ của một tác nhân duy nhất, không phải giữa nhiều tác nhân phụ — Agent SDK yêu cầu ghép chuỗi tuần tự rõ ràng bằng cơ chế `handoff`
+  - Việc thực thi song song giảm độ trễ xuống khoảng ~15 giây nhưng yêu cầu định tuyến cả 12 tác nhân phụ qua Batch API để tránh giới hạn tốc độ theo phút; các lời gọi `Task` song song trực tiếp sẽ bị hạn chế tốc độ
   correct:
   - A
-  explanation: Independent data items are the canonical use case for parallel subagent execution. The coordinator invokes all 12 subagents in a single turn using the `Task` tool — each runs concurrently in an isolated context. 12 sequential calls at ~15s each = 180s; 12 parallel calls = ~15s (time of the slowest). Subagents do not share context — isolation is by design. The Batch API is for single-step async inference, not multi-step subagent orchestration.
+  explanation: Các mục dữ liệu độc lập là trường hợp sử dụng điển hình của việc thực thi tác nhân phụ song song. Điều phối viên gọi cả 12 tác nhân phụ trong một lượt bằng công cụ `Task` — mỗi tác nhân chạy đồng thời trong ngữ cảnh cô lập. 12 lượt gọi tuần tự với khoảng ~15 giây mỗi lượt = 180 giây; 12 lượt gọi song song = ~15 giây (thời gian của tác nhân chậm nhất). Các tác nhân phụ không dùng chung ngữ cảnh — cô lập là thiết kế cốt lõi. Batch API dành cho suy luận bất đồng bộ một bước, không phải điều phối tác nhân phụ đa bước.
 - id: gmusliaj-agents-002
-  domain: Memory & Context Architecture
-  stem: A multi-agent pipeline has 8 subagents that each produce research findings. The coordinator passes each subagent's full conversation log to the next subagent for context. By the 5th subagent, input token costs have grown 4× and some subagents are ignoring early findings. What architectural change addresses both problems?
+  domain: Kiến trúc bộ nhớ và ngữ cảnh
+  stem: Một quy trình đa tác nhân có 8 tác nhân phụ, mỗi tác nhân tạo ra các phát hiện nghiên cứu. Điều phối viên chuyển toàn bộ nhật ký hội thoại của từng tác nhân phụ cho tác nhân phụ tiếp theo làm ngữ cảnh. Đến tác nhân phụ thứ 5, chi phí token đầu vào đã tăng gấp 4 lần và một số tác nhân phụ đang bỏ qua các phát hiện ban đầu. Thay đổi kiến trúc nào giải quyết cả hai vấn đề?
   options:
-  - Have each subagent summarize its predecessor's output into a compressed format before passing it forward — this reduces token count linearly while preserving the sequential handoff architecture
-  - Enable prompt caching on the repeated conversation prefix so that each subsequent subagent benefits from cached input tokens, reducing cost by up to 90% without changing the daisy-chain topology
-  - 'Replace the daisy-chain with a shared vector store: each subagent indexes its findings; subsequent subagents retrieve relevant context via semantic search rather than receiving full logs'
-  - Reduce the pipeline to 4 subagents with broader research scopes so the cumulative context stays within the model's effective attention window and earlier findings aren't ignored
+  - Bắt buộc mỗi tác nhân phụ tóm tắt đầu ra của tiền nhiệm thành một định dạng nén trước khi chuyển tiếp — điều này giảm số token theo tuyến tính đồng thời bảo toàn kiến trúc chuyển giao tuần tự
+  - Bật prompt caching trên tiền tố hội thoại lặp lại để mỗi tác nhân phụ tiếp theo tận dụng các token đầu vào đã được lưu đệm, giảm chi phí tới 90% mà không thay đổi cấu trúc chuỗi xích
+  - 'Thay chuỗi xích bằng một kho vectơ dùng chung: mỗi tác nhân phụ lập chỉ mục các phát hiện vào kho dùng chung; các tác nhân phụ sau truy xuất ngữ cảnh liên quan bằng tìm kiếm ngữ nghĩa thay vì nhận toàn bộ nhật ký'
+  - Giảm quy trình còn 4 tác nhân phụ với phạm vi nghiên cứu rộng hơn để ngữ cảnh tích lũy nằm trong cửa sổ chú ý hiệu dụng của mô hình và các phát hiện ban đầu không bị bỏ qua
   correct:
   - C
-  explanation: 'Daisy-chaining full conversation logs has exponential token cost — each new subagent receives all prior logs in full. A shared vector store decouples state from invocation: subagents index structured findings to a shared store and retrieve only semantically relevant context for their specific task. This is O(1) context per subagent instead of O(n). Prompt caching reduces cost of repeated tokens but doesn''t solve the lost-in-the-middle effect on a 5-subagent conversation chain.'
+  explanation: 'Việc ghép chuỗi toàn bộ nhật ký hội thoại có chi phí token theo cấp số nhân — mỗi tác nhân mới nhận toàn bộ nhật ký trước đó. Kho vectơ dùng chung tách trạng thái khỏi lần gọi: các tác nhân phụ lập chỉ mục các phát hiện có cấu trúc vào kho dùng chung và chỉ truy xuất ngữ cảnh liên quan ngữ nghĩa cho nhiệm vụ cụ thể. Đây là ngữ cảnh O(1) cho mỗi tác nhân phụ thay vì O(n). Prompt caching giảm chi phí của các token lặp lại nhưng không giải quyết hiệu ứng lost-in-the-middle trong chuỗi hội thoại 5 tác nhân phụ.'
 - id: gmusliaj-agents-003
-  domain: Execution & Reliability
-  stem: 'A document processing agent must call `extract_metadata` before `enrich_content` on every run. In 12% of cases, the agent calls `enrich_content` first. Adding system prompt instructions has reduced but not eliminated this. A developer suggests using `tool_choice: {"type": "tool", "name": "extract_metadata"}` on the first API call. Why is this the correct fix?'
+  domain: Thực thi và độ tin cậy
+  stem: 'Một tác nhân xử lý tài liệu phải gọi `extract_metadata` trước `enrich_content` trong mọi lần chạy. Trong 12% trường hợp, tác nhân gọi `enrich_content` trước. Việc bổ sung hướng dẫn trong system prompt đã giảm nhưng chưa loại bỏ hoàn toàn vấn đề này. Một nhà phát triển đề xuất dùng `tool_choice: {"type": "tool", "name": "extract_metadata"}` trong lần gọi API đầu tiên. Tại sao đây là cách khắc phục đúng?'
   options:
-  - It forces the first API call to invoke `extract_metadata` at the API level, making the constraint deterministic rather than probabilistic — the model has no choice
-  - It adds a strong hint in the API request that makes the model prioritize extract_metadata first, but the model can still choose enrich_content if it judges that to be more appropriate for the input
-  - It temporarily removes enrich_content from the available tool list for the first call, forcing the model to select from the remaining tools — you then re-add enrich_content on the second call
-  - It sets a persistent default tool preference across all subsequent API calls in the session, so the model will continue to prefer extract_metadata throughout the entire conversation
+  - Cách này buộc lần gọi API đầu tiên gọi `extract_metadata` ở cấp API, khiến ràng buộc mang tính xác định thay vì xác suất — mô hình không còn lựa chọn nào khác
+  - Cách này thêm một gợi ý mạnh trong yêu cầu API để mô hình ưu tiên extract_metadata trước, nhưng mô hình vẫn có thể chọn enrich_content nếu đánh giá công cụ đó phù hợp hơn với đầu vào
+  - Cách này tạm thời loại bỏ enrich_content khỏi danh sách công cụ khả dụng ở lần gọi đầu tiên, buộc mô hình chỉ có thể chọn trong các công cụ còn lại — sau đó bạn thêm lại enrich_content ở lần gọi thứ hai
+  - Cách này thiết lập sở thích công cụ mặc định lâu dài qua mọi lần gọi API tiếp theo trong phiên, nên mô hình sẽ tiếp tục ưu tiên extract_metadata trong toàn bộ cuộc hội thoại
   correct:
   - A
-  explanation: '`tool_choice: {"type": "tool", "name": "X"}` forces the model to call exactly tool X on that API call — regardless of what it might otherwise infer. This is an API-level constraint, not a prompt instruction. Once `extract_metadata` has returned, subsequent calls use `tool_choice: auto` normally. This converts a probabilistic behavior (prompt says ''call X first'', followed 88% of the time) into a deterministic one (API forces X first, 100%).'
+  explanation: '`tool_choice: {"type": "tool", "name": "X"}` buộc mô hình gọi chính xác công cụ X trong lần gọi API đó — bất kể mô hình có thể suy ra điều gì khác. Đây là ràng buộc cấp API, không phải hướng dẫn trong prompt. Sau khi `extract_metadata` đã trả kết quả, các lần gọi tiếp theo thường dùng `tool_choice: auto`. Cách này chuyển hành vi xác suất (prompt yêu cầu ''gọi X trước'', tuân theo 88% lần) thành hành vi xác định (API buộc X trước, 100%).'
 - id: gmusliaj-agents-004
-  domain: Multi-Agent Orchestration
-  stem: A team is building a system to evaluate two different agent architectures for the same task — one using hub-and-spoke, one using a flat parallel topology. Both branches start from a common 'task analysis' step. What is the correct approach to avoid context contamination between the two branches?
+  domain: Điều phối đa tác nhân
+  stem: Một nhóm đang xây dựng hệ thống để đánh giá hai kiến trúc tác nhân khác nhau cho cùng một nhiệm vụ — một kiến trúc dùng mô hình trung tâm-vành đai, một kiến trúc dùng cấu trúc song song phẳng. Cả hai nhánh đều bắt đầu từ bước 'task analysis' dùng chung. Cách tiếp cận đúng để tránh nhiễm bẩn ngữ cảnh giữa hai nhánh là gì?
   options:
-  - Run both architectures in completely separate sessions with independent task analysis steps, ensuring no shared context exists between them — duplicating the initial step guarantees full isolation
-  - Run both architectures sequentially in the same session, clearing the conversation history between runs so the second branch starts from a fresh state without residual context from the first
-  - Use a single continuous session for both architectures but insert clear section headers and role-switching prompts to logically separate the two branches within the same context window
-  - Fork the session after the shared 'task analysis' step, creating two independent branches from the same foundational context
+  - Chạy cả hai kiến trúc trong các phiên hoàn toàn riêng biệt với các bước task analysis độc lập, đảm bảo không có ngữ cảnh dùng chung — nhân đôi bước khởi tạo đảm bảo cô lập toàn bộ
+  - Chạy cả hai kiến trúc tuần tự trong cùng một phiên, xóa lịch sử hội thoại giữa các lần chạy để nhánh thứ hai bắt đầu từ trạng thái mới mà không còn ngữ cảnh còn sót từ nhánh đầu
+  - Dùng một phiên liên tục duy nhất cho cả hai kiến trúc nhưng chèn tiêu đề phần rõ ràng và prompt chuyển vai trò để tách hai nhánh về mặt logic trong cùng cửa sổ ngữ cảnh
+  - Fork phiên sau bước 'task analysis' dùng chung, tạo hai nhánh độc lập từ cùng một ngữ cảnh nền tảng
   correct:
   - D
-  explanation: When exploring two different implementation approaches, context contamination is the risk — reasoning about approach A can bias the evaluation of approach B. The fork pattern creates two independent session branches from the shared context (the task analysis). Each branch runs its approach without seeing the other's intermediate reasoning. Results from both branches can then be compared without the anchoring effect of seeing one solution before evaluating the other.
+  explanation: Khi khám phá hai hướng triển khai khác nhau, nhiễm bẩn ngữ cảnh là rủi ro — lập luận về hướng A có thể làm thiên lệch đánh giá hướng B. Mẫu fork tạo hai nhánh phiên độc lập từ cùng ngữ cảnh dùng chung (task analysis). Mỗi nhánh chạy hướng tiếp cận của mình mà không thấy lập luận trung gian của nhánh kia. Sau đó có thể so sánh kết quả của cả hai mà không bị hiệu ứng neo do nhìn thấy một giải pháp trước khi đánh giá hướng còn lại.
 - id: gmusliaj-agents-005
-  domain: Execution & Reliability
-  stem: 'A synthesis agent aggregates outputs from three research subagents. Each subagent''s output section is tagged: `[COVERAGE: FULL]`, `[COVERAGE: PARTIAL — missing post-2022 data]`, and `[COVERAGE: MISSING]`. The synthesis agent''s instructions say ''synthesize all sections.'' The final report presents all three sections equally without flagging the gaps. What instruction is missing?'
+  domain: Thực thi và độ tin cậy
+  stem: 'Một tác nhân tổng hợp gộp đầu ra của ba tác nhân phụ nghiên cứu. Mỗi phần đầu ra của tác nhân phụ được gắn thẻ: `[COVERAGE: FULL]`, `[COVERAGE: PARTIAL — missing post-2022 data]` và `[COVERAGE: MISSING]`. Hướng dẫn của tác nhân tổng hợp yêu cầu ''tổng hợp tất cả các phần''. Báo cáo cuối trình bày cả ba phần như nhau mà không đánh dấu khoảng trống. Hướng dẫn nào còn thiếu?'
   options:
-  - The subagents should remove coverage annotations before sending output to the synthesis agent — the tags create confusion and cause the synthesis agent to treat all sections as equivalent
-  - 'The synthesis agent needs explicit instruction to propagate coverage annotations: preserve PARTIAL and MISSING flags in the output, and highlight gaps to the end consumer'
-  - The synthesis agent should be instructed to reject and re-run any subagent section tagged PARTIAL or MISSING, blocking synthesis until all sections achieve FULL coverage status
-  - Coverage annotations should be omitted from subagent outputs and instead added post-synthesis by a dedicated quality-check agent that evaluates completeness of the final report
+  - Các tác nhân phụ nên bỏ các chú thích về phạm vi trước khi gửi đầu ra cho tác nhân tổng hợp — các thẻ gây nhầm lẫn và khiến tác nhân tổng hợp coi mọi phần như tương đương
+  - 'Tác nhân tổng hợp cần hướng dẫn rõ ràng để truyền tiếp các chú thích phạm vi: giữ lại cờ PARTIAL và MISSING trong đầu ra, đồng thời làm nổi bật khoảng trống cho người dùng cuối'
+  - Tác nhân tổng hợp nên được hướng dẫn từ chối và chạy lại bất kỳ phần nào của tác nhân phụ được gắn thẻ PARTIAL hoặc MISSING, chặn quá trình tổng hợp cho đến khi mọi phần đạt trạng thái FULL coverage
+  - Các chú thích phạm vi nên được bỏ khỏi đầu ra của tác nhân phụ và thay vào đó được thêm sau tổng hợp bởi một tác nhân kiểm tra chất lượng chuyên trách, người đánh giá độ đầy đủ của báo cáo cuối
   correct:
   - B
-  explanation: 'Coverage annotations are only useful if they survive synthesis. The synthesis agent was told to ''synthesize all sections'' — which it did, correctly, but without any instruction about what to do with coverage metadata. The fix: explicit instruction to preserve coverage annotations in the final output and surface gaps clearly. FULL sections integrate normally; PARTIAL sections note what''s missing; MISSING sections are flagged as gaps requiring additional research. Without this, coverage metadata is silently discarded.'
+  explanation: Các chú thích phạm vi chỉ hữu ích nếu tồn tại qua bước tổng hợp. Tác nhân tổng hợp được yêu cầu 'tổng hợp tất cả các phần' — nó đã làm đúng yêu cầu đó, nhưng không có hướng dẫn gì về cách xử lý siêu dữ liệu phạm vi. Cách khắc phục là hướng dẫn rõ ràng để giữ các chú thích phạm vi trong đầu ra cuối và làm rõ các khoảng trống. Các phần FULL được tích hợp bình thường; phần PARTIAL ghi rõ nội dung còn thiếu; phần MISSING được đánh dấu là khoảng trống cần nghiên cứu bổ sung. Nếu không có điều này, siêu dữ liệu phạm vi sẽ bị loại bỏ âm thầm.
 - id: gmusliaj-agents-006
-  domain: Memory & Context Architecture
-  stem: A long-running codebase refactoring session (45 minutes, 60+ tool calls) has the agent maintaining an `investigation-notes.md` file with key findings. The engineer resumes the session the next morning. The codebase has changed overnight — 3 files were modified by another developer. The engineer resumes the session directly. What is the correct resumption approach?
+  domain: Kiến trúc bộ nhớ và ngữ cảnh
+  stem: Trong phiên tái cấu trúc codebase kéo dài (45 phút, hơn 60 lượt gọi công cụ), tác nhân duy trì một tệp `investigation-notes.md` ghi các phát hiện chính. Kỹ sư tiếp tục phiên vào sáng hôm sau. Codebase đã thay đổi qua đêm — 3 tệp được một lập trình viên khác sửa đổi. Kỹ sư tiếp tục phiên trực tiếp. Cách tiếp tục đúng là gì?
   options:
-  - Start a completely fresh session without loading the prior transcript — the 3 changed files invalidate all prior findings, and resuming from stale context will produce incorrect refactoring decisions
-  - Resume directly from the full prior transcript without additional context — the investigation-notes.md file contains all key findings, so the agent already has everything it needs to continue
-  - Resume from the prior transcript and let the agent naturally detect the 3 changed files when it reads them via its file tools — it will automatically reconcile differences with its prior findings
-  - Resume from the prior transcript but explicitly inform the agent of the 3 changed files and their changes before it continues
+  - Bắt đầu một phiên hoàn toàn mới mà không nạp lại toàn bộ bản ghi trước — 3 tệp đã thay đổi làm mất giá trị của mọi phát hiện trước đó, và tiếp tục với ngữ cảnh cũ sẽ dẫn đến quyết định tái cấu trúc sai
+  - Tiếp tục trực tiếp từ toàn bộ bản ghi trước mà không bổ sung ngữ cảnh — tệp investigation-notes.md chứa mọi phát hiện chính, vì vậy tác nhân đã có mọi thứ cần để tiếp tục
+  - Tiếp tục từ bản ghi trước và để tác nhân tự phát hiện 3 tệp đã thay đổi khi đọc chúng bằng công cụ tệp — tác nhân sẽ tự điều chỉnh sự khác biệt với các phát hiện trước đó
+  - Tiếp tục từ bản ghi trước nhưng chủ động thông báo cho tác nhân về 3 tệp đã thay đổi và nội dung thay đổi trước khi tác nhân tiếp tục
   correct:
   - D
-  explanation: 'The prior session''s findings about the codebase were based on state that has since changed. A blind resume treats stale observations as current facts. A complete restart wastes the 45 minutes of valid analysis in the scratchpad. The correct approach: resume from the prior transcript (preserving the valid analysis) but immediately inject the delta — which 3 files changed and what changed in them. The agent then updates its understanding of the affected areas without re-reading everything else.'
+  explanation: Các phát hiện trong phiên trước về codebase dựa trên trạng thái đã thay đổi. Việc tiếp tục mù quáng coi các quan sát cũ là dữ kiện hiện tại. Khởi động lại hoàn toàn làm lãng phí 45 phút phân tích hợp lệ trong bộ nháp. Cách đúng là tiếp tục từ bản ghi trước (giữ lại phân tích còn hợp lệ) nhưng ngay lập tức truyền vào phần chênh lệch — đã có 3 tệp nào thay đổi và nội dung nào thay đổi. Tác nhân sau đó cập nhật hiểu biết về các khu vực bị ảnh hưởng mà không cần đọc lại mọi thứ.
 - id: gmusliaj-agents-007
-  domain: Multi-Agent Orchestration
-  stem: 'A coordinator distributes research across 5 subagents by domain: Finance, Tech, Legal, Healthcare, Energy. After synthesis, the report has 3 Finance sections, 2 Tech sections, and nothing on Legal, Healthcare, or Energy. All subagents ran without errors. What design flaw caused this?'
+  domain: Điều phối đa tác nhân
+  stem: 'Một điều phối viên phân bổ nghiên cứu cho 5 tác nhân phụ theo lĩnh vực: Tài chính, Công nghệ, Pháp lý, Y tế và Năng lượng. Sau khi tổng hợp, báo cáo có 3 phần Tài chính, 2 phần Công nghệ và không có nội dung nào về Pháp lý, Y tế hoặc Năng lượng. Tất cả tác nhân phụ đều chạy không lỗi. Khuyết tật thiết kế nào gây ra điều này?'
   options:
-  - The Legal, Healthcare, and Energy subagents encountered silent timeouts during execution, but the coordinator lacked error-handling logic to detect failures and reassign their tasks to other agents
-  - The coordinator assigned all subagents the same query without domain-specific scope — multiple agents searched overlapping Finance and Tech topics, producing duplicate coverage while other domains were never assigned
-  - The synthesis agent applied deduplication logic during report assembly and incorrectly classified Legal, Healthcare, and Energy findings as redundant with Finance and Tech content, removing them
-  - The coordinator should have used strict sequential execution instead of parallel dispatch — sequential ordering prevents scope overlap by letting each subagent see what prior agents already covered
+  - Các tác nhân phụ Pháp lý, Y tế và Năng lượng gặp hết thời gian im lặng trong quá trình thực thi, nhưng điều phối viên thiếu logic xử lý lỗi để phát hiện lỗi và giao lại nhiệm vụ cho tác nhân khác
+  - Điều phối viên giao cùng một truy vấn cho tất cả 5 tác nhân mà không nêu phạm vi theo từng lĩnh vực — nhiều tác nhân tìm kiếm các chủ đề Tài chính và Công nghệ trùng lặp, tạo ra nội dung trùng lặp trong khi các lĩnh vực khác không được giao
+  - Tác nhân tổng hợp áp dụng logic loại trùng trong quá trình dựng báo cáo và nhầm các phát hiện về Pháp lý, Y tế và Năng lượng là dư thừa so với nội dung Tài chính và Công nghệ, rồi loại bỏ chúng
+  - Điều phối viên lẽ ra nên dùng thực thi tuần tự nghiêm ngặt thay vì phân phối song song — thứ tự tuần tự ngăn trùng lặp phạm vi bằng cách để mỗi tác nhân phụ thấy tác nhân trước đã bao quát những gì
   correct:
   - B
-  explanation: 'Parallel subagents need explicitly partitioned research spaces. If the coordinator passes the same query to all 5 agents without assigning distinct domains, each agent searches based on its own interpretation — which tends toward the most prominent topics (Finance and Tech in this case). The coordinator must explicitly assign each subagent its domain before delegating: Agent 1: Finance only; Agent 2: Tech only; etc. Without explicit partitioning, parallel agents converge on the same popular subtopics and miss niche but required domains.'
+  explanation: 'Các tác nhân phụ song song cần các không gian nghiên cứu được phân hoạch rõ ràng. Nếu điều phối viên truyền cùng một truy vấn cho cả 5 tác nhân mà không chỉ định lĩnh vực riêng, mỗi tác nhân tìm kiếm theo cách diễn giải riêng — thường hướng tới các chủ đề nổi bật nhất (Tài chính và Công nghệ trong trường hợp này). Điều phối viên phải chỉ định rõ từng lĩnh vực cho từng tác nhân trước khi phân công: Tác nhân 1 chỉ Tài chính; Tác nhân 2 chỉ Công nghệ; v.v. Nếu không phân hoạch rõ ràng, các tác nhân song song hội tụ vào cùng các chủ đề phụ phổ biến và bỏ sót các lĩnh vực ngách nhưng bắt buộc.'
 - id: gmusliaj-agents-008
-  domain: Memory & Context Architecture
-  stem: A multi-agent synthesis pipeline has subagent outputs in three different formats — structured JSON tables, markdown prose, and numbered lists. The synthesis agent receives all three and produces inconsistent reports where source attributions are frequently absent. The team considers having subagents produce both their native format and a plain-text summary. What is the better solution?
+  domain: Kiến trúc bộ nhớ và ngữ cảnh
+  stem: Một quy trình tổng hợp đa tác nhân có đầu ra của tác nhân phụ ở ba định dạng khác nhau — bảng JSON có cấu trúc, văn bản markdown và danh sách đánh số. Tác nhân tổng hợp nhận cả ba và tạo ra các báo cáo không nhất quán, trong đó thông tin ghi nguồn thường bị thiếu. Nhóm cân nhắc yêu cầu tác nhân phụ tạo cả định dạng gốc và một tóm tắt văn bản thuần. Giải pháp nào tốt hơn?
   options:
-  - 'Insert a format normalization layer that converts all subagent outputs to a standard intermediate format before they reach the synthesis agent: `{claim, evidence, source, confidence}`'
-  - Have each subagent produce both its native format and a plain-text summary alongside it, then let the synthesis agent choose whichever version is easier to parse for each input on a case-by-case basis
-  - Standardize all subagents to output structured JSON tables exclusively, eliminating format heterogeneity at the source so the synthesis agent only ever processes a single consistent input format
-  - Have the synthesis agent process each format type in a separate pass — one pass for JSON tables, one for markdown prose, one for numbered lists — then merge the three partial reports into one final output
+  - 'Chèn một lớp chuẩn hóa định dạng để chuyển toàn bộ đầu ra của tác nhân phụ sang một định dạng trung gian chuẩn trước khi chúng đến tác nhân tổng hợp: `{claim, evidence, source, confidence}`'
+  - Yêu cầu mỗi tác nhân phụ tạo cả định dạng gốc và một tóm tắt văn bản thuần kèm theo, sau đó để tác nhân tổng hợp chọn phiên bản nào dễ phân tích nhất cho từng đầu vào theo từng trường hợp cụ thể
+  - Chuẩn hóa tất cả tác nhân phụ để chỉ xuất bảng JSON có cấu trúc, loại bỏ không đồng nhất về định dạng ngay từ nguồn để tác nhân tổng hợp chỉ xử lý một định dạng đầu vào nhất quán
+  - Yêu cầu tác nhân tổng hợp xử lý từng loại định dạng trong một lượt riêng — một lượt cho bảng JSON, một lượt cho văn bản markdown, một lượt cho danh sách đánh số — rồi gộp ba báo cáo một phần thành một đầu ra cuối
   correct:
   - A
-  explanation: 'A normalization layer converts heterogeneous formats to a standard schema before synthesis. This solves both problems: (1) the synthesis agent has a consistent interface regardless of which subagent produced the content; (2) attributions are preserved structurally as a required `source` field — they can''t accidentally be dropped. Dual-format output gives the synthesis agent optional context but doesn''t solve attribution loss. Restricting to JSON-only subagents limits the types of analysis that can be performed.'
+  explanation: 'Một lớp chuẩn hóa chuyển các định dạng không đồng nhất sang một schema chuẩn trước khi tổng hợp. Cách này giải quyết cả hai vấn đề: (1) tác nhân tổng hợp có giao diện nhất quán dù đầu ra từ tác nhân phụ nào; (2) thuộc tính nguồn được giữ nguyên theo cấu trúc nhờ trường `source` bắt buộc — không thể vô tình bị bỏ. Đầu ra hai định dạng chỉ cung cấp ngữ cảnh tùy chọn cho tác nhân tổng hợp nhưng không giải quyết việc mất thuộc tính nguồn. Hạn chế chỉ dùng tác nhân phụ JSON làm giới hạn các loại phân tích có thể thực hiện.'
 - id: gmusliaj-agents-009
-  domain: Execution & Reliability
-  stem: A multi-agent pipeline processes 500 legal documents daily. The synthesis step consumes an 80,000-token context (all prior subagent outputs) on every run. This step costs significantly more than all other steps combined. What is the most cost-effective optimization that preserves output quality?
+  domain: Thực thi và độ tin cậy
+  stem: Một quy trình đa tác nhân xử lý 500 tài liệu pháp lý mỗi ngày. Bước tổng hợp tiêu thụ một ngữ cảnh 80.000 token (toàn bộ đầu ra của tác nhân phụ trước đó) trong mỗi lần chạy. Bước này tốn chi phí đáng kể hơn tổng tất cả các bước còn lại. Tối ưu hóa hiệu quả chi phí nhất mà vẫn bảo toàn chất lượng đầu ra là gì?
   options:
-  - Enable prompt caching on the 80,000-token synthesis context — the context is static across most documents, so cache hits reduce input token costs by up to 90%
-  - Switch the synthesis step to the Batch API, which provides a 50% discount on input tokens — the 24-hour turnaround is acceptable for daily document processing and preserves the full 80,000-token context
-  - Reduce the synthesis context to 10,000 tokens by having each subagent compress its output into a brief summary before the synthesis step, trading some detail for a proportional cost reduction
-  - Batch documents into groups of 5 and run the synthesis step once per group rather than per-document, amortizing the 80,000-token context cost across multiple documents simultaneously
+  - Bật prompt caching trên ngữ cảnh tổng hợp 80.000 token — ngữ cảnh này hầu như không đổi qua hầu hết tài liệu, nên cache hit có thể giảm chi phí token đầu vào tới 90%
+  - Chuyển bước tổng hợp sang Batch API, cung cấp mức giảm 50% trên token đầu vào — thời gian xử lý 24 giờ là chấp nhận được đối với xử lý tài liệu hàng ngày và vẫn giữ nguyên ngữ cảnh đầy đủ 80.000 token
+  - Giảm ngữ cảnh tổng hợp xuống 10.000 token bằng cách yêu cầu mỗi tác nhân phụ nén đầu ra thành một bản tóm tắt ngắn trước bước tổng hợp, đánh đổi một phần chi tiết lấy mức giảm chi phí tương ứng
+  - Gom tài liệu thành từng nhóm 5 và chạy bước tổng hợp một lần cho mỗi nhóm thay vì cho từng tài liệu, phân bổ chi phí ngữ cảnh 80.000 token trên nhiều tài liệu cùng lúc
   correct:
   - A
-  explanation: When a large context is repeated across many requests (instructions, schema definitions, reference material), prompt caching stores the KV cache after the first request and reuses it for subsequent ones — reducing cached token costs by up to 90%. An 80,000-token synthesis context that's structurally identical across 500 documents is the canonical prompt caching use case. The Batch API applies only to single-step inference, not multi-step synthesis. Summarizing context risks losing precision. Per-5-document synthesis misses per-document nuances.
+  explanation: Khi một ngữ cảnh lớn được lặp lại qua nhiều yêu cầu (hướng dẫn, định nghĩa schema, tài liệu tham chiếu), prompt caching lưu KV cache sau yêu cầu đầu tiên và tái sử dụng cho các yêu cầu sau — giảm chi phí token được lưu đệm tới 90%. Ngữ cảnh tổng hợp 80.000 token có cấu trúc giống nhau qua 500 tài liệu là trường hợp điển hình của prompt caching. Batch API chỉ áp dụng cho suy luận một bước, không phải tổng hợp đa bước. Tóm tắt ngữ cảnh có nguy cơ làm mất độ chính xác. Tổng hợp theo nhóm 5 tài liệu bỏ qua các sắc thái riêng của từng tài liệu.
 - id: gmusliaj-agents-010
-  domain: Multi-Agent Orchestration
-  stem: 'A coordinator agent receives a complex research task. Instead of specifying ''search for X then analyze Y then synthesize Z,'' the coordinator''s instructions say: ''Produce a comprehensive analysis of climate policy impacts on emerging markets, covering economic, political, and environmental dimensions. Prioritize sources from the last 3 years. Output: executive summary + detailed findings with citations.'' Three subagents return excellent results covering all dimensions. Which principle explains why this approach works?'
+  domain: Điều phối đa tác nhân
+  stem: 'Một tác nhân điều phối nhận một nhiệm vụ nghiên cứu phức tạp. Thay vì chỉ định từng bước ''tìm kiếm X, phân tích Y rồi tổng hợp Z'', hướng dẫn của điều phối viên yêu cầu: ''Hãy đưa ra một phân tích toàn diện về tác động của chính sách khí hậu đối với các thị trường mới nổi, bao gồm các khía cạnh kinh tế, chính trị và môi trường. Hãy ưu tiên các nguồn trong 3 năm gần nhất. Đầu ra: tóm tắt điều hành + phát hiện chi tiết kèm trích dẫn.'' Ba tác nhân phụ trả về kết quả xuất sắc, bao quát mọi khía cạnh. Nguyên tắc nào giải thích vì sao cách tiếp cận này hiệu quả?'
   options:
-  - 'Implicit tool specification: by mentioning ''sources'' and ''citations'' in the output requirements, the coordinator effectively mapped each subagent to specific search and retrieval tools without explicit tool_choice directives'
-  - 'Domain pre-training coverage: Claude''s training data includes extensive climate policy research, so the subagents already have strong priors on this topic and can produce comprehensive output without detailed decomposition'
-  - 'Broad query coverage: the coordinator''s mention of ''economic, political, and environmental dimensions'' functioned as an implicit task decomposition that mapped one dimension per subagent by keyword matching'
-  - 'Goal-oriented delegation: specifying the target outcome and quality criteria allows subagents to self-direct their strategy adaptively, covering gaps the coordinator didn''t anticipate'
+  - 'Chỉ định công cụ ngầm: bằng cách đề cập ''nguồn'' và ''trích dẫn'' trong yêu cầu đầu ra, điều phối viên đã ánh xạ ngầm từng tác nhân phụ tới các công cụ tìm kiếm và truy xuất cụ thể mà không cần chỉ thị tool_choice rõ ràng'
+  - 'Độ bao phủ tiền huấn luyện theo lĩnh vực: dữ liệu huấn luyện của Claude bao gồm nhiều nghiên cứu chính sách khí hậu, nên các tác nhân phụ đã có tiền nghiệm mạnh về chủ đề này và có thể tạo đầu ra toàn diện mà không cần phân rã chi tiết'
+  - 'Bao phủ truy vấn rộng: việc điều phối viên đề cập các khía cạnh ''kinh tế, chính trị và môi trường'' đã hoạt động như một bước phân rã nhiệm vụ ngầm, ánh xạ mỗi khía cạnh tới một tác nhân phụ bằng đối sánh từ khóa'
+  - 'Ủy quyền định hướng mục tiêu: việc nêu kết quả mục tiêu và tiêu chí chất lượng cho phép các tác nhân phụ tự điều khiển chiến lược linh hoạt, bao quát các khoảng trống mà điều phối viên không dự đoán trước'
   correct:
   - D
-  explanation: The coordinator specified the goal (comprehensive analysis), the scope (economic, political, environmental), quality criteria (last 3 years, citation-backed), and output format (executive summary + detailed findings). This is goal-oriented delegation — the subagents determined their own search strategies, source selection, and depth allocation to meet these criteria. Procedural instructions would have specified steps that might miss unforeseen angles. Goal-oriented instructions transfer responsibility for strategy to the subagent, which can adapt to what it actually finds.
+  explanation: Điều phối viên nêu mục tiêu (phân tích toàn diện), phạm vi (kinh tế, chính trị, môi trường), tiêu chí chất lượng (trong 3 năm gần nhất, có trích dẫn) và định dạng đầu ra (tóm tắt điều hành + phát hiện chi tiết). Đây là ủy quyền định hướng mục tiêu — các tác nhân phụ tự xác định chiến lược tìm kiếm, lựa chọn nguồn và mức độ sâu để đáp ứng các tiêu chí này. Hướng dẫn quy trình có thể chỉ định các bước làm bỏ lỡ góc độ không lường trước. Hướng dẫn định hướng mục tiêu chuyển trách nhiệm về chiến lược cho tác nhân phụ, cho phép tác nhân thích ứng với những gì thực tế tìm được.
 - id: gmusliaj-agents-011
-  domain: Multi-Agent Orchestration
-  stem: In MCP's client-host-server architecture, which component is responsible for enforcing security policies, managing user authorization decisions, and controlling cross-server interactions?
+  domain: Điều phối đa tác nhân
+  stem: Trong kiến trúc client-host-server của MCP, thành phần nào chịu trách nhiệm thi hành chính sách bảo mật, quản lý quyết định cấp phép của người dùng và kiểm soát tương tác giữa các máy chủ?
   options:
-  - Each MCP Server, which self-enforces its own security constraints independently
-  - The Host process, which acts as the container and coordinator for all client instances
-  - A dedicated MCP security gateway that sits between all clients and servers
-  - The MCP Client, which validates authorization tokens before forwarding requests to servers
+  - Từng MCP Server, công cụ tự thi hành các ràng buộc bảo mật của riêng mình
+  - Tiến trình Host, đóng vai trò là vùng chứa và điều phối viên cho tất cả các instance client
+  - Một MCP security gateway chuyên trách nằm giữa mọi client và server
+  - MCP Client, công cụ xác thực authorization token trước khi chuyển tiếp yêu cầu tới server
   correct:
   - B
-  explanation: The MCP spec explicitly states the Host process controls client connection permissions, enforces security policies, handles user authorization decisions, and coordinates AI/LLM integration. Servers operate independently but must respect constraints — they don't self-enforce cross-server security. Clients maintain isolated 1:1 sessions but don't own authorization policy. There is no separate security gateway in the MCP architecture.
+  explanation: Đặc tả MCP nêu rõ tiến trình Host kiểm soát quyền kết nối của client, thi hành chính sách bảo mật, xử lý quyết định cấp phép của người dùng và điều phối tích hợp AI/LLM. Các server hoạt động độc lập nhưng phải tuân theo ràng buộc — chúng không tự thi hành bảo mật giữa các server. Các client duy trì phiên 1:1 cô lập nhưng không sở hữu chính sách cấp phép. Kiến trúc MCP không có security gateway riêng.
 - id: gmusliaj-agents-012
-  domain: Execution & Reliability
-  stem: An agent connected to 30 MCP servers with a total of 500 tools experiences high latency and cost. According to Anthropic's recommended pattern, what is the most effective mitigation?
+  domain: Thực thi và độ tin cậy
+  stem: Một tác nhân kết nối với 30 máy chủ MCP với tổng cộng 500 công cụ đang gặp độ trễ và chi phí cao. Theo mẫu được Anthropic khuyến nghị, biện pháp giảm thiểu hiệu quả nhất là gì?
   options:
-  - Split the 500 tools evenly across multiple parallel agents so each agent receives the full tool set, then aggregate their responses in a final orchestration step
-  - Cache all 500 tool definitions in a prompt cache block at the system prompt level and reuse them across every turn to amortize the initial injection cost
-  - Use code execution so the agent writes code against MCP server APIs, loading tools on-demand rather than injecting all definitions into context
-  - Increase the model's max token output and context window size to accommodate all 500 tool definitions without truncation, accepting higher per-call cost for completeness
+  - Chia đều 500 công cụ cho nhiều tác nhân song song để mỗi tác nhân nhận toàn bộ công cụ, rồi gộp phản hồi của chúng trong bước điều phối cuối
+  - Lưu đệm tất cả 500 định nghĩa công cụ trong một khối prompt cache ở cấp system prompt và tái sử dụng qua mọi lượt để phân bổ chi phí nạp ban đầu
+  - Sử dụng thực thi mã để tác nhân viết mã gọi các API của máy chủ MCP, tải công cụ theo nhu cầu thay vì nạp mọi định nghĩa vào ngữ cảnh
+  - Tăng max token output và kích thước cửa sổ ngữ cảnh của mô hình để chứa tất cả 500 định nghĩa công cụ mà không bị cắt bớt, chấp nhận chi phí cao hơn cho mỗi lượt gọi để bảo đảm đầy đủ
   correct:
   - C
-  explanation: 'Anthropic''s engineering blog describes code-execution-with-MCP as the solution for tool scaling: agents write code that calls MCP server APIs instead of using direct tool calls, achieving up to 98.7% token reduction. Increasing context window doesn''t reduce cost or latency from processing definitions. Splitting tools across parallel agents with full sets doesn''t reduce per-agent overhead. Prompt caching helps with repeated prefixes but doesn''t address the fundamental overhead of 500 tool definitions consuming context every turn.'
+  explanation: 'Engineering blog của Anthropic mô tả code-execution-with-MCP là giải pháp cho việc mở rộng công cụ: tác nhân viết mã gọi API của máy chủ MCP thay vì dùng lượt gọi công cụ trực tiếp, đạt mức giảm token tới 98,7%. Tăng cửa sổ ngữ cảnh không giảm chi phí hoặc độ trễ do xử lý định nghĩa công cụ. Chia công cụ cho tác nhân song song với toàn bộ công cụ không giảm overhead cho từng tác nhân. Prompt caching hữu ích với tiền tố lặp lại nhưng không giải quyết overhead cơ bản của 500 định nghĩa công cụ tiêu thụ ngữ cảnh ở mọi lượt.'
 - id: gmusliaj-agents-013
-  domain: Multi-Agent Orchestration
-  stem: In MCP, each Client maintains a 1:1 relationship with a Server. What is the primary architectural reason for this isolation?
+  domain: Điều phối đa tác nhân
+  stem: Trong MCP, mỗi Client duy trì quan hệ 1:1 với một Server. Lý do kiến trúc chính của việc cô lập này là gì?
   options:
-  - To enable servers to access the full conversation history for better contextual responses
-  - To simplify load balancing by ensuring each server handles exactly one concurrent request
-  - To prevent servers from seeing into each other and ensure each receives only the contextual information it needs
-  - To allow multiple servers to share state through a common client-side session store
+  - Cho phép server truy cập toàn bộ lịch sử hội thoại để phản hồi có ngữ cảnh tốt hơn
+  - Đơn giản hóa cân bằng tải bằng cách đảm bảo mỗi server chỉ xử lý đúng một yêu cầu đồng thời
+  - Ngăn server nhìn vào nhau và đảm bảo mỗi server chỉ nhận thông tin ngữ cảnh cần thiết
+  - Cho phép nhiều server chia sẻ trạng thái qua một kho phiên chung ở phía client
   correct:
   - C
-  explanation: The MCP spec explicitly states that servers should not be able to read the whole conversation or see into other servers. The 1:1 client-server relationship ensures each server receives only necessary contextual information. Sharing state across servers contradicts the isolation principle. Full conversation access is explicitly prohibited — the host retains it. The 1:1 relationship is about security isolation, not load balancing.
+  explanation: Đặc tả MCP nêu rõ rằng server không được đọc toàn bộ cuộc hội thoại hoặc nhìn vào server khác. Quan hệ client-server 1:1 đảm bảo mỗi server chỉ nhận thông tin ngữ cảnh cần thiết. Việc chia sẻ trạng thái giữa các server trái ngược với nguyên tắc cô lập. Truy cập toàn bộ cuộc hội thoại bị cấm rõ ràng — host giữ nó. Quan hệ 1:1 nhằm cô lập bảo mật, không phải cân bằng tải.
 - id: gmusliaj-agents-014
-  domain: Memory & Context Architecture
-  stem: An agent using direct MCP tool calls processes a 50-row database result, filters it to 3 relevant rows, then passes those to a second tool. What is the primary context window inefficiency in this pattern?
+  domain: Kiến trúc bộ nhớ và ngữ cảnh
+  stem: Một tác nhân dùng các lượt gọi công cụ MCP trực tiếp xử lý kết quả cơ sở dữ liệu gồm 50 hàng, lọc còn 3 hàng liên quan rồi chuyển chúng sang công cụ thứ hai. Điểm kém hiệu quả chính trong cửa sổ ngữ cảnh của mẫu này là gì?
   options:
-  - The full 50-row intermediate result is injected into the context window even though only 3 rows are needed downstream
-  - The tool definitions for both tools are loaded twice, once per invocation
-  - The second tool call cannot reference the first tool's output without a session persistence layer
-  - The agent must re-authenticate with the MCP server for each tool call, adding auth tokens to context
+  - Toàn bộ kết quả trung gian 50 hàng được đưa vào cửa sổ ngữ cảnh dù phía sau chỉ cần 3 hàng
+  - Định nghĩa công cụ của cả hai công cụ được nạp hai lần, mỗi công cụ một lần gọi
+  - Công cụ thứ hai không thể tham chiếu đầu ra của công cụ đầu tiên nếu thiếu lớp lưu trữ phiên
+  - Tác nhân phải xác thực lại với MCP server cho mỗi lượt gọi công cụ, làm tăng token xác thực trong ngữ cảnh
   correct:
   - A
-  explanation: Anthropic's engineering blog specifically identifies intermediate tool results consuming additional tokens as a key scaling problem. When agents use direct tool calls, all results pass through the context window — even when most data is discarded. Tool definitions are loaded once (not per-call). MCP uses stateful sessions so re-authentication per call is not a concern. Tool chaining works natively in the agent loop without a separate persistence layer.
+  explanation: Engineering blog của Anthropic chỉ ra rằng kết quả công cụ trung gian tiêu thụ thêm token là một vấn đề mở rộng quy mô trọng yếu. Khi tác nhân dùng lượt gọi công cụ trực tiếp, mọi kết quả đi qua cửa sổ ngữ cảnh — ngay cả khi phần lớn dữ liệu bị loại bỏ. Định nghĩa công cụ chỉ được nạp một lần, không phải mỗi lượt gọi. MCP dùng phiên có trạng thái nên xác thực lại mỗi lượt không phải mối lo. Việc nối công cụ hoạt động nguyên bản trong vòng lặp tác nhân, không cần lớp lưu trữ riêng.
 - id: gmusliaj-agents-015
-  domain: Execution & Reliability
-  stem: When implementing the code-execution-with-MCP pattern, how should tools be organized for progressive discovery by the agent?
+  domain: Thực thi và độ tin cậy
+  stem: Khi triển khai mẫu code-execution-with-MCP, công cụ nên được tổ chức thế nào để tác nhân khám phá dần theo từng mức?
   options:
-  - As a vector database of tool embeddings that the agent queries with natural language, returning the top-k most relevant tool schemas for injection into context
-  - As a single monolithic JSON file containing all tool schemas loaded entirely at agent startup, relying on the model's attention mechanism to select relevant tools per query
-  - 'As filesystem-based code files with a `search_tools` function supporting multiple detail levels: name-only, name+description, and full schema'
-  - As environment variables injected into the execution sandbox at initialization time, with each variable name mapping to a tool and its value containing the full JSON schema
+  - Như một cơ sở dữ liệu vectơ chứa embedding của công cụ mà tác nhân truy vấn bằng ngôn ngữ tự nhiên, trả về top-k schema công cụ phù hợp nhất để đưa vào ngữ cảnh
+  - Như một tệp JSON đơn khối chứa toàn bộ schema công cụ, được nạp hoàn toàn khi tác nhân khởi động và dựa vào cơ chế chú ý của mô hình để chọn công cụ phù hợp với từng truy vấn
+  - 'Như các tệp mã trên hệ thống tệp kèm hàm `search_tools` hỗ trợ nhiều mức chi tiết: chỉ tên, tên+kèm mô tả và đầy đủ schema'
+  - Như các biến môi trường được nạp vào sandbox thực thi khi khởi tạo, trong đó tên biến ánh xạ tới công cụ và giá trị chứa đầy đủ JSON schema
   correct:
   - C
-  explanation: The code-execution-with-MCP pattern organizes tools as filesystem-based code files and supports search_tools with multiple detail levels (name-only, name+description, full schema), enabling agents to load only what they need. A monolithic JSON file defeats the purpose of progressive discovery. Environment variables cannot represent complex tool schemas. While vector search is a valid retrieval technique, the documented pattern specifically uses filesystem organization with tiered detail levels.
+  explanation: Mẫu code-execution-with-MCP tổ chức công cụ dưới dạng tệp mã trên hệ thống tệp và hỗ trợ search_tools với nhiều mức chi tiết (chỉ tên, tên+mô tả, đầy đủ schema), cho phép tác nhân chỉ nạp những gì cần. Tệp JSON đơn khối làm mất mục đích khám phá dần. Biến môi trường không thể biểu diễn schema công cụ phức tạp. Dù tìm kiếm vectơ là kỹ thuật truy xuất hợp lệ, mẫu đã được tài liệu hóa cụ thể dùng tổ chức trên hệ thống tệp với mức chi tiết phân tầng.
 - id: gmusliaj-agents-016
-  domain: Execution & Reliability
-  stem: 'A Claude agent''s API response returns `stop_reason: "tool_use"`. What should the agent loop do next?'
+  domain: Thực thi và độ tin cậy
+  stem: 'Phản hồi API của một tác nhân Claude trả về `stop_reason: "tool_use"`. Vòng lặp tác nhân nên làm gì tiếp theo?'
   options:
-  - Re-send the original user prompt with the tool name appended as a system instruction, forcing the model to bypass the tool call and generate a text-only response instead
-  - Terminate the agent loop immediately and return the last assistant message to the user, since a stop_reason of tool_use indicates the model has completed its reasoning task
-  - Execute the requested tool, then send a new message with the tool result in a `tool_result` content block so the model can continue
-  - Parse the tool call parameters from the response and return them directly to the end user as the final structured output, treating the tool_use block as the completed answer
+  - Gửi lại prompt gốc của người dùng kèm tên công cụ dưới dạng hướng dẫn system, ép mô hình bỏ qua lượt gọi công cụ và tạo phản hồi chỉ gồm văn bản
+  - Kết thúc vòng lặp tác nhân ngay lập tức và trả lại thông báo assistant cuối cùng cho người dùng, vì stop_reason tool_use cho biết mô hình đã hoàn tất nhiệm vụ suy luận
+  - Thực thi công cụ được yêu cầu, rồi gửi một thông báo mới chứa kết quả công cụ trong khối nội dung `tool_result` để mô hình có thể tiếp tục
+  - Phân tích tham số của lượt gọi công cụ từ phản hồi rồi trả trực tiếp tham số đó cho người dùng cuối làm đầu ra có cấu trúc cuối, coi khối tool_use là câu trả lời đã hoàn chỉnh
   correct:
   - C
-  explanation: When stop_reason is 'tool_use', the model is requesting that the client execute a tool and return the result. The agent loop must execute the tool, then continue the conversation with the result. Returning tool params to the user would break the loop. Re-sending with the tool name appended is nonsensical. Terminating the loop would abandon an incomplete task — tool_use explicitly means the model needs more information to continue.
+  explanation: Khi stop_reason là 'tool_use', mô hình đang yêu cầu client thực thi một công cụ và trả kết quả. Vòng lặp tác nhân phải thực thi công cụ rồi tiếp tục cuộc hội thoại với kết quả đó. Trả tham số công cụ cho người dùng sẽ phá vòng lặp. Gửi lại kèm tên công cụ là vô nghĩa. Kết thúc vòng lặp sẽ bỏ dở nhiệm vụ — tool_use rõ ràng nghĩa là mô hình cần thêm thông tin để tiếp tục.
 - id: gmusliaj-agents-017
-  domain: Multi-Agent Orchestration
-  stem: In MCP, capability negotiation occurs during session initialization. Which statement correctly describes this process?
+  domain: Điều phối đa tác nhân
+  stem: Trong MCP, thương lượng năng lực diễn ra trong quá trình khởi tạo phiên. Phát biểu nào mô tả chính xác quy trình này?
   options:
-  - Capabilities are dynamically renegotiated on every individual request based on the tool being invoked, allowing the server to expand or restrict features mid-session as needed
-  - Both the server and client declare their supported features at initialization, and both must respect the declared capabilities throughout the session
-  - The host process broadcasts a universal capability set to all connected servers during startup, overriding any individual server declarations to enforce a consistent feature baseline
-  - Only the server declares its capabilities during initialization; the client has no capability declaration step and automatically adapts its behavior to whatever the server supports
+  - Năng lực được thương lượng lại động ở từng yêu cầu cá lẻ dựa trên công cụ được gọi, cho phép server mở rộng hoặc giới hạn tính năng giữa phiên khi cần
+  - Cả server và client đều khai báo tính năng được hỗ trợ khi khởi tạo, và cả hai phải tuân thủ năng lực đã khai báo trong suốt phiên
+  - Tiến trình host phát broadcast một tập năng lực phổ quát tới mọi server đang kết nối khi khởi động, ghi đè mọi khai báo của từng server để áp dụng một mức tính năng nhất quán
+  - Chỉ server khai báo năng lực trong khi khởi tạo; client không có bước khai báo năng lực và tự động thích ứng với mọi thứ server hỗ trợ
   correct:
   - B
-  explanation: The MCP spec states that capability negotiation is bilateral — servers declare what they support (resources, tools, prompts) and clients declare theirs (sampling, roots, elicitation). Both must respect these throughout the session. It's not server-only; clients also declare features. Capabilities are negotiated once at initialization, not per-request. The host manages clients but doesn't broadcast a universal capability set to servers.
+  explanation: Đặc tả MCP nêu rõ thương lượng năng lực là hai chiều — server khai báo những gì nó hỗ trợ (tài nguyên, công cụ, prompt) và client khai báo những gì nó hỗ trợ (sampling, roots, elicitation). Cả hai phải tuân thủ trong suốt phiên. Không chỉ server khai báo; client cũng khai báo tính năng. Năng lực được thương lượng một lần khi khởi tạo, không phải theo từng yêu cầu. Host quản lý client nhưng không phát broadcast một tập năng lực phổ quát tới server.
 - id: gmusliaj-agents-018
-  domain: Memory & Context Architecture
-  stem: An MCP server needs to request additional information from the user during a tool execution — for example, asking for a confirmation code. Which MCP client feature enables this?
+  domain: Kiến trúc bộ nhớ và ngữ cảnh
+  stem: Một MCP server cần yêu cầu thêm thông tin từ người dùng trong lúc thực thi công cụ — ví dụ, hỏi mã xác nhận. Tính năng client MCP nào cho phép điều này?
   options:
-  - Roots — a client feature that lets servers query filesystem boundaries to find stored credentials
-  - Elicitation — a client feature that allows servers to make secure out-of-band requests for additional information from users
-  - Prompts — a server feature that provides templated messages the user can select from
-  - Sampling — a client feature that lets servers invoke the LLM to generate the missing information
+  - Roots — tính năng client cho phép server truy vấn ranh giới hệ thống tệp để tìm thông tin đăng nhập đã lưu
+  - Elicitation — tính năng client cho phép server gửi các yêu cầu ngoài băng thông an toàn để lấy thêm thông tin từ người dùng
+  - Prompts — tính năng server cung cấp thông điệp mẫu mà người dùng có thể chọn
+  - Sampling — tính năng client cho phép server gọi LLM để tạo ra thông tin còn thiếu
   correct:
   - B
-  explanation: Elicitation is the MCP client feature specifically designed for servers to request additional information from users during execution, described as 'secure out-of-band interactions' in the November 2025 spec. Sampling lets servers request LLM completions — not user input. Roots let servers discover filesystem/URI boundaries, not credentials. Prompts are server-exposed templates for users to invoke, not a mechanism for servers to request information mid-execution.
+  explanation: Elicitation là tính năng client MCP được thiết kế riêng để server yêu cầu thêm thông tin từ người dùng trong lúc thực thi, được đặc tả tháng 11 năm 2025 mô tả là 'tương tác ngoài băng thông an toàn'. Sampling cho phép server yêu cầu lượt hoàn tất của LLM — không phải đầu vào của người dùng. Roots cho phép server phát hiện ranh giới hệ thống tệp/URI, không phải thông tin đăng nhập. Prompts là mẫu do server cung cấp để người dùng gọi, không phải cơ chế để server yêu cầu thông tin khi thực thi.
 - id: gmusliaj-agents-019
-  domain: Execution & Reliability
-  stem: The November 2025 MCP specification introduced *Tasks*. What problem do Tasks solve in agent architectures?
+  domain: Thực thi và độ tin cậy
+  stem: Đặc tả MCP tháng 11 năm 2025 giới thiệu *Tasks*. Tasks giải quyết vấn đề gì trong kiến trúc tác nhân?
   options:
-  - They provide a queuing mechanism that batches multiple tool calls into a single network round-trip
-  - They enable servers to directly write results into a shared memory store accessible by other servers
-  - They replace tool calls entirely, providing a higher-level abstraction for all server interactions
-  - They enable asynchronous operation tracking, allowing clients to query the status of long-running server operations
+  - Chúng cung cấp cơ chế hàng đợi gom nhiều lượt gọi công cụ thành một vòng truyền mạng duy nhất
+  - Chúng cho phép server ghi trực tiếp kết quả vào kho bộ nhớ dùng chung mà server khác có thể truy cập
+  - Chúng thay thế hoàn toàn lượt gọi công cụ bằng một lớp trừu tượng cấp cao hơn cho mọi tương tác với server
+  - Chúng cho phép theo dõi thao tác bất đồng bộ, để client truy vấn trạng thái của các thao tác chạy dài trên server
   correct:
   - D
-  explanation: The November 2025 spec introduced Tasks specifically for async operation tracking with status queries — essential for long-running operations like data processing or file generation. Tasks don't replace tool calls; they complement them for async workflows. Tasks don't enable cross-server shared memory, which violates MCP's isolation principles. Tasks are not a batching mechanism — they track individual operation lifecycles.
+  explanation: Đặc tả tháng 11 năm 2025 giới thiệu Tasks dành riêng cho theo dõi thao tác bất đồng bộ bằng truy vấn trạng thái — thiết yếu cho các thao tác chạy dài như xử lý dữ liệu hoặc tạo tệp. Tasks không thay thế lượt gọi công cụ; chúng bổ sung cho chúng trong quy trình bất đồng bộ. Tasks không cho phép dùng chung bộ nhớ giữa các server, điều trái nguyên tắc cô lập của MCP. Tasks không phải cơ chế gom lô — chúng theo dõi vòng đời của từng thao tác riêng lẻ.
 - id: gmusliaj-agents-020
-  domain: Multi-Agent Orchestration
-  stem: An architect is designing an MCP deployment where servers run on remote infrastructure behind a load balancer. Which MCP transport should they use?
+  domain: Điều phối đa tác nhân
+  stem: Một kiến trúc sư đang thiết kế triển khai MCP, trong đó server chạy trên hạ tầng từ xa phía sau load balancer. Nên dùng transport MCP nào?
   options:
-  - stdio, which supports both local and remote server processes natively
-  - gRPC, which MCP adopted as its default remote transport in the 2025 specification
-  - WebSocket with custom JSON-RPC framing, which is the only transport supporting stateful sessions
-  - Streamable HTTP, which is the transport designed for remote MCP services
+  - stdio, vì nó hỗ trợ cả quy trình server cục bộ lẫn từ xa nguyên bản
+  - gRPC, vì MCP đã chọn nó làm transport từ xa mặc định trong đặc tả 2025
+  - WebSocket với framing JSON-RPC tùy chỉnh, vì đây là transport duy nhất hỗ trợ phiên có trạng thái
+  - Streamable HTTP, transport được thiết kế cho dịch vụ MCP từ xa
   correct:
   - D
-  explanation: 'MCP specifies two transports: stdio for local processes and Streamable HTTP for remote services. Streamable HTTP is the correct choice for remote infrastructure. stdio is only for local processes — it does not support remote connections. MCP uses JSON-RPC 2.0 over its own transports, not raw WebSocket with custom framing. gRPC is not an MCP transport; MCP uses JSON-RPC 2.0.'
+  explanation: 'MCP quy định hai transport: stdio cho quy trình cục bộ và Streamable HTTP cho dịch vụ từ xa. Streamable HTTP là lựa chọn đúng cho hạ tầng từ xa. stdio chỉ dành cho quy trình cục bộ — không hỗ trợ kết nối từ xa. MCP dùng JSON-RPC 2.0 qua các transport riêng, không dùng raw WebSocket với framing tùy chỉnh. gRPC không phải transport MCP; MCP dùng JSON-RPC 2.0.'

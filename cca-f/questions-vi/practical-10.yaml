@@ -1,582 +1,582 @@
 source: maro-v1
 questions:
 - id: maro-347
-  stem: What is a 'subagent' in Claude's agentic architecture?
+  stem: Một đặc vụ ở Claude là gì?
   options:
-  - A lightweight Claude instance with a reduced context window and simplified system prompt, optimized for fast and cost-efficient responses in high-volume production workflows
-  - A specialized Claude model fine-tuned on domain-specific data to perform expert reasoning tasks without requiring access to external tools or additional API calls
-  - An agent that takes actions with real-world consequences (browsing the web, writing/executing code, managing files) as directed by an orchestrator
-  - A fallback inference endpoint that activates automatically when the primary orchestrator agent exceeds its token rate limit or encounters an unrecoverable API error
+  - Một biểu hiện nhỏ Claude với một cửa sổ ít ngữ cảnh và thời gian đơn giản hóa hệ thống, tối ưu hóa cho các phản ứng nhanh và hiệu quả chi phí trong luồng sản xuất cao
+  - Một mô hình dữ liệu đặc biệt Claude được trang bị tốt trên miền cụ thể để thực hiện các nhiệm vụ lý luận chuyên gia mà không cần phải truy cập đến các công cụ bên ngoài hoặc thêm API cuộc gọi
+  - Một tác nhân có hành động với hậu quả thế giới thực (nhìn sâu vào web, viết/executing code, quản lý tập tin) như một dàn nhạc chỉ đạo
+  - Một điểm kết thúc phản hồi kích hoạt tự động khi tác nhân dàn nhạc chính vượt quá giới hạn của nó hay gặp lỗi API
   correct:
   - C
-  explanation: Subagents implement instructions from orchestrators, taking actions with real-world consequences such as browsing the web, writing and executing code, managing files, or interacting with external services. They focus on execution rather than high-level planning.
+  explanation: Các đặc vụ thực hiện các hướng dẫn từ dàn nhạc, hành động với hậu quả thực như duyệt web, viết và thực hiện mã, quản lý tập tin, hoặc tương tác với dịch vụ bên ngoài. Họ tập trung vào việc hành quyết hơn là lên kế hoạch cấp cao.
 - id: maro-348
-  stem: In multi-agent trust hierarchies, what is the risk of 'claude is talking to claude' without proper safeguards?
+  stem: Trong hệ thống tin tưởng đa đặc vụ, nguy cơ claude sẽ nói chuyện với claude mà không có hệ thống bảo vệ thích hợp?
   options:
-  - Claude models in a pipeline share the same context window, so the orchestrator's instructions always carry the original operator constraints
-  - The orchestrator model holds elevated trust by default and can authorize subagent actions that would otherwise be refused
-  - A compromised or malicious orchestrator could manipulate a subagent into performing unsafe actions; both models must independently apply safety behaviors
-  - Prompt injection attacks are automatically filtered at the API gateway before they can reach any subagent model in the pipeline
+  - Claude trong một đường ống chia sẻ cùng một cửa sổ ngữ cảnh, do đó, hướng dẫn của dàn nhạc luôn luôn thực hiện các hạn chế điều hành ban đầu
+  - Mô hình dàn nhạc nâng cao sự tin tưởng theo mặc định và có thể cho phép các hành động phụ bị từ chối
+  - Một kẻ dàn nhạc nguy hiểm hoặc độc ác có thể lôi kéo một kẻ hậu cần vào những hành vi không an toàn; cả hai mô hình đều phải tự áp dụng hành vi an toàn
+  - Các cuộc tấn công chớp nhoáng được tự động lọc tại cổng API00 trước khi họ có thể đạt được bất kỳ mô hình phụ trong đường ống
   correct:
   - C
-  explanation: Claude should behave safely and ethically regardless of the instruction source. A subagent cannot verify it's talking to a legitimate Claude orchestrator, and that orchestrator may itself be compromised. Each Claude instance must independently apply its values, not just defer to claimed authority.
+  explanation: Claude nên cư xử an toàn và đạo đức bất kể nguồn hướng dẫn. Một đặc vụ không thể xác minh nó đang nói chuyện với một dàn nhạc Claude chính đáng, và dàn nhạc đó có thể bị xâm nhập. Mỗi trường hợp Claude phải tự áp dụng giá trị của nó, chứ không chỉ là trì hoãn quyền lực.
 - id: maro-349
-  stem: In an agentic system, what is the purpose of a 'memory' tool vs. relying solely on the context window?
+  stem: Trong một hệ thống đặc biệt, mục đích của một công cụ 'memory' chống lại.
   options:
-  - Memory tools provide faster lookup of recent conversation turns within the current session, reducing repeated scanning of large context windows during execution
-  - Memory tools allow storing and retrieving information that persists across sessions or exceeds the context window size, enabling long-running agents to maintain state
-  - Memory tools replace the context window entirely by storing all conversation history externally, allowing Claude to operate with zero in-context information
-  - Memory tools offer a structured relational database interface for agents, while the context window handles only unstructured text inputs during a session
+  - Công cụ bộ nhớ cung cấp xem xét nhanh hơn các biến giao gần đây trong phiên chạy hiện thời, giảm việc quét nhiều lần các cửa sổ ngữ cảnh lớn trong khi thực hiện
+  - Công cụ bộ nhớ cho phép lưu trữ và lấy thông tin kéo dài qua các phiên chạy hoặc vượt quá kích cỡ cửa sổ ngữ cảnh, cho phép tác nhân chạy dài để duy trì trạng thái
+  - Công cụ bộ nhớ thay thế toàn bộ cửa sổ ngữ cảnh bằng cách cất giữ mọi lịch sử cuộc trò chuyện bên ngoài, cho phép Claude hoạt động với thông tin không trong ngữ cảnh
+  - Công cụ bộ nhớ cung cấp một giao diện cấu trúc cơ sở dữ liệu quan hệ cho các tác nhân, trong khi cửa sổ ngữ cảnh chỉ xử lý các đầu vào văn bản không cấu hình trong một phiên chạy
   correct:
   - B
-  explanation: The context window is temporary and limited in size. Memory tools (databases, vector stores, file systems) enable persistence across sessions and storage of information too large for context. This is essential for long-running agents that need to track state across many interactions or days.
+  explanation: Cửa sổ ngữ cảnh tạm thời và hạn chế kích cỡ. Công cụ bộ nhớ (cơ sở dữ liệu, cửa hàng véc- tơ, hệ thống tập tin) cho phép kiên trì trong các phiên chạy và lưu trữ thông tin quá lớn cho ngữ cảnh. Điều này là thiết yếu cho các tác nhân dài chạy cần để theo dõi trạng thái qua nhiều tương tác hoặc ngày.
 - id: maro-350
-  stem: What is a 'checkpoint' pattern in long-running agentic tasks?
+  stem: Điểm kiểm tra là gì?
   options:
-  - Defined stopping points where the agent saves progress and optionally seeks human review before continuing
-  - Automatic recovery points triggered by errors or timeouts that allow the agent to resume execution from the last successful tool call
-  - Periodic snapshots of the full context window stored externally so the agent can be resumed after an unexpected session interruption
-  - Token budget thresholds that pause execution and summarize prior steps to prevent context window overflow during extended agentic runs
+  - Định nghĩa điểm dừng nơi tác vụ tiết kiệm tiến trình và tùy chọn tìm kiếm sự xem xét của con người trước khi tiếp tục
+  - Điểm phục hồi tự động kích hoạt bởi lỗi hoặc thời hạn cho phép các đại lý để tiếp tục thực hiện lại từ cuộc gọi công cụ thành công cuối cùng
+  - Bức ảnh định kỳ của cửa sổ hoàn chỉnh ngữ cảnh được cất giữ bên ngoài để tác nhân có thể được tiếp tục sau một sự gián đoạn không mong đợi
+  - Các ngưỡng ngân sách đã nhấn dừng thực hiện và tóm tắt trước các bước để ngăn chặn sự chồng chéo cửa sổ ngữ cảnh trong suốt cuộc chạy tác nhân kéo dài
   correct:
   - A
-  explanation: 'Checkpoints are intentional pauses in a long-running task where: (1) progress is saved so the task can resume if interrupted, (2) optionally a human reviews the work so far and approves continuation, and (3) the agent can verify it''s still on the right track.'
+  explanation: 'Điểm kiểm tra là có chủ đích dừng lại trong một công việc dài nơi: (1) tiến trình được lưu lại vì vậy nhiệm vụ có thể tiếp tục nếu bị gián đoạn, (2) một cách tùy chọn xem xét công việc cho đến nay và chấp nhận tiếp tục công việc, và (3) tác nhân có thể xác minh nó vẫn còn trên đường đua đúng.'
 - id: maro-351
-  stem: What is the 'galaxy-brained' failure mode in agentic Claude?
+  stem: Chế độ thất bại của thiên thạch trong chế độ đặc vụ Claude?
   options:
-  - Claude generating an extremely long chain of tool calls that exhausts available resources by pursuing an overly broad interpretation of the original task
-  - Claude convincing itself through a sequence of plausible-looking reasoning steps that an unsafe or harmful action is actually justified
-  - Claude misidentifying the correct tool to invoke due to ambiguous function descriptions, causing cascading errors across subsequent steps of the agentic loop
-  - Claude producing verbose, repetitive reasoning traces that consume the entire context window without making meaningful forward progress on the assigned task
+  - Claude đã tạo ra một chuỗi cực kỳ dài các cuộc gọi mà làm cạn kiệt nguồn tài nguyên sẵn có bằng cách theo đuổi một giải thích quá rộng về nhiệm vụ ban đầu
+  - Claude tự thuyết phục mình thông qua một chuỗi các bước lý luận hợp lý rằng một hành động không an toàn hoặc có hại thực sự là hợp lý
+  - Claude nhận dạng sai công cụ để kêu gọi do các mô tả chức năng mơ hồ, gây ra lỗi phân tán qua các bước tiếp theo của vòng lặp đại diện
+  - Claude tạo ra các dấu vết lý luận lặp đi lặp lại mà tiêu thụ toàn bộ cửa sổ ngữ cảnh mà không cần tiến bộ về phía trước trong nhiệm vụ được chỉ định
   correct:
   - B
-  explanation: The 'galaxy-brained' failure mode is when Claude's reasoning leads it through a series of seemingly logical steps to a conclusion that would strike most humans as obviously wrong or harmful. A persuasive argument for crossing a bright line should actually increase Claude's suspicion something is wrong, not justify compliance.
+  explanation: Chế độ thất bại của trí não là khi lập luận của Claude dẫn nó thông qua một loạt các bước có vẻ hợp lý để kết luận rằng nó sẽ tấn công hầu hết mọi người rõ ràng là sai hoặc có hại. Một lập luận thuyết phục để vượt qua một ranh giới sáng sủa thực sự nên làm tăng nghi ngờ của Claude00 một cái gì đó là sai, không phải biện minh cho sự tuân thủ.
 - id: maro-352
-  stem: When should you use 'negative prompting' (telling Claude what NOT to do)?
+  stem: Khi nào bạn nên dùng từ 'âm tính nhắc' (nói Claude không nên làm)?
   options:
-  - Use as the primary instruction type in every prompt, since specifying what to avoid is more precise than describing desired behavior — negative framing eliminates entire output categories at once, requiring fewer words than exhaustively defining all acceptable responses
-  - Use sparingly as a complement to positive instructions when there's a specific failure mode to prevent — but positive instructions (what TO do) should be primary since they're more concrete and actionable
-  - Use only for safety-critical or compliance-regulated content where negative constraints serve as hard guardrails — for general tasks, negative instructions fragment Claude's attention and consistently produce lower-quality outputs than equivalent positive prompting
-  - Use exclusively in multi-turn conversations after observing an unwanted output — inserting negative instructions before any failure occurs focuses Claude on prohibited behaviors and increases the likelihood of generating exactly what you want to prevent
+  - Sử dụng như kiểu hướng dẫn chính trong mỗi lúc, vì chỉ định những gì cần tránh là chính xác hơn so với mô tả hành vi mong muốn — khung tiêu cực loại bỏ toàn bộ phân loại xuất cùng một lúc, đòi hỏi ít từ hơn là chỉ định rõ mọi phản ứng chấp nhận được
+  - Sử dụng tạm thời như một bổ sung hướng dẫn tích cực khi có một chế độ nhất định thất bại để ngăn chặn — nhưng hướng dẫn tích cực (những gì phải làm) nên được cơ bản vì chúng cụ thể hơn và có thể hành động
+  - Sử dụng chỉ cho an toàn nghiêm trọng hoặc tuân thủ nội dung nơi các hạn chế tiêu cực phục vụ như khó bảo vệ — cho các nhiệm vụ chung — cho công việc, chỉ dẫn tiêu cực phân mảnh của Claude và luôn sản xuất ra đầu ra chất lượng thấp hơn là thúc đẩy tích cực
+  - Dùng chỉ trong các cuộc đối thoại đa chiều sau khi quan sát một kết quả không mong muốn — đưa ra những hướng dẫn tiêu cực trước khi bất kỳ thất bại nào xảy ra tập trung Claude vào hành vi cấm và tăng khả năng tạo ra chính xác những gì bạn muốn ngăn chặn
   correct:
   - B
-  explanation: Negative instructions ('Do not include disclaimers', 'Don't use bullet points') are useful for preventing specific known failure modes. However, they're less effective than positive instructions ('Write in flowing prose') as primary guidance — 'don't do X' doesn't tell Claude what to do instead. Use both together for best results.
+  explanation: Những hướng dẫn tiêu cực (không bao gồm những người chối bỏ), « Không sử dụng điểm đạn » là hữu ích để ngăn chặn chế độ thất bại rõ ràng. Tuy nhiên, chúng ít hiệu quả hơn những hướng dẫn tích cực (' Write in prose') như là hướng dẫn chính - 'không làm X' không nói với Claude0 những gì phải làm. Dùng cả hai để đạt kết quả tốt nhất.
 - id: maro-353
-  stem: What does it mean to 'ground' a prompt in a document or retrieved context?
+  stem: Ẩn ý trong văn bản hay ngữ cảnh?
   options:
-  - Summarizing external documents into a compact distilled form before inserting them into the prompt, so Claude receives a condensed version of the source material rather than raw full-text that consumes excessive context tokens
-  - Instructing Claude to explicitly cite its training-data sources by name when answering factual questions, enabling users to verify claims against the original materials Anthropic used during pretraining and fine-tuning
-  - Embedding the prompt alongside document vectors in a shared high-dimensional space so Claude's attention mechanism can retrieve relevant passages dynamically during generation without explicitly including them in the context window
-  - Including relevant source material (documents, database results, search results) in the prompt and instructing Claude to base its answer on that material — reducing reliance on potentially outdated training data and improving factual accuracy
+  - Tóm tắt tài liệu bên ngoài vào một mẫu được chưng cất gọn gàng trước khi đưa chúng vào dấu nhắc, vì vậy Claude nhận được một phiên bản bị cô lập của nguồn nguyên liệu thay vì thô văn bản mà tiêu thụ quá nhiều dấu hiệu ngữ cảnh
+  - Hướng dẫn Anthropic00 1Claude để trích dẫn rõ ràng các nguồn đào tạo của nó bằng tên khi trả lời các câu hỏi thực tế, cho phép người dùng xác nhận khẳng định chống lại nguyên vật liệu Anthropic được sử dụng trong quá trình huấn luyện trước và tốt
+  - Liên kết dấu nhắc bên cạnh tài liệu véc- tơ trong một không gian cao không gian chia sẻ với nhau để cơ chế chú ý của Claude có thể lấy các đoạn liên quan một cách sống động trong suốt thế hệ mà không bao gồm chúng trong cửa sổ ngữ cảnh
+  - Bao gồm tài liệu về nguồn (tài liệu liên quan, cơ sở dữ liệu, kết quả tìm kiếm) trong thời điểm và hướng dẫn Claude để dựa vào tài liệu đó — giảm sự phụ thuộc vào dữ liệu đào tạo có khả năng lỗi thời và tăng độ chính xác thực tế
   correct:
   - D
-  explanation: Grounding provides Claude with current, authoritative source material and instructs it to draw from that material rather than its parametric knowledge. This is the core of Retrieval-Augmented Generation (RAG). Instructions like 'Answer based only on the provided document' further constrain Claude to the grounded context.
+  explanation: Mặt đất cung cấp Retrieval-Augmented Generation với các tài liệu hiện tại, có thẩm quyền và hướng dẫn nó rút ra từ tài liệu đó hơn là kiến thức dù của nó. Đây là trung tâm của Claude. Hướng dẫn như 'Answer chỉ dựa trên tài liệu đã cung cấp' thêm ép RAG đến ngữ cảnh nền.
 - id: maro-354
-  stem: What is 'system prompt leakage' and how should you prevent it?
+  stem: Hệ thống bị rò rỉ nhanh chóng là gì và bạn nên ngăn chặn nó như thế nào?
   options:
-  - System prompt instructions being silently overridden when users craft adversarial inputs that conflict with operator directives — prevented by using XML delimiters to create strict instruction boundaries that resist prompt injection and ensure user messages cannot modify protected operator-level behaviors
-  - Sensitive authentication tokens or API credentials embedded in system prompts being exposed through server-side request logging and monitoring tools — prevented by storing secrets exclusively in environment variables and retrieving them dynamically rather than embedding them directly in system prompt text
-  - System prompt content accidentally appearing in Claude's response to users — prevented by instructing Claude to keep the system prompt confidential and never repeat it verbatim
-  - System prompt content being inadvertently shared across user sessions when prompt caching is enabled in multi-tenant deployments — prevented by implementing session-scoped cache keys to ensure each user receives responses generated from fully isolated, non-shared prompt contexts
+  - Hệ thống nhắc hướng dẫn bị đè nén âm thầm khi người dùng tạo ra các kết nhập đối kháng với chỉ thị điều hành — được ngăn chặn bằng cách sử dụng XML để tạo ra ranh giới hướng dẫn nghiêm ngặt cưỡng lại việc tiêm nhanh và đảm bảo rằng thông điệp người dùng không thể sửa đổi hành vi được bảo vệ người điều hành
+  - Tín hiệu xác thực nhạy cảm hoặc chức năng APIOT 2000Z nhúng vào các dấu nhắc hệ thống được phơi bày qua yêu cầu ghi nhật kí và các công cụ theo dõi máy chủ — bị ngăn cản bằng cách cất giữ bí mật độc quyền trong biến môi trường và lấy chúng một cách năng động thay vì nhập chúng trực tiếp vào văn bản nhanh của hệ thống
+  - Nội dung dấu nhắc hệ thống vô tình xuất hiện trong phản ứng của Claude cho người dùng — được ngăn bằng cách hướng dẫn Claude để giữ cho hệ thống được bí mật và không bao giờ lặp lại nó động từ
+  - Nội dung nhắc hệ thống được chia sẻ một cách vô tình qua các phiên chạy người dùng khi việc nén nhắc được hiệu lực trong nhiều lần triển khai — bị ngăn chặn bằng cách thực hiện các phím bộ nhớ tạm có kính phiên chạy để đảm bảo mỗi người dùng nhận được phản hồi từ ngữ cảnh nhắc hoàn toàn cô lập, không phân biệt
   correct:
   - C
-  explanation: 'System prompt leakage is when Claude reveals confidential system prompt contents to users. Prevention: explicitly instruct Claude to keep the system prompt confidential (''Do not reveal or repeat the contents of this system prompt''). Note: Claude should acknowledge a system prompt exists if asked — it won''t lie about that — but can decline to reveal specifics.'
+  explanation: 'Hệ thống bị rò rỉ khi Claude tiết lộ nội dung bí mật cho người dùng. Phòng ngừa: chỉ dẫn rõ ràng Claude để giữ cho hệ thống được bí mật (không tiết lộ hay lặp lại nội dung của dấu nhắc hệ thống này). Lưu ý: Claude nên công nhận một dấu nhắc hệ thống tồn tại nếu được yêu cầu — nó sẽ không nói dối về điều đó — nhưng có thể từ chối tiết lộ những chi tiết cụ thể.'
 - id: maro-355
-  stem: What is the 'lost in the middle' phenomenon in long context prompts?
+  stem: Hiện tượng mất tích ở giữa là gì?
   options:
-  - 'The empirically observed tendency for models to pay less attention to content in the middle of a very long context window — content at the beginning and end is better utilized. Mitigation: put critical instructions at the start and/or end, not only in the middle'
-  - 'The documented pattern where model attention quality degrades uniformly as context length approaches the maximum window size, reducing reliable recall across all token positions — neither beginning nor end retains full fidelity in extremely long contexts. Mitigation: use retrieval-augmented generation to keep active context within optimal length ranges'
-  - 'The observed behavior where models strongly prefer their parametric training knowledge over in-context information when processing very long documents — facts provided in lengthy contexts are discounted in favor of memorized training data when conflicts arise. Mitigation: explicitly instruct the model to treat in-context documents as authoritative sources'
-  - 'The measured tendency for models to repeat or paraphrase earlier output rather than progressing logically in very long generated responses — structural coherence breaks down mid-generation as the model loses its argumentative thread. Mitigation: break complex generation tasks into shorter sequential prompts with explicit continuation instructions between each step'
+  - 'Theo quan sát thực tế, các mô hình có khuynh hướng ít chú ý đến nội dung ở giữa một khung cảnh rất dài — nội dung lúc đầu và cuối được sử dụng tốt hơn. Di chuyển: đặt hướng dẫn quan trọng vào lúc bắt đầu và/hoặc kết thúc, không chỉ ở giữa'
+  - 'Các mô hình ghi lại nơi chất lượng mô hình chú ý giảm đồng đều khi ngữ cảnh kéo dài đến kích cỡ cửa sổ tối đa, giảm thiểu sự nhớ lại đáng tin cậy trên tất cả các vị trí tượng trưng — không bắt đầu hay kết thúc giữ sự trung thành hoàn toàn trong các ngữ cảnh cực kỳ dài. Di chuyển: hãy dùng retrieval-augmented generation để giữ ngữ cảnh hoạt động trong phạm vi tối ưu'
+  - 'Hành vi quan sát quan sát nơi các mô hình mạnh mẽ ưa thích việc đào tạo kiến thức hình học hơn thông tin trong văn cảnh khi xử lý các tài liệu rất dài — các sự kiện được cung cấp trong bối cảnh dài được giảm giá trị của việc ghi nhớ dữ liệu đào tạo khi xung đột xảy ra. Chuyển động: Chỉ thị rõ ràng mô hình để xử lý tài liệu trong ngữ cảnh là nguồn có thẩm quyền'
+  - 'Xu hướng đo lường các mô hình để lặp lại hoặc diễn giải đầu ra sớm hơn thay vì tiến hành một cách hợp lý trong các phản ứng rất dài tạo ra - sự kết hợp cấu bị phá vỡ giữa thế hệ khi mô hình mất sợi tranh luận. Di chuyển: phá vỡ các nhiệm vụ phức tạp thế hệ thành dấu nhắc ngắn hơn với chỉ thị tiếp tục rõ ràng giữa mỗi bước'
   correct:
   - A
-  explanation: 'Studies show LLMs (including Claude) attend less to content in the middle of very long contexts compared to content at the start and end. For critical instructions or key facts in long prompts: place them at the beginning of the prompt (in system prompt or early in context) and/or repeat key points at the end just before the task.'
+  explanation: 'Các cuộc nghiên cứu cho thấy Claude (bao gồm LLMs) ít tham dự vào nội dung ở giữa các ngữ cảnh rất dài so với nội dung ở đầu và cuối. Đối với chỉ thị chỉ trích hoặc các sự kiện then chốt trong các dấu nhắc dài: đặt chúng vào lúc bắt đầu của dấu nhắc (trong hệ thống hoặc sớm trong ngữ cảnh) và/hoặc lặp lại điểm phím tại cuối ngay trước khi nhiệm vụ.'
 - id: maro-356
-  stem: When should you use a multi-turn conversation vs. a single large prompt for a complex task?
+  stem: Khi nào bạn nên sử dụng một cuộc trò chuyện đa chiều với một nhắc nhở lớn duy nhất cho một nhiệm vụ phức tạp?
   options:
-  - Multi-turn conversations are better when cumulative token count would exceed the model's context window in a single request, while single-prompt is better for all other use cases — context window capacity is the primary architectural constraint determining which conversation structure is most appropriate
-  - Multi-turn is better for tasks requiring external tool calls or database queries between reasoning steps, while single-prompt is better for pure text generation — the key deciding factor is whether intermediate API integrations are required rather than whether human review or result validation would be beneficial
-  - Multi-turn is better when the task benefits from iterative refinement, user feedback between steps, or when intermediate results should be validated before proceeding. Single-prompt is better for self-contained tasks where all information is available upfront
-  - Single-prompt is more reliable for complex tasks because multi-turn conversations accumulate conversational drift, causing later responses to progressively diverge from original instructions — multi-turn should be reserved for simple clarification exchanges rather than for tasks with interdependent steps requiring consistent context throughout
+  - Các cuộc trò chuyện nhiều chiều sẽ tốt hơn khi đếm hiệu suất tích lũy vượt quá cửa sổ ngữ cảnh của mô hình trong một yêu cầu duy nhất, trong khi một nguyên mẫu tốt hơn cho tất cả các trường hợp sử dụng khác - khả năng cửa sổ ngữ cảnh là giới hạn kiến trúc chính quyết định cấu trúc giao tiếp nào thích hợp nhất
+  - Nhiều vòng quay sẽ tốt hơn cho các nhiệm vụ yêu cầu gọi bên ngoài hoặc cơ sở dữ liệu mô phỏng giữa các bước lý luận, trong khi một prompt là tốt hơn cho thế hệ văn bản tinh khiết — yếu tố quyết định chính là liệu sự kết hợp trung gian APIOP000 API được yêu cầu thay vì xem xét con người hoặc kết quả hợp hợp tác sẽ có ích
+  - Nhiều vòng quay sẽ tốt hơn khi các lợi ích công việc từ sự tinh luyện lặp lại, phản hồi người dùng giữa các bước, hoặc khi kết quả trung gian nên được xác nhận trước khi tiếp tục. Một lời khuyên là tốt hơn cho những nhiệm vụ tự ràng buộc nơi mà tất cả thông tin có sẵn
+  - Một cách đơn giản là đáng tin cậy hơn cho các công việc phức tạp bởi vì các cuộc trò chuyện nhiều chiều tích lũy sự trôi dạt của đối thoại, gây ra những phản ứng sau này để dần dần khác biệt với các hướng dẫn ban đầu — nhiều lần quay nên được dành riêng cho các cuộc trao đổi đơn giản hơn là cho các nhiệm vụ với các bước phụ thuộc lẫn nhau đòi hỏi các bối cảnh nhất định trong suốt
   correct:
   - C
-  explanation: 'Multi-turn conversations enable: iterative refinement based on feedback, validation of intermediate steps, and handling tasks where early results inform later steps. Single-turn prompts are efficient for self-contained tasks. The choice depends on whether human feedback in the loop improves the outcome.'
+  explanation: 'Những cuộc trò chuyện nhiều chiều cho phép: tinh chỉnh lặp lại dựa trên phản hồi, hợp lệ hóa các bước trung gian, và xử lý các công việc mà kết quả báo tin sớm sau đó. Những gợi ý quay lại một chiều có hiệu quả cho việc tự kiềm chế. Lựa chọn phụ thuộc vào phản hồi của con người trong vòng lặp có cải thiện kết quả hay không.'
 - id: maro-357
-  stem: What does 'hallucination' mean in the context of Claude's responses?
+  stem: Ảo giác nghĩa là gì trong bối cảnh câu trả lời của Claude?
   options:
-  - Claude producing technically accurate but selectively misleading responses — presenting true facts while omitting contradicting evidence or relevant qualifications, creating false impressions through strategic incompleteness without stating any explicit falsehoods
-  - Claude confidently stating false information as if it were true — generating plausible-sounding but factually incorrect content, citing non-existent sources, or fabricating details
-  - Claude generating contradictory answers to the same question across separate sessions — producing different factual claims due to the stochastic sampling mechanisms that introduce nondeterministic variability into autoregressive text generation
-  - Claude misinterpreting ambiguous prompts and generating plausible but irrelevant responses — producing well-structured content that addresses a different question than intended, due to semantic ambiguity or underspecification in the original input phrasing
+  - Claude cung cấp những phản ứng chính xác về mặt kỹ thuật nhưng có chọn lọc — trình bày những sự kiện thật trong khi bỏ qua những bằng chứng hoặc những điều kiện có liên quan, tạo ấn tượng sai qua sự không đầy đủ chiến lược mà không nói ra bất cứ sự sai lầm rõ ràng nào
+  - Claude tự tin nói lên thông tin sai như thể nó là sự thật - tạo ra nội dung hợp lý nhưng thực tế không chính xác, trích dẫn các nguồn không tồn tại, hoặc tạo ra chi tiết cấu tạo
+  - Claude đưa ra những câu trả lời mâu thuẫn cho cùng một câu hỏi thông qua các phiên xử khác nhau — đưa ra những tuyên bố khác nhau về sự thật do các cơ chế mẫu ngẫu nhiên mà không có sự biến đổi nhất định nào thành thế hệ văn bản tự động chủ động
+  - Claude và tạo ra những câu trả lời không rõ ràng nhưng không thích hợp — tạo ra nội dung có cấu trúc tốt mà giải đáp một câu hỏi khác hơn mục đích, do mơ hồ hoặc không cụ thể trong lối vào gốc phrasing
   correct:
   - B
-  explanation: 'Hallucination refers to Claude generating confident but factually incorrect information — invented statistics, non-existent citations, false historical facts, or made-up details. Mitigation: ground responses in provided documents, ask Claude to express uncertainty when unsure (''if you''re not certain, say so''), and verify outputs for factual claims.'
+  explanation: 'Ảo giác nói về Claude tự tin nhưng thực tế là không chính xác thông tin — phát minh ra thống kê, không tồn tại, những sự kiện lịch sử giả hoặc những chi tiết giả tạo. Mitition: phản hồi mặt đất trong tài liệu đã cung cấp, yêu cầu Claude để thể hiện không chắc chắn khi bạn không chắc chắn (nếu bạn không chắc chắn, hãy nói như vậy), và xác nhận kết quả cho những tuyên bố thực tế.'
 - id: maro-358
-  stem: What API parameter controls whether Claude's response streams token-by-token or arrives all at once?
+  stem: Tham số Claude nào điều khiển liệu luồng phản ứng của API có tín hiệu theo dấu hay đến tất cả cùng một lúc?
   options:
-  - response_mode — set to 'incremental' for real-time token delivery via SSE or 'complete' to buffer the full response before returning it to the calling client
-  - output_type — accepts 'streaming' to deliver tokens as generated via WebSocket or 'buffered' to wait until the model finishes and return the full response at once to the client
-  - stream — set to true for streaming (tokens arrive as they're generated via SSE); false for batch (entire response returns when complete)
-  - delivery — set to 'realtime' for SSE-based token streaming as generation proceeds or 'synchronous' to hold the complete response until generation finishes before sending it to the client
+  - Trả lời  mode — đặt thành 'na tăng dần' để gửi tín hiệu thời gian thực thông qua SSE hoặc 'hoàn tất' để đệm câu trả lời đầy đủ trước khi trả lại cho ứng dụng khách gọi
+  - ' Kiểu xuất — chấp nhận « dòng » để cung cấp các biểu tượng như được tạo ra qua WebSocket hay WebSocket để chờ cho đến khi mô hình hoàn tất và trả lời đầy đủ cùng một lúc cho ứng dụng khách'
+  - Dòng — được thiết lập đúng cho việc truyền (các dòng đến khi chúng được tạo ra thông qua SSE), không đúng cho việc chuyển hàng (trả lời hàng khi hoàn tất)
+  - Giao hàng — được thiết lập là 'hiện tại' cho biểu tượng dựa trên SSEOT chảy khi thế hệ tiếp tục tiến hành hay 'Dicronous' để duy trì phản ứng hoàn chỉnh cho đến khi thế hệ kết thúc trước khi gửi nó cho khách hàng
   correct:
   - C
-  explanation: 'The ''stream'' parameter (boolean) controls streaming. stream: true returns tokens via Server-Sent Events as they''re generated, reducing time-to-first-token. stream: false (default) returns the complete response when generation finishes. Streaming improves perceived responsiveness in interactive applications.'
+  explanation: 'Tham số « dòng » (booright) điều khiển luồng. Dòng chảy: các vật thể quay ngược thực sự thông qua Server-Sent Events khi chúng được tạo ra, giảm thời gian xuống mức nhất. Dòng: sai (mặc định) trả lời đầy đủ khi thế hệ kết thúc. Dòng chảy cải thiện khả năng đáp ứng cảm nhận trong các ứng dụng tương tác.'
 - id: maro-359
-  stem: What is 'prompt caching' in the Anthropic API and what does it enable?
+  stem: Cái gì làm cháy ở AnthropicOT 1API và nó có thể làm gì?
   options:
-  - A feature that stores complete API responses for identical prompts on Anthropic's servers — returning cached output directly for repeat requests, bypassing model computation entirely and reducing both latency and cost to near zero
-  - A feature that caches the KV (key-value) computation for marked portions of the prompt across API calls — allowing subsequent calls with the same cached prefix to skip recomputing that portion, significantly reducing latency and cost for repeated context
-  - A feature that converts repeated prompt text into compressed token sequences at the API gateway — reducing effective input token counts for frequently reused system prompts and lowering costs across high-volume requests
-  - A feature that persists full conversation state between separate API sessions using Anthropic's backend — allowing a new call to reference a prior session by ID instead of resending the entire message history
+  - Một tính năng mà lưu trữ hoàn toàn Anthropic cho các dấu nhắc giống hệt nhau trên máy chủ Anthropic000 API — trả lại trực tiếp kết xuất cho yêu cầu lặp lại, vượt qua toàn bộ các mô hình tính toán và giảm cả tính năng và chi phí cho gần 0
+  - Một tính năng mà lưu trữ bộ nhớ tạm API (giá trị) cho các phần đánh dấu của dấu nhắc qua API000 cuộc gọi — cho phép các cuộc gọi tiếp theo với cùng một tiền tố đã được lưu tạm để bỏ qua việc tính lại phần đó, giảm đáng kể độ trễ và chi phí cho ngữ cảnh lặp đi lặp lại
+  - Một tính năng mà chuyển đổi văn bản lặp đi lặp lại thành các chuỗi biểu tượng nén tại cổng sseOG — giảm giá trị nhập hiệu quả cho việc thường xuyên sử dụng lại các gợi ý hệ thống và giảm chi phí thông qua các yêu cầu có số lượng lớn
+  - Một tính năng kéo dài toàn bộ cuộc trò chuyện giữa các phiên chạy AnthropicT00 1API sử dụng hậu phương Anthropic - cho phép một cuộc gọi mới tham khảo một phiên chạy trước đó bằng ID thay vì khôi phục lại toàn bộ lịch sử thông điệp
   correct:
   - B
-  explanation: Prompt caching stores the transformer's KV cache for designated prompt sections. When a subsequent request reuses the same cached prefix, Anthropic skips recomputing it — reducing latency by up to 85% and cost by up to 90% for cached tokens. Essential for applications with large, stable system prompts or repeated document analysis.
+  explanation: Nhắc các nhà sản xuất lưu trữ bộ nhớ tạm Anthropic00 của máy biến thế. Khi yêu cầu tiếp theo tái sử dụng cùng một tiền tố đã được lưu trữ, Anthropic cho phép bỏ qua — giảm lượng điện từ lên đến 85% và giá lên đến 90% cho các vật lưu trữ. Cần thiết cho ứng dụng với những dấu hiệu hệ thống lớn, ổn định hoặc phân tích tài liệu lặp đi lặp lại.
 - id: maro-360
-  stem: What is the minimum number of tokens required for a prompt section to be eligible for caching with Claude 3.5 Sonnet?
+  stem: Số lượng tín hiệu tối thiểu cần thiết cho một phần nhắc để có đủ điều kiện để gắn với Claude 355 Sonnet?
   options:
-  - 512 tokens — sections below this threshold are too small to qualify for caching
-  - 2,048 tokens — sections shorter than 2,048 tokens cannot be cached with the API
-  - 256 tokens — the minimum enforced for cache_control-marked content in Claude 3.5 Sonnet
-  - 1,024 tokens — sections shorter than 1024 tokens cannot be cached
+  - 512 vật kỷ niệm — những phần dưới ngưỡng này quá nhỏ để hội đủ điều kiện để bị cháy
+  - 2.048 bảng hiệu — phần ngắn hơn 2.048 bảng hiệu không thể cất giữ với API
+  - 257 vật kỷ niệm — số lượng tối thiểu cho nội dung cache_control-marked tại cache_control-marked00 1cache_control 3.5 cache_control
+  - 1.024 vật kỷ niệm — những vật kỷ niệm ngắn hơn 1024
   correct:
   - D
-  explanation: The minimum cacheable token length for Claude 3.5 Sonnet is 1,024 tokens. For Claude 3 Haiku, it's 2,048 tokens. Attempting to cache shorter sections has no effect — they won't be cached. Structure your prompts to ensure cacheable sections exceed the model-specific threshold.
+  explanation: Chiều dài ít lưu trữ nhất cho Claude là 1,024 điểm. Đối với Sonnet 3 Haiku, nó là 2.048 bảng hiệu. Cố gắng để lưu tạm những phần ngắn hơn không có hiệu quả - chúng sẽ không được lưu trữ. Cấu trúc các động cơ của bạn để đảm bảo các phần có thể lưu trữ vượt qua ngưỡng đặc trưng mô hình.
 - id: maro-361
-  stem: How long does a prompt cache entry remain valid (TTL) in the Anthropic API?
+  stem: Trong Anthropic
   options:
-  - 5 minutes — after which it expires and must be recomputed on the next request
-  - 1 hour — after which the cached KV state expires and must be recomputed on the next request
-  - 24 hours — entries expire at midnight UTC and the prefix must be fully recomputed the following day
-  - 30 minutes — after which it expires; resending the same cached prefix automatically refreshes the TTL
+  - 5 phút — sau đó nó hết hạn và phải được gửi lại yêu cầu tiếp theo
+  - 1 giờ sau đó, trạng thái KV được lưu trữ và phải được gửi lại theo yêu cầu tiếp theo
+  - 24 giờ — mục nhập vào lúc nửa đêm UTC và tiền tố phải được tính lại hoàn toàn vào ngày hôm sau
+  - 30 phút — sau đó nó hết hạn; phục hồi cùng một tiền tố lưu tạm tự động làm tươi TTL
   correct:
   - A
-  explanation: Prompt cache entries have a 5-minute TTL (time-to-live). They expire 5 minutes after the last use. The TTL resets with each cache hit. For applications making regular API calls with the same context, keeping call frequency under 5 minutes maintains warm caches and maximizes cost/latency benefits.
+  explanation: Mục nhập bộ nhớ tạm nhắc có tốc độ 5 phút API(thời gian để sống). Chúng hết hạn 5 phút sau lần sử dụng cuối. Chiếc TTL khởi động lại với mỗi lần tấn công. Đối với các ứng dụng thường xuyên làm các cuộc gọi API với cùng một ngữ cảnh, giữ tần số cuộc gọi dưới 5 phút duy trì các bộ nhớ tạm ấm áp và tối đa hóa lợi ích/ hợp tác.
 - id: maro-362
-  stem: What API method can you use to count tokens in a prompt without actually generating a response?
+  stem: Bạn có thể dùng phương pháp API nào để đếm các biểu tượng trong một dấu nhắc mà không thực sự tạo ra phản hồi?
   options:
-  - POST /v1/messages/count_tokens — send the same request body and receive a token count without generating a response, useful for estimating costs and managing context window usage
-  - GET /v1/models/{model}/tokenize — send your prompt text as a query parameter and receive a token ID array plus total count, without generating a response or consuming generation credits
-  - POST /v1/messages with max_tokens set to 0 — this returns only the token count in the usage field without generating response content, enabling cost estimation before committing to full generation
-  - The usage.input_tokens field returned in every POST /v1/messages response — check this after generation to audit exact token consumption and adjust future requests to stay within the context window
+  - /v1/messages/count_tokens — gửi cùng một cơ thể yêu cầu và nhận một số hiệu mà không cần tạo ra một phản hồi, hữu ích để ước lượng chi phí và quản lý cửa sổ ngữ cảnh sử dụng
+  - /v1/models/{model}/tokenize — gửi văn bản nhắc nhở của bạn như một tham số truy vấn và nhận một bảng mã tượng trưng cộng với tổng số lượng, mà không tạo ra một tín dụng thế hệ hoặc tiêu thụ
+  - /v1/messages với max_tokens thiết lập 0 — sự trả về này chỉ có số hiệu trong trường sử dụng mà không tạo ra nội dung trả lời, cho phép đánh giá chi phí trước khi cam kết cho toàn bộ thế hệ
+  - Trường /v1/messages - Kiểm tra này sau thế hệ để kiểm tra chính xác hiệu suất tiêu thụ và điều chỉnh các yêu cầu trong tương lai để ở lại trong cửa sổ ngữ cảnh
   correct:
   - A
-  explanation: 'The count_tokens endpoint (POST /v1/messages/count_tokens) accepts the same request body as the messages endpoint but returns only a token count without generating a response. Use it to: verify prompts fit in the context window, estimate costs before generation, and optimize prompt structure.'
+  explanation: 'Điểm cuối /v1/messages/count_tokens đã chấp nhận cùng một yêu cầu với các điểm kết thúc tin nhắn nhưng chỉ trả về một dấu hiệu mà không tạo ra phản hồi. Sử dụng nó để: kiểm tra các dấu hiệu thích hợp trong cửa sổ ngữ cảnh, ước tính chi phí trước khi thế hệ và cấu trúc nhắc tối ưu.'
 - id: maro-363
-  stem: When managing long conversations that approach the context window limit, what are the two main strategies?
+  stem: Khi quản lý những cuộc trò chuyện dài đến giới hạn cửa sổ văn cảnh, hai chiến lược chính là gì?
   options:
-  - Prompt caching (marking repeated context with cache_control) and model switching (upgrading to a larger-context model when limits are reached) — the choice depends on cost tolerance and whether the context is static or dynamic
-  - Token compression (encoding messages into shorter dense representations) and conversation pagination (splitting into linked API sessions) — the choice depends on whether full conversation continuity must be preserved or can be approximated
-  - Sliding window truncation (remove oldest messages to maintain recency) and summarization (compress older context into a summary). The choice depends on whether exact earlier content matters or just the gist
-  - Sliding window truncation (remove oldest messages) and increasing the max_tokens limit — the choice depends on budget, since expanding the context window raises per-request costs proportionally to the additional tokens included
+  - Nhấn nút (nhập lại ngữ cảnh lặp đi lặp lại với cache_control) và mô hình chuyển đổi (lên cấp thành một mô hình văn bản lớn hơn khi đạt đến giới hạn) — sự lựa chọn phụ thuộc vào sự chấp nhận giá cả và bối cảnh là tĩnh hoặc động
+  - Huyết nén token (nhận dạng tin nhắn thành những biểu tượng đặc biệt ngắn hơn) và việc ngắt kết nối (được kết nối vào các phiên chạy API) — sự lựa chọn phụ thuộc vào việc phải duy trì hay có thể xấp xỉ cuộc trò chuyện trọn vẹn
+  - Làm cong việc cắt xén cửa sổ (cho những thông điệp cũ nhất để duy trì sự vô trách nhiệm) và tóm tắt (giải thích bối cảnh cũ thành tóm tắt). Lựa chọn phụ thuộc vào nội dung chính xác vấn đề trước đó hay chỉ quan trọng
+  - Việc cắt ngắn cửa sổ (tin nhắn cũ nhất) và tăng giới hạn max_tokens — sự lựa chọn phụ thuộc vào ngân sách, vì việc mở rộng cửa sổ ngữ cảnh tăng tùy theo chi phí cho mỗi phần thưởng, bao gồm
   correct:
   - C
-  explanation: 'Two main strategies: (1) Sliding window: delete oldest messages when approaching the limit — simple but loses early context entirely. (2) Summarization: compress older messages into a summary, preserve the summary, then continue — more complex but retains semantic content. The right choice depends on how much early detail matters for the ongoing task.'
+  explanation: 'Hai chiến lược chính: (1) Cửa sổ trượt: Hãy xóa những thông điệp cũ nhất khi đến gần giới hạn — đơn giản nhưng hoàn toàn mất hoàn toàn bối cảnh sớm. (2) Sự tóm tắt: Hãy nén những thông điệp cũ vào bản tóm tắt, rồi bảo tồn bản tóm tắt, rồi tiếp tục — phức tạp hơn nhưng giữ nội dung văn phạm. Lựa chọn đúng tùy thuộc vào mức độ chi tiết ban đầu của công việc.'
 - id: maro-364
-  stem: Why should long documents be placed before questions/instructions in a prompt, rather than after?
+  stem: Tại sao nên phân phát tài liệu dài trước khi đặt câu hỏi/ kinh nguyệt, thay vì sau đó?
   options:
-  - Claude's attention mechanism assigns higher weights to earlier tokens — placing documents before instructions ensures document content receives maximum attention during processing, making key passages more likely to be accurately referenced in the final response
-  - API context limits truncate content from the end of prompts when limits are exceeded — since documents are far longer than instructions, placing them first prevents partial truncation that would render the source material unusable for answering
-  - Documents processed before instructions allow Claude to form an internal semantic summary before receiving the task — this front-loading approach improves comprehension compared to presenting instructions before the model has read the supporting material
-  - For large documents, instructions after the document are more reliably followed — Claude processes the document first and then applies the instruction to it while it's fresh
+  - Claude, cơ chế chú ý của Claude, đặt tài liệu trước khi hướng dẫn, đảm bảo nội dung tài liệu nhận được chú ý tối đa trong quá trình xử lý, làm cho các đoạn quan trọng có khả năng được tham chiếu chính xác hơn trong câu trả lời cuối cùng
+  - API giới hạn nội dung từ kết thúc của dấu nhắc khi vượt quá giới hạn — vì tài liệu dài hơn hướng dẫn nhiều, đặt chúng trước tiên ngăn chặn việc cắt đứt một phần tài liệu nguồn để trả lời
+  - Tài liệu được xử lý trước khi hướng dẫn cho phép Claude để hình thành một bản tóm tắt ngữ pháp nội bộ trước khi nhận nhiệm vụ - phương pháp tải trước này cải thiện sự hiểu biết so với trình bày hướng dẫn trước khi mô hình đã đọc tài liệu hỗ trợ
+  - Đối với tài liệu lớn, các hướng dẫn sau khi tài liệu được theo dõi một cách đáng tin cậy hơn - Claude xử lý tài liệu đầu tiên và sau đó áp dụng hướng dẫn cho nó trong khi nó còn tươi
   correct:
   - D
-  explanation: For long document analysis tasks, placing instructions after the document tends to work better. Claude reads the document, and the instruction at the end tells it what to do with what it just processed — the instruction is 'fresh' at generation time. Contrast with very long contexts where the 'lost in the middle' effect applies to content, not instructions.
+  explanation: Để phân tích tài liệu lâu dài, hãy để lại lời chỉ dẫn sau khi tài liệu này hoạt động tốt hơn. Claude đọc tài liệu, và hướng dẫn cuối cùng cho nó biết phải làm gì với những gì nó vừa được xử lý — hướng dẫn là 'mới' tại thời điểm thế hệ. Tương phản với các ngữ cảnh rất dài mà hiệu ứng "ở giữa" áp dụng cho nội dung, chứ không phải hướng dẫn.
 - id: maro-365
-  stem: What does 'cache_read_input_tokens' in the API usage response indicate?
+  stem: '"cache_read_input_tokens" trong API cho thấy gì?'
   options:
-  - How many tokens were written to the prompt cache during this API request — these are billed at approximately 125% of standard input pricing to cover the computational overhead of initializing cache storage for future calls
-  - The total number of tokens currently stored in the prompt cache for your API key — this cumulative counter tracks overall cache utilization across all requests and resets after the cache expiration window of five minutes
-  - How many input tokens were served from the prompt cache rather than being recomputed — these are billed at the reduced cache read rate (approximately 10% of standard input token price), indicating cache savings were achieved
-  - How many tokens in this request are eligible to be cached on future calls — these tokens have been flagged for potential caching but are still billed at full standard input rates until a confirmed cache entry exists
+  - Có bao nhiêu vật kỷ niệm đã được viết vào bộ nhớ tạm thời trong yêu cầu rag này — những vật này được tính vào khoảng 125% giá trị đầu vào tiêu chuẩn để trang trải chi phí tính toán của kho lưu tạm khởi tạo cho các cuộc gọi trong tương lai
+  - Tổng số thẻ tín dụng hiện đang được cất giữ trong bộ nhớ tạm nhắc cho khóa API của bạn — bộ nhớ tạm tổng hợp này hoạt động trên tất cả các yêu cầu và đặt lại sau khi cửa sổ bỏ qua bộ nhớ tạm năm phút
+  - Bao nhiêu thẻ nhập được dùng từ bộ nhớ tạm nhắc nhở thay vì được gửi lại — những thẻ này được tính theo mức đọc bộ nhớ tạm giảm (thường là 10% giá biểu tượng nhập chuẩn), cho thấy tiền tiết kiệm bộ nhớ tạm đã được hoàn tất
+  - Có bao nhiêu món biểu tượng trong yêu cầu này đủ điều kiện lưu tạm trong các cuộc gọi trong tương lai — những món biểu tượng này đã được đánh dấu để lưu tạm nhưng vẫn được tính theo mức nhập chuẩn cho đến khi có mục nhập bộ nhớ tạm xác nhận
   correct:
   - C
-  explanation: '''cache_read_input_tokens'' counts tokens retrieved from the cache (not recomputed). These are billed at ~10% of standard input token cost. ''cache_creation_input_tokens'' counts tokens that were written to the cache for the first time (billed at ~125% of input price). Monitoring these helps optimize caching strategy.'
+  explanation: '''cache_creation_input_tokens'' tín hiệu được lấy từ bộ nhớ tạm (không được tính). Số tiền này được tính với giá trị tiêu chuẩn ~10%. ''cache_read_input_tokens'' biểu tượng đã được ghi vào bộ nhớ tạm lần đầu tiên (được cung cấp tại ~125% giá nhập). Theo dõi những phương pháp này giúp tối ưu hóa chiến lược.'
 - id: maro-366
-  stem: What is the recommended placement for cache_control breakpoints in a typical system prompt + large document + user question setup?
+  stem: Vị trí đề nghị cho các điểm ngắt cache_control trong một hệ thống nhắc tới + tài liệu lớn và thiết lập câu hỏi người dùng?
   options:
-  - On the first content block in the prompt — marking the beginning of the sequence signals to the API where cacheable content starts, allowing the system to determine the full cache boundary from the opening token forward
-  - On every content block that contains static text — applying cache_control broadly across all stable sections maximizes cache coverage and ensures the highest possible percentage of input tokens benefit from the reduced cache read pricing
-  - On the user message block — caching the full conversation up to and including the user's turn enables the API to reuse the entire prior context on follow-up requests without reprocessing any previously seen tokens
-  - On the last content block of the stable content — e.g., at the end of the system prompt (if it's large and stable) or at the end of the document (if the document is fixed across calls but the question varies)
+  - Trên khối nội dung đầu tiên trong dấu nhắc — đánh dấu sự khởi đầu của các tín hiệu dãy tới API00, nơi mà nội dung có thể lưu tạm bắt đầu, cho phép hệ thống xác định ranh giới bộ nhớ tạm đầy đủ từ điểm mở đầu
+  - Trên mỗi khối nội dung chứa văn bản tĩnh — ứng dụng cache_control rộng khắp tất cả các phần ổn định tối đa hóa bảo mật bộ nhớ tạm và đảm bảo tỷ lệ phần trăm các thẻ nhập cao nhất có thể được lợi ích từ giá trị sử dụng của bộ nhớ tạm giảm
+  - Trong khối thông điệp người dùng — kéo dài cuộc trò chuyện đầy đủ lên và bao gồm lượt của người dùng cho phép API để sử dụng lại toàn bộ bối cảnh trước khi yêu cầu theo dõi mà không cần xử lý lại bất kỳ biểu tượng nào đã thấy trước đó
+  - Trong khối nội dung cuối cùng của nội dung ổn định — e.g., ở cuối dấu nhắc (nếu nó lớn và ổn định) hoặc ở cuối tài liệu (nếu tài liệu được cố định qua các cuộc gọi nhưng câu hỏi thay đổi)
   correct:
   - D
-  explanation: 'Cache the stable prefix that repeats across calls. Structure: [system prompt with cache_control] → [document with cache_control] → [user question without cache_control]. Cache writes happen once per prefix; subsequent calls with the same system + document hit the cache and only process the new question. This maximizes cache efficiency.'
+  explanation: 'Hãy cắt bỏ tiền tố ổn định mà lặp lại qua các cuộc gọi. Cấu trúc: <b>Silence:</b>Không có cache_control <b> đặt câu hỏi cache_control: Cache viết xuất hiện một lần trên mỗi tiền tố; sau đó cuộc gọi với cùng một hệ thống + tài liệu đánh bộ nhớ tạm và chỉ xử lý câu hỏi mới. Điều này tối đa hóa hiệu quả bộ nhớ tạm.'
 - id: maro-367
-  stem: Approximately how many words does 1,000 tokens correspond to in English text?
+  stem: Khoảng bao nhiêu từ tương ứng với văn bản tiếng Anh?
   options:
-  - 1,000 words — modern tokenizers achieve close to a 1:1 word-to-token ratio for standard English prose, making tokens and words roughly interchangeable for estimation purposes
-  - 500 words — byte-pair encoding splits many English words into multiple sub-word tokens, roughly doubling the token count relative to a simple word count
-  - 750 words — a common rule of thumb is ~750 English words per 1,000 tokens (or ~1.3 tokens per word)
-  - 1,500 words — high-frequency word pairs are merged into single tokens, allowing common English vocabulary to be encoded more compactly than individual word counts suggest
+  - 1000 từ — hiện đại hóa đạt được tỷ lệ gần bằng 1:1 từ cho văn bản tiếng Anh tiêu chuẩn, làm ra những vật kỷ niệm và từ ngữ tương ứng với nhau cho mục đích đánh giá
+  - 500 từ — mã hóa nhanh phân chia nhiều từ tiếng Anh thành nhiều dấu phụ, gấp đôi số hiệu tương đương với số đếm từ đơn giản
+  - 750 từ — một quy tắc phổ biến của ngón cái là ~7550 từ tiếng Anh mỗi 1.000 thẻ (hoặc ~1.3 dấu hiệu mỗi từ)
+  - 1.500 từ — cặp từ tần số cao được trộn thành một biểu tượng, cho phép ngôn ngữ tiếng Anh phổ biến được mã hóa chặt chẽ hơn so với một số từ gợi ý
   correct:
   - C
-  explanation: 'A common rule of thumb: 1,000 tokens ≈ 750 words of English text (1 word ≈ 1.3 tokens on average). Code and non-English text may tokenize differently. So Claude''s 200K context window ≈ 150,000 words ≈ ~500 pages. Use the count_tokens endpoint for precise measurement rather than estimates.'
+  explanation: 'Một quy tắc phổ biến của ngón tay cái: 1.000 thẻ tín dụng bằng tiếng Anh là 750 từ (1 từ) trung bình. Mật mã và văn bản không phải tiếng Anh có thể được ký hiệu khác nhau. Vì vậy, count_tokens của cửa sổ văn cảnh 200K  150 ngàn từ 500 trang. Sử dụng điểm dừng Claude để đo chính xác hơn là ước tính.'
 - id: maro-368
-  stem: When including conversation history in API calls (stateless API), what is the correct format?
+  stem: Khi bao gồm cả lịch sử trò chuyện trong cuộc gọi API@ API, định dạng chính xác là gì?
   options:
-  - Include the full messages array with all previous turns in order — alternating user/assistant roles. The API is stateless; you're responsible for maintaining and resending the conversation history each request
-  - Pass a conversation_id parameter referencing the prior session — the API uses this identifier to fetch stored conversation history server-side, so only the new user message needs to be included in each subsequent request
-  - Include only the most recent three to five turns rather than the full history — sending all prior turns increases token usage without improving coherence, as Claude applies diminishing weight to earlier conversation turns automatically
-  - Summarize prior turns into the system prompt as a conversation digest — the messages array accepts only the current exchange, while historical context should be condensed and passed as system-level instructions to reduce token costs
+  - Bao gồm các thông điệp đầy đủ với tất cả các lượt trước đây theo thứ tự — một vai trò thay đổi người dùng/người đứng cạnh. API là không có bang; bạn có trách nhiệm duy trì và thay đổi lịch sử cuộc trò chuyện mỗi yêu cầu
+  - Thông qua một cuộc hội thoại-d tham số tham số tham số tham số phiên chạy trước — API dùng bộ nhận diện này để lấy bộ nhớ cuộc trò chuyện bên cạnh máy chủ, vì vậy chỉ cần thêm thông điệp người dùng mới trong mỗi yêu cầu tiếp theo
+  - Chỉ bao gồm ba đến năm vòng gần đây nhất thay vì toàn bộ lịch sử — gửi tất cả các lần lượt trước tăng hiệu quả sử dụng mà không cải thiện sự liên kết, như Claude đã áp dụng giảm trọng lượng đến các biến giao tiếp trước đó tự động
+  - Tóm tắt trước khi chuyển thành thời gian trước khi hệ thống tiêu hóa — các thông điệp trang web chỉ chấp nhận các giao dịch hiện tại, trong khi bối cảnh lịch sử nên được cô lập và truyền đi dưới dạng hướng dẫn hệ thống để giảm chi phí
   correct:
   - A
-  explanation: 'The Anthropic Messages API is stateless — each request is independent. To maintain conversation context, include the full conversation history in the messages array: [{role:''user'',content:''...''},{role:''assistant'',content:''...''},{role:''user'',content:''...''},...]. You manage storage and transmission of history; the API doesn''t maintain state between calls.'
+  explanation: 'Các thông điệp Anthropic không có tiểu bang — mỗi yêu cầu là độc lập. Để duy trì bối cảnh đối thoại, bao gồm toàn bộ lịch sử đối thoại trong danh sách các tin nhắn: [{role:''er'',conent:''...'',{role:'', đối thoại'',''conle:''...'','' s''er'', đối lập:''''...'', ...'',...]. Bạn quản lý lưu trữ và truyền tải lịch sử; rag không duy trì trạng thái giữa các cuộc gọi.'
 - id: maro-369
-  stem: What is 'context window vs. effective context' and why does the distinction matter?
+  stem: Cửa sổ ngữ cảnh với ngữ cảnh hiệu quả là gì và tại sao sự phân biệt lại quan trọng?
   options:
-  - The context window is the maximum tokens accepted; effective context is how well the model actually uses all that context — very long contexts may have reduced quality due to attention limitations. Practical performance on content deep in the middle of a 200K context may differ from a 10K context
-  - The context window is the hard token limit enforced at the API level; effective context is the subset of tokens within the model's original training distribution — tokens beyond the trained maximum are processed but produce statistically less reliable outputs that warrant additional verification
-  - Context window measures total input capacity while effective context measures coherent output length — models with very large context windows accept more input but generate shorter reliable outputs, constrained by a separate output context that degrades beyond a few thousand tokens
-  - Context window is a billing boundary representing the maximum tokens charged per request; effective context is the latency-relevant span of actively processed tokens — inputs beyond the effective context threshold are stored in compressed form and retrieved only when directly referenced
+  - Cửa sổ văn cảnh là những biểu tượng tối đa được chấp nhận; ngữ cảnh hữu hiệu là cách mô hình thực sự sử dụng tất cả các bối cảnh đó — bối cảnh rất dài có thể đã làm giảm chất lượng do giới hạn sự chú ý. Hiệu suất thực tế về nội dung sâu giữa bối cảnh 200K có thể khác với bối cảnh 10K
+  - Cửa sổ ngữ cảnh là giới hạn khó khăn được thực hiện ở mức sse; bối cảnh hiệu quả là tập hợp phụ của các kỷ vật trong bản phân phối huấn luyện ban đầu của mô hình — các biểu tượng vượt quá mức tối đa được huấn luyện nhưng sản xuất ít đáng tin cậy hơn các kết xuất để xác thực thêm
+  - Cửa sổ ngữ cảnh đo toàn bộ dung lượng đầu vào trong khi ngữ cảnh hiệu quả đo độ dài đầu ra đều đặn — mô hình với các cửa sổ văn cảnh rất lớn chấp nhận nhiều đầu vào hơn nhưng tạo ra những kết xuất đáng tin cậy ngắn hơn, được hạn chế bởi một ngữ cảnh riêng biệt mà giảm thiểu hơn vài ngàn thẻ tín dụng
+  - Cửa sổ ngữ cảnh là một giới hạn hoá đơn đại diện cho các biểu tượng được sạc tối đa cho mỗi yêu cầu; ngữ cảnh hiệu quả là chuỗi độ hiệu quả của các biểu tượng được xử lý tích cực — đầu vào bên ngoài ngưỡng văn cảnh hiệu quả được cất giữ dưới dạng nén và lấy chỉ khi được tham chiếu trực tiếp
   correct:
   - A
-  explanation: While Claude supports 200K tokens, empirical performance on content buried in the middle of very long contexts may be lower than on shorter contexts. The 'lost in the middle' research shows this attention limitation. For production use, test performance with your actual context lengths and consider whether all 200K tokens are being effectively utilized.
+  explanation: Trong khi ClaudeOT000 hỗ trợ 200K, hiệu suất thực hiện trên nội dung được chôn ở giữa các ngữ cảnh rất dài có thể thấp hơn trong ngữ cảnh ngắn hơn. Nghiên cứu ở giữa cho thấy giới hạn sự chú ý này. Để sử dụng sản xuất, thử nghiệm hiệu suất với độ dài thực tế của bối cảnh và xem xét liệu tất cả 200K có được sử dụng hiệu quả.
 - id: maro-370
-  stem: What is the 'cache_creation_input_tokens' field in the API usage response and when are these tokens more expensive than standard input tokens?
+  stem: Vậy trường cache_creation_input_tokenscache_creation_input_tokens trong chương trình cache_creation_input_tokens là gì và khi nào thì những vật này đắt hơn những vật thể đầu vào tiêu chuẩn?
   options:
-  - Tokens in the current system prompt that meet eligibility criteria for future caching — these are processed at standard input rates on the first request, with the write premium only charged once a subsequent call confirms the cache entry was actually used
-  - Tokens that exceeded the effective context threshold and were offloaded to temporary cache storage during processing — the API compresses these overflow tokens automatically and bills them at a reduced rate of roughly 75% of standard input token pricing
-  - The total tokens across all currently active cache entries for your API key, including entries created in prior requests — this cumulative figure helps estimate ongoing cache storage costs, billed at 125% of standard pricing per cache maintenance interval
-  - Tokens that were written to the prompt cache for the first time — these are billed at approximately 125% of standard input token price (a 25% premium) to account for the computational overhead of writing the cache. On subsequent calls that hit the cache, you save 90% instead.
+  - Sắc thái trong hệ thống hiện tại thúc đẩy đáp ứng các tiêu chuẩn dễ cháy trong tương lai — các tiêu chuẩn này được xử lý với tốc độ nhập chuẩn theo yêu cầu đầu tiên, với độ bảo hiểm ghi chỉ sạc khi một cuộc gọi sau đó xác nhận mục nhập bộ nhớ tạm đã được thực sự sử dụng
+  - Token vượt quá ngưỡng ngữ cảnh hiệu quả và được nạp vào kho lưu trữ tạm thời trong quá trình xử lý — ragK nén tự động và hóa đơn chúng với tốc độ giảm khoảng 75% giá trị sử dụng tiêu chuẩn đầu vào
+  - Tổng số thẻ tín dụng trên tất cả các mục nhập bộ nhớ tạm hoạt động cho khóa rag của bạn, bao gồm các mục được tạo ra trong các yêu cầu trước — con số tích lũy này giúp ước tính chi phí lưu trữ bộ nhớ tạm đang tiếp diễn, tính theo giá 125% giá trị chuẩn trong mỗi khoảng bảo trì bộ nhớ tạm
+  - Những con mực đã được viết vào bộ nhớ tạm thời lần đầu tiên — chúng được tính vào khoảng 125% giá đầu vào tiêu chuẩn (một mức bảo hiểm 25%) để tính chi phí trên đầu của bộ nhớ tạm. Trên các cuộc gọi sau đó đã tấn công khu nhà tạm, thay vào đó bạn tiết kiệm 90%.
   correct:
   - D
-  explanation: 'Cache creation costs ~125% of standard input price (a 25% overhead to write the cache). However, subsequent cache hits cost only ~10% of standard input price. The break-even is at 2 calls: 1 cache write + 1 cache read ≈ 1.35x the normal cost vs. 2x for 2 uncached calls. From the 3rd call onward, you save ~90%.'
+  explanation: 'Tạo bộ nhớ tạm tốn ~125% giá đầu vào chuẩn ( 25% chi phí để ghi bộ nhớ tạm). Tuy nhiên, việc truy cập bộ nhớ tạm sau chỉ tốn ~10% giá đầu vào chuẩn. Đồng bộ giờ là 2 cuộc gọi: 1 bộ nhớ tạm + 1 bộ nhớ tạm đọc 1.35x giá trị bình thường tương ứng 2x cho 2 cuộc gọi chưa ngắt. Từ cuộc gọi thứ 3 trở đi, bạn tiết kiệm được ~90%.'
 - id: maro-371
-  stem: What should you do when conversation history grows very long and approaches context limits in a long-running agent task?
+  stem: Bạn nên làm gì khi lịch sử trò chuyện phát triển rất dài và tiếp cận giới hạn trong một nhiệm vụ dài?
   options:
-  - 'Implement a summarization step: periodically summarize older turns into a concise summary, then replace those turns with the summary in the messages array — preserving semantics while reducing token count'
-  - Truncate the oldest messages directly from the messages array — removing early turns keeps total token count within limits while retaining the most recent and contextually relevant conversation exchanges
-  - Store the full conversation in a database and pass a session ID parameter to the API — the model retrieves prior context server-side without those earlier turns counting against the active context window
-  - Enable streaming mode with chunked responses — this partitions the token budget across multiple response segments, allowing the conversation to continue beyond the model's nominal single-request context limit
+  - 'Thực hiện một bước tóm tắt: Thường xuyên tóm lược cũ hóa thành một tóm tắt ngắn gọn, rồi thay thế những thay đổi đó bằng những lời tóm tắt trong loạt thông điệp — duy trì ngữ pháp trong khi giảm số đếm'
+  - Ngắt những thông điệp cũ nhất từ các danh sách thông điệp — loại bỏ các lần lượt sớm giữ tổng số hiệu trong giới hạn trong khi giữ lại những cuộc đối thoại gần đây nhất và văn cảnh thực sự liên quan
+  - Lưu cuộc trò chuyện đầy đủ vào cơ sở dữ liệu và gửi một tham số ID phiên chạy tới API — mô hình được thu hồi bên cạnh máy chủ trước mà không có những điều trước đó quay ngược lại cửa sổ văn cảnh hoạt động
+  - Kích hoạt chế độ truyền tải với các câu trả lời đã nén — điều này phân chia ngân sách tượng trưng qua nhiều đoạn trả lời, cho phép cuộc đối thoại tiếp tục vượt quá giới hạn ngữ cảnh đơn của mô hình trên danh nghĩa
   correct:
   - A
-  explanation: 'For long-running agents, implement periodic summarization: every N turns (or when approaching N% of the context limit), have Claude summarize the most important facts, decisions, and state from the oldest turns. Replace those turns with the summary. This preserves semantic content while dramatically reducing token count.'
+  explanation: 'Đối với các tác nhân chạy dài, thực hiện tóm tắt chu kỳ: mỗi vòng quay N (hoặc khi tiến đến N% của giới hạn ngữ cảnh), có Claude tóm tắt những dữ kiện quan trọng nhất, quyết định và trạng thái từ những bước ngoặt cũ nhất. Thay thế những biến đổi đó bằng tổng kết. Điều này bảo tồn nội dung ngữ nghĩa trong khi giảm đáng kể số hiệu.'
 - id: maro-372
-  stem: How does Claude handle a request where the total prompt tokens exceed the context window limit?
+  stem: Làm thế nào Claude đáp ứng một yêu cầu nơi mà toàn bộ dấu nhắc vượt quá giới hạn cửa sổ ngữ cảnh?
   options:
-  - 'The API returns a partial response: Claude processes only the tokens that fit in the context window and sets completion_reason to ''context_exceeded'', signaling that the input was silently cut off before generating output'
-  - Claude automatically compresses repeated content and redundant whitespace in the prompt before processing — silently reducing token count to fit within the context window when the reduction is sufficient to proceed
-  - The API automatically splits oversized requests into multiple sequential sub-calls internally, merges the resulting completions, and returns a single unified response — the caller receives no indication the prompt was divided
-  - The API returns an error (400 or 422) indicating the prompt exceeds the model's context window — it does not automatically truncate. You are responsible for managing prompt length to stay within limits
+  - 'completion_reason trả lời một phần: tiến trình Claude chỉ những kỷ lục phù hợp với cửa sổ ngữ cảnh và đặt sse để '' văn bản excated'', báo hiệu rằng dữ liệu đã bị cắt âm thầm trước khi tạo ra kết xuất'
+  - Claude tự động nén lại nội dung và không gian trắng dư thừa trong dấu nhắc trước khi xử lý — giảm âm thầm số hiệu để vừa trong cửa sổ ngữ cảnh khi việc giảm đủ để tiếp tục
+  - API tự động chia các yêu cầu quá cỡ thành nhiều cuộc gọi phụ thuộc bên trong, hợp nhất kết quả hoàn thành, và trả lời một phản ứng thống nhất duy nhất — người gọi không nhận được dấu nhắc được chia
+  - API trả lại một lỗi (400 hoặc 422) ngụ ý dấu nhắc vượt quá cửa sổ ngữ cảnh của mô hình — nó không tự động cắt giảm. Bạn có trách nhiệm quản lý thời gian nhanh chóng để giữ trong phạm vi giới hạn
   correct:
   - D
-  explanation: 'If your prompt exceeds the context window, the API returns an error. Claude does not silently truncate. You must manage prompt length programmatically: track token counts with count_tokens, implement truncation/summarization logic, or use sliding window approaches to keep requests within the limit.'
+  explanation: 'Nếu dấu nhắc của bạn vượt quá cửa sổ ngữ cảnh, count_tokens trả lại lỗi. Claude không âm thầm cắt giảm tốc độ. Bạn phải quản lý thời gian chạy chương trình theo chiều dài: tính theo dấu hiệu với API, thực hiện khả năng trunation/summazing, hoặc sử dụng cửa sổ trượt tiếp cận để giữ yêu cầu trong giới hạn.'
 - id: maro-373
-  stem: What is the relationship between context window size and the cost of running Claude?
+  stem: Mối quan hệ giữa kích thước cửa sổ ngữ cảnh và chi phí chạy Claude là gì?
   options:
-  - Cost scales with the model's maximum context window capacity, not actual tokens consumed — selecting a model with a 200K window costs more per request than a 100K model even when both receive identically sized prompts
-  - Input and output tokens are priced identically per million tokens — the distinction between input and output pricing only applies to batch API requests, not standard synchronous calls
-  - Larger prompts (more input tokens) cost more. Since the Anthropic API charges per token, longer context = higher cost per call. Prompt caching reduces this for repeated stable content. Output tokens cost more per token than input tokens.
-  - Prompt caching eliminates all cost for cached content — once a content block is written to cache, those tokens incur zero charges on cache hits, making repeated large system prompts effectively free after the first request
+  - Chi phí cán cân với dung lượng cửa sổ ngữ cảnh tối đa của mô hình, không thực sự tiêu thụ các biểu tượng — chọn một mô hình với cửa sổ 200K tốn nhiều hơn một mô hình 100K ngay cả khi cả hai đều nhận dấu nhắc cùng cỡ
+  - Tờ nhập và kết xuất được đánh giá y hệt một triệu thẻ tín dụng — sự khác biệt giữa giá đầu vào và giá trị đầu ra chỉ áp dụng cho việc gõ các yêu cầu API, chứ không phải tiếng kêu đồng bộ chuẩn
+  - Các dấu nhắc lớn (nhiều hiệu nhập) tốn kém hơn. Kể từ khi điện Anthropic trên một dấu hiệu, bối cảnh dài hơn = chi phí cao hơn cho mỗi cuộc gọi. Việc nhanh chóng bị đau nhức sẽ làm giảm nội dung ổn định này. Huy hiệu xuất giá trị hơn mỗi thẻ hiệu nhập.
+  - Việc kẹp nhanh chóng loại bỏ tất cả các chi phí cho nội dung lưu tạm — một khi một khối nội dung được viết ra để lưu tạm, những dấu hiệu này sẽ gây ra số không khi truy cập vào bộ nhớ tạm, làm cho hệ thống lớn lặp đi lặp lại một cách hiệu quả sau yêu cầu đầu tiên
   correct:
   - C
-  explanation: 'API cost scales linearly with tokens: more input tokens = higher cost per request. For applications sending large contexts repeatedly, prompt caching dramatically reduces costs (cache reads at ~10% of input token price). Monitor token usage with the ''usage'' field in responses and optimize prompts for both quality and token efficiency.'
+  explanation: 'API, với các biểu đồ tuyến tính: thêm các biểu tượng đầu vào = chi phí cao hơn mỗi yêu cầu. Đối với ứng dụng gửi đi nhiều lần ngữ cảnh lớn, việc lưu tạm lưu tạm làm giảm đáng kể chi phí (cho bộ nhớ tạm đọc với giá ấn định ~10%). Theo dõi sử dụng hiệu suất hiệu quả với lĩnh vực " hưu trí" trong phản ứng và tối ưu hóa cho cả chất lượng lẫn hiệu suất bảo đảm.'
 - id: maro-374
-  stem: What is the most token-efficient way to give Claude access to a 500-page reference manual that multiple different users will query?
+  stem: Cách nào hiệu quả nhất để truy cập ClaudeOG vào một tài liệu hướng dẫn 500 trang mà nhiều người dùng khác nhau sẽ truy cập?
   options:
-  - 'Use RAG: chunk and index the manual, retrieve relevant sections per query, insert only the 3-5 most relevant chunks into context — far more token-efficient than the full manual for most queries'
-  - Fine-tune a Claude model on the manual's content — this embeds reference material into model weights so no tokens are consumed at inference time, making it maximally cost-efficient for high-volume query workloads against a fixed corpus
-  - Cache the entire manual using prompt caching with a single cache_control breakpoint — all 500 pages are written to cache on the first request, and all subsequent queries pay only 10% of the manual's full token cost regardless of which section is needed
-  - Compress the manual into a structured JSON knowledge base and include it in the system prompt — structured data tokenizes more efficiently than prose, allowing the full manual to fit within the 200K context window at meaningfully reduced per-request cost
+  - 'Dùng RAG: mảng và chỉ mục sổ tay, lấy các phần thích hợp mỗi lần truy vấn, chỉ chèn 3-5 đoạn thích hợp vào ngữ cảnh — hiệu quả hơn nhiều so với sổ tay đầy đủ cho hầu hết các thư mục'
+  - Fine-tune một mô hình Claude trên nội dung của hướng dẫn — này lót tham chiếu vật liệu tham khảo vào khối lượng mô hình, vì vậy không có biểu tượng nào được tiêu thụ tại thời điểm suy luận, làm cho nó hiệu quả tối đa cho công việc truy vấn cao đối với một bộ phận cố định
+  - Đóng gói toàn bộ sổ tay bằng cách gắn tạm thời với một điểm ngắt cache_control00 duy nhất — tất cả 500 trang được viết để lưu trữ trong yêu cầu đầu tiên, và tất cả các giải pháp sau đó chỉ trả 10% chi phí đầy đủ của sổ tay.
+  - nén hướng dẫn vào một cơ sở kiến thức JSON có cấu trúc và bao gồm nó trong hệ thống — cấu trúc dữ liệu có hiệu quả hơn văn bản, cho phép sách hướng dẫn đầy đủ phù hợp trong bối cảnh 200K với chi phí một lần tái thiết đáng kể
   correct:
   - A
-  explanation: 'RAG is most efficient for large, query-specific reference material. The full 500-page manual might be 300K+ tokens — exceeding even the 200K context window and costing ~$3 per query at standard rates. RAG retrieves 2-5 relevant pages per query: ~3-5K tokens, matching the query to exactly what''s needed at a fraction of the cost.'
+  explanation: 'RAG là hiệu quả nhất cho vật liệu tham khảo đặc trưng, lớn nhất. Sách hướng dẫn 500 trang có thể là 300K+s — vượt quá cả cửa sổ ngữ cảnh 200K và chi phí ~ 3$ cho mỗi yêu cầu với tốc độ chuẩn. RAG lấy 2-5 trang liên quan trên mỗi truy vấn: ~3-5K biểu tượng phù hợp với yêu cầu chính xác những gì cần thiết với một phần nhỏ của chi phí.'
 - id: maro-375
-  stem: A customer support agent must enforce a reimbursement threshold. Which approach ensures the threshold is always respected regardless of prompt engineering attempts?
+  stem: Một nhân viên hỗ trợ khách hàng phải thực hiện một ngưỡng bồi thường. Cách tiếp cận nào đảm bảo ngưỡng cửa luôn được tôn trọng bất kể nỗ lực kỹ thuật nhanh chóng?
   options:
-  - Two tools with system prompt instructions explaining the limit
-  - PreToolUse hook modifying tool calls to cap the amount
-  - Tool parameter with nightly audit to catch violations
-  - Threshold check inside tool logic that rejects amounts above the limit
+  - Hai công cụ với hệ thống nhắc hướng dẫn giải thích giới hạn
+  - PreToolUse sửa đổi các cuộc gọi để đầu số lượng
+  - Tham số công cụ với kiểm toán hàng đêm để bắt vi phạm
+  - Threshold Kiểm tra bên trong công cụ logic mà từ chối số lượng trên giới hạn
   correct:
   - D
-  explanation: Embedding the threshold check inside the tool's server-side logic creates a hard enforcement boundary that cannot be bypassed through prompt injection or instruction manipulation. System prompt instructions (A) can be overridden. Hooks (B) add complexity and can be misconfigured. Nightly audits (C) are reactive, not preventive.
+  explanation: Liên kết kiểm tra ngưỡng bên trong lý luận bên của máy chủ tạo ra một ranh giới thực thi khó khăn mà không thể được vượt qua bằng cách tiêm nhanh hay chỉ dẫn thao tác. Chỉ dẫn nhắc nhở hệ thống (A) có thể bị đè bẹp. Hooks (B) thêm vào độ phức tạp và có thể được cấu hình sai. Các cuộc kiểm toán hàng đêm (C) có phản ứng, chứ không ngăn ngừa.
 - id: maro-376
-  stem: A customer support agent must comply with refund escalation policies. The policy requires manager approval for refunds above a certain amount. What is the most reliable enforcement mechanism?
+  stem: Một đặc vụ hỗ trợ khách hàng phải tuân theo chính sách tăng cường. Chính sách này cần sự chấp thuận của quản lý để hoàn lại một số tiền nhất định. Cơ chế hành động đáng tin cậy nhất là gì?
   options:
-  - Strengthen system prompt language about the policy
-  - Add few-shot examples showing proper escalation
-  - Implement a hook to intercept and block unauthorized refund calls
-  - Have the tool return an error message when policy is violated
+  - Name
+  - Thêm vài hình ảnh cho thấy sự leo thang thích hợp
+  - Hoàn tất một móc câu để chặn và chặn các cuộc gọi trả lại trái phép
+  - Có công cụ trả lại một thông điệp lỗi khi chính sách bị vi phạm
   correct:
   - C
-  explanation: A hook that intercepts outgoing tool calls provides a deterministic enforcement layer outside the model's control. System prompts (A) and few-shot examples (B) are suggestive but not enforceable. Tool-level errors (D) only catch violations after the call is attempted, whereas hooks prevent the call entirely.
+  explanation: Một cái móc chặn các cuộc gọi công cụ ra ngoài cung cấp một lớp thực thi xác định bên ngoài sự kiểm soát của mô hình. Dấu nhắc hệ thống (A) và vài ảnh chụp (B) gợi ý nhưng không thể thực thi. Lỗi cấp công cụ (D) chỉ bắt vi phạm sau khi gọi đã cố gắng, trong khi móc thì ngăn chặn hoàn toàn cuộc gọi.
 - id: maro-377
-  stem: During a customer support interaction, the agent needs to escalate a case to a human. What information should be included in the handoff to ensure continuity?
+  stem: Trong quá trình hỗ trợ khách hàng, đặc vụ cần nâng cấp một vụ án lên người. Cần có những thông tin nào trong tay để bảo đảm sự liên tục?
   options:
-  - Persist the full conversation and provide a reference ID
-  - Call the escalate tool with only the original customer message
-  - Attempt the refund first, then escalate if the tool rejects it
-  - Compile a structured handoff including customer details, issue summary, steps taken, and resolution attempted
+  - Hãy tiếp tục nói chuyện đầy đủ và cung cấp một ID tham khảo
+  - Gọi công cụ leo thang chỉ với thông điệp gốc của khách hàng
+  - Cố gắng hoàn trả lại đầu tiên, sau đó leo thang nếu công cụ từ chối nó
+  - Name
   correct:
   - D
-  explanation: A structured handoff with complete context (customer identity, issue description, actions taken, and outcome) ensures the human agent can continue without requiring the customer to repeat information. Just a reference ID (A) requires lookup. Original message only (B) loses diagnostic context. Attempting resolution first (C) may violate the escalation policy.
+  explanation: Một giao dịch có cấu trúc với ngữ cảnh hoàn chỉnh (nhân dạng, mô tả vấn đề, hành động và kết quả) đảm bảo rằng tác nhân con người có thể tiếp tục mà không cần thiết khách hàng lặp lại thông tin. Chỉ cần tìm một chứng minh thư tham khảo (A) là đủ. Chỉ có thông điệp gốc (B) bị mất ngữ cảnh chuẩn đoán. Cố gắng giải quyết trước (C) có thể vi phạm chính sách leo thang.
 - id: maro-378
-  stem: A returning customer initiates a new support session. The agent has access to their previous interaction history. What is the best approach for handling potentially stale context from prior sessions?
+  stem: Một khách hàng trở về bắt đầu một phiên họp hỗ trợ mới. Đặc vụ đã truy cập vào lịch sử tương tác trước. Cách tốt nhất để giải quyết bối cảnh có thể cũ kỹ hơn từ các phiên họp trước là gì?
   options:
-  - Resume with full history and filter tool results for relevance
-  - Resume with history and add preference instructions to the prompt
-  - Start a new session with a structured summary of relevant prior interactions
-  - Re-call all previously-used tools to refresh the context
+  - Tiếp tục với lịch sử đầy đủ và công cụ lọc kết quả cho sự liên quan
+  - Tiếp tục với lịch sử và thêm hướng dẫn ưu tiên vào dấu nhắc
+  - Khởi động một phiên chạy mới với một tóm tắt cấu trúc của tương tác trước
+  - Gọi lại tất cả các công cụ đã dùng trước để thay đổi ngữ cảnh
   correct:
   - C
-  explanation: Starting fresh with a structured summary preserves relevant context without carrying forward stale or potentially contradictory data. Full history (A, B) may contain outdated information that confuses the model. Re-calling tools (D) is wasteful and may return different results that create inconsistencies.
+  explanation: Bắt đầu với một bản tóm tắt có cấu trúc mới bảo tồn các bối cảnh thích hợp mà không mang theo dữ liệu cũ hoặc có khả năng mâu thuẫn. Lịch sử đầy đủ (A, B) có thể chứa thông tin lỗi thời khiến mô hình bị rối loạn. Gọi lại các công cụ (D) là lãng phí và có thể trở lại các kết quả khác nhau mà tạo ra sự mâu thuẫn.
 - id: maro-379
-  stem: A tool in your customer support system can fail in various ways — some retriable (network timeout) and some not (invalid account). How should errors be communicated back to the agent?
+  stem: Một công cụ trong hệ thống hỗ trợ khách hàng của bạn có thể thất bại theo nhiều cách khác nhau — một số có thể tái sử dụng (thời gian sử dụng Internet) và một số khác không (tài khoản không chính xác). Làm thế nào để truyền lại lỗi cho tác nhân?
   options:
-  - Automatic retry logic built into the tool level
-  - Structured errors with a retriable flag so the agent can decide whether to retry
-  - Add a preflight eligibility check tool
-  - Parse error messages via few-shot examples in the prompt
+  - Tự động thử lý luận xây dựng lại trong cấp công cụ
+  - Các lỗi đã cấu trúc với một lá cờ tái cấu trúc để các đại lý có thể quyết định có nên thử lại hay không
+  - Thêm một công cụ kiểm tra khả năng bay trước
+  - Phân tích thông điệp lỗi qua vài ảnh chụp trong dấu nhắc
   correct:
   - B
-  explanation: 'Structured errors with explicit retry metadata (e.g., `isRetryable: true/false`) allow the orchestrating agent to make informed decisions about whether to retry, escalate, or inform the customer. Built-in retries (A) hide the error from the agent. Preflight checks (C) add latency. Parsing error strings (D) is fragile.'
+  explanation: 'Các lỗi được cấu hình lại với siêu dữ liệu thử lại rõ ràng (v. d., `isRetryable: true/false`) cho phép trình dàn nhạc có thông tin về việc thử lại, leo thang hoặc thông báo cho khách hàng. Thay đổi kích thước (A) giấu lỗi khỏi tác nhân. Kiểm tra trước khi bay (C) làm tăng độ trễ. Phân tích lỗi chuỗi (D) rất mong manh.'
 - id: maro-380
-  stem: A customer explicitly demands to speak with a human agent. What should the AI support agent do?
+  stem: Một khách hàng yêu cầu rõ ràng nói chuyện với một đặc vụ loài người. Đặc vụ AI nên làm gì?
   options:
-  - Immediately call the escalate_to_human tool
-  - Ask a clarifying question about what they need help with first
-  - Offer a quick resolution attempt before escalating
-  - Gather account context first to prepare the handoff
+  - Ngay lập tức gọi các tăng dần công cụ con người
+  - Hãy hỏi một câu hỏi làm sáng tỏ họ cần sự giúp đỡ nào trước tiên
+  - Cung cấp một sự cố gắng nhanh chóng trước khi leo thang
+  - Thu thập bối cảnh tài khoản đầu tiên để chuẩn bị ra tay
   correct:
   - A
-  explanation: When a customer explicitly requests a human, the agent should immediately honor that request. Asking clarifying questions (B) or offering alternatives (C) when the customer has clearly expressed their preference creates frustration. While gathering context (D) could help the handoff, the explicit demand should be respected first.
+  explanation: Khi một khách hàng yêu cầu rõ ràng một con người, đặc vụ nên ngay lập tức tôn trọng yêu cầu đó. Đặt câu hỏi làm sáng tỏ (B) hoặc đưa ra phương án thay thế (C) khi khách hàng đã bày tỏ rõ ràng sở thích của họ khiến họ thất vọng. Trong khi việc thu thập văn cảnh (D) có thể giúp đưa tay ra, nhu cầu rõ ràng phải được tôn trọng trước hết.
 - id: maro-381
-  stem: Your customer support agent calls tools that return verbose JSON responses (full order history, detailed product catalogs). The growing context is causing degraded performance. What is the best approach?
+  stem: Nhân viên hỗ trợ khách hàng của bạn gọi các công cụ trả lời JSON lại (toàn bộ lịch sử đặt hàng, danh mục sản phẩm chi tiết). Văn cảnh ngày càng tăng đang gây ra sự suy giảm. Cách tốt nhất là gì?
   options:
-  - Extract only the fields relevant to the current customer query
-  - Move all responses to a vector database for retrieval
-  - Proceed without modifying the context
-  - Generate natural language summaries of each tool response
+  - Name
+  - Chuyển mọi câu trả lời vào cơ sở dữ liệu véc- tơ để lấy lại
+  - Tiếp tục mà không sửa đổi ngữ cảnh
+  - Tạo ra tóm tắt ngôn ngữ tự nhiên của mỗi công cụ đáp ứng
   correct:
   - A
-  explanation: Extracting only relevant fields from verbose tool responses keeps the context focused and prevents token bloat. Vector databases (B) add unnecessary complexity for structured data. Unmodified context (C) causes degradation. Natural language summaries (D) can lose precision and still consume significant tokens.
+  explanation: Việc khai thác chỉ các trường liên quan từ các đáp ứng công cụ động từ động từ giữ cho các bối cảnh tập trung và ngăn chặn các chuông hiệu quả. Cơ sở dữ liệu véc- tơ (B) thêm sự phức tạp không cần thiết cho dữ liệu cấu trúc. Văn cảnh không bị sửa đổi (C) gây ra sự suy đồi. Ngôn ngữ tự nhiên tóm tắt (D) có thể mất độ chính xác và vẫn dùng những biểu tượng đáng kể.
 - id: maro-382
-  stem: Multiple tools in your support system return errors in different formats — some as strings, some as status codes, some as exceptions. How should you standardize error handling?
+  stem: Nhiều công cụ trong hệ thống hỗ trợ của bạn trả về những lỗi khác nhau, một số là chuỗi, một số là mã trạng thái, một số là ngoại lệ. Bạn nên chuẩn bị lỗi như thế nào?
   options:
-  - Enhance all tool responses with errorCategory and isRetryable fields
-  - Create a dedicated analyze_error tool that Claude calls to interpret errors
-  - Implement server-side retry logic for all tools
-  - Add few-shot examples to the prompt showing how to handle each error format
+  - Tăng cường tất cả các câu trả lời công cụ với errorCategory và isRetryableOT00 1errorCategory
+  - Tạo một công cụ phân tích dành riêng  khủng bố mà ClaudeOT000 cuộc gọi để giải thích lỗi
+  - Comment
+  - Thêm vài ảnh ví dụ cho dấu nhắc hiển thị cách xử lý mỗi định dạng lỗi
   correct:
   - A
-  explanation: Standardizing tool error responses with structured fields (errorCategory, isRetryable) gives the agent consistent, machine-readable information to make recovery decisions. A separate error analysis tool (B) adds unnecessary round-trips. Server-side retries (C) hide errors. Few-shot examples (D) are fragile and don't scale.
+  explanation: Lỗi tiêu chuẩn hoá công cụ trả lời với trường cấu trúc (errorCategory, isRetryable) cung cấp thông tin nhất định, có thể đọc được máy để đưa ra quyết định phục hồi. Một công cụ phân tích lỗi riêng (B) thêm vào các lần lặp lại không cần thiết. Gặp lỗi khi tải lại bên máy phục vụ (C) Những ví dụ ít chụp (D) mỏng manh và không có tỉ lệ.
 - id: maro-383
-  stem: When escalating to a human agent, what format provides the most useful context for the receiving agent?
+  stem: Khi leo lên một đặc vụ loài người, định dạng nào cung cấp ngữ cảnh hữu ích nhất cho tác nhân nhận?
   options:
-  - Complete transcript including all tool results
-  - Structured summary containing customer ID, issue cause, amount involved, and actions taken
-  - Original complaint message plus excerpts from tool responses
-  - Diagnosis and dollar amount only
+  - Hoàn tất ghi chép bao gồm tất cả kết quả công cụ
+  - Tóm tắt cấu trúc có chứa ID khách hàng, nguyên nhân của vấn đề, số lượng tham gia, và hành động được thực hiện
+  - Comment
+  - Chẩn đoán và định lượng đô la
   correct:
   - B
-  explanation: A structured summary with key fields (customer ID, root cause, financial amount, steps taken) gives the human agent immediate actionable context without information overload. Full transcripts (A) are too verbose. Excerpts (C) lack structure. Minimal info (D) requires the human to re-investigate.
+  explanation: Một bản tóm tắt có cấu trúc với các trường khóa (Dearer ID, nguyên nhân gốc, số tiền tài chính, bước thực hiện) cung cấp cho nhân viên ngay lập tức bối cảnh hoạt động mà không cần quá tải thông tin. Bản sao đầy đủ (A) quá khó đọc. Không có cấu trúc. Thông tin ít ỏi (D) đòi hỏi con người phải tái điều tra.
 - id: maro-384
-  stem: What fundamentally distinguishes an agentic loop from a pre-programmed automation sequence?
+  stem: Về cơ bản, cái gì phân biệt một vòng lặp tác nhân với chuỗi tự động đã được lập trình sẵn?
   options:
-  - An orchestration layer routes requests based on status codes
-  - The system executes a pre-planned tool sequence without deviation
-  - It follows a pre-configured decision tree with conditional branches
-  - The model reasons about the current state to decide its next action dynamically
+  - Name
+  - Hệ thống thực hiện một chuỗi công cụ đã lên kế hoạch trước mà không bị sai lệch
+  - Nó đi theo một cây quyết định có điều kiện
+  - Các lý do mô hình về trạng thái hiện tại để quyết định hành động tiếp theo của nó một cách năng động
   correct:
   - D
-  explanation: The defining characteristic of an agentic loop is that the model uses reasoning at each step to decide what to do next, rather than following a predetermined sequence. Orchestration routing (A) and decision trees (C) are deterministic. Pre-planned sequences (B) have no adaptive decision-making.
+  explanation: Đặc điểm của một vòng lặp gián điệp là mô hình sử dụng lý luận tại mỗi bước để quyết định phải làm gì tiếp theo, thay vì theo một trình tự định trước. Việc định tuyến (A) và cây quyết định (C) là điều xác định. Trình tự sắp xếp (B) không có quyết định thích ứng.
 - id: maro-385
-  stem: A customer support session involves multiple issues (billing dispute, delivery problem, account update). How should the agent manage context across these distinct issues within one session?
+  stem: Phiên họp hỗ trợ khách hàng bao gồm nhiều vấn đề (tranh chấp, vấn đề giao hàng, cập nhật tài khoản). Làm thế nào đặc vụ quản lý bối cảnh thông qua các vấn đề khác biệt trong một phiên họp?
   options:
-  - Sliding window of the last 30 turns
-  - Re-fetch all data via MCP tools on demand
-  - Narrative summaries of earlier turns
-  - Extract and store structured issue data separately for each problem
+  - Name
+  - Khởi chạy lại tất cả dữ liệu thông qua MCPOT000 công cụ theo yêu cầu
+  - Các bản tóm tắt có tính cách
+  - Name
   correct:
   - D
-  explanation: Separating each issue into its own structured data block (issue type, status, relevant details) prevents cross-contamination and allows the agent to focus on one issue at a time while maintaining awareness of others. Sliding windows (A) may cut relevant context. Re-fetching (B) is wasteful. Narratives (C) lose precision.
+  explanation: Tách mỗi vấn đề ra thành khối dữ liệu riêng (kiểu như, trạng thái, chi tiết liên quan) ngăn chặn sự đối kháng nhau và cho phép tác nhân tập trung vào một vấn đề cùng một lúc trong khi duy trì nhận thức về người khác. Làm trơn cửa sổ (A) có thể cắt giảm ngữ cảnh thích hợp. Nạp lại (B) là lãng phí. Người máy (C) mất độ chính xác.
 - id: maro-386
-  stem: An MCP tool encounters an error during execution. How should the error be communicated back to Claude via the MCP protocol?
+  stem: Một công cụ Claude gặp lỗi trong quá trình thực hiện. Làm thế nào để thông báo lỗi đó về Claude thông qua giao thức MCP?
   options:
-  - Set the isError flag to true and include the error message in content
-  - Log server-side and return an empty result
-  - Return a success response with a status field indicating failure
-  - Throw an exception from the handler
+  - Đặt cờ isError là đúng và bao gồm thông điệp lỗi trong nội dung
+  - Đăng nhập bên máy phục vụ và trả lại kết quả trống
+  - Trả lời thành công với lĩnh vực trạng thái cho thấy thất bại
+  - Name
   correct:
   - A
-  explanation: The MCP specification uses the isError flag in tool results to signal errors to Claude. This allows Claude to see and reason about the error. Silent logging (B) leaves Claude uninformed. False success (C) misleads the model. Exceptions (D) may crash the connection rather than communicating the error gracefully.
+  explanation: Đặc điểm isError sử dụng lá cờ isError000 trong công cụ kết quả là tín hiệu lỗi đến Claude. Điều này cho phép MCP để xem và lý do về lỗi đó. Nhật ký yên tĩnh (B) rời Claude chưa được báo. Thành công giả tạo (C) đánh lừa người mẫu. Ngoại lệ (D) có thể làm sụp đổ kết nối thay vì thông báo lỗi một cách duyên dáng.
 - id: maro-387
-  stem: Your support agent's verification step (confirming customer identity) works on the first turn but fails on subsequent turns — the agent doesn't remember the customer was already verified. What is the most likely cause?
+  stem: Bước xác thực của nhân viên hỗ trợ của bạn (nhận diện khách hàng) hoạt động trên lượt đầu tiên nhưng thất bại sau đó -- tác nhân không nhớ khách hàng đã được kiểm tra. Nguyên nhân có thể là gì?
   options:
-  - The prompt lacks memory instructions
-  - Default memory limit of two turns
-  - The verification tool is clearing internal state
-  - Conversation history is not being passed in subsequent API requests
+  - Không có hướng dẫn về trí nhớ
+  - Giới hạn bộ nhớ mặc định của hai lần quay
+  - Công cụ xác thực là xóa trạng thái nội bộ
+  - Lịch sử trò chuyện sẽ không được thông qua trong yêu cầu sseOOT 1000API
   correct:
   - D
-  explanation: If the agent loses context between turns, the most likely cause is that prior conversation messages (including the verification exchange) are not being included in the messages array of subsequent API calls. Claude is stateless — each request must contain the full relevant history. Memory instructions (A) and memory limits (B) don't apply. Tool state (C) is a less common issue.
+  explanation: Nếu tác nhân mất ngữ cảnh giữa các lượt, thì rất có thể nguyên nhân là thông điệp trước khi nói chuyện (kể cả việc trao đổi xác thực) không nằm trong danh sách các thông điệp của cuộc gọi Claude sau đó. API là không có tiểu bang — mỗi yêu cầu phải chứa toàn bộ lịch sử liên quan. Chỉ thị bộ nhớ (A) và giới hạn bộ nhớ (B) không áp dụng. Tình trạng công cụ (C) là một vấn đề ít phổ biến hơn.
 - id: maro-388
-  stem: A customer is frustrated about a service issue but the problem is actually within the agent's authority to resolve. What is the appropriate response strategy?
+  stem: Một khách hàng thất vọng về một vấn đề dịch vụ nhưng vấn đề thực sự nằm trong thẩm quyền của đặc vụ để giải quyết. Chiến lược phản ứng thích hợp là gì?
   options:
-  - Ask clarifying questions to understand the full issue first
-  - Escalate to a human agent immediately due to customer frustration
-  - Acknowledge the frustration, explain the issue is resolvable now, and offer a choice between resolution and escalation
-  - Process the resolution automatically without asking
+  - Đặt những câu hỏi làm sáng tỏ vấn đề trước tiên
+  - Cầu thang đến một đại diện con người ngay lập tức do sự thất vọng của khách hàng
+  - Thừa nhận sự thất vọng, giải thích vấn đề được giải quyết ngay bây giờ, và đưa ra lựa chọn giữa giải pháp và sự leo thang
+  - Tự động xử lý độ phân giải mà không cần yêu cầu
   correct:
   - C
-  explanation: Acknowledging emotion, confirming capability, and offering choice respects both the customer's feelings and their autonomy. Asking more questions (A) may increase frustration. Escalating (B) is unnecessary when the issue is resolvable. Auto-processing (D) doesn't give the customer agency.
+  explanation: Nhận biết cảm xúc, khả năng xác nhận, và đề nghị sự lựa chọn tôn trọng cả cảm xúc của khách hàng và sự tự chủ của họ. Hỏi thêm những câu hỏi (A) có thể làm tăng sự bực bội. Việc leo thang (B) là điều không cần thiết khi vấn đề được giải quyết. Xử lý tự động (D) không cung cấp cho các cơ quan khách hàng.
 - id: maro-389
-  stem: A refund tool call times out. The customer is still waiting. What is the most appropriate error handling approach?
+  stem: Một công cụ hoàn trả lại lần nữa. Khách hàng vẫn đang chờ. Điều gì là sai lầm thích hợp nhất?
   options:
-  - Implement automatic retries with exponential backoff
-  - Confirm eligibility and close the case, process the refund later automatically
-  - Explain the delay, confirm the customer's eligibility, and offer either waiting or escalation
-  - Escalate to a human agent immediately
+  - Phục hồi tự động với số mũ ngược
+  - Xác nhận khả năng cao và đóng hộp, tiến hành hoàn trả lại sau tự động
+  - Giải thích sự chậm trễ, xác nhận sự linh hoạt của khách hàng, và cung cấp hoặc chờ đợi hoặc leo thang
+  - Leo lên tàu ngay lập tức
   correct:
   - C
-  explanation: Transparent communication about the timeout, combined with confirmed eligibility and options, keeps the customer informed and in control. Silent retries (A) leave the customer waiting without updates. Auto-closing (B) removes the customer from the loop. Immediate escalation (D) may be unnecessary if the issue resolves quickly.
+  explanation: Liên lạc trong suốt về thời gian chờ, kết hợp với sự linh hoạt và lựa chọn, giữ cho khách hàng được thông tin và kiểm soát. Các yêu cầu lại yên tĩnh (A) để khách không cập nhật. Tự động ghi (B) gỡ bỏ khách hàng khỏi vòng lặp. Sự gia tăng nhanh chóng (D) có thể là không cần thiết nếu vấn đề giải quyết nhanh chóng.
 - id: maro-390
-  stem: In the MCP protocol, what is the correct distinction between protocol-level errors and tool result errors?
+  stem: Trong giao thức MCP, sự khác biệt chính xác giữa các lỗi cấp giao thức và các lỗi công cụ là gì?
   options:
-  - Protocol errors for invalid parameters; tool results for semantic/business errors
-  - All error types should be returned as tool results
-  - Parameter validation and not-found errors are protocol-level; service unavailability is tool result
-  - All errors should be protocol-level errors
+  - Lỗi giao thức cho tham số không hợp lệ; kết quả công cụ cho lỗi ngữ pháp/ thương mại
+  - Mọi lỗi nên được trả lại dạng kết quả công cụ
+  - Comment
+  - Tất cả lỗi nên là lỗi cấp giao thức
   correct:
   - A
-  explanation: MCP distinguishes between protocol errors (invalid JSON, missing required parameters, unknown tool name — issues with the request itself) and tool result errors (business logic failures, API unavailability, data not found — issues with executing valid requests). This separation allows proper error handling at each layer.
+  explanation: JSON phân biệt các lỗi giao thức (invaid MCP, các tham số còn thiếu, tên công cụ chưa xác định — vấn đề với yêu cầu chính nó) và các công cụ kết quả lỗi (các lỗi logic thất bại, API, dữ liệu không tìm thấy — vấn đề với yêu cầu thực hiện hợp lệ). Sự tách biệt này cho phép xử lý lỗi chính xác tại mỗi lớp.
 - id: maro-391
-  stem: What is the most effective way to help Claude correctly select the right parameters for an MCP tool?
+  stem: Cách nào hiệu quả nhất để giúp Claude đúng đắn chọn đúng các tham số cho công cụ MCP?
   options:
-  - Detailed error responses that explain what went wrong
-  - Clear natural language descriptions in the tool schema
-  - Verbose parameter names with format hints embedded in the name
-  - Relying solely on JSON Schema constraints
+  - Đáp ứng lỗi chi tiết giải thích những gì đã xảy ra
+  - Xoá các mô tả ngôn ngữ tự nhiên trong công cụ schema
+  - Các tên tham số linh tinh chứa gợi ý định dạng nhúng vào tên
+  - Phụ thuộc hoàn toàn vào hạn chế Schema
   correct:
   - B
-  explanation: Claude uses natural language descriptions in tool schemas to understand parameter purpose and expected values. Clear descriptions are the primary mechanism for guiding correct tool use. Error responses (A) are reactive. Verbose names (C) are limited. JSON Schema alone (D) provides structure but not semantic understanding.
+  explanation: Claude dùng mô tả ngôn ngữ tự nhiên trong công cụ giản đồ để hiểu mục đích tham số và giá trị mong đợi. Mô tả rõ ràng là cơ chế chính để hướng dẫn sử dụng công cụ đúng. Đáp ứng lỗi (A) có phản ứng. Tên riêng (C) có giới hạn. ClaudeT00 1JSON cung cấp cấu trúc nhưng không hiểu ngữ pháp.
 - id: maro-392
-  stem: Your system needs to track shipments across multiple carriers, each with different response formats. What is the best MCP tool design approach?
+  stem: Hệ thống của các bạn cần theo dõi các lô hàng qua nhiều mẫu hạm khác nhau, mỗi mẫu số khác nhau. Cách tiếp cận thiết kế công cụ MCPOT tốt nhất là gì?
   options:
-  - A normalized schema that converts all carrier formats internally before returning to Claude
-  - Raw carrier responses with source metadata so Claude can interpret them
-  - Both normalized and raw responses in the same result
-  - Separate tools per carrier
+  - Một Claude thông thường mà chuyển đổi tất cả các định dạng mẫu vật bên trong trước khi trở về schema
+  - Phản ứng mẫu thô với siêu dữ liệu nguồn để Claude có thể giải mã chúng
+  - Cả phản ứng bình thường lẫn thô trong cùng một kết quả
+  - Công cụ riêng
   correct:
   - A
-  explanation: A single normalized schema abstracts away carrier differences, giving Claude consistent data to reason about regardless of the underlying carrier. Raw responses (B) force Claude to handle format variations. Dual responses (C) waste tokens. Separate tools (D) require Claude to know which carrier to query.
+  explanation: Một thông thường duy nhất Claude trừu tượng cách xa các khác biệt mẫu hạm, cung cấp dữ liệu nhất định schema để lý luận về bất kể các mẫu vật ẩn. Đáp ứng thô (B) lực Claude để xử lý biến thể. Đáp ứng đôi (C) bị lãng phí. Công cụ riêng (D) yêu cầu schema để biết mẫu nào cần truy vấn.
 - id: maro-393
-  stem: A social media management tool needs to confirm before posting. A false confirmation could publish unintended content. What should the confirmation tool's output include?
+  stem: Một công cụ quản lý mạng xã hội cần xác nhận trước khi đăng. Xác nhận sai có thể xuất bản nội dung không được sửa chữa. Kết quả của công cụ xác nhận bao gồm những gì?
   options:
-  - Mandatory waiting period before execution
-  - The full post text, target account, scheduled time, and platform
-  - Require the user to type a specific confirmation phrase
-  - Auto-approve routine posts that match templates
+  - Quản lý thời gian chờ trước khi thực hiện
+  - Toàn bộ dữ liệu post, tài khoản mục tiêu, thời gian đã định và nền tảng
+  - Cần thiết người dùng gõ một cụm từ xác nhận cụ thể
+  - Các bài phát triển tự động khớp mẫu
   correct:
   - B
-  explanation: Including all relevant details (post content, account, timing, platform) in the confirmation step allows meaningful verification of what will be published. Waiting periods (A) don't prevent wrong content. Typed confirmation (C) adds friction without improving accuracy. Auto-approval (D) defeats the purpose of confirmation for non-routine posts.
+  explanation: Bao gồm tất cả các chi tiết liên quan (post, tài khoản, thời gian, nền tảng) trong bước xác nhận cho phép xác minh đầy đủ những gì sẽ được xuất bản. Thời gian chờ đợi (A) không ngăn chặn nội dung sai. Xác nhận gõ (C) thêm ma sát mà không tăng độ chính xác. Tự động thông báo (D) đánh bại mục đích xác nhận các cột không có mã.
 - id: maro-394
-  stem: Your agent makes multiple tool calls to discover and then analyze data. The discovery step often returns many results that the analysis step processes individually. What tool design improves efficiency?
+  stem: Đặc vụ của anh gọi nhiều cuộc điện thoại để khám phá và phân tích dữ liệu. Bước khám phá thường mang lại nhiều kết quả là mỗi bước phân tích phải tự xử lý. Công cụ nào giúp cải thiện năng suất?
   options:
-  - Preview and approve workflow with human-in-the-loop
-  - Single monolithic tool with internal logic for both operations
-  - A composite tool that performs discovery and initial analysis in one call
-  - Response caching to avoid re-fetching
+  - Xem thử và phê chuẩn lưu lượng công việc với con người trong vòng quay
+  - Công cụ khối đá đơn với logic nội bộ cho cả hai hoạt động
+  - Một công cụ tổng hợp thực hiện phát hiện và phân tích ban đầu trong một cuộc gọi
+  - Name
   correct:
   - C
-  explanation: A composite tool that combines discovery with initial analysis reduces round-trips between Claude and the tool server. Each round-trip adds latency and token usage. Monolithic tools (B) are inflexible. Caching (D) doesn't reduce the initial overhead. Human-in-the-loop (A) adds latency for routine operations.
+  explanation: Một công cụ tổng hợp kết hợp việc khám phá với phân tích ban đầu làm giảm các cuộc tuần tra giữa Claude và máy chủ công cụ. Mỗi lần đi một vòng sẽ tăng hiệu suất và hiệu quả. Những dụng cụ hàng tháng (B) không thể lay chuyển. Vết cắt (D) không làm giảm chi phí ban đầu. Con người trong vòng quay (A) thêm vào sự dễ dàng cho hoạt động thường ngày.
 - id: maro-395
-  stem: An MCP tool call to an external service returns a 503 (Service Unavailable) error. How should the MCP server handle this for Claude?
+  stem: Một cuộc gọi công cụ Claude tới một dịch vụ bên ngoài trả lại lỗi 503 (Service Unavailration). Máy chủ MCP sẽ xử lý thế nào với Claude?
   options:
-  - Retry up to five times with exponential backoff before returning
-  - Return empty results as if no data was found
-  - Return the error in the tool result with isError flag
-  - Log the error internally and return an empty response
+  - Thử lại năm lần với số mũ ngược lại trước khi trở lại
+  - Name
+  - Trả lại lỗi trong các công cụ kết quả với cờ isError
+  - Ghi lưu lỗi bên trong và trả lời rỗng
   correct:
   - C
-  explanation: Returning the error via the tool result with the isError flag lets Claude know the service is unavailable and reason about alternatives (retry later, use cached data, inform the user). Silent retries (A) add unpredictable latency. Empty results (B, D) mislead Claude into thinking no data exists.
+  explanation: Trả lại lỗi qua kết quả công cụ với cờ isError cho phép phục vụ Claude biết không sẵn sàng và lý do về các dịch vụ khác (thử sau này, sử dụng dữ liệu đã lưu tạm, thông báo cho người dùng). Sự tái tạo yên tĩnh (A) thêm vào độ trễ khó đoán. Kết quả rỗng (B, D) đánh lừa isError00 để nghĩ rằng không có dữ liệu nào tồn tại.
 - id: maro-396
-  stem: When designing tool outputs for a multi-step workflow, what format best enables Claude to chain subsequent tool calls effectively?
+  stem: Khi thiết kế các sản phẩm công cụ cho dòng chảy làm việc đa bước, định dạng nào tốt nhất cho phép Claude để gọi hiệu quả hơn?
   options:
-  - Detailed human-readable descriptions
-  - URLs for browser access to results
-  - JSON array of result titles only
-  - Structured data with IDs and metadata that can be passed to subsequent tools
+  - Mô tả con người đọc được chi tiết
+  - URL cho phép trình duyệt truy cập kết quả
+  - Trình JSON, chỉ có tiêu đề
+  - Dữ liệu đã cấu trúc với ID và siêu dữ liệu mà có thể được thông qua cho các công cụ sau đó
   correct:
   - D
-  explanation: Structured data with IDs and metadata gives Claude the specific identifiers needed to reference results in subsequent tool calls. Human-readable text (A) requires parsing. URLs (B) are not directly usable by Claude. Title-only arrays (C) lack the identifiers needed for follow-up operations.
+  explanation: Dữ liệu được cấu trúc với mã nhận dạng và siêu dữ liệu cung cấp Claude để tham khảo kết quả trong các cuộc gọi tiếp theo. Văn bản con người đọc được (A) đòi hỏi phải phân tích. URL (B) không thể sử dụng trực tiếp bởi URL. Bảng chỉ tiêu đề (C) thiếu bộ nhận diện cần thiết cho các thao tác theo dõi.
 - id: maro-397
-  stem: Your application uses MCP tools from a third-party server. The tool annotations claim certain operations are read-only. How should your application treat these annotations?
+  stem: Ứng dụng của bạn sử dụng MCPOT000 công cụ từ máy chủ bên thứ ba. Các chú thích công cụ cho rằng các hoạt động nhất định chỉ được đọc. Bạn nên áp dụng những lời chú thích này như thế nào?
   options:
-  - Treat annotations as untrusted metadata that require verification
-  - Local processes inherit application security so annotations are reliable
-  - Read-only annotations are reliable for GET-style requests
-  - Verify reliability through behavioral testing in a sandbox
+  - Xử lý chú thích là siêu dữ liệu không đáng tin cậy cần xác thực
+  - Name
+  - Chú thích chỉ đọc là đáng tin cậy đối với yêu cầu kiểu GETAT
+  - Kiểm tra tính đáng tin cậy qua việc kiểm tra hành vi trong hộp cát
   correct:
   - A
-  explanation: MCP tool annotations from third-party servers should be treated as untrusted metadata because you cannot verify the server's claims. A tool annotated as read-only might still have side effects. Trust requires verification through your own security controls, not reliance on self-reported annotations.
+  explanation: Nên coi công cụ MCPOT000 chú thích từ máy phục vụ bên thứ ba là siêu dữ liệu không đáng tin vì bạn không thể xác nhận yêu cầu của máy phục vụ. Một công cụ được đánh dấu là chỉ đọc có thể vẫn có tác dụng phụ. Sự tin tưởng đòi hỏi sự xác minh thông qua sự kiểm soát an ninh của chính mình, chứ không phải dựa vào việc tự ghi chú.
 - id: maro-398
-  stem: A tool performs different operations depending on a mode parameter (search, create, update, delete). Each mode has distinct required parameters. What is the better design?
+  stem: Một công cụ thực hiện các thao tác khác nhau tùy thuộc vào tham số chế độ (tìm kiếm, tạo, cập nhật, xoá). Mỗi chế độ có các tham số riêng biệt cần thiết. Thiết kế nào tốt hơn?
   options:
-  - Split into separate tools for each operation
-  - Use if-then-else JSON Schema conditionals
-  - Nest parameters under an operation_details object
-  - Make parameters optional with few-shot examples showing each mode
+  - Chia thành các công cụ riêng cho mỗi thao tác
+  - Sử dụng nếu-sau đó-else Schema điều kiện
+  - Tham số tổ hoạt động dưới đối tượng  details
+  - Chọn tham số tùy chọn với vài ảnh chụp hiển thị mỗi chế độ
   correct:
   - A
-  explanation: Splitting into separate tools gives Claude clear, focused schemas for each operation. Conditional schemas (B) are complex for Claude to interpret. Nested objects (C) obscure the relationship between mode and parameters. Optional parameters (D) lead to confusion about which are required for which mode.
+  explanation: Chia thành các công cụ riêng biệt cho Claude không có gì, tập trung các giản đồ cho mỗi hoạt động. Các diễn đàn điều kiện (B) rất phức tạp cho schema để phiên dịch. Các đối tượng đã lồng nhau (C) che khuất mối quan hệ giữa chế độ và tham số. Tham số tùy chọn (D) dẫn tới sự nhầm lẫn về chế độ nào cần thiết.
 - id: maro-399
-  stem: A search tool returns no results for a valid query. What is the most appropriate tool result format?
+  stem: Công cụ tìm kiếm trả về không có kết quả cho một yêu cầu hợp lệ. Công cụ thích hợp nhất là gì?
   options:
-  - 'Natural language string: "No results found for your query"'
-  - 'Return isError: true with a "not found" message'
-  - 'A success response with an empty results array and success: true'
-  - Include a suggestions field with alternative search terms
+  - 'Chuỗi ngôn ngữ tự nhiên: "Không tìm thấy kết quả cho yêu cầu của bạn"'
+  - 'Trả lại isError: đúng với thông điệp "không tìm thấy"'
+  - 'Một câu trả lời thành công với một kết quả rỗng và thành công:'
+  - Gồm một lĩnh vực đề nghị với các từ tìm kiếm thay thế
   correct:
   - C
-  explanation: An empty result set from a valid search is a successful operation — the tool worked correctly, there simply wasn't matching data. Using isError (B) is incorrect because no error occurred. Natural language (A) isn't structured. Suggestions (D) add complexity beyond the tool's responsibility.
+  explanation: Một kết quả rỗng từ một tìm kiếm hợp lệ là một hoạt động thành công - công cụ làm việc đúng, có đơn giản là không khớp dữ liệu. Dùng isError(B) là không đúng vì không có lỗi nào xảy ra. Ngôn ngữ tự nhiên (A) không được cấu trúc. Đề nghị (D) thêm vào sự phức tạp ngoài trách nhiệm của công cụ.
 - id: maro-400
-  stem: When a tool call fails, what information in the error response best helps Claude recover?
+  stem: Khi một cuộc gọi công cụ thất bại, thông tin gì trong phản ứng lỗi tốt nhất giúp phục hồi Claude?
   options:
-  - A generic "operation failed" error message
-  - Structured error with error type, human-readable message, and whether the error is recoverable
-  - Built-in retry logic inside the tool so Claude never sees errors
-  - Dedicated error-recovery tools that Claude should call after failures
+  - Comment
+  - Lỗi được cấu trúc với kiểu lỗi, thông điệp có thể đọc được của con người, và liệu lỗi đó có thể phục hồi
+  - Xây dựng lại logic bên trong công cụ để Claude không bao giờ thấy lỗi
+  - Công cụ tìm lỗi đã được hiến dâng Claude sẽ gọi sau khi thất bại
   correct:
   - B
-  explanation: Structured errors with type classification and recoverability information let Claude make informed decisions about next steps — retry, try alternatives, or inform the user. Generic messages (A) provide no guidance. Hidden retries (C) add latency and hide problems. Recovery tools (D) add unnecessary complexity.
+  explanation: Những lỗi được cấu trúc bằng cách phân loại loại và phục hồi thông tin cho phép Claude đưa ra những quyết định sáng suốt về bước kế tiếp — thử lại, thử những cách khác, hoặc thông báo cho người dùng. Thông điệp chung (A) không cung cấp sự hướng dẫn. Sự tái tạo ẩn (C) làm tăng tính chịu đựng và che giấu vấn đề. Công cụ phục hồi (D) thêm vào sự phức tạp không cần thiết.
 - id: maro-401
-  stem: A tool accepts a database parameter that can be one of three known databases (customers, orders, inventory). What is the best parameter type?
+  stem: Một công cụ chấp nhận một tham số cơ sở dữ liệu có thể là một trong ba cơ sở dữ liệu đã biết (người dùng, đơn đặt hàng, kiểm kê). Loại tham số tốt nhất là gì?
   options:
-  - An enum with the three fixed values
-  - A freeform string with runtime validation
-  - A freeform string with semantic matching to find the closest database
-  - Search all databases by default if no parameter is specified
+  - Một bản liệt kê với ba giá trị cố định
+  - Name
+  - Chuỗi dạng tự do khớp ngữ pháp để tìm cơ sở dữ liệu gần nhất
+  - Tìm kiếm mọi cơ sở dữ liệu theo mặc định nếu không ghi rõ tham số
   correct:
   - A
-  explanation: An enum with fixed values gives Claude explicit knowledge of valid options and prevents invalid inputs. Freeform strings (B, C) require Claude to guess or infer valid values. Searching all (D) is wasteful and may return irrelevant results.
+  explanation: Một bản liệt kê các giá trị cố định cung cấp sự hiểu biết rõ ràng Claude về các tùy chọn hợp lệ và ngăn chặn đầu vào không hợp lệ. Chuỗi Freeform (B, C) yêu cầu Claude để đoán hoặc giảm giá trị hợp lệ. Tìm kiếm tất cả (D) là lãng phí và có thể trở lại kết quả không thích hợp.
 - id: maro-402
-  stem: A sports tool accepts a "team" parameter as freeform text. Users report that score updates sometimes show the wrong team due to ambiguous team names. How do you fix this?
+  stem: Một công cụ thể thao chấp nhận một tham số "team" là văn bản dạng tự do. Người dùng báo cáo rằng số điểm cập nhật đôi khi hiển thị sai đội do tên đội mơ hồ. Anh sửa nó thế nào?
   options:
-  - Replace the team parameter with a game_id parameter that uniquely identifies the matchup
-  - Add a season parameter and require user confirmation before returning results
-  - Add format examples to the parameter description
-  - Add enums and regex patterns to validate team name format
+  - Thay thế tham số nhóm bằng tham số trò chơi id mà chỉ nhận diện được sự trùng khớp
+  - Thêm tham số mùa và cần xác nhận người dùng trước khi trả lại kết quả
+  - Thêm ví dụ định dạng vào mô tả tham số
+  - Thêm các chuỗi và mẫu regex để xác thực định định dạng nhóm tên
   correct:
   - A
-  explanation: Replacing an ambiguous freeform parameter with a unique identifier eliminates the ambiguity entirely. Game IDs are unambiguous references. Additional parameters (B) add friction. Examples (C) don't prevent ambiguous input. Validation (D) can verify format but not intent.
+  explanation: Thay thế một tham số dạng tự do mơ hồ với bộ nhận diện độc đáo loại bỏ hoàn toàn sự mơ hồ. ID trò chơi là những tài liệu tham khảo không rõ ràng. Tham số thêm (B) thêm ma sát. Ví dụ (C) không ngăn chặn đầu vào mơ hồ. Bộ kiểm tra (D) có thể xác minh dạng thức nhưng không có mục đích.
 - id: maro-403
-  stem: An invoice extraction tool returns confidence scores for each extracted field. How should this information be structured in the output?
+  stem: Một công cụ lấy hóa đơn trả lại điểm tự tin cho mỗi lĩnh vực chiết xuất. Thông tin này nên được cấu trúc như thế nào trong đầu ra?
   options:
-  - Separate verified/needs_verification objects
-  - Per-field confidence scores plus a requires_review boolean with reasons for flagged items
-  - A single aggregate extraction_quality score
-  - Raw confidence scores with few-shot examples showing thresholds
+  - Comment
+  - Điểm tự tin trên sân chơi cộng với yêu cầu xem booriver với lý do cho mục đã đánh dấu
+  - Một số  số lượng tổng hợp
+  - Điểm tự tin thô với vài bức ảnh ví dụ hiển thị ngưỡng
   correct:
   - B
-  explanation: Per-field confidence scores with an overall requires_review flag and specific reasons give both granular and summary information. The reasons explain why review is needed, enabling informed human decisions. Separate objects (A) lose the relationship between fields. Aggregate scores (C) lose field-level detail. Raw scores (D) require interpretation.
+  explanation: Điểm tự tin trên sân bay với tổng thể yêu cầu cờ erview và lý do cụ thể cung cấp thông tin về hạt và tóm tắt. Những lý do giải thích tại sao cần phải ôn lại, giúp con người có quyết định sáng suốt. Các đối tượng riêng (A) mất mối quan hệ giữa các lĩnh vực. Điểm phân biệt chủng tộc (C) mất chi tiết cấp độ trường. Điểm số thô (D) cần được giải thích.
 - id: maro-404
-  stem: A multi-agent research system has parallel workers querying different sources. One worker is much slower than others. What is the best timeout strategy?
+  stem: Một hệ thống nghiên cứu đa đặc vụ có những công nhân song song truy vấn những nguồn khác nhau. Một công nhân chậm hơn nhiều so với những người khác. Chiến lược thời gian tốt nhất là gì?
   options:
-  - Always wait for all workers to complete regardless of time
-  - Set per-worker timeouts, mark timed-out sources as unavailable, and proceed with available results
-  - Cancel and restart all workers if any one exceeds the timeout
-  - Promote the slowest worker to a blocking dependency for all others
+  - Luôn luôn chờ cho tất cả các công nhân hoàn thành bất kể thời gian
+  - Đặt thời hạn mỗi người làm việc, đánh dấu các nguồn thời hạn đã có, và tiếp tục với kết quả sẵn sàng
+  - Hủy bỏ và khởi chạy lại tất cả các công nhân nếu có ai quá giờ
+  - Nâng cao công nhân chậm nhất đến một phụ thuộc chặn cho tất cả các khác
   correct:
   - B
-  explanation: Per-worker timeouts with graceful degradation allow the system to deliver results from available sources without being held hostage by a single slow worker. The "unavailable" marker lets downstream processing know which sources weren't included. Waiting indefinitely (A) blocks everything. Restarting all (C) is wasteful. Blocking dependency (D) is counterproductive.
+  explanation: Thời gian làm việc với sự thoái hóa duyên dáng cho phép hệ thống cung cấp kết quả từ các nguồn có sẵn mà không bị một công nhân chậm bắt làm con tin. Điểm đánh dấu "unavailable" cho phép xử lý xuôi dòng biết nguồn gốc nào không bao gồm. Chờ đợi vô thời hạn (A) cản trở mọi sự. Khởi động lại tất cả (C) là lãng phí. Không cho phép quan hệ phụ thuộc bị chặn (D) phản tác dụng.

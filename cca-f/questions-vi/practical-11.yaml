@@ -1,572 +1,572 @@
 source: maro-v1
 questions:
 - id: maro-405
-  stem: A user sends an ambiguous first message to your application. What is the ideal response strategy?
+  stem: Người dùng gửi một tin nhắn đầu tiên mơ hồ đến ứng dụng của bạn. Chiến lược phản hồi lý tưởng là gì?
   options:
-  - Create a new playlist immediately based on best interpretation
-  - Ask one targeted clarifying question
-  - Play popular tracks immediately and offer to adjust
-  - Start a multi-step preference configuration
+  - Lập ngay một danh sách phát mới dựa trên cách diễn giải tốt nhất
+  - Đặt một câu hỏi làm rõ có mục tiêu
+  - Phát các bài hát phổ biến ngay và đề nghị điều chỉnh
+  - Bắt đầu quy trình cấu hình sở thích gồm nhiều bước
   correct:
   - B
-  explanation: A single, targeted clarifying question resolves ambiguity with minimal friction. Guessing (A, C) risks delivering the wrong result. Multi-step configuration (D) is overly heavy for a single ambiguous request.
+  explanation: Một câu hỏi làm rõ có mục tiêu duy nhất sẽ giải quyết tính mơ hồ với mức ma sát tối thiểu. Đoán (A, C) có nguy cơ đưa ra kết quả sai. Cấu hình nhiều bước (D) quá nặng nề đối với một yêu cầu mơ hồ đơn lẻ.
 - id: maro-406
-  stem: When a user's message contains implicit signals about their expertise level (e.g., using technical jargon or asking basic questions), how should the system adapt?
+  stem: 'Khi tin nhắn của người dùng chứa các tín hiệu ngầm về trình độ chuyên môn của họ (ví dụ: dùng thuật ngữ kỹ thuật hoặc đặt câu hỏi cơ bản), hệ thống nên thích ứng như thế nào?'
   options:
-  - Ask a clarifying question about their expertise when unclear
-  - Follow a general principle of matching their level, with one safety conditional for consequential actions
-  - Implement a pre-conversation intake form
-  - Add conditional branches in the prompt for each expertise level
+  - Hỏi làm rõ về trình độ chuyên môn khi chưa rõ
+  - Tuân theo nguyên tắc chung là phù hợp với trình độ, kèm một điều kiện an toàn cho các hành động có hậu quả
+  - Triển khai biểu mẫu tiếp nhận trước cuộc trò chuyện
+  - Thêm các nhánh có điều kiện trong prompt cho từng trình độ chuyên môn
   correct:
   - B
-  explanation: Matching implicit expertise signals with a safety conditional for consequential actions (e.g., "confirm before executing destructive operations regardless of expertise level") provides adaptive behavior without over-engineering. Explicit questions (A) are unnecessary when signals are clear. Intake forms (C) add friction. Multiple conditional branches (D) are brittle.
+  explanation: 'Việc phù hợp với các tín hiệu trình độ ngầm kèm điều kiện an toàn cho các hành động có hậu quả (ví dụ: "xác nhận trước khi thực hiện các thao tác mang tính phá hủy bất kể trình độ chuyên môn") mang lại hành vi thích ứng mà không quá phức tạp. Câu hỏi rõ ràng (A) là không cần thiết khi tín hiệu đã rõ. Biểu mẫu tiếp nhận (C) tạo thêm ma sát. Nhiều nhánh có điều kiện (D) dễ vỡ.'
 - id: maro-407
-  stem: Where should persistent behavior guidelines and constraints for an AI agent be placed?
+  stem: Hướng dẫn và ràng buộc hành vi bền vững dành cho một tác nhân AI nên được đặt ở đâu?
   options:
-  - In the first assistant message of each conversation
-  - In environment variables accessible to the runtime
-  - Prepended to each user message
-  - In the system prompt
+  - Trong tin nhắn trợ lý đầu tiên của mỗi cuộc trò chuyện
+  - Trong các biến môi trường mà runtime có thể truy cập
+  - Ngay trước mỗi tin nhắn của người dùng
+  - Trong system prompt
   correct:
   - D
-  explanation: The system prompt is the designated location for persistent behavioral constraints that apply throughout the entire conversation. It has the highest authority level and frames all subsequent interactions. First assistant messages (A) can be ignored. Environment variables (B) don't influence model behavior. Prepending to user messages (C) adds redundant tokens.
+  explanation: System prompt là vị trí được quy định để đặt các ràng buộc hành vi bền vững áp dụng trong toàn bộ cuộc trò chuyện. Nó có mức thẩm quyền cao nhất và định hướng mọi tương tác tiếp theo. Tin nhắn trợ lý đầu tiên (A) có thể bị bỏ qua. Biến môi trường (B) không ảnh hưởng đến hành vi của mô hình. Đặt trước tin nhắn người dùng (C) tạo thêm token dư thừa.
 - id: maro-408
-  stem: Your RAG system retrieves relevant documents for each query, but in longer conversations the retrieved context crowds out conversation history. What is the best approach to maintain conversational coherence?
+  stem: Hệ thống RAG của bạn truy xuất tài liệu liên quan cho mỗi truy vấn, nhưng trong các cuộc trò chuyện dài, ngữ cảnh truy xuất lấn át lịch sử hội thoại. Cách tiếp cận tốt nhất để duy trì tính mạch lạc là gì?
   options:
-  - Compress RAG results into a one-line summary
-  - Use a sliding window keeping only the last 2-3 query-response pairs alongside RAG results
-  - Prioritize RAG results over conversation history
-  - Apply semantic deduplication across RAG and history
+  - Nén kết quả RAG thành một bản tóm tắt một dòng
+  - Dùng cửa sổ trượt chỉ giữ 2-3 cặp truy vấn-phản hồi gần nhất cùng kết quả RAG
+  - Ưu tiên kết quả RAG hơn lịch sử hội thoại
+  - Áp dụng khử trùng lặp ngữ nghĩa giữa RAG và lịch sử
   correct:
   - B
-  explanation: A sliding window of recent exchanges maintains conversational coherence (the user can reference prior answers) while leaving room for fresh RAG context. Compressing RAG (A) loses the detail that makes retrieval valuable. Prioritizing RAG over history (C) breaks conversation flow. Deduplication (D) may remove legitimately repeated concepts.
+  explanation: Cửa sổ trượt gồm các lượt trao đổi gần đây duy trì tính mạch lạc của cuộc trò chuyện (người dùng có thể tham chiếu câu trả lời trước đó) đồng thời để chỗ cho ngữ cảnh RAG mới. Nén RAG (A) làm mất chi tiết khiến truy xuất có giá trị. Ưu tiên RAG (C) làm gián đoạn luồng hội thoại. Khử trùng lặp (D) có thể loại bỏ các khái niệm lặp lại hợp lý.
 - id: maro-409
-  stem: You update your agent's system prompt between versions. Existing conversations that were started with the old prompt now show contradictions when resumed. What is the best solution?
+  stem: Bạn cập nhật system prompt của tác nhân giữa các phiên bản. Các cuộc trò chuyện đã bắt đầu bằng prompt cũ giờ cho thấy mâu thuẫn khi được tiếp tục. Giải pháp tốt nhất là gì?
   options:
-  - Add a transition message explaining the update to users
-  - Version prompts per conversation — each conversation retains the prompt version it started with
-  - Add instructions to the prompt about maintaining consistency
-  - Regenerate all summaries from previous conversations
+  - Thêm một tin nhắn chuyển tiếp giải thích bản cập nhật cho người dùng
+  - Đặt phiên bản prompt theo từng cuộc trò chuyện — mỗi cuộc trò chuyện giữ phiên bản prompt mà nó bắt đầu
+  - Thêm hướng dẫn vào prompt về việc duy trì tính nhất quán
+  - Tạo lại tất cả bản tóm tắt của các cuộc trò chuyện trước
   correct:
   - B
-  explanation: Versioning prompts per conversation ensures continuity within each conversation while allowing new conversations to use updated prompts. Transition messages (A) acknowledge but don't solve contradictions. Consistency instructions (C) can't override contradicting source instructions. Regenerating summaries (D) is expensive and may introduce new inconsistencies.
+  explanation: Gắn phiên bản prompt cho từng cuộc trò chuyện đảm bảo tính liên tục trong mỗi cuộc trò chuyện, đồng thời cho phép cuộc trò chuyện mới dùng prompt cập nhật. Tin nhắn chuyển tiếp (A) chỉ thừa nhận mà không giải quyết mâu thuẫn. Hướng dẫn nhất quán (C) không thể ghi đè hướng dẫn nguồn mâu thuẫn. Tạo lại bản tóm tắt (D) tốn kém và có thể tạo ra mâu thuẫn mới.
 - id: maro-410
-  stem: A research assistant helps users analyze academic papers over multiple sessions. Users report that precise numerical details (p-values, sample sizes, specific measurements) from earlier sessions are lost or generalized. What approach preserves precision?
+  stem: Một trợ lý nghiên cứu hỗ trợ người dùng phân tích bài báo học thuật qua nhiều phiên. Người dùng báo cáo rằng các chi tiết số chính xác (p-value, cỡ mẫu, phép đo cụ thể) từ các phiên trước bị mất hoặc khái quát hóa. Cách tiếp cận nào bảo toàn độ chính xác?
   options:
-  - A structured database of key facts extracted from each paper
-  - Re-inject relevant paper sections when precision loss is detected
-  - Keep methodology and results sections permanently in context
-  - Use higher-fidelity summaries with more detail
+  - Một cơ sở dữ liệu có cấu trúc chứa các sự kiện chính được trích xuất từ mỗi bài báo
+  - Tiêm lại các phần liên quan của bài báo khi phát hiện mất độ chính xác
+  - Giữ vĩnh viễn các phần phương pháp và kết quả trong ngữ cảnh
+  - Dùng bản tóm tắt độ trung thực cao hơn với nhiều chi tiết hơn
   correct:
   - A
-  explanation: A structured database of key facts (paper ID, finding, exact value, page reference) provides persistent, precise storage that doesn't degrade through summarization. Re-injection (B) is reactive and may be too late. Permanent sections (C) don't scale across papers. Higher-fidelity summaries (D) still lose precision over time as they're recursively summarized.
+  explanation: Cơ sở dữ liệu có cấu trúc chứa các sự kiện chính (ID bài báo, phát hiện, giá trị chính xác, tham chiếu trang) cung cấp lưu trữ chính xác, bền vững, không suy giảm qua tóm tắt. Tiêm lại (B) mang tính phản ứng và có thể đã quá muộn. Giữ nguyên các phần (C) không mở rộng được giữa nhiều bài báo. Bản tóm tắt độ trung thực cao (D) vẫn mất độ chính xác theo thời gian khi được tóm tắt đệ quy.
 - id: maro-411
-  stem: A customer support session has grown to 50+ turns. What is the most effective context management strategy to maintain quality while controlling costs?
+  stem: Một phiên hỗ trợ khách hàng đã phát triển đến hơn 50 lượt trao đổi. Chiến lược quản lý ngữ cảnh hiệu quả nhất để duy trì chất lượng đồng thời kiểm soát chi phí là gì?
   options:
-  - Increase the context window to 50 message pairs
-  - Use separate summarization API calls between turns
-  - 'Hybrid approach: summarize older messages while keeping the most recent 5-10 turns verbatim'
-  - Vector similarity search over the full conversation
+  - Tăng cửa sổ ngữ cảnh lên 50 cặp tin nhắn
+  - Dùng các cuộc gọi API tóm tắt riêng giữa các lượt
+  - 'Tiếp cận lai: tóm tắt tin nhắn cũ trong khi giữ nguyên 5-10 lượt gần nhất'
+  - Tìm kiếm tương đồng vectơ trên toàn bộ cuộc trò chuyện
   correct:
   - C
-  explanation: The hybrid approach preserves recent context verbatim (maintaining conversational flow and precise details) while summarizing older content (controlling token growth). Fixed large windows (A) still hit limits. Separate summarization calls (B) add latency and cost. Vector search (D) adds infrastructure complexity for a single-session problem.
+  explanation: Tiếp cận lai bảo toàn nguyên văn ngữ cảnh gần đây (duy trì luồng hội thoại và chi tiết chính xác) trong khi tóm tắt nội dung cũ (kiểm soát tăng trưởng token). Cửa sổ lớn cố định (A) vẫn có thể đạt giới hạn. Cuộc gọi tóm tắt riêng (B) tăng độ trễ và chi phí. Tìm kiếm vectơ (D) tăng độ phức tạp hạ tầng cho một bài toán chỉ trong một phiên.
 - id: maro-412
-  stem: Users report that the assistant's responses have repetitive, formulaic openings ("I'd be happy to help with that!"). What is the most effective fix?
+  stem: Người dùng phản ánh rằng phần mở đầu câu trả lời của trợ lý mang tính lặp lại, khuôn mẫu ("Tôi rất vui được hỗ trợ bạn!"). Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Post-processing to strip common opening phrases
-  - System prompt instruction specifying prohibited phrases and preferred style
-  - Append a partial assistant message that starts the response differently
-  - Lower the temperature parameter
+  - Xử lý hậu kỳ để loại bỏ các cụm mở đầu phổ biến
+  - Hướng dẫn trong system prompt chỉ rõ các cụm bị cấm và phong cách ưu tiên
+  - Thêm một phần tin nhắn trợ lý chưa hoàn chỉnh để bắt đầu câu trả lời theo cách khác
+  - Hạ tham số temperature
   correct:
   - B
-  explanation: System prompt instructions are the most direct and maintainable way to control response style. Specifying prohibited phrases and preferred alternatives gives the model clear guidance. Post-processing (A) is a band-aid. Partial assistant messages (C) work but are inflexible. Temperature (D) affects randomness, not style.
+  explanation: Hướng dẫn trong system prompt là cách trực tiếp và dễ bảo trì nhất để kiểm soát phong cách phản hồi. Chỉ định cụm bị cấm và các lựa chọn thay thế rõ ràng cho mô hình. Xử lý hậu kỳ (A) chỉ là giải pháp tạm. Tin nhắn trợ lý chưa hoàn chỉnh (C) có tác dụng nhưng thiếu linh hoạt. Temperature (D) ảnh hưởng đến độ ngẫu nhiên, không phải phong cách.
 - id: maro-413
-  stem: Your agent's behavior starts drifting from instructions around turn 25-30 in long conversations. What is the most effective mitigation?
+  stem: Hành vi tác nhân của bạn bắt đầu lệch khỏi hướng dẫn quanh lượt 25-30 trong các cuộc trò chuyện dài. Biện pháp giảm thiểu hiệu quả nhất là gì?
   options:
-  - Start a new session after 20 turns
-  - Reinforce critical guidelines at periodic breakpoints in the conversation
-  - Move guidelines from system prompt to the first user message
-  - Regenerate responses until they conform
+  - Bắt đầu phiên mới sau 20 lượt
+  - Nhắc lại các hướng dẫn quan trọng định kỳ tại các điểm ngắt trong cuộc trò chuyện
+  - Chuyển hướng dẫn từ system prompt sang tin nhắn người dùng đầu tiên
+  - Tạo lại phản hồi cho đến khi chúng tuân thủ
   correct:
   - B
-  explanation: Periodic reinforcement of critical guidelines (e.g., inserting reminder content at regular intervals) counteracts attention degradation without disrupting the conversation. Forced new sessions (A) lose context. Moving to user messages (C) reduces authority. Regeneration (D) is expensive and doesn't address the root cause.
+  explanation: 'Nhắc lại định kỳ các hướng dẫn quan trọng (ví dụ: chèn nội dung nhắc nhở ở các khoảng đều đặn) giúp chống suy giảm chú ý mà không làm gián đoạn cuộc trò chuyện. Buộc bắt đầu phiên mới (A) làm mất ngữ cảnh. Chuyển sang tin nhắn người dùng (C) giảm thẩm quyền. Tạo lại (D) tốn kém và không giải quyết nguyên nhân gốc.'
 - id: maro-414
-  stem: A session has reached 78K tokens. The application needs to maintain factual accuracy while managing context length. What is the optimal strategy?
+  stem: Một phiên đã đạt 78K token. Ứng dụng cần duy trì độ chính xác của dữ kiện đồng thời quản lý độ dài ngữ cảnh. Chiến lược tối ưu là gì?
   options:
-  - Summarize the entire history into one condensed block
-  - Move everything to external semantic search storage
-  - Maintain structured key facts separately, plus a summary of older context, plus the most recent turns verbatim
-  - Apply sliding window to only keep the last N messages
+  - Tóm tắt toàn bộ lịch sử thành một khối duy nhất
+  - Chuyển mọi thứ sang kho lưu trữ tìm kiếm ngữ nghĩa bên ngoài
+  - Duy trì riêng các sự kiện chính có cấu trúc, cộng bản tóm tắt ngữ cảnh cũ và các lượt gần nhất nguyên văn
+  - Áp dụng cửa sổ trượt chỉ giữ N tin nhắn gần nhất
   correct:
   - C
-  explanation: A three-tier approach (structured facts for precision, summaries for older context, verbatim recent turns for conversational flow) balances accuracy, context size, and natural interaction. Full summarization (A) loses precision. External storage (B) adds latency. Sliding windows (D) lose older context entirely.
+  explanation: Tiếp cận ba tầng (sự kiện có cấu trúc để chính xác, bản tóm tắt cho ngữ cảnh cũ, lượt gần nhất nguyên văn để duy trì luồng hội thoại) cân bằng độ chính xác, kích thước ngữ cảnh và tương tác tự nhiên. Tóm tắt đầy đủ (A) mất độ chính xác. Kho lưu trữ ngoài (B) tăng độ trễ. Cửa sổ trượt (D) làm mất toàn bộ ngữ cảnh cũ.
 - id: maro-415
-  stem: Your chatbot asks too many clarifying questions, making interactions feel interrogative. Users abandon conversations. What is the best fix?
+  stem: Chatbot của bạn đặt quá nhiều câu hỏi làm rõ, khiến tương tác giống cuộc tra vấn. Người dùng bỏ cuộc trò chuyện. Cách khắc phục tốt nhất là gì?
   options:
-  - Hard-limit clarifying questions to one per turn
-  - Pre-define default interpretations for common ambiguous inputs
-  - Add a preprocessing ambiguity classifier
-  - Instruct the model to make reasonable assumptions, state them explicitly, and offer to adjust
+  - Giới hạn chặt câu hỏi làm rõ ở một câu mỗi lượt
+  - Định nghĩa sẵn cách diễn giải mặc định cho các đầu vào mơ hồ phổ biến
+  - Thêm bộ phân loại mơ hồ trong bước tiền xử lý
+  - Chỉ dẫn mô hình đưa ra giả định hợp lý, nêu rõ giả định đó và đề nghị điều chỉnh
   correct:
   - D
-  explanation: Making assumptions while being transparent about them (and offering adjustment) moves the conversation forward while giving users an escape hatch. Hard limits (A) are inflexible — some turns genuinely need clarification. Defaults (B) are rigid. Classifiers (C) add complexity without improving the interaction.
+  explanation: Đưa ra giả định nhưng minh bạch về chúng (đồng thời cho phép điều chỉnh) giúp cuộc trò chuyện tiếp tục trong khi vẫn tạo lối thoát cho người dùng. Giới hạn chặt (A) thiếu linh hoạt — một số lượt thực sự cần làm rõ. Giá trị mặc định (B) cứng nhắc. Bộ phân loại (C) tăng độ phức tạp nhưng không cải thiện tương tác.
 - id: maro-416
-  stem: You need to extract menu items from restaurant images with consistent formatting (price format, category names, dietary labels). How do you ensure format consistency?
+  stem: Bạn cần trích xuất các món trong thực đơn từ ảnh với định dạng nhất quán (định dạng giá, tên danh mục, nhãn chế độ ăn). Làm sao đảm bảo định dạng nhất quán?
   options:
-  - A strict schema with normalization rules explained in the prompt
-  - Extract as-is and normalize in post-processing
-  - Make separate API calls per field
-  - Multiple extraction attempts with majority voting
+  - Schema nghiêm ngặt kèm quy tắc chuẩn hóa được giải thích trong prompt
+  - Trích xuất nguyên trạng rồi chuẩn hóa trong xử lý hậu kỳ
+  - Gọi API riêng cho từng trường
+  - Thử trích xuất nhiều lần rồi bỏ phiếu đa số
   correct:
   - A
-  explanation: Combining a strict output schema with explicit normalization rules in the prompt (e.g., "always format prices as $X.XX", "use these category labels") gives the model clear expectations for consistent output. Post-processing (B) shifts complexity. Separate calls (C) lose context between fields. Voting (D) is expensive and doesn't address root cause.
+  explanation: 'Kết hợp schema đầu ra nghiêm ngặt với quy tắc chuẩn hóa rõ ràng trong prompt (ví dụ: "luôn định dạng giá là $X.XX", "dùng các nhãn danh mục này") cho mô hình kỳ vọng rõ ràng để có đầu ra nhất quán. Xử lý hậu kỳ (B) chuyển giao độ phức tạp. Gọi riêng từng trường (C) làm mất ngữ cảnh giữa các trường. Bỏ phiếu (D) tốn kém và không giải quyết nguyên nhân gốc.'
 - id: maro-417
-  stem: Your document processing system receives a mix of urgent (SLA < 1 hour) and standard (SLA < 24 hours) documents. How do you optimize cost while meeting both SLAs?
+  stem: Hệ thống xử lý tài liệu của bạn nhận cả tài liệu khẩn (SLA < 1 giờ) và tiêu chuẩn (SLA < 24 giờ). Làm sao tối ưu chi phí trong khi đáp ứng cả hai SLA?
   options:
-  - Queue everything in hourly batches
-  - Submit all to the Batch API with custom_ids for tracking
-  - Route standard documents to the Batch API and urgent documents to the Messages API
-  - Process everything through the real-time Messages API
+  - Đưa mọi tài liệu vào hàng đợi theo lô hàng giờ
+  - Gửi tất cả qua Batch API với custom_ids để theo dõi
+  - Chuyển tài liệu tiêu chuẩn sang Batch API và tài liệu khẩn sang Messages API
+  - Xử lý mọi tài liệu qua Messages API thời gian thực
   correct:
   - C
-  explanation: Routing by urgency lets you capture the Batch API's 50% cost savings on standard documents while ensuring urgent documents meet their tight SLA via the real-time API. Hourly batches (A) violate the 1-hour SLA. All-batch (B) risks SLA violations for urgent items. All-realtime (D) sacrifices cost savings unnecessarily.
+  explanation: Định tuyến theo mức độ khẩn cho phép tận dụng tiết kiệm chi phí 50% của Batch API cho tài liệu tiêu chuẩn, đồng thời bảo đảm tài liệu khẩn đáp ứng SLA chặt qua API thời gian thực. Lô hàng giờ (A) vi phạm SLA 1 giờ. Tất cả qua batch (B) có nguy cơ vi phạm SLA của tài liệu khẩn. Tất cả thời gian thực (D) bỏ qua lợi ích tiết kiệm chi phí không cần thiết.
 - id: maro-418
-  stem: A batch processing job for document extraction partially fails — 20 of 200 documents fail. What is the most efficient recovery strategy?
+  stem: Một công việc xử lý batch trích xuất tài liệu thất bại một phần — 20 trên 200 tài liệu bị lỗi. Chiến lược khôi phục hiệu quả nhất là gì?
   options:
-  - Increase max_tokens and resubmit the entire batch
-  - Resubmit the entire batch with a larger model
-  - Resubmit only the 20 failures, chunked into smaller pieces if needed
-  - Reprocess the full set with prompt caching enabled
+  - Tăng max_tokens và gửi lại toàn bộ batch
+  - Gửi lại toàn bộ batch với mô hình lớn hơn
+  - Chỉ gửi lại 20 tài liệu lỗi, chia nhỏ thành các phần nếu cần
+  - Xử lý lại toàn bộ tập dữ liệu với prompt caching được bật
   correct:
   - C
-  explanation: Resubmitting only failures is the most efficient approach — it minimizes redundant processing. Chunking large documents that failed due to size addresses the likely cause. Resubmitting everything (A, B, D) wastes resources on the 180 that already succeeded.
+  explanation: Chỉ gửi lại các tài liệu lỗi là cách hiệu quả nhất — giảm thiểu xử lý trùng lặp. Việc chia nhỏ tài liệu lớn bị lỗi do kích thước xử lý nguyên nhân có khả năng cao. Gửi lại mọi thứ (A, B, D) lãng phí tài nguyên cho 180 tài liệu đã thành công.
 - id: maro-419
-  stem: Your extraction pipeline produces inconsistent results for a specific field — sometimes it formats materials lists as comma-separated, sometimes as JSON arrays, sometimes as bullet points. What is the most effective fix?
+  stem: Pipeline trích xuất của bạn tạo kết quả không nhất quán cho một trường cụ thể — đôi khi định dạng danh sách vật liệu là chuỗi phân cách bằng dấu phẩy, đôi khi là mảng JSON, đôi khi là dấu đầu dòng. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Make the field required with stricter validation
-  - Switch to a more capable model tier
-  - Set temperature to 0
-  - Add few-shot examples showing the exact desired format
+  - Bắt buộc trường này với xác thực nghiêm ngặt
+  - Chuyển sang tầng mô hình có năng lực hơn
+  - Đặt temperature thành 0
+  - Thêm ví dụ few-shot thể hiện đúng định dạng mong muốn
   correct:
   - D
-  explanation: Few-shot examples demonstrating the exact desired output format are the most effective technique for achieving format consistency. Seeing concrete examples makes the requirement unambiguous. Required fields (A) don't fix format. Model upgrades (B) may not address format issues. Temperature 0 (C) affects randomness but doesn't guarantee a specific format.
+  explanation: Các ví dụ few-shot minh họa chính xác định dạng đầu ra mong muốn là kỹ thuật hiệu quả nhất để đạt tính nhất quán định dạng. Nhìn vào các ví dụ cụ thể làm yêu cầu trở nên rõ ràng. Trường bắt buộc (A) không sửa định dạng. Nâng cấp mô hình (B) có thể không giải quyết vấn đề định dạng. Temperature 0 (C) ảnh hưởng đến độ ngẫu nhiên nhưng không đảm bảo định dạng cụ thể.
 - id: maro-420
-  stem: A contract extraction system must handle amendments that supersede original terms. The same field might have different values in the base contract and an amendment. How should the schema handle this?
+  stem: Hệ thống trích xuất hợp đồng phải xử lý các điều khoản bổ sung thay thế điều khoản gốc. Cùng một trường có thể có giá trị khác nhau trong hợp đồng gốc và trong điều khoản bổ sung. Schema nên xử lý điều này ra sao?
   options:
-  - A schema that captures multiple values with metadata indicating source and effective date
-  - Post-extraction pattern matching to detect conflicts
-  - Preprocess to remove superseded sections before extraction
-  - Prompt instructions to always prioritize the amendment
+  - Schema ghi nhận nhiều giá trị kèm metadata chỉ nguồn và ngày có hiệu lực
+  - Dùng so khớp mẫu sau trích xuất để phát hiện xung đột
+  - Tiền xử lý để loại bỏ các phần đã bị thay thế trước trích xuất
+  - Hướng dẫn trong prompt luôn ưu tiên điều khoản bổ sung
   correct:
   - A
-  explanation: Capturing multiple values with source metadata (document section, date, amendment number) preserves the full picture and lets downstream systems resolve conflicts with business logic. Preprocessing (C) may incorrectly remove relevant context. Simple prioritization (D) may not handle partial amendments. Pattern matching (B) is reactive and error-prone.
+  explanation: Ghi nhận nhiều giá trị kèm metadata nguồn (phần tài liệu, ngày, số điều khoản bổ sung) giữ lại toàn cảnh và cho phép hệ thống hạ nguồn giải quyết xung đột bằng logic kinh doanh. Tiền xử lý (C) có thể loại nhầm ngữ cảnh liên quan. Ưu tiên đơn giản (D) có thể không xử lý được các điều khoản bổ sung một phần. So khớp mẫu (B) mang tính phản ứng và dễ sai.
 - id: maro-421
-  stem: Your real estate extraction schema has a property_type enum (house, apartment, condo, townhouse). Users submit listings for "tiny home", "houseboat", and "converted church". How do you handle this?
+  stem: Schema trích xuất bất động sản của bạn có enum property_type (house, apartment, condo, townhouse). Người dùng gửi tin rao cho "tiny home", "houseboat" và "converted church". Bạn xử lý thế nào?
   options:
-  - Change property_type to a freeform string field
-  - Add "other" to the enum with a companion property_type_detail field
-  - Continuously expand the enum as new types appear
-  - Use few-shot examples to map unusual types to existing enum values
+  - Đổi property_type thành trường chuỗi dạng tự do
+  - Thêm "other" vào enum kèm trường property_type_detail bổ sung
+  - Liên tục mở rộng enum khi xuất hiện các loại mới
+  - Dùng ví dụ few-shot để ánh xạ các loại bất thường sang giá trị enum hiện có
   correct:
   - B
-  explanation: An "other" enum value with a detail field handles unexpected types gracefully while maintaining schema structure. Freeform strings (A) lose the benefits of enumeration. Continuous expansion (C) requires constant schema updates. Force-mapping (D) loses information about the actual property type.
+  explanation: Giá trị enum "other" kèm trường chi tiết xử lý các loại ngoài dự kiến một cách an toàn trong khi vẫn giữ cấu trúc schema. Chuỗi tự do (A) làm mất lợi ích của enum. Mở rộng liên tục (C) yêu cầu cập nhật schema thường xuyên. Ép ánh xạ (D) làm mất thông tin về loại bất động sản thực tế.
 - id: maro-422
-  stem: Your event extraction system occasionally fabricates metadata (venue capacity, ticket prices) that wasn't in the source document. What is the most effective fix?
+  stem: Hệ thống trích xuất sự kiện đôi khi bịa metadata (sức chứa địa điểm, giá vé) không có trong tài liệu nguồn. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Make all metadata fields required
-  - Add a prompt instruction to return null for any field not explicitly stated in the source
-  - Switch to a more capable model tier
-  - Add a separate verification LLM call for each extraction
+  - Bắt buộc tất cả trường metadata
+  - Thêm hướng dẫn prompt trả về null cho mọi trường không được nêu rõ trong nguồn
+  - Chuyển sang tầng mô hình có năng lực hơn
+  - Thêm một cuộc gọi LLM xác minh riêng cho mỗi lần trích xuất
   correct:
   - B
-  explanation: Explicit instructions to return null for unstated information directly addresses hallucination by giving the model permission to indicate absence. Required fields (A) might force fabrication. Model upgrades (C) may help but don't guarantee the behavior. Verification calls (D) are expensive and may also hallucinate.
+  explanation: Hướng dẫn rõ ràng trả về null cho thông tin không được nêu trực tiếp giải quyết ảo giác bằng cách cho mô hình quyền biểu thị sự vắng mặt. Trường bắt buộc (A) có thể ép mô hình bịa đặt. Nâng cấp mô hình (C) có thể giúp nhưng không đảm bảo hành vi này. Cuộc gọi xác minh (D) tốn kém và cũng có thể ảo giác.
 - id: maro-423
-  stem: You have 10,000 legacy contracts to extract structured data from. You need to optimize both the prompt and cost. What is the most efficient approach?
+  stem: Bạn có 10.000 hợp đồng cũ cần trích xuất dữ liệu có cấu trúc. Bạn cần tối ưu cả prompt và chi phí. Cách tiếp cận hiệu quả nhất là gì?
   options:
-  - Submit all 10,000 to the Batch API, iterate on failures
-  - Process all through the real-time API for immediate feedback
-  - Process a representative sample via real-time API to optimize the prompt, then batch all 10,000
-  - Submit sequential small batches, refining the prompt between each
+  - Gửi cả 10.000 hợp đồng qua Batch API, lặp lại đối với các trường hợp lỗi
+  - Xử lý toàn bộ qua API thời gian thực để phản hồi tức thì
+  - Xử lý một mẫu đại diện qua API thời gian thực để tối ưu prompt, rồi batch toàn bộ 10.000 hợp đồng
+  - Gửi các batch nhỏ nối tiếp, tinh chỉnh prompt giữa các batch
   correct:
   - C
-  explanation: Optimizing on a sample first ensures you have a well-tuned prompt before committing to the full batch — avoiding expensive re-runs. Sequential refinement (D) is slow and doesn't capture the 50% batch savings effectively. All-batch first (A) risks high failure rates with an unoptimized prompt. All-realtime (B) is maximally expensive.
+  explanation: Tối ưu trên một mẫu trước đảm bảo bạn có prompt được tinh chỉnh tốt trước khi cam kết toàn bộ batch — tránh phải chạy lại tốn kém. Tinh chỉnh nối tiếp (D) chậm và không tận dụng hiệu quả mức tiết kiệm 50% của batch. Gửi batch trước (A) có nguy cơ lỗi cao với prompt chưa tối ưu. Toàn bộ thời gian thực (B) tốn chi phí tối đa.
 - id: maro-424
-  stem: What technique most reliably ensures Claude's extraction output conforms to a specific schema?
+  stem: Kỹ thuật nào đáng tin cậy nhất để bảo đảm đầu ra trích xuất của Claude tuân thủ một schema cụ thể?
   options:
-  - Regex parsing of JSON output with retry on format failure
-  - Using a tool with an input_schema that matches your desired output structure
-  - 'Two-pass approach: extract freely first, then format in a second call'
-  - Detailed JSON format instructions in the prompt
+  - Phân tích JSON bằng regex với việc thử lại khi lỗi định dạng
+  - Dùng một tool có input_schema khớp cấu trúc đầu ra mong muốn
+  - 'Tiếp cận hai lượt: trích xuất tự do trước, rồi định dạng trong lượt gọi thứ hai'
+  - Hướng dẫn chi tiết về định dạng JSON trong prompt
   correct:
   - B
-  explanation: Tool use with input_schema leverages Claude's built-in tool calling mechanism, which is specifically trained to produce structured output matching the schema. This is more reliable than prompt-only approaches (D), less complex than regex parsing (A), and more efficient than two-pass approaches (C).
+  explanation: Sử dụng tool với input_schema tận dụng cơ chế gọi tool nội sẵn của Claude, cơ chế này được huấn luyện đặc biệt để tạo đầu ra có cấu trúc khớp schema. Cách này đáng tin cậy hơn cách chỉ dựa vào prompt (D), ít phức tạp hơn phân tích regex (A) và hiệu quả hơn tiếp cận hai lượt (C).
 - id: maro-425
-  stem: A skills extraction system produces inconsistent results — sometimes extracting "Python programming" and "Python" as separate skills, sometimes combining them. What is the most effective fix?
+  stem: Hệ thống trích xuất kỹ năng tạo kết quả không nhất quán — đôi khi trích xuất "Python programming" và "Python" thành hai kỹ năng riêng, đôi khi gộp lại. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Post-extraction normalization and deduplication
-  - Few-shot examples demonstrating deduplication and normalization rules
-  - Hard constraints limiting output to 10-20 skills maximum
-  - Rich schema with metadata per skill (category, proficiency, years)
+  - Chuẩn hóa và khử trùng lặp sau trích xuất
+  - Ví dụ few-shot minh họa quy tắc khử trùng lặp và chuẩn hóa
+  - Ràng buộc cứng giới hạn đầu ra tối đa 10-20 kỹ năng
+  - Schema phong phú kèm metadata cho mỗi kỹ năng (category, proficiency, years)
   correct:
   - B
-  explanation: Few-shot examples showing how to handle duplicates and normalize variations (e.g., showing "Python programming" → "Python") teach the model the expected behavior directly. Post-processing (A) shifts complexity. Hard limits (C) might miss skills. Rich schemas (D) don't address the duplication problem.
+  explanation: 'Các ví dụ few-shot chỉ rõ cách xử lý bản sao và chuẩn hóa biến thể (ví dụ: "Python programming" → "Python") dạy trực tiếp cho mô hình hành vi mong muốn. Xử lý hậu kỳ (A) chuyển giao độ phức tạp. Giới hạn cứng (C) có thể bỏ sót kỹ năng. Schema phong phú (D) không giải quyết vấn đề trùng lặp.'
 - id: maro-426
-  stem: An engineering specification has conflicting dimensions — the text says "10mm" but the specifications table says "12mm". How should the extraction system handle this?
+  stem: Một thông số kỹ thuật có kích thước xung đột — văn bản ghi "10mm" nhưng bảng thông số ghi "12mm". Hệ thống trích xuất nên xử lý thế nào?
   options:
-  - Array capturing all values with their source locations
-  - conflict_detected boolean flag only
-  - Schema validation requiring the model to resolve conflicts
-  - Prompt instructions to prioritize the detailed specifications table over body text
+  - Mảng ghi nhận tất cả giá trị kèm vị trí nguồn
+  - Chỉ cờ boolean conflict_detected
+  - Yêu cầu model giải quyết xung đột qua xác thực schema
+  - Hướng dẫn prompt ưu tiên bảng thông số chi tiết hơn nội dung chính
   correct:
   - D
-  explanation: Clear prioritization rules (specifications table > body text) give the model a deterministic resolution strategy, which is most useful for downstream systems that need a single value. Capturing all values (A) pushes resolution downstream. Boolean flags (B) don't help resolve the conflict. Forcing the model to resolve (C) may produce unreliable results without clear rules.
+  explanation: Quy tắc ưu tiên rõ ràng (bảng thông số > nội dung chính) cho mô hình chiến lược giải quyết có tính xác định, hữu ích nhất cho hệ thống hạ nguồn cần một giá trị duy nhất. Ghi nhận mọi giá trị (A) đẩy việc giải quyết xuống hệ thống sau. Cờ boolean (B) không giúp giải quyết xung đột. Buộc mô hình tự giải quyết (C) có thể tạo ra kết quả không tin cậy nếu thiếu quy tắc rõ ràng.
 - id: maro-427
-  stem: An extraction system for product reviews needs to handle ambiguous text where sentiment or specific pros/cons are unclear. How should the schema accommodate this?
+  stem: Hệ thống trích xuất đánh giá sản phẩm cần xử lý văn bản mơ hồ khi cảm xúc hoặc ưu/nhược điểm cụ thể không rõ. Schema nên chứa điều này ra sao?
   options:
-  - Allow null for pros/cons arrays, and add "unclear" as a valid sentiment option
-  - Make all fields optional with a "neutral" sentiment default
-  - Add extraction_confidence scores per field
-  - Use empty arrays for missing pros/cons with unclear as a sentiment option
+  - Cho phép null cho các mảng pros/cons và thêm "unclear" làm lựa chọn sentiment hợp lệ
+  - Đặt tất cả trường là tùy chọn với sentiment mặc định là "neutral"
+  - Thêm điểm extraction_confidence cho từng trường
+  - Dùng mảng rỗng cho pros/cons thiếu với "unclear" làm sentiment
   correct:
   - A
-  explanation: Allowing null explicitly signals "couldn't determine" (different from empty array meaning "none found"), and "unclear" as a sentiment value acknowledges genuine ambiguity rather than forcing a classification. Optional fields (B) lose the distinction. Confidence scores (C) add complexity. Empty arrays (D) conflate "none" with "unknown".
+  explanation: Cho phép null báo hiệu rõ ràng "không thể xác định" (khác với mảng rỗng nghĩa là "không tìm thấy"), còn "unclear" như một giá trị cảm xúc thừa nhận tính mơ hồ thật thay vì ép phân loại. Trường tùy chọn (B) làm mất sự khác biệt này. Điểm tin cậy (C) tăng độ phức tạp. Mảng rỗng (D) đồng nhất "không có" với "không rõ".
 - id: maro-428
-  stem: Which documents should be routed to human review in an extraction pipeline?
+  stem: Tài liệu nào nên được chuyển sang kiểm duyệt thủ công trong pipeline trích xuất?
   options:
-  - Documents where extraction confidence is low or source material is ambiguous
-  - A random 5% sample of all documents
-  - Documents that caused downstream processing failures
-  - Documents routed based on entity type (e.g., all contracts go to legal review)
+  - Tài liệu có độ tin cậy trích xuất thấp hoặc tài liệu nguồn mơ hồ
+  - Một mẫu ngẫu nhiên 5% của mọi tài liệu
+  - Tài liệu gây ra lỗi xử lý hạ nguồn
+  - 'Tài liệu được định tuyến theo loại thực thể (ví dụ: mọi hợp đồng đều đưa cho bộ phận pháp lý kiểm duyệt)'
   correct:
   - A
-  explanation: Routing based on confidence and ambiguity targets human attention where it's most needed — on documents the system is uncertain about. Random sampling (B) catches systematic issues but misses targeted failures. Downstream failures (C) are reactive. Entity-type routing (D) doesn't account for extraction difficulty.
+  explanation: Định tuyến dựa trên độ tin cậy và tính mơ hồ tập trung sự chú ý của con người đúng nơi cần thiết nhất — vào những tài liệu mà hệ thống không chắc chắn. Lấy mẫu ngẫu nhiên (B) bắt được vấn đề hệ thống nhưng bỏ sót lỗi có mục tiêu. Lỗi hạ nguồn (C) mang tính phản ứng. Định tuyến theo loại thực thể (D) không tính đến độ khó trích xuất.
 - id: maro-429
-  stem: Your document processing SLA requires all documents submitted before noon to be processed by end of day. Processing time for the Batch API can be up to 24 hours. How do you ensure SLA compliance?
+  stem: SLA xử lý tài liệu của bạn yêu cầu mọi tài liệu nộp trước giữa trưa phải được xử lý trước cuối ngày. Batch API có thể mất đến 24 giờ. Làm sao bảo đảm tuân thủ SLA?
   options:
-  - Use the real-time API exclusively for SLA compliance
-  - Submit one batch at end of day
-  - Submit batches every 4 hours throughout the day
-  - Submit batches every 6 hours
+  - Chỉ dùng API thời gian thực để tuân thủ SLA
+  - Gửi một batch vào cuối ngày
+  - Gửi batch mỗi 4 giờ trong suốt ngày
+  - Gửi batch mỗi 6 giờ
   correct:
   - C
-  explanation: Submitting every 4 hours ensures documents submitted before noon will be in a batch by noon at the latest, and the 24-hour processing window completes well within the end-of-day SLA. Every 6 hours (D) risks SLA violation for noon submissions. End-of-day batch (B) doesn't finish until the next day. All-realtime (A) is unnecessarily expensive.
+  explanation: Gửi mỗi 4 giờ đảm bảo tài liệu nộp trước giữa trưa sẽ nằm trong một batch chậm nhất vào giữa trưa, và cửa sổ xử lý 24 giờ vẫn hoàn thành trong SLA trước cuối ngày. Mỗi 6 giờ (D) có nguy cơ vi phạm SLA cho tài liệu nộp lúc giữa trưa. Batch cuối ngày (B) không hoàn thành cho đến ngày hôm sau. Chỉ dùng thời gian thực (A) tốn kém không cần thiết.
 - id: maro-563
-  stem: In the Claude Agent SDK agentic loop, what does a `stop_reason` value of `"tool_use"` indicate, and what should the agent do in response?
+  stem: Trong vòng lặp tác nhân của Claude Agent SDK, giá trị `stop_reason` là `"tool_use"` biểu thị điều gì và tác nhân nên phản ứng ra sao?
   options:
-  - The agent has completed its task successfully and should terminate the loop.
-  - The model wants to invoke one or more tools; the agent should execute the requested tools and return results to continue the loop.
-  - An error occurred during tool execution and the agent should restart the entire conversation.
-  - The context window is full and the agent should summarize previous messages before continuing.
+  - Tác nhân đã hoàn thành nhiệm vụ thành công và nên kết thúc vòng lặp.
+  - Mô hình muốn gọi một hoặc nhiều tool; tác nhân nên thực thi các tool được yêu cầu và trả kết quả để tiếp tục vòng lặp.
+  - Đã xảy ra lỗi trong khi thực thi tool và tác nhân nên khởi động lại toàn bộ cuộc trò chuyện.
+  - Cửa sổ ngữ cảnh đã đầy và tác nhân nên tóm tắt các tin nhắn trước đó trước khi tiếp tục.
   correct:
   - B
-  explanation: '`stop_reason: "tool_use"` means the model has decided to call one or more tools and is waiting for their results. The agent must execute all requested tool calls, collect the results, append them to the conversation, and send the updated conversation back to the model to continue the loop. This is the fundamental mechanism of the agentic loop — the loop only terminates when `stop_reason` is `"end_turn"` (or an error stop reason).'
+  explanation: '`stop_reason: "tool_use"` nghĩa là mô hình đã quyết định gọi một hoặc nhiều tool và đang chờ kết quả. Tác nhân phải thực thi tất cả tool call được yêu cầu, thu thập kết quả, thêm chúng vào cuộc trò chuyện, rồi gửi cuộc trò chuyện đã cập nhật trở lại mô hình để tiếp tục vòng lặp. Đây là cơ chế nền tảng của vòng lặp tác nhân — vòng lặp chỉ kết thúc khi `stop_reason` là `"end_turn"` (hoặc một stop reason báo lỗi).'
 - id: maro-564
-  stem: What is the correct mechanism for the coordinator to spawn and communicate with the search subagent in the Claude Agent SDK?
+  stem: Cơ chế chính xác để coordinator tạo và giao tiếp với search subagent trong Claude Agent SDK là gì?
   options:
-  - The coordinator sends a natural language message in the conversation saying "Please search for X" and waits for the subagent to respond.
-  - The coordinator directly calls the subagent's tools by name using the same tool-calling mechanism it uses for its own tools.
-  - The coordinator invokes the Task tool, passing the subagent's definition and a fully specified prompt containing all necessary context for the search task.
-  - The coordinator sends an HTTP request to the subagent's MCP endpoint with the task specification as the request body.
+  - 'Coordinator gửi tin nhắn bằng ngôn ngữ tự nhiên trong cuộc trò chuyện: "Hãy tìm X" rồi chờ subagent phản hồi.'
+  - Coordinator trực tiếp gọi các tool của subagent theo tên bằng cơ chế gọi tool giống như dùng cho chính các tool của nó.
+  - Coordinator gọi Task tool, truyền định nghĩa subagent và một prompt đầy đủ, được xác định chi tiết với mọi ngữ cảnh cần thiết cho tác vụ tìm kiếm.
+  - Coordinator gửi HTTP request đến MCP endpoint của subagent với đặc tả tác vụ trong request body.
   correct:
   - C
-  explanation: The Task tool is the Claude Agent SDK's mechanism for spawning subagents. The coordinator calls Task with the subagent's `AgentDefinition` and a prompt that must include all context the subagent needs — because subagents do NOT automatically inherit the coordinator's conversation history. The coordinator then receives the subagent's complete output as a tool result and can use it in subsequent reasoning.
+  explanation: Task tool là cơ chế của Claude Agent SDK để tạo subagent. Coordinator gọi Task với `AgentDefinition` của subagent và một prompt phải chứa mọi ngữ cảnh subagent cần — vì subagent KHÔNG tự động kế thừa lịch sử cuộc trò chuyện của coordinator. Coordinator sau đó nhận toàn bộ đầu ra của subagent dưới dạng tool result và có thể dùng nó trong các suy luận tiếp theo.
 - id: maro-565
-  stem: A coordinator agent has conducted extensive research and built up a rich conversation history. It now needs to delegate a synthesis task to a subagent. Which statement about the subagent's access to that conversation history is correct?
+  stem: Một coordinator agent đã tiến hành nghiên cứu sâu và xây dựng lịch sử hội thoại phong phú. Giờ nó cần giao một tác vụ tổng hợp cho subagent. Câu nào mô tả chính xác quyền truy cập của subagent vào lịch sử hội thoại đó?
   options:
-  - The subagent automatically inherits the coordinator's full conversation history, so no special context passing is required.
-  - The subagent receives a read-only snapshot of the coordinator's last 10 messages by default.
-  - Subagents do not inherit any conversation history from their parent; all necessary context must be explicitly included in the Task tool prompt.
-  - The coordinator must first summarize its conversation into a special "context handoff" format before the subagent can access any information.
+  - Subagent tự động kế thừa toàn bộ lịch sử cuộc trò chuyện của coordinator, nên không cần truyền ngữ cảnh đặc biệt.
+  - Subagent nhận snapshot chỉ đọc gồm 10 tin nhắn gần nhất của coordinator theo mặc định.
+  - Subagent không kế thừa bất kỳ lịch sử cuộc trò chuyện nào từ cha; mọi ngữ cảnh cần thiết phải được đưa rõ trong prompt của Task tool.
+  - Coordinator trước tiên phải tóm tắt cuộc trò chuyện thành một định dạng "context handoff" đặc biệt trước khi subagent truy cập được thông tin.
   correct:
   - C
-  explanation: 'Subagents are stateless and isolated — they start with only what is explicitly passed in their Task prompt. This is a critical architectural fact: if the coordinator has discovered key findings that the synthesis subagent needs, those findings must be explicitly serialized into the Task prompt. Assuming automatic context inheritance is a common and costly mistake that results in subagents operating with incomplete information, producing poor outputs.'
+  explanation: 'Subagent là stateless và cô lập — chúng chỉ bắt đầu với những gì được truyền rõ trong Task prompt. Đây là sự kiện kiến trúc quan trọng: nếu coordinator đã tìm ra các phát hiện chủ chốt mà subagent tổng hợp cần, các phát hiện đó phải được tuần tự hóa rõ vào Task prompt. Giả định kế thừa ngữ cảnh tự động là sai lầm thường gặp và tốn kém, khiến subagent vận hành với thông tin chưa đầy đủ và tạo ra đầu ra kém.'
 - id: maro-566
-  stem: Which of the following agentic loop termination strategies is considered an anti-pattern and why?
+  stem: Chiến lược kết thúc vòng lặp tác nhân nào sau đây bị xem là anti-pattern và vì sao?
   options:
-  - Terminating the loop when `stop_reason` equals `"end_turn"`, because this misses tool call results.
-  - Using natural language conditions in the system prompt (e.g., "stop when you have found 3 sources") to control termination, because model compliance is not guaranteed.
-  - Terminating the loop when no tool calls are present in the model's response, because this can cause premature termination.
-  - Checking `stop_reason` on every iteration because it introduces unnecessary latency.
+  - Kết thúc vòng lặp khi `stop_reason` bằng `"end_turn"`, vì điều này bỏ qua kết quả tool call.
+  - 'Dùng các điều kiện bằng ngôn ngữ tự nhiên trong system prompt (ví dụ: "dừng khi đã tìm được 3 nguồn") để điều khiển kết thúc, vì mức tuân thủ của mô hình không được bảo đảm.'
+  - Kết thúc vòng lặp khi không có tool call trong phản hồi của mô hình, vì điều này có thể gây kết thúc sớm.
+  - Kiểm tra `stop_reason` ở mỗi vòng lặp vì nó tạo độ trễ không cần thiết.
   correct:
   - B
-  explanation: 'Relying on natural language conditions in a system prompt for termination is an anti-pattern because LLM compliance with such instructions is probabilistic — the model may not follow the instruction precisely, particularly in complex scenarios. Correct termination must be based on programmatic checks of `stop_reason`: continue when `"tool_use"`, stop when `"end_turn"`. Business rules (like "find 3 sources") should be validated programmatically in the orchestration layer, not left to the model to self-enforce.'
+  explanation: 'Phụ thuộc vào điều kiện ngôn ngữ tự nhiên trong system prompt để kết thúc là một anti-pattern vì mức tuân thủ của LLM đối với hướng dẫn như vậy mang tính xác suất — mô hình có thể không thực hiện chính xác, đặc biệt trong tình huống phức tạp. Việc kết thúc chính xác phải dựa trên kiểm tra lập trình của `stop_reason`: tiếp tục khi là `"tool_use"`, dừng khi là `"end_turn"`. Quy tắc kinh doanh (như "tìm 3 nguồn") nên được xác thực bằng lập trình trong orchestration layer, không để mô hình tự thực thi.'
 - id: maro-567
-  stem: Claude model invocations are stateless — each API call is independent. In a multi-turn agentic workflow, how should persistent state (e.g., a running list of items found so far) be managed?
+  stem: 'Các lần gọi mô hình Claude đều stateless — mỗi API call độc lập. Trong quy trình tác nhân nhiều lượt, state bền vững (ví dụ: danh sách các mục đã tìm thấy) nên được quản lý thế nào?'
   options:
-  - State is automatically stored in Claude's server-side memory between API calls and retrieved using a session ID.
-  - State must be maintained by the orchestration layer (your application code) and explicitly included in every subsequent message to the model.
-  - State can be stored in the model's system prompt, which persists across all turns of a conversation automatically.
-  - The model maintains internal memory for the duration of a session using a special `session_state` parameter in the API request.
+  - State tự động được lưu trong bộ nhớ server-side của Claude giữa các API call và truy xuất bằng session ID.
+  - State phải do orchestration layer (mã ứng dụng của bạn) duy trì và được đưa rõ vào mọi tin nhắn tiếp theo gửi cho mô hình.
+  - State có thể được lưu trong system prompt của mô hình, tự động bền bỉ qua mọi lượt trong một cuộc trò chuyện.
+  - Mô hình duy trì bộ nhớ nội trong suốt một phiên bằng tham số đặc biệt `session_state` trong API request.
   correct:
   - B
-  explanation: 'Claude has no server-side memory between API calls. Each call receives the full conversation history as input and produces a response — nothing is stored on Anthropic''s servers between calls. Your application (the orchestration layer) is responsible for managing state: accumulating tool results, tracking progress, and including the relevant state in each API request. This is the fundamental statefulness responsibility in agentic systems.'
+  explanation: 'Claude không có bộ nhớ server-side giữa các API call. Mỗi call nhận toàn bộ lịch sử cuộc trò chuyện làm đầu vào và tạo phản hồi — không có gì được Anthropic lưu trữ giữa các call. Ứng dụng của bạn (orchestration layer) chịu trách nhiệm quản lý state: tích lũy tool result, theo dõi tiến độ và đưa state liên quan vào mỗi API request. Đây là trách nhiệm nền tảng về tính bền vững trong hệ thống tác nhân.'
 - id: maro-568
-  stem: According to best practices, which condition should trigger the `escalate_to_human` tool?
+  stem: Theo các thực hành tốt nhất, điều kiện nào nên kích hoạt tool `escalate_to_human`?
   options:
-  - Any time the customer uses negative sentiment or profanity in their message, as detected by keyword matching.
-  - When the customer explicitly requests human assistance, when the issue falls outside the agent's defined resolution capabilities, or when a high-value exception requires human judgment.
-  - After every third unsuccessful resolution attempt, regardless of the nature of the failure.
-  - When the agent's self-reported confidence score for its proposed solution falls below 70%.
+  - Bất cứ khi nào khách hàng dùng cảm xúc tiêu cực hoặc lời thô tục trong tin nhắn, theo nhận diện từ khóa.
+  - Khi khách hàng yêu cầu rõ ràng hỗ trợ của con người, khi vấn đề nằm ngoài năng lực giải quyết đã định nghĩa của tác nhân, hoặc khi một ngoại lệ giá trị cao cần đánh giá của con người.
+  - Sau mỗi ba lần giải quyết không thành công, bất kể bản chất của lỗi.
+  - Khi điểm tự tin do tác nhân tự báo cáo cho giải pháp đề xuất giảm dưới 70%.
   correct:
   - B
-  explanation: 'Escalation should be triggered by explicit, well-defined conditions: (1) the customer directly requests a human, (2) the issue type falls outside the agent''s defined resolution scope, or (3) the decision involves exceptions that require human judgment (e.g., high-value refunds above a threshold). These conditions are programmatically reliable. Sentiment analysis and self-reported confidence are poor escalation signals — sentiment can be aggressive for resolvable issues, and model confidence scores are poorly calibrated.'
+  explanation: 'Escalation nên được kích hoạt theo các điều kiện rõ ràng và được định nghĩa tốt: (1) khách hàng trực tiếp yêu cầu con người, (2) loại vấn đề nằm ngoài phạm vi giải quyết đã định nghĩa của tác nhân, hoặc (3) quyết định liên quan đến ngoại lệ cần đánh giá con người (ví dụ: hoàn tiền giá trị cao vượt ngưỡng). Các điều kiện này đáng tin cậy về mặt lập trình. Phân tích cảm xúc và độ tin cậy tự báo cáo là tín hiệu escalation kém — cảm xúc có thể hung hăng dù vấn đề vẫn giải quyết được, còn điểm tin cậy của mô hình thường không được hiệu chỉnh tốt.'
 - id: maro-569
-  stem: What is the key difference between `PreToolUse` and `PostToolUse` hooks in the Claude Agent SDK, and what is each best suited for?
+  stem: Sự khác biệt chính giữa hook `PreToolUse` và `PostToolUse` trong Claude Agent SDK là gì, và mỗi hook phù hợp nhất cho mục đích nào?
   options:
-  - '`PreToolUse` fires after tool execution to log results; `PostToolUse` fires before to validate inputs. They can both modify the tool''s return value.'
-  - '`PreToolUse` fires before tool execution and can inspect/block the call; `PostToolUse` fires after and can inspect/transform the result. Neither can modify the original tool call parameters.'
-  - '`PreToolUse` is for read-only tools; `PostToolUse` is for tools that modify state. Using them on the wrong tool type causes runtime errors.'
-  - '`PreToolUse` fires before tool execution and can modify parameters or block the call; `PostToolUse` fires after and can inspect results but cannot modify them.'
+  - '`PreToolUse` chạy sau khi tool thực thi để ghi log kết quả; `PostToolUse` chạy trước để xác thực đầu vào. Cả hai đều có thể sửa giá trị trả về của tool.'
+  - '`PreToolUse` chạy trước tool thực thi và có thể kiểm tra/chặn call; `PostToolUse` chạy sau và có thể kiểm tra/chuyển đổi result. Cả hai không thể sửa tham số tool call gốc.'
+  - '`PreToolUse` dành cho tool chỉ đọc; `PostToolUse` dành cho tool thay đổi state. Dùng sai loại tool có thể gây runtime error.'
+  - '`PreToolUse` chạy trước tool thực thi và có thể sửa tham số hoặc chặn call; `PostToolUse` chạy sau và có thể kiểm tra result nhưng không thể sửa nó.'
   correct:
   - D
-  explanation: '`PreToolUse` hooks fire before a tool executes, allowing the hook to inspect input parameters, block the call (e.g., for compliance gating), or modify the parameters before they reach the tool. `PostToolUse` hooks fire after the tool returns its result, allowing inspection (e.g., audit logging, data normalization) but cannot change what the tool was called with — the tool has already executed. This ordering makes `PreToolUse` ideal for prerequisite enforcement and `PostToolUse` ideal for side effects and result processing.'
+  explanation: 'Hook `PreToolUse` chạy trước khi tool thực thi, cho phép hook kiểm tra tham số đầu vào, chặn call (ví dụ: kiểm soát tuân thủ) hoặc sửa tham số trước khi chúng tới tool. Hook `PostToolUse` chạy sau khi tool trả kết quả, cho phép kiểm tra (ví dụ: audit logging, chuẩn hóa dữ liệu) nhưng không thể thay đổi tham số khi tool được gọi — tool đã thực thi. Trình tự này khiến `PreToolUse` lý tưởng để thực thi điều kiện tiên quyết và `PostToolUse` lý tưởng cho side effect và xử lý kết quả.'
 - id: maro-570
-  stem: What constitutes a well-formed, production-safe termination condition for an agentic loop?
+  stem: Điều kiện kết thúc cho một vòng lặp tác nhân nào được coi là hợp lệ và an toàn cho production?
   options:
-  - The loop terminates when the model's response contains the phrase "Task complete" or similar confirmation text.
-  - The loop terminates after a fixed maximum of 20 iterations to prevent runaway agents.
-  - The loop terminates when `stop_reason` is `"end_turn"` (programmatic signal), with a wall-clock timeout as a safety backstop.
-  - The loop terminates when the total token count across all messages exceeds 100,000 tokens.
+  - Vòng lặp kết thúc khi phản hồi của mô hình chứa cụm "Task complete" hoặc xác nhận tương tự.
+  - Vòng lặp kết thúc sau số vòng tối đa cố định là 20 để tránh tác nhân chạy không kiểm soát.
+  - Vòng lặp kết thúc khi `stop_reason` là `"end_turn"` (tín hiệu lập trình), kèm wall-clock timeout làm biện pháp an toàn dự phòng.
+  - Vòng lặp kết thúc khi tổng số token trên mọi tin nhắn vượt 100.000 token.
   correct:
   - C
-  explanation: 'The correct termination pattern combines two elements: (1) `stop_reason: "end_turn"` as the primary signal — this is the model''s programmatic indication that it has finished and no more tool calls are needed; and (2) a wall-clock timeout as a safety backstop for cases where the loop runs unexpectedly long. Token count and iteration caps are arbitrary and unreliable; text-based detection of "task complete" is fragile and model-behavior-dependent.'
+  explanation: 'Mẫu kết thúc đúng kết hợp hai yếu tố: (1) `stop_reason: "end_turn"` là tín hiệu chính — đây là chỉ báo lập trình của mô hình rằng nó đã hoàn thành và không còn tool call nào; và (2) wall-clock timeout làm biện pháp an toàn dự phòng khi vòng lặp chạy dài bất ngờ. Số lượng token và giới hạn vòng lặp là tùy ý và không đáng tin cậy; phát hiện "task complete" theo văn bản dễ vỡ và phụ thuộc hành vi mô hình.'
 - id: maro-571
-  stem: In a coordinator-subagent architecture, which agent should hold the retry logic when a subagent fails, and why?
+  stem: Trong kiến trúc coordinator-subagent, agent nào nên giữ retry logic khi subagent thất bại và vì sao?
   options:
-  - The subagent should contain its own retry logic, since it has the most context about why the failure occurred.
-  - The coordinator should hold retry logic, since it manages the overall workflow and can decide whether to retry, use a fallback, or escalate based on the broader task context.
-  - Retry logic should be split evenly between the coordinator and subagent, with the subagent handling transient failures and the coordinator handling structural failures.
-  - Neither should contain retry logic; a separate retry orchestrator agent should be introduced for this purpose.
+  - Subagent nên chứa retry logic của riêng mình, vì nó có nhiều ngữ cảnh nhất về lý do thất bại.
+  - Coordinator nên giữ retry logic, vì nó quản lý toàn bộ quy trình và có thể quyết định thử lại, dùng fallback hay escalation dựa trên ngữ cảnh tác vụ rộng hơn.
+  - Retry logic nên chia đều giữa coordinator và subagent, subagent xử lý lỗi nhất thời và coordinator xử lý lỗi cấu trúc.
+  - Không agent nào nên chứa retry logic; cần thêm một retry orchestrator agent riêng cho mục đích này.
   correct:
   - B
-  explanation: 'Retry logic belongs in the coordinator (orchestrator) because it has the full task context needed to make intelligent recovery decisions: Is this subagent failure transient or structural? Should we retry the same subagent, try an alternative, skip this step with a documented gap, or escalate? Subagents should be stateless and focused on their specific task. Subagent-level retry creates hidden control flow that the coordinator cannot observe or override.'
+  explanation: 'Retry logic thuộc về coordinator (orchestrator) vì nó có toàn bộ ngữ cảnh tác vụ cần để đưa ra quyết định khôi phục thông minh: lỗi subagent này nhất thời hay cấu trúc? Có nên thử lại cùng subagent, dùng lựa chọn thay thế, bỏ qua bước này kèm khoảng trống đã ghi, hay escalation? Subagent nên stateless và tập trung vào tác vụ cụ thể. Retry ở cấp subagent tạo control flow ẩn mà coordinator không thể quan sát hoặc ghi đè.'
 - id: maro-572
-  stem: A monorepo needs TypeScript-specific linting rules applied to all `.ts` files scattered across multiple directories, and Python-specific rules applied to all `.py` files. Which Claude Code mechanism correctly handles path-specific rules scoped by file type across the entire repo?
+  stem: Một monorepo cần áp dụng quy tắc lint riêng cho TypeScript trên tất cả tệp `.ts` nằm ở nhiều thư mục và quy tắc riêng cho Python trên tất cả tệp `.py`. Cơ chế của Claude Code nào xử lý đúng quy tắc theo đường dẫn, theo loại tệp, trên toàn repo?
   options:
-  - Create a single `.claude/CLAUDE.md` with all rules, and ask Claude to infer which rules apply based on the file extension it is editing.
-  - Create `frontend/CLAUDE.md` and `backend/CLAUDE.md`; Claude Code will infer file-type rules from the directory context.
-  - 'Create rule files in `.claude/rules/` (e.g., `typescript.md`, `python.md`) with YAML frontmatter specifying glob patterns (e.g., `globs: ["**/*.ts"]`); Claude Code applies each rule file only to matching paths.'
-  - Path-specific rules by file type are not supported; you must add file-type rules to every directory-level CLAUDE.md manually.
+  - Tạo một `.claude/CLAUDE.md` duy nhất chứa mọi quy tắc và yêu cầu Claude suy ra quy tắc nào áp dụng dựa trên phần mở rộng tệp đang sửa.
+  - Tạo `frontend/CLAUDE.md` và `backend/CLAUDE.md`; Claude Code sẽ suy ra quy tắc theo loại tệp từ ngữ cảnh thư mục.
+  - 'Tạo tệp quy tắc trong `.claude/rules/` (ví dụ `typescript.md`, `python.md`) với YAML frontmatter chỉ định mẫu glob (ví dụ `globs: ["**/*.ts"]`); Claude Code chỉ áp dụng mỗi tệp quy tắc khi đường dẫn khớp.'
+  - Không hỗ trợ quy tắc theo đường dẫn và loại tệp; bạn phải thêm quy tắc loại tệp vào từng CLAUDE.md cấp thư mục thủ công.
   correct:
   - C
-  explanation: 'The `.claude/rules/` directory enables path-scoped rules using YAML frontmatter with `globs` patterns. A file like `.claude/rules/typescript.md` with frontmatter `globs: ["**/*.ts"]` is automatically applied whenever Claude works on TypeScript files, regardless of which directory they are in. This is the correct mechanism for cross-directory, file-type-scoped rules. Directory-level CLAUDE.md files scope by location, not file type — they cannot target scattered `.ts` files across many directories.'
+  explanation: 'Thư mục `.claude/rules/` hỗ trợ quy tắc theo phạm vi đường dẫn bằng YAML frontmatter với mẫu `globs`. Một tệp như `.claude/rules/typescript.md` có frontmatter `globs: ["**/*.ts"]` được tự động áp dụng khi Claude làm việc trên tệp TypeScript, bất kể thư mục. Đây là cơ chế đúng cho quy tắc theo loại tệp trên nhiều thư mục. CLAUDE.md cấp thư mục giới hạn theo vị trí, không theo loại tệp — không thể nhắm tới các tệp `.ts` rải rác trong nhiều thư mục.'
 - id: maro-573
-  stem: In a long Claude Code session with extensive conversation history, performance degrades and context limits approach. What is the recommended approach to manage this situation?
+  stem: Trong phiên Claude Code dài với lịch sử hội thoại phong phú, hiệu năng suy giảm và giới hạn ngữ cảnh đang tới gần. Cách được khuyến nghị để quản lý tình huống này là gì?
   options:
-  - Start a completely new Claude Code session from scratch and re-explain the entire project context.
-  - Use `/compact` to intelligently summarize the conversation history while preserving key context, reducing token usage without losing important information.
-  - Delete the CLAUDE.md file to free up context tokens, then recreate it after the session.
-  - Switch to a model with a larger context window, which will automatically resolve the token limit issue.
+  - Bắt đầu hoàn toàn phiên Claude Code mới từ đầu và giải thích lại toàn bộ ngữ cảnh dự án.
+  - Dùng `/compact` để tóm tắt lịch sử hội thoại một cách thông minh trong khi giữ ngữ cảnh chính, giảm lượng token mà không mất thông tin quan trọng.
+  - Xóa tệp CLAUDE.md để giải phóng token ngữ cảnh, rồi tạo lại sau phiên.
+  - Chuyển sang mô hình có cửa sổ ngữ cảnh lớn hơn; mô hình sẽ tự động giải quyết giới hạn token.
   correct:
   - B
-  explanation: '`/compact` is Claude Code''s built-in command for context management in long sessions. It summarizes the conversation history intelligently, retaining the key decisions, code changes, and context needed to continue productively while significantly reducing token count. This is preferable to starting over (which loses all session context) or simply clearing (which loses everything).'
+  explanation: '`/compact` là lệnh tích hợp của Claude Code để quản lý ngữ cảnh trong phiên dài. Lệnh này tóm tắt lịch sử hội thoại một cách thông minh, giữ lại các quyết định then chốt, thay đổi mã và ngữ cảnh cần để tiếp tục hiệu quả trong khi giảm đáng kể số lượng token. Cách này tốt hơn bắt đầu lại (mất toàn bộ ngữ cảnh phiên) hoặc chỉ xóa (mất mọi thứ).'
 - id: maro-574
-  stem: What distinguishes a Claude Code Agent Skill from a simple custom slash command, and when should you use each?
+  stem: Điểm nào phân biệt Claude Code Agent Skill với custom slash command đơn giản, và khi nào nên dùng mỗi thứ?
   options:
-  - Agent Skills are defined in JSON; slash commands are defined in Markdown. Use JSON for complex workflows and Markdown for simple prompts.
-  - Agent Skills are reusable, multi-step workflows with their own system prompts, tool access, and context that can be invoked and composed; slash commands are simple prompt shortcuts. Use Skills for complex recurring workflows, slash commands for quick single-step tasks.
-  - There is no functional difference; Agent Skills and slash commands are two names for the same feature.
-  - Agent Skills run in a separate subprocess with isolated file system access; slash commands run in the main session. Skills are for security-sensitive operations.
+  - Agent Skills được định nghĩa bằng JSON; slash command được định nghĩa bằng Markdown. Dùng JSON cho quy trình phức tạp và Markdown cho prompt đơn giản.
+  - Agent Skills là quy trình dùng lại, nhiều bước, có system prompt, quyền tool và ngữ cảnh riêng, có thể gọi và kết hợp; slash command là phím tắt prompt đơn giản. Dùng Skills cho quy trình phức tạp thường xuyên, slash command cho tác vụ nhanh một bước.
+  - Không có khác biệt chức năng; Agent Skills và slash command là hai tên cho cùng một tính năng.
+  - Agent Skills chạy trong subprocess riêng với quyền truy cập hệ thống tệp cô lập; slash command chạy trong phiên chính. Skills dành cho thao tác nhạy cảm bảo mật.
   correct:
   - B
-  explanation: Agent Skills are complete, encapsulated workflows with their own system prompts, specific tool permissions, and defined behavior patterns. They represent reusable agentic capabilities (e.g., a "security review" skill or "refactor to tests" skill) that can be composed with other skills. Custom slash commands are simpler — they're prompt templates that expand into instructions for the current session. Use Skills for complex, multi-step recurring workflows; use slash commands for quick repeatable prompts.
+  explanation: 'Agent Skills là quy trình agentic hoàn chỉnh, đóng gói, có system prompt riêng, quyền tool cụ thể và mẫu hành vi đã xác định. Chúng đại diện cho năng lực tác nhân có thể tái sử dụng (ví dụ: skill "security review" hoặc "refactor to tests") có thể kết hợp với skill khác. Custom slash command đơn giản hơn — đó là mẫu prompt mở rộng thành hướng dẫn cho phiên hiện tại. Dùng Skills cho quy trình nhiều bước phức tạp và lặp lại; dùng slash command cho prompt nhanh có thể lặp lại.'
 - id: maro-575
-  stem: What information is most appropriate and valuable to include in a project-level CLAUDE.md file?
+  stem: Thông tin nào phù hợp và có giá trị nhất để đưa vào tệp CLAUDE.md cấp dự án?
   options:
-  - User-specific API keys, database passwords, and authentication tokens for Claude to use during code generation.
-  - Build commands, test commands, architecture overview, coding conventions, key file locations, and team-specific patterns Claude should follow.
-  - A complete copy of the codebase so Claude has offline access to all files without needing to use the Read or Grep tools.
-  - A log of all previous Claude sessions and the decisions made in each session.
+  - API key dành cho người dùng, mật khẩu cơ sở dữ liệu và token xác thực để Claude dùng trong quá trình tạo mã.
+  - Lệnh build, lệnh test, tổng quan kiến trúc, quy ước lập trình, vị trí tệp chính và mẫu riêng của nhóm mà Claude nên tuân theo.
+  - Một bản sao đầy đủ mã nguồn để Claude truy cập ngoại tuyến mọi tệp mà không cần dùng công cụ Read hay Grep.
+  - Nhật ký mọi phiên Claude trước đó và các quyết định trong từng phiên.
   correct:
   - B
-  explanation: 'Project-level `.claude/CLAUDE.md` should contain: build and test commands (so Claude runs them correctly), architectural overview (system design, key modules), coding conventions (style, patterns, naming), important file paths, and team-specific practices. For large projects, use the `@import` syntax to split context into multiple files (e.g., `@import ./docs/architecture.md`) keeping the main CLAUDE.md concise while including domain-specific detail on demand. This context saves Claude from rediscovering it every session.'
+  explanation: '`.claude/CLAUDE.md` cấp dự án nên chứa: lệnh build và test (để Claude chạy đúng), tổng quan kiến trúc (thiết kế hệ thống, module chính), quy ước lập trình (style, mẫu, đặt tên), đường dẫn tệp quan trọng và thực hành riêng của nhóm. Với dự án lớn, dùng cú pháp `@import` để chia ngữ cảnh thành nhiều tệp (ví dụ `@import ./docs/architecture.md`) nhằm giữ CLAUDE.md chính ngắn gọn trong khi nạp chi tiết theo miền khi cần. Ngữ cảnh này tránh việc Claude phải khám phá lại mỗi phiên.'
 - id: maro-576
-  stem: What is the semantic difference between Claude Code's `Write` and `Edit` built-in tools, and when should each be used?
+  stem: Sự khác biệt ngữ nghĩa giữa công cụ built-in `Write` và `Edit` của Claude Code là gì, và nên dùng mỗi công cụ khi nào?
   options:
-  - '`Write` creates files larger than 1MB; `Edit` handles smaller files. The choice is automatic based on file size.'
-  - '`Write` completely overwrites a file''s content (or creates a new file); `Edit` makes targeted modifications to specific sections of an existing file.'
-  - '`Write` is for text files; `Edit` is for binary files. They cannot be used interchangeably.'
-  - '`Write` and `Edit` are identical in function; the naming is a stylistic choice with no behavioral difference.'
+  - '`Write` tạo tệp lớn hơn 1MB; `Edit` xử lý tệp nhỏ hơn. Việc chọn là tự động theo kích thước tệp.'
+  - '`Write` ghi đè hoàn toàn nội dung tệp (hoặc tạo tệp mới); `Edit` thực hiện thay đổi có mục tiêu vào các phần cụ thể của tệp hiện có.'
+  - '`Write` dành cho tệp văn bản; `Edit` dành cho tệp nhị phân. Chúng không thể thay thế nhau.'
+  - '`Write` và `Edit` có chức năng giống hệt nhau; tên gọi chỉ mang tính phong cách, không có khác biệt hành vi.'
   correct:
   - B
-  explanation: '`Write` replaces the entire file content — it is used for creating new files or when the entire content needs to be replaced. `Edit` makes surgical, targeted changes to specific lines or blocks within an existing file without touching the rest. Using `Edit` is preferred for modifying existing files because it only sends the delta, is safer (less risk of accidentally overwriting unrelated content), and is more efficient. `Write` should be reserved for new files or complete rewrites.'
+  explanation: '`Write` thay thế toàn bộ nội dung tệp — dùng để tạo tệp mới hoặc thay toàn bộ nội dung. `Edit` thực hiện thay đổi phẫu thuật, có mục tiêu vào các dòng hoặc khối cụ thể trong tệp hiện có mà không chạm phần còn lại. Nên ưu tiên `Edit` để sửa tệp hiện có vì nó chỉ gửi delta, an toàn hơn (giảm nguy cơ ghi đè nhầm nội dung không liên quan) và hiệu quả hơn. `Write` nên dành cho tệp mới hoặc viết lại toàn bộ.'
 - id: maro-577
-  stem: When using few-shot examples to guide Claude's output format, what is the recommended number of examples, and why?
+  stem: Khi dùng ví dụ few-shot để hướng dẫn định dạng đầu ra của Claude, số ví dụ được khuyến nghị là bao nhiêu và vì sao?
   options:
-  - 10 or more examples, because more examples always lead to better generalization and format adherence.
-  - 2 to 4 targeted, high-quality examples, because this is sufficient to establish the pattern without consuming excessive context tokens.
-  - Exactly 1 example, because a single clear example avoids pattern confusion.
-  - As many examples as possible up to the context limit, because Claude's pattern matching improves linearly with example count.
+  - 10 ví dụ trở lên, vì càng nhiều ví dụ luôn dẫn đến khái quát hóa và tuân thủ định dạng tốt hơn.
+  - 2 đến 4 ví dụ có mục tiêu và chất lượng cao, vì đủ để thiết lập mẫu mà không tiêu thụ quá nhiều token ngữ cảnh.
+  - Đúng 1 ví dụ, vì một ví dụ rõ ràng duy nhất tránh nhầm lẫn mẫu.
+  - Càng nhiều ví dụ càng tốt cho đến giới hạn ngữ cảnh, vì khả năng khớp mẫu của Claude cải thiện tuyến tính theo số ví dụ.
   correct:
   - B
-  explanation: '2 to 4 well-chosen, representative examples strike the optimal balance: they clearly establish the output pattern and edge case handling without consuming significant context tokens. More examples have diminishing returns — Claude is capable of generalizing from few examples. Critically, examples should be *targeted* (covering the specific patterns and edge cases you care about), not random. Poor-quality examples with many examples can actually mislead the model.'
+  explanation: '2 đến 4 ví dụ được chọn kỹ, đại diện, đạt cân bằng tối ưu: chúng thiết lập rõ ràng mẫu đầu ra và cách xử lý trường hợp biên mà không tiêu tốn đáng kể token ngữ cảnh. Thêm ví dụ có lợi ích giảm dần — Claude có khả năng khái quát hóa từ ít ví dụ. Quan trọng là ví dụ phải *có mục tiêu* (bao phủ các mẫu và trường hợp biên bạn quan tâm), không ngẫu nhiên. Ví dụ kém chất lượng với số lượng nhiều có thể khiến mô hình hiểu sai.'
 - id: maro-578
-  stem: What is the most reliable approach to guarantee Claude returns valid, schema-compliant JSON?
+  stem: Cách đáng tin cậy nhất để bảo đảm Claude trả về JSON hợp lệ và tuân thủ schema là gì?
   options:
-  - 'Add "IMPORTANT: Always return valid JSON" to the system prompt and include a JSON example.'
-  - Define a tool named `extract_invoice` with a JSON Schema that specifies all required fields and their types, then force Claude to respond by calling this tool.
-  - Use a JSON validator after Claude's response and ask Claude to fix any errors found.
-  - Switch to a larger Claude model, which will naturally produce more reliable JSON.
+  - 'Thêm "IMPORTANT: Always return valid JSON" vào system prompt và kèm một ví dụ JSON.'
+  - Định nghĩa tool tên `extract_invoice` với JSON Schema chỉ định mọi trường bắt buộc và kiểu dữ liệu, sau đó ép Claude phản hồi bằng cách gọi tool này.
+  - Dùng JSON validator sau phản hồi của Claude rồi yêu cầu Claude sửa mọi lỗi tìm thấy.
+  - Chuyển sang mô hình Claude lớn hơn, mô hình sẽ tự nhiên tạo JSON đáng tin cậy hơn.
   correct:
   - B
-  explanation: 'Forcing Claude to respond via a tool call with a JSON Schema-defined input is the most reliable way to guarantee structured output. When Claude calls a tool, it must conform to the tool''s JSON Schema — the SDK validates this. This eliminates syntax errors entirely (invalid JSON fails validation before Claude can return it) and enforces required fields. This is the `tool_use` pattern for structured output: define a "dummy" tool that represents your schema, force tool use, extract the tool call arguments.'
+  explanation: 'Ép Claude phản hồi qua tool call có JSON Schema định nghĩa là cách đáng tin cậy nhất để bảo đảm structured output. Khi Claude gọi tool, nó phải tuân thủ JSON Schema của tool — SDK xác thực điều này. Cách này loại bỏ hoàn toàn lỗi cú pháp (JSON không hợp lệ bị validation từ chối trước khi Claude có thể trả lại) và thực thi các trường bắt buộc. Đây là mẫu `tool_use` cho structured output: định nghĩa một "dummy" tool đại diện schema, ép dùng tool, rồi trích xuất tham số tool call.'
 - id: maro-579
-  stem: What is the correct structure of a validation retry loop for structured output generation?
+  stem: Cấu trúc đúng của vòng lặp validation retry cho việc tạo structured output là gì?
   options:
-  - Generate output → if invalid, restart the entire conversation from the beginning with a new system prompt.
-  - Generate output → validate → if invalid, send specific error feedback (what failed and why) back to Claude in the same conversation → regenerate → repeat up to N times.
-  - Generate output → if invalid, increase the model's temperature setting and try again without explaining the error.
-  - Generate output → if invalid, use a smaller model to fix the JSON syntax, then return the fixed output.
+  - Tạo output → nếu không hợp lệ, khởi động lại toàn bộ cuộc trò chuyện từ đầu với system prompt mới.
+  - Tạo output → validate → nếu không hợp lệ, gửi phản hồi lỗi cụ thể (điều gì sai và vì sao) về cho Claude trong cùng cuộc trò chuyện → tạo lại → lặp tối đa N lần.
+  - Tạo output → nếu không hợp lệ, tăng temperature của mô hình rồi thử lại mà không giải thích lỗi.
+  - Tạo output → nếu không hợp lệ, dùng mô hình nhỏ hơn để sửa cú pháp JSON, rồi trả output đã sửa.
   correct:
   - B
-  explanation: 'The validation retry loop follows this pattern: (1) generate output, (2) validate against schema/business rules, (3) if validation fails, send the specific validation error back to the model as a user message in the same conversation (e.g., "The total_amount field is missing. Please regenerate the response with all required fields."), (4) regenerate, (5) repeat up to a maximum number of attempts. Keeping the conversation context means Claude understands what it generated and what specifically needs to be fixed.'
+  explanation: 'Vòng lặp validation retry tuân theo mẫu sau: (1) tạo output, (2) validate theo schema/quy tắc kinh doanh, (3) nếu validation thất bại, gửi lỗi validation cụ thể về mô hình dưới dạng tin nhắn người dùng trong cùng cuộc trò chuyện (ví dụ: "Trường total_amount bị thiếu. Hãy tạo lại phản hồi với mọi trường bắt buộc."), (4) tạo lại, (5) lặp lại tối đa số lần cho phép. Giữ ngữ cảnh cuộc trò chuyện giúp Claude hiểu nó đã tạo gì và cụ thể cần sửa gì.'
 - id: maro-580
-  stem: What is the difference between syntax validation and semantic validation in structured output pipelines, and why do both matter?
+  stem: Sự khác biệt giữa syntax validation và semantic validation trong pipeline structured output là gì, và vì sao cả hai đều quan trọng?
   options:
-  - Syntax validation checks grammar correctness; semantic validation checks spelling. Both are needed for polished output.
-  - Syntax validation verifies the output is valid JSON (parseable, correct types); semantic validation verifies the values make business sense (amounts are positive, dates are in range, required relationships hold). Both catch different failure modes.
-  - They are equivalent terms for the same process; using one automatically performs the other.
-  - Syntax validation is performed by the model; semantic validation is performed by the developer. Only one is needed at a time.
+  - Syntax validation kiểm tra tính đúng ngữ pháp; semantic validation kiểm tra chính tả. Cả hai đều cần cho đầu ra chỉn chu.
+  - Syntax validation xác minh output là JSON hợp lệ (có thể parse, kiểu đúng); semantic validation xác minh giá trị hợp lý về mặt kinh doanh (số tiền dương, ngày trong phạm vi, quan hệ bắt buộc đúng). Cả hai bắt các chế độ lỗi khác nhau.
+  - Chúng là thuật ngữ tương đương cho cùng một quy trình; dùng một cái sẽ tự động thực hiện cái kia.
+  - Syntax validation do mô hình thực hiện; semantic validation do developer thực hiện. Chỉ cần một loại tại một thời điểm.
   correct:
   - B
-  explanation: 'Syntax validation checks structural correctness: is the JSON parseable? Are field types correct? Are required fields present? A response can pass syntax validation and still be semantically wrong. Semantic validation checks business logic: is the invoice total positive? Does the line items sum equal the total? Is the date in a valid range? Claude can produce syntactically valid JSON with semantically incorrect values. Production pipelines need both layers: syntax as a first gate, semantic as a second gate.'
+  explanation: 'Syntax validation kiểm tra tính đúng của cấu trúc: JSON có thể phân tích được không? Kiểu trường có đúng không? Các trường bắt buộc có hiện diện không? Một phản hồi có thể qua syntax validation nhưng vẫn sai về ngữ nghĩa. Semantic validation kiểm tra logic kinh doanh: tổng hóa đơn có dương không? Các dòng sản phẩm cộng lại có bằng tổng không? Ngày có trong phạm vi hợp lệ không? Claude có thể tạo JSON cú pháp hợp lệ nhưng giá trị sai về ngữ nghĩa. Pipeline production cần cả hai lớp: syntax làm cổng đầu tiên, semantic làm cổng thứ hai.'
 - id: maro-581
-  stem: A product team wants to use the Message Batches API to power their real-time customer chat interface to reduce API costs by 50%. Why is this a problematic design choice?
+  stem: Một nhóm sản phẩm muốn dùng Message Batches API để vận hành giao diện chat khách hàng thời gian thực nhằm giảm 50% chi phí API. Vì sao đây là lựa chọn thiết kế có vấn đề?
   options:
-  - The Batches API does not support the Claude 3 model family and would require a model downgrade.
-  - The Batches API provides no guaranteed response latency — results can take up to 24 hours. Real-time chat requires sub-second responses, making Batches completely unsuitable.
-  - The Batches API has a minimum request size of 1,000 messages, making individual chat turns too expensive.
-  - The Batches API does not support system prompts, which are required for consistent chat persona.
+  - Batches API không hỗ trợ họ Claude 3 và sẽ yêu cầu hạ tầng mô hình xuống cấp.
+  - Batches API không cung cấp độ trễ phản hồi được bảo đảm — kết quả có thể mất đến 24 giờ. Chat thời gian thực cần phản hồi dưới giây, nên Batches hoàn toàn không phù hợp.
+  - Batches API có kích thước yêu cầu tối thiểu là 1.000 tin nhắn, khiến lượt chat riêng lẻ quá tốn kém.
+  - Batches API không hỗ trợ system prompt, vốn cần thiết để duy trì nhân cách chat nhất quán.
   correct:
   - B
-  explanation: The Message Batches API's fundamental trade-off is cost savings in exchange for latency guarantees. Batch results may take anywhere from minutes to up to 24 hours, making it completely unsuitable for any interactive or real-time use case. A customer waiting 24 hours for a chat response is an unusable product. The 50% cost saving is attractive, but the architectural mismatch is disqualifying. Batches API is only appropriate for asynchronous, non-time-sensitive workloads.
+  explanation: Trade-off nền tảng của Message Batches API là tiết kiệm chi phí đổi lấy bảo đảm độ trễ. Kết quả batch có thể mất vài phút đến 24 giờ, hoàn toàn không phù hợp với trường hợp tương tác hoặc thời gian thực. Khách hàng chờ 24 giờ để nhận phản hồi chat là một sản phẩm không sử dụng được. Tiết kiệm 50% hấp dẫn, nhưng sai lệch kiến trúc là yếu tố loại trừ. Batches API chỉ phù hợp cho workload không đồng bộ và không nhạy cảm với thời gian.
 - id: maro-582
-  stem: When is it most effective to specify a persona or role for Claude using the system prompt rather than the first user message?
+  stem: Khi nào thì hiệu quả nhất để chỉ định persona hoặc vai trò cho Claude bằng system prompt thay vì tin nhắn người dùng đầu tiên?
   options:
-  - System prompt persona specification is only necessary when using Claude via API; the Claude.ai web interface handles personas automatically.
-  - System prompt persona specification is most effective when the role should apply consistently across all turns of a conversation, ensuring every response reflects that expertise without requiring repetition in each user turn.
-  - System prompt personas are weaker than user-turn personas because the model treats system prompts as lower priority.
-  - Personas should never be in system prompts; they belong in the first user message so the model can acknowledge the role before adopting it.
+  - Chỉ cần chỉ định persona trong system prompt khi dùng Claude qua API; giao diện web Claude.ai tự xử lý persona.
+  - Chỉ định persona trong system prompt hiệu quả nhất khi vai trò nên áp dụng nhất quán qua mọi lượt trong cuộc trò chuyện, bảo đảm mọi phản hồi phản ánh chuyên môn đó mà không cần lặp lại ở mỗi lượt người dùng.
+  - Persona trong system prompt yếu hơn persona trong lượt người dùng vì mô hình xem system prompt là mức ưu tiên thấp hơn.
+  - Không nên đặt persona trong system prompt; persona thuộc tin nhắn người dùng đầu tiên để mô hình xác nhận vai trò trước khi áp dụng.
   correct:
   - B
-  explanation: System prompts are the correct place for persistent persona specification because they apply to the entire conversation — every response from the first turn onwards. If you specify a "senior security engineer" persona in the system prompt, Claude maintains that voice and expertise level throughout without you needing to remind it. User-turn persona specification would need to be repeated or would apply only to the response immediately following it.
+  explanation: System prompt là nơi đúng cho việc chỉ định persona bền vững vì nó áp dụng cho toàn cuộc trò chuyện — mọi phản hồi từ lượt đầu tiên trở đi. Nếu chỉ định persona "kỹ sư bảo mật cấp cao" trong system prompt, Claude duy trì giọng nói và trình độ chuyên môn suốt cuộc trò chuyện mà không cần bạn nhắc lại. Chỉ định persona trong lượt người dùng sẽ cần lặp lại hoặc chỉ áp dụng cho phản hồi ngay sau lượt đó.
 - id: maro-583
-  stem: What is the primary trade-off when requesting chain-of-thought reasoning from Claude?
+  stem: Trade-off chính khi yêu cầu Claude lập luận theo chuỗi suy nghĩ (chain-of-thought) là gì?
   options:
-  - Chain-of-thought always reduces accuracy because reasoning steps introduce more opportunities for errors.
-  - Chain-of-thought increases accuracy on complex reasoning tasks but also increases response latency and token consumption, making it unsuitable for latency-sensitive applications.
-  - Chain-of-thought only works with Claude 3 Opus and degrades performance on other model tiers.
-  - Chain-of-thought eliminates the need for few-shot examples, so using both simultaneously reduces performance.
+  - Chain-of-thought luôn giảm độ chính xác vì các bước lập luận tạo thêm cơ hội sai sót.
+  - Chain-of-thought tăng độ chính xác trên tác vụ lập luận phức tạp nhưng cũng tăng độ trễ phản hồi và tiêu thụ token, khiến nó không phù hợp với ứng dụng nhạy cảm độ trễ.
+  - Chain-of-thought chỉ hoạt động với Claude 3 Opus và làm giảm hiệu năng ở các tầng mô hình khác.
+  - Chain-of-thought loại bỏ nhu cầu ví dụ few-shot, nên dùng cả hai cùng lúc làm giảm hiệu năng.
   correct:
   - B
-  explanation: Chain-of-thought prompting (asking Claude to "think step by step" or show reasoning) improves accuracy on complex, multi-step reasoning tasks by allowing the model to work through logic incrementally. The trade-off is increased token output (longer responses with reasoning steps shown), which increases both cost and latency. For latency-sensitive applications like real-time chat, the latency increase may be unacceptable. For offline complex analysis tasks, the accuracy improvement is worth the cost.
+  explanation: Prompt chain-of-thought (yêu cầu Claude "suy nghĩ từng bước" hoặc trình bày lập luận) cải thiện độ chính xác trên tác vụ lập luận phức tạp nhiều bước bằng cách cho phép mô hình xử lý logic từng phần. Trade-off là đầu ra nhiều token hơn (phản hồi dài hơn kèm các bước lập luận), làm tăng cả chi phí và độ trễ. Với ứng dụng nhạy cảm độ trễ như chat thời gian thực, độ trễ tăng có thể không thể chấp nhận. Với tác vụ phân tích phức tạp ngoại tuyến, cải thiện độ chính xác đáng giá chi phí.
 - id: maro-584
-  stem: When Claude decides which tool to call from a set of available tools, what is the primary factor it uses for tool selection?
+  stem: Khi Claude quyết định tool nào trong tập tool khả dụng cần gọi, yếu tố chính nó dùng để chọn tool là gì?
   options:
-  - The order in which tools are listed in the API request — Claude prefers tools listed first.
-  - The tool's function/variable name — Claude looks for names that semantically match the task.
-  - The tool's description field — Claude uses the description to understand the tool's purpose, appropriate use cases, and input requirements.
-  - The tool's parameter count — Claude prefers tools with fewer parameters to minimize complexity.
+  - Thứ tự tool trong API request — Claude ưu tiên tool được liệt kê trước.
+  - Tên function/variable của tool — Claude tìm tên có ý nghĩa ngữ nghĩa khớp tác vụ.
+  - Trường description của tool — Claude dùng description để hiểu mục đích tool, trường hợp dùng phù hợp và yêu cầu đầu vào.
+  - Số lượng tham số của tool — Claude ưu tiên tool ít tham số để giảm độ phức tạp.
   correct:
   - C
-  explanation: Tool descriptions are the primary routing mechanism. Claude reads tool descriptions to understand what each tool does, when it should be used, what inputs it expects, and what it returns. A well-written description that clearly states the tool's purpose, use cases, input formats, and constraints leads to correct tool selection. A poorly written description — even with a perfectly named function — leads to incorrect tool selection or tool avoidance. Descriptions are more important than function names.
+  explanation: Tool description là cơ chế định tuyến chính. Claude đọc description để hiểu mỗi tool làm gì, khi nào nên dùng, input mong đợi là gì và output trả về gì. Một description viết tốt, nêu rõ mục đích, trường hợp dùng, định dạng đầu vào và ràng buộc, dẫn đến chọn tool chính xác. Description kém — ngay cả với tên function hoàn hảo — dẫn đến chọn sai tool hoặc tránh gọi tool. Description quan trọng hơn tên function.
 - id: maro-585
-  stem: Where should the team MCP server be configured, and where should personal MCP servers be configured?
+  stem: Nơi cấu hình MCP server của nhóm và MCP server cá nhân là ở đâu?
   options:
-  - Both team and personal MCP servers should be in the user-level `~/.claude.json` to ensure they are always available.
-  - 'Team MCP server: project-level `.mcp.json` in the repository root (committed to version control, shared with the team). Personal MCP servers: user-level `~/.claude.json` (private, per-developer).'
-  - 'Both should be in the project-level `.mcp.json` to ensure consistency. Personal servers are identified by adding a `personal: true` flag.'
-  - MCP servers cannot be scoped; all configured servers are always available to all users on the machine.
+  - Cả MCP server nhóm và cá nhân nên đặt trong `~/.claude.json` cấp người dùng để luôn có sẵn.
+  - 'MCP server nhóm: `.mcp.json` cấp dự án ở thư mục gốc repository (commit vào version control, chia sẻ với nhóm). MCP server cá nhân: `~/.claude.json` cấp người dùng (riêng tư, theo từng developer).'
+  - 'Cả hai nên ở `.mcp.json` cấp dự án để bảo đảm nhất quán. MCP cá nhân được nhận diện bằng cờ `personal: true`.'
+  - MCP server không thể giới hạn phạm vi; mọi server đã cấu hình luôn có sẵn cho mọi người dùng trên máy.
   correct:
   - B
-  explanation: 'MCP scoping matches the use case: project-level `.mcp.json` (in the repo root, committed to git) is shared with everyone who clones the repo, making it ideal for team-shared tools like the internal database MCP server. User-level `~/.claude.json` is per-developer and private — ideal for personal tools (local dev scripts, personal database access) that shouldn''t be shared. This separation ensures team members don''t need to reconfigure shared servers and keeps personal tools private.'
+  explanation: 'Phạm vi MCP phù hợp với mục đích sử dụng: `.mcp.json` cấp dự án (ở thư mục gốc repo, được commit vào git) được chia sẻ với mọi người clone repo, lý tưởng cho công cụ dùng chung của nhóm như MCP server cơ sở dữ liệu nội bộ. `~/.claude.json` cấp người dùng là riêng của từng developer — lý tưởng cho công cụ cá nhân (script dev cục bộ, truy cập cơ sở dữ liệu cá nhân) không nên chia sẻ. Cách tách này bảo đảm nhóm không cần cấu hình lại server dùng chung và giữ công cụ cá nhân riêng tư.'
 - id: maro-586
-  stem: When a tool execution fails, what does the official best practice for structured error responses include, and why is it important?
+  stem: Khi thực thi tool thất bại, thông lệ chính thức cho structured error response bao gồm gì và vì sao quan trọng?
   options:
-  - Throw a Python/JavaScript exception from the tool function; the agent SDK will automatically convert it to a recoverable tool result.
-  - 'Return a structured error result containing `isError: true`, an `errorCategory` (e.g., "transient", "validation", "permission"), and `isRetryable` flag, so the coordinator can make intelligent recovery decisions.'
-  - Return an empty string or null; the coordinator will detect missing output and trigger its default retry policy.
-  - Return a plausible-looking fabricated result to maintain workflow continuity and report the error in a separate log file.
+  - Ném Python/JavaScript exception từ tool function; agent SDK sẽ tự động chuyển nó thành recoverable tool result.
+  - 'Trả structured error result chứa `isError: true`, `errorCategory` (ví dụ: "transient", "validation", "permission") và cờ `isRetryable`, để coordinator có thể đưa ra quyết định khôi phục thông minh.'
+  - Trả chuỗi rỗng hoặc null; coordinator sẽ phát hiện thiếu output và kích hoạt retry policy mặc định.
+  - Trả kết quả được bịa hợp lý để duy trì luồng công việc và ghi lỗi trong tệp log riêng.
   correct:
   - B
-  explanation: 'Structured error responses enable intelligent coordinator recovery. The `isError: true` flag signals programmatic failure. `errorCategory` classifies the failure type: "transient" (e.g., network timeout — retry makes sense), "validation" (bad input — retry without fixing input is useless), "permission" (access denied — retry is pointless without authorization change), "business" (business rule violation — escalate). `isRetryable` directly tells the coordinator whether to retry. Without this structure, the coordinator cannot distinguish an access failure from an empty valid result, and cannot choose the right recovery path.'
+  explanation: 'Structured error response giúp coordinator khôi phục thông minh. Cờ `isError: true` báo thất bại theo lập trình. `errorCategory` phân loại kiểu thất bại: "transient" (ví dụ: network timeout — có lý do để retry), "validation" (input xấu — retry mà không sửa input là vô ích), "permission" (bị từ chối truy cập — retry vô dụng nếu chưa đổi quyền), "business" (vi phạm quy tắc kinh doanh — escalation). `isRetryable` nói trực tiếp cho coordinator có nên retry hay không. Nếu thiếu cấu trúc này, coordinator không thể phân biệt thất bại truy cập với kết quả hợp lệ rỗng và không thể chọn đúng hướng khôi phục.'
 - id: maro-587
-  stem: When designing tool results returned to Claude, when should you return plain text versus structured JSON?
+  stem: Khi thiết kế tool result trả cho Claude, khi nào nên trả plain text và khi nào nên trả structured JSON?
   options:
-  - Always return plain text; Claude cannot parse JSON in tool results.
-  - Always return structured JSON; plain text is never appropriate in tool results.
-  - Return structured JSON when the result has multiple distinct fields the model needs to reason about individually; return plain text when the result is a simple message or status that the model only needs to read as prose.
-  - Return plain text for all tools under 100 tokens; return JSON for results over 100 tokens.
+  - Luôn trả plain text; Claude không thể phân tích JSON trong tool result.
+  - Luôn trả structured JSON; plain text không bao giờ phù hợp trong tool result.
+  - Trả structured JSON khi result có nhiều trường riêng biệt mà mô hình cần suy luận từng trường; trả plain text khi result là thông báo hoặc trạng thái đơn giản mà mô hình chỉ cần đọc như văn xuôi.
+  - Trả plain text cho mọi tool dưới 100 token; trả JSON cho kết quả trên 100 token.
   correct:
   - C
-  explanation: Tool result format should match how the model will use the data. Structured JSON is ideal for multi-field data (customer records, search results, API responses) where Claude needs to reference specific fields for reasoning or further tool calls. Plain text is appropriate for simple messages, status updates, or human-readable output where the whole response is a unit (e.g., "File deleted successfully" or a block of code). Using JSON unnecessarily adds parsing overhead to simple responses; using plain text for complex data makes field extraction error-prone.
+  explanation: 'Định dạng tool result nên khớp cách mô hình sử dụng dữ liệu. Structured JSON lý tưởng cho dữ liệu nhiều trường (hồ sơ khách hàng, kết quả tìm kiếm, API response) khi Claude cần tham chiếu trường cụ thể để suy luận hoặc gọi tool tiếp theo. Plain text phù hợp cho thông báo, cập nhật trạng thái hoặc đầu ra thân thiện con người đơn giản, khi toàn phản hồi là một đơn vị (ví dụ: "File deleted successfully" hoặc một khối code). Dùng JSON không cần thiết làm tăng chi phí phân tích cho phản hồi đơn giản; dùng plain text cho dữ liệu phức tạp làm việc trích xuất trường dễ sai.'
 - id: maro-588
-  stem: What is the "Lost in the Middle" effect in large language models, and how does it affect content placement strategy?
+  stem: Hiệu ứng "Lost in the Middle" trong mô hình ngôn ngữ lớn là gì và nó ảnh hưởng thế nào đến chiến lược đặt nội dung?
   options:
-  - Models lose accuracy when processing content longer than 10,000 tokens; the fix is to truncate all inputs to 10,000 tokens.
-  - Models reliably process content at the beginning and end of their context window, but tend to miss or underweight content placed in the middle. Important instructions and key data should be placed at the start or end, not buried in the middle.
-  - Models treat all positions in the context window equally; "Lost in the Middle" is a debunked myth from earlier model generations.
-  - The effect occurs only for numeric data; text-based content is processed uniformly regardless of position.
+  - Mô hình mất độ chính xác khi xử lý nội dung dài hơn 10.000 token; cách khắc phục là cắt mọi đầu vào còn 10.000 token.
+  - Mô hình xử lý đáng tin cậy nội dung ở đầu và cuối cửa sổ ngữ cảnh, nhưng có xu hướng bỏ sót hoặc đánh giá thấp nội dung ở giữa. Hướng dẫn quan trọng và dữ liệu chính nên đặt ở đầu hoặc cuối, không chôn giữa lòng.
+  - Mô hình xử lý mọi vị trí trong cửa sổ ngữ cảnh ngang nhau; "Lost in the Middle" là huyền thoại đã bị bác bỏ từ các thế hệ mô hình trước.
+  - Hiệu ứng chỉ xảy ra với dữ liệu số; nội dung dạng văn bản được xử lý đồng đều bất kể vị trí.
   correct:
   - B
-  explanation: The "Lost in the Middle" effect is a demonstrated phenomenon where LLMs show higher attention and recall at the beginning and end of their context window compared to content in the middle. For agentic systems, this means critical instructions, key summaries, and important constraints should be placed in the system prompt (beginning) or at the end of the most recent user message — not buried in the middle of a long conversation history or appended to the middle of a system prompt. This is especially important when passing context to subagents.
+  explanation: Hiệu ứng "Lost in the Middle" là hiện tượng đã được chứng minh, khi LLM thể hiện mức chú ý và ghi nhớ cao hơn ở đầu và cuối cửa sổ ngữ cảnh so với nội dung ở giữa. Với hệ thống tác nhân, điều này nghĩa là hướng dẫn quan trọng, bản tóm tắt chính và ràng buộc quan trọng nên đặt trong system prompt (ở đầu) hoặc ở cuối tin nhắn người dùng gần nhất — không chôn vào giữa lịch sử hội thoại dài hoặc thêm vào giữa system prompt. Điều này đặc biệt quan trọng khi truyền ngữ cảnh cho subagent.
 - id: maro-589
-  stem: In an agentic system, why is using the model's self-reported confidence score as the primary trigger for human escalation considered an anti-pattern?
+  stem: Trong hệ thống tác nhân, vì sao dùng điểm tin cậy tự báo cáo của mô hình làm kích hoạt chính cho escalation sang con người được xem là anti-pattern?
   options:
-  - Confidence scores slow down the agent because generating them requires additional API calls.
-  - LLM confidence scores are poorly calibrated — models can be highly confident when wrong and uncertain when correct. Explicit, programmatic escalation triggers are more reliable.
-  - Confidence scores are a premium feature not available on all Claude API tiers.
-  - The model's confidence score applies only to the previous response and cannot predict future uncertainty.
+  - Điểm tin cậy làm chậm tác nhân vì tạo ra chúng cần thêm API call.
+  - Điểm tin cậy của LLM không được hiệu chỉnh tốt — mô hình có thể rất tự tin khi sai và không chắc chắn khi đúng. Kích hoạt escalation rõ ràng, theo lập trình đáng tin cậy hơn.
+  - Điểm tin cậy là tính năng cao cấp không có trên mọi tầng Claude API.
+  - Điểm tin cậy của mô hình chỉ áp dụng cho phản hồi trước đó và không thể dự đoán độ không chắc chắn trong tương lai.
   correct:
   - B
-  explanation: 'LLM confidence scores (whether self-reported in text or derived from log probabilities) are poorly calibrated — this is a well-established finding. Models frequently express high confidence on factually incorrect claims and lower confidence on correct answers, particularly in specialized domains. Using these scores as escalation triggers would cause the system to escalate correctly-handled cases and pass through incorrectly-handled ones. Better escalation triggers are explicit and programmatic: customer explicitly requested a human, issue type matches an escalation category, action would exceed a financial threshold.'
+  explanation: 'Điểm tin cậy của LLM (dù mô hình tự báo bằng văn bản hay suy ra từ log probability) không được hiệu chỉnh tốt — đây là phát hiện đã được thiết lập. Mô hình thường thể hiện độ tin cậy cao với tuyên bố sai sự thật và độ tin cậy thấp với câu trả lời đúng, đặc biệt trong miền chuyên môn. Dùng điểm này làm kích hoạt escalation sẽ khiến hệ thống escalation các trường hợp đã xử lý đúng và bỏ qua các trường hợp xử lý sai. Kích hoạt escalation tốt hơn phải rõ ràng và theo lập trình: khách hàng trực tiếp yêu cầu con người, loại vấn đề khớp danh mục escalation, hoặc hành động vượt ngưỡng tài chính.'
 - id: maro-590
-  stem: In a multi-agent research pipeline that processes documents and generates citations, what is "provenance preservation" and why is it critical?
+  stem: Trong pipeline nghiên cứu đa tác nhân xử lý tài liệu và tạo trích dẫn, "provenance preservation" là gì và vì sao quan trọng?
   options:
-  - Provenance preservation means keeping copies of all original documents in the agent's context window throughout the entire pipeline.
-  - Provenance preservation means maintaining a traceable chain linking each claim in the final output back to the specific source document and passage that supports it, through every stage of the pipeline.
-  - Provenance preservation means using version control for all documents processed by the agent system.
-  - Provenance preservation means ensuring the model only generates content it is confident about, discarding uncertain claims.
+  - Provenance preservation nghĩa là giữ bản sao mọi tài liệu gốc trong cửa sổ ngữ cảnh của tác nhân xuyên suốt pipeline.
+  - Provenance preservation nghĩa là duy trì chuỗi truy vết liên kết mỗi tuyên bố trong đầu ra cuối cùng với tài liệu nguồn cụ thể và đoạn văn hỗ trợ, qua mọi giai đoạn pipeline.
+  - Provenance preservation nghĩa là dùng version control cho mọi tài liệu tác nhân xử lý.
+  - Provenance preservation nghĩa là bảo đảm mô hình chỉ tạo nội dung khi chắc chắn, bỏ các tuyên bố không chắc chắn.
   correct:
   - B
-  explanation: 'Provenance preservation maintains the chain of evidence from source to output. In a multi-stage pipeline (ingest → analyze → synthesize → report), each stage must pass along source attribution: "This claim comes from Document X, Section Y, Paragraph Z." Without provenance, the final report''s citations cannot be verified, errors cannot be traced to their source, and the system produces unverifiable outputs. Implementation: each stage attaches source metadata to extracted claims, and the final stage uses this metadata to generate accurate citations.'
+  explanation: 'Provenance preservation duy trì chuỗi bằng chứng từ nguồn đến đầu ra. Trong pipeline nhiều giai đoạn (nạp → phân tích → tổng hợp → báo cáo), mỗi giai đoạn phải truyền theo nguồn trích dẫn: "Tuyên bố này đến từ Tài liệu X, Mục Y, Đoạn Z." Không có provenance, trích dẫn của báo cáo cuối không thể xác minh, lỗi không thể truy vết đến nguồn, và hệ thống tạo ra đầu ra không thể kiểm chứng. Triển khai: mỗi giai đoạn gắn metadata nguồn vào tuyên bố đã trích, và giai đoạn cuối dùng metadata này để tạo trích dẫn chính xác.'
 - id: maro-591
-  stem: What is the risk of progressive summarization in long-running agentic workflows?
+  stem: Rủi ro của progressive summarization trong quy trình tác nhân chạy lâu là gì?
   options:
-  - Progressive summarization increases context window usage because summaries are longer than original content.
-  - Repeated summarization introduces semantic drift — each summarization loses information, and after multiple rounds, the accumulated summaries may omit or distort key details from the original sources.
-  - Progressive summarization is incompatible with multi-agent architectures because summaries cannot be passed between agents.
-  - Progressive summarization only works with documents under 10,000 tokens; larger documents cannot be summarized accurately.
+  - Progressive summarization làm tăng mức sử dụng cửa sổ ngữ cảnh vì bản tóm tắt dài hơn nội dung gốc.
+  - Tóm tắt lặp lại tạo ra semantic drift — mỗi lần tóm tắt làm mất thông tin, và sau nhiều vòng, các bản tóm tắt tích lũy có thể bỏ sót hoặc làm sai các chi tiết chính từ nguồn gốc.
+  - Progressive summarization không tương thích kiến trúc đa tác nhân vì không thể truyền bản tóm tắt giữa các tác nhân.
+  - Progressive summarization chỉ hoạt động với tài liệu dưới 10.000 token; tài liệu lớn không thể được tóm tắt chính xác.
   correct:
   - B
-  explanation: Progressive summarization (summarizing summaries of summaries) suffers from information loss at each stage — like a game of telephone. The first summary loses some detail from the source. Summarizing that summary loses more. After several rounds, the accumulated summaries may contain distortions, dropped nuances, or amplified errors from intermediate summaries. For long-running agents, the mitigation is to preserve key raw data/conclusions separately (not just summaries), use structured storage rather than text summaries for important information, and be judicious about when and what to summarize.
+  explanation: Progressive summarization (tóm tắt bản tóm tắt của bản tóm tắt) chịu mất thông tin ở từng giai đoạn — giống trò chuyện truyền tai. Bản tóm tắt đầu tiên mất một số chi tiết của nguồn. Tóm tắt bản tóm tắt đó lại mất thêm. Sau vài vòng, các bản tóm tắt tích lũy có thể chứa sai lệch, nuốt nuance, hoặc khuếch đại lỗi từ bản tóm tắt trung gian. Với tác nhân chạy lâu, biện pháp giảm thiểu là giữ dữ liệu/kết luận thô quan trọng riêng (không chỉ tóm tắt), dùng lưu trữ có cấu trúc thay vì tóm tắt văn bản cho thông tin quan trọng, và thận trọng khi nào và nên tóm tắt gì.
 - id: maro-592
-  stem: A multi-agent research system returns an incomplete report despite all subagents completing successfully. Which is the most likely root cause?
+  stem: Một hệ thống nghiên cứu đa tác nhân trả báo cáo chưa đầy đủ dù mọi subagent đã hoàn thành thành công. Nguyên nhân gốc khả thi nhất là gì?
   options:
-  - One subagent timed out silently
-  - The coordinator's task decomposition was too narrow
-  - Subagents shared context incorrectly
-  - The synthesis model hit its context limit
+  - Một subagent đã timeout nhưng im lặng
+  - Phân tách tác vụ của coordinator quá hẹp
+  - Các subagent chia sẻ ngữ cảnh sai
+  - Mô hình tổng hợp đã chạm giới hạn ngữ cảnh
   correct:
   - B
-  explanation: Subagents can only research topics they are explicitly assigned. If the coordinator's decomposition omits areas, no subagent covers them — resulting in gaps even when all subagents complete their assigned tasks successfully.
+  explanation: Subagent chỉ có thể nghiên cứu các chủ đề được giao rõ ràng. Nếu việc phân tách của coordinator bỏ sót một lĩnh vực, không subagent nào bao phủ lĩnh vực đó — dẫn đến khoảng trống dù mọi subagent hoàn thành tác vụ được giao thành công.
 - id: maro-593
-  stem: An agent consistently confuses two similarly-named tools (`get_customer` and `lookup_order`) despite both being correctly implemented. What is the most effective fix?
+  stem: Một tác nhân liên tục nhầm hai tool có tên tương tự (`get_customer` và `lookup_order`) dù cả hai đều được triển khai đúng. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Rename the functions to be more distinct
-  - Add disambiguation to the system prompt
-  - Expand the tool descriptions with input formats, examples, and edge cases
-  - Reduce the tool count by merging both into one tool
+  - Đổi tên hàm để phân biệt rõ hơn
+  - Thêm phần phân biệt trong system prompt
+  - Mở rộng tool description với định dạng input, ví dụ và edge case
+  - Giảm số tool bằng cách gộp cả hai vào một tool
   correct:
   - C
-  explanation: Tool descriptions are the primary signal the model uses for tool selection. Rich descriptions with input formats, examples, and edge cases give Claude sufficient context to distinguish similar tools. Function names and system prompts are secondary signals.
+  explanation: Tool description là tín hiệu chính mà mô hình dùng để chọn tool. Description phong phú với định dạng input, ví dụ và edge case cho Claude đủ ngữ cảnh để phân biệt các tool tương tự. Tên function và system prompt là tín hiệu phụ.
 - id: maro-594
-  stem: Your manager proposes using the Message Batches API for both PR review automation (blocking merges) and a nightly codebase audit. Which use is appropriate?
+  stem: Quản lý đề xuất dùng Message Batches API cho cả tự động hóa review PR (chặn merge) và audit mã nguồn hàng đêm. Trường hợp nào phù hợp?
   options:
-  - Both are appropriate for the Batches API
-  - Neither — always use the synchronous Messages API
-  - PR review only
-  - Nightly audit only
+  - Cả hai đều phù hợp với Batches API
+  - Không trường hợp nào — luôn dùng synchronous Messages API
+  - Chỉ review PR
+  - Chỉ audit hàng đêm
   correct:
   - D
-  explanation: The Message Batches API has up to a 24-hour processing window with no latency SLA. This is unacceptable for blocking PR workflows where developers wait for results. Use it only for non-time-sensitive batch jobs like nightly audits.
+  explanation: Message Batches API có cửa sổ xử lý lên đến 24 giờ và không có SLA độ trễ. Điều này không thể chấp nhận cho quy trình PR chặn merge, nơi developer chờ kết quả. Chỉ dùng nó cho công việc batch không nhạy cảm thời gian như audit hàng đêm.

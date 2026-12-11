@@ -1,184 +1,185 @@
+# Bộ bài thực hành "keerthi" (phần 1/1). Chuyển đổi từ các nguồn công khai (không do chúng tôi viết): keerthi-chand
 source: keerthi
 questions:
 - id: keerthi-A1
-  scenario: Internal Analytics Assistant
-  stem: In 9% of sessions the assistant calls `run_metric_query` before `get_user_entitlements`, occasionally returning numbers the user should not see. Compliance requires this never happens. Most effective change?
+  scenario: Trợ lý phân tích nội bộ
+  stem: Trong 9% phiên, trợ lý gọi `run_metric_query` trước `get_user_entitlements`, đôi khi trả lại các con số mà người dùng không được phép xem. Yêu cầu tuân thủ quy định là điều này không bao giờ được xảy ra. Thay đổi nào hiệu quả nhất?
   options:
-  - Lower the temperature so the model follows instructions more consistently
-  - Add few-shot examples always showing entitlements checked first
-  - 'Strengthen the system prompt: "You MUST verify entitlements before any query"'
-  - Add a programmatic prerequisite blocking `run_metric_query` until `get_user_entitlements` has returned for this session
+  - Hạ temperature để mô hình tuân theo hướng dẫn nhất quán hơn
+  - Thêm các ví dụ few-shot luôn thể hiện quyền truy cập được kiểm tra trước
+  - 'Tăng cường system prompt: "BẠN PHẢI xác minh quyền truy cập trước mọi truy vấn"'
+  - Thêm một điều kiện tiên quyết bằng mã lập trình chặn `run_metric_query` cho đến khi `get_user_entitlements` đã trả kết quả trong phiên này
   correct:
   - D
-  explanation: '"Never" plus compliance means a deterministic gate. C and B are probabilistic; the observed 9% *is* their failure rate. A does not change instruction-following guarantees.'
+  explanation: '"Không bao giờ" cùng yêu cầu tuân thủ có nghĩa là cần một cổng kiểm soát xác định. C và B mang tính xác suất; mức 9% đã quan sát chính là tỉ lệ thất bại của chúng. A không thay đổi bảo đảm tuân theo hướng dẫn.'
 - id: keerthi-A2
-  scenario: Internal Analytics Assistant
-  stem: '`search_metrics` ("Searches metrics") and `run_report` ("Runs reports") get confused: users asking "find the churn report" trigger metric searches. First step?'
+  scenario: Trợ lý phân tích nội bộ
+  stem: '`search_metrics` ("Tìm kiếm chỉ số") và `run_report` ("Chạy báo cáo") bị nhầm lẫn: người dùng yêu cầu "tìm báo cáo rời bỏ" lại kích hoạt tìm kiếm chỉ số. Bước đầu tiên là gì?'
   options:
-  - Merge them into one `search_everything` tool
-  - Add eight few-shot routing examples to the system prompt
-  - Rewrite both descriptions with purpose, input formats, example queries and boundaries ("use run_report when the user names a saved report; use search_metrics to discover individual metrics")
-  - Add a pre-classifier that routes by keyword before the model sees the request
+  - Hợp nhất chúng thành một công cụ `search_everything`
+  - Thêm tám ví dụ định tuyến few-shot vào system prompt
+  - Viết lại mô tả của cả hai công cụ về mục đích, định dạng đầu vào, truy vấn ví dụ và ranh giới ("dùng run_report khi người dùng nêu tên báo cáo đã lưu; dùng search_metrics để khám phá từng chỉ số")
+  - Thêm bộ phân loại trước để định tuyến theo từ khóa trước khi mô hình thấy yêu cầu
   correct:
   - C
-  explanation: Descriptions are the selection mechanism; enriching them is the proportionate first step. D over-engineers, A is a larger change than a first step, B adds tokens without fixing the root.
+  explanation: Mô tả là cơ chế lựa chọn công cụ; làm giàu mô tả là bước đầu tỷ lệ thuận và hợp lý. D làm phức tạp hóa; A thay đổi lớn hơn một bước đầu; B tăng token mà không sửa nguyên nhân gốc.
 - id: keerthi-A3
-  scenario: Internal Analytics Assistant
-  stem: '`run_metric_query` times out on a warehouse hiccup. The tool returns `isError: true` with "Query failed." The agent retries the identical query four times, then tells the user the metric does not exist. Fix the tool''s contract.'
+  scenario: Trợ lý phân tích nội bộ
+  stem: '`run_metric_query` hết thời gian chờ do trục trặc kho dữ liệu. Công cụ trả `isError: true` kèm "Truy vấn thất bại.". Tác nhân thử lại đúng truy vấn đó bốn lần, rồi nói với người dùng rằng chỉ số không tồn tại. Hãy sửa hợp đồng của công cụ.'
   options:
-  - Have the tool retry internally until the warehouse responds
-  - 'Return `errorCategory: "transient"`, `isRetryable: true`, the attempted query, and a suggestion to narrow the date range, distinct from the "no rows matched" success case'
-  - 'Return `isError: false` with an empty result so the agent stops retrying'
-  - Return a stack trace so the agent has maximum information
+  - Cho công cụ tự thử lại cho đến khi kho dữ liệu phản hồi
+  - 'Trả `errorCategory: "transient"`, `isRetryable: true`, truy vấn đã thử và gợi ý thu hẹp phạm vi ngày, tách biệt với trường hợp thành công "không có hàng khớp"'
+  - 'Trả `isError: false` kèm kết quả rỗng để tác nhân ngừng thử lại'
+  - Trả stack trace để tác nhân có tối đa thông tin
   correct:
   - B
-  explanation: Structured error metadata enables intelligent recovery and separates failure from valid-empty. C lies (empty-as-success produces "does not exist" answers); A hides the failure and blocks; D leaks internals without structure.
+  explanation: Siêu dữ liệu lỗi có cấu trúc cho phép khôi phục thông minh và tách biệt lỗi khỏi trường hợp hợp lệ không có dữ liệu. C nói dối (kết quả rỗng được coi là thành công sẽ tạo câu trả lời "không tồn tại"); A che giấu lỗi và làm chặn; D lộ chi tiết nội bộ mà không có cấu trúc.
 - id: keerthi-A4
-  scenario: Internal Analytics Assistant
-  stem: The assistant has grown to seventeen tools. Selection accuracy dropped; the report agent sometimes calls raw metric tools mid-report. The architecture uses a coordinator with report, metrics and access subagents. Best restructure?
+  scenario: Trợ lý phân tích nội bộ
+  stem: Trợ lý đã phát triển lên mười bảy công cụ. Độ chính xác lựa chọn giảm; tác nhân báo cáo đôi khi gọi công cụ chỉ số thô trong khi lập báo cáo. Kiến trúc dùng điều phối viên với các tác nhân phụ về báo cáo, chỉ số và quyền truy cập. Nên cấu trúc lại thế nào tốt nhất?
   options:
-  - Scope each subagent to its role's three to five tools; if the report agent frequently needs one metric lookup, give it a single scoped tool for that and route complex metric work through the coordinator
-  - Give every subagent all seventeen tools plus clearer descriptions
-  - Collapse the subagents into one agent to remove routing complexity
-  - Set `tool_choice` to forced selection per turn from the coordinator
+  - Phân quyền cho mỗi tác nhân phụ ba đến năm công cụ phù hợp vai trò; nếu tác nhân báo cáo thường xuyên cần tra cứu một chỉ số, hãy cấp cho nó một công cụ có phạm vi riêng và chuyển công việc chỉ số phức tạp qua điều phối viên
+  - Cấp cho mọi tác nhân phụ toàn bộ mười bảy công cụ cùng mô tả rõ ràng hơn
+  - Gộp các tác nhân phụ thành một tác nhân để loại bỏ độ phức tạp của định tuyến
+  - Đặt `tool_choice` để buộc lựa chọn công cụ ở mỗi lượt từ điều phối viên
   correct:
   - A
-  explanation: Tool scoping plus the scoped-exception pattern. B keeps the oversized decision space; D misuses forced choice as routing; C concentrates all seventeen tools on one agent, the original problem made worse.
+  explanation: Giới hạn phạm vi công cụ cộng mẫu ngoại lệ có phạm vi. B giữ nguyên không gian quyết định quá lớn; D dùng sai forced choice làm cơ chế định tuyến; C tập hợp cả mười bảy công cụ lên một tác nhân, làm vấn đề ban đầu nghiêm trọng hơn.
 - id: keerthi-A5
-  scenario: Internal Analytics Assistant
-  stem: Transcripts show that after about thirty turns the assistant misstates previously fetched figures (quotes $48,200 as "$48k or so," then "about $50k"). Which change most directly prevents this?
+  scenario: Trợ lý phân tích nội bộ
+  stem: Bản ghi cho thấy sau khoảng ba mươi lượt, trợ lý trình bày sai các con số đã truy xuất trước đó (đọc $48,200 thành "$48k hoặc gần vậy", rồi "khoảng $50k"). Thay đổi nào trực tiếp ngăn điều này nhất?
   options:
-  - Instruct the model to "always quote numbers exactly"
-  - Increase the context window by upgrading the model
-  - Summarize more aggressively so less history accumulates
-  - Persist fetched figures into a structured facts block (metric, value, filters, as-of date) included with every prompt, outside summarized history
+  - Hướng dẫn mô hình "luôn trích dẫn số chính xác"
+  - Tăng cửa sổ ngữ cảnh bằng cách nâng cấp mô hình
+  - Tóm tắt quyết liệt hơn để giảm lịch sử tích lũy
+  - Lưu các con số đã truy xuất trong khối dữ kiện có cấu trúc (chỉ số, giá trị, bộ lọc, ngày cập nhật) và đưa vào mọi prompt, nằm ngoài lịch sử đã tóm tắt
   correct:
   - D
-  explanation: The case-facts pattern for exact values. B postpones; A is a vague instruction; C increases the value-blurring that caused this.
+  explanation: Mẫu dữ kiện dành cho giá trị chính xác. B chỉ trì hoãn; A là hướng dẫn mơ hồ; C làm tăng việc làm mờ giá trị vốn là nguyên nhân gây ra điều này.
 - id: keerthi-A6
-  scenario: Internal Analytics Assistant
-  stem: 'A user writes: "This is wrong AGAIN. Just get me a human analyst." The issue is a simple filter fix the assistant can make. The assistant should…'
+  scenario: Trợ lý phân tích nội bộ
+  stem: 'Người dùng viết: "CÁI NÀY LẠI SAI. Chỉ cần kết nối tôi với một chuyên viên phân tích con người." Đây là một phép sửa bộ lọc đơn giản mà trợ lý có thể thực hiện. Trợ lý nên…'
   options:
-  - Ask the user to rate their frustration from 1 to 10 to calibrate
-  - Escalate immediately, honoring the explicit request for a human
-  - Run sentiment analysis and escalate only if negativity exceeds a threshold
-  - Fix the filter first, then offer escalation if the user is still unhappy
+  - Hỏi người dùng chấm mức khó chịu từ 1 đến 10 để điều chỉnh
+  - Chuyển cấp ngay, tôn trọng yêu cầu rõ ràng gặp người
+  - Chạy phân tích cảm xúc và chỉ chuyển cấp nếu mức tiêu cực vượt ngưỡng
+  - Sửa bộ lọc trước, rồi đề nghị chuyển cấp nếu người dùng vẫn không hài lòng
   correct:
   - B
-  explanation: An explicit request for a human means immediate escalation, no investigation first. D is the pattern for frustration *without* an explicit request; C and A are the distrusted proxies.
+  explanation: Yêu cầu rõ ràng gặp người con người đồng nghĩa chuyển cấp ngay, không điều tra trước. D là mẫu dành cho trường hợp khó chịu *không* có yêu cầu rõ ràng; C và A là những chỉ báo thay thế không đáng tin.
 - id: keerthi-A7
-  scenario: Internal Analytics Assistant
-  stem: When escalating, the analyst receives only "user needs help with churn numbers." Analysts lack transcript access. What should escalation carry?
+  scenario: Trợ lý phân tích nội bộ
+  stem: Khi chuyển cấp, chuyên viên phân tích chỉ nhận được "người dùng cần được hỗ trợ với các số liệu rời bỏ". Chuyên viên không truy cập được bản ghi cuộc hội thoại. Việc chuyển cấp cần mang thông tin gì?
   options:
-  - Just the session ID for lookup
-  - The full raw transcript, unedited
-  - 'A structured handoff: user identity, the question, queries already run with results, a root-cause hypothesis, a recommended next step'
-  - The assistant's confidence score and sentiment reading
+  - Chỉ mã phiên để tra cứu
+  - Toàn bộ bản ghi thô, không chỉnh sửa
+  - 'Một bản bàn giao có cấu trúc: danh tính người dùng, câu hỏi, truy vấn đã chạy kèm kết quả, giả thuyết nguyên nhân gốc và bước tiếp theo được đề xuất'
+  - Điểm tự tin của trợ lý và kết quả phân tích cảm xúc
   correct:
   - C
-  explanation: Structured handoff summaries are the named pattern when the human lacks transcript access. B dumps unstructured noise the analyst cannot access anyway; A assumes access that does not exist; D forwards unreliable proxies.
+  explanation: Bản tóm tắt bàn giao có cấu trúc là mẫu dùng khi con người không truy cập được bản ghi. B đổ ra nhiễu không cấu trúc; A giả định có quyền truy cập vốn không tồn tại; D chuyển tiếp các chỉ báo không đáng tin.
 - id: keerthi-A8
-  scenario: Internal Analytics Assistant
-  stem: '`run_report` returns about sixty fields per row; the assistant needs six. After three reports, answer quality degrades and costs spike. Best remedy?'
+  scenario: Trợ lý phân tích nội bộ
+  stem: '`run_report` trả lại khoảng sáu mươi trường cho mỗi hàng; trợ lý chỉ cần sáu. Sau ba báo cáo, chất lượng câu trả lời giảm và chi phí tăng. Cách khắc phục tốt nhất?'
   options:
-  - Trim tool output to the relevant fields (in the tool, or via a PostToolUse hook) before results enter context
-  - Ask users to request fewer reports per session
-  - Raise max_tokens for longer answers
-  - Have the model re-summarize the full outputs each turn
+  - Cắt đầu ra công cụ chỉ còn các trường liên quan (trong công cụ hoặc qua hook PostToolUse) trước khi kết quả đi vào ngữ cảnh
+  - Yêu cầu người dùng gửi ít báo cáo hơn trong mỗi phiên
+  - Tăng max_tokens để có câu trả lời dài hơn
+  - Yêu cầu mô hình tóm tắt lại toàn bộ đầu ra ở mỗi lượt
   correct:
   - A
-  explanation: Trim verbose tool outputs before accumulation, with the hook variant available. C and D add cost without removing the tax; B shifts the burden to users.
+  explanation: Cắt đầu ra công cụ rườm rà trước khi chúng tích lũy, trong đó biến thể hook là khả dụng. C và D tăng chi phí mà không loại bỏ gánh nặng; B chuyển gánh nặng sang người dùng.
 - id: keerthi-B1
-  scenario: Multi-Agent Competitive Research
-  stem: The coordinator never spawns any subagent; it answers from its own knowledge. Its `AgentDefinition`s are correct. Likeliest configuration cause?
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Điều phối viên không bao giờ tạo tác nhân phụ nào; thay vào đó, nó tự trả lời bằng kiến thức của mình. Các `AgentDefinition` đều chính xác. Nguyên nhân có khả năng nhất trong cấu hình là gì?
   options:
-  - '`tool_choice` is `"auto"` instead of `"any"`'
-  - The subagents lack descriptions
-  - The subagents' system prompts are too long
-  - '`"Task"` is missing from the coordinator''s `allowedTools`'
+  - '`tool_choice` là `"auto"` thay vì `"any"`'
+  - Các tác nhân phụ thiếu mô tả
+  - System prompt của các tác nhân phụ quá dài
+  - '`"Task"` bị thiếu trong `allowedTools` của điều phối viên'
   correct:
   - D
-  explanation: No Task in `allowedTools`, no delegation. A would matter only to force *some* tool call; B affects selection among subagents, not the absence of any spawn.
+  explanation: Không có Task trong `allowedTools` thì không thể ủy quyền. A chỉ có ý nghĩa khi buộc *một số* lệnh gọi công cụ; B ảnh hưởng đến lựa chọn giữa các tác nhân phụ chứ không giải thích việc không tạo tác nhân nào.
 - id: keerthi-B2
-  scenario: Multi-Agent Competitive Research
-  stem: The synthesis subagent's output ignores everything the filings agent found. Filings results are visible in the coordinator's transcript. Why?
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Đầu ra của tác nhân tổng hợp bỏ qua mọi nội dung mà tác nhân hồ sơ đã tìm thấy. Kết quả hồ sơ hiển thị trong bản ghi cuộc hội thoại của điều phối viên. Tại sao?
   options:
-  - Subagent context is isolated; the coordinator must include the filings findings explicitly in the synthesis agent's prompt
-  - Subagents share memory only when running in parallel
-  - The filings agent must write to a shared conversation the synthesis agent inherits
-  - The synthesis agent's temperature is too high to attend to details
+  - Ngữ cảnh của tác nhân bị cô lập; điều phối viên phải đưa rõ các phát hiện hồ sơ vào prompt của tác nhân tổng hợp
+  - Các tác nhân chỉ chia sẻ bộ nhớ khi chạy song song
+  - Tác nhân hồ sơ phải ghi vào một cuộc hội thoại dùng chung để tác nhân tổng hợp kế thừa
+  - Temperature của tác nhân tổng hợp quá cao nên nó không chú ý đến chi tiết
   correct:
   - A
-  explanation: No automatic inheritance; explicit passing only. B and C describe sharing mechanisms that do not exist; D is noise.
+  explanation: Không có tự động kế thừa; phải truyền rõ ràng. B và C mô tả cơ chế chia sẻ vốn không tồn tại; D là nhiễu.
 - id: keerthi-B3
-  scenario: Multi-Agent Competitive Research
-  stem: 'Briefs on "the competitor landscape in game engines" consistently cover only rendering technology. Logs: the coordinator decomposed into "rendering benchmarks," "graphics API adoption," "GPU partnerships." Subagents each succeeded. Root cause?'
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Bản phân tích về "bối cảnh đối thủ trong engine game" luôn chỉ đề cập công nghệ dựng hình. Nhật ký cho thấy điều phối viên đã chia thành "điểm chuẩn dựng hình", "mức áp dụng graphics API" và "đối tác GPU". Các tác nhân phụ đều hoàn thành nhiệm vụ. Nguyên nhân gốc là gì?
   options:
-  - The synthesis agent should detect coverage gaps
-  - The coordinator's decomposition is too narrow for the topic; fix its decomposition prompt to enumerate the domain's breadth (pricing, ecosystem, licensing, tooling)
-  - The web-search agent needs broader queries
-  - The filings agent filters non-rendering documents too aggressively
+  - Tác nhân tổng hợp phải phát hiện khoảng trống phạm vi
+  - Việc điều phối viên phân rã chủ đề quá hẹp; hãy sửa prompt phân rã để liệt kê phạm vi rộng của lĩnh vực (giá cả, hệ sinh thái, cấp phép, công cụ)
+  - Tác nhân tìm kiếm web cần truy vấn rộng hơn
+  - Tác nhân hồ sơ lọc quá mạnh các tài liệu ngoài lĩnh vực dựng hình
   correct:
   - B
-  explanation: The evidence points at the coordinator's split; downstream agents executed their assignments correctly.
+  explanation: Dấu hiệu chỉ ra cách điều phối viên chia việc; các tác nhân hạ tầng đã thực hiện đúng nhiệm vụ được giao.
 - id: keerthi-B4
-  scenario: Multi-Agent Competitive Research
-  stem: Briefs take eleven minutes; tracing shows search → filings → synthesis run strictly one after another, though search and filings are independent. Fix?
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Bản tóm tắt mất mười một phút; tracing cho thấy tìm kiếm → hồ sơ → tổng hợp chạy hoàn toàn tuần tự, dù tìm kiếm và hồ sơ độc lập. Cách khắc phục?
   options:
-  - Give synthesis the search tools to begin early
-  - Cache prior briefs and reuse overlapping sections
-  - The coordinator emits the search and filings Task calls together in one response; synthesis runs after both return
-  - Merge search and filings into one subagent
+  - Cấp cho tác nhân tổng hợp công cụ tìm kiếm để bắt đầu sớm
+  - Lưu cache các bản tóm tắt trước và tái sử dụng phần trùng lặp
+  - Điều phối viên phát ra các lệnh gọi Task cho tìm kiếm và hồ sơ trong cùng một phản hồi; tác nhân tổng hợp chạy sau khi cả hai hoàn thành
+  - Gộp tìm kiếm và hồ sơ thành một tác nhân phụ
   correct:
   - C
-  explanation: Parallel means multiple Task calls in a single response; the dependent step stays sequenced. D loses specialization; A breaks scoping; B does not address fresh topics.
+  explanation: Song song nghĩa là nhiều lệnh gọi Task trong cùng một phản hồi; bước phụ thuộc vẫn được sắp tuần tự. D làm mất chuyên môn hóa; A làm sai phạm vi; B không giải quyết chủ đề mới.
 - id: keerthi-B5
-  scenario: Multi-Agent Competitive Research
-  stem: The filings subagent hits a paywalled document set and reports "analysis unavailable." The coordinator then cancels the entire brief. Design the correct propagation.
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Tác nhân hồ sơ gặp bộ tài liệu có paywall và báo "không thể phân tích". Điều phối viên sau đó hủy toàn bộ bản tóm tắt. Cách truyền thông tin đúng là gì?
   options:
-  - Keep termination; a brief missing filings data is misleading
-  - 'The subagent returns structured context (failure type: permission, which sources were attempted, partial results from open sources, suggested alternatives) and the coordinator proceeds, annotating the brief''s coverage gaps'
-  - The subagent returns its partial results marked fully successful
-  - The subagent retries the paywall with exponential backoff before reporting the same generic status
+  - Tiếp tục hủy; bản tóm tắt thiếu dữ liệu hồ sơ sẽ gây hiểu nhầm
+  - 'Tác nhân trả ngữ cảnh có cấu trúc (loại lỗi: permission, nguồn đã thử, kết quả riêng từ nguồn mở, phương án thay thế) và điều phối viên tiếp tục, ghi chú các khoảng trống phạm vi của bản tóm tắt'
+  - Tác nhân đánh dấu kết quả riêng là hoàn toàn thành công
+  - Tác nhân thử lại paywall bằng exponential backoff rồi báo lại cùng trạng thái chung chung
   correct:
   - B
-  explanation: Structured error context plus partial results plus coverage annotation. D retries a non-retryable permission failure; C hides the gap; A kills recoverable work.
+  explanation: Ngữ cảnh lỗi có cấu trúc cộng kết quả riêng cộng ghi chú khoảng trống. D thử lại lỗi permission không thể thử lại; C che giấu khoảng trống; A huỷ công việc có thể khôi phục.
 - id: keerthi-B6
-  scenario: Multi-Agent Competitive Research
-  stem: Final briefs contain claims nobody can trace ("revenue grew 40%" with no source). Findings pass through two summarization steps. Structural fix?
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Bản tóm tắt cuối chứa các khẳng định không ai truy nguồn được ("doanh thu tăng 40%" không kèm nguồn). Các phát hiện đi qua hai bước tóm tắt. Cách sửa cấu trúc?
   options:
-  - Require every subagent to emit structured claim-source mappings (claim, excerpt, source name or URL, date) and require each downstream step to preserve them through synthesis
-  - Reduce to one summarization step
-  - Append a bibliography of all consulted sources to the end of the brief
-  - Prompt the synthesis agent to "always cite sources"
+  - Yêu cầu mỗi tác nhân xuất ánh xạ claim-source có cấu trúc (khẳng định, trích đoạn, tên hoặc URL nguồn, ngày) và yêu cầu mỗi bước hạ tầng giữ lại chúng khi tổng hợp
+  - Giảm còn một bước tóm tắt
+  - Thêm thư mục của mọi nguồn đã tham khảo ở cuối bản tóm tắt
+  - Nhắc tác nhân tổng hợp "luôn trích nguồn"
   correct:
   - A
-  explanation: Provenance survives only as preserved structure. D is a vague instruction; C lists sources without linking claims to them; B reduces but does not prevent loss.
+  explanation: Nguồn gốc chỉ được bảo toàn khi cấu trúc được giữ nguyên. D là hướng dẫn mơ hồ; C liệt kê nguồn nhưng không liên kết với khẳng định; B giảm bước nhưng không ngăn mất thông tin.
 - id: keerthi-B7
-  scenario: Multi-Agent Competitive Research
-  stem: Two credible sources give competitor headcount as 3,800 and 5,200. One is from 2023, one from 2026, but dates were dropped during analysis. The report calls this "conflicting data." What prevents this class of error?
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Hai nguồn đáng tin cho biết quy mô nhân sự của đối thủ lần lượt là 3.800 và 5.200. Một nguồn từ năm 2023, một nguồn từ năm 2026, nhưng ngày tháng bị bỏ qua trong phân tích. Báo cáo gọi đây là "dữ liệu xung đột". Điều gì ngăn loại lỗi này?
   options:
-  - Flag all numeric disagreements for human review
-  - Let the synthesis agent average conflicting numerics
-  - Require publication or collection dates in every subagent's structured output so temporal differences are not misread as contradictions
-  - Prefer the source with higher domain authority
+  - Đánh dấu mọi bất đồng số để con người xem xét
+  - Cho tác nhân tổng hợp lấy trung bình các số xung đột
+  - Yêu cầu ngày xuất bản hoặc thu thập trong đầu ra có cấu trúc của mọi tác nhân để sai khác thời gian không bị hiểu là mâu thuẫn
+  - Ưu tiên nguồn có thẩm quyền miền cao hơn
   correct:
   - C
-  explanation: The temporal-data rule. D and B arbitrate silently; A outsources a problem structure would dissolve; both values are likely correct for their dates.
+  explanation: Quy tắc dữ liệu theo thời gian. D và B quyết định im lặng; A giao cho con người một vấn đề mà cấu trúc có thể giải quyết; cả hai giá trị đều có thể đúng theo thời điểm của chúng.
 - id: keerthi-B8
-  scenario: Multi-Agent Competitive Research
-  stem: You want to compare two report formats (narrative versus tabular) from the same expensive analysis baseline without re-running research. Mechanism?
+  scenario: Nghiên cứu cạnh tranh đa tác nhân
+  stem: Bạn muốn so sánh hai định dạng báo cáo (tường thuật và dạng bảng) từ cùng một baseline phân tích tốn kém mà không chạy lại nghiên cứu. Cơ chế nào?
   options:
-  - Run the full pipeline twice with different synthesis prompts
-  - Ask one session to produce both, then `/compact`
-  - '`--resume` the original session twice in parallel terminals'
-  - '`fork_session` from the post-analysis baseline and explore each format in its own branch'
+  - Chạy toàn bộ pipeline hai lần với prompt tổng hợp khác nhau
+  - Yêu cầu một phiên tạo cả hai rồi `/compact`
+  - '`--resume` phiên gốc hai lần trong các terminal song song'
+  - '`fork_session` từ baseline sau phân tích và khám phá từng định dạng trên nhánh riêng'
   correct:
   - D
-  explanation: '`fork_session` exists for divergent branches off a shared baseline. A pays twice; C resumes one linear session; B risks cross-contaminating the comparison.'
+  explanation: '`fork_session` dùng để tạo các nhánh phân kỳ từ một baseline chung. A trả phí hai lần; C tiếp tục một phiên tuyến tính; B có nguy cơ ô nhiễm chéo giữa hai kết quả so sánh.'
 - id: keerthi-C1
-  scenario: Claude Code for CI Review
-  stem: The CI job runs `claude "Review this diff"` and hangs until the runner times out. Fix?
+  scenario: Claude Code cho CI Review
+  stem: CI job chạy `claude "Review this diff"` rồi treo cho đến khi runner hết thời gian. Cách khắc phục?
   options:
   - '`claude "Review this diff" < /dev/null`'
   - '`claude --batch "Review this diff"`'
@@ -186,170 +187,170 @@ questions:
   - '`CLAUDE_HEADLESS=true claude "Review this diff"`'
   correct:
   - C
-  explanation: '`-p` / `--print` is non-interactive mode. B and D reference features that do not exist; A is a shell workaround, not the documented mechanism.'
+  explanation: '`-p` / `--print` là chế độ không tương tác. B và D nêu tính năng không tồn tại; A là giải pháp workaround của shell, không phải cơ chế được tài liệu hóa.'
 - id: keerthi-C2
-  scenario: Claude Code for CI Review
-  stem: You need findings as machine-readable objects (file, line, severity, message) to post as inline PR comments. Which invocation?
+  scenario: Claude Code cho CI Review
+  stem: Bạn cần kết quả dưới dạng đối tượng machine-readable (file, line, severity, message) để đăng thành chú thích inline trên PR. Nên gọi như thế nào?
   options:
   - '`claude -p --output-format xml "…"`'
   - '`claude -p --output-format json --json-schema findings.json "…"`'
   - '`claude -p "… respond in JSON please"`'
-  - Parse the prose output with a regex in the pipeline
+  - Phân tích đầu ra dạng prose bằng regex trong pipeline
   correct:
   - B
-  explanation: The CLI's structured-output flags. C hopes for the format; A is not the tested flag; D is the fragile parsing the flags exist to avoid.
+  explanation: Các cờ đầu ra có cấu trúc của CLI. C chỉ hy vọng đúng định dạng; A không phải cờ đã được kiểm tra; D là cách phân tích dễ vỡ mà các cờ này tồn tại để tránh.
 - id: keerthi-C3
-  scenario: Claude Code for CI Review
-  stem: Reviews flag dozens of nitpicks; developers now ignore the bot entirely, including its two real bug catches last week. Most effective prompt change?
+  scenario: Claude Code cho CI Review
+  stem: Các review báo hàng chục vặt vãnh; dev giờ bỏ qua bot hoàn toàn, kể cả hai lỗi thật mà bot bắt được tuần trước. Thay đổi prompt hiệu quả nhất là gì?
   options:
-  - 'Define explicit report/skip categories (report: logic bugs, security, data loss; skip: style, naming, local idioms) with a concrete example per severity, and temporarily disable the noisiest category while its prompt improves'
-  - Limit output to the five most important findings
-  - Have the reviewer self-rate each finding from 1 to 10 and drop those under 7
-  - Add "be conservative; only report high-confidence issues"
+  - 'Nêu rõ các nhóm báo/bỏ qua (báo: lỗi logic, bảo mật, mất dữ liệu; bỏ: style, tên gọi, idiom địa phương) kèm ví dụ cụ thể cho từng mức độ nghiêm trọng, đồng thời tạm vô hiệu hóa nhóm gây nhiều nhiễu nhất khi cải thiện prompt'
+  - Giới hạn đầu ra ở năm phát hiện quan trọng nhất
+  - Cho reviewer tự đánh giá mỗi phát hiện từ 1 đến 10 và bỏ những phát hiện dưới 7
+  - Thêm "hãy thận trọng; chỉ báo các vấn đề có độ tin cậy cao"
   correct:
   - A
-  explanation: Categorical criteria plus the sanctioned disable-while-fixing move; trust is the stake. D is officially ineffective; C is self-reported confidence; B caps volume without changing what is reported.
+  explanation: Tiêu chí theo nhóm cộng bước tạm vô hiệu hóa khi đang sửa; uy tín là yếu tố then chốt. D chính thức không hiệu quả; C là điểm tự tin do chính mô hình báo; B giới hạn khối lượng mà không thay đổi nội dung được báo.
 - id: keerthi-C4
-  scenario: Claude Code for CI Review
-  stem: On a sixteen-file PR, single-pass review gives detailed feedback on early files, superficial on later ones, and flags a pattern in one file it approved in another. Restructure how?
+  scenario: Claude Code cho CI Review
+  stem: Với PR gồm mười sáu file, review một lượt cho phản hồi chi tiết ở file đầu, nông ở file sau và phát hiện một pattern ở một file nhưng lại chấp thuận pattern đó ở file khác. Cấu trúc lại thế nào?
   options:
-  - A larger-context model so all sixteen files fit comfortably
-  - Three full-PR passes; keep findings appearing in at least two
-  - Require smaller PRs from developers
-  - Per-file passes for local issues plus one separate cross-file integration pass
+  - Dùng mô hình có cửa sổ ngữ cảnh lớn hơn để toàn bộ mười sáu file vừa
+  - Chạy ba lượt cho toàn PR; giữ những phát hiện xuất hiện ở ít nhất hai lượt
+  - Yêu cầu dev tạo PR nhỏ hơn
+  - Chạy review từng file cho vấn đề địa phương cộng một lượt riêng cho tích hợp xuyên file
   correct:
   - D
-  explanation: Attention dilution calls for multi-pass review. C shifts the burden; A mistakes window size for attention quality; B suppresses intermittently caught real bugs.
+  explanation: Loãng attention cần review nhiều lượt. C chuyển gánh nặng; A nhầm kích thước cửa sổ với chất lượng chú ý; B bỏ qua các lỗi thật đôi khi bị phát hiện.
 - id: keerthi-C5
-  scenario: Claude Code for CI Review
-  stem: The pipeline generates code fixes and then asks the same session to review them; the review approves nearly everything. Improve the defect catch rate.
+  scenario: Claude Code cho CI Review
+  stem: Pipeline tạo bản sửa lỗi rồi yêu cầu cùng session review các bản sửa đó; review gần như chấp thuận mọi thứ. Cải thiện khả năng bắt lỗi?
   options:
-  - Add "review critically, as if someone else wrote it" to the same session
-  - Have the same session review twice and diff the findings
-  - Run the review in a fresh, independent instance without the generator's context
-  - Enable extended thinking on the self-review
+  - Thêm "hãy review một cách nghiêm túc, như thể người khác đã viết mã" vào cùng session
+  - Cho cùng session review hai lần rồi diff các phát hiện
+  - Chạy review trong một instance mới, độc lập, không có ngữ cảnh của tác nhân tạo
+  - Bật extended thinking cho self-review
   correct:
   - C
-  explanation: 'Session context isolation: the generator retains its reasoning and defends it; A, D and B keep that context in place.'
+  explanation: 'Cô lập ngữ cảnh session: tác nhân tạo giữ lập luận của mình và sẽ bảo vệ nó; A, D và B đều giữ nguyên ngữ cảnh đó.'
 - id: keerthi-C6
-  scenario: Claude Code for CI Review
-  stem: Each new commit re-triggers review, and the bot reposts the same six findings every time. Fix within the review design?
+  scenario: Claude Code cho CI Review
+  stem: Mỗi commit mới kích hoạt lại review và bot đăng lại cùng sáu phát hiện. Cần sửa trong thiết kế review thế nào?
   options:
-  - Review only once per PR, on open
-  - Only review the newest commit's diff hunk
-  - De-duplicate comments in the GitHub API layer by string match
-  - 'Include prior findings in context and instruct: report only new or still-unaddressed issues'
+  - Chỉ review một lần cho mỗi PR, khi mở PR
+  - Chỉ review hunk diff của commit mới nhất
+  - Khử trùng lặp bình luận ở GitHub API bằng so khớp chuỗi
+  - 'Đưa các phát hiện trước đây vào ngữ cảnh và hướng dẫn: chỉ báo vấn đề mới hoặc vẫn chưa được xử lý'
   correct:
   - D
-  explanation: The tested pattern. B loses cross-commit context; C de-duplicates text, not judgment (rephrased duplicates slip through); A misses regressions introduced later.
+  explanation: Đây là mẫu đã được kiểm tra. B mất ngữ cảnh xuyên commit; C khử trùng lặp theo văn bản, không phải theo phán đoán (bản diễn đạt lại vẫn lọt); A bỏ qua hồi quy ở commit sau.
 - id: keerthi-C7
-  scenario: Claude Code for CI Review
-  stem: Generated tests duplicate scenarios the suite already covers and ignore the team's fixture conventions. **Pick two** changes the exam expects.
+  scenario: Claude Code cho CI Review
+  stem: Test được tạo lặp lại các kịch bản suite đã bao phủ và bỏ qua quy ước fixture của đội. **Chọn hai** thay đổi mà kỳ thi kỳ vọng.
   options:
-  - Generate tests in a fresh session with no repo context for objectivity
-  - Provide existing test files in context during generation
-  - Document testing standards, valuable-test criteria and available fixtures in CLAUDE.md
-  - Raise max_tokens so more tests fit
+  - Tạo test trong session mới không có ngữ cảnh repository để khách quan
+  - Cung cấp các file test hiện có trong ngữ cảnh khi tạo
+  - Ghi tiêu chuẩn test, tiêu chí test có giá trị và fixture khả dụng trong CLAUDE.md
+  - Tăng max_tokens để nhét thêm test
   correct:
   - B
   - C
-  explanation: Both are named skills. D adds volume, not fit; A removes exactly the context that prevents duplication.
+  explanation: Cả hai đều là kỹ thuật đã nêu tên. D thêm khối lượng chứ không tăng độ phù hợp; A loại đúng ngữ cảnh giúp ngăn trùng lặp.
 - id: keerthi-C8
-  scenario: Claude Code for CI Review
-  stem: The team also wants a nightly technical-debt report over the whole monorepo and a pre-merge review gate. Cost pressure says use Batches for both. Correct evaluation?
+  scenario: Claude Code cho CI Review
+  stem: Đội còn muốn một báo cáo technical-debt hàng đêm trên toàn monorepo và cổng review trước merge. Áp lực chi phí yêu cầu dùng Batches cho cả hai. Đánh giá đúng?
   options:
-  - Batch the nightly report (latency-tolerant, 50% cheaper); keep the pre-merge gate synchronous (developers block on it, and batches have no latency SLA)
-  - Batch both; poll status for the gate
-  - Batch both with a timeout fallback to synchronous
-  - Keep both synchronous; batches cannot return results reliably
+  - Batch báo cáo hàng đêm (chịu trễ, rẻ hơn 50%); giữ cổng trước merge đồng bộ (dev chờ, batches không có SLA độ trễ)
+  - Batch cả hai; poll trạng thái cho cổng
+  - Batch cả hai, có timeout fallback sang synchronous
+  - Giữ cả hai đồng bộ; batches không thể trả kết quả đáng tin
   correct:
   - A
-  explanation: Match the API to latency tolerance. B and C gamble a blocking gate on "usually fast"; D forfeits legitimate savings.
+  explanation: Ghép API theo khả năng chịu trễ. B và C đánh cược cổng chặn trên việc "thường nhanh"; D bỏ lỡ khoản tiết kiệm hợp pháp.
 - id: keerthi-D1
-  scenario: Contract Data Extraction
-  stem: Prompt-formatted JSON output breaks parsing about 4% of the time (trailing commas, prose preambles). Most reliable fix?
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Đầu ra JSON được định dạng trong prompt bị lỗi phân tích khoảng 4% trường hợp (dấu phẩy thừa, phần mở đầu là prose). Cách sửa đáng tin cậy nhất?
   options:
-  - A regex post-processor stripping non-JSON text
-  - Ask for YAML instead
-  - Few-shot examples of perfectly formatted JSON
-  - Define an extraction tool whose input schema is the output structure; call with `tool_choice` forcing it; read the `tool_use` block
+  - Bộ hậu xử lý regex loại bỏ nội dung không phải JSON
+  - Yêu cầu YAML thay thế
+  - Các ví dụ few-shot của JSON được định dạng hoàn hảo
+  - Định nghĩa một công cụ trích xuất có input schema là cấu trúc đầu ra; gọi bằng `tool_choice` để buộc công cụ đó; đọc khối `tool_use`
   correct:
   - D
-  explanation: '`tool_use` plus schema eliminates syntax errors by construction. C reduces but cannot guarantee; A patches symptoms; B changes the format, not the guarantee.'
+  explanation: '`tool_use` cộng schema loại bỏ lỗi cú pháp theo bản chất. C có thể giảm lỗi nhưng không đảm bảo; A vá triệu chứng; B đổi định dạng chứ không bảo đảm.'
 - id: keerthi-D2
-  scenario: Contract Data Extraction
-  stem: 'Contracts arrive as one of three types (MSA, SOW, amendment), each with its own extraction schema, and the type is not known upfront. You must guarantee structured output. Configure:'
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Hợp đồng thuộc một trong ba loại (MSA, SOW, amendment), mỗi loại có schema trích xuất riêng và loại không được biết trước. Bạn phải bảo đảm đầu ra có cấu trúc. Cấu hình thế nào?
   options:
-  - '`tool_choice: "any"` with all three extraction tools; the model must call one and picks the fitting schema'
-  - '`tool_choice: "auto"` with all three extraction tools'
-  - Three sequential forced calls, one per schema
-  - '`tool_choice` forced to the MSA tool as the most common'
+  - '`tool_choice: "any"` với cả ba công cụ trích xuất; mô hình phải gọi một công cụ và chọn schema phù hợp'
+  - '`tool_choice: "auto"` với cả ba công cụ trích xuất'
+  - Ba lệnh gọi forced tuần tự, một lệnh cho mỗi schema
+  - Buộc `tool_choice` vào công cụ MSA vì đây là loại phổ biến nhất
   correct:
   - A
-  explanation: '`"any"` guarantees a tool call and lets the model select among schemas, the exact pattern for unknown document types. B permits a text reply; D misfits two-thirds of documents; C triples cost and produces two wrong extractions.'
+  explanation: '`"any"` bảo đảm có lệnh gọi công cụ và cho mô hình chọn schema, đúng mẫu cho loại tài liệu chưa biết. B cho phép phản hồi bằng text; D không phù hợp hai phần ba tài liệu; C tăng gấp ba chi phí và tạo hai trích xuất sai.'
 - id: keerthi-D3
-  scenario: Contract Data Extraction
-  stem: 'Validation fails on an extraction: the date is "March 2026" where the schema wants ISO 8601, and separately `governing_law` is missing because the contract genuinely never states it. Handle the retry decision.'
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: 'Việc xác thực thất bại ở một trích xuất: ngày là "March 2026" trong khi schema yêu cầu ISO 8601, đồng thời `governing_law` bị thiếu vì hợp đồng thực sự không nêu luật điều chỉnh. Xử lý quyết định thử lại thế nào?'
   options:
-  - Retry both errors with error feedback until valid
-  - Retry `governing_law` with a higher-capability model
-  - Retry the date (a format error; feedback fixes it); do not retry `governing_law` (information absent from the source); make it nullable and route onward
-  - Retry neither; send the whole document to human review
+  - Thử lại cả hai lỗi kèm phản hồi lỗi cho đến khi hợp lệ
+  - Thử lại `governing_law` bằng mô hình năng lực cao hơn
+  - Thử lại ngày (lỗi định dạng; phản hồi có thể sửa); không thử lại `governing_law` (thông tin không có trong nguồn); đặt nullable và chuyển tiếp
+  - Không thử lại; gửi toàn bộ tài liệu cho con người xem xét
   correct:
   - C
-  explanation: 'The retry boundary: format and structure errors are retryable; absent information is not, and no model tier conjures it (B fails the same way). D wastes reviewers on a mechanical fix.'
+  explanation: 'Ranh giới thử lại: lỗi định dạng và cấu trúc có thể thử lại; thông tin vắng mặt thì không, và không cấp mô hình nào tự bịa ra được (B thất bại cùng cách). D lãng phí reviewer cho một phép sửa cơ học.'
 - id: keerthi-D4
-  scenario: Contract Data Extraction
-  stem: The `auto_renewal` field is an enum `["yes","no"]`, and reviewers notice the model answers "no" for contracts with genuinely ambiguous renewal language. Schema fix?
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Trường `auto_renewal` là enum `["yes","no"]`, và reviewer nhận thấy mô hình trả "no" cho hợp đồng có ngôn ngữ gia hạn thực sự mơ hồ. Cần sửa schema thế nào?
   options:
-  - Keep the binary enum but lower the temperature
-  - Add `"unclear"` to the enum (and, for open categories elsewhere, an `"other"` plus detail-string pattern); route `"unclear"` to review
-  - Change the enum to free text
-  - Make `auto_renewal` required so the model commits
+  - Giữ enum nhị phân nhưng hạ temperature
+  - Thêm `"unclear"` vào enum (và, cho các category mở ở nơi khác, mẫu `"other"` cộng detail-string); chuyển `"unclear"` sang review
+  - Đổi enum thành text tự do
+  - Bắt buộc trường `auto_renewal` để mô hình phải chọn
   correct:
   - B
-  explanation: Enums need an escape valve for ambiguity or the model launders uncertainty into a confident wrong value. C loses structure; A and D increase forced commitment.
+  explanation: Enum cần đường thoát cho tình huống mơ hồ, nếu không mô hình sẽ che giấu bất định thành giá trị sai có vẻ tự tin. C mất cấu trúc; A và D làm tăng áp lực cam kết.
 - id: keerthi-D5
-  scenario: Contract Data Extraction
-  stem: Ten thousand legacy contracts must be extracted within 36 hours for a migration; results feed a nightly import, not a waiting user. Cheapest compliant design?
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Mười nghìn hợp đồng cũ phải được trích xuất trong 36 giờ để di chuyển dữ liệu; kết quả đưa vào nightly import, không dành cho người dùng chờ. Thiết kế rẻ nhất nhưng đáp ứng yêu cầu?
   options:
-  - Synchronous API with twenty parallel workers
-  - Batches for the first 5,000, synchronous for the rest as the deadline nears
-  - 'Message Batches: 50% cheaper; with processing up to 24 hours, submit in windows sized so submission plus 24 hours fits 36 hours; track failures by `custom_id` and resubmit only those, chunking any oversized documents'
-  - One batch at hour 30 for maximum prompt-refinement time
+  - API synchronous với hai mươi worker song song
+  - Batches cho 5.000 hợp đồng đầu, synchronous cho phần còn lại khi gần đến hạn
+  - 'Message Batches: rẻ hơn 50%; với thời gian xử lý tối đa 24 giờ, gửi theo cửa sổ sao cho thời điểm gửi cộng 24 giờ nằm trong 36 giờ; theo dõi lỗi bằng `custom_id` và chỉ gửi lại các mục đó, chia nhỏ tài liệu quá lớn'
+  - Một batch lúc giờ thứ 30 để có tối đa thời gian tinh chỉnh prompt
   correct:
   - C
-  explanation: Latency-tolerant plus a deadline means batch with SLA arithmetic and `custom_id` failure handling. A pays double for unneeded speed; B is A with extra steps; D's 30 plus 24 exceeds 36 and can miss the deadline outright.
+  explanation: 'Khả năng chịu trễ cộng deadline nghĩa là dùng batch với phép tính SLA và xử lý lỗi bằng `custom_id`. A trả gấp đôi cho tốc độ không cần; B là A cộng thêm bước; D: 30 cộng 24 vượt 36 và có thể bỏ lỡ deadline.'
 - id: keerthi-D6
-  scenario: Contract Data Extraction
-  stem: Extraction quality is inconsistent on scanned amendments whose tables render as prose. Detailed instructions have not helped. Next lever?
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Chất lượng trích xuất không nhất quán với amendment quét có bảng được render thành prose. Hướng dẫn chi tiết không giúp. Nên dùng đòn bẩy tiếp theo?
   options:
-  - Reject scanned documents at intake
-  - Lower the temperature
-  - A longer system prompt describing table structures abstractly
-  - Two to four few-shot examples demonstrating correct extraction from exactly these structural variants (prose-rendered tables, inline amendments)
+  - Từ chối tài liệu quét ở đầu vào
+  - Hạ temperature
+  - Một system prompt dài hơn mô tả trừu tượng cấu trúc bảng
+  - Hai đến bốn ví dụ few-shot minh họa trích xuất chính xác từ đúng các biến thể cấu trúc này (bảng render thành prose, amendment nội dòng)
   correct:
   - D
-  explanation: Few-shot targeted at the structural variety is the named remedy when instructions alone produce inconsistency. C is more of what already failed; B does not teach structure; A abandons the workload.
+  explanation: Few-shot nhắm vào sự đa dạng cấu trúc là biện pháp đã nêu khi hướng dẫn đơn thuần tạo ra kết quả không nhất quán. C là làm nhiều hơn điều đã thất bại; B không dạy cấu trúc; A bỏ qua khối lượng công việc.
 - id: keerthi-D7
-  scenario: Contract Data Extraction
-  stem: Overall accuracy is 97%, so leadership wants human review removed for high-confidence extractions. The tested prerequisite before agreeing?
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Độ chính xác tổng thể là 97%, nên ban lãnh đạo muốn bỏ review con người đối với trích xuất có độ tin cậy cao. Điều kiện tiên quyết đã được kiểm chứng trước khi đồng ý là gì?
   options:
-  - Verify accuracy segmented by document type and by field, and set up stratified random sampling of high-confidence extractions for ongoing error measurement
-  - Accept; 97% exceeds the 95% target
-  - Have the model self-report confidence and trust anything 8 or above
-  - Review only documents the model flags as difficult
+  - Xác minh độ chính xác theo từng loại tài liệu và từng trường, đồng thời thiết lập lấy mẫu ngẫu nhiên phân tầng các trích xuất có độ tin cậy cao để đo lỗi liên tục
+  - Chấp nhận; 97% vượt mục tiêu 95%
+  - Cho mô hình tự báo confidence và tin mọi mức 8 trở lên
+  - Chỉ review tài liệu mô hình đánh dấu khó
   correct:
   - A
-  explanation: Aggregates mask segments; sampling watches where you have stopped looking. B trusts the mask; C is uncalibrated self-report; D lets the model choose its own oversight.
+  explanation: Tổng hợp che giấu các phân đoạn; lấy mẫu theo dõi nơi bạn đã ngừng nhìn. B tin vào chỉ số che giấu; C là confidence tự báo không được hiệu chỉnh; D để mô hình tự chọn mức giám sát.
 - id: keerthi-D8
-  scenario: Contract Data Extraction
-  stem: You add field-level confidence scores to route review. Before thresholds go live, what makes them trustworthy?
+  scenario: Trích xuất dữ liệu hợp đồng
+  stem: Bạn thêm confidence scores theo trường để định tuyến review. Trước khi ngưỡng đi vào hoạt động, điều gì làm chúng đáng tin?
   options:
-  - Route everything below 100% confidence to review
-  - Calibrate the scores against a labeled validation set, then set routing thresholds from measured error rates
-  - Use them as is; the model knows its own uncertainty
-  - Average confidence across fields per document
+  - Định tuyến mọi mục dưới 100% confidence sang review
+  - Hiệu chỉnh scores trên tập validation có nhãn, rồi đặt ngưỡng định tuyến dựa trên tỉ lệ lỗi đã đo
+  - Dùng nguyên trạng; mô hình biết chính xác mức bất định của nó
+  - Lấy trung bình confidence trên các trường của mỗi tài liệu
   correct:
   - B
-  explanation: Confidence is usable only after calibration. C is the distrusted proxy; A erases the point of routing; D hides the low-confidence field that matters inside a high average.
+  explanation: Confidence chỉ hữu ích sau khi hiệu chỉnh. C là chỉ báo thay thế không đáng tin; A xóa bỏ mục đích định tuyến; D che giấu trường confidence thấp quan trọng bên trong trung bình cao.

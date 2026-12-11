@@ -516,95 +516,95 @@ questions:
   source: '3.6'
   verified: '2026-11-18'
 - id: hculap-028
-  scenario: Code Generation with Claude Code
-  stem: Your team standardized naming and error-handling conventions by adding them to \~/.claude/CLAUDE.md on the tech lead's machine. Everything works for the lead, but three newly onboarded engineers who cloned the repo report that Claude Code ignores the conventions entirely, even though `git status` shows a clean checkout. What is the most effective fix?
+  scenario: Tạo mã bằng Claude Code
+  stem: Nhóm của bạn đã chuẩn hóa quy tắc đặt tên và xử lý lỗi bằng cách thêm chúng vào \~/.claude/CLAUDE.md trên máy của tech lead. Cách này hoạt động với lead, nhưng ba kỹ sư mới vào nhóm sau khi clone repository lại báo rằng Claude Code hoàn toàn bỏ qua các quy tắc đó, dù `git status` cho thấy checkout sạch. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Add an \@import to the repo-root CLAUDE.md pointing at \~/.claude/CLAUDE.md so the personal file is pulled in for everyone
-  - Have each engineer run /memory after cloning to force-reload the user-scoped memory files
-  - Move the conventions into the project-scoped .claude/CLAUDE.md (or repo root) so they are committed to version control and load for every clone
-  - Convert the conventions into a skill under .claude/skills/ so they activate on demand for all users
+  - Thêm một \@import trong CLAUDE.md ở thư mục gốc repository trỏ tới \~/.claude/CLAUDE.md để mọi người đều nạp tệp cá nhân
+  - Yêu cầu từng kỹ sư chạy /memory sau khi clone để buộc nạp lại các tệp memory ở phạm vi người dùng
+  - Chuyển các quy tắc vào .claude/CLAUDE.md ở phạm vi project (hoặc thư mục gốc repository) để commit vào hệ thống quản lý phiên bản và nạp cho mọi clone
+  - Chuyển các quy tắc thành một skill trong .claude/skills/ để mọi người kích hoạt khi cần
   correct:
   - C
-  explanation: The CLAUDE.md hierarchy loads user-scoped instructions from \~/.claude/CLAUDE.md, which is personal to a machine and is NOT shared through version control — the classic 'new teammate didn't get the instructions' symptom. Committing the conventions to the project-scoped .claude/CLAUDE.md (or repo root) makes them load for every clone, so C is correct.
+  explanation: Hệ phân cấp CLAUDE.md nạp các chỉ dẫn ở phạm vi người dùng từ \~/.claude/CLAUDE.md, tệp này gắn với từng máy và KHÔNG được chia sẻ qua quản lý phiên bản — đây là biểu hiện kinh điển của trường hợp thành viên mới không nhận được chỉ dẫn. Khi commit các quy tắc vào .claude/CLAUDE.md ở phạm vi project (hoặc thư mục gốc repository), mọi clone đều nạp được chúng, nên C là đáp án đúng.
   why_not:
-    A: An \@import to \~/.claude/CLAUDE.md (A) fails because that file doesn't exist on the teammates' machines.
-    B: Running /memory (B) only inspects already-loaded memory files; it cannot pull in instructions that were never in a shared scope.
-    D: A skill (D) is on-demand rather than always-loaded, so it wouldn't provide the persistent conventions the team wants.
+    A: Một \@import tới \~/.claude/CLAUDE.md (A) không hoạt động vì tệp đó không tồn tại trên máy của các đồng nghiệp.
+    B: Chạy /memory (B) chỉ xem các tệp memory đã được nạp; lệnh này không thể mang vào các chỉ dẫn chưa từng nằm trong phạm vi dùng chung.
+    D: Một skill (D) chỉ nạp khi được gọi chứ không luôn nạp, nên nó không cung cấp các quy tắc áp dụng thường xuyên mà nhóm cần.
 - id: hculap-029
-  scenario: Code Generation with Claude Code
-  stem: Your team's /investigate-flaky skill greps the entire test suite, reads dozens of files, and prints verbose exploration before it answers. Developers notice that after running it, the main session is cluttered with raw output and Claude's subsequent answers in that session degrade in quality. What is the best fix?
+  scenario: Tạo mã bằng Claude Code
+  stem: Skill /investigate-flaky của nhóm bạn dùng grep trên toàn bộ bộ test, đọc hàng chục tệp và in ra quá trình khám phá chi tiết trước khi trả lời. Các lập trình viên nhận thấy sau khi chạy skill này, phiên chính bị lấp đầy bởi output thô và chất lượng câu trả lời tiếp theo của Claude trong phiên đó giảm sút. Cách khắc phục tốt nhất là gì?
   options:
-  - Add a step to CLAUDE.md instructing Claude to summarize the skill's output before continuing
-  - Set context:fork in the skill's SKILL.md frontmatter so its verbose exploration runs in an isolated context and only the result returns to the main session
-  - Increase the context window so the accumulated exploration output no longer causes degradation
-  - Restrict the skill with an allowed-tools list so it reads fewer files during exploration
+  - Thêm vào CLAUDE.md một bước yêu cầu Claude tóm tắt output của skill trước khi tiếp tục
+  - Đặt context:fork trong frontmatter của SKILL.md để quá trình khám phá dài dòng chạy trong context cô lập và chỉ kết quả mới được trả về phiên chính
+  - Tăng cửa sổ context để output khám phá tích lũy không còn làm giảm chất lượng
+  - Giới hạn skill bằng danh sách allowed-tools để skill đọc ít tệp hơn trong quá trình khám phá
   correct:
   - B
-  explanation: Skills support context:fork in their SKILL.md frontmatter precisely to isolate verbose, exploratory work in a separate context and return only the distilled result, keeping the main session clean — so B is correct.
+  explanation: Skill hỗ trợ context:fork trong frontmatter của SKILL.md đúng để cô lập công việc khám phá dài dòng trong một context riêng và chỉ trả về kết quả đã rút gọn, giữ phiên chính sạch sẽ — vì vậy B là đáp án đúng.
   why_not:
-    A: A CLAUDE.md instruction to summarize (A) is a prompt-only measure that runs after the pollution already occurred and is unreliable.
-    C: A larger context window (C) does not fix attention dilution from irrelevant accumulated output; it just delays it.
-    D: An allowed-tools list (D) restricts which tools the skill may use but does not stop verbose output from landing in the main context, and it would also cripple the investigation the skill exists to perform.
+    A: Một chỉ dẫn trong CLAUDE.md để tóm tắt (A) chỉ là biện pháp dựa trên prompt, chạy sau khi output đã làm nhiễu context và không đáng tin cậy.
+    C: Cửa sổ context lớn hơn (C) không khắc phục tình trạng phân tán chú ý do output tích lũy không liên quan; nó chỉ trì hoãn vấn đề.
+    D: Danh sách allowed-tools (D) giới hạn công cụ mà skill có thể dùng nhưng không ngăn output dài dòng đi vào context chính và còn có thể làm hỏng công việc khám phá mà skill được tạo ra để thực hiện.
 - id: hculap-030
-  scenario: Code Generation with Claude Code
-  stem: A team's `.claude/skills/dep-audit/` skill is meant to be run manually before releases, but Claude keeps auto-invoking it mid-session whenever dependency files come up, dumping roughly 4,000 lines of resolution output into unrelated refactoring sessions. The team still wants engineers to be able to run `/dep-audit` explicitly. What is the most effective fix?
+  scenario: Tạo mã bằng Claude Code
+  stem: Skill `.claude/skills/dep-audit/` của một nhóm chỉ nên được chạy thủ công trước khi phát hành, nhưng Claude liên tục tự gọi nó giữa phiên mỗi khi nhắc tới tệp dependency, và đổ khoảng 4.000 dòng output phân tích vào các phiên refactor không liên quan. Nhóm vẫn muốn kỹ sư có thể chạy `/dep-audit` một cách rõ ràng. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Call `/compact` automatically at the end of the skill so the audit output is condensed before work continues
-  - 'Set `disable-model-invocation: true` in the skill''s SKILL.md frontmatter so the skill runs only when a user explicitly invokes `/dep-audit`'
-  - Delete the skill's `description` frontmatter so Claude can no longer match it to conversation topics
-  - Move the audit instructions into CLAUDE.md so they load once at startup instead of triggering mid-session
+  - Tự động gọi `/compact` ở cuối skill để rút gọn output audit trước khi công việc tiếp tục
+  - 'Đặt `disable-model-invocation: true` trong frontmatter SKILL.md để skill chỉ chạy khi người dùng gọi rõ `/dep-audit`'
+  - Xóa frontmatter `description` của skill để Claude không còn ghép skill với chủ đề hội thoại
+  - Chuyển chỉ dẫn audit vào CLAUDE.md để chúng nạp một lần khi khởi động thay vì kích hoạt giữa phiên
   correct:
   - B
-  explanation: '`disable-model-invocation: true` is the frontmatter switch designed for exactly this: it removes the skill from Claude''s automatic invocation while keeping explicit `/dep-audit` slash invocation available, so release engineers keep the workflow and refactoring sessions stay clean.'
+  explanation: '`disable-model-invocation: true` là công tắc frontmatter được thiết kế đúng cho trường hợp này: nó loại skill khỏi cơ chế tự gọi của Claude nhưng vẫn giữ lệnh slash `/dep-audit` để người dùng gọi trực tiếp, nên kỹ sư phát hành vẫn có quy trình và các phiên refactor vẫn sạch.'
   why_not:
-    A: '`/compact` (A) reacts only after the 4,000 lines have already polluted and degraded the session, and compaction can discard needed detail.'
-    C: Deleting the description (C) is a hack — the description also documents the skill for humans and tooling, and gutting metadata to suppress triggering is not the supported mechanism.
-    D: Moving the instructions into CLAUDE.md (D) changes where guidance loads but makes the verbose audit part of every session's baseline context, worsening rather than fixing the problem.
+    A: '`/compact` (A) chỉ phản ứng sau khi 4.000 dòng đã làm nhiễu và suy giảm phiên, đồng thời quá trình nén có thể loại bỏ chi tiết cần thiết.'
+    C: Xóa `description` (C) là một cách lách — phần này vừa mô tả skill cho người dùng và công cụ, còn loại bỏ metadata để ngăn kích hoạt không phải cơ chế được hỗ trợ.
+    D: Chuyển chỉ dẫn vào CLAUDE.md (D) đổi nơi nạp hướng dẫn nhưng lại đưa audit dài dòng vào context nền của mọi phiên, làm vấn đề tệ hơn thay vì khắc phục.
 - id: hculap-031
-  scenario: Code Generation with Claude Code
-  stem: A shared `generate-docs` skill is supposed to read source and write Markdown into `docs/`, but twice it has run `Edit` and shell `rm` and overwritten source files. Adding the reminder "only write to docs/, never edit source" to the skill body has not reliably stopped it. What is the best way to guarantee the skill cannot touch source?
+  scenario: Tạo mã bằng Claude Code
+  stem: Một skill dùng chung `generate-docs` được thiết kế để đọc mã nguồn và ghi Markdown vào `docs/`, nhưng đã hai lần chạy `Edit` và lệnh shell `rm`, rồi ghi đè các tệp nguồn. Việc thêm nhắc nhở "chỉ ghi vào docs/, không bao giờ sửa source" vào phần thân skill vẫn không ngăn được hành vi này một cách đáng tin cậy. Cách tốt nhất để đảm bảo skill không thể chạm vào source là gì?
   options:
-  - Add a stronger system-prompt instruction forbidding edits to any file outside `docs/`
-  - Require the skill to run in plan mode every time so a human approves each action
-  - Declare `allowed-tools` in the skill's SKILL.md frontmatter, restricting it to Read/Glob/Write so the harness blocks Edit and Bash entirely
-  - Add a global PreToolUse hook that inspects every Edit across all sessions and rejects ones outside `docs/`
+  - Thêm một chỉ dẫn system-prompt mạnh hơn cấm sửa bất kỳ tệp nào ngoài `docs/`
+  - Yêu cầu skill luôn chạy ở plan mode để con người phê duyệt từng hành động
+  - Khai báo `allowed-tools` trong frontmatter SKILL.md, giới hạn ở Read/Glob/Write để runtime chặn hoàn toàn Edit và Bash
+  - Thêm một hook PreToolUse toàn cục kiểm tra mọi Edit trong mọi phiên và từ chối thao tác ngoài `docs/`
   correct:
   - C
-  explanation: When deterministic tool restriction is required, prompt text is insufficient because the model can still choose a forbidden tool; the `allowed-tools` frontmatter enforces the restriction at the harness level, scoped exactly to this skill.
+  explanation: Khi cần giới hạn công cụ một cách xác định, văn bản prompt là chưa đủ vì mô hình vẫn có thể chọn công cụ bị cấm; frontmatter `allowed-tools` thực thi giới hạn ở tầng harness, chỉ trong đúng skill này.
   why_not:
-    A: Stronger prose (option A) is still an instruction the model may ignore, which is the observed failure.
-    B: Plan mode (option B) adds friction to every run and relies on the human catching the bad action rather than preventing it.
-    D: A global PreToolUse hook (option D) is the right idea at the wrong scope — it would police every session's edits when the problem is confined to one skill, and `allowed-tools` is the purpose-built, skill-scoped mechanism.
+    A: Văn bản mạnh hơn (phương án A) vẫn là một chỉ dẫn mà mô hình có thể bỏ qua, đó chính là lỗi đã quan sát.
+    B: Plan mode (phương án B) tạo thêm bước phê duyệt cho mọi lần chạy và dựa vào con người bắt được hành động sai thay vì ngăn nó ngay từ đầu.
+    D: Hook PreToolUse toàn cục (phương án D) đúng ý nhưng sai phạm vi — nó sẽ giám sát sửa đổi trong mọi phiên trong khi vấn đề chỉ nằm trong một skill, còn `allowed-tools` là cơ chế chuyên biệt trong phạm vi skill.
 - id: hculap-032
-  scenario: Code Generation with Claude Code
-  stem: A shared `/scaffold-component` skill expects a component-name argument, but telemetry shows teammates invoke it with no argument or a malformed one about a third of the time, producing empty or misnamed scaffolds. What is the most effective way to reduce these malformed invocations?
+  scenario: Tạo mã bằng Claude Code
+  stem: Một skill dùng chung `/scaffold-component` yêu cầu tham số component-name, nhưng dữ liệu telemetry cho thấy khoảng một phần ba số lần đồng nghiệp gọi skill này không có tham số hoặc dùng tham số sai định dạng, dẫn tới scaffold trống hoặc đặt sai tên. Cách hiệu quả nhất để giảm các lần gọi sai định dạng này là gì?
   options:
-  - Add an `argument-hint` field to the skill's SKILL.md frontmatter so the expected argument and format are shown at the invocation prompt
-  - Document the correct usage in the project CLAUDE.md so it is always loaded into context
-  - Rename the skill to `/scaffold-component-with-name` so the required input is implied by the name
-  - Have the skill body instruct Claude to ask the user for the name whenever it is missing
+  - Thêm trường `argument-hint` vào frontmatter SKILL.md để tham số và định dạng mong đợi hiện ra tại prompt gọi skill
+  - Ghi cách dùng đúng trong CLAUDE.md của project để nó luôn được nạp vào context
+  - Đổi tên skill thành `/scaffold-component-with-name` để tên gợi ý rằng input bắt buộc
+  - Yêu cầu phần thân skill hướng dẫn Claude hỏi người dùng tên khi tham số bị thiếu
   correct:
   - A
-  explanation: '`argument-hint` is the frontmatter field designed precisely to surface the expected argument and format at the moment of invocation, guiding the caller before a malformed run happens.'
+  explanation: '`argument-hint` là trường frontmatter được thiết kế đúng để hiển thị tham số và định dạng mong đợi ngay khi gọi, hướng dẫn người gọi trước khi một lượt chạy sai định dạng xảy ra.'
   why_not:
-    B: Documenting usage in CLAUDE.md (option B) helps the model but does not present the hint to the human at invocation time, where the mistake occurs.
-    C: Renaming (option C) is a cosmetic nudge that neither shows the format nor prevents empty calls.
-    D: A body instruction to ask when missing (option D) is a runtime fallback that adds a round-trip and still does not communicate the expected format up front — the direct, purpose-built fix is `argument-hint`.
+    B: Ghi cách dùng trong CLAUDE.md (phương án B) giúp mô hình nhưng không hiện gợi ý cho con người ngay lúc gọi, nơi sai sót xảy ra.
+    C: Đổi tên (phương án C) chỉ là một gợi ý mang tính biểu tượng, không hiện định dạng cũng không ngăn việc gọi không tham số.
+    D: Chỉ dẫn trong phần thân để hỏi khi thiếu (phương án D) là cơ chế dự phòng lúc chạy, làm thêm một lượt trao đổi và vẫn không công bố định dạng mong đợi ngay từ đầu — cách sửa trực tiếp và chuyên biệt là `argument-hint`.
 - id: hculap-033
-  scenario: Code Generation with Claude Code
-  stem: A developer needs three changes that all touch the shared `PaymentStatus` enum and the several functions that switch on it. They sent each change as a separate sequential message; after the third message the project no longer compiles because the earlier edits did not anticipate the later ones. What is the best way to structure the request?
+  scenario: Tạo mã bằng Claude Code
+  stem: Một lập trình viên cần ba thay đổi đều chạm tới enum dùng chung `PaymentStatus` và một số hàm dùng switch trên enum đó. Anh ấy gửi mỗi thay đổi thành một tin nhắn riêng theo thứ tự; sau tin nhắn thứ ba, project không còn compile được vì các chỉnh sửa trước không tính tới những thay đổi sau. Cách cấu trúc yêu cầu tốt nhất là gì?
   options:
-  - Run each of the three changes in its own fresh session so they stay cleanly isolated
-  - Enable plan mode and approve the three changes one at a time in sequence
-  - Keep them sequential but ask Claude to re-read the enum before each message
-  - Batch the three interacting changes into a single message so Claude edits the enum and all dependent switch sites together with full mutual context
+  - Chạy riêng ba thay đổi trong ba phiên mới để chúng được cô lập sạch sẽ
+  - Bật plan mode và phê duyệt lần lượt từng thay đổi
+  - Giữ thứ tự tuần tự nhưng yêu cầu Claude đọc lại enum trước mỗi tin nhắn
+  - Gom ba thay đổi có tương tác vào một tin nhắn để Claude sửa enum và mọi vị trí switch phụ thuộc cùng lúc với đầy đủ context liên quan
   correct:
   - D
-  explanation: Fixes that interact — here all three touch one enum and its dependent switches — should be batched into a single message so the model reasons about them jointly and keeps the code internally consistent; only independent changes benefit from being sequenced separately.
+  explanation: Các bản sửa có tương tác — ở đây cả ba đều chạm vào một enum và các switch phụ thuộc — nên được gom vào một tin nhắn để mô hình cân nhắc chúng cùng nhau và giữ code nhất quán; chỉ các thay đổi độc lập mới nên được xử lý tuần tự.
   why_not:
-    A: Separate fresh sessions (option A) make the interaction worse by discarding shared context each time.
-    B: Plan mode approvals (option B) still process the edits one at a time, reproducing the same ordering problem.
-    C: Re-reading the enum each message (option C) treats a coordination problem as a memory problem; the real fix is to let the model see all three interacting edits at once.
+    A: Các phiên mới riêng biệt (phương án A) làm tương tác tồi tệ hơn vì loại bỏ context dùng chung ở mỗi lần.
+    B: Phê duyệt trong plan mode (phương án B) vẫn xử lý từng chỉnh sửa một, lặp lại cùng vấn đề thứ tự.
+    C: Đọc lại enum trước mỗi tin nhắn (phương án C) coi vấn đề điều phối như vấn đề ghi nhớ; cách sửa thật sự là để mô hình nhìn thấy cả ba chỉnh sửa tương tác cùng lúc.
 - id: hculap-034
   scenario: Developer Productivity with Claude
   stem: An engineer asks the tool to determine which of 30 services emits a particular Kafka event. Answering requires grepping and reading across dozens of files, producing thousands of lines of intermediate tool output. Done inline, this verbose discovery floods the main session's context and later steps degrade from lost-in-the-middle effects. What is the best approach?

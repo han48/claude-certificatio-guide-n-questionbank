@@ -1,222 +1,222 @@
 source: gmusliaj-extraction
 questions:
 - id: gmusliaj-extraction-001
-  domain: Schema Design & Extraction
-  stem: 'An insurance claim processing pipeline extracts claim types from incoming forms. The initial schema has an `enum` for `claim_type`: `["auto", "home", "health", "life"]`. Every month, edge cases appear — an aquatic sports injury, a rideshare vehicle claim, a drone damage claim — and the team keeps adding new enum values. Schema migrations are breaking downstream consumers. What schema design prevents this?'
+  domain: Thiết kế Schema và Trích xuất
+  stem: 'Một quy trình xử lý yêu cầu bồi thường bảo hiểm trích xuất loại yêu cầu từ các biểu mẫu đầu vào. Schema ban đầu có một `enum` cho `claim_type`: `["auto", "home", "health", "life"]`. Hàng tháng, các trường hợp đặc biệt xuất hiện — chấn thương thể thao dưới nước, yêu cầu bồi thường xe gọi xe, thiệt hại do drone — và nhóm liên tục thêm các giá trị enum mới. Việc di cư schema đang làm hỏng các hệ thống tiêu thụ dữ liệu downstream. Thiết kế schema nào ngăn được tình trạng này?'
   options:
-  - Add a confidence score to each extraction and route low-confidence claims to a secondary classifier — known types get high confidence automatically, edge cases get flagged for re-classification before reaching downstream consumers
-  - Add a catch-all `"other"` enum value plus a `claim_type_detail` string field — known types use the enum; unknown types use 'other' with a description in the detail field
-  - Replace the enum with an unrestricted string field so the model can output any claim type naturally — this eliminates schema migrations entirely and lets downstream consumers parse the free-text value as needed
-  - Schedule quarterly enum expansions by collecting all novel claim types observed in logs, then run a coordinated schema migration across all downstream consumers to add the new values to the enum
+  - Thêm điểm tin cậy cho từng kết quả trích xuất và chuyển các yêu cầu có độ tin cậy thấp sang bộ phân loại phụ — các loại đã biết tự động có độ tin cậy cao, còn các trường hợp đặc biệt được đánh dấu để phân loại lại trước khi đến các hệ thống downstream
+  - Thêm giá trị enum bắt giữ tất cả `"other"` cùng trường chuỗi `claim_type_detail` — các loại đã biết dùng enum; các loại không xác định dùng 'other' với mô tả trong trường chi tiết
+  - Thay enum bằng trường chuỗi không giới hạn để mô hình có thể xuất ra mọi loại yêu cầu một cách tự nhiên — điều này loại bỏ hoàn toàn việc di cư schema và cho phép các hệ thống downstream tự phân tích giá trị văn bản tùy ý
+  - Lên lịch mở rộng enum hàng quý bằng cách thu thập mọi loại yêu cầu mới trong nhật ký, sau đó thực hiện di cư schema có phối hợp trên toàn bộ hệ thống downstream để thêm các giá trị mới vào enum
   correct:
   - B
-  explanation: 'Expanding enums reactively is the anti-pattern: every new edge case requires a schema migration that breaks downstream consumers. The resilient pattern: a stable enum of common values plus `"other"` as a permanent catch-all, paired with a `detail` string field for open-ended description. This schema never needs to change as new claim types appear — they always have a home. Downstream consumers are never broken. The detail field provides the specificity that the enum can''t capture.'
+  explanation: 'Việc mở rộng enum theo phản ứng là anti-pattern: mỗi trường hợp đặc biệt mới đều yêu cầu một lần di cư schema và làm hỏng các hệ thống downstream. Mẫu bền vững là một enum ổn định gồm các giá trị phổ biến cộng với `"other"` làm giá trị bắt giữ tất cả vĩnh viễn, kết hợp với trường chuỗi `detail` để mô tả mở rộng. Schema này không bao giờ cần thay đổi khi xuất hiện loại yêu cầu mới — chúng luôn có chỗ để biểu diễn. Các hệ thống downstream không bị hỏng. Trường detail cung cấp độ cụ thể mà enum không thể nắm bắt.'
 - id: gmusliaj-extraction-002
-  domain: Schema Design & Extraction
-  stem: A contract extraction pipeline produces a `total_value` field. In 6% of contracts, the extracted total doesn't match the sum of line items. The team wants to flag these for human review. Currently, reviewers must manually re-read each contract to verify totals. What schema addition reduces manual work?
+  domain: Thiết kế Schema và Trích xuất
+  stem: Một quy trình trích xuất hợp đồng tạo ra trường `total_value`. Trong 6% hợp đồng, tổng được trích xuất không khớp với tổng các dòng hàng. Nhóm muốn đánh dấu các trường hợp này để nhân viên kiểm duyệt xem xét. Hiện tại, người kiểm duyệt phải đọc lại từng hợp đồng để xác minh tổng. Việc bổ sung schema nào giúp giảm công việc thủ công?
   options:
-  - Add both `stated_total` (the total as written in the contract) and `calculated_total` (sum of all extracted line items) — flag for human review only when they differ
-  - Add a `reviewer_notes` string field and instruct Claude to pre-fill it with a plain-English explanation of any discrepancy it detects — reviewers read the note instead of re-reading the full contract
-  - Remove the `total_value` field entirely from the schema and require human reviewers to calculate all contract totals manually — this eliminates extraction errors at the cost of full human involvement
-  - Add a `confidence` float field (0–1) reflecting how certain the model is about the total — flag contracts for human review only when confidence falls below 0.9, skipping review for high-confidence extractions
+  - Thêm cả `stated_total` (tổng được ghi trong hợp đồng) và `calculated_total` (tổng của tất cả các dòng hàng đã trích xuất) — chỉ đánh dấu để nhân viên xem xét khi hai giá trị khác nhau
+  - Thêm trường chuỗi `reviewer_notes` và hướng dẫn Claude tự điền lời giải thích bằng tiếng Anh đơn giản về mọi sai lệch phát hiện được — người kiểm duyệt đọc ghi chú thay vì đọc lại toàn bộ hợp đồng
+  - Loại bỏ hoàn toàn trường `total_value` khỏi schema và yêu cầu người kiểm duyệt tính thủ công tổng của mọi hợp đồng — điều này loại bỏ lỗi trích xuất nhưng phải có toàn bộ sự can thiệp của con người
+  - Thêm trường float `confidence` (0–1) thể hiện mức độ mô hình chắc chắn về tổng — chỉ gửi hợp đồng để con người xem xét khi độ tin cậy dưới 0.9, bỏ qua kiểm duyệt đối với các trích xuất có độ tin cậy cao
   correct:
   - A
-  explanation: 'Adding both `stated_total` and `calculated_total` enables automated consistency checking: flag for human review when they differ, pass automatically when they match. This converts a manual ''read every contract'' process into an automated comparison that surfaces only the 6% discrepant cases. It also provides structured data that helps reviewers — they see exactly which value was stated vs. what the line items sum to, rather than re-reading the full contract.'
+  explanation: 'Việc thêm cả `stated_total` và `calculated_total` cho phép kiểm tra nhất quán tự động: đánh dấu để con người xem xét khi hai giá trị khác nhau, tự động thông qua khi chúng khớp. Điều này chuyển quy trình thủ công ''đọc mọi hợp đồng'' thành một phép so sánh tự động chỉ làm nổi bật 6% trường hợp sai lệch. Nó cũng cung cấp dữ liệu có cấu trúc giúp người kiểm duyệt — họ thấy chính xác giá trị được nêu và giá trị mà các dòng hàng cộng lại thay vì phải đọc lại toàn bộ hợp đồng.'
 - id: gmusliaj-extraction-003
-  domain: Schema Design & Extraction
-  stem: An extraction pipeline needs to normalize date formats across documents. Documents use formats including 'January 15, 2024', '15/01/2024', '2024-01-15', and '15 Jan 24'. Temperature 0 is set but the model still occasionally outputs inconsistent formats. What is the most effective normalization approach?
+  domain: Thiết kế Schema và Trích xuất
+  stem: Một quy trình trích xuất cần chuẩn hóa định dạng ngày trên nhiều tài liệu. Các tài liệu dùng các định dạng như 'January 15, 2024', '15/01/2024', '2024-01-15' và '15 Jan 24'. Temperature được đặt ở 0 nhưng mô hình đôi khi vẫn xuất ra các định dạng không nhất quán. Cách chuẩn hóa nào hiệu quả nhất?
   options:
-  - Define a strict JSON schema with a regex pattern constraint like `^\d{4}-\d{2}-\d{2}$` on the date field — combined with temperature 0, the schema enforcement will force the model to always output ISO 8601
-  - Keep the prompt minimal and post-process all model output with a date parsing library (e.g., dateutil or Moment.js) that auto-detects and converts all common date formats to ISO 8601 after extraction
-  - Wrap the extraction in a retry loop with a validator — if the output date doesn't match ISO 8601, re-call the model with a stricter instruction like 'You MUST use YYYY-MM-DD format' until it complies
-  - Add 2–3 few-shot examples in the prompt showing each input format mapped to ISO 8601 output — format normalization is a pattern-matching task that responds well to few-shot demonstration
+  - Định nghĩa JSON schema nghiêm ngặt với ràng buộc regex như `^\d{4}-\d{2}-\d{2}$` trên trường ngày — kết hợp với temperature 0, việc thực thi schema sẽ buộc mô hình luôn xuất ISO 8601
+  - 'Giữ prompt tối thiểu và xử lý hậu kỳ toàn bộ đầu ra bằng thư viện phân tích ngày (ví dụ: dateutil hoặc Moment.js) để tự động nhận diện và chuyển mọi định dạng phổ biến sang ISO 8601 sau khi trích xuất'
+  - Bọc phép trích xuất trong vòng lặp retry có bộ xác thực — nếu ngày đầu ra không khớp ISO 8601, gọi lại mô hình với chỉ dẫn nghiêm ngặt hơn như 'You MUST use YYYY-MM-DD format' cho đến khi tuân thủ
+  - Thêm 2–3 ví dụ few-shot trong prompt, minh họa cách ánh xạ từng định dạng đầu vào sang đầu ra ISO 8601 — chuẩn hóa định dạng là tác vụ khớp mẫu và phản ứng tốt với few-shot
   correct:
   - D
-  explanation: 'Format normalization is exactly the use case for few-shot examples: the model needs to learn the mapping from varied inputs to a standard output, and this is best demonstrated through examples rather than described in prose. 2–3 examples showing ''January 15, 2024'' → ''2024-01-15'', ''15/01/2024'' → ''2024-01-15'', etc. train the model on the pattern directly. Temperature 0 ensures determinism but doesn''t teach the format. Post-processing is a valid complement but doesn''t fix the model''s own output.'
+  explanation: 'Chuẩn hóa định dạng chính là trường hợp sử dụng few-shot: mô hình cần học ánh xạ từ các đầu vào đa dạng sang một đầu ra chuẩn, và cách tốt nhất là minh họa bằng ví dụ thay vì mô tả bằng văn xuôi. 2–3 ví dụ thể hiện ''January 15, 2024'' → ''2024-01-15'', ''15/01/2024'' → ''2024-01-15'', v.v. huấn luyện trực tiếp mô hình theo mẫu. Temperature 0 bảo đảm tính xác định nhưng không dạy định dạng. Xử lý hậu kỳ là phần bổ sung hợp lệ nhưng không sửa chính đầu ra của mô hình.'
 - id: gmusliaj-extraction-004
-  domain: Compliance & Human-in-the-Loop
-  stem: 'A financial services agent has a system prompt: `"CRITICAL COMPLIANCE POLICY: Never process transactions above $10,000 without explicit human approval. This is a regulatory requirement."` Post-launch monitoring shows the agent processes 2.1% of high-value transactions without approval. Strengthening the prompt language has not reduced this rate. What is the correct architectural fix?'
+  domain: Tuân thủ & Con người trong vòng lặp
+  stem: 'Một agent dịch vụ tài chính có system prompt: `"CRITICAL COMPLIANCE POLICY: Never process transactions above $10,000 without explicit human approval. This is a regulatory requirement."` Sau khi triển khai, giám sát cho thấy agent xử lý 2.1% giao dịch trị giá cao mà không có phê duyệt. Việc củng cố ngôn ngữ trong prompt không làm giảm tỷ lệ này. Cách sửa kiến trúc nào đúng?'
   options:
-  - Reinforce the compliance rule by placing it in three separate locations within the system prompt — the preamble, mid-prompt as a reminder, and as the final instruction — so the model encounters it multiple times during generation
-  - Add a few-shot example to the system prompt showing the agent correctly detecting a $15,000 transaction request, refusing to process it, and routing it to the human approval queue with the proper compliance message
-  - Add a second LLM call that acts as a compliance reviewer — before any transaction tool executes, pass the transaction details to this validation model which checks whether human approval is required
-  - 'Implement an application-layer intercept: before any transaction tool executes, check the amount server-side and block + route to human queue if it exceeds $10,000 — remove model discretion entirely'
+  - Củng cố quy tắc tuân thủ bằng cách đặt nó ở ba vị trí riêng biệt trong system prompt — phần mở đầu, giữa prompt như một lời nhắc và ở cuối cùng — để mô hình gặp quy tắc nhiều lần trong quá trình sinh nội dung
+  - Thêm một ví dụ few-shot vào system prompt thể hiện agent phát hiện đúng yêu cầu giao dịch 15.000 USD, từ chối xử lý và chuyển nó sang hàng đợi phê duyệt của con người kèm thông báo tuân thủ phù hợp
+  - Thêm một lần gọi LLM thứ hai đóng vai trò người kiểm tra tuân thủ — trước khi tool giao dịch được thực thi, truyền chi tiết giao dịch cho mô hình xác thực này để kiểm tra xem có yêu cầu phê duyệt của con người hay không
+  - 'Triển khai application-layer intercept: trước khi bất kỳ tool giao dịch nào được thực thi, kiểm tra số tiền phía server và chặn + chuyển sang hàng đợi con người nếu vượt quá 10.000 USD — loại bỏ hoàn toàn quyền quyết định của mô hình'
   correct:
   - D
-  explanation: 'Even emphatic system prompts have residual failure rates (~2–3%) for compliance-critical rules. This is inherent to the probabilistic nature of language models. For regulatory requirements, a 2.1% failure rate is not acceptable. The architectural standard: remove model discretion entirely via an application-layer intercept that runs before the tool executes, server-side. The model never gets to ''decide'' — the transaction is blocked by infrastructure, not by the model''s compliance with a prompt.'
+  explanation: Ngay cả system prompt rất nhấn mạnh cũng có tỷ lệ thất bại còn lại (~2–3%) đối với quy tắc quan trọng về tuân thủ. Đây là tính chất cố hữu của mô hình ngôn ngữ xác suất. Với yêu cầu quy định, tỷ lệ thất bại 2.1% là không thể chấp nhận. Chuẩn kiến trúc là loại bỏ quyền quyết định của mô hình hoàn toàn thông qua application-layer intercept chạy trước khi tool thực thi, ở phía server. Mô hình không bao giờ được 'quyết định' — giao dịch bị hạ tầng chặn, không phụ thuộc vào mức độ tuân thủ prompt của mô hình.
 - id: gmusliaj-extraction-005
-  domain: Compliance & Human-in-the-Loop
-  stem: A customer support agent detects what might be an escalation need. The system uses a sentiment classifier (negative > 0.7 triggers escalation) and asks the model to rate its own confidence on a 1–10 scale (below 6 triggers escalation). After launch, the escalation rate is 3× higher than expected, with many false positives. What is the most reliable escalation trigger?
+  domain: Tuân thủ & Con người trong vòng lặp
+  stem: Một agent hỗ trợ khách hàng phát hiện có thể cần chuyển cấp. Hệ thống dùng bộ phân loại cảm xúc (âm tính > 0.7 kích hoạt chuyển cấp) và yêu cầu mô hình tự đánh giá độ tin cậy theo thang 1–10 (dưới 6 kích hoạt chuyển cấp). Sau khi triển khai, tỷ lệ chuyển cấp cao gấp 3 lần so với dự kiến và có nhiều false positive. Tín hiệu chuyển cấp đáng tin cậy nhất là gì?
   options:
-  - Add a second, independent model call that receives the conversation context and validates whether escalation is truly warranted — only escalate when both the original agent and the validation model agree
-  - Remove the self-confidence rating and rely solely on the sentiment classifier at the 0.7 threshold — the dual-trigger system creates redundant escalation paths that multiply false positives unnecessarily
-  - Keep both signals but raise the sentiment threshold to 0.85 and lower the confidence threshold to 4 — tightening the numeric boundaries will filter out the marginal cases causing most false positives
-  - 'Replace both with explicit categorical rules: escalate on (1) explicit ''I want a human,'' (2) mentions of legal/regulatory terms, (3) threat of account cancellation — triggers that have clear semantic meaning'
+  - Thêm một lần gọi mô hình thứ hai độc lập nhận ngữ cảnh cuộc hội thoại và xác thực xem việc chuyển cấp có thực sự cần thiết không — chỉ chuyển cấp khi cả agent ban đầu và mô hình xác thực đều đồng ý
+  - Bỏ đánh giá độ tin cậy tự thân và chỉ dựa vào bộ phân loại cảm xúc với ngưỡng 0.7 — hệ thống hai tín hiệu tạo ra các con đường chuyển cấp trùng lặp làm nhân lượng false positive
+  - Giữ cả hai tín hiệu nhưng tăng ngưỡng cảm xúc lên 0.85 và hạ ngưỡng tin cậy xuống 4 — thu hẹp ranh giới số sẽ lọc các trường hợp cận biên gây ra phần lớn false positive
+  - 'Thay cả hai bằng quy tắc danh mục rõ ràng: chuyển cấp khi (1) yêu cầu rõ ràng ''Tôi muốn nói chuyện với nhân viên'', (2) đề cập đến thuật ngữ pháp lý/quy định, (3) đe dọa hủy tài khoản — đây là các tín hiệu có ý nghĩa ngữ nghĩa rõ ràng'
   correct:
   - D
-  explanation: 'Sentiment scores and model self-confidence ratings are both unreliable escalation signals. Sentiment classifiers produce continuous scores with arbitrary thresholds that don''t map cleanly to escalation need. Model self-confidence (1–10) correlates poorly with actual accuracy and varies by topic. Explicit categorical triggers based on semantic content are far more reliable: ''I want a human'' is an unambiguous escalation request; legal/regulatory mentions have clear risk implications; cancellation threats have clear business stakes. These triggers have defined meaning and can be evaluated precisely.'
+  explanation: 'Điểm cảm xúc và đánh giá độ tin cậy tự thân của mô hình đều là tín hiệu chuyển cấp không đáng tin cậy. Bộ phân loại cảm xúc tạo ra điểm số liên tục với ngưỡng tùy ý và không ánh xạ rõ ràng với nhu cầu chuyển cấp. Độ tin cậy tự đánh giá (1–10) tương quan kém với độ chính xác thực tế và thay đổi theo chủ đề. Các tín hiệu danh mục rõ ràng dựa trên nội dung ngữ nghĩa đáng tin cậy hơn nhiều: ''Tôi muốn nói chuyện với nhân viên'' là yêu cầu chuyển cấp không mập mờ; đề cập pháp lý/quy định có ý nghĩa rủi ro rõ ràng; đe dọa hủy tài khoản có tác động kinh doanh rõ ràng. Các tín hiệu này có ý nghĩa xác định và có thể đánh giá chính xác.'
 - id: gmusliaj-extraction-006
-  domain: Compliance & Human-in-the-Loop
-  stem: A customer support agent escalates a complex billing dispute to a human agent. The escalation payload currently passes the full 47-turn conversation transcript. Human agents spend 8–12 minutes reading context before they can help the customer. What is the correct escalation handoff design?
+  domain: Tuân thủ & Con người trong vòng lặp
+  stem: Một agent hỗ trợ khách hàng chuyển một tranh chấp thanh toán phức tạp sang agent con người. Payload chuyển cấp hiện đang truyền toàn bộ bản ghi cuộc hội thoại 47 lượt. Các agent con người mất 8–12 phút đọc ngữ cảnh trước khi có thể hỗ trợ khách hàng. Thiết kế bàn giao chuyển cấp đúng là gì?
   options:
-  - Build an on-demand lookup tool that lets the human agent search and retrieve specific turns from the transcript by keyword or topic — the agent pulls only what they need rather than reading everything
-  - 'Pass a structured summary payload: `{customer_id, issue_type, root_cause, actions_taken, failed_resolutions, recommended_action}` — dense, structured, immediately actionable'
-  - Truncate the transcript to the most recent 10 turns and pass only those — the latest messages contain the current state of the dispute and are sufficient for the human agent to continue the conversation
-  - Pass the full 47-turn transcript but prepend a model-generated TL;DR paragraph at the top — the human agent reads the summary first and scrolls into the transcript only if they need more detail
+  - Xây dựng tool tra cứu theo yêu cầu để agent con người tìm và lấy các lượt cụ thể trong bản ghi theo từ khóa hoặc chủ đề — agent chỉ lấy phần cần thay vì đọc mọi thứ
+  - 'Truyền structured summary payload: `{customer_id, issue_type, root_cause, actions_taken, failed_resolutions, recommended_action}` — dày đặc, có cấu trúc và có thể hành động ngay'
+  - Cắt bản ghi còn 10 lượt gần nhất và chỉ truyền chúng — các tin nhắn mới nhất chứa trạng thái hiện tại của tranh chấp và đủ để agent con người tiếp tục cuộc hội thoại
+  - Truyền toàn bộ bản ghi 47 lượt nhưng thêm đầu đoạn tóm tắt TL;DR do mô hình sinh ra — agent con người đọc tóm tắt trước và chỉ cuộn vào bản ghi khi cần thêm chi tiết
   correct:
   - B
-  explanation: The human agent needs to resolve the customer's issue, not reconstruct what happened. A structured payload with customer_id (immediate account lookup), issue_type (frames the domain), root_cause (what actually went wrong), actions_taken (what was already tried), failed_resolutions (what didn't work), and recommended_action (the agent's suggested next step) gives the human agent everything they need in seconds. Full transcripts require reconstruction. Recent turns miss earlier context. TL;DR + transcript is still 47 turns to scan.
+  explanation: Agent con người cần giải quyết vấn đề của khách hàng chứ không phải tái dựng lại điều đã xảy ra. Một payload có cấu trúc với customer_id (tra cứu tài khoản ngay), issue_type (xác định miền nghiệp vụ), root_cause (thực sự sai ở đâu), actions_taken (đã thử gì), failed_resolutions (đã không hiệu quả), và recommended_action (bước tiếp theo được đề xuất) cung cấp mọi thứ agent cần trong vài giây. Bản ghi đầy đủ đòi hỏi phải tái dựng; các lượt gần nhất bỏ sót ngữ cảnh trước đó. TL;DR cộng bản ghi vẫn là 47 lượt để quét.
 - id: gmusliaj-extraction-007
-  domain: Error Handling & Validation
-  stem: 'A medical records extraction tool returns this response when the patient record database is unreachable: `{"medications": [], "diagnoses": [], "allergies": []}`. The downstream agent interprets these as confirmed empty fields and updates the patient profile with no medications, no diagnoses, and no allergies. What is wrong and how should the tool response be fixed?'
+  domain: Xử lý lỗi & Xác thực
+  stem: 'Một tool trích xuất hồ sơ y tế trả về phản hồi sau khi cơ sở dữ liệu hồ sơ bệnh nhân không truy cập được: `{"medications": [], "diagnoses": [], "allergies": []}`. Agent downstream hiểu đây là các trường xác nhận trống và cập nhật hồ sơ bệnh nhân rằng không có thuốc, không có chẩn đoán và không có dị ứng. Điều gì sai và nên sửa response của tool như thế nào?'
   options:
-  - 'Return `{"medications": null, "diagnoses": null, "allergies": null}` when the database is unreachable — null values signal missing data rather than confirmed empty, letting downstream agents distinguish the two states'
-  - 'Include a `warning` string field in the normal response payload: `{"medications": [], "warning": "Database may be unreachable, please verify results"}` — the agent can check the warning before acting'
-  - 'Return `{isError: true, errorCategory: "transient", isRetryable: true, message: "Patient record database unreachable — all fields unverified"}` — structurally distinct from a valid empty record'
-  - Throw an unhandled exception from the tool function so the calling agent's error handler catches it — exceptions naturally halt processing and prevent the downstream agent from misinterpreting empty arrays
+  - 'Khi cơ sở dữ liệu không truy cập được, trả về `{"medications": null, "diagnoses": null, "allergies": null}` — các giá trị null báo hiệu dữ liệu bị thiếu thay vì xác nhận trống, giúp agent downstream phân biệt hai trạng thái'
+  - 'Thêm trường chuỗi `warning` vào payload phản hồi bình thường: `{"medications": [], "warning": "Database may be unreachable, please verify results"}` — agent có thể kiểm tra cảnh báo trước khi hành động'
+  - 'Trả về `{isError: true, errorCategory: "transient", isRetryable: true, message: "Patient record database unreachable — all fields unverified"}` — tách biệt có cấu trúc với một hồ sơ trống hợp lệ'
+  - Ném exception chưa xử lý từ hàm tool để error handler của agent gọi nó bắt được — exception sẽ tự nhiên dừng xử lý và ngăn agent downstream hiểu nhầm các mảng rỗng
   correct:
   - C
-  explanation: 'An unreachable database and a patient with no medications/diagnoses/allergies produce identical-looking responses — but require opposite downstream actions. The access failure must be structurally distinct: an error object with isError=true, errorCategory (transient — the database will likely be reachable later), and isRetryable=true. The downstream agent can then retry, escalate, or hold the update rather than writing false ''confirmed empty'' data to a patient profile. In medical contexts, this distinction is patient safety.'
+  explanation: 'Cơ sở dữ liệu không truy cập được và bệnh nhân không có thuốc/chẩn đoán/dị ứng tạo ra các phản hồi giống hệt nhau — nhưng đòi hỏi hành động downstream trái ngược. Sự cố truy cập phải được tách biệt có cấu trúc: một error object với isError=true, errorCategory (transient — cơ sở dữ liệu có khả năng truy cập lại sau), và isRetryable=true. Agent downstream có thể retry, chuyển cấp hoặc tạm giữ cập nhật thay vì ghi dữ liệu ''xác nhận trống'' sai vào hồ sơ bệnh nhân. Trong bối cảnh y tế, sự phân biệt này liên quan đến an toàn bệnh nhân.'
 - id: gmusliaj-extraction-008
-  domain: Error Handling & Validation
-  stem: 'A pipeline extracts financial data across 50,000 documents monthly. A progress report after 3 months shows: overall accuracy 91%, goal achieved. A deeper analysis reveals: standard invoices (72% of volume) = 99% accuracy; international invoices with foreign currencies (18%) = 78%; handwritten receipts (10%) = 45%. What should happen next?'
+  domain: Xử lý lỗi & Xác thực
+  stem: 'Một quy trình trích xuất dữ liệu tài chính từ 50.000 tài liệu mỗi tháng. Báo cáo tiến độ sau 3 tháng cho thấy: độ chính xác tổng thể 91%, đã đạt mục tiêu. Phân tích sâu hơn cho thấy: hóa đơn tiêu chuẩn (72% khối lượng) = 99% độ chính xác; hóa đơn quốc tế bằng ngoại tệ (18%) = 78%; biên lai viết tay (10%) = 45%. Điều gì nên làm tiếp theo?'
   options:
-  - 'Pause automation for handwritten receipts and international invoices; implement segmented thresholds: standard invoices remain fully automated, handwritten receipts require human review, international invoices use a lower automation threshold with spot-checking'
-  - Generate additional few-shot examples specifically for handwritten receipts and international invoices, retrain the extraction prompts with these examples, and re-evaluate accuracy after the next monthly cycle
-  - The 91% aggregate accuracy exceeds the original goal — proceed with full automation across all document types and continue monitoring the monthly aggregate metric for any future regression
-  - Raise the global confidence threshold from 90% to 95% across all document types — this will catch more extraction errors in the weaker categories while maintaining high throughput for standard invoices
+  - 'Tạm dừng tự động hóa đối với biên lai viết tay và hóa đơn quốc tế; triển khai ngưỡng phân đoạn: hóa đơn tiêu chuẩn vẫn hoàn toàn tự động, biên lai viết tay cần con người xem xét, hóa đơn quốc tế dùng ngưỡng tự động thấp hơn kèm spot-check'
+  - Tạo thêm ví dụ few-shot riêng cho biên lai viết tay và hóa đơn quốc tế, huấn luyện lại prompt trích xuất bằng các ví dụ đó, rồi đánh giá lại độ chính xác sau chu kỳ tháng tiếp theo
+  - Độ chính xác tổng hợp 91% đã vượt mục tiêu ban đầu — tiếp tục tự động hóa hoàn toàn cho mọi loại tài liệu và theo dõi chỉ số tổng hợp hàng tháng để phát hiện bất kỳ suy giảm nào trong tương lai
+  - Tăng ngưỡng tin cậy toàn cục từ 90% lên 95% cho mọi loại tài liệu — điều này sẽ bắt thêm lỗi trích xuất trong các danh mục yếu hơn trong khi duy trì thông lượng cao cho hóa đơn tiêu chuẩn
   correct:
   - A
-  explanation: 'A 91% aggregate masks a 45% automation accuracy on handwritten receipts — a catastrophic rate. The correct response: different document segments require different automation strategies based on their actual accuracy. Standard invoices at 99% → fully automated. International invoices at 78% → automation with spot-check review. Handwritten receipts at 45% → full human review queue. A uniform threshold applied to the aggregate is the exact anti-pattern that produces this outcome. Segment first, then set thresholds per segment.'
+  explanation: 'Tỷ lệ tổng hợp 91% che giấu độ chính xác tự động hóa chỉ 45% trên biên lai viết tay — một tỷ lệ thảm khốc. Phản hồi đúng là: các phân đoạn tài liệu khác nhau cần chiến lược tự động hóa khác nhau dựa trên độ chính xác thực tế. Hóa đơn tiêu chuẩn ở 99% → hoàn toàn tự động. Hóa đơn quốc tế ở 78% → tự động hóa kèm kiểm tra mẫu. Biên lai viết tay ở 45% → toàn bộ vào hàng đợi con người xem xét. Áp dụng một ngưỡng thống nhất lên tổng hợp chính là anti-pattern tạo ra kết quả này. Hãy phân đoạn trước, rồi đặt ngưỡng cho từng phân đoạn.'
 - id: gmusliaj-extraction-009
-  domain: Schema Design & Extraction
-  stem: 'A pipeline processes 10,000-word regulatory documents into structured summaries. Over time, the summaries show degraded quality for information in the middle of long documents: key dates and percentages are missing or vague, while content from the first and last sections is reliably extracted. No changes were made to the prompt or model. What is the cause and fix?'
+  domain: Thiết kế Schema và Trích xuất
+  stem: 'Một quy trình xử lý tài liệu quy định dài 10.000 từ thành các bản tóm tắt có cấu trúc. Theo thời gian, chất lượng tóm tắt suy giảm đối với thông tin ở giữa tài liệu dài: ngày tháng và tỷ lệ phần trăm bị thiếu hoặc mơ hồ, trong khi nội dung ở đầu và cuối được trích xuất đáng tin cậy. Prompt và mô hình không thay đổi. Nguyên nhân và cách khắc phục là gì?'
   options:
-  - 'The lost-in-the-middle effect: models attend more strongly to content at the beginning and end of long contexts. Fix: restructure extraction to place a ''critical facts block'' at the beginning and end of the prompt, not buried in the middle'
-  - The 10,000-word documents exceed the model's effective context window capacity — split each document into 2,000-word chunks, extract from each chunk independently, then merge the structured results into a single summary
-  - The summarization instruction is too generic and doesn't specify which sections matter most — add explicit instructions listing the section types (dates, percentages, key terms) that must always be included in the output
-  - Long input contexts cause implicit temperature drift where the model becomes less deterministic mid-document — set temperature to 0 and add a deterministic decoding parameter to ensure consistent extraction throughout
+  - 'Hiệu ứng lost-in-the-middle: mô hình chú ý mạnh hơn nội dung ở đầu và cuối ngữ cảnh dài. Cách khắc phục: cấu trúc lại phép trích xuất để đặt critical facts block ở đầu và cuối prompt, không đặt ở giữa'
+  - Tài liệu 10.000 từ vượt quá dung lượng effective context window của mô hình — chia mỗi tài liệu thành các chunk 2.000 từ, trích xuất độc lập từng chunk, rồi gộp kết quả có cấu trúc thành một bản tóm tắt
+  - Chỉ dẫn tóm tắt quá chung chung và không nêu loại phần nào quan trọng nhất — thêm chỉ dẫn rõ ràng liệt kê các loại phần (ngày, tỷ lệ phần trăm, thuật ngữ chính) phải luôn có trong đầu ra
+  - Ngữ cảnh đầu vào dài gây trôi nhiệt độ ẩn khiến mô hình kém xác định hơn ở giữa tài liệu — đặt temperature 0 và thêm tham số giải mã xác định để bảo đảm trích xuất nhất quán xuyên suốt
   correct:
   - A
-  explanation: 'The lost-in-the-middle effect is well-documented: LLMs attend more strongly to content at the START and END of long contexts, with degraded attention to the middle. For a 10,000-word document, dates and percentages buried in section 4 of 8 are in the least-attended region. The fix: extract critical facts (all dates, all percentages, all numeric values) into a structured ''case facts block'' at the beginning of the document before the full text, so they appear in the high-attention start position. Progressive summarization that doesn''t preserve specifics loses these values permanently.'
+  explanation: 'Hiệu ứng lost-in-the-middle đã được ghi nhận tốt: LLM chú ý mạnh hơn nội dung ở ĐẦU và CUỐI ngữ cảnh dài, trong khi chú ý suy giảm ở giữa. Với tài liệu 10.000 từ, ngày tháng và tỷ lệ phần trăm nằm trong mục 4/8 nằm ở vùng ít được chú ý nhất. Cách khắc phục: trích xuất các dữ kiện quan trọng (mọi ngày, mọi tỷ lệ phần trăm, mọi giá trị số) thành một case facts block có cấu trúc ở đầu tài liệu trước toàn bộ văn bản, để chúng xuất hiện ở vị trí bắt đầu được chú ý cao. Tóm tắt dần mà không bảo toàn chi tiết sẽ làm mất vĩnh viễn các giá trị này.'
 - id: gmusliaj-extraction-010
-  domain: Error Handling & Validation
-  stem: A contract analysis pipeline uses Pydantic to validate structured output. The model produces valid JSON that passes schema validation, but downstream consumers report that `jurisdiction` values contain entries like `"New York, NY"` when the field is defined as an ISO 3166-2 state code. The schema passes validation but the semantic content is wrong. What validation approach catches this?
+  domain: Xử lý lỗi & Xác thực
+  stem: Một quy trình phân tích hợp đồng dùng Pydantic để xác thực đầu ra có cấu trúc. Mô hình tạo ra JSON hợp lệ và vượt qua schema validation, nhưng các hệ thống downstream báo rằng giá trị `jurisdiction` chứa các chuỗi như `"New York, NY"` trong khi trường được định nghĩa là mã bang theo ISO 3166-2. Schema vượt qua validation nhưng nội dung ngữ nghĩa sai. Cách xác thực nào phát hiện được điều này?
   options:
-  - Add few-shot examples to the prompt showing correct ISO 3166-2 codes for common jurisdictions like 'US-NY' and 'US-CA' — the model will learn the expected format from examples and stop producing full city-state strings
-  - Add a regex-based Pydantic validator that rejects any jurisdiction value containing commas or spaces — this catches entries like 'New York, NY' while still allowing properly formatted codes to pass through
-  - 'Extend Pydantic validators with semantic validation: field-level validators that check enum membership (valid ISO codes), format constraints (length, pattern), and cross-field consistency — not just structural type-checking'
-  - Increase the model's temperature to 0.7 to encourage the model to explore a wider variety of output formats — at low temperatures the model tends to repeat patterns it has seen most often in training data
+  - Thêm ví dụ few-shot vào prompt minh họa mã ISO 3166-2 đúng cho các khu vực thường gặp như 'US-NY' và 'US-CA' — mô hình sẽ học định dạng mong đợi từ ví dụ và ngừng tạo chuỗi thành-bang đầy đủ
+  - Thêm validator Pydantic dựa trên regex để từ chối mọi giá trị jurisdiction chứa dấu phẩy hoặc khoảng trắng — điều này bắt các mục như 'New York, NY' nhưng vẫn cho phép các mã đúng định dạng
+  - 'Mở rộng Pydantic validators với xác thực ngữ nghĩa: validator cấp trường kiểm tra membership của enum (mã ISO hợp lệ), ràng buộc định dạng (độ dài, mẫu), và nhất quán liên trường — không chỉ kiểm tra kiểu cấu trúc'
+  - Tăng temperature của mô hình lên 0.7 để khuyến khích mô hình khám phá nhiều định dạng đầu ra hơn — ở temperature thấp, mô hình có xu hướng lặp lại các mẫu xuất hiện thường xuyên nhất trong dữ liệu huấn luyện
   correct:
   - C
-  explanation: 'Pydantic by default validates structure (type, nullability, required fields) but not semantics (is this string a valid ISO 3166-2 code?). The fix is field-level validators (`@validator` / `@field_validator`) that enforce semantic constraints: check against an enum of valid state codes, validate string length and pattern, and check cross-field consistency. This combination — structural + semantic validation — is what''s needed for production extraction pipelines. Few-shot examples help calibration but don''t catch all format variations.'
+  explanation: 'Theo mặc định, Pydantic xác thực cấu trúc (kiểu, khả năng null, trường bắt buộc) chứ không xác thực ngữ nghĩa (chuỗi này có phải mã ISO 3166-2 hợp lệ không?). Cách khắc phục là validator cấp trường (`@validator` / `@field_validator`) thực thi ràng buộc ngữ nghĩa: kiểm tra enum mã bang hợp lệ, xác thực độ dài và mẫu chuỗi, và kiểm tra nhất quán liên trường. Tổ hợp xác thực cấu trúc + ngữ nghĩa này là thứ cần có cho quy trình trích xuất production. Few-shot giúp hiệu chỉnh nhưng không bắt được mọi biến thể định dạng.'
 - id: gmusliaj-extraction-011
-  domain: Schema Design & Extraction
-  stem: You are extracting product listings from unstructured e-commerce descriptions. Some listings contain multiple prices (original, sale, bulk). Which schema pattern best ensures Claude returns *all* price variants without hallucinating missing ones?
+  domain: Thiết kế Schema và Trích xuất
+  stem: Bạn đang trích xuất danh sách sản phẩm từ các mô tả thương mại điện tử không có cấu trúc. Một số danh sách chứa nhiều mức giá (giá gốc, giá sale, giá sỉ). Mẫu schema nào tốt nhất để bảo đảm Claude trả về *mọi* biến thể giá mà không bịa thêm mức không có?
   options:
-  - Use a single price field of type number along with a free-text notes field for additional prices, and instruct Claude to concatenate all price variants into the notes string separated by semicolons for downstream parsing.
-  - Define separate top-level required fields for original_price, sale_price, and bulk_price, each as nullable numbers, and instruct Claude to fill null for any price not found — this ensures all variants are captured in fixed positions.
-  - Define prices as a dictionary with dynamic string keys so Claude can create descriptive key names like 'bulk_10_units' for each price variant, allowing flexible capture of any number of price types without a fixed schema.
-  - Define prices as an array of objects with required fields for price_type (enum) and amount, plus an optional currency field, and instruct Claude to only populate entries explicitly stated in the source text.
+  - Dùng một trường price duy nhất kiểu number cùng trường ghi chú dạng văn bản tự do cho các mức giá bổ sung, và hướng dẫn Claude nối mọi biến thể giá vào chuỗi notes ngăn cách bằng dấu chấm phẩy để parsing downstream.
+  - Định nghĩa riêng các trường bắt buộc cấp cao original_price, sale_price và bulk_price, mỗi trường là nullable number, và hướng dẫn Claude điền null cho mọi mức giá không tìm thấy — điều này bảo đảm mọi biến thể được ghi cố định.
+  - Định nghĩa prices dưới dạng dictionary với khóa chuỗi động để Claude tạo tên mô tả như 'bulk_10_units' cho mỗi biến thể giá, cho phép ghi linh hoạt mọi loại giá mà không cần schema cố định.
+  - Định nghĩa prices dưới dạng mảng object với các trường bắt buộc price_type (enum) và amount, cùng trường currency tùy chọn, đồng thời hướng dẫn Claude chỉ tạo mục cho dữ liệu được nêu rõ trong văn bản nguồn.
   correct:
   - D
-  explanation: The correct answer uses a typed array of objects with an enum-constrained price_type, which accommodates variable cardinality without forcing hallucinated values for absent fields. Distractor 1 fails because required fields for all price types force Claude to hallucinate values when a price variant doesn't exist. Distractor 2 loses structured multi-price data. Distractor 3 with dynamic keys breaks downstream parsing and provides no schema validation.
+  explanation: Câu trả lời đúng dùng mảng object có kiểu dữ liệu với price_type bị ràng buộc bởi enum, hỗ trợ bản số biến thiên mà không buộc bịa giá trị cho trường không xuất hiện. Mồi nhử 1 thất bại vì các trường bắt buộc cho mọi loại giá buộc Claude phải bịa giá trị khi biến thể không tồn tại. Mồi nhử 2 làm mất dữ liệu đa giá có cấu trúc. Mồi nhử 3 dùng khóa động, phá parsing downstream và không cung cấp schema validation.
 - id: gmusliaj-extraction-012
-  domain: Error Handling & Validation
-  stem: Your extraction pipeline uses Claude to parse invoices into JSON. Occasionally, the model returns a valid JSON structure but populates a `date` field with a value like `"next Tuesday"` instead of an ISO 8601 date. What is the most production-appropriate validation strategy?
+  domain: Xử lý lỗi & Xác thực
+  stem: Quy trình trích xuất của bạn dùng Claude để phân tích hóa đơn thành JSON. Đôi khi mô hình trả về cấu trúc JSON hợp lệ nhưng điền trường `date` bằng giá trị như `"next Tuesday"` thay vì ngày theo ISO 8601. Chiến lược xác thực nào phù hợp nhất cho production?
   options:
-  - Add a strongly-worded system prompt instruction stating 'always use ISO 8601 format for all dates' and rely on Claude's instruction-following capability — prompt-level enforcement is sufficient for production date formatting.
-  - Apply a post-extraction semantic validation layer that checks field values against format regexes and domain constraints, then routes failures back through a correction prompt with the specific error.
-  - Set the temperature to 0 for all extraction calls, which eliminates sampling randomness and guarantees that Claude will always produce formally correct ISO 8601 dates rather than informal expressions like 'next Tuesday'.
-  - 'Define the date field as type: string with format: date-time in your JSON Schema tool definition, which causes the API to reject any response where the date value does not conform to ISO 8601 before it reaches your application.'
+  - 'Thêm chỉ dẫn system prompt rất mạnh: ''luôn dùng định dạng ISO 8601 cho mọi ngày'' và tin cậy khả năng tuân theo chỉ dẫn của Claude — thực thi ở mức prompt là đủ cho định dạng ngày trong production.'
+  - Áp dụng lớp xác thực ngữ nghĩa hậu trích xuất kiểm tra giá trị trường theo regex định dạng và ràng buộc miền, sau đó chuyển các lỗi quay lại prompt correction kèm lỗi cụ thể.
+  - Đặt temperature 0 cho mọi lần gọi trích xuất, loại bỏ tính ngẫu nhiên và bảo đảm Claude luôn tạo ngày ISO 8601 chính thức thay vì biểu thức không chính thức như 'next Tuesday'.
+  - 'Định nghĩa trường date kiểu string với format: date-time trong tool definition của JSON Schema, khiến API từ chối mọi phản hồi có giá trị ngày không tuân ISO 8601 trước khi đến application.'
   correct:
   - B
-  explanation: 'The correct answer applies defense-in-depth: structural parsing plus semantic checks, with a retry/correction loop. Distractor 1 is wrong because temperature=0 reduces randomness but does not guarantee format compliance. Distractor 2 fails because JSON Schema type: string accepts any string, including ''next Tuesday''. Distractor 3 is insufficient for production — prompt instructions alone cannot guarantee format compliance at scale.'
+  explanation: 'Câu trả lời đúng áp dụng phòng thủ theo chiều sâu: parsing cấu trúc cộng kiểm tra ngữ nghĩa, kèm vòng lặp retry/correction. Mồi nhử 1 sai vì temperature=0 giảm tính ngẫu nhiên nhưng không bảo đảm tuân thủ định dạng. Mồi nhử 2 thất bại vì JSON Schema kiểu string chấp nhận mọi chuỗi, kể cả ''next Tuesday''. Mồi nhử 3 không đủ cho production — chỉ dẫn trong prompt không thể bảo đảm tuân thủ định dạng ở quy mô lớn.'
 - id: gmusliaj-extraction-013
-  domain: Schema Design & Extraction
-  stem: You need to extract entities from legal contracts where a single entity (e.g., a company) can appear in multiple roles (buyer, guarantor, licensee). Which schema design correctly models this without data duplication?
+  domain: Thiết kế Schema và Trích xuất
+  stem: 'Bạn cần trích xuất thực thể từ hợp đồng pháp lý, trong đó một thực thể (ví dụ: công ty) có thể xuất hiện trong nhiều vai trò (người mua, người bảo lãnh, bên được cấp phép). Thiết kế schema nào mô hình hóa đúng mà không trùng lặp dữ liệu?'
   options:
-  - Use a single flat array where each object has the entity name and a comma-separated string of roles.
-  - Create separate arrays for buyers, guarantors, and licensees, duplicating entity details in each array as needed.
-  - Define an entities array with unique IDs and a separate roles array where each entry references an entity ID and a role enum value.
-  - Define one entity object per role, using the entity name as the deduplication key in post-processing.
+  - Dùng một mảng phẳng, mỗi object chứa tên thực thể và chuỗi vai trò ngăn cách bằng dấu phẩy.
+  - Tạo các mảng riêng cho người mua, người bảo lãnh và bên được cấp phép, đồng thời nhân bản chi tiết thực thể trong từng mảng khi cần.
+  - Định nghĩa mảng entities với ID duy nhất và mảng roles riêng, mỗi mục tham chiếu entity ID cùng giá trị vai trò enum.
+  - Định nghĩa một entity object cho mỗi vai trò, dùng tên thực thể làm khóa khử trùng lặp trong xử lý hậu kỳ.
   correct:
   - C
-  explanation: The correct answer uses a normalized design with entity IDs and a separate roles junction, preventing duplication and enabling clean downstream joins. Distractor 1 duplicates entity data, creating consistency risks. Distractor 2 uses a comma-separated string, which is an anti-pattern that breaks structured parsing. Distractor 3 defers deduplication to post-processing, which is fragile when entity names have minor variations.
+  explanation: Câu trả lời đúng dùng thiết kế chuẩn hóa với entity ID và bảng roles tách riêng, ngăn nhân bản dữ liệu và cho phép downstream join rõ ràng. Mồi nhử 1 nhân bản dữ liệu thực thể, tạo rủi ro nhất quán. Mồi nhử 2 dùng chuỗi ngăn cách bằng dấu phẩy, một anti-pattern làm hỏng parsing có cấu trúc. Mồi nhử 3 trì hoãn khử trùng lặp sang xử lý hậu kỳ, dễ thất bại khi tên thực thể chỉ khác nhỏ.
 - id: gmusliaj-extraction-014
-  domain: Compliance & Human-in-the-Loop
-  stem: Your extraction pipeline processes medical records and must redact PII before the data reaches any downstream system. According to MCP architecture security principles, where should PII redaction occur?
+  domain: Tuân thủ & Con người trong vòng lặp
+  stem: Quy trình trích xuất của bạn xử lý hồ sơ y tế và phải che PII trước khi dữ liệu đến bất kỳ hệ thống downstream nào. Theo nguyên tắc bảo mật kiến trúc MCP, PII nên được che ở đâu?
   options:
-  - In the MCP server, since servers are responsible for all security enforcement in the MCP architecture.
-  - In the downstream database layer, applying redaction rules on write to the final storage system.
-  - In the model's system prompt, instructing Claude to omit PII from its structured output.
-  - At the MCP client layer, intercepting and tokenizing PII before it is exposed to the model or passed downstream.
+  - Trong MCP server, vì server chịu trách nhiệm toàn bộ thực thi bảo mật trong kiến trúc MCP.
+  - Ở lớp cơ sở dữ liệu downstream, áp dụng quy tắc che khi ghi vào hệ thống lưu trữ cuối.
+  - Trong system prompt của mô hình, hướng dẫn Claude bỏ PII khỏi đầu ra có cấu trúc.
+  - Ở lớp MCP client, chặn và token hóa PII trước khi nó được lộ ra cho mô hình hoặc truyền downstream.
   correct:
   - D
-  explanation: 'The correct answer aligns with MCP security principles: PII can be intercepted and tokenized by the MCP client before model exposure. Distractor 1 is wrong because the Host/Client enforces security boundaries, not the server alone. Distractor 2 relies on prompt compliance, which is insufficient for PII compliance. Distractor 3 is too late — PII has already been exposed to the model and intermediate systems.'
+  explanation: 'Câu trả lời đúng phù hợp nguyên tắc bảo mật MCP: PII có thể được chặn và token hóa bởi MCP client trước khi lộ ra cho mô hình. Mồi nhử 1 sai vì ranh giới bảo mật do Host/Client thực thi, không phải server đơn độc. Mồi nhử 2 dựa vào tuân thủ prompt, không đủ cho tuân thủ PII. Mồi nhử 3 quá muộn — PII đã được lộ ra cho mô hình và các hệ thống trung gian.'
 - id: gmusliaj-extraction-015
-  domain: Schema Design & Extraction
-  stem: You are designing an extraction schema for research papers and need Claude to return a `methodology` field that can be one of several structured sub-types (e.g., clinical trial, survey, meta-analysis), each with different required fields. What is the best schema approach?
+  domain: Thiết kế Schema và Trích xuất
+  stem: 'Bạn đang thiết kế schema trích xuất cho các bài báo nghiên cứu và cần Claude trả về trường `methodology`, có thể là một trong nhiều subtype có cấu trúc (ví dụ: clinical trial, survey, meta-analysis), mỗi subtype có các trường bắt buộc khác nhau. Cách tiếp cận schema tốt nhất là gì?'
   options:
-  - Use a discriminated union with a required type field (enum) and conditionally required sub-fields specific to each methodology type.
-  - Create separate top-level extraction schemas and run Claude once per methodology type, selecting the best result.
-  - Use a free-text string field for methodology and parse the sub-structure in post-processing with regex.
-  - Define a single flat object with all possible fields from every methodology type marked as optional.
+  - Dùng discriminated union với trường type bắt buộc (enum) và các trường con bắt buộc có điều kiện dành riêng cho từng loại methodology.
+  - Tạo các schema trích xuất riêng ở cấp cao nhất và chạy Claude một lần cho mỗi loại methodology, rồi chọn kết quả tốt nhất.
+  - Dùng trường chuỗi free-text cho methodology và phân tích sub-structure trong xử lý hậu kỳ bằng regex.
+  - Định nghĩa một object phẳng duy nhất với mọi trường có thể của tất cả loại methodology được đánh dấu tùy chọn.
   correct:
   - A
-  explanation: Discriminated unions use a type enum as a discriminator, enabling conditional validation of sub-fields per type. This is the standard pattern for polymorphic structured output. Distractor 1 (flat optional fields) loses type safety and makes it ambiguous which fields apply. Distractor 2 discards structure entirely. Distractor 3 wastes tokens and requires methodology pre-classification.
+  explanation: Discriminated union dùng enum type làm discriminator, cho phép xác thực có điều kiện các trường con theo từng loại. Đây là mẫu chuẩn cho structured output đa hình. Mồi nhử 1 (object phẳng với trường tùy chọn) làm mất type safety và gây mơ hồ trường nào áp dụng. Mồi nhử 2 loại bỏ hoàn toàn cấu trúc. Mồi nhử 3 lãng phí token và yêu cầu phân loại methodology trước.
 - id: gmusliaj-extraction-016
-  domain: Error Handling & Validation
-  stem: Your extraction pipeline occasionally receives Claude responses where `stop_reason` is `"max_tokens"` instead of `"end_turn"`. The resulting JSON is truncated and unparseable. What is the correct production handling pattern?
+  domain: Xử lý lỗi & Xác thực
+  stem: Quy trình trích xuất của bạn đôi khi nhận phản hồi Claude có `stop_reason` là `"max_tokens"` thay vì `"end_turn"`. JSON kết quả bị cắt và không thể parse. Mẫu xử lý production đúng là gì?
   options:
-  - Append the appropriate closing braces and brackets to the truncated JSON string to make it syntactically valid, then parse it normally — this recovers the partial data without requiring an additional API call.
-  - Set max_tokens to the model's maximum allowed value on every request to guarantee that truncation never occurs, eliminating the need for any stop_reason checking or retry logic in your pipeline.
-  - Check stop_reason before parsing; if it is max_tokens, either increase max_tokens and retry, or use a continuation prompt that asks Claude to complete the JSON from the truncation point.
-  - Wrap the JSON.parse call in a try/catch block and return a null result on parse failure, then log the incident for monitoring — truncation is statistically rare enough that silent failure is acceptable in production.
+  - Thêm các dấu ngoặc nhọn và ngoặc vuông phù hợp vào chuỗi JSON bị cắt để làm nó hợp lệ về cú pháp, rồi parse như bình thường — cách này khôi phục dữ liệu một phần mà không cần thêm API call.
+  - Đặt max_tokens bằng giá trị tối đa được mô hình cho phép trong mọi request để bảo đảm không bao giờ bị cắt, loại bỏ nhu cầu kiểm tra stop_reason hoặc retry logic trong quy trình.
+  - Kiểm tra stop_reason trước khi parse; nếu là max_tokens, tăng max_tokens và retry, hoặc dùng continuation prompt yêu cầu Claude hoàn tất JSON từ điểm bị cắt.
+  - Bao JSON.parse trong khối try/catch và trả về null khi parse thất bại, sau đó ghi nhật ký để giám sát — việc bị cắt quá hiếm nên silent failure là có thể chấp nhận trong production.
   correct:
   - C
-  explanation: The correct answer checks stop_reason as a first-class signal. max_tokens indicates output was cut off, so the pipeline should retry with higher limits or continue from the truncation. Distractor 1 silently drops data, which is unacceptable in production. Distractor 2 wastes tokens and budget on every request. Distractor 3 produces structurally valid but semantically corrupt JSON.
+  explanation: Câu trả lời đúng kiểm tra stop_reason như một tín hiệu cấp một. max_tokens cho biết đầu ra đã bị cắt, nên quy trình phải retry với giới hạn cao hơn hoặc tiếp tục từ điểm bị cắt. Mồi nhử 1 âm thầm làm mất dữ liệu, điều không thể chấp nhận trong production. Mồi nhử 2 lãng phí token và ngân sách ở mọi request. Mồi nhử 3 tạo ra JSON hợp lệ về cấu trúc nhưng sai ngữ nghĩa.
 - id: gmusliaj-extraction-017
-  domain: Schema Design & Extraction
-  stem: You are extracting structured data from 50-page financial reports. To manage context window limits, you split the document into overlapping chunks and extract from each. What is the primary risk of this approach, and how should you mitigate it?
+  domain: Thiết kế Schema và Trích xuất
+  stem: Bạn đang trích xuất dữ liệu có cấu trúc từ báo cáo tài chính 50 trang. Để quản lý giới hạn context window, bạn chia tài liệu thành các chunk chồng lấn và trích xuất từng chunk. Rủi ro chính của cách này là gì và nên giảm thiểu như thế nào?
   options:
-  - Claude will refuse to process individual chunks that lack full document context, returning empty results; mitigate by prepending the document's table of contents and section headers to every chunk so Claude understands the broader structure.
-  - The overlapping text regions double the total token cost without improving accuracy; mitigate by removing all overlap and using strictly non-overlapping sequential chunks, which eliminates redundant processing while preserving full coverage.
-  - Duplicate entities extracted from overlapping regions; mitigate by including unique identifiers in the schema and running a post-extraction deduplication pass that merges records by ID or key fields.
-  - Overlapping chunks cause Claude to hallucinate contradictory values for the same entity across different chunks; mitigate by setting temperature to 0 for all chunk extraction calls, which ensures deterministic and consistent output across chunks.
+  - Claude sẽ từ chối xử lý từng chunk thiếu ngữ cảnh tài liệu đầy đủ và trả về kết quả rỗng; giảm thiểu bằng cách thêm mục lục và tiêu đề phần của tài liệu vào đầu mỗi chunk để Claude hiểu cấu trúc rộng hơn.
+  - Các vùng văn bản chồng lấn nhân đôi tổng chi phí token mà không cải thiện độ chính xác; giảm thiểu bằng cách bỏ toàn bộ phần chồng lấn và dùng các chunk tuần tự không chồng lấn, loại bỏ xử lý dư thừa đồng thời giữ phạm vi bao phủ.
+  - Các thực thể trùng lặp được trích xuất từ các vùng chồng lấn; giảm thiểu bằng cách đưa ID duy nhất vào schema và chạy bước khử trùng lặp hậu trích xuất để gộp bản ghi theo ID hoặc trường khóa.
+  - Các chunk chồng lấn khiến Claude bịa ra giá trị mâu thuẫn cho cùng một thực thể qua các chunk khác nhau; giảm thiểu bằng cách đặt temperature 0 cho mọi lần trích xuất chunk để bảo đảm đầu ra xác định và nhất quán.
   correct:
   - C
-  explanation: 'The correct answer identifies the real risk: overlap regions cause the same entity to be extracted twice. Schema-level IDs plus post-extraction dedup is the standard mitigation. Distractor 1 is wrong — Claude doesn''t refuse partial text. Distractor 2 misidentifies the risk; temperature doesn''t address duplication. Distractor 3 removes overlap, which risks missing entities that span chunk boundaries.'
+  explanation: 'Câu trả lời đúng xác định rủi ro thực tế: vùng chồng lấn khiến cùng một thực thể bị trích xuất hai lần. ID ở cấp schema cộng khử trùng lặp hậu trích xuất là biện pháp giảm thiểu chuẩn. Mồi nhử 1 sai — Claude không từ chối văn bản một phần. Mồi nhử 2 nhận diện sai rủi ro; temperature không giải quyết nhân bản. Mồi nhử 3 loại bỏ phần chồng lấn, có nguy cơ bỏ sót thực thể nằm qua ranh giới chunk.'
 - id: gmusliaj-extraction-018
-  domain: Compliance & Human-in-the-Loop
-  stem: Your extraction system processes insurance claims and must flag cases where Claude's extracted diagnosis code does not match any entry in your approved ICD-10 codebook. What is the recommended compliance pattern?
+  domain: Tuân thủ & Con người trong vòng lặp
+  stem: Hệ thống trích xuất của bạn xử lý yêu cầu bồi thường bảo hiểm và phải đánh dấu các trường hợp mã chẩn đoán do Claude trích xuất không khớp với mục nào trong sổ mã ICD-10 đã được phê duyệt. Mẫu tuân thủ được khuyến nghị là gì?
   options:
-  - Include a system prompt instruction telling Claude to 'only output valid ICD-10 codes that exist in the official codebook' — Claude's medical training data includes ICD-10 knowledge, so prompt-level enforcement is sufficient for compliance.
-  - Validate the extracted code against the ICD-10 codebook in an application-layer post-check, and route non-matching codes to a human reviewer queue with the source text attached.
-  - Use a regex pattern to validate that the extracted code matches ICD-10 formatting rules (one letter followed by two to seven alphanumeric characters) and accept any code that passes the format check as compliant.
-  - Include the complete ICD-10 codebook as a reference document in the system prompt so Claude can look up and select only valid codes during extraction, ensuring compliance without any post-processing validation step.
+  - Thêm chỉ dẫn system prompt bảo Claude 'chỉ xuất mã ICD-10 hợp lệ có trong sổ mã chính thức' — kiến thức y tế của Claude có ICD-10, nên thực thi ở mức prompt là đủ cho tuân thủ.
+  - Xác thực mã trích xuất với sổ mã ICD-10 trong một post-check ở application layer, rồi chuyển các mã không khớp sang hàng đợi xem xét của con người kèm văn bản nguồn.
+  - Dùng regex để xác thực mã trích xuất khớp quy tắc định dạng ICD-10 (một chữ cái rồi từ hai đến bảy ký tự chữ/số) và chấp nhận mọi mã vượt qua kiểm tra định dạng là tuân thủ.
+  - Đưa toàn bộ sổ mã ICD-10 làm tài liệu tham chiếu trong system prompt để Claude tra cứu và chỉ chọn mã hợp lệ khi trích xuất, bảo đảm tuân thủ mà không cần bước xác thực hậu xử lý.
   correct:
   - B
-  explanation: The correct answer applies app-layer validation against the authoritative codebook and routes failures to humans — the standard compliance pattern. Distractor 1 is impractical (the ICD-10 codebook has ~70,000 codes) and doesn't guarantee selection. Distractor 2 relies solely on prompt compliance, insufficient for regulated domains. Distractor 3 checks format only, not semantic validity — a well-formatted code can still be non-existent.
+  explanation: Câu trả lời đúng áp dụng xác thực ở app-layer dựa trên sổ mã có thẩm quyền và chuyển lỗi cho con người — đây là mẫu tuân thủ chuẩn. Mồi nhử 1 không thực tế (sổ mã ICD-10 có khoảng 70.000 mã) và không bảo đảm việc chọn. Mồi nhử 2 chỉ dựa vào tuân thủ prompt, không đủ trong lĩnh vực được quản lý. Mồi nhử 3 chỉ kiểm tra định dạng, không kiểm tra tính hợp lệ ngữ nghĩa — mã có định dạng đúng vẫn có thể không tồn tại.
 - id: gmusliaj-extraction-019
-  domain: Error Handling & Validation
-  stem: 'Your extraction pipeline uses tool use (function calling) to enforce JSON schema compliance. Claude returns a response with `stop_reason: "tool_use"`, but the `input` object in the tool use block contains a field value that violates a business rule (e.g., negative quantity). What does this indicate about the API''s built-in validation?'
+  domain: Xử lý lỗi & Xác thực
+  stem: 'Quy trình trích xuất của bạn dùng tool use (function calling) để thực thi tuân thủ JSON schema. Claude trả về phản hồi có `stop_reason: "tool_use"`, nhưng object `input` trong khối tool use chứa một giá trị trường vi phạm quy tắc nghiệp vụ (ví dụ: số lượng âm). Điều này cho biết gì về built-in validation của API?'
   options:
-  - The API enforces structural JSON schema conformance (types, required fields) but does not enforce semantic business rules — application-layer validation is still required.
-  - A stop_reason of tool_use indicates that the API detected a schema validation failure in the output and is signaling your application to retry the request automatically with the same parameters until validation passes.
-  - The API validates all field values against both the JSON schema structure and any semantic business constraints described in the tool's description text, so a negative quantity in the output indicates a bug in your tool definition.
-  - Tool use mode bypasses all built-in schema validation entirely to maximize flexibility, so the application must manually validate both structural conformance (types, required fields) and business rules in its own post-processing layer.
+  - API thực thi tuân thủ JSON schema về cấu trúc (kiểu, trường bắt buộc) nhưng không thực thi quy tắc nghiệp vụ ngữ nghĩa — vẫn cần xác thực ở application layer.
+  - Một stop_reason là tool_use cho biết API phát hiện lỗi xác thực schema trong đầu ra và báo application tự động retry request với cùng tham số cho đến khi validation qua.
+  - API xác thực mọi giá trị trường theo cả cấu trúc JSON schema lẫn mọi ràng buộc nghiệp vụ ngữ nghĩa mô tả trong text description của tool, nên số lượng âm trong đầu ra cho thấy lỗi trong định nghĩa tool.
+  - Tool use mode bỏ qua toàn bộ built-in schema validation để tối đa hóa tính linh hoạt, nên application phải tự xác thực cả tuân thủ cấu trúc (kiểu, trường bắt buộc) và quy tắc nghiệp vụ trong bước hậu xử lý.
   correct:
   - A
-  explanation: 'The correct answer identifies the boundary: tool use enforces structural schema (correct types, required fields present) but cannot enforce domain-specific business rules like ''quantity must be positive.'' Distractor 1 overstates API capability. Distractor 2 misreads stop_reason — tool_use means Claude wants to call a tool, not that validation failed. Distractor 3 understates API capability — tool use does enforce structural schema.'
+  explanation: 'Câu trả lời đúng xác định ranh giới: tool use thực thi schema cấu trúc (đúng kiểu, có trường bắt buộc) nhưng không thể thực thi quy tắc nghiệp vụ theo miền như ''quantity must be positive''. Mồi nhử 1 phóng đại năng lực API. Mồi nhử 2 đọc sai stop_reason — tool_use có nghĩa Claude muốn gọi tool, không phải validation thất bại. Mồi nhử 3 đánh giá thấp năng lực API — tool use thực thi schema cấu trúc.'
 - id: gmusliaj-extraction-020
-  domain: Schema Design & Extraction
-  stem: You need Claude to extract a `source_quote` field containing the exact verbatim text from the input document that supports each extracted fact. Which prompt engineering technique most reliably ensures the quote is a true substring of the source?
+  domain: Thiết kế Schema và Trích xuất
+  stem: Bạn cần Claude trích xuất trường `source_quote` chứa chính xác đoạn văn bản nguyên văn trong tài liệu đầu vào để hỗ trợ từng dữ kiện đã trích xuất. Kỹ thuật prompt engineering nào đáng tin cậy nhất để bảo đảm trích dẫn là chuỗi con thật của nguồn?
   options:
-  - Rely on Claude's built-in citation feature by enabling citations in the API request, which guarantees that all returned quotes are verbatim substrings of the source document without requiring any downstream verification step.
-  - Instruct Claude to return the exact quote and then programmatically verify that each source_quote is a substring of the input document, flagging mismatches for review.
-  - Set temperature to a high value like 0.9 to encourage Claude to explore more of the source document when selecting supporting quotes, which increases the likelihood of finding the most relevant verbatim passage for each fact.
-  - Instruct Claude to return the character start offset and length for each quote instead of the quote text itself, then extract the substring programmatically — offset-based referencing is more reliable than asking Claude to copy text verbatim.
+  - Tin cậy tính năng citation tích hợp của Claude bằng cách bật citations trong API request, điều này bảo đảm mọi trích dẫn trả về đều là chuỗi con nguyên văn của tài liệu nguồn mà không cần bước xác minh downstream.
+  - Hướng dẫn Claude trả về trích dẫn chính xác rồi lập trình xác minh từng source_quote có là chuỗi con của tài liệu đầu vào hay không, đánh dấu sai lệch để xem xét.
+  - Đặt temperature cao như 0.9 để khuyến khích Claude khám phá nhiều hơn tài liệu nguồn khi chọn trích dẫn hỗ trợ, làm tăng khả năng tìm đoạn nguyên văn phù hợp nhất cho mỗi dữ kiện.
+  - Hướng dẫn Claude trả về offset ký tự bắt đầu và độ dài cho từng trích dẫn thay vì chính đoạn văn, rồi trích xuất chuỗi con theo lập trình — tham chiếu bằng offset đáng tin cậy hơn việc yêu cầu Claude sao chép nguyên văn.
   correct:
   - B
-  explanation: The correct answer combines prompt instruction with programmatic substring verification — the only way to guarantee fidelity in production. Distractor 1 is backwards; high temperature increases paraphrasing risk. Distractor 2 is unreliable because Claude cannot accurately count character offsets in tokenized text. Distractor 3 overstates citation guarantees; while citations improve grounding, programmatic verification is still needed for strict verbatim requirements.
+  explanation: 'Câu trả lời đúng kết hợp chỉ dẫn prompt với xác minh chuỗi con bằng lập trình — đây là cách duy nhất bảo đảm độ trung thực trong production. Mồi nhử 1 là ngược: temperature cao làm tăng rủi ro paraphrase. Mồi nhử 2 không đáng tin cậy vì Claude không thể đếm chính xác offset ký tự trong văn bản đã token hóa. Mồi nhử 3 phóng đại bảo đảm của citation; dù citation cải thiện grounding, vẫn cần xác minh lập trình cho yêu cầu nguyên văn nghiêm ngặt.'

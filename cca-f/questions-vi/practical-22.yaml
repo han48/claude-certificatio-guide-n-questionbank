@@ -1,225 +1,225 @@
 source: haytam-exam4
 questions:
 - id: haytam-e4-01
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Tool Design & MCP Integration
-  stem: Your legal agent needs to find all contracts containing "indemnification" clauses across a repository of 5,000+ legal documents. Which built-in tool is appropriate?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân pháp lý cần tìm tất cả hợp đồng có điều khoản "indemnification" trong kho chứa hơn 5.000 tài liệu pháp lý. Công cụ tích hợp nào phù hợp?
   options:
-  - Glob — it searches for file patterns like `**/*.pdf` to find all PDF documents, which can then be filtered for the clause.
-  - Grep — it searches file contents for patterns, making it the correct tool to find all documents containing "indemnification".
-  - Read — read each document in the repository and search for the clause.
-  - Bash — run `find . -name "*.pdf"` to locate PDF files containing the clause.
+  - Glob — công cụ này tìm theo mẫu tên tệp như `**/*.pdf` để tìm tất cả tài liệu PDF, sau đó có thể lọc theo điều khoản.
+  - Grep — công cụ này tìm mẫu trong nội dung tệp, nên phù hợp để tìm tất cả tài liệu có chứa "indemnification".
+  - Read — đọc từng tài liệu trong kho rồi tìm điều khoản.
+  - Bash — chạy `find . -name "*.pdf"` để tìm các tệp PDF có chứa điều khoản.
   correct:
   - B
-  explanation: Grep searches file contents for patterns. Glob searches file names/paths. The question asks to find documents containing a clause — that's content search = Grep.
+  explanation: Grep tìm mẫu trong nội dung tệp. Glob tìm tên/đường dẫn tệp. Câu hỏi yêu cầu tìm tài liệu có chứa một điều khoản — tức là tìm trong nội dung, nên dùng Grep.
 - id: haytam-e4-02
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Tool Design & MCP Integration
-  stem: 'The agent needs to redact sensitive client names in a contract template. It tries using the Edit tool with anchor text: `Client Name:` but fails because this appears 20+ times in the document. What is the correct fallback?'
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Tác nhân cần che tên khách hàng nhạy cảm trong một mẫu hợp đồng. Tác nhân thử dùng công cụ Edit với đoạn neo `Client Name:` nhưng thất bại vì đoạn này xuất hiện hơn 20 lần trong tài liệu. Phương án dự phòng phù hợp là gì?'
   options:
-  - Use Bash to run a `sed` command that replaces all instances at once.
-  - Use Read to load the full document, then use Write to write the modified version back with all redactions applied.
-  - Use Edit with a longer anchor text that includes surrounding unique context for each instance.
-  - Both B and C are valid approaches; try C first for precision, fall back to B if uniqueness can't be achieved.
+  - Dùng Bash chạy lệnh `sed` để thay thế tất cả trường hợp cùng lúc.
+  - Dùng Read tải toàn bộ tài liệu, sau đó dùng Write ghi lại phiên bản đã chỉnh sửa với tất cả tên được che.
+  - Dùng Edit với đoạn neo dài hơn, bao gồm ngữ cảnh xung quanh duy nhất cho từng trường hợp.
+  - Cả B và C đều hợp lệ; thử C trước để chính xác, nếu không tạo được đoạn duy nhất thì chuyển sang B.
   correct:
   - D
-  explanation: When Edit fails due to non-unique anchor text, try a longer unique anchor first (C). If uniqueness can't be achieved, fall back to Read + Write (B). Both are valid approaches.
+  explanation: Khi Edit thất bại vì đoạn neo không duy nhất, trước tiên hãy thử dùng đoạn neo dài hơn và duy nhất (C). Nếu vẫn không thể tạo đoạn duy nhất, hãy chuyển sang Read + Write (B). Cả hai cách đều hợp lệ.
 - id: haytam-e4-03
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Tool Design & MCP Integration
-  stem: A paralegal asks the agent to understand a complex merger agreement. The agent reads all 85 pages upfront, consuming most of the context window. Subsequent questions about specific clauses get vague, generic answers. What's the better approach?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Một trợ lý pháp lý yêu cầu tác nhân tìm hiểu một thỏa thuận sáp nhập phức tạp. Tác nhân đọc trước toàn bộ 85 trang, chiếm gần hết cửa sổ ngữ cảnh. Các câu hỏi sau đó về từng điều khoản cụ thể nhận được câu trả lời mơ hồ, chung chung. Cách làm nào tốt hơn?
   options:
-  - Start by reading all pages but use `/compact` after each question to free up context.
-  - 'Build understanding incrementally: use Grep to find key sections (definitions, obligations, termination), then Read only those sections as needed.'
-  - Ask the paralegal to identify the specific pages that are relevant before analysis begins.
-  - Split the agreement into smaller sections and analyze each in a separate session.
+  - Bắt đầu bằng cách đọc tất cả các trang nhưng dùng `/compact` sau mỗi câu hỏi để giải phóng ngữ cảnh.
+  - 'Tìm hiểu từng bước: dùng Grep để tìm các mục chính (định nghĩa, nghĩa vụ, chấm dứt), rồi chỉ dùng Read đọc những mục đó khi cần.'
+  - Yêu cầu trợ lý pháp lý xác định các trang liên quan trước khi bắt đầu phân tích.
+  - Chia thỏa thuận thành các phần nhỏ hơn và phân tích từng phần trong một phiên riêng.
   correct:
   - B
-  explanation: 'Incremental investigation: Grep → find key sections → Read only those. Reading all 85 pages upfront floods the context. /compact (A) loses details.'
+  explanation: 'Tìm hiểu từng bước: Grep → tìm các mục chính → chỉ Read những mục đó. Đọc trước toàn bộ 85 trang làm quá tải ngữ cảnh. `/compact` (A) làm mất chi tiết.'
 - id: haytam-e4-04
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Tool Design & MCP Integration
-  stem: Your law firm has both a Westlaw MCP server and a custom internal precedent database MCP server. The Westlaw integration is standard; the precedent server is firm-specific. How should you configure them?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Công ty luật của bạn có cả máy chủ MCP Westlaw và máy chủ MCP nội bộ tùy chỉnh cho cơ sở dữ liệu tiền lệ. Tích hợp Westlaw là loại tiêu chuẩn, còn máy chủ tiền lệ dành riêng cho công ty. Nên cấu hình chúng như thế nào?
   options:
-  - Both in `.mcp.json` — project-scoped and version-controlled.
-  - Westlaw in `~/.claude.json` (user-level), precedent database in `.mcp.json` (project-level).
-  - Use the community Westlaw MCP server configured in `.mcp.json`. Configure the custom precedent server in `.mcp.json` too, since both are firm tools.
-  - Both in `~/.claude.json` to avoid polluting the project repository.
+  - Cả hai trong `.mcp.json` — phạm vi dự án và được quản lý phiên bản.
+  - Westlaw trong `~/.claude.json` (cấp người dùng), cơ sở dữ liệu tiền lệ trong `.mcp.json` (cấp dự án).
+  - Dùng máy chủ MCP Westlaw của cộng đồng được cấu hình trong `.mcp.json`. Cũng cấu hình máy chủ tiền lệ tùy chỉnh trong `.mcp.json`, vì cả hai đều là công cụ của công ty luật.
+  - Cả hai trong `~/.claude.json` để tránh làm lộn xộn kho dự án.
   correct:
   - C
-  explanation: Use community MCP server for standard integrations. Configure both in project-scoped .mcp.json since both are firm tools. User-level for firm tools prevents sharing.
+  explanation: Dùng máy chủ MCP cộng đồng cho tích hợp tiêu chuẩn. Cấu hình cả hai trong `.mcp.json` ở phạm vi dự án vì đều là công cụ của công ty. Cấu hình ở cấp người dùng sẽ ngăn việc chia sẻ các công cụ của công ty.
 - id: haytam-e4-05
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Agentic Architecture & Orchestration
-  stem: Your legal agent has an agentic loop that processes tool calls. Currently, the loop checks whether the response contains a `TextBlock` to determine if Claude is done. During complex document reviews with interleaved text and tool calls, the agent sometimes stops prematurely. Why?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Vòng lặp tác nhân pháp lý xử lý các lệnh gọi công cụ. Hiện tại, vòng lặp kiểm tra xem phản hồi có chứa `TextBlock` để xác định Claude đã hoàn tất hay chưa. Khi rà soát tài liệu phức tạp với văn bản và lệnh gọi công cụ xen kẽ, đôi khi tác nhân dừng quá sớm. Vì sao?
   options:
-  - The temperature is too low, causing the model to generate text too early.
-  - Checking for `TextBlock` is an anti-pattern. Claude responses can contain both text AND tool calls simultaneously. The correct signal is `stop_reason == "end_turn"`.
-  - The model's `max_tokens` is too low, causing it to end the response before finishing its tool calls.
-  - The system prompt needs to instruct the model to never produce text until all tool calls are complete.
+  - Temperature quá thấp khiến mô hình tạo văn bản quá sớm.
+  - Kiểm tra `TextBlock` là một phản mẫu. Phản hồi của Claude có thể đồng thời chứa cả văn bản VÀ lệnh gọi công cụ. Tín hiệu đúng là `stop_reason == "end_turn"`.
+  - '`max_tokens` của mô hình quá thấp, khiến phản hồi kết thúc trước khi hoàn tất các lệnh gọi công cụ.'
+  - System prompt cần hướng dẫn mô hình không tạo văn bản cho đến khi mọi lệnh gọi công cụ hoàn tất.
   correct:
   - B
-  explanation: Checking for TextBlock is an anti-pattern — responses can contain both text and tool calls. The correct signal is stop_reason == "end_turn".
+  explanation: Kiểm tra `TextBlock` là phản mẫu — phản hồi có thể đồng thời chứa văn bản và lệnh gọi công cụ. Tín hiệu đúng là `stop_reason == "end_turn"`.
 - id: haytam-e4-06
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Agentic Architecture & Orchestration
-  stem: 'Your document review agent has 16 tools: 6 built-in plus 10 MCP tools for case law search, precedent lookup, citation checking, clause libraries, and matter management. Tool selection reliability is poor. How should you restructure?'
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: 'Tác nhân rà soát tài liệu có 16 công cụ: 6 công cụ tích hợp và 10 công cụ MCP để tìm án lệ, tra cứu tiền lệ, kiểm tra trích dẫn, truy cập thư viện điều khoản và quản lý vụ việc. Độ tin cậy khi chọn công cụ thấp. Nên tổ chức lại như thế nào?'
   options:
-  - Keep all 16 tools but add detailed descriptions and few-shot examples showing correct tool selection.
-  - 'Create specialized subagents with scoped tool sets: a research agent (case law, citations), a drafting agent (clause libraries, templates), and a review agent (precedent comparison, risk flags). A coordinator routes tasks appropriately.'
-  - Prioritize MCP tools over built-in tools in the system prompt to reduce confusion.
-  - Remove the least-used MCP tools until you have 10 or fewer total.
+  - Giữ cả 16 công cụ nhưng bổ sung mô tả chi tiết và ví dụ few-shot về cách chọn công cụ đúng.
+  - 'Tạo các tác nhân phụ chuyên biệt với bộ công cụ có phạm vi giới hạn: tác nhân nghiên cứu (án lệ, trích dẫn), tác nhân soạn thảo (thư viện điều khoản, mẫu) và tác nhân rà soát (đối chiếu tiền lệ, đánh dấu rủi ro). Một tác nhân điều phối sẽ phân công nhiệm vụ phù hợp.'
+  - Ưu tiên công cụ MCP hơn công cụ tích hợp trong system prompt để giảm nhầm lẫn.
+  - Loại bỏ các công cụ MCP ít dùng nhất cho đến khi tổng số còn 10 hoặc ít hơn.
   correct:
   - B
-  explanation: 16 tools degrades selection reliability. Create specialized subagents with scoped tool sets (4-5 per agent). Better descriptions (A) help but don't solve cognitive load.
+  explanation: Có 16 công cụ làm giảm độ tin cậy khi lựa chọn. Hãy tạo các tác nhân phụ chuyên biệt với bộ công cụ giới hạn (4–5 công cụ mỗi tác nhân). Mô tả tốt hơn (A) có ích nhưng không giải quyết được tải nhận thức.
 - id: haytam-e4-07
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Tool Design & MCP Integration
-  stem: You want to expose your firm's standard contract clause library (200+ clauses organized by type) to the agent so it can reference standard language without making exploratory tool calls. What MCP concept should you use?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Bạn muốn cung cấp cho tác nhân thư viện điều khoản hợp đồng tiêu chuẩn của công ty (hơn 200 điều khoản được sắp xếp theo loại) để tác nhân tham khảo ngôn ngữ chuẩn mà không cần gọi công cụ để khám phá. Nên dùng khái niệm MCP nào?
   options:
-  - Configure 200 individual MCP tools — one per clause.
-  - Expose the clause library as an MCP resource — a read-only content catalog that gives the agent visibility into available clauses.
-  - Include all clauses in the CLAUDE.md file.
-  - Create a `list_clauses` MCP tool that the agent calls to discover available clauses.
+  - Cấu hình 200 công cụ MCP riêng lẻ — mỗi công cụ cho một điều khoản.
+  - Cung cấp thư viện điều khoản dưới dạng tài nguyên MCP — danh mục nội dung chỉ đọc giúp tác nhân thấy được các điều khoản hiện có.
+  - Đưa tất cả điều khoản vào tệp CLAUDE.md.
+  - Tạo công cụ MCP `list_clauses` để tác nhân gọi nhằm tìm các điều khoản hiện có.
   correct:
   - B
-  explanation: MCP resources expose read-only content catalogs (clause libraries) without requiring tool calls. 200 individual tools (A) is impractical.
+  explanation: Tài nguyên MCP cung cấp danh mục nội dung chỉ đọc (như thư viện điều khoản) mà không cần gọi công cụ. Tạo 200 công cụ riêng (A) là không thực tế.
 - id: haytam-e4-08
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Claude Code Configuration & Workflows
-  stem: A partner created a personal `/precedent-search` command for finding precedents using their preferred search criteria. An associate wants different search criteria. How should this be managed?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Một luật sư thành viên tạo lệnh cá nhân `/precedent-search` để tìm tiền lệ theo tiêu chí tìm kiếm ưa dùng của mình. Một luật sư cộng sự muốn dùng tiêu chí khác. Nên quản lý thế nào?
   options:
-  - Both attorneys put their commands in `.claude/commands/` with different names.
-  - Each attorney creates their personal command in `~/.claude/commands/` — user-scoped commands that don't affect colleagues.
-  - Create a single configurable command in `.claude/commands/` that accepts parameters for search criteria.
-  - The associate must request the partner to modify the existing command.
+  - Cả hai luật sư đặt lệnh của mình trong `.claude/commands/` với các tên khác nhau.
+  - Mỗi luật sư tạo lệnh cá nhân trong `~/.claude/commands/` — lệnh ở phạm vi người dùng, không ảnh hưởng đến đồng nghiệp.
+  - Tạo một lệnh có thể cấu hình trong `.claude/commands/` và nhận tiêu chí tìm kiếm làm tham số.
+  - Luật sư cộng sự phải đề nghị luật sư thành viên sửa lệnh hiện có.
   correct:
   - B
-  explanation: Personal commands go in user-scoped ~/.claude/commands/. Project-scoped (A) would force one attorney's preference on all.
+  explanation: Lệnh cá nhân được đặt trong `~/.claude/commands/` ở phạm vi người dùng. Lệnh ở phạm vi dự án (A) sẽ áp đặt lựa chọn của một luật sư lên tất cả mọi người.
 - id: haytam-e4-09
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Agentic Architecture & Orchestration
-  stem: "Your agent's agentic loop has been running tool calls for a contract review task. The loop condition is:\n```python\nfor i in range(25):\n    response = client.messages.create(...)\n    if response.stop_reason == \"end_turn\":\n        break\n    # ... process tool calls\n```\nWhat's the concern with this implementation?"
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: "Vòng lặp tác nhân của bạn đang chạy các lệnh gọi công cụ cho một nhiệm vụ rà soát hợp đồng. Điều kiện vòng lặp là:\n```python\nfor i in range(25):\n    response = client.messages.create(...)\n    if response.stop_reason == \"end_turn\":\n        break\n    # ... process tool calls\n```\nĐiều gì đáng lo ngại trong cách triển khai này?"
   options:
-  - Nothing — this is the correct pattern with a safety limit.
-  - The iteration cap (`range(25)`) could prematurely terminate legitimate reviews needing 26+ iterations. Use `stop_reason` as primary; if a safety limit is needed, make it generous (50+) and log warnings when hit.
-  - '`"end_turn"` is the wrong signal. It should check for `"complete"`.'
-  - The loop should check for tool calls in the content blocks, not the `stop_reason`.
+  - Không có vấn đề gì — đây là mẫu triển khai đúng với giới hạn an toàn.
+  - Giới hạn số vòng lặp (`range(25)`) có thể kết thúc sớm các lượt rà soát hợp lệ cần từ 26 vòng trở lên. Hãy dùng `stop_reason` làm điều kiện chính; nếu cần giới hạn an toàn, đặt mức đủ rộng (50+) và ghi nhật ký cảnh báo khi chạm giới hạn.
+  - '`"end_turn"` không phải tín hiệu đúng. Cần kiểm tra `"complete"`.'
+  - Vòng lặp nên kiểm tra các lệnh gọi công cụ trong khối nội dung thay vì `stop_reason`.
   correct:
   - B
-  explanation: The range(25) cap could prematurely terminate legitimate reviews needing 26+ iterations. Safety limits should be generous (50+) with warnings.
+  explanation: Giới hạn `range(25)` có thể kết thúc sớm các lượt rà soát hợp lệ cần từ 26 vòng trở lên. Giới hạn an toàn nên đủ rộng (50+) và có cảnh báo.
 - id: haytam-e4-10
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Agentic Architecture & Orchestration
-  stem: You want to compare two contract negotiation strategies — one aggressive and one conservative — from the same document analysis baseline. What feature enables this?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Bạn muốn so sánh hai chiến lược đàm phán hợp đồng — một quyết liệt và một thận trọng — dựa trên cùng một phân tích tài liệu ban đầu. Tính năng nào hỗ trợ việc này?
   options:
-  - Run the agent twice with different system prompts.
-  - Use `fork_session` to create independent branches from the shared analysis baseline, exploring each strategy in its own branch.
-  - Create two separate agents with different `AgentDefinition` configurations.
-  - Use `--resume` to return to the analysis point and try the second approach.
+  - Chạy tác nhân hai lần với các system prompt khác nhau.
+  - Dùng `fork_session` để tạo các nhánh độc lập từ phân tích ban đầu dùng chung, rồi khám phá từng chiến lược trong nhánh riêng.
+  - Tạo hai tác nhân riêng với cấu hình `AgentDefinition` khác nhau.
+  - Dùng `--resume` để quay lại điểm phân tích và thử cách tiếp cận thứ hai.
   correct:
   - B
-  explanation: fork_session creates independent branches from a shared baseline. Running twice (A) lacks shared context. --resume (D) continues linearly.
+  explanation: '`fork_session` tạo các nhánh độc lập từ cùng một điểm ban đầu. Chạy hai lần (A) không có ngữ cảnh dùng chung. `--resume` (D) tiếp tục theo tuyến tính.'
 - id: haytam-e4-11
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Agentic Architecture & Orchestration
-  stem: 'Your coordinator agent spawns a subagent to investigate "Find all force majeure clauses in the vendor contracts." The subagent returns: "Based on typical contract structures, force majeure clauses are usually in Section 12." The subagent didn''t actually search. Why?'
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: 'Tác nhân điều phối khởi chạy một tác nhân phụ để điều tra yêu cầu "Tìm tất cả điều khoản bất khả kháng trong hợp đồng với nhà cung cấp." Tác nhân phụ trả lời: "Theo cấu trúc hợp đồng thường thấy, điều khoản bất khả kháng thường nằm ở Mục 12." Tác nhân phụ thực tế chưa hề tìm kiếm. Vì sao?'
   options:
-  - The subagent doesn't have access to the Grep and Read tools needed to search documents.
-  - The subagent inherited the coordinator's context, which doesn't include the contract files.
-  - The subagent's system prompt doesn't instruct it to use tools for investigation.
-  - Both A and C are likely contributing factors. Ensure `allowedTools` includes search tools AND the prompt instructs investigation rather than guessing.
+  - Tác nhân phụ không có quyền truy cập công cụ Grep và Read cần để tìm trong tài liệu.
+  - Tác nhân phụ kế thừa ngữ cảnh của tác nhân điều phối, vốn không có các tệp hợp đồng.
+  - System prompt của tác nhân phụ không hướng dẫn dùng công cụ để điều tra.
+  - Cả A và C có thể là nguyên nhân. Đảm bảo `allowedTools` có các công cụ tìm kiếm VÀ prompt yêu cầu điều tra thay vì phỏng đoán.
   correct:
   - D
-  explanation: 'Two issues: the subagent needs the right tools AND proper instructions. Without search tools in allowedTools, it can''t search. Without investigation instructions, it defaults to guessing.'
+  explanation: 'Có hai vấn đề: tác nhân phụ cần đúng công cụ VÀ hướng dẫn phù hợp. Nếu `allowedTools` không có công cụ tìm kiếm thì tác nhân không thể tìm; nếu không có hướng dẫn điều tra, tác nhân sẽ mặc định phỏng đoán.'
 - id: haytam-e4-12
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Agentic Architecture & Orchestration
-  stem: An attorney resumes a session from yesterday using `--resume contract-review`. Since yesterday, the counterparty has sent revised contract terms. The agent continues analyzing based on stale information. What's the solution?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Một luật sư tiếp tục phiên làm việc hôm qua bằng `--resume contract-review`. Kể từ hôm qua, bên đối tác đã gửi các điều khoản hợp đồng sửa đổi. Tác nhân tiếp tục phân tích dựa trên thông tin cũ. Giải pháp là gì?
   options:
-  - Always start a new session instead of resuming.
-  - After resuming, inform the agent about the specific sections that changed so it can re-analyze those rather than re-reviewing the entire contract.
-  - Run Bash to compare file versions and pipe the results into the agent context.
-  - Use `/compact` after resuming to force the agent to re-read everything.
+  - Luôn bắt đầu phiên mới thay vì tiếp tục phiên cũ.
+  - Sau khi tiếp tục phiên, thông báo cho tác nhân những mục cụ thể đã thay đổi để tác nhân phân tích lại các mục đó thay vì rà soát lại toàn bộ hợp đồng.
+  - Chạy Bash để so sánh các phiên bản tệp rồi chuyển kết quả vào ngữ cảnh của tác nhân.
+  - Dùng `/compact` sau khi tiếp tục phiên để buộc tác nhân đọc lại mọi thứ.
   correct:
   - B
-  explanation: After resuming, inform the agent about specific sections that changed for targeted re-analysis. Always starting fresh (A) wastes prior work.
+  explanation: Sau khi tiếp tục phiên, hãy thông báo cho tác nhân các mục đã thay đổi để phân tích lại đúng phần cần thiết. Luôn bắt đầu phiên mới (A) sẽ lãng phí công việc trước đó.
 - id: haytam-e4-13
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Prompt Engineering & Structured Output
-  stem: Your extraction schema marks `termination_date` as `required` with type `"string"`. For contracts without specified termination dates (evergreen agreements), Claude fabricates a plausible date. What schema design principle fixes this?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Schema trích xuất của bạn đánh dấu `termination_date` là `required` với kiểu `"string"`. Với hợp đồng không quy định ngày chấm dứt (thỏa thuận vô thời hạn), Claude bịa ra một ngày có vẻ hợp lý. Nguyên tắc thiết kế schema nào khắc phục được việc này?
   options:
-  - Add validation rules that check extracted dates against a reasonable range.
-  - Make fields that may be absent optional with nullable types (`["string", "null"]`) and remove from `required`. This prevents fabrication to satisfy schema constraints.
-  - Add "Do not hallucinate dates" to the extraction prompt.
-  - Implement a post-extraction verification step that checks all dates against the document.
+  - Thêm quy tắc xác thực để kiểm tra ngày trích xuất có nằm trong phạm vi hợp lý hay không.
+  - Đặt các trường có thể không xuất hiện thành tùy chọn với kiểu nullable (`["string", "null"]`) và xóa khỏi `required`. Như vậy, mô hình không phải bịa thông tin để đáp ứng ràng buộc schema.
+  - Thêm chỉ dẫn "Không được bịa ngày tháng" vào prompt trích xuất.
+  - Thực hiện bước xác minh sau khi trích xuất để đối chiếu mọi ngày tháng với tài liệu.
   correct:
   - B
-  explanation: Nullable optional fields prevent fabrication. When information is absent, Claude returns null. Validation (A) catches but doesn't prevent.
+  explanation: Các trường tùy chọn có thể nhận null giúp ngăn việc bịa dữ liệu. Khi thiếu thông tin, Claude trả về null. Xác thực (A) có thể phát hiện nhưng không ngăn được việc này.
 - id: haytam-e4-14
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Prompt Engineering & Structured Output
-  stem: 'Your contract review prompt says: "Review this contract and flag any issues. Be thorough." The output varies wildly — sometimes 30 findings, sometimes 5. What''s the root cause?'
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Prompt rà soát hợp đồng của bạn ghi: "Hãy rà soát hợp đồng này và đánh dấu mọi vấn đề. Hãy thật kỹ lưỡng." Kết quả thay đổi rất nhiều — khi thì có 30 phát hiện, khi thì chỉ có 5. Nguyên nhân chính là gì?'
   options:
-  - The model needs a higher temperature for consistent creative output.
-  - The instructions are too vague. Replace with explicit criteria specifying which issue types to report (liability caps, indemnity scope, termination rights) versus skip (minor formatting).
-  - The model's `max_tokens` varies between runs, limiting output length.
-  - Add `--deterministic` flag to the Claude Code CLI for consistent output.
+  - Mô hình cần temperature cao hơn để tạo đầu ra sáng tạo nhất quán.
+  - Chỉ dẫn quá mơ hồ. Hãy thay bằng tiêu chí rõ ràng về loại vấn đề cần báo cáo (giới hạn trách nhiệm, phạm vi bồi thường, quyền chấm dứt) và loại cần bỏ qua (lỗi định dạng nhỏ).
+  - '`max_tokens` của mô hình thay đổi giữa các lần chạy, làm giới hạn độ dài đầu ra.'
+  - Thêm cờ `--deterministic` vào Claude Code CLI để có đầu ra nhất quán.
   correct:
   - B
-  explanation: Vague instructions produce inconsistent output. Explicit criteria defining what to report vs skip is the fix.
+  explanation: Chỉ dẫn mơ hồ tạo ra đầu ra không nhất quán. Cách khắc phục là đặt tiêu chí rõ ràng về nội dung cần báo cáo và bỏ qua.
 - id: haytam-e4-15
-  scenario: You are building a legal document review agent using the Claude Agent SDK. The agent helps law firms analyze contracts, identify risky clauses, extract key terms, and compare documents against standard templates. It uses built-in tools (Read, Write, Edit, Bash, Grep, Glob) and integrates with Model Context Protocol (MCP) servers for legal databases, case law repositories, and document management systems.
-  domain: Context Management & Reliability
-  stem: After reviewing 40 contracts, context starts degrading — the agent references "typical clauses" instead of specific terms it discovered. What should you do?
+  scenario: Bạn đang xây dựng một tác nhân rà soát tài liệu pháp lý bằng Claude Agent SDK. Tác nhân hỗ trợ các công ty luật phân tích hợp đồng, xác định điều khoản rủi ro, trích xuất điều khoản chính và so sánh tài liệu với các mẫu chuẩn. Tác nhân dùng các công cụ tích hợp (Read, Write, Edit, Bash, Grep, Glob) và kết nối với máy chủ Model Context Protocol (MCP) để truy cập cơ sở dữ liệu pháp lý, kho án lệ và hệ thống quản lý tài liệu.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Sau khi rà soát 40 hợp đồng, ngữ cảnh bắt đầu suy giảm — tác nhân nhắc đến "các điều khoản điển hình" thay vì những điều khoản cụ thể đã phát hiện. Bạn nên làm gì?
   options:
-  - Start a new session and re-read the most important contracts.
-  - Have the agent maintain a scratchpad file recording key findings (clause types, risk levels, party obligations). Re-read the scratchpad for subsequent reviews.
-  - Use `/compact` to free up context space and continue review.
-  - Increase the model's context window by using a higher-tier model.
+  - Bắt đầu phiên mới và đọc lại các hợp đồng quan trọng nhất.
+  - Yêu cầu tác nhân duy trì tệp scratchpad ghi lại các phát hiện chính (loại điều khoản, mức độ rủi ro, nghĩa vụ của các bên). Đọc lại scratchpad trong những lần rà soát tiếp theo.
+  - Dùng `/compact` để giải phóng dung lượng ngữ cảnh rồi tiếp tục rà soát.
+  - Tăng cửa sổ ngữ cảnh của mô hình bằng cách dùng mô hình cấp cao hơn.
   correct:
   - B
-  explanation: Scratchpad files persist findings across context boundaries. The agent writes key findings to a file and re-reads it.
+  explanation: Tệp scratchpad lưu giữ các phát hiện xuyên suốt những lần chuyển đổi ngữ cảnh. Tác nhân ghi phát hiện chính vào tệp rồi đọc lại.
 - id: haytam-e4-16
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Tool Design & MCP Integration
-  stem: Your agent needs to find all products with inventory below reorder point across 10,000+ SKUs. Which approach is correct?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân cần tìm tất cả sản phẩm có lượng tồn kho thấp hơn điểm đặt hàng lại trong hơn 10.000 SKU. Cách tiếp cận nào đúng?
   options:
-  - Use Grep to search local inventory files for low-stock items.
-  - Use the `check_inventory` MCP tool with appropriate filter parameters — this queries the actual inventory management system.
-  - Use Glob to find all inventory-related files and read them manually.
-  - Ask warehouse staff to manually check stock levels and report to the agent.
+  - Dùng Grep để tìm các mặt hàng sắp hết trong tệp tồn kho cục bộ.
+  - Dùng công cụ MCP `check_inventory` với các tham số lọc phù hợp — công cụ này truy vấn hệ thống quản lý tồn kho thực tế.
+  - Dùng Glob để tìm mọi tệp liên quan đến tồn kho rồi đọc thủ công.
+  - Yêu cầu nhân viên kho kiểm tra thủ công mức tồn kho và báo lại cho tác nhân.
   correct:
   - B
-  explanation: MCP server tools query the actual inventory management system. Grep (A) only searches local files.
+  explanation: Công cụ máy chủ MCP truy vấn hệ thống quản lý tồn kho thực tế. Grep (A) chỉ tìm trong các tệp cục bộ.
 - id: haytam-e4-17
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Prompt Engineering & Structured Output
-  stem: 'Your demand prediction prompt says: "Predict which products will run out of stock. Be helpful." The output varies wildly between runs. What''s the fix?'
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Prompt dự đoán nhu cầu ghi: "Dự đoán sản phẩm nào sẽ hết hàng. Hãy hữu ích." Đầu ra thay đổi rất nhiều giữa các lần chạy. Cách khắc phục là gì?'
   options:
-  - The model needs a higher temperature for consistent creative output.
-  - 'The instructions are too vague. Define explicit criteria: what data to consider (sales velocity, seasonality, lead times), what confidence threshold to use, what to report vs. skip.'
-  - The model's `max_tokens` varies between runs, limiting output length.
-  - Add `--deterministic` flag to the Claude Code CLI for consistent output.
+  - Mô hình cần temperature cao hơn để tạo đầu ra sáng tạo nhất quán.
+  - 'Chỉ dẫn quá mơ hồ. Hãy nêu tiêu chí rõ ràng: cần xem xét dữ liệu nào (tốc độ bán hàng, tính mùa vụ, thời gian giao hàng), ngưỡng độ tin cậy nào cần dùng, nội dung nào cần báo cáo hoặc bỏ qua.'
+  - '`max_tokens` của mô hình thay đổi giữa các lần chạy, làm giới hạn độ dài đầu ra.'
+  - Thêm cờ `--deterministic` vào Claude Code CLI để có đầu ra nhất quán.
   correct:
   - B
-  explanation: Vague instructions produce inconsistent output. Explicit criteria defining what data to consider is the fix.
+  explanation: Chỉ dẫn mơ hồ tạo ra đầu ra không nhất quán. Cách khắc phục là nêu rõ tiêu chí về dữ liệu cần xem xét.
 - id: haytam-e4-18
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Prompt Engineering & Structured Output
-  stem: Your agent frequently recommends reordering items that are already on order because it checks inventory before checking pending purchase orders. What's the fix?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Tác nhân thường đề xuất đặt lại những mặt hàng đã có đơn hàng đang chờ vì kiểm tra tồn kho trước khi kiểm tra các đơn mua chưa hoàn tất. Cách khắc phục là gì?
   options:
-  - Add "Check pending orders before recommending" to the prompt.
-  - 'Restructure the tool flow: use a combined `check_inventory_and_pending` tool, or enforce pending order checks via `tool_choice` sequencing before any reorder recommendations.'
-  - Display pending orders prominently in the UI so operators can see them.
-  - Only recommend reorders for items that have been out of stock for 7+ days.
+  - Thêm chỉ dẫn "Kiểm tra đơn hàng đang chờ trước khi đưa ra đề xuất" vào prompt.
+  - 'Tổ chức lại luồng công cụ: dùng công cụ kết hợp `check_inventory_and_pending`, hoặc bắt buộc kiểm tra đơn đang chờ theo trình tự `tool_choice` trước khi đề xuất đặt hàng lại.'
+  - Hiển thị rõ các đơn hàng đang chờ trong giao diện để nhân viên vận hành nhìn thấy.
+  - Chỉ đề xuất đặt lại những mặt hàng đã hết hàng từ 7 ngày trở lên.
   correct:
   - B
-  explanation: Restructure tool flow to enforce pending order checks before recommendations. Prompt instructions (A) are probabilistic.
+  explanation: Tổ chức lại luồng công cụ để bắt buộc kiểm tra đơn đang chờ trước khi đưa ra đề xuất. Chỉ dẫn trong prompt (A) mang tính xác suất.
 - id: haytam-e4-19
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Claude Code Configuration & Workflows
-  stem: You need your agent to output inventory alerts as structured JSON that can be programmatically sent to the warehouse management system. What's the correct CLI invocation?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Bạn cần tác nhân xuất cảnh báo tồn kho dưới dạng JSON có cấu trúc để hệ thống có thể gửi tự động đến hệ thống quản lý kho. Lệnh CLI nào là đúng?
   options:
   - '`claude -p "Check inventory" --json`'
   - '`claude -p "Check inventory" --output-format json --json-schema ''{"type":"object","properties":{"alerts":{"type":"array","items":{"type":"object","properties":{"sku":{"type":"string"},"current_level":{"type":"number"},"reorder_point":{"type":"number"}}}}}}''`'
@@ -227,460 +227,460 @@ questions:
   - '`claude -p "Check inventory" | jq ''.alerts''`'
   correct:
   - B
-  explanation: claude -p "..." --output-format json --json-schema '{...}' is the correct CLI invocation.
+  explanation: '`claude -p "..." --output-format json --json-schema ''{...}''` là lệnh CLI đúng.'
 - id: haytam-e4-20
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Tool Design & MCP Integration
-  stem: Your team has both a standard SAP MCP server and a custom internal logistics MCP server. The SAP integration is standard; the logistics server is company-specific. How should you configure them?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Nhóm của bạn có cả máy chủ MCP SAP tiêu chuẩn và máy chủ MCP nội bộ tùy chỉnh cho logistics. Tích hợp SAP là tiêu chuẩn, còn máy chủ logistics dành riêng cho công ty. Nên cấu hình chúng như thế nào?
   options:
-  - Both in `.mcp.json` — project-scoped and version-controlled, since both are company tools.
-  - SAP in `~/.claude.json` (user-level), logistics in `.mcp.json` (project-level).
-  - Both in `~/.claude.json` to avoid polluting the project repository.
-  - SAP in `.mcp.json`, logistics hardcoded in the agent definition.
+  - Cả hai trong `.mcp.json` — phạm vi dự án và được quản lý phiên bản, vì cả hai đều là công cụ của công ty.
+  - SAP trong `~/.claude.json` (cấp người dùng), logistics trong `.mcp.json` (cấp dự án).
+  - Cả hai trong `~/.claude.json` để tránh làm lộn xộn kho dự án.
+  - SAP trong `.mcp.json`, còn logistics được ghi cứng trong định nghĩa tác nhân.
   correct:
   - A
-  explanation: Both are company tools — configure both in project-scoped .mcp.json for team sharing.
+  explanation: Cả hai đều là công cụ của công ty — hãy cấu hình trong `.mcp.json` ở phạm vi dự án để cả nhóm cùng sử dụng.
 - id: haytam-e4-21
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Claude Code Configuration & Workflows
-  stem: Your agent generates purchase orders. After an operator approves and modifies a PO, the re-generation posts the same items alongside the modifications. Operators complain about duplicate entries. What's the fix?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Tác nhân tạo đơn đặt hàng. Sau khi nhân viên vận hành phê duyệt và chỉnh sửa một PO, lần tạo lại sẽ đưa các mặt hàng cũ vào cùng với những chỉnh sửa. Nhân viên phàn nàn về các mục trùng lặp. Cách khắc phục là gì?
   options:
-  - Delete all previous PO drafts before each new generation run.
-  - Include the prior PO state in context when re-running, and instruct the agent to report only changes or new items.
-  - Only regenerate POs for items that have changed since the last version.
-  - Use PO labels to track which items have been approved.
+  - Xóa mọi bản nháp PO trước mỗi lần tạo mới.
+  - Đưa trạng thái PO trước đó vào ngữ cảnh khi chạy lại và yêu cầu tác nhân chỉ báo cáo thay đổi hoặc mục mới.
+  - Chỉ tạo lại PO cho những mặt hàng đã thay đổi kể từ phiên bản trước.
+  - Dùng nhãn PO để theo dõi những mặt hàng đã được phê duyệt.
   correct:
   - B
-  explanation: Include prior PO state in context, ask for only changes or new items. Deleting comments (A) loses history.
+  explanation: Đưa trạng thái PO trước đó vào ngữ cảnh và yêu cầu chỉ nêu thay đổi hoặc mục mới. Xóa các bản nháp trước (A) sẽ làm mất lịch sử.
 - id: haytam-e4-22
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Claude Code Configuration & Workflows
-  stem: Your supply chain agent uses a `CLAUDE.md` with general inventory guidelines. But a specific warehouse `warehouses/cold-storage/` has different rules (temperature-sensitive items, shorter shelf lives). How should you configure this?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Tác nhân chuỗi cung ứng dùng `CLAUDE.md` chứa hướng dẫn tồn kho chung. Tuy nhiên, một kho cụ thể `warehouses/cold-storage/` áp dụng quy tắc khác (hàng nhạy cảm với nhiệt độ, hạn sử dụng ngắn hơn). Nên cấu hình thế nào?
   options:
-  - 'Add an exception note to the root CLAUDE.md: "In cold-storage/, shelf life rules differ."'
-  - 'Create `.claude/rules/cold-storage.md` with `paths: ["warehouses/cold-storage/**/*"]` containing warehouse-specific rules, or create `warehouses/cold-storage/CLAUDE.md` with local standards.'
-  - Instruct the agent to always ask about temperature requirements for cold storage items.
-  - Exclude the `warehouses/cold-storage/` warehouse from AI-assisted management entirely.
+  - 'Thêm ghi chú ngoại lệ vào CLAUDE.md gốc: "Trong cold-storage/, quy tắc về hạn sử dụng khác."'
+  - 'Tạo `.claude/rules/cold-storage.md` với `paths: ["warehouses/cold-storage/**/*"]` chứa quy tắc riêng cho kho, hoặc tạo `warehouses/cold-storage/CLAUDE.md` với các tiêu chuẩn tại chỗ.'
+  - Hướng dẫn tác nhân luôn hỏi về yêu cầu nhiệt độ đối với các mặt hàng trong kho lạnh.
+  - Loại trừ hoàn toàn kho `warehouses/cold-storage/` khỏi hoạt động quản lý có hỗ trợ AI.
   correct:
   - B
-  explanation: Path-specific rules in .claude/rules/ or directory-level CLAUDE.md for warehouse-specific requirements.
+  explanation: Dùng quy tắc theo đường dẫn trong `.claude/rules/` hoặc tệp `CLAUDE.md` ở cấp thư mục để áp dụng yêu cầu riêng cho kho.
 - id: haytam-e4-23
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Claude Code Configuration & Workflows
-  stem: Your agent recommends suppliers and then reviews its own recommendations for quality. It marks all recommendations as appropriate. An independent review reveals 4 of 15 recommendations use suppliers with poor delivery records. Why?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Tác nhân đề xuất nhà cung cấp rồi tự rà soát chất lượng các đề xuất của mình. Tác nhân đánh dấu mọi đề xuất là phù hợp. Một cuộc rà soát độc lập cho thấy 4 trong số 15 đề xuất chọn nhà cung cấp có lịch sử giao hàng kém. Vì sao?
   options:
-  - The model needs explicit instructions to be self-critical.
-  - The model retains reasoning context from the initial recommendation, biasing it toward confirming its own decisions. Use an independent Claude instance (separate session) for recommendation validation.
-  - The model's temperature should be higher for the self-review pass.
-  - The original recommendation prompt is too lenient, so the self-review inherits the same leniency.
+  - Mô hình cần được hướng dẫn rõ ràng để tự phê bình.
+  - Mô hình vẫn giữ ngữ cảnh suy luận từ đề xuất ban đầu, khiến nó thiên về việc xác nhận quyết định của chính mình. Hãy dùng một phiên bản Claude độc lập (phiên riêng) để xác thực đề xuất.
+  - Temperature của mô hình cần cao hơn trong lượt tự rà soát.
+  - Prompt đề xuất ban đầu quá dễ dãi nên lượt tự rà soát cũng kế thừa sự dễ dãi đó.
   correct:
   - B
-  explanation: Self-review bias — the model retains reasoning context. Use an independent instance.
+  explanation: Thiên lệch khi tự rà soát — mô hình vẫn giữ ngữ cảnh suy luận. Hãy dùng một phiên bản độc lập.
 - id: haytam-e4-24
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Claude Code Configuration & Workflows
-  stem: Your supply chain pipeline needs to run the agent non-interactively for batch inventory updates. Which statement about `-p` is correct?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Quy trình chuỗi cung ứng cần chạy tác nhân ở chế độ không tương tác để cập nhật tồn kho theo lô. Phát biểu nào về `-p` là đúng?
   options:
-  - '`-p` reads input from a file instead of stdin.'
-  - '`-p` (or `--print`) runs Claude Code in non-interactive mode: it processes the prompt, outputs the result to stdout, and exits without waiting for user input.'
-  - '`-p` enables parallel processing of multiple inventory updates.'
-  - '`-p` formats the output for printing to physical labels.'
+  - '`-p` đọc dữ liệu đầu vào từ tệp thay vì stdin.'
+  - '`-p` (hoặc `--print`) chạy Claude Code ở chế độ không tương tác: xử lý prompt, xuất kết quả ra stdout rồi thoát mà không chờ người dùng nhập dữ liệu.'
+  - '`-p` bật xử lý song song nhiều lượt cập nhật tồn kho.'
+  - '`-p` định dạng đầu ra để in nhãn vật lý.'
   correct:
   - B
-  explanation: -p / --print = non-interactive mode. Processes prompt, outputs to stdout, exits.
+  explanation: '`-p` / `--print` = chế độ không tương tác. Xử lý prompt, xuất kết quả ra stdout rồi thoát.'
 - id: haytam-e4-25
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Claude Code Configuration & Workflows
-  stem: You need the agent to both generate demand forecasts AND validate that forecasts align with historical patterns. A colleague suggests using a single session for both to "share context." What's the issue?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Bạn cần tác nhân vừa tạo dự báo nhu cầu VỪA xác thực rằng dự báo phù hợp với xu hướng lịch sử. Một đồng nghiệp đề xuất dùng một phiên duy nhất cho cả hai việc để "chia sẻ ngữ cảnh". Vấn đề là gì?
   options:
-  - A single session can't run two different prompts.
-  - There's no issue — shared context improves both tasks.
-  - Using the same session for generation and validation introduces self-review bias. Use separate, independent sessions for generation and validation.
-  - The combined context might exceed the model's token limit.
+  - Một phiên không thể chạy hai prompt khác nhau.
+  - Không có vấn đề gì — ngữ cảnh dùng chung cải thiện cả hai nhiệm vụ.
+  - Dùng cùng một phiên để tạo và xác thực sẽ gây thiên lệch tự rà soát. Hãy dùng các phiên riêng biệt, độc lập cho việc tạo và xác thực.
+  - Ngữ cảnh kết hợp có thể vượt quá giới hạn token của mô hình.
   correct:
   - C
-  explanation: Self-review bias affects both generation and review in the same session. Use separate, independent sessions.
+  explanation: Thiên lệch tự rà soát ảnh hưởng đến cả việc tạo và rà soát trong cùng phiên. Hãy dùng các phiên riêng biệt, độc lập.
 - id: haytam-e4-26
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Context Management & Reliability
-  stem: Your agent analyzes a large inventory file (5,000 SKUs) and flags items from the first 1,000 and last 1,000, but rarely from the middle section. What explains this pattern?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Tác nhân phân tích một tệp tồn kho lớn (5.000 SKU), đánh dấu các mặt hàng trong 1.000 mục đầu và 1.000 mục cuối nhưng hiếm khi đánh dấu mặt hàng ở phần giữa. Điều gì giải thích hiện tượng này?
   options:
-  - The model's random seed varies between inference calls.
-  - The model's attention is non-uniform across long inputs — the "lost-in-the-middle" effect. Content near the middle gets less attention. Structure analyses to ensure coverage across all sections.
-  - The model's `max_tokens` ended before it could analyze the middle section.
-  - The model only processes the first and last portions of files exceeding a certain length.
+  - Hạt giống ngẫu nhiên của mô hình thay đổi giữa các lần suy luận.
+  - Mức độ chú ý của mô hình không đồng đều trên đầu vào dài — hiệu ứng "lost-in-the-middle". Nội dung gần giữa được chú ý ít hơn. Hãy tổ chức việc phân tích để đảm bảo bao quát mọi phần.
+  - '`max_tokens` của mô hình đã hết trước khi mô hình phân tích phần giữa.'
+  - Mô hình chỉ xử lý phần đầu và phần cuối của các tệp vượt quá một độ dài nhất định.
   correct:
   - B
-  explanation: 'Lost-in-the-middle effect: content near the middle of long inputs gets less attention.'
+  explanation: 'Hiệu ứng lost-in-the-middle: nội dung gần giữa các đầu vào dài được chú ý ít hơn.'
 - id: haytam-e4-28
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Tool Design & MCP Integration
-  stem: 'Your `contact_supplier` tool returns different errors for different failure modes, but all use: `{"success": false, "error": "Contact failed"}`. This prevents distinguishing between supplier unavailable (needs retry), invalid contact info (needs correction), and system timeout (needs escalation). How should the tool be improved?'
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Công cụ `contact_supplier` trả về các lỗi khác nhau tùy nguyên nhân, nhưng tất cả đều dùng: `{"success": false, "error": "Contact failed"}`. Điều này khiến không thể phân biệt nhà cung cấp không khả dụng (cần thử lại), thông tin liên hệ không hợp lệ (cần sửa) và hệ thống hết thời gian chờ (cần chuyển cấp). Nên cải thiện công cụ thế nào?'
   options:
-  - Add error codes (500, 400, 403) matching HTTP conventions.
-  - 'Return structured error metadata: `{"isError": true, "errorCategory": "availability|validation|transient", "isRetryable": true|false, "message": "...", "operator_explanation": "..."}`.'
-  - 'Return different error messages for each failure type (but keep the same `success: false` format).'
-  - Log errors server-side and have the agent check an error log endpoint.
+  - Thêm mã lỗi (500, 400, 403) theo quy ước HTTP.
+  - 'Trả về siêu dữ liệu lỗi có cấu trúc: `{"isError": true, "errorCategory": "availability|validation|transient", "isRetryable": true|false, "message": "...", "operator_explanation": "..."}`.'
+  - 'Trả về thông báo lỗi khác nhau cho từng loại lỗi (nhưng giữ nguyên định dạng `success: false`).'
+  - Ghi nhật ký lỗi phía máy chủ và yêu cầu tác nhân kiểm tra endpoint nhật ký lỗi.
   correct:
   - B
-  explanation: Structured error metadata with errorCategory, isRetryable, and operator_explanation enables appropriate agent responses.
+  explanation: Siêu dữ liệu lỗi có cấu trúc với `errorCategory`, `isRetryable` và `operator_explanation` giúp tác nhân phản hồi phù hợp.
 - id: haytam-e4-29
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Context Management & Reliability
-  stem: After deploying the agent, metrics show it creates unnecessary purchase orders for 35% of recommendations — far above the 10% target. Analysis reveals it creates POs for all low-stock items regardless of pending orders or upcoming deliveries. What's the most effective fix?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Sau khi triển khai tác nhân, số liệu cho thấy tác nhân tạo đơn đặt hàng không cần thiết cho 35% đề xuất — cao hơn nhiều so với mục tiêu 10%. Phân tích cho thấy tác nhân tạo PO cho mọi mặt hàng tồn kho thấp, bất kể có đơn đang chờ hoặc lô hàng sắp đến hay không. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Remove the `create_purchase_order` tool to force manual review.
-  - 'Add explicit PO creation criteria with few-shot examples: when to create (no pending orders, lead time exceeded) vs. wait (pending orders exist, delivery scheduled).'
-  - Implement a separate approval model that pre-classifies POs as "necessary" or "unnecessary."
-  - Have the agent self-report confidence scores and only create POs above a threshold.
+  - Gỡ công cụ `create_purchase_order` để buộc phải rà soát thủ công.
+  - 'Thêm tiêu chí tạo PO rõ ràng cùng ví dụ few-shot: khi nào cần tạo (không có đơn đang chờ, thời gian giao hàng đã vượt hạn) và khi nào cần chờ (đã có đơn đang chờ, đã lên lịch giao hàng).'
+  - Triển khai một mô hình phê duyệt riêng để phân loại trước PO là "cần thiết" hoặc "không cần thiết".
+  - Yêu cầu tác nhân tự báo điểm tin cậy và chỉ tạo PO nếu điểm vượt ngưỡng.
   correct:
   - B
-  explanation: Explicit PO creation criteria with few-shot examples fix over-creation. Removing the tool (A) removes capability.
+  explanation: Tiêu chí tạo PO rõ ràng cùng ví dụ few-shot khắc phục việc tạo quá nhiều đơn. Gỡ công cụ (A) sẽ làm mất chức năng.
 - id: haytam-e4-30
-  scenario: You are building a supply chain management agent using the Claude Agent SDK. The agent helps operations teams track inventory levels, predict stockouts, manage supplier relationships, and optimize reorder points. It has MCP tools (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Your target is 95%+ inventory accuracy and 90%+ on-time fulfillment.
-  domain: Agentic Architecture & Orchestration
-  stem: Your coordinator agent needs to pass verified inventory data to a procurement subagent. Which approach correctly preserves the information?
+  scenario: Bạn đang xây dựng một tác nhân quản lý chuỗi cung ứng bằng Claude Agent SDK. Tác nhân giúp các nhóm vận hành theo dõi mức tồn kho, dự đoán tình trạng hết hàng, quản lý quan hệ với nhà cung cấp và tối ưu điểm đặt hàng lại. Tác nhân có các công cụ MCP (`check_inventory`, `predict_demand`, `contact_supplier`, `create_purchase_order`, `track_shipment`). Mục tiêu là đạt độ chính xác tồn kho trên 95% và tỷ lệ thực hiện đơn hàng đúng hạn trên 90%.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối cần chuyển dữ liệu tồn kho đã xác minh cho tác nhân phụ phụ trách mua sắm. Cách nào giữ nguyên thông tin một cách chính xác?
   options:
-  - 'Tell the procurement subagent: "Inventory is low. Create purchase orders."'
-  - 'Include the complete verified inventory data in the procurement subagent''s Task prompt: `"Verified low-stock: SKU-1234 (current: 50, reorder: 200), SKU-5678 (current: 30, reorder: 150). Preferred suppliers: Vendor A, Vendor B."`'
-  - Store the inventory data in a shared memory object that both agents can access.
-  - Have the procurement subagent re-call `check_inventory` to verify independently.
+  - 'Bảo tác nhân phụ mua sắm: "Tồn kho thấp. Hãy tạo đơn đặt hàng."'
+  - 'Đưa toàn bộ dữ liệu tồn kho đã xác minh vào prompt Task của tác nhân phụ mua sắm: `"Verified low-stock: SKU-1234 (current: 50, reorder: 200), SKU-5678 (current: 30, reorder: 150). Preferred suppliers: Vendor A, Vendor B."`'
+  - Lưu dữ liệu tồn kho trong một đối tượng bộ nhớ dùng chung mà cả hai tác nhân có thể truy cập.
+  - Yêu cầu tác nhân phụ mua sắm gọi lại `check_inventory` để tự xác minh.
   correct:
   - B
-  explanation: Subagents have isolated context. Pass complete verified data in the Task prompt.
+  explanation: Tác nhân phụ có ngữ cảnh tách biệt. Hãy truyền đầy đủ dữ liệu đã xác minh trong prompt Task.
 - id: haytam-e4-31
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Agentic Architecture & Orchestration
-  stem: Your agent loop appends each tool result to conversation messages and sends them back to Claude for the next iteration. A colleague suggests optimizing by only sending the latest tool result instead of the full conversation history. What's wrong with this optimization?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Vòng lặp tác nhân thêm từng kết quả công cụ vào các tin nhắn hội thoại rồi gửi lại cho Claude ở lượt tiếp theo. Một đồng nghiệp đề xuất tối ưu bằng cách chỉ gửi kết quả công cụ mới nhất thay vì toàn bộ lịch sử hội thoại. Điểm sai của cách tối ưu này là gì?
   options:
-  - Nothing — sending only the latest result reduces token costs.
-  - The full conversation history must be sent in subsequent API requests so Claude can reason about accumulated context. Without prior results, the model loses track of what's already been generated.
-  - Only the system prompt and latest result are needed — the model's internal memory handles the rest.
-  - You can omit tool results but must keep assistant messages.
+  - Không có gì sai — chỉ gửi kết quả mới nhất sẽ giảm chi phí token.
+  - Các yêu cầu API tiếp theo phải gửi toàn bộ lịch sử hội thoại để Claude suy luận dựa trên ngữ cảnh đã tích lũy. Nếu thiếu kết quả trước đó, mô hình sẽ không biết nội dung nào đã được tạo.
+  - Chỉ cần system prompt và kết quả mới nhất — bộ nhớ nội bộ của mô hình sẽ xử lý phần còn lại.
+  - Có thể bỏ qua kết quả công cụ nhưng phải giữ lại tin nhắn của assistant.
   correct:
   - B
-  explanation: Full conversation history must be sent so Claude reasons about accumulated context. Without prior results, the model repeats work.
+  explanation: Phải gửi toàn bộ lịch sử hội thoại để Claude suy luận dựa trên ngữ cảnh đã tích lũy. Thiếu kết quả trước đó, mô hình sẽ lặp lại công việc.
 - id: haytam-e4-32
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Agentic Architecture & Orchestration
-  stem: 'Your agent generates a lesson plan correctly: aligns standards, creates activities, designs assessments. But when the educator adds "also, can you create a simplified version for ESL students?" as a follow-up, the agent starts from scratch instead of adapting the existing lesson. What''s the issue?'
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: 'Tác nhân tạo đúng một kế hoạch bài học: căn chỉnh tiêu chuẩn, xây dựng hoạt động và thiết kế bài đánh giá. Nhưng khi giáo viên hỏi tiếp "ngoài ra, bạn có thể tạo phiên bản đơn giản hóa cho học sinh ESL không?", tác nhân lại bắt đầu từ đầu thay vì điều chỉnh bài học hiện có. Vấn đề là gì?'
   options:
-  - The agent's system prompt doesn't instruct it to maintain session state across follow-up requests.
-  - The conversation history includes the generated lesson, but the prompt doesn't guide the agent to recognize that prior content should be adapted rather than regenerated. Add instructions for maintaining generated content within a session.
-  - Each new request should trigger fresh generation for quality purposes.
-  - The lesson plan cache has expired between the two requests.
+  - System prompt của tác nhân không yêu cầu duy trì trạng thái phiên khi nhận yêu cầu tiếp theo.
+  - Lịch sử hội thoại có chứa bài học đã tạo, nhưng prompt không hướng dẫn tác nhân nhận biết rằng cần điều chỉnh nội dung trước đó thay vì tạo lại. Hãy thêm chỉ dẫn duy trì nội dung đã tạo trong phiên.
+  - Mỗi yêu cầu mới nên kích hoạt việc tạo mới để đảm bảo chất lượng.
+  - Bộ nhớ đệm kế hoạch bài học đã hết hạn giữa hai yêu cầu.
   correct:
   - B
-  explanation: The conversation history contains the generated lesson, but the agent needs guidance to recognize that prior content should be adapted. Add session state management instructions.
+  explanation: Lịch sử hội thoại có bài học đã tạo, nhưng tác nhân cần được hướng dẫn để nhận biết rằng phải điều chỉnh nội dung trước đó. Hãy thêm chỉ dẫn quản lý trạng thái phiên.
 - id: haytam-e4-33
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Tool Design & MCP Integration
-  stem: 'Your coordinator agent handles complex requests by delegating standards alignment to an alignment subagent and content generation to a content subagent. The alignment subagent encounters a transient standards database error. It retries 3 times, then returns: `{"status": "error", "message": "Service unavailable"}`. The coordinator tells the educator: "I can''t align to standards right now." What should the subagent return instead?'
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Tác nhân điều phối xử lý yêu cầu phức tạp bằng cách giao việc căn chỉnh tiêu chuẩn cho tác nhân phụ căn chỉnh và việc tạo nội dung cho tác nhân phụ nội dung. Tác nhân phụ căn chỉnh gặp lỗi tạm thời ở cơ sở dữ liệu tiêu chuẩn. Tác nhân thử lại 3 lần rồi trả về: `{"status": "error", "message": "Service unavailable"}`. Tác nhân điều phối nói với giáo viên: "Hiện tại tôi không thể căn chỉnh theo tiêu chuẩn." Thay vào đó, tác nhân phụ nên trả về gì?'
   options:
-  - The raw error log with stack trace for debugging.
-  - 'Structured error context: `{"status": "partial_failure", "errorCategory": "transient", "attempted": "align lesson to standards for Grade 5 Math", "retries": 3, "partial_results": ["standards domain identified: Number Operations"], "alternatives": ["retry in 10 minutes", "use cached standards mapping"]}`.'
-  - 'A generic message: `{"status": "error", "isRetryable": true}`.'
-  - The subagent should keep retrying indefinitely until the standards database becomes available.
+  - Nhật ký lỗi thô kèm stack trace để gỡ lỗi.
+  - 'Ngữ cảnh lỗi có cấu trúc: `{"status": "partial_failure", "errorCategory": "transient", "attempted": "align lesson to standards for Grade 5 Math", "retries": 3, "partial_results": ["standards domain identified: Number Operations"], "alternatives": ["retry in 10 minutes", "use cached standards mapping"]}`.'
+  - 'Thông báo chung chung: `{"status": "error", "isRetryable": true}`.'
+  - Tác nhân phụ nên tiếp tục thử lại vô thời hạn cho đến khi cơ sở dữ liệu tiêu chuẩn hoạt động.
   correct:
   - B
-  explanation: Structured error context with category, partial results, retries attempted, and alternatives. Generic errors (C) prevent intelligent recovery.
+  explanation: Ngữ cảnh lỗi có cấu trúc cần gồm loại lỗi, kết quả một phần, số lần thử lại và phương án thay thế. Lỗi chung chung (C) ngăn cản việc khôi phục thông minh.
 - id: haytam-e4-34
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Agentic Architecture & Orchestration
-  stem: 'A teacher requests: "Create a unit on photosynthesis for 7th grade, and I also need a quiz on cellular respiration from last week''s unit." The system prompt says: "Handle one request at a time." But the educator clearly has two distinct needs. What''s the right behavior?'
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: 'Một giáo viên yêu cầu: "Hãy tạo một chương về quang hợp cho lớp 7, đồng thời tôi cần một bài kiểm tra về hô hấp tế bào trong chương tuần trước." System prompt ghi: "Mỗi lần chỉ xử lý một yêu cầu." Tuy nhiên, rõ ràng giáo viên có hai nhu cầu riêng biệt. Nên xử lý thế nào?'
   options:
-  - Follow the system prompt exactly — address only the photosynthesis unit and ask the educator to submit the quiz request separately.
-  - Decompose the request into two distinct items. Address them sequentially (new unit first, then quiz) and synthesize a unified response confirming both are being handled.
-  - Decompose into two items and investigate both in parallel since they're independent.
-  - Escalate because multi-request submissions exceed the agent's scope.
+  - Tuân thủ chính xác system prompt — chỉ xử lý chương về quang hợp và yêu cầu giáo viên gửi riêng yêu cầu làm bài kiểm tra.
+  - Tách yêu cầu thành hai mục riêng. Xử lý lần lượt (tạo chương mới trước, rồi đến bài kiểm tra) và tổng hợp thành một câu trả lời thống nhất xác nhận cả hai yêu cầu đang được xử lý.
+  - Tách thành hai mục và xử lý song song vì chúng độc lập.
+  - Chuyển cấp vì yêu cầu gồm nhiều việc nằm ngoài phạm vi của tác nhân.
   correct:
   - B
-  explanation: Decompose multi-request submissions into distinct items. Address sequentially and synthesize a unified response.
+  explanation: Tách yêu cầu gồm nhiều việc thành các mục riêng. Xử lý lần lượt rồi tổng hợp thành một câu trả lời thống nhất.
 - id: haytam-e4-35
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Agentic Architecture & Orchestration
-  stem: Your agent uses hooks to enforce that only certified educators can access certain advanced content templates. An uncertified user attempts to access an "AP Biology Lab" template three times — each attempt is blocked by the hook. Is this a problem?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân dùng hook để bảo đảm chỉ giáo viên có chứng chỉ mới được truy cập một số mẫu nội dung nâng cao. Một người dùng chưa có chứng chỉ thử truy cập mẫu "AP Biology Lab" ba lần — hook chặn cả ba lần. Đây có phải là vấn đề không?
   options:
-  - No — the agent is correctly attempting to fulfill the user's request.
-  - Yes — after the first hook rejection, the agent should recognize the restriction and either explain the certification requirement or suggest alternative accessible templates. Repeated failed attempts waste resources and frustrate users.
-  - No — the hook should allow access after 3 attempts as a fallback.
-  - Yes — the agent should bypass the hook for educator-requested content.
+  - Không — tác nhân đang cố gắng đáp ứng yêu cầu của người dùng một cách chính xác.
+  - Có — sau lần hook từ chối đầu tiên, tác nhân cần nhận biết hạn chế và giải thích yêu cầu chứng chỉ hoặc đề xuất các mẫu thay thế có thể truy cập. Thử lại nhiều lần không thành công sẽ lãng phí tài nguyên và gây khó chịu cho người dùng.
+  - Không — hook nên cho phép truy cập sau 3 lần thử như phương án dự phòng.
+  - Có — tác nhân nên bỏ qua hook đối với nội dung giáo viên yêu cầu.
   correct:
   - B
-  explanation: After the first hook rejection, the agent should recognize the restriction and either explain or suggest alternatives. Repeated failed attempts waste resources.
+  explanation: Sau lần hook từ chối đầu tiên, tác nhân nên nhận biết hạn chế rồi giải thích hoặc đề xuất phương án thay thế. Các lần thử thất bại lặp lại gây lãng phí tài nguyên.
 - id: haytam-e4-36
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Context Management & Reliability
-  stem: 'A teacher says: "I''m worried this content might be too advanced for my students, but I trust you can help me adjust it." The agent should:'
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: 'Một giáo viên nói: "Tôi lo nội dung này có thể quá nâng cao với học sinh, nhưng tôi tin bạn có thể giúp tôi điều chỉnh." Tác nhân nên:'
   options:
-  - Escalate immediately because the teacher expressed worry about difficulty level.
-  - Acknowledge the concern, collect appropriate information about student levels, and adapt content per differentiation protocol — the teacher indicated they want the AI to help with adjustment.
-  - Use sentiment analysis to determine whether the worry level warrants immediate escalation.
-  - Transfer to a human curriculum specialist because any expression of worry suggests the AI can't handle the situation.
+  - Chuyển cấp ngay lập tức vì giáo viên bày tỏ lo ngại về độ khó.
+  - Ghi nhận mối lo, thu thập thông tin phù hợp về trình độ học sinh và điều chỉnh nội dung theo quy trình phân hóa — giáo viên đã cho biết muốn AI hỗ trợ điều chỉnh.
+  - Dùng phân tích cảm xúc để xác định liệu mức độ lo lắng có cần chuyển cấp ngay hay không.
+  - Chuyển cho chuyên gia chương trình học vì mọi biểu hiện lo lắng đều cho thấy AI không thể xử lý tình huống.
   correct:
   - B
-  explanation: The teacher expressed worry BUT indicated willingness to let the agent help. Acknowledge concern, collect information, adapt content.
+  explanation: Giáo viên bày tỏ lo lắng NHƯNG sẵn lòng để tác nhân trợ giúp. Hãy ghi nhận mối lo, thu thập thông tin và điều chỉnh nội dung.
 - id: haytam-e4-37
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Tool Design & MCP Integration
-  stem: Which `tool_choice` configuration should you use when the agent's first action in every content creation session MUST be to call `search_standards` for curriculum alignment?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Nên dùng cấu hình `tool_choice` nào nếu hành động đầu tiên của tác nhân trong mọi phiên tạo nội dung BẮT BUỘC phải gọi `search_standards` để căn chỉnh theo chương trình học?
   options:
-  - '`tool_choice: "auto"` — let the model decide based on the educator''s message.'
-  - '`tool_choice: "any"` — force the model to call a tool, but let it choose which one.'
-  - '`tool_choice: {"type": "tool", "name": "search_standards"}` — force the model to call the specific standards tool.'
-  - '`tool_choice: "required"` — a special mode that requires a specific tool sequence.'
+  - '`tool_choice: "auto"` — để mô hình quyết định dựa trên tin nhắn của giáo viên.'
+  - '`tool_choice: "any"` — buộc mô hình gọi một công cụ nhưng để mô hình tự chọn công cụ nào.'
+  - '`tool_choice: {"type": "tool", "name": "search_standards"}` — buộc mô hình gọi công cụ tiêu chuẩn cụ thể.'
+  - '`tool_choice: "required"` — chế độ đặc biệt yêu cầu một chuỗi công cụ cụ thể.'
   correct:
   - C
-  explanation: Forced tool selection guarantees a specific tool is called. "auto" (A) lets the model skip it. "any" (B) lets the model choose any tool.
+  explanation: Ép buộc chọn công cụ bảo đảm một công cụ cụ thể được gọi. `"auto"` (A) cho phép mô hình bỏ qua. `"any"` (B) cho phép mô hình chọn bất kỳ công cụ nào.
 - id: haytam-e4-38
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Tool Design & MCP Integration
-  stem: 'Your `validate_alignment` tool returns different errors for different failure modes, but all use: `{"success": false, "error": "Validation failed"}`. This prevents distinguishing between misaligned standards (needs revision), missing standards (needs research), and system timeout (needs retry). How should the tool be improved?'
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Công cụ `validate_alignment` trả về lỗi khác nhau tùy nguyên nhân, nhưng tất cả đều dùng: `{"success": false, "error": "Validation failed"}`. Điều này khiến không thể phân biệt tiêu chuẩn chưa căn chỉnh (cần sửa đổi), thiếu tiêu chuẩn (cần nghiên cứu) và hệ thống hết thời gian chờ (cần thử lại). Nên cải thiện công cụ thế nào?'
   options:
-  - Add error codes (500, 400, 403) matching HTTP conventions.
-  - 'Return structured error metadata: `{"isError": true, "errorCategory": "alignment|coverage|transient", "isRetryable": true|false, "message": "...", "educator_explanation": "..."}`.'
-  - 'Return different error messages for each failure type (but keep the same `success: false` format).'
-  - Log errors server-side and have the agent check an error log endpoint.
+  - Thêm mã lỗi (500, 400, 403) theo quy ước HTTP.
+  - 'Trả về siêu dữ liệu lỗi có cấu trúc: `{"isError": true, "errorCategory": "alignment|coverage|transient", "isRetryable": true|false, "message": "...", "educator_explanation": "..."}`.'
+  - 'Trả về thông báo lỗi khác nhau cho từng loại lỗi (nhưng giữ nguyên định dạng `success: false`).'
+  - Ghi nhật ký lỗi phía máy chủ và yêu cầu tác nhân kiểm tra endpoint nhật ký lỗi.
   correct:
   - B
-  explanation: Structured error metadata enables appropriate agent responses. HTTP codes (A) lack context.
+  explanation: Siêu dữ liệu lỗi có cấu trúc giúp tác nhân phản hồi phù hợp. Mã HTTP (A) thiếu ngữ cảnh.
 - id: haytam-e4-39
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Context Management & Reliability
-  stem: After deploying the agent, metrics show it escalates 50% of content requests — far above the 20% target. Analysis reveals it escalates all adaptation requests regardless of complexity, even straightforward simplifications. What's the most effective fix?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Sau khi triển khai tác nhân, số liệu cho thấy tác nhân chuyển cấp 50% yêu cầu về nội dung — cao hơn nhiều so với mục tiêu 20%. Phân tích cho thấy tác nhân chuyển cấp mọi yêu cầu điều chỉnh bất kể độ phức tạp, kể cả việc đơn giản hóa dễ dàng. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Remove the escalation tool to force the agent to handle everything.
-  - 'Add explicit escalation criteria with few-shot examples to the system prompt: when to escalate (novel subject matter, conflicting standards) vs. handle autonomously (reading level adjustment, format conversion).'
-  - Implement a separate routing model that pre-classifies requests as "agent-handleable" or "needs specialist."
-  - Have the agent self-report a confidence score and only escalate below a threshold.
+  - Gỡ công cụ chuyển cấp để buộc tác nhân xử lý mọi việc.
+  - 'Thêm tiêu chí chuyển cấp rõ ràng cùng ví dụ few-shot vào system prompt: khi nào cần chuyển cấp (chủ đề mới, tiêu chuẩn mâu thuẫn) và khi nào tự xử lý (điều chỉnh trình độ đọc, chuyển đổi định dạng).'
+  - Triển khai mô hình định tuyến riêng để phân loại trước yêu cầu là "tác nhân có thể xử lý" hoặc "cần chuyên gia".
+  - Yêu cầu tác nhân tự báo điểm tin cậy và chỉ chuyển cấp nếu điểm thấp hơn ngưỡng.
   correct:
   - B
-  explanation: Explicit escalation criteria with few-shot examples fix over-escalation. Removing the tool (A) removes a safety valve.
+  explanation: Tiêu chí chuyển cấp rõ ràng cùng ví dụ few-shot khắc phục việc chuyển cấp quá mức. Gỡ công cụ (A) sẽ loại bỏ cơ chế an toàn.
 - id: haytam-e4-40
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Context Management & Reliability
-  stem: Your agent receives tool results accumulating across a 20-turn content creation session. By turn 15, the context window is 85% full with verbose standards data and lesson content. The agent's responses become unreliable. What's the best mitigation?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Tác nhân nhận các kết quả công cụ tích lũy trong phiên tạo nội dung gồm 20 lượt. Đến lượt 15, cửa sổ ngữ cảnh đã đầy 85% với dữ liệu tiêu chuẩn dài dòng và nội dung bài học. Câu trả lời của tác nhân trở nên thiếu tin cậy. Biện pháp giảm thiểu nào tốt nhất?
   options:
-  - Set a hard limit of 10 turns per session.
-  - Use `/compact` at turn 10, but first extract critical lesson facts (grade level, standards IDs, key concepts) into a persistent block that survives compression.
-  - Discard tool results older than 5 turns.
-  - Route long sessions to human curriculum specialists after 12 turns.
+  - Đặt giới hạn cứng 10 lượt cho mỗi phiên.
+  - Dùng `/compact` ở lượt 10, nhưng trước tiên trích xuất các dữ kiện bài học quan trọng (lớp học, ID tiêu chuẩn, khái niệm chính) vào một khối lưu bền vững qua quá trình nén.
+  - Loại bỏ kết quả công cụ cũ hơn 5 lượt.
+  - Chuyển các phiên dài cho chuyên gia chương trình học sau 12 lượt.
   correct:
   - B
-  explanation: Extract critical facts before /compact so they survive compression. Hard turn limits (A) are too aggressive.
+  explanation: Trích xuất dữ kiện quan trọng trước khi dùng `/compact` để chúng vẫn còn sau khi nén. Giới hạn lượt cứng (A) quá khắt khe.
 - id: haytam-e4-41
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Context Management & Reliability
-  stem: A teacher provides their school ID as "SCH-4421" and grade level as "7th Grade Math." The `search_standards` tool returns two matching standard sets with identical IDs. How should the agent proceed?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Giáo viên cung cấp mã trường "SCH-4421" và lớp/môn "Toán lớp 7". Công cụ `search_standards` trả về hai bộ tiêu chuẩn phù hợp có ID giống hệt nhau. Tác nhân nên xử lý thế nào?
   options:
-  - Select the first set because it appears first in the results.
-  - Select the one with the most recent update date.
-  - Ask the teacher for an additional identifier — in this case, their state or district — to disambiguate between the two standard sets.
-  - Merge the two standard sets and proceed with the combined information.
+  - Chọn bộ đầu tiên vì nó xuất hiện trước trong kết quả.
+  - Chọn bộ có ngày cập nhật gần nhất.
+  - Yêu cầu giáo viên cung cấp định danh bổ sung — trong trường hợp này là tiểu bang hoặc học khu — để phân biệt hai bộ tiêu chuẩn.
+  - Gộp hai bộ tiêu chuẩn rồi tiếp tục với thông tin kết hợp.
   correct:
   - C
-  explanation: Both ID and grade match two standard sets — need additional identifiers (state/district). First-result (A) is a heuristic that may be wrong.
+  explanation: Mã trường và lớp/môn đều khớp với hai bộ tiêu chuẩn — cần định danh bổ sung (tiểu bang/học khu). Chọn kết quả đầu tiên (A) là một phép phỏng đoán có thể sai.
 - id: haytam-e4-42
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Context Management & Reliability
-  stem: 'A teacher asks: "Can you certify that this lesson meets state requirements for graduation?" Your policy states: "AI-generated content must be reviewed by certified educators before official use. The agent can suggest alignment but cannot provide official certification." What should the agent do?'
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: 'Một giáo viên hỏi: "Bạn có thể chứng nhận rằng bài học này đáp ứng yêu cầu tốt nghiệp của tiểu bang không?" Chính sách quy định: "Nội dung do AI tạo phải được giáo viên có chứng chỉ rà soát trước khi sử dụng chính thức. Tác nhân có thể đề xuất mức độ căn chỉnh nhưng không được cấp chứng nhận chính thức." Tác nhân nên làm gì?'
   options:
-  - 'Deny the certification request, citing the policy: "Official certification requires educator review. I can suggest alignment for your review."'
-  - Attempt to provide certification since the teacher's request seems reasonable.
-  - Escalate to a curriculum specialist because the policy is ambiguous about certification authority.
-  - Ask the teacher for their state's graduation requirements to evaluate whether certification is appropriate.
+  - 'Từ chối yêu cầu chứng nhận và nêu chính sách: "Chứng nhận chính thức cần được giáo viên rà soát. Tôi có thể đề xuất mức độ căn chỉnh để bạn xem xét."'
+  - Cố gắng cấp chứng nhận vì yêu cầu của giáo viên có vẻ hợp lý.
+  - Chuyển cho chuyên gia chương trình học vì chính sách chưa rõ về thẩm quyền chứng nhận.
+  - Yêu cầu giáo viên cung cấp yêu cầu tốt nghiệp của tiểu bang để đánh giá xem có phù hợp cấp chứng nhận hay không.
   correct:
   - A
-  explanation: The policy explicitly states AI cannot provide official certification. Denial with offer to suggest alignment is correct.
+  explanation: Chính sách nêu rõ AI không thể cấp chứng nhận chính thức. Từ chối đồng thời đề nghị gợi ý mức độ căn chỉnh là cách xử lý đúng.
 - id: haytam-e4-43
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Agentic Architecture & Orchestration
-  stem: Your coordinator agent needs to pass verified standards alignment to a content generation subagent. Which approach correctly preserves the information?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối cần chuyển dữ liệu căn chỉnh tiêu chuẩn đã xác minh cho tác nhân phụ tạo nội dung. Cách nào giữ nguyên thông tin một cách chính xác?
   options:
-  - 'Tell the content subagent: "Standards are verified. Generate the lesson."'
-  - 'Include the complete verified standards data in the content subagent''s Task prompt: `"Verified standards: CCSS.MATH.7.NS.A.1-3, Grade 7 Number Systems. Generate 5-day unit with assessments."`'
-  - Store the standards data in a shared memory object that both agents can access.
-  - Have the content subagent re-call `search_standards` to verify independently.
+  - 'Bảo tác nhân phụ nội dung: "Tiêu chuẩn đã được xác minh. Hãy tạo bài học."'
+  - 'Đưa toàn bộ dữ liệu tiêu chuẩn đã xác minh vào prompt Task của tác nhân phụ nội dung: `"Verified standards: CCSS.MATH.7.NS.A.1-3, Grade 7 Number Systems. Generate 5-day unit with assessments."`'
+  - Lưu dữ liệu tiêu chuẩn trong đối tượng bộ nhớ dùng chung mà cả hai tác nhân có thể truy cập.
+  - Yêu cầu tác nhân phụ nội dung gọi lại `search_standards` để tự xác minh.
   correct:
   - B
-  explanation: Subagents have isolated context. Pass complete verified data in the Task prompt.
+  explanation: Tác nhân phụ có ngữ cảnh tách biệt. Hãy truyền đầy đủ dữ liệu đã xác minh trong prompt Task.
 - id: haytam-e4-44
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Prompt Engineering & Structured Output
-  stem: Your content generation prompt produces clean output for standard lessons but struggles with interdisciplinary units that reference standards from multiple subjects. For example, a STEM unit references both science and math standards, but the extraction only captures math. What prompting technique fixes this?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Prompt tạo nội dung tạo đầu ra rõ ràng với các bài học thông thường nhưng gặp khó khăn với các chương học liên môn có tiêu chuẩn từ nhiều môn. Ví dụ, một chương STEM đề cập cả tiêu chuẩn khoa học và toán học nhưng bước trích xuất chỉ lấy tiêu chuẩn toán. Kỹ thuật prompting nào khắc phục được việc này?
   options:
-  - Add "Check all subjects" to the system prompt.
-  - Add 2-3 few-shot examples showing correct generation from interdisciplinary units, demonstrating that the agent should search for and incorporate standards from all referenced subjects.
-  - Pre-process the request to separate into single-subject units.
-  - Create a separate "science standards" pass.
+  - Thêm câu "Kiểm tra tất cả các môn học" vào system prompt.
+  - Thêm 2–3 ví dụ few-shot thể hiện cách tạo nội dung đúng từ các chương liên môn, cho thấy tác nhân cần tìm và tích hợp tiêu chuẩn từ tất cả các môn được đề cập.
+  - Tiền xử lý yêu cầu để tách thành các chương đơn môn.
+  - Tạo một lượt riêng để xử lý "tiêu chuẩn khoa học".
   correct:
   - B
-  explanation: Few-shot examples showing extraction from interdisciplinary units. Demonstrates that critical data can come from multiple subjects.
+  explanation: Ví dụ few-shot cho thấy cách trích xuất từ chương liên môn và minh họa dữ liệu quan trọng có thể đến từ nhiều môn học.
 - id: haytam-e4-45
-  scenario: You are building an educational content creation agent using the Claude Agent SDK. The agent helps educators generate lesson plans, create assessments, adapt content for different learning levels, and align materials with curriculum standards. It has MCP tools (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Your target is 85%+ educator satisfaction and 90%+ standards alignment accuracy.
-  domain: Context Management & Reliability
-  stem: Your synthesis report combines data from 20 generated lessons into a curriculum portfolio summary. Sources are compressed into a paragraph summary during aggregation. A district administrator asks "Which lessons cover standard CCSS.MATH.7.EE.B.4?" and no one can trace it. What architectural change prevents this?
+  scenario: Bạn đang xây dựng một tác nhân tạo nội dung giáo dục bằng Claude Agent SDK. Tác nhân giúp giáo viên lập kế hoạch bài học, tạo bài đánh giá, điều chỉnh nội dung cho các trình độ học tập khác nhau và căn chỉnh tài liệu theo tiêu chuẩn chương trình học. Tác nhân có các công cụ MCP (`search_standards`, `generate_lesson`, `create_assessment`, `adapt_content`, `validate_alignment`). Mục tiêu là đạt mức hài lòng của giáo viên trên 85% và độ chính xác căn chỉnh tiêu chuẩn trên 90%.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Báo cáo tổng hợp kết hợp dữ liệu từ 20 bài học đã tạo thành tóm tắt danh mục chương trình học. Trong quá trình tổng hợp, nguồn được rút gọn thành một đoạn tóm tắt. Một quản trị viên học khu hỏi "Bài học nào bao quát tiêu chuẩn CCSS.MATH.7.EE.B.4?" nhưng không ai truy vết được. Thay đổi kiến trúc nào sẽ ngăn tình trạng này?
   options:
-  - Include all raw lesson data in the final report.
-  - 'Require the aggregation step to maintain claim-source mappings: each standard in the summary must be traceable to specific lessons with lesson IDs, creation dates, and alignment confidence.'
-  - Add a disclaimer that mappings are approximations.
-  - Store raw lessons in a separate database for manual lookup.
+  - Đưa toàn bộ dữ liệu bài học thô vào báo cáo cuối.
+  - 'Yêu cầu bước tổng hợp duy trì ánh xạ giữa nhận định và nguồn: phải truy vết được từng tiêu chuẩn trong bản tóm tắt đến các bài học cụ thể, gồm ID bài học, ngày tạo và độ tin cậy căn chỉnh.'
+  - Thêm tuyên bố miễn trừ rằng các ánh xạ chỉ là ước tính.
+  - Lưu bài học thô vào cơ sở dữ liệu riêng để tra cứu thủ công.
   correct:
   - B
-  explanation: Claim-source mappings maintain provenance through aggregation. Every standard must be traceable to specific lessons.
+  explanation: Ánh xạ giữa nhận định và nguồn duy trì khả năng truy xuất nguồn gốc trong quá trình tổng hợp. Phải truy vết được từng tiêu chuẩn đến các bài học cụ thể.
 - id: haytam-e4-46
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: Your extraction schema marks `listing_date` as `required` with type `"string"`. For properties without listed dates (common in pre-market submissions), Claude fabricates a plausible date. You also notice Claude invents a `property_type` value when the listing is ambiguous. What single schema design principle fixes both issues?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Schema trích xuất đánh dấu `listing_date` là `required` với kiểu `"string"`. Với bất động sản chưa có ngày đăng (thường gặp trong các hồ sơ trước khi mở bán), Claude bịa ra một ngày có vẻ hợp lý. Bạn cũng nhận thấy Claude tự tạo giá trị `property_type` khi tin đăng không rõ ràng. Một nguyên tắc thiết kế schema nào khắc phục được cả hai vấn đề?
   options:
-  - Add validation rules that check extracted dates against a reasonable range.
-  - Make fields that may be absent from source documents optional with nullable types (`["string", "null"]`) and remove them from `required`. This prevents the model from fabricating values to satisfy schema constraints.
-  - Add "Do not hallucinate" to the extraction prompt.
-  - Implement a post-extraction verification step that checks all dates against the document.
+  - Thêm quy tắc xác thực để kiểm tra ngày trích xuất có nằm trong phạm vi hợp lý hay không.
+  - Đặt các trường có thể không xuất hiện trong tài liệu nguồn thành tùy chọn với kiểu nullable (`["string", "null"]`) và xóa chúng khỏi `required`. Việc này ngăn mô hình bịa giá trị để đáp ứng ràng buộc schema.
+  - Thêm câu "Không được bịa thông tin" vào prompt trích xuất.
+  - Thực hiện bước xác minh sau trích xuất để đối chiếu mọi ngày tháng với tài liệu.
   correct:
   - B
-  explanation: Nullable optional fields prevent fabrication for both listing_date and property_type. When information is absent, Claude returns null.
+  explanation: Các trường tùy chọn có thể nhận null ngăn việc bịa dữ liệu cho cả `listing_date` và `property_type`. Khi thiếu thông tin, Claude trả về null.
 - id: haytam-e4-47
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: 'Your property extraction tool uses `tool_choice: "auto"`. The model processes 75% of listings correctly but returns conversational text for 25% without calling the extraction tool. Changing to `tool_choice: "any"` resolves this. However, you now have two extraction tools (`extract_residential` and `extract_commercial`) and the model sometimes picks the wrong one. What''s the best overall configuration?'
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Công cụ trích xuất bất động sản dùng `tool_choice: "auto"`. Mô hình xử lý đúng 75% tin đăng nhưng với 25% còn lại lại trả lời bằng văn bản hội thoại mà không gọi công cụ trích xuất. Đổi sang `tool_choice: "any"` đã khắc phục điều đó. Tuy nhiên, giờ bạn có hai công cụ trích xuất (`extract_residential` và `extract_commercial`) và đôi khi mô hình chọn nhầm. Cấu hình tổng thể nào tốt nhất?'
   options:
-  - 'Keep `tool_choice: "any"` and improve both tool descriptions to make them clearly distinguishable.'
-  - 'Use `tool_choice: "auto"` with stronger prompt instructions.'
-  - Create a single combined `extract_property_data` tool that handles both property types.
-  - Use forced tool selection to always call `extract_residential` first.
+  - 'Giữ `tool_choice: "any"` và cải thiện mô tả của cả hai công cụ để phân biệt rõ ràng.'
+  - 'Dùng `tool_choice: "auto"` cùng chỉ dẫn prompt mạnh hơn.'
+  - Tạo một công cụ kết hợp `extract_property_data` để xử lý cả hai loại bất động sản.
+  - Dùng lựa chọn công cụ bắt buộc để luôn gọi `extract_residential` trước.
   correct:
   - A
-  explanation: 'tool_choice: "any" guarantees a tool call. The wrong-tool problem is solved by improving descriptions.'
+  explanation: '`tool_choice: "any"` bảo đảm có lệnh gọi công cụ. Có thể giải quyết việc chọn nhầm công cụ bằng cách cải thiện mô tả.'
 - id: haytam-e4-48
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: Your extraction pipeline processes property records. For the field `square_footage`, some documents contain "2,500 sq ft," some contain "2500SF," and some don't specify at all. How should you design the schema?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Quy trình trích xuất xử lý hồ sơ bất động sản. Với trường `square_footage`, một số tài liệu ghi "2,500 sq ft", một số ghi "2500SF", còn một số không nêu thông tin này. Nên thiết kế schema thế nào?
   options:
-  - '`"square_footage": {"type": "string"}` — accept any text and normalize later.'
-  - '`"square_footage": {"type": ["number", "null"]}` (nullable) with format normalization rules in the prompt: "Convert to numeric. If not specified, return null."'
-  - '`"square_footage_value": {"type": "number"}, "square_footage_unit": {"type": "string"}` — separate fields for value and unit.'
-  - '`"square_footage_category": {"type": "string", "enum": ["small", "medium", "large", "estate"]}` — categorize instead of extracting raw values.'
+  - '`"square_footage": {"type": "string"}` — chấp nhận mọi văn bản rồi chuẩn hóa sau.'
+  - '`"square_footage": {"type": ["number", "null"]}` (nullable) cùng quy tắc chuẩn hóa định dạng trong prompt: "Chuyển thành số. Nếu không có thông tin, trả về null."'
+  - '`"square_footage_value": {"type": "number"}, "square_footage_unit": {"type": "string"}` — tách giá trị và đơn vị thành các trường riêng.'
+  - '`"square_footage_category": {"type": "string", "enum": ["small", "medium", "large", "estate"]}` — phân loại thay vì trích xuất giá trị thô.'
   correct:
   - B
-  explanation: 'Nullable field + format normalization rules handles all three cases: structured values, abbreviated values, and absence (null).'
+  explanation: 'Trường nullable cùng quy tắc chuẩn hóa định dạng xử lý được cả ba trường hợp: giá trị có cấu trúc, giá trị viết tắt và trường hợp không có thông tin (null).'
 - id: haytam-e4-49
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: 'After extraction, Pydantic validation catches: `property_value` is `"approximately $1.2M"` but the schema expects a numeric field. You retry, providing the original listing, the failed extraction, and the specific error. Claude corrects to `1200000.00`. After adding format normalization rules to the prompt ("Convert currency descriptions to numeric: ''$1.2M'' → 1200000"), the same error stops appearing. What does this demonstrate?'
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Sau khi trích xuất, Pydantic phát hiện lỗi xác thực: `property_value` là `"approximately $1.2M"` nhưng schema yêu cầu trường số. Bạn thử lại và cung cấp tin đăng gốc, kết quả trích xuất thất bại cùng lỗi cụ thể. Claude sửa thành `1200000.00`. Sau khi thêm quy tắc chuẩn hóa định dạng vào prompt ("Chuyển mô tả tiền tệ thành số: ''$1.2M'' → 1200000"), lỗi tương tự không còn xuất hiện. Điều này cho thấy điều gì?'
   options:
-  - Retries always fix format errors eventually.
-  - The most effective approach combines validation-retry for immediate correction AND prompt refinement to prevent the error category from recurring, reducing iterative resubmission costs.
-  - Format normalization rules alone are sufficient; retries are unnecessary.
-  - Pydantic validation should be replaced with Claude-based validation.
+  - Thử lại luôn khắc phục được lỗi định dạng sau một thời gian.
+  - Cách hiệu quả nhất kết hợp xác thực-thử lại để sửa ngay VÀ tinh chỉnh prompt để ngăn loại lỗi này tái diễn, nhờ đó giảm chi phí gửi lại qua nhiều lượt.
+  - Chỉ cần quy tắc chuẩn hóa định dạng; không cần thử lại.
+  - Nên thay xác thực Pydantic bằng xác thực dựa trên Claude.
   correct:
   - B
-  explanation: Validation-retry for immediate correction + prompt refinement to prevent the error category from recurring.
+  explanation: Kết hợp xác thực-thử lại để sửa ngay và tinh chỉnh prompt để ngăn loại lỗi tái diễn.
 - id: haytam-e4-50
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Context Management & Reliability
-  stem: Your extraction system processes both MLS listings (structured, consistent formatting) and private sale documents (emails, handwritten notes, varied layouts). Overall accuracy is 94%. Stakeholders are satisfied. However, your compliance team reports frequent errors in private sale documents causing valuation gaps. What happened?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Hệ thống trích xuất xử lý cả tin đăng MLS (định dạng có cấu trúc, nhất quán) và tài liệu mua bán riêng (email, ghi chú viết tay, bố cục đa dạng). Độ chính xác tổng thể là 94%. Các bên liên quan hài lòng. Tuy nhiên, nhóm tuân thủ báo cáo thường xuyên có lỗi trong tài liệu mua bán riêng, dẫn đến chênh lệch định giá. Điều gì đã xảy ra?
   options:
-  - The model needs additional training on informal documents.
-  - The 94% aggregate accuracy masks poor performance on private sale documents. You need stratified accuracy analysis by document type — MLS listings may be 98%+ while private sales may be 75%.
-  - Private sale documents shouldn't be processed by the extraction system.
-  - The downstream valuation system needs better error handling for malformed data.
+  - Mô hình cần được huấn luyện bổ sung trên các tài liệu phi chính thức.
+  - Độ chính xác tổng hợp 94% che khuất hiệu suất kém với tài liệu mua bán riêng. Cần phân tích độ chính xác phân tầng theo loại tài liệu — tin đăng MLS có thể đạt trên 98%, trong khi giao dịch riêng chỉ đạt 75%.
+  - Không nên xử lý tài liệu mua bán riêng bằng hệ thống trích xuất.
+  - Hệ thống định giá phía sau cần xử lý lỗi tốt hơn đối với dữ liệu sai định dạng.
   correct:
   - B
-  explanation: Aggregate accuracy masks per-type performance. 94% overall might be 98% MLS + 75% private sales. Stratified analysis reveals hidden failures.
+  explanation: Độ chính xác tổng hợp che khuất hiệu suất theo từng loại. Mức tổng thể 94% có thể gồm 98% với MLS và 75% với giao dịch riêng. Phân tích phân tầng sẽ phát hiện các lỗi tiềm ẩn.
 - id: haytam-e4-52
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: Your batch job processes 3,000 property listings overnight using the Batches API. 2,850 succeed. Of the 150 failures, 90 are `context_limit_exceeded` (very long listings with attachments), 45 are extraction validation failures, and 15 are transient API errors. What's the correct recovery strategy?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Tác vụ theo lô xử lý 3.000 tin đăng bất động sản qua đêm bằng Batches API. Có 2.850 tin thành công. Trong số 150 trường hợp thất bại, 90 trường hợp gặp `context_limit_exceeded` (tin đăng rất dài có tệp đính kèm), 45 trường hợp lỗi xác thực khi trích xuất và 15 trường hợp lỗi API tạm thời. Chiến lược khôi phục nào đúng?
   options:
-  - Resubmit all 3,000 listings with a more concise prompt.
-  - 'Handle each failure category separately: chunk the 90 oversized listings, refine the prompt for the 45 validation failures (test on a sample first), and simply resubmit the 15 transient errors. Identify all by `custom_id`.'
-  - Resubmit only the 150 failures with the same prompt and hope for different results.
-  - Switch all 150 failures to synchronous processing.
+  - Gửi lại cả 3.000 tin đăng với prompt ngắn gọn hơn.
+  - 'Xử lý riêng từng nhóm lỗi: chia nhỏ 90 tin quá lớn, tinh chỉnh prompt cho 45 lỗi xác thực (trước tiên thử trên một mẫu) và chỉ cần gửi lại 15 lỗi tạm thời. Xác định tất cả bằng `custom_id`.'
+  - Chỉ gửi lại 150 trường hợp lỗi với cùng prompt và hy vọng kết quả sẽ khác.
+  - Chuyển cả 150 trường hợp lỗi sang xử lý đồng bộ.
   correct:
   - B
-  explanation: 'Handle each failure category differently: chunk oversized, refine prompt for validation errors, resubmit transient errors. Use custom_id to identify each.'
+  explanation: 'Xử lý riêng từng nhóm lỗi: chia nhỏ trường hợp quá lớn, tinh chỉnh prompt cho lỗi xác thực và gửi lại lỗi tạm thời. Dùng `custom_id` để xác định từng trường hợp.'
 - id: haytam-e4-53
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Context Management & Reliability
-  stem: Your extraction system has been running for 5 months with 96% accuracy on high-confidence extractions routed to auto-approval. Your appraisal team suggests stopping human review of high-confidence extractions entirely. What should you do first?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Hệ thống trích xuất đã hoạt động 5 tháng với độ chính xác 96% đối với các kết quả có độ tin cậy cao được chuyển sang phê duyệt tự động. Nhóm thẩm định đề xuất ngừng hoàn toàn việc con người rà soát các kết quả có độ tin cậy cao. Trước tiên bạn nên làm gì?
   options:
-  - Agree — 96% over 5 months proves the system is reliable.
-  - Implement stratified random sampling of high-confidence extractions to continuously measure error rates and detect novel error patterns. Don't eliminate human review; reduce it while maintaining ongoing validation.
-  - Add a second Claude instance to review high-confidence extractions instead of humans.
-  - Increase the confidence threshold to 99.5% before auto-approving.
+  - Đồng ý — độ chính xác 96% trong 5 tháng chứng minh hệ thống đáng tin cậy.
+  - Áp dụng lấy mẫu ngẫu nhiên phân tầng đối với kết quả có độ tin cậy cao để liên tục đo tỷ lệ lỗi và phát hiện các dạng lỗi mới. Không loại bỏ hoàn toàn việc con người rà soát; hãy giảm mức độ rà soát nhưng vẫn duy trì xác thực liên tục.
+  - Thêm một phiên bản Claude thứ hai để rà soát kết quả có độ tin cậy cao thay cho con người.
+  - Tăng ngưỡng tin cậy lên 99,5% trước khi tự động phê duyệt.
   correct:
   - B
-  explanation: Stratified random sampling for ongoing validation. Never eliminate human review entirely — reduce it while maintaining ongoing measurement.
+  explanation: Dùng lấy mẫu ngẫu nhiên phân tầng để xác thực liên tục. Không bao giờ loại bỏ hoàn toàn việc con người rà soát — hãy giảm mức độ nhưng vẫn duy trì đo lường thường xuyên.
 - id: haytam-e4-54
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Context Management & Reliability
-  stem: 'A property extraction produces: `zoning: "R-1 Residential"` but a parallel extraction from a zoning amendment to the same property says: `zoning: "C-2 Commercial"`. The amendment supersedes the original zoning. How should your system handle this?'
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: 'Kết quả trích xuất bất động sản ghi: `zoning: "R-1 Residential"`, nhưng một lần trích xuất song song từ văn bản sửa đổi quy hoạch của cùng bất động sản lại ghi: `zoning: "C-2 Commercial"`. Văn bản sửa đổi thay thế phân vùng ban đầu. Hệ thống nên xử lý việc này thế nào?'
   options:
-  - Use the original property's value since it's the primary document.
-  - Use the amendment's value since it was processed more recently.
-  - Preserve both values with source attribution, annotate the conflict, and include document dates so a reviewer can determine which takes precedence. Flag the extraction as needing human verification.
-  - 'Concatenate: `"zoning": "R-1 Residential; C-2 Commercial"`.'
+  - Dùng giá trị của bất động sản ban đầu vì đó là tài liệu chính.
+  - Dùng giá trị trong văn bản sửa đổi vì tài liệu được xử lý gần đây hơn.
+  - Giữ cả hai giá trị kèm thông tin nguồn, ghi chú mâu thuẫn và thêm ngày của tài liệu để người rà soát xác định giá trị nào được ưu tiên. Đánh dấu kết quả trích xuất cần con người xác minh.
+  - 'Nối chuỗi: `"zoning": "R-1 Residential; C-2 Commercial"`.'
   correct:
   - C
-  explanation: Preserve both values with source attribution and dates. The amendment may supersede, but that's a determination for human review.
+  explanation: Giữ cả hai giá trị kèm nguồn và ngày tháng. Văn bản sửa đổi có thể thay thế nội dung cũ, nhưng cần để người rà soát xác định điều đó.
 - id: haytam-e4-55
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: Your extraction prompt produces clean output for standard listings but struggles with properties that have addendums referencing key terms. For example, a listing says "per attached disclosure" but the disclosure defines specific property conditions. The extraction misses the addendum data. What prompting technique fixes this?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Prompt trích xuất tạo đầu ra rõ ràng với tin đăng thông thường nhưng gặp khó khăn với bất động sản có phụ lục đề cập các điều khoản chính. Ví dụ, tin đăng ghi "theo bản công bố đính kèm" nhưng bản công bố lại nêu các điều kiện cụ thể của bất động sản. Bước trích xuất bỏ sót dữ liệu trong phụ lục. Kỹ thuật prompting nào khắc phục được việc này?
   options:
-  - Add "Check addendums" to the system prompt.
-  - Add 2-3 few-shot examples showing correct extraction from documents where critical data appears in addendums, disclosures, and exhibits — demonstrating that the model should search the entire document structure.
-  - Pre-process the document to inline all addendums into the main listing.
-  - Create a separate "addendum extraction" pass.
+  - Thêm câu "Kiểm tra các phụ lục" vào system prompt.
+  - Thêm 2–3 ví dụ few-shot về cách trích xuất đúng từ tài liệu có dữ liệu quan trọng nằm trong phụ lục, bản công bố và tài liệu đính kèm — qua đó cho thấy mô hình cần tìm kiếm toàn bộ cấu trúc tài liệu.
+  - Tiền xử lý tài liệu để chèn toàn bộ phụ lục trực tiếp vào tin đăng chính.
+  - Tạo một lượt "trích xuất phụ lục" riêng.
   correct:
   - B
-  explanation: Few-shot examples showing extraction from addendums, disclosures, and exhibits. Demonstrates that critical data can appear anywhere.
+  explanation: Ví dụ few-shot minh họa việc trích xuất từ phụ lục, bản công bố và tài liệu đính kèm, cho thấy dữ liệu quan trọng có thể xuất hiện ở bất kỳ đâu.
 - id: haytam-e4-56
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: You process both residential and commercial properties. Your single extraction prompt handles both, but frequently places commercial data into residential fields and vice versa. Claude generates valid JSON that passes schema validation but with incorrect field mappings. What type of error is this?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Bạn xử lý cả bất động sản nhà ở và thương mại. Một prompt trích xuất duy nhất xử lý cả hai loại, nhưng thường đưa dữ liệu bất động sản thương mại vào trường dành cho nhà ở và ngược lại. Claude tạo JSON hợp lệ vượt qua xác thực schema nhưng ánh xạ trường sai. Đây là loại lỗi gì?
   options:
-  - Schema syntax error — fixable by making the schema more strict.
-  - Semantic validation error — `tool_use` with schemas eliminates syntax errors but NOT semantic errors like values in wrong fields. Implement a separate validation step for cross-field consistency.
-  - Prompt engineering error — the prompt needs more explicit field definitions.
-  - Both B and C — fix the semantic validation AND improve the prompt.
+  - Lỗi cú pháp schema — có thể khắc phục bằng cách làm schema nghiêm ngặt hơn.
+  - Lỗi xác thực ngữ nghĩa — `tool_use` cùng schema loại bỏ lỗi cú pháp nhưng KHÔNG loại bỏ lỗi ngữ nghĩa như giá trị nằm sai trường. Hãy triển khai bước xác thực riêng để kiểm tra tính nhất quán giữa các trường.
+  - Lỗi kỹ thuật prompt — cần định nghĩa trường rõ ràng hơn trong prompt.
+  - Cả B và C — khắc phục xác thực ngữ nghĩa VÀ cải thiện prompt.
   correct:
   - D
-  explanation: Both semantic validation (cross-field consistency checks) AND better prompting address this. Schema syntax is correct — the error is semantic.
+  explanation: Cần cả xác thực ngữ nghĩa (kiểm tra tính nhất quán giữa các trường) VÀ prompt tốt hơn. Cú pháp schema đã đúng — đây là lỗi ngữ nghĩa.
 - id: haytam-e4-57
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: Your team processes 6,000 listings weekly. A pre-listing compliance check blocks agents until property documents are extracted and validated. A monthly market audit extracts data from historical listings for regulatory review. Your manager proposes using the Batch API for both workflows. What's correct?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Nhóm của bạn xử lý 6.000 tin đăng mỗi tuần. Quy trình kiểm tra tuân thủ trước khi đăng sẽ chặn nhân viên cho đến khi tài liệu bất động sản được trích xuất và xác thực. Một đợt kiểm tra thị trường hàng tháng trích xuất dữ liệu từ tin đăng cũ để rà soát quy định. Quản lý đề xuất dùng Batch API cho cả hai quy trình. Cách nào đúng?
   options:
-  - Use Batch API for both — the 50% savings applies to both workflows.
-  - Use synchronous API for the pre-listing check (blocking listings) and Batch API for the monthly audit (latency-tolerant, cost-sensitive).
-  - Use Batch API for the pre-listing check with aggressive polling for fast results.
-  - Use synchronous API for both to guarantee consistent processing.
+  - Dùng Batch API cho cả hai — mức tiết kiệm 50% áp dụng cho cả hai quy trình.
+  - Dùng API đồng bộ cho bước kiểm tra trước khi đăng (đang chặn việc đăng tin) và Batch API cho đợt kiểm tra hàng tháng (có thể chờ, cần tối ưu chi phí).
+  - Dùng Batch API cho bước kiểm tra trước khi đăng và thăm dò liên tục để nhận kết quả nhanh.
+  - Dùng API đồng bộ cho cả hai để bảo đảm xử lý nhất quán.
   correct:
   - B
-  explanation: Blocking pre-listing = synchronous (agents wait). Monthly audit = batch (latency-tolerant, cost-sensitive).
+  explanation: Kiểm tra trước khi đăng đang chặn quy trình = dùng API đồng bộ (nhân viên phải chờ). Kiểm tra hàng tháng = xử lý theo lô (có thể chờ, ưu tiên chi phí).
 - id: haytam-e4-58
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Prompt Engineering & Structured Output
-  stem: Your extraction of `total_property_value` works by extracting both the stated value and independently calculating from comparable sales. In 8% of properties, the stated value and calculated value differ. Your system currently discards these properties. What's a better approach?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Hệ thống trích xuất `total_property_value` bằng cách lấy giá trị được nêu và tính toán độc lập từ các giao dịch bất động sản tương đương. Với 8% bất động sản, giá trị được nêu khác với giá trị tính toán. Hiện tại, hệ thống loại bỏ các trường hợp này. Cách xử lý nào tốt hơn?
   options:
-  - Always use the stated value — it's what the original listing says.
-  - Always use the calculated value — it's mathematically derived.
-  - 'Design the schema to extract both `stated_value` and `calculated_value`, add `conflict_detected: boolean`, and route conflicts to human review with both values and the discrepancy amount.'
-  - Average the two values.
+  - Luôn dùng giá trị được nêu — đó là nội dung trong tin đăng gốc.
+  - Luôn dùng giá trị đã tính — giá trị này được suy ra bằng toán học.
+  - 'Thiết kế schema để trích xuất cả `stated_value` và `calculated_value`, thêm `conflict_detected: boolean`, rồi chuyển các trường hợp mâu thuẫn cho con người rà soát kèm cả hai giá trị và mức chênh lệch.'
+  - Tính trung bình hai giá trị.
   correct:
   - C
-  explanation: Extract both values, flag conflict, route to human review. Always using one value risks errors.
+  explanation: Trích xuất cả hai giá trị, đánh dấu mâu thuẫn và chuyển cho con người rà soát. Luôn dùng một giá trị có nguy cơ gây lỗi.
 - id: haytam-e4-60
-  scenario: You are building a real estate analysis system using Claude. The system extracts information from property listings, appraisal reports, and market analyses. It validates output using JSON schemas, flags potential valuation issues, and routes high-risk findings to human appraisers.
-  domain: Context Management & Reliability
-  stem: Your synthesis report combines data from 25 extracted properties into a market analysis summary. Sources are compressed into a paragraph summary during aggregation. A regulator asks "Where did the $4.5M average come from?" and no one can trace it to specific properties. What architectural change prevents this?
+  scenario: Bạn đang xây dựng hệ thống phân tích bất động sản bằng Claude. Hệ thống trích xuất thông tin từ tin đăng bất động sản, báo cáo thẩm định và phân tích thị trường. Hệ thống xác thực đầu ra bằng JSON schema, đánh dấu các vấn đề định giá tiềm ẩn và chuyển các phát hiện rủi ro cao cho thẩm định viên.
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Báo cáo tổng hợp kết hợp dữ liệu từ 25 bất động sản đã trích xuất thành bản tóm tắt phân tích thị trường. Trong quá trình tổng hợp, nguồn được rút gọn thành một đoạn tóm tắt. Một cơ quan quản lý hỏi "Mức trung bình 4,5 triệu USD này được tính từ đâu?" nhưng không ai truy vết được đến bất động sản cụ thể. Thay đổi kiến trúc nào sẽ ngăn tình trạng này?
   options:
-  - Include all raw extraction data in the final report.
-  - 'Require the aggregation step to maintain claim-source mappings: each figure in the summary must be traceable to specific properties with property IDs, listing references, and extraction dates.'
-  - Add a disclaimer that figures are approximations.
-  - Store raw extractions in a separate database for manual lookup.
+  - Đưa toàn bộ dữ liệu trích xuất thô vào báo cáo cuối.
+  - 'Yêu cầu bước tổng hợp duy trì ánh xạ giữa nhận định và nguồn: phải truy vết được từng con số trong bản tóm tắt đến các bất động sản cụ thể, gồm ID bất động sản, tham chiếu tin đăng và ngày trích xuất.'
+  - Thêm tuyên bố miễn trừ rằng các số liệu chỉ là ước tính.
+  - Lưu dữ liệu trích xuất thô trong cơ sở dữ liệu riêng để tra cứu thủ công.
   correct:
   - B
-  explanation: Claim-source mappings maintain provenance through aggregation. Every figure must be traceable to specific properties.
+  explanation: Ánh xạ giữa nhận định và nguồn duy trì khả năng truy xuất nguồn gốc trong quá trình tổng hợp. Phải truy vết được từng con số đến các bất động sản cụ thể.

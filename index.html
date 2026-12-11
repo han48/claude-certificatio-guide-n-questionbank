@@ -966,13 +966,10 @@
       };
     }
     function createQuestionCard(record) {
-      const question = LQ(record.item);
       return {
         id: record.id,
         kind: 'question',
         item: record.item,
-        prompt: question.stem,
-        options: question.options.map((label, index) => ({ id: LETTERS[index], label }))
       };
     }
     function nextStudyCard() {
@@ -1141,7 +1138,11 @@
       }
       const card = game.card;
       const isMulti = card.kind === 'question' && card.item.correct.length > 1;
-      const prompt = card.kind === 'keyword' ? esc(card.prompt) : fmt(card.prompt);
+      const liveQ = card.kind === 'question' ? LQ(card.item) : null;
+      const prompt = card.kind === 'keyword' ? esc(card.prompt) : fmt(liveQ.stem);
+      const liveOptions = card.kind === 'question'
+        ? liveQ.options.map((label, index) => ({ id: LETTERS[index], label }))
+        : card.options;
       let instruction = t.studyChooseAnswer;
       if (isMulti) instruction = t.selectN(card.item.correct.length);
       else if (card.kind === 'keyword') {
@@ -1149,7 +1150,7 @@
           ? t.studyChooseTranslation(t[game.targetLang === 'vi' ? 'studyVietnamese' : 'studyJapanese'])
           : t.studyChooseEnglish;
       }
-      const choices = card.options.map((option, index) => {
+      const choices = liveOptions.map((option, index) => {
         const selected = game.selectedAnswers.includes(option.id);
         return `<button type="button" data-study-option="${index}" aria-pressed="${selected}"
           class="w-full rounded-lg border p-3 text-left text-sm transition ${selected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300 hover:bg-indigo-50'}">
@@ -1345,8 +1346,11 @@
       if (d.studyOption !== undefined) {
         const game = state.study;
         if (!game || !game.card || game.revealed) return;
-        const option = game.card.options[+d.studyOption];
-        if (!option) return;
+        const optionId = game.card.kind === 'question'
+          ? LETTERS[+d.studyOption]
+          : (game.card.options[+d.studyOption] || {}).id;
+        const option = { id: optionId };
+        if (!option.id) return;
         if (game.card.kind === 'question' && game.card.item.correct.length > 1) {
           game.selectedAnswers = game.selectedAnswers.includes(option.id)
             ? game.selectedAnswers.filter(id => id !== option.id)

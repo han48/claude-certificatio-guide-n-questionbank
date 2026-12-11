@@ -1,398 +1,398 @@
 source: heyalexchoi
 questions:
 - id: heyalexchoi-q01
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: Your agentic loop occasionally stops mid-task, leaving refunds half-processed. Reviewing the code, the loop terminates as soon as the assistant message contains the phrase "I'll take care of that." What is the correct loop-termination condition?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Vòng lặp tác nhân đôi khi dừng giữa chừng, khiến việc hoàn tiền mới chỉ được xử lý một phần. Khi xem lại mã, bạn thấy vòng lặp kết thúc ngay khi tin nhắn assistant chứa cụm "Tôi sẽ xử lý việc đó." Điều kiện kết thúc vòng lặp nào là đúng?
   options:
-  - Continue while `stop_reason` is `"tool_use"`; terminate when `stop_reason` is `"end_turn"`.
-  - Continue until the assistant's text no longer contains action phrases like "I'll" or "let me."
-  - Set a fixed cap of 10 iterations and terminate when it is reached.
-  - Terminate when the most recent tool returns a success status code.
+  - Tiếp tục khi `stop_reason` là `"tool_use"`; kết thúc khi `stop_reason` là `"end_turn"`.
+  - Tiếp tục cho đến khi văn bản của assistant không còn chứa các cụm từ chỉ hành động như "Tôi sẽ" hoặc "để tôi."
+  - Đặt giới hạn cố định 10 vòng lặp và kết thúc khi đạt giới hạn.
+  - Kết thúc khi công cụ gần nhất trả về mã trạng thái thành công.
   correct:
   - A
-  explanation: 'Terminate the agentic loop on `stop_reason`: continue while `"tool_use"`, stop on `"end_turn"`. Parsing natural-language phrases (B), arbitrary iteration caps as the primary stop (C), and checking tool status/assistant text (D) are the named anti-patterns.'
+  explanation: 'Kết thúc vòng lặp tác nhân dựa trên `stop_reason`: tiếp tục khi là `"tool_use"`, dừng khi là `"end_turn"`. Phân tích cụm từ ngôn ngữ tự nhiên (B), dùng giới hạn vòng lặp tùy ý làm điều kiện dừng chính (C), và kiểm tra trạng thái công cụ/văn bản assistant (D) đều là các phản mẫu đã nêu.'
 - id: heyalexchoi-q02
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: Production data shows that in 9% of refund cases the agent calls `process_refund` before ever calling `get_customer`, occasionally refunding the wrong account. The business requires that identity is always verified before any refund. What most reliably enforces this?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Dữ liệu thực tế cho thấy trong 9% trường hợp hoàn tiền, tác nhân gọi `process_refund` trước khi gọi `get_customer`, đôi khi hoàn tiền nhầm tài khoản. Doanh nghiệp yêu cầu phải xác minh danh tính trước mọi lần hoàn tiền. Cách nào bảo đảm yêu cầu này đáng tin cậy nhất?
   options:
-  - 'Add a sentence to the system prompt: "Always verify the customer with `get_customer` before processing refunds."'
-  - Add a programmatic prerequisite gate that blocks `process_refund` until `get_customer` has returned a verified customer ID.
-  - Add three few-shot examples showing `get_customer` being called before `process_refund`.
-  - Implement a routing classifier that inspects each request and enables only the subset of tools appropriate to that request type.
+  - 'Thêm câu vào system prompt: "Luôn xác minh khách hàng bằng `get_customer` trước khi xử lý hoàn tiền."'
+  - Thêm cổng điều kiện tiên quyết bằng lập trình để chặn `process_refund` cho đến khi `get_customer` trả về ID khách hàng đã xác minh.
+  - Thêm ba ví dụ few-shot cho thấy `get_customer` được gọi trước `process_refund`.
+  - Triển khai bộ phân loại định tuyến để kiểm tra từng yêu cầu và chỉ bật nhóm công cụ phù hợp với loại yêu cầu đó.
   correct:
   - B
-  explanation: 'A required tool *sequence* with financial consequences needs deterministic enforcement. A programmatic prerequisite gate guarantees it; prompt instructions (A) and few-shot (C) are probabilistic with a non-zero failure rate. A routing classifier (D) controls which tools are *available* for a request, not the *order* they''re invoked — so it can''t guarantee `get_customer` runs before `process_refund`. *(Heuristic #1)*'
+  explanation: 'Một *chuỗi* công cụ bắt buộc có hệ quả tài chính cần được thực thi một cách xác định. Cổng điều kiện tiên quyết bằng lập trình bảo đảm điều này; chỉ dẫn prompt (A) và few-shot (C) mang tính xác suất, vẫn có tỷ lệ thất bại. Bộ phân loại định tuyến (D) kiểm soát công cụ nào *khả dụng* cho yêu cầu, chứ không kiểm soát *thứ tự* gọi chúng — vì vậy không thể bảo đảm `get_customer` chạy trước `process_refund`. *(Heuristic #1)*'
 - id: heyalexchoi-q03
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: 'Logs show the agent frequently calls `get_customer` when users ask about orders (e.g., "where''s order #12345?"). Both `get_customer` ("Retrieves customer information") and `lookup_order` ("Retrieves order details") have minimal descriptions. What is the most effective first step?'
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: 'Nhật ký cho thấy tác nhân thường gọi `get_customer` khi người dùng hỏi về đơn hàng (ví dụ: "đơn hàng #12345 của tôi ở đâu?"). Cả `get_customer` ("Truy xuất thông tin khách hàng") và `lookup_order` ("Truy xuất chi tiết đơn hàng") đều có mô tả sơ sài. Bước đầu tiên hiệu quả nhất là gì?'
   options:
-  - Add 6–8 few-shot examples to the system prompt showing order queries routing to `lookup_order`.
-  - Expand each tool's description to specify input formats, example queries, edge cases, and when to use it versus the similar tool.
-  - Implement a keyword router that pre-selects the tool before the model sees the request.
-  - Merge both into one `lookup_entity` tool that accepts any identifier and decides internally.
+  - Thêm 6–8 ví dụ few-shot vào system prompt để cho thấy các câu hỏi về đơn hàng được định tuyến đến `lookup_order`.
+  - Mở rộng mô tả từng công cụ để nêu định dạng đầu vào, câu hỏi ví dụ, trường hợp biên và khi nào nên dùng công cụ đó thay vì công cụ tương tự.
+  - Triển khai bộ định tuyến từ khóa để chọn trước công cụ trước khi mô hình thấy yêu cầu.
+  - Gộp cả hai thành một công cụ `lookup_entity` chấp nhận mọi định danh và tự quyết định cách xử lý.
   correct:
   - B
-  explanation: 'Tool descriptions are the primary mechanism the model uses to select tools. With minimal descriptions, the low-effort, root-cause fix is to enrich them (inputs, examples, edge cases, boundaries). Few-shot (A) adds token overhead without fixing the cause; a router (C) is over-engineered; consolidation (D) is a bigger architectural change than a "first step" warrants. *(Heuristic #2)*'
+  explanation: 'Mô tả công cụ là cơ chế chính mà mô hình dùng để chọn công cụ. Khi mô tả sơ sài, cách khắc phục nguyên nhân gốc với ít công sức nhất là bổ sung chi tiết (đầu vào, ví dụ, trường hợp biên, ranh giới sử dụng). Few-shot (A) tăng số token nhưng không sửa nguyên nhân; bộ định tuyến (C) quá phức tạp; hợp nhất (D) là thay đổi kiến trúc lớn hơn mức cần thiết cho "bước đầu tiên". *(Heuristic #2)*'
 - id: heyalexchoi-q04
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: Compliance requires that no single refund exceed $500 without human approval. The agent is otherwise reliable. What is the most appropriate mechanism?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Yêu cầu tuân thủ quy định không cho phép khoản hoàn tiền nào vượt quá 500 USD nếu chưa được con người phê duyệt. Tác nhân vốn đáng tin cậy. Cơ chế nào phù hợp nhất?
   options:
-  - Instruct the agent in the system prompt to escalate any refund over $500.
-  - A tool-call interception hook that blocks `process_refund` calls above $500 and redirects them to the escalation workflow.
-  - A few-shot example showing the agent escalating a $600 refund.
-  - A nightly audit job that flags any processed refund over $500 for compliance review.
+  - Hướng dẫn tác nhân trong system prompt chuyển cấp mọi khoản hoàn tiền trên 500 USD.
+  - Hook chặn lệnh gọi công cụ để ngăn `process_refund` với khoản tiền trên 500 USD và chuyển sang quy trình xử lý cấp cao hơn.
+  - Ví dụ few-shot cho thấy tác nhân chuyển cấp khoản hoàn tiền 600 USD.
+  - Tác vụ kiểm tra ban đêm để đánh dấu mọi khoản hoàn tiền trên 500 USD đã xử lý cho nhóm tuân thủ rà soát.
   correct:
   - B
-  explanation: 'A hard compliance limit ($500) requires a deterministic guarantee *before* the action: a tool-call interception hook that blocks and redirects to escalation. Prompt/few-shot (A, C) are probabilistic. A nightly audit (D) only flags violations *after* the refund has already been issued — too late for a hard prevention requirement. *(Heuristic #1)*'
+  explanation: 'Giới hạn tuân thủ nghiêm ngặt (500 USD) cần có bảo đảm xác định *trước* khi hành động: hook chặn lệnh gọi công cụ và chuyển sang quy trình xử lý cấp cao hơn. Prompt/few-shot (A, C) mang tính xác suất. Kiểm tra ban đêm (D) chỉ đánh dấu vi phạm *sau khi* khoản tiền đã được hoàn — quá muộn nếu cần ngăn chặn tuyệt đối. *(Heuristic #1)*'
 - id: heyalexchoi-q05
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: 'A single customer message says: "My order arrived damaged, I was double-charged, and I want to update my email." What is the best way for the agent to handle this?'
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: 'Một tin nhắn của khách hàng ghi: "Đơn hàng của tôi bị hư hỏng khi giao đến, tôi bị tính tiền hai lần và muốn cập nhật email." Tác nhân nên xử lý thế nào là tốt nhất?'
   options:
-  - Escalate immediately to a human because the request has multiple concerns.
-  - Handle only the first concern and ask the customer to open separate tickets for the others.
-  - Decompose the message into distinct items, investigate each (in parallel where possible) using shared context, then synthesize a unified resolution.
-  - Pick the highest-priority concern (the double-charge) and address only that.
+  - Chuyển ngay cho nhân viên vì yêu cầu có nhiều vấn đề.
+  - Chỉ xử lý vấn đề đầu tiên và yêu cầu khách hàng mở phiếu riêng cho các vấn đề còn lại.
+  - Tách tin nhắn thành các vấn đề riêng, điều tra từng vấn đề (song song khi có thể) bằng ngữ cảnh dùng chung, rồi tổng hợp thành một phương án giải quyết thống nhất.
+  - Chọn vấn đề ưu tiên cao nhất (bị tính tiền hai lần) và chỉ xử lý vấn đề đó.
   correct:
   - C
-  explanation: Decompose multi-concern requests into distinct items, investigate each (in parallel, shared context), then synthesize one resolution. Escalating (A), deferring (B), or dropping concerns (D) all fail the customer.
+  explanation: Tách yêu cầu có nhiều vấn đề thành các mục riêng, điều tra từng mục (song song, với ngữ cảnh dùng chung), rồi tổng hợp thành một phương án giải quyết. Chuyển cấp (A), trì hoãn (B) hoặc bỏ qua vấn đề (D) đều không đáp ứng được khách hàng.
 - id: heyalexchoi-q06
-  scenario: Customer Support Resolution Agent
-  domain: Context Management & Reliability
-  stem: Your support policy covers price adjustments for items discounted on your own site, but is silent on matching a competitor's price. A customer asks for a competitor price match. What should the agent do?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Chính sách hỗ trợ của bạn quy định điều chỉnh giá cho mặt hàng được giảm giá trên chính trang web của công ty, nhưng không đề cập việc khớp giá của đối thủ cạnh tranh. Khách hàng yêu cầu khớp giá đối thủ. Tác nhân nên làm gì?
   options:
-  - Decline, since the policy does not authorize it.
-  - Approve it, since price matching is generally customer-friendly.
-  - Escalate to a human, because the policy is silent (a policy gap) on this specific request.
-  - Apply the closest matching policy (own-site adjustment) and grant a partial credit.
+  - Từ chối vì chính sách không cho phép.
+  - Chấp thuận vì khớp giá thường có lợi cho khách hàng.
+  - Chuyển cho nhân viên vì chính sách không đề cập (có khoảng trống chính sách) đối với yêu cầu cụ thể này.
+  - Áp dụng chính sách gần nhất (điều chỉnh giá trên trang web của công ty) và cấp khoản hoàn lại một phần.
   correct:
   - C
-  explanation: Escalate on a **policy gap** — the policy is silent on competitor matching. Don't decline by default (A), unilaterally approve (B), or stretch an unrelated policy (D).
+  explanation: Chuyển cấp khi có **khoảng trống chính sách** — chính sách không đề cập việc khớp giá đối thủ. Không tự động từ chối (A), đơn phương chấp thuận (B) hoặc diễn giải rộng một chính sách không liên quan (D).
 - id: heyalexchoi-q07
-  scenario: Customer Support Resolution Agent
-  domain: Context Management & Reliability
-  stem: Over a long multi-turn conversation, the agent starts losing track of the exact refund amount and order number it confirmed earlier, because history is being progressively summarized. What is the best fix?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Trong cuộc hội thoại dài nhiều lượt, tác nhân bắt đầu quên chính xác số tiền hoàn và số đơn hàng đã xác nhận trước đó vì lịch sử liên tục được tóm tắt. Cách khắc phục tốt nhất là gì?
   options:
-  - Keep the most recent N turns verbatim and only summarize older history.
-  - Extract transactional facts (amounts, dates, order numbers, statuses) into a persistent "case facts" block included in each prompt, separate from summarized history.
-  - Disable summarization and always send the entire raw transcript.
-  - Ask the customer to re-state the order number each turn.
+  - Giữ nguyên văn N lượt gần nhất và chỉ tóm tắt lịch sử cũ hơn.
+  - Trích xuất dữ kiện giao dịch (số tiền, ngày tháng, số đơn hàng, trạng thái) vào khối "dữ kiện vụ việc" được lưu bền vững và đưa vào mỗi prompt, tách biệt với lịch sử đã tóm tắt.
+  - Tắt tính năng tóm tắt và luôn gửi toàn bộ bản ghi hội thoại thô.
+  - Yêu cầu khách hàng nhắc lại số đơn hàng ở mỗi lượt.
   correct:
   - B
-  explanation: Extract transactional facts into a persistent "case facts" block included each turn, outside summarized history. A recency window (A) still drops those facts once they age past the verbatim cutoff; disabling summarization and sending the raw transcript (C) doesn't scale and reintroduces the cost summarization solved; (D) shifts the burden to the customer.
+  explanation: Trích xuất dữ kiện giao dịch vào khối "dữ kiện vụ việc" được lưu bền vững và thêm vào mỗi lượt, bên ngoài lịch sử tóm tắt. Cửa sổ lượt gần nhất (A) vẫn loại bỏ dữ kiện khi chúng cũ hơn giới hạn giữ nguyên văn; tắt tóm tắt và gửi bản ghi thô (C) không thể mở rộng quy mô, đồng thời làm phát sinh lại chi phí mà việc tóm tắt đã giải quyết; (D) đẩy trách nhiệm sang khách hàng.
 - id: heyalexchoi-q08
-  scenario: Customer Support Resolution Agent
-  domain: Tool Design & MCP Integration
-  stem: '`process_refund` can fail for several reasons: the payment processor times out, the refund violates a business rule, or the input is malformed. Currently it returns "Operation failed" for all of them. Why is this a problem, and what should it return?'
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: '`process_refund` có thể thất bại vì nhiều lý do: bộ xử lý thanh toán hết thời gian chờ, khoản hoàn tiền vi phạm quy tắc kinh doanh hoặc dữ liệu đầu vào sai định dạng. Hiện tại, công cụ trả về "Thao tác thất bại" cho mọi trường hợp. Vì sao đây là vấn đề và công cụ nên trả về gì?'
   options:
-  - It's fine; the agent should retry any failure automatically.
-  - Uniform errors prevent appropriate recovery; return structured metadata with `errorCategory` (transient/validation/business/permission), an `isRetryable` boolean, and a human-readable description.
-  - It should always raise an exception so the loop terminates safely.
-  - It should return an empty success so the conversation continues smoothly.
+  - Không sao; tác nhân nên tự động thử lại mọi lỗi.
+  - Lỗi đồng nhất ngăn cản việc khôi phục phù hợp; hãy trả về siêu dữ liệu có cấu trúc gồm `errorCategory` (transient/validation/business/permission), giá trị boolean `isRetryable` và mô tả dễ hiểu cho con người.
+  - Luôn phát sinh ngoại lệ để vòng lặp kết thúc an toàn.
+  - Trả về kết quả thành công rỗng để hội thoại tiếp tục suôn sẻ.
   correct:
   - B
-  explanation: 'Uniform "Operation failed" prevents appropriate recovery. Return structured metadata: `errorCategory`, `isRetryable`, human-readable description. Blind retry (A), terminating (C), and empty-success (D) are anti-patterns.'
+  explanation: 'Thông báo lỗi đồng nhất "Thao tác thất bại" ngăn cản việc khôi phục phù hợp. Hãy trả về siêu dữ liệu có cấu trúc: `errorCategory`, `isRetryable`, mô tả dễ hiểu cho con người. Thử lại mù quáng (A), kết thúc vòng lặp (C) và trả về thành công rỗng (D) đều là phản mẫu.'
 - id: heyalexchoi-q09
-  scenario: Customer Support Resolution Agent
-  domain: Context Management & Reliability
-  stem: A customer provides only a common name ("John Smith"), and `get_customer` returns three matching accounts. What should the agent do?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Khách hàng chỉ cung cấp tên phổ biến ("John Smith") và `get_customer` trả về ba tài khoản trùng khớp. Tác nhân nên làm gì?
   options:
-  - Select the most recently active account and proceed.
-  - Infer the correct account by matching other details from the conversation (recent order, ZIP) and proceed with the best match.
-  - Ask the customer for an additional identifier (email, order number, or account ID) to disambiguate.
-  - Escalate to a human immediately.
+  - Chọn tài khoản hoạt động gần đây nhất rồi tiếp tục.
+  - Suy đoán tài khoản đúng bằng cách đối chiếu các chi tiết khác trong hội thoại (đơn hàng gần đây, ZIP) rồi tiếp tục với kết quả phù hợp nhất.
+  - Yêu cầu khách hàng cung cấp định danh bổ sung (email, số đơn hàng hoặc ID tài khoản) để phân biệt.
+  - Chuyển ngay cho nhân viên.
   correct:
   - C
-  explanation: Multiple matches → ask for an additional identifier. Don't pick by recency (A) or infer identity from fuzzy context matches (B) — both risk acting on the wrong person's account — and don't jump straight to a human (D) when one clarifying question resolves it.
+  explanation: Nhiều kết quả trùng khớp → yêu cầu định danh bổ sung. Không chọn theo độ gần đây (A) hoặc suy đoán danh tính dựa trên ngữ cảnh mơ hồ (B) — cả hai đều có nguy cơ thao tác trên tài khoản của người khác — và không chuyển thẳng cho nhân viên (D) khi chỉ cần hỏi làm rõ một câu.
 - id: heyalexchoi-q10
-  scenario: Customer Support Resolution Agent
-  domain: Agentic Architecture & Orchestration
-  stem: When the agent escalates to `escalate_to_human`, the human agent has no access to the conversation transcript. What should the handoff include?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Khi tác nhân chuyển yêu cầu cho `escalate_to_human`, nhân viên hỗ trợ không thể truy cập bản ghi hội thoại. Nội dung bàn giao cần bao gồm gì?
   options:
-  - Just the customer's last message, so the human can start fresh.
-  - A link to the full raw transcript for the human to read.
-  - 'A structured summary: customer ID, root cause, refund amount, and recommended action.'
-  - Only the customer ID; the human will look up the rest.
+  - Chỉ tin nhắn cuối của khách hàng để nhân viên bắt đầu lại từ đầu.
+  - Liên kết đến toàn bộ bản ghi thô để nhân viên đọc.
+  - 'Bản tóm tắt có cấu trúc: ID khách hàng, nguyên nhân gốc, số tiền hoàn lại và hành động đề xuất.'
+  - Chỉ ID khách hàng; nhân viên sẽ tự tra cứu phần còn lại.
   correct:
   - C
-  explanation: 'The human lacks the transcript, so the handoff must be a structured summary: customer ID, root cause, refund amount, recommended action. A bare last message (A), a raw transcript link (B), or ID-only (D) make the human redo the work.'
+  explanation: 'Nhân viên không có bản ghi hội thoại nên nội dung bàn giao phải là bản tóm tắt có cấu trúc: ID khách hàng, nguyên nhân gốc, số tiền hoàn và hành động đề xuất. Chỉ gửi tin nhắn cuối (A), liên kết bản ghi thô (B) hoặc chỉ gửi ID (D) sẽ khiến nhân viên phải làm lại công việc.'
 - id: heyalexchoi-q11
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: You want a `/review` slash command running your team's review checklist, available to every developer automatically when they clone the repo. Where should it live?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Bạn muốn có lệnh slash `/review` chạy danh sách kiểm tra đánh giá của nhóm và tự động khả dụng cho mọi nhà phát triển khi họ clone kho lưu trữ. Nên đặt lệnh ở đâu?
   options:
-  - '`.claude/commands/` in the project repository.'
-  - '`~/.claude/commands/` in each developer''s home directory.'
-  - The root `CLAUDE.md` file.
-  - A `.claude/config.json` file with a `commands` array.
+  - '`.claude/commands/` trong kho dự án.'
+  - '`~/.claude/commands/` trong thư mục home của từng nhà phát triển.'
+  - Tệp `CLAUDE.md` ở thư mục gốc.
+  - Tệp `.claude/config.json` có mảng `commands`.
   correct:
   - A
-  explanation: Project-scoped slash commands live in `.claude/commands/` in the repo (version-controlled, auto-available on clone/pull). `~/.claude/commands/` (B) is personal; `CLAUDE.md` (C) is for context, not command definitions; (D) `.claude/config.json` with a `commands` array doesn't exist.
+  explanation: Lệnh slash ở phạm vi dự án nằm trong `.claude/commands/` của kho lưu trữ (được quản lý phiên bản và tự khả dụng sau khi clone/pull). `~/.claude/commands/` (B) là thư mục cá nhân; `CLAUDE.md` (C) chứa ngữ cảnh chứ không định nghĩa lệnh; tệp `.claude/config.json` có mảng `commands` (D) không tồn tại.
 - id: heyalexchoi-q12
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: A new team member reports Claude Code isn't following the team's documented conventions, while everyone else's setup works. You suspect a configuration-hierarchy issue. What is the most likely cause?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Một thành viên mới trong nhóm cho biết Claude Code không tuân theo các quy ước đã được ghi lại của nhóm, trong khi thiết lập của mọi người khác vẫn hoạt động. Bạn nghi ngờ vấn đề nằm ở thứ bậc cấu hình. Nguyên nhân có khả năng nhất là gì?
   options:
-  - The conventions were placed in user-level `~/.claude/CLAUDE.md` (not shared via version control) instead of project-level config.
-  - The new member needs to run `/compact` to load the conventions.
-  - The project `CLAUDE.md` is too long and is being truncated.
-  - The conventions must be re-stated in every prompt.
+  - Các quy ước được đặt trong `~/.claude/CLAUDE.md` ở cấp người dùng (không được chia sẻ qua quản lý phiên bản) thay vì cấu hình cấp dự án.
+  - Thành viên mới cần chạy `/compact` để tải các quy ước.
+  - '`CLAUDE.md` của dự án quá dài nên bị cắt bớt.'
+  - Phải nhắc lại các quy ước trong mọi prompt.
   correct:
   - A
-  explanation: Conventions placed at user level (`~/.claude/CLAUDE.md`) aren't shared via version control, so a new member doesn't get them. `/compact` (B), truncation (C), and re-stating per prompt (D) miss the hierarchy issue. (Diagnose with `/memory`.)
+  explanation: Quy ước đặt ở cấp người dùng (`~/.claude/CLAUDE.md`) không được chia sẻ qua quản lý phiên bản nên thành viên mới không nhận được. `/compact` (B), việc cắt bớt nội dung (C) và nhắc lại trong từng prompt (D) không xử lý được vấn đề thứ bậc cấu hình. (Chẩn đoán bằng `/memory`.)
 - id: heyalexchoi-q13
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: You're assigned to restructure a monolith into microservices — dozens of files, decisions about service boundaries and dependencies. Which approach fits best?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Bạn được giao tái cấu trúc một ứng dụng nguyên khối thành các microservice — liên quan đến hàng chục tệp và các quyết định về ranh giới dịch vụ cũng như phần phụ thuộc. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Enter plan mode to explore the codebase, understand dependencies, and design the approach before changing anything.
-  - Start direct execution and let the implementation reveal natural service boundaries.
-  - Use direct execution with comprehensive upfront instructions specifying each service's structure.
-  - Begin in direct execution and switch to plan mode only if unexpected complexity appears.
+  - Chuyển sang plan mode để khám phá codebase, hiểu các phần phụ thuộc và thiết kế cách thực hiện trước khi thay đổi bất cứ thứ gì.
+  - Bắt đầu thực thi trực tiếp và để quá trình triển khai làm lộ ra ranh giới dịch vụ tự nhiên.
+  - Thực thi trực tiếp với chỉ dẫn ban đầu đầy đủ, nêu cấu trúc của từng dịch vụ.
+  - Bắt đầu thực thi trực tiếp và chỉ chuyển sang plan mode nếu phát sinh độ phức tạp ngoài dự kiến.
   correct:
   - A
-  explanation: 'Plan mode fits large-scale, multi-file, multiple-valid-approach, architectural work — exactly monolith→microservices. Incremental discovery (B) and "switch later" (D) risk costly rework; comprehensive upfront instructions (C) assume you already know the structure. *(Heuristic #5)*'
+  explanation: 'Plan mode phù hợp với công việc kiến trúc quy mô lớn, nhiều tệp và có nhiều cách tiếp cận hợp lệ — chính là trường hợp chuyển từ monolith sang microservices. Khám phá dần trong lúc triển khai (B) và "chuyển chế độ sau" (D) có nguy cơ phải làm lại tốn kém; chỉ dẫn ban đầu quá chi tiết (C) giả định rằng bạn đã biết cấu trúc. *(Heuristic #5)*'
 - id: heyalexchoi-q14
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: Your codebase has tests spread throughout, alongside the code they test (`Button.test.tsx` next to `Button.tsx`). You want Claude to apply your testing conventions automatically whenever it edits any test file, regardless of directory. What's the most maintainable approach?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Codebase của bạn có các bài kiểm thử nằm rải rác cạnh mã nguồn mà chúng kiểm thử (`Button.test.tsx` nằm cạnh `Button.tsx`). Bạn muốn Claude tự động áp dụng quy ước kiểm thử mỗi khi chỉnh sửa bất kỳ tệp kiểm thử nào, bất kể thư mục. Cách tiếp cận nào dễ bảo trì nhất?
   options:
-  - 'A `.claude/rules/` file with YAML frontmatter `paths: ["**/*.test.tsx"]` containing the testing conventions.'
-  - Put all conventions in the root `CLAUDE.md` under a "Testing" header and rely on Claude to infer when it applies.
-  - Place a `CLAUDE.md` in every directory that contains test files.
-  - Create a `/test-conventions` slash command developers run before writing tests.
+  - 'Tạo tệp trong `.claude/rules/` có YAML frontmatter `paths: ["**/*.test.tsx"]` và chứa các quy ước kiểm thử.'
+  - Đặt mọi quy ước trong mục "Kiểm thử" của `CLAUDE.md` gốc và để Claude tự suy luận khi nào cần áp dụng.
+  - Đặt một tệp `CLAUDE.md` trong mọi thư mục có tệp kiểm thử.
+  - Tạo lệnh slash `/test-conventions` để nhà phát triển chạy trước khi viết kiểm thử.
   correct:
   - A
-  explanation: '`.claude/rules/` with `paths:` glob frontmatter applies conventions by file type regardless of location and loads only when editing matching files. Monolithic CLAUDE.md relies on inference (B); per-directory CLAUDE.md is directory-bound (C); a manual slash command (D) isn''t automatic. *(Heuristic #6)*'
+  explanation: '`.claude/rules/` với frontmatter glob `paths:` áp dụng quy ước theo loại tệp bất kể vị trí và chỉ tải khi chỉnh sửa tệp khớp. CLAUDE.md nguyên khối dựa vào suy luận (B); CLAUDE.md theo thư mục bị giới hạn trong từng thư mục (C); lệnh slash chạy thủ công (D) không tự động. *(Heuristic #6)*'
 - id: heyalexchoi-q15
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: Your `/analyze-architecture` skill produces a large volume of exploratory output that clutters the main conversation and pushes out relevant context. Which frontmatter option addresses this?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Skill `/analyze-architecture` tạo ra lượng lớn kết quả khám phá khiến hội thoại chính trở nên lộn xộn và đẩy ngữ cảnh liên quan ra ngoài. Tùy chọn frontmatter nào giải quyết việc này?
   options:
-  - '`context: fork` — run the skill in an isolated sub-agent context so its output doesn''t pollute the main conversation.'
-  - '`allowed-tools: Read` — restrict it to read-only.'
-  - '`argument-hint` — prompt for parameters.'
-  - '`model: opus` — give it a bigger context window.'
+  - '`context: fork` — chạy skill trong ngữ cảnh tác nhân phụ biệt lập để đầu ra không làm nhiễu hội thoại chính.'
+  - '`allowed-tools: Read` — giới hạn skill chỉ được đọc.'
+  - '`argument-hint` — yêu cầu nhập tham số.'
+  - '`model: opus` — cung cấp cửa sổ ngữ cảnh lớn hơn.'
   correct:
   - A
-  explanation: '`context: fork` runs the skill in an isolated sub-agent context so verbose/exploratory output doesn''t pollute the main conversation. `allowed-tools` (B) restricts tools; `argument-hint` (C) prompts for params; (D) doesn''t address pollution.'
+  explanation: '`context: fork` chạy skill trong ngữ cảnh tác nhân phụ biệt lập để đầu ra dài dòng/khám phá không làm nhiễu hội thoại chính. `allowed-tools` (B) giới hạn công cụ; `argument-hint` (C) yêu cầu nhập tham số; (D) không giải quyết vấn đề gây nhiễu.'
 - id: heyalexchoi-q16
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: Your root `CLAUDE.md` has grown to cover testing, API conventions, and deployment for many packages, and it's becoming unwieldy. Each package's maintainer knows which standards apply. What's the cleanest way to keep it modular?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: '`CLAUDE.md` ở thư mục gốc đã phình to vì bao gồm quy ước kiểm thử, API và triển khai cho nhiều package, khiến tệp trở nên cồng kềnh. Người bảo trì từng package biết tiêu chuẩn nào cần áp dụng. Cách gọn gàng nhất để giữ cấu hình theo mô-đun là gì?'
   options:
-  - Use `@import` to reference external standards files, and/or split topics into focused files under `.claude/rules/`.
-  - Delete the rarely-used sections to keep it short.
-  - Move everything into a single skill so it's only loaded on demand.
-  - Duplicate the full CLAUDE.md into each subdirectory.
+  - Dùng `@import` để tham chiếu các tệp tiêu chuẩn bên ngoài và/hoặc tách chủ đề thành các tệp chuyên biệt trong `.claude/rules/`.
+  - Xóa các mục ít dùng để giữ tệp ngắn gọn.
+  - Chuyển tất cả vào một skill duy nhất để chỉ tải theo yêu cầu.
+  - Sao chép toàn bộ CLAUDE.md vào từng thư mục con.
   correct:
   - A
-  explanation: Keep CLAUDE.md modular with `@import` to reference external standards files and/or split topics into `.claude/rules/`. Deleting sections (B) loses content; one giant skill (C) changes loading semantics; duplication (D) creates drift.
+  explanation: Giữ CLAUDE.md theo mô-đun bằng `@import` để tham chiếu các tệp tiêu chuẩn bên ngoài và/hoặc tách chủ đề vào `.claude/rules/`. Xóa mục (B) làm mất nội dung; một skill khổng lồ (C) thay đổi cách tải; sao chép (D) dẫn đến sai lệch giữa các bản.
 - id: heyalexchoi-q17
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: During a long debugging session, Claude starts giving inconsistent answers and referencing "typical patterns" rather than the specific classes it identified earlier. What helps most?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Trong một phiên gỡ lỗi dài, Claude bắt đầu đưa ra câu trả lời không nhất quán và nhắc đến "các mẫu thường gặp" thay vì những lớp cụ thể đã xác định trước đó. Cách nào hữu ích nhất?
   options:
-  - Use `/clear` periodically and re-paste the original task, so the model starts each stretch fresh.
-  - Have Claude maintain a scratchpad file recording key findings and reference it for later questions; use `/compact` when context fills with verbose discovery output.
-  - Switch to a larger-context-window model so the entire session always fits in context.
-  - Paste the entire codebase into the prompt at the start.
+  - Định kỳ dùng `/clear` rồi dán lại nhiệm vụ ban đầu để mô hình bắt đầu mỗi giai đoạn với ngữ cảnh mới.
+  - Yêu cầu Claude duy trì tệp scratchpad ghi lại phát hiện chính và tham chiếu tệp đó cho các câu hỏi sau; dùng `/compact` khi ngữ cảnh bị lấp đầy bởi kết quả khám phá dài dòng.
+  - Chuyển sang mô hình có cửa sổ ngữ cảnh lớn hơn để toàn bộ phiên luôn nằm trong ngữ cảnh.
+  - Dán toàn bộ codebase vào prompt ngay từ đầu.
   correct:
   - B
-  explanation: Use scratchpad files to persist key findings across context boundaries and `/compact` to reduce context when it fills with verbose output. Periodic `/clear` (A) discards the very findings you need; switching to a bigger-context model (C) doesn't address degradation caused by *clutter* rather than capacity; pasting the whole codebase (D) accelerates the problem.
+  explanation: Dùng tệp scratchpad để lưu giữ phát hiện chính qua các ranh giới ngữ cảnh và `/compact` để giảm ngữ cảnh khi bị lấp đầy bởi đầu ra dài dòng. Dùng `/clear` định kỳ (A) sẽ xóa chính những phát hiện cần thiết; chuyển sang mô hình có ngữ cảnh lớn hơn (C) không giải quyết sự suy giảm do *lộn xộn* chứ không phải giới hạn dung lượng; dán toàn bộ codebase (D) làm vấn đề nghiêm trọng hơn.
 - id: heyalexchoi-q18
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: You're building a `/deploy-check` skill that should only ever read files and run read-only validation — never modify anything — and you want it to prompt the developer for the target environment if they don't supply one. Which frontmatter combination fits?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Bạn đang xây dựng skill `/deploy-check`, chỉ được phép đọc tệp và chạy bước xác thực chỉ đọc — tuyệt đối không sửa đổi gì — đồng thời cần yêu cầu nhà phát triển nhập môi trường đích nếu họ chưa cung cấp. Tổ hợp frontmatter nào phù hợp?
   options:
-  - '`allowed-tools` restricted to read/validation tools, plus `argument-hint` for the environment parameter.'
-  - '`context: fork` plus `model: haiku`.'
-  - '`paths: ["deploy/**/*"]` plus `@import`.'
-  - '`context: fork` plus `argument-hint` for the environment parameter.'
+  - '`allowed-tools` chỉ gồm công cụ đọc/xác thực, cùng `argument-hint` cho tham số môi trường.'
+  - '`context: fork` cùng `model: haiku`.'
+  - '`paths: ["deploy/**/*"]` cùng `@import`.'
+  - '`context: fork` cùng `argument-hint` cho tham số môi trường.'
   correct:
   - A
-  explanation: '`allowed-tools` restricts the skill to read/validation (prevents destructive actions); `argument-hint` prompts for the missing environment parameter. (B) and (C) miss the restriction or the prompt. (D) is the tempting near-miss: `argument-hint` is right, but `context: fork` only isolates the skill''s context — it doesn''t stop it from modifying files, which is the actual requirement.'
+  explanation: '`allowed-tools` giới hạn skill ở thao tác đọc/xác thực (ngăn hành động phá hoại); `argument-hint` yêu cầu nhập tham số môi trường còn thiếu. (B) và (C) thiếu phần giới hạn hoặc yêu cầu nhập. (D) là phương án gần đúng dễ gây nhầm: `argument-hint` đúng, nhưng `context: fork` chỉ cô lập ngữ cảnh của skill — không ngăn skill sửa tệp, vốn là yêu cầu thực sự.'
 - id: heyalexchoi-q19
-  scenario: Code Generation with Claude Code
-  domain: Context Management & Reliability
-  stem: You return to a refactoring task the next day. Several files have changed substantially since your last session, and the prior session's tool results are now stale. What's the most reliable way to continue?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Ngày hôm sau, bạn quay lại nhiệm vụ tái cấu trúc. Một số tệp đã thay đổi đáng kể kể từ phiên trước và kết quả công cụ của phiên cũ đã lỗi thời. Cách tiếp tục nào đáng tin cậy nhất?
   options:
-  - Resume the old session with `--resume`; the cached tool results are good enough.
-  - Start a fresh session with a structured summary of the current state, rather than resuming with stale tool results.
-  - Fork the old session and hope the changes don't matter.
-  - Re-run every tool call from the old session in order.
+  - Tiếp tục phiên cũ bằng `--resume`; các kết quả công cụ đã lưu đệm là đủ tốt.
+  - Bắt đầu phiên mới với bản tóm tắt có cấu trúc về trạng thái hiện tại thay vì tiếp tục phiên có kết quả công cụ lỗi thời.
+  - Tách nhánh từ phiên cũ và hy vọng các thay đổi không quan trọng.
+  - Chạy lại lần lượt mọi lệnh gọi công cụ từ phiên cũ.
   correct:
   - B
-  explanation: When prior tool results are stale, start fresh with a structured summary rather than resuming with stale results. Resuming (A) or forking (C) trusts stale data; re-running everything (D) is wasteful.
+  explanation: Khi kết quả công cụ trước đó đã lỗi thời, hãy bắt đầu phiên mới với bản tóm tắt có cấu trúc thay vì tiếp tục dùng kết quả cũ. Tiếp tục phiên (A) hoặc tách nhánh (C) đều dựa vào dữ liệu lỗi thời; chạy lại mọi thứ (D) gây lãng phí.
 - id: heyalexchoi-q20
-  scenario: Code Generation with Claude Code
-  domain: Claude Code Configuration & Workflows
-  stem: You need to plan a library migration affecting ~45 files and then carry it out. What's the best combination of modes?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Bạn cần lập kế hoạch rồi thực hiện việc di chuyển thư viện ảnh hưởng đến khoảng 45 tệp. Kết hợp chế độ nào là tốt nhất?
   options:
-  - Use plan mode to investigate and design the migration, then direct execution to implement the planned approach.
-  - Use direct execution throughout; plan mode is only for documentation.
-  - Use plan mode for both the planning and the file edits.
-  - Skip planning and rely on the Explore subagent to make the edits.
+  - Dùng plan mode để khảo sát và thiết kế quá trình di chuyển, sau đó dùng thực thi trực tiếp để triển khai phương án đã lập.
+  - Dùng thực thi trực tiếp trong toàn bộ quá trình; plan mode chỉ dành cho tài liệu.
+  - Dùng plan mode cho cả lập kế hoạch lẫn chỉnh sửa tệp.
+  - Bỏ qua bước lập kế hoạch và dựa vào tác nhân phụ Explore để chỉnh sửa.
   correct:
   - A
-  explanation: Combine plan mode (investigate/design the 45-file migration) with direct execution (implement the planned approach). Direct-only (B), plan-for-edits (C), and Explore-makes-edits (D) misuse the modes.
+  explanation: Kết hợp plan mode (khảo sát/thiết kế việc di chuyển 45 tệp) với thực thi trực tiếp (triển khai phương án đã lập). Chỉ thực thi trực tiếp (B), dùng plan mode để sửa tệp (C) và để Explore chỉnh sửa (D) đều là dùng sai chế độ.
 - id: heyalexchoi-q21
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: You research "impact of AI on creative industries." Every subagent succeeds — web search finds articles, doc analysis summarizes correctly, synthesis is coherent — but the report covers only visual arts, missing music, writing, and film. The coordinator's logs show it decomposed the topic into "AI in digital art," "AI in graphic design," and "AI in photography." Most likely root cause?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Bạn nghiên cứu "tác động của AI đến các ngành công nghiệp sáng tạo". Mọi tác nhân phụ đều hoàn thành tốt — tìm kiếm web tìm được bài viết, phân tích tài liệu tóm tắt chính xác, phần tổng hợp mạch lạc — nhưng báo cáo chỉ đề cập nghệ thuật thị giác, bỏ sót âm nhạc, văn học và điện ảnh. Nhật ký của tác nhân điều phối cho thấy chủ đề được chia thành "AI trong nghệ thuật số", "AI trong thiết kế đồ họa" và "AI trong nhiếp ảnh". Nguyên nhân gốc có khả năng nhất là gì?
   options:
-  - The synthesis agent lacks instructions to identify coverage gaps.
-  - The coordinator's task decomposition is too narrow, producing subagent assignments that don't cover all relevant domains of the topic.
-  - The web search agent's queries aren't comprehensive enough.
-  - The document analysis agent is filtering out non-visual sources.
+  - Tác nhân tổng hợp không được hướng dẫn xác định các chủ đề bị bỏ sót.
+  - Việc phân rã nhiệm vụ của tác nhân điều phối quá hẹp, khiến các nhiệm vụ giao cho tác nhân phụ không bao quát mọi lĩnh vực liên quan.
+  - Truy vấn của tác nhân tìm kiếm web chưa đủ toàn diện.
+  - Tác nhân phân tích tài liệu đang lọc bỏ các nguồn không liên quan đến nghệ thuật thị giác.
   correct:
   - B
-  explanation: 'The coordinator''s logs reveal it decomposed "creative industries" into only visual-arts subtasks. The subagents executed their assignments correctly — the gap is too-narrow coordinator decomposition. Don''t blame downstream agents working within scope (A, C, D). *(Heuristic #7)*'
+  explanation: 'Nhật ký của tác nhân điều phối cho thấy chủ đề "các ngành công nghiệp sáng tạo" chỉ được chia thành các nhiệm vụ phụ về nghệ thuật thị giác. Các tác nhân phụ thực hiện đúng nhiệm vụ được giao — vấn đề là tác nhân điều phối phân rã quá hẹp. Không nên quy trách nhiệm cho các tác nhân phía sau đang làm đúng phạm vi (A, C, D). *(Heuristic #7)*'
 - id: heyalexchoi-q22
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: Your synthesis subagent produces reports missing details that the web-search subagent clearly found. You assumed the synthesis agent could see the search agent's results. What's the issue?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân phụ tổng hợp tạo báo cáo thiếu các chi tiết mà tác nhân phụ tìm kiếm web đã tìm thấy rõ ràng. Bạn cho rằng tác nhân tổng hợp có thể xem kết quả của tác nhân tìm kiếm. Vấn đề là gì?
   options:
-  - Subagents share memory by default, so something corrupted it.
-  - Subagents operate with isolated context and do NOT inherit other agents' results; the search findings must be passed explicitly in the synthesis agent's prompt.
-  - The coordinator invokes synthesis before the search agent has finished, so the results aren't available yet.
-  - The synthesis agent needs the web search tool to re-fetch everything.
+  - Tác nhân phụ mặc định chia sẻ bộ nhớ nên có thứ gì đó đã làm hỏng bộ nhớ.
+  - Tác nhân phụ hoạt động với ngữ cảnh biệt lập và KHÔNG kế thừa kết quả của tác nhân khác; phải truyền rõ ràng các phát hiện tìm kiếm vào prompt của tác nhân tổng hợp.
+  - Tác nhân điều phối gọi tác nhân tổng hợp trước khi tác nhân tìm kiếm hoàn tất nên chưa có kết quả.
+  - Tác nhân tổng hợp cần có công cụ tìm kiếm web để tải lại mọi thứ.
   correct:
   - B
-  explanation: Subagents have isolated context and don't inherit other agents' results; pass the search findings explicitly in the synthesis agent's prompt. Memory isn't shared (A). It isn't an ordering race (C) — search finished and found the data; it simply never entered synthesis's context. Giving synthesis the search tool to re-fetch (D) is wasteful and treats the symptom.
+  explanation: Tác nhân phụ có ngữ cảnh biệt lập và không kế thừa kết quả của tác nhân khác; hãy truyền rõ ràng phát hiện tìm kiếm vào prompt của tác nhân tổng hợp. Bộ nhớ không được chia sẻ (A). Đây không phải vấn đề về thứ tự chạy (C) — tác nhân tìm kiếm đã hoàn thành và tìm thấy dữ liệu; dữ liệu chỉ chưa từng được đưa vào ngữ cảnh tổng hợp. Cấp công cụ tìm kiếm cho tác nhân tổng hợp để tải lại (D) gây lãng phí và chỉ xử lý triệu chứng.
 - id: heyalexchoi-q23
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: Your coordinator runs three independent subagents one after another, and total latency is high. The subagents don't depend on each other's output. How do you run them in parallel?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối lần lượt chạy ba tác nhân phụ độc lập khiến tổng độ trễ cao. Các tác nhân phụ không phụ thuộc đầu ra của nhau. Làm thế nào để chạy chúng song song?
   options:
-  - Emit multiple `Task` tool calls in a single coordinator response.
-  - Spawn each subagent in a separate conversation turn, one per turn.
-  - 'Set a `max_concurrent: 3` option in the coordinator config to run them simultaneously.'
-  - Pass all three subagent prompts as an array to a single `Task` call so they batch together.
+  - Phát ra nhiều lệnh gọi công cụ `Task` trong cùng một phản hồi của tác nhân điều phối.
+  - Khởi chạy từng tác nhân phụ ở một lượt hội thoại riêng, mỗi lượt một tác nhân.
+  - 'Đặt tùy chọn `max_concurrent: 3` trong cấu hình tác nhân điều phối để chạy đồng thời.'
+  - Truyền prompt của cả ba tác nhân phụ dưới dạng mảng vào một lệnh gọi `Task` duy nhất để gom chúng thành một lô.
   correct:
   - A
-  explanation: Spawn parallel subagents by emitting multiple `Task` calls in a single coordinator response — the runtime runs them concurrently. Separate turns (B) serialize them; a `max_concurrent` config option (C) doesn't exist; passing prompts as an array to one `Task` call (D) isn't the mechanism.
+  explanation: Khởi chạy tác nhân phụ song song bằng cách phát ra nhiều lệnh gọi `Task` trong một phản hồi của tác nhân điều phối — runtime sẽ chạy chúng đồng thời. Các lượt riêng (B) khiến chúng chạy tuần tự; tùy chọn cấu hình `max_concurrent` (C) không tồn tại; truyền prompt dưới dạng mảng vào một lệnh gọi `Task` (D) không phải cơ chế phù hợp.
 - id: heyalexchoi-q24
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
-  stem: The web-search subagent times out on a complex topic. You're designing how that failure flows back to the coordinator to enable intelligent recovery. Best approach?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Tác nhân phụ tìm kiếm web hết thời gian chờ khi xử lý chủ đề phức tạp. Bạn đang thiết kế cách truyền lỗi về tác nhân điều phối để có thể khôi phục thông minh. Cách tiếp cận tốt nhất là gì?
   options:
-  - 'Return structured error context: failure type, the attempted query, any partial results, and potential alternative approaches.'
-  - Retry with backoff inside the subagent and, after exhausting retries, return a generic "search unavailable" status.
-  - Catch the timeout and return an empty result set marked successful.
-  - Propagate the timeout up so a top-level handler terminates the entire research workflow.
+  - 'Trả về ngữ cảnh lỗi có cấu trúc: loại lỗi, truy vấn đã thử, mọi kết quả một phần và các cách tiếp cận thay thế có thể áp dụng.'
+  - Thử lại theo cơ chế backoff bên trong tác nhân phụ; khi hết số lần thử, trả về trạng thái chung chung "search unavailable".
+  - Bắt lỗi hết thời gian chờ rồi trả về tập kết quả trống được đánh dấu thành công.
+  - Truyền lỗi hết thời gian chờ lên để trình xử lý cấp cao nhất kết thúc toàn bộ quy trình nghiên cứu.
   correct:
   - A
-  explanation: 'Return structured error context (failure type, attempted query, partial results, alternatives) so the coordinator can recover. Generic status (B), empty-as-success (C), and terminating the workflow (D) are anti-patterns. *(Heuristic #8)*'
+  explanation: 'Trả về ngữ cảnh lỗi có cấu trúc (loại lỗi, truy vấn đã thử, kết quả một phần, phương án thay thế) để tác nhân điều phối có thể khôi phục. Trạng thái chung chung (B), đánh dấu kết quả trống là thành công (C) và kết thúc quy trình (D) đều là phản mẫu. *(Heuristic #8)*'
 - id: heyalexchoi-q25
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
-  stem: The synthesis agent frequently needs simple fact-checks (dates, names, statistics) while combining findings. Currently it routes every verification back through the coordinator to the web-search agent — adding 2–3 round trips and 40% latency. 85% of these are simple lookups; 15% need deeper investigation. Best fix?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân tổng hợp thường cần kiểm chứng các dữ kiện đơn giản (ngày tháng, tên, số liệu thống kê) khi kết hợp các phát hiện. Hiện tại, mọi yêu cầu xác minh đều phải đi qua tác nhân điều phối rồi đến tác nhân tìm kiếm web — tăng thêm 2–3 lượt trao đổi và 40% độ trễ. 85% trường hợp chỉ cần tra cứu đơn giản; 15% cần điều tra sâu hơn. Cách khắc phục tốt nhất?
   options:
-  - Give the synthesis agent a scoped `verify_fact` tool for simple lookups, while complex verifications continue routing through the coordinator.
-  - Give the synthesis agent access to all web-search tools so it can handle any verification directly.
-  - Have the synthesis agent batch all verification needs and send them to the web-search agent at the end of its pass.
-  - Have the web-search agent speculatively cache extra context around every source during initial research.
+  - Cấp cho tác nhân tổng hợp công cụ `verify_fact` có phạm vi giới hạn để tra cứu đơn giản, còn việc xác minh phức tạp vẫn được định tuyến qua tác nhân điều phối.
+  - Cấp cho tác nhân tổng hợp quyền truy cập mọi công cụ tìm kiếm web để tự xử lý mọi việc xác minh.
+  - Yêu cầu tác nhân tổng hợp gom tất cả việc cần xác minh thành một lô rồi gửi cho tác nhân tìm kiếm web khi kết thúc lượt xử lý.
+  - Yêu cầu tác nhân tìm kiếm web lưu đệm dự phòng thêm ngữ cảnh quanh mọi nguồn trong giai đoạn nghiên cứu ban đầu.
   correct:
   - A
-  explanation: 'Least privilege for the 85% common case: give synthesis a scoped `verify_fact` tool and keep complex cases routing through the coordinator. Over-provisioning (B), end-of-pass batching that creates blocking deps (C), and speculative caching (D) are all worse. *(Heuristic #9)*'
+  explanation: 'Áp dụng nguyên tắc đặc quyền tối thiểu cho 85% trường hợp phổ biến: cấp cho tác nhân tổng hợp công cụ `verify_fact` có phạm vi giới hạn, còn trường hợp phức tạp vẫn định tuyến qua tác nhân điều phối. Cấp quá nhiều quyền (B), gom việc xác minh ở cuối lượt khiến phát sinh phụ thuộc chặn (C) và lưu đệm dự phòng (D) đều kém hơn. *(Heuristic #9)*'
 - id: heyalexchoi-q26
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
-  stem: During synthesis, source attribution is being lost — the final report makes claims without traceable sources because intermediate summarization compressed the findings. How do you preserve provenance?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Trong quá trình tổng hợp, thông tin nguồn bị mất — báo cáo cuối đưa ra nhận định mà không có nguồn truy vết được vì các bản tóm tắt trung gian đã nén các phát hiện. Làm thế nào để bảo toàn nguồn gốc dữ liệu?
   options:
-  - Add a disclaimer that sources may be approximate.
-  - Require subagents to output structured claim-source mappings (URLs, document names, relevant excerpts) that downstream agents preserve through synthesis.
-  - Have the report agent re-search every claim at the end.
-  - Have each subagent append a bibliography of all sources it consulted to the end of its output.
+  - Thêm tuyên bố miễn trừ rằng nguồn có thể chỉ mang tính ước lượng.
+  - Yêu cầu tác nhân phụ xuất ánh xạ nhận định-nguồn có cấu trúc (URL, tên tài liệu, trích đoạn liên quan) để các tác nhân phía sau giữ lại trong quá trình tổng hợp.
+  - Yêu cầu tác nhân lập báo cáo tìm kiếm lại mọi nhận định vào cuối quy trình.
+  - Yêu cầu từng tác nhân phụ thêm danh mục tất cả nguồn đã tham khảo vào cuối đầu ra.
   correct:
   - B
-  explanation: Require structured claim-source mappings (claim → URL/doc + excerpt) preserved through synthesis. A disclaimer (A) and re-searching every claim at the end (C) don't help; a per-agent bibliography (D) records *which sources were seen* but not *which claim came from which source*, so provenance is still lost.
+  explanation: Yêu cầu ánh xạ nhận định-nguồn có cấu trúc (nhận định → URL/tài liệu + trích đoạn) được giữ lại qua quá trình tổng hợp. Tuyên bố miễn trừ (A) và tìm kiếm lại mọi nhận định ở cuối (C) không hữu ích; danh mục nguồn của từng tác nhân (D) ghi lại *đã xem nguồn nào* chứ không ghi *nhận định nào bắt nguồn từ nguồn nào*, nên nguồn gốc dữ liệu vẫn bị mất.
 - id: heyalexchoi-q27
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: Some research queries are simple and others are broad and multi-faceted. Routing every query through the full four-subagent pipeline wastes time on simple ones. What's the better coordinator design?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Một số truy vấn nghiên cứu đơn giản, còn một số khác rộng và có nhiều khía cạnh. Định tuyến mọi truy vấn qua toàn bộ quy trình gồm bốn tác nhân phụ sẽ lãng phí thời gian với truy vấn đơn giản. Thiết kế tác nhân điều phối nào tốt hơn?
   options:
-  - Always run the full pipeline for consistency.
-  - Design the coordinator to analyze query requirements and dynamically select which subagents to invoke based on complexity.
-  - Hard-code a fixed sequence and add an iteration cap.
-  - Let each subagent decide whether to run itself.
+  - Luôn chạy toàn bộ quy trình để đảm bảo nhất quán.
+  - Thiết kế tác nhân điều phối để phân tích yêu cầu truy vấn và chọn động các tác nhân phụ cần gọi dựa trên độ phức tạp.
+  - Ghi cứng một chuỗi cố định và thêm giới hạn số vòng lặp.
+  - Để từng tác nhân phụ tự quyết định có chạy hay không.
   correct:
   - B
-  explanation: Design the coordinator to analyze the query and dynamically select which subagents to invoke based on complexity, rather than always routing through the full pipeline (A) or hard-coding sequences (C). Subagents shouldn't self-select (D).
+  explanation: Thiết kế tác nhân điều phối để phân tích truy vấn và chọn động tác nhân phụ cần gọi dựa trên độ phức tạp, thay vì luôn định tuyến qua toàn bộ quy trình (A) hoặc ghi cứng chuỗi thực hiện (C). Không nên để tác nhân phụ tự chọn (D).
 - id: heyalexchoi-q28
-  scenario: Multi-Agent Research System
-  domain: Context Management & Reliability
-  stem: Two credible sources report different market-size statistics for the same sector, and one is from 2021 while the other is from 2023. How should the synthesis handle this?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Hai nguồn đáng tin cậy đưa ra số liệu quy mô thị trường khác nhau cho cùng một lĩnh vực; một nguồn từ năm 2021, nguồn kia từ năm 2023. Phần tổng hợp nên xử lý thế nào?
   options:
-  - Report only the more recent (2023) figure, since newer data supersedes older.
-  - Pick the value from the more authoritative source and discard the other.
-  - Annotate the conflict with source attribution and include publication/collection dates so the temporal difference isn't misread as a contradiction.
-  - Omit the statistic entirely to avoid confusion.
+  - Chỉ báo cáo số liệu mới hơn (2023) vì dữ liệu mới thay thế dữ liệu cũ.
+  - Chọn giá trị từ nguồn có thẩm quyền hơn và loại bỏ giá trị còn lại.
+  - Ghi chú sự khác biệt kèm nguồn và ngày xuất bản/thu thập để tránh hiểu nhầm khác biệt về thời điểm thành mâu thuẫn.
+  - Bỏ hoàn toàn số liệu để tránh gây nhầm lẫn.
   correct:
   - C
-  explanation: Annotate conflicting credible stats with source attribution and include publication dates so temporal differences aren't read as contradictions. Taking only the newer figure (A) or only the more authoritative source (B) silently drops context; omitting it (D) loses the data point.
+  explanation: Ghi chú các số liệu đáng tin cậy nhưng mâu thuẫn kèm nguồn và ngày xuất bản để tránh hiểu khác biệt về thời điểm thành mâu thuẫn. Chỉ lấy số liệu mới hơn (A) hoặc nguồn có thẩm quyền hơn (B) sẽ âm thầm bỏ mất ngữ cảnh; bỏ hẳn (D) sẽ làm mất dữ liệu.
 - id: heyalexchoi-q29
-  scenario: Multi-Agent Research System
-  domain: Agentic Architecture & Orchestration
-  stem: The coordinator's first synthesis pass reveals that one subtopic is thinly covered. What's the best pattern to improve coverage?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Lượt tổng hợp đầu tiên của tác nhân điều phối cho thấy một chủ đề phụ được đề cập quá sơ lược. Mẫu xử lý nào tốt nhất để cải thiện mức độ bao quát?
   options:
-  - Accept the gap and note it; re-running is too expensive.
-  - 'Implement an iterative refinement loop: the coordinator evaluates synthesis output for gaps, re-delegates to search/analysis agents with targeted queries, and re-invokes synthesis until coverage is sufficient.'
-  - Have the synthesis agent note the thin subtopic as a limitation and recommend the reader consult additional sources.
-  - Restart the whole research run from scratch.
+  - Chấp nhận thiếu sót và ghi chú lại; chạy lại quá tốn kém.
+  - 'Triển khai vòng lặp tinh chỉnh lặp lại: tác nhân điều phối đánh giá đầu ra tổng hợp để tìm chỗ thiếu, giao lại nhiệm vụ cho tác nhân tìm kiếm/phân tích với truy vấn có mục tiêu, rồi gọi lại bước tổng hợp cho đến khi mức độ bao quát đủ tốt.'
+  - Yêu cầu tác nhân tổng hợp ghi chủ đề phụ được đề cập sơ lược là một hạn chế và khuyến nghị người đọc tham khảo thêm nguồn.
+  - Khởi động lại toàn bộ quy trình nghiên cứu từ đầu.
   correct:
   - B
-  explanation: 'Iterative refinement: the coordinator evaluates synthesis for gaps, re-delegates targeted queries, and re-invokes synthesis until coverage suffices. Accepting the gap (A) or disclaiming it to the reader as a "limitation" (C) leave the report incomplete when it''s fixable; a full restart (D) wastes the work already done.'
+  explanation: 'Tinh chỉnh lặp lại: tác nhân điều phối đánh giá bản tổng hợp để tìm chỗ thiếu, giao lại truy vấn có mục tiêu và gọi lại bước tổng hợp cho đến khi mức độ bao quát đạt yêu cầu. Chấp nhận thiếu sót (A) hoặc nêu với độc giả như một "hạn chế" (C) sẽ khiến báo cáo thiếu sót dù có thể khắc phục; khởi động lại toàn bộ (D) làm lãng phí công việc đã thực hiện.'
 - id: heyalexchoi-q30
-  scenario: Multi-Agent Research System
-  domain: Tool Design & MCP Integration
-  stem: A document-analysis subagent hits a transient parse error on one of ten documents. How should it behave?
+  scenario: Hệ thống nghiên cứu đa tác nhân
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Một tác nhân phụ phân tích tài liệu gặp lỗi phân tích cú pháp tạm thời với một trong mười tài liệu. Tác nhân nên xử lý thế nào?
   options:
-  - Terminate the entire research workflow.
-  - Attempt local recovery for the transient failure; if unrecoverable, propagate only that error to the coordinator along with partial results and what was attempted.
-  - Fail the entire ten-document batch and return so the coordinator can retry the whole set.
-  - Silently drop the document and report success on the other nine.
+  - Kết thúc toàn bộ quy trình nghiên cứu.
+  - Thử khôi phục lỗi tạm thời tại chỗ; nếu không khôi phục được, chỉ chuyển lỗi đó cho tác nhân điều phối cùng với kết quả một phần và các bước đã thử.
+  - Đánh dấu thất bại toàn bộ lô mười tài liệu và trả về để tác nhân điều phối thử lại cả bộ.
+  - Âm thầm bỏ tài liệu đó và báo thành công với chín tài liệu còn lại.
   correct:
   - B
-  explanation: Subagents recover locally for transient failures; if unrecoverable, propagate only that error plus partial results and what was attempted. Terminating the workflow (A) or failing the whole batch (C) discards nine good results; silently dropping the doc (D) hides the gap.
+  explanation: Tác nhân phụ tự khôi phục lỗi tạm thời tại chỗ; nếu không thể khôi phục, chỉ truyền lỗi đó cùng kết quả một phần và các bước đã thử. Kết thúc quy trình (A) hoặc làm hỏng cả lô (C) sẽ loại bỏ chín kết quả tốt; âm thầm bỏ tài liệu (D) sẽ che giấu thiếu sót.
 - id: heyalexchoi-q31
-  scenario: Developer Productivity Tools
-  domain: Tool Design & MCP Integration
-  stem: The agent needs to find every place a function `processPayment` is called across a large codebase. Which built-in tool is the right choice?
+  scenario: Công cụ nâng cao năng suất nhà phát triển
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân cần tìm mọi vị trí gọi hàm `processPayment` trong một codebase lớn. Công cụ tích hợp nào phù hợp?
   options:
-  - Grep — search file contents for the pattern.
-  - Glob — match file path/name patterns.
-  - Read — open every file and scan it.
-  - Bash — write a custom traversal script.
+  - Grep — tìm mẫu trong nội dung tệp.
+  - Glob — khớp mẫu đường dẫn/tên tệp.
+  - Read — mở mọi tệp rồi quét nội dung.
+  - Bash — viết tập lệnh duyệt thư mục tùy chỉnh.
   correct:
   - A
-  explanation: Grep searches file *contents* (callers of a function). Glob (B) matches paths/names; Read-everything (C) is inefficient; a custom Bash script (D) reinvents Grep.
+  explanation: Grep tìm trong *nội dung* tệp (các vị trí gọi hàm). Glob (B) khớp đường dẫn/tên; đọc mọi thứ bằng Read (C) không hiệu quả; tự viết tập lệnh Bash (D) là tạo lại chức năng của Grep.
 - id: heyalexchoi-q32
-  scenario: Developer Productivity Tools
-  domain: Tool Design & MCP Integration
-  stem: The agent tries to use Edit to change a line, but the target text appears multiple times in the file, so Edit fails on the non-unique match. What's the reliable fallback?
+  scenario: Công cụ nâng cao năng suất nhà phát triển
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Tác nhân cố dùng Edit để thay đổi một dòng nhưng văn bản đích xuất hiện nhiều lần trong tệp, khiến Edit thất bại vì kết quả khớp không duy nhất. Phương án dự phòng đáng tin cậy là gì?
   options:
-  - Read the full file, then Write it back with the modification.
-  - Use the Edit tool's `replace_all` option to change every occurrence at once.
-  - Delete the file and recreate it from memory.
-  - Use Glob to find a unique version of the file.
+  - Dùng Read đọc toàn bộ tệp, sau đó dùng Write ghi lại với nội dung đã sửa.
+  - Dùng tùy chọn `replace_all` của Edit để thay mọi lần xuất hiện cùng lúc.
+  - Xóa tệp rồi tạo lại từ bộ nhớ.
+  - Dùng Glob để tìm phiên bản duy nhất của tệp.
   correct:
   - A
-  explanation: When Edit fails on non-unique text, Read the full file then Write it back with the change. `replace_all` (B) would change *every* occurrence, not the single intended line; delete/recreate (C) is destructive; Glob (D) finds files, not unique text.
+  explanation: Khi Edit thất bại vì văn bản không duy nhất, hãy dùng Read đọc toàn bộ tệp rồi Write lại cùng thay đổi. `replace_all` (B) sẽ sửa *mọi* lần xuất hiện chứ không chỉ dòng cần sửa; xóa/tạo lại (C) có tính phá hủy; Glob (D) tìm tệp chứ không tìm đoạn văn bản duy nhất.
 - id: heyalexchoi-q33
-  scenario: Developer Productivity Tools
-  domain: Tool Design & MCP Integration
-  stem: Your team wants a shared MCP server (with a credential) available to everyone on the project, while you personally want to experiment with another MCP server that teammates shouldn't get. How do you configure these?
+  scenario: Công cụ nâng cao năng suất nhà phát triển
+  domain: Thiết kế công cụ & Tích hợp MCP
+  stem: Nhóm của bạn muốn dùng chung một máy chủ MCP (có thông tin xác thực) cho mọi thành viên dự án, trong khi cá nhân bạn muốn thử nghiệm một máy chủ MCP khác mà đồng đội không nên được cấp. Cần cấu hình thế nào?
   options:
-  - Shared server in project `.mcp.json` (with `${ENV_VAR}` expansion for the credential); personal server in user-level `~/.claude.json`.
-  - 'Both in `.mcp.json`, distinguished by a `personal: true` flag.'
-  - Both in `~/.claude.json` since MCP is always user-scoped.
-  - Hard-code the credential in `.mcp.json` and commit it so everyone has access.
+  - Máy chủ dùng chung trong `.mcp.json` của dự án (dùng `${ENV_VAR}` để mở rộng thông tin xác thực); máy chủ cá nhân trong `~/.claude.json` ở cấp người dùng.
+  - 'Cả hai trong `.mcp.json`, phân biệt bằng cờ `personal: true`.'
+  - Cả hai trong `~/.claude.json` vì MCP luôn ở phạm vi người dùng.
+  - Ghi cứng thông tin xác thực trong `.mcp.json` rồi commit để mọi người đều truy cập được.
   correct:
   - A
-  explanation: 'Shared team server → project `.mcp.json` (with `${ENV_VAR}` for the credential); personal/experimental → user `~/.claude.json`. A fictional `personal: true` flag (B), user-only assumption (C), and committing secrets (D) are wrong. *(Heuristic #4)*'
+  explanation: 'Máy chủ dùng chung cho nhóm → `.mcp.json` của dự án (dùng `${ENV_VAR}` cho thông tin xác thực); máy chủ cá nhân/thử nghiệm → `~/.claude.json` của người dùng. Cờ `personal: true` hư cấu (B), giả định MCP chỉ ở cấp người dùng (C) và commit thông tin bí mật (D) đều sai. *(Heuristic #4)*'

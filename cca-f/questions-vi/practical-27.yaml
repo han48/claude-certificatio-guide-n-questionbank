@@ -1,349 +1,349 @@
 source: sgridworks-full
 questions:
 - id: sgridworks-full-01
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: Đại lý đôi khi xử lý khoản tiền hoàn lại cho sai khách hàng vì đại lý sử dụng tên đã nêu của khách hàng để gọi đến `lookup_order` thay vì xác minh danh tính trước thông qua `get_customer`. Lời nhắc hệ thống hướng dẫn rõ ràng để xác minh danh tính trước. Cách khắc phục đáng tin cậy nhất là gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: Tác nhân đôi khi hoàn tiền nhầm khách hàng vì dùng tên khách hàng cung cấp để gọi `lookup_order` thay vì xác minh danh tính trước bằng `get_customer`. Lời nhắc hệ thống đã chỉ dẫn rõ ràng phải xác minh danh tính trước. Cách khắc phục nào đáng tin cậy nhất?
   options:
-  - Diễn đạt lại lời nhắc hệ thống bằng ngôn ngữ mạnh mẽ hơn về các yêu cầu xác minh.
-  - Thêm 5 ví dụ về một số ảnh hiển thị trình tự xác minh đầu tiên chính xác.
-  - Triển khai điều kiện tiên quyết theo chương trình để chặn `lookup_order` và `process_refund` cho đến khi `get_customer` trả về ID khách hàng đã được xác minh.
-  - Thêm trình phân loại tiền xử lý để phát hiện khi nào cần xác minh.
+  - Viết lại lời nhắc hệ thống với chỉ dẫn mạnh mẽ hơn về yêu cầu xác minh.
+  - Thêm 5 ví dụ few-shot minh họa trình tự xác minh trước chính xác.
+  - Triển khai điều kiện tiên quyết bằng mã để chặn `lookup_order` và `process_refund` cho đến khi `get_customer` trả về ID khách hàng đã xác minh.
+  - Thêm bộ phân loại tiền xử lý để phát hiện khi nào cần xác minh.
   correct:
   - C
-  explanation: Việc thực thi có lập trình mang lại sự đảm bảo mang tính quyết định. Các phương pháp tiếp cận dựa trên lời nhắc (A, B) có tỷ lệ thất bại khác 0. Trình phân loại (D) làm tăng thêm độ phức tạp mà không đảm bảo tuân thủ.
+  explanation: Thực thi bằng mã bảo đảm hành vi một cách xác định. Các cách tiếp cận dựa trên lời nhắc (A, B) vẫn có tỷ lệ thất bại khác 0. Bộ phân loại (D) làm hệ thống phức tạp hơn nhưng không bảo đảm tác nhân tuân thủ.
 - id: sgridworks-full-02
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: 'Các công cụ `get_customer` và `lookup_order` của đại lý có mô tả tối thiểu: "Nhận thông tin khách hàng" và "Nhận thông tin đặt hàng". Đại lý thường xuyên gọi nhầm. Bước đầu tiên hiệu quả nhất là gì?'
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: 'Các công cụ `get_customer` và `lookup_order` của tác nhân có mô tả rất sơ sài: "Lấy thông tin khách hàng" và "Lấy thông tin đơn hàng". Tác nhân thường xuyên gọi nhầm công cụ. Bước đầu tiên hiệu quả nhất là gì?'
   options:
-  - Thêm một vài ví dụ về mỗi lần gọi công cụ.
-  - Mở rộng mô tả công cụ để bao gồm các định dạng đầu vào, truy vấn mẫu, trường hợp đặc biệt và ranh giới rõ ràng giữa hai công cụ.
-  - Hợp nhất thành một công cụ `lookup`.
-  - Thêm một lớp định tuyến trước tác nhân.
+  - Thêm ví dụ few-shot cho từng tình huống gọi công cụ.
+  - Mở rộng mô tả công cụ để nêu định dạng đầu vào, truy vấn mẫu, trường hợp biên và ranh giới rõ ràng giữa hai công cụ.
+  - Hợp nhất chúng thành một công cụ `lookup`.
+  - Thêm lớp định tuyến trước tác nhân.
   correct:
   - B
-  explanation: Mô tả công cụ là cơ chế chính để lựa chọn công cụ. Mở rộng chúng với sự khác biệt rõ ràng là cách khắc phục có đòn bẩy cao nhất, tốn ít công sức nhất.
+  explanation: Mô tả công cụ là cơ chế chính để mô hình chọn công cụ. Bổ sung thông tin để phân biệt rõ hai công cụ là cách khắc phục hiệu quả nhất với ít công sức nhất.
 - id: sgridworks-full-03
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: 'Một khách hàng nói: "Tôi cần trả lại tai nghe bị hỏng VÀ tôi đã bị tính phí hai lần trong đơn hàng cuối cùng." Đại lý giải quyết việc trả lại nhưng quên tranh chấp thanh toán. Kiến trúc nào ngăn chặn điều này?'
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: 'Khách hàng nói: "Tôi cần trả lại chiếc tai nghe bị hỏng VÀ tôi bị tính phí hai lần cho đơn hàng gần nhất." Tác nhân giải quyết việc trả hàng nhưng bỏ sót tranh chấp về khoản phí. Kiến trúc nào ngăn được lỗi này?'
   options:
-  - Thêm "Giải quyết tất cả các mối quan tâm của khách hàng" vào lời nhắc hệ thống.
-  - Phân tách các yêu cầu đa mối quan tâm thành các mục riêng biệt, điều tra từng mục bằng ngữ cảnh chung, sau đó tổng hợp giải pháp thống nhất.
-  - Giới hạn khách hàng ở một vấn đề cho mỗi tin nhắn.
-  - Sử dụng công cụ kiểm tra.
+  - Thêm chỉ dẫn "Giải quyết mọi vấn đề khách hàng nêu" vào lời nhắc hệ thống.
+  - Tách yêu cầu có nhiều vấn đề thành các mục riêng, điều tra từng mục bằng cách dùng chung ngữ cảnh rồi tổng hợp thành một giải pháp thống nhất.
+  - Giới hạn khách hàng chỉ được nêu một vấn đề trong mỗi tin nhắn.
+  - Dùng công cụ checklist.
   correct:
   - B
-  explanation: Phân rã rõ ràng thành các mục riêng biệt với việc điều tra song song và tổng hợp thống nhất đảm bảo bao phủ đầy đủ.
+  explanation: Việc tách yêu cầu rõ ràng thành các vấn đề riêng, điều tra song song rồi tổng hợp thành một giải pháp thống nhất sẽ bảo đảm xử lý đầy đủ mọi vấn đề.
 - id: sgridworks-full-04
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: Tra cứu đơn hàng trả về hơn 40 trường. Hầu hết các yêu cầu chỉ cần 5 trường. Bối cảnh đang phát triển nhanh chóng. Bạn nên làm gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: Tra cứu đơn hàng trả về hơn 40 trường, trong khi hầu hết yêu cầu chỉ cần 5 trường. Ngữ cảnh đang tăng nhanh. Bạn nên làm gì?
   options:
   - Sử dụng mô hình có cửa sổ ngữ cảnh lớn hơn.
-  - Cắt bớt kết quả đầu ra của công cụ thành các trường có liên quan đến loại yêu cầu hiện tại.
-  - Đánh số trang kết quả.
-  - Lưu trữ các trường được truy cập thường xuyên.
+  - Rút gọn kết quả công cụ, chỉ giữ các trường liên quan đến loại yêu cầu hiện tại.
+  - Phân trang kết quả.
+  - Lưu vào bộ nhớ đệm các trường thường xuyên được truy cập.
   correct:
   - B
-  explanation: Việc cắt bớt các kết quả đầu ra của công cụ dài dòng cho các trường có liên quan sẽ ngăn chặn việc tiêu thụ ngữ cảnh không cân xứng.
+  explanation: Chỉ giữ lại các trường cần thiết thay vì trả về toàn bộ kết quả công cụ dài dòng sẽ tránh tiêu tốn quá nhiều ngữ cảnh.
 - id: sgridworks-full-05
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: 'Hook PostToolUse nhận ngày ở ba định dạng từ các công cụ MCP khác nhau: dấu thời gian Unix, ISO 8601 và "MM/DD/YYYY". Hook nên làm gì?'
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: 'Hook PostToolUse nhận ngày tháng ở ba định dạng từ các công cụ MCP khác nhau: Unix timestamp, ISO 8601 và "MM/DD/YYYY". Hook nên làm gì?'
   options:
-  - Hãy để mô hình tìm ra các định dạng.
-  - Chuẩn hóa tất cả các ngày thành ISO 8601 trước khi mô hình xử lý chúng.
-  - Chuyển đổi tất cả sang dấu thời gian Unix để có tính nhất quán.
-  - Thêm nhãn định dạng vào từng trường ngày.
+  - Để mô hình tự suy ra các định dạng.
+  - Chuẩn hóa tất cả ngày tháng thành ISO 8601 trước khi mô hình xử lý.
+  - Chuyển đổi tất cả sang Unix timestamp để nhất quán.
+  - Thêm nhãn định dạng vào từng trường ngày tháng.
   correct:
   - B
-  explanation: Các hook PostToolUse phải chuẩn hóa các định dạng dữ liệu không đồng nhất thành định dạng nhất quán trước khi xử lý mô hình.
+  explanation: Hook PostToolUse nên chuẩn hóa các định dạng dữ liệu không đồng nhất về cùng một định dạng trước khi mô hình xử lý.
 - id: sgridworks-full-06
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: Chính sách của công ty giới hạn số tiền hoàn lại tự động ở mức 500 USD. Đại lý đôi khi xử lý khoản tiền hoàn lại trên $600 mặc dù có hướng dẫn nhanh chóng. Điều gì mang lại sự tuân thủ được đảm bảo?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: Chính sách công ty giới hạn khoản hoàn tiền tự động ở mức $500, nhưng đôi khi tác nhân vẫn hoàn hơn $600 dù lời nhắc đã nêu giới hạn. Cách nào bảo đảm tuân thủ?
   options:
   - In đậm giới hạn $500 trong lời nhắc hệ thống.
-  - Triển khai móc chặn cuộc gọi công cụ để chặn `process_refund` khi số tiền vượt quá 500 USD và chuyển hướng đến báo cáo của con người.
-  - Thêm một bước xác nhận trong đó đại lý kiểm tra kỹ số tiền.
-  - Ghi lại tất cả số tiền hoàn lại cho việc kiểm tra sau khi thực hiện.
+  - Triển khai hook chặn lệnh gọi công cụ để ngăn `process_refund` khi số tiền vượt quá $500 và chuyển yêu cầu sang xử lý bởi con người.
+  - Thêm bước xác nhận để tác nhân kiểm tra lại số tiền.
+  - Ghi nhật ký mọi khoản hoàn tiền để kiểm toán sau đó.
   correct:
   - B
-  explanation: Móc chặn cuộc gọi công cụ cung cấp khả năng thực thi xác định các quy tắc kinh doanh.
+  explanation: Hook chặn lệnh gọi công cụ cho phép thực thi quy tắc nghiệp vụ một cách xác định.
 - id: sgridworks-full-07
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: Một khách hàng nói "Tôi muốn nói chuyện với một người thực sự" về một câu hỏi đơn giản về trạng thái đơn hàng. Đại lý nên làm gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: 'Khách hàng hỏi một câu đơn giản về trạng thái đơn hàng nhưng nói: "Tôi muốn nói chuyện với người thật." Tác nhân nên làm gì?'
   options:
-  - Trả lời câu hỏi trước để tiết kiệm thời gian cho khách hàng, sau đó đề nghị chuyển khoản.
-  - Tôn trọng yêu cầu rõ ràng ngay lập tức và chuyển giao cho một đại lý con người.
-  - Hỏi lý do tại sao họ muốn con người đánh giá xem liệu việc leo thang có thực sự cần thiết hay không.
-  - Cung cấp câu trả lời và liên kết để liên hệ với bộ phận hỗ trợ.
+  - Trả lời trước để tiết kiệm thời gian cho khách hàng, rồi đề nghị chuyển tiếp.
+  - Tôn trọng yêu cầu rõ ràng ngay lập tức và chuyển khách hàng cho nhân viên hỗ trợ.
+  - Hỏi vì sao khách hàng muốn gặp người thật để đánh giá xem có thực sự cần chuyển cấp hay không.
+  - Trả lời câu hỏi và cung cấp liên kết liên hệ bộ phận hỗ trợ.
   correct:
   - B
-  explanation: Yêu cầu rõ ràng của khách hàng đối với đại lý con người phải được tôn trọng ngay lập tức.
+  explanation: Phải đáp ứng ngay yêu cầu rõ ràng của khách hàng muốn được hỗ trợ bởi con người.
 - id: sgridworks-full-08
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  stem: Đại lý leo thang dựa trên cảm tính tiêu cực của khách hàng. Một khách hàng thất vọng với việc hoàn trả đơn giản, được bảo đảm theo chính sách sẽ bị leo thang một cách không cần thiết. Có chuyện gì vậy?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  stem: Tác nhân chuyển cấp yêu cầu dựa trên cảm xúc tiêu cực của khách hàng. Một khách hàng bực bội vì yêu cầu trả hàng đơn giản, đã được chính sách cho phép, bị chuyển cấp không cần thiết. Vấn đề là gì?
   options:
-  - Ngưỡng cảm xúc quá thấp.
-  - Báo cáo dựa trên cảm tính là không đáng tin cậy vì cảm tính không tương quan với độ phức tạp của trường hợp. Thay vào đó, hãy sử dụng tiêu chí báo cáo rõ ràng.
-  - Các đại lý không bao giờ nên leo thang.
-  - Thêm tính năng phát hiện cảm xúc tích cực để cân bằng trình kích hoạt báo cáo.
+  - Ngưỡng cảm xúc được đặt quá thấp.
+  - Chuyển cấp dựa trên cảm xúc không đáng tin cậy vì cảm xúc không tương quan với độ phức tạp của vụ việc. Thay vào đó, hãy dùng tiêu chí chuyển cấp rõ ràng.
+  - Tác nhân không bao giờ nên chuyển cấp.
+  - Thêm chức năng nhận diện cảm xúc tích cực để cân bằng điều kiện kích hoạt chuyển cấp.
   correct:
   - B
-  explanation: Tình cảm != phức tạp. Tiêu chí rõ ràng (khoảng trống về chính sách, yêu cầu rõ ràng của khách hàng, không thể tiến triển) đáng tin cậy hơn so với các yếu tố kích hoạt dựa trên cảm tính.
+  explanation: Cảm xúc không đồng nghĩa với độ phức tạp. Các tiêu chí rõ ràng (khoảng trống trong chính sách, yêu cầu rõ ràng từ khách hàng, không thể tiếp tục xử lý) đáng tin cậy hơn điều kiện chuyển cấp dựa trên cảm xúc.
 - id: sgridworks-full-09
-  scenario: Tạo mã bằng mã Claude
-  stem: Một nhà phát triển mới tham gia nhóm và báo cáo Mã Claude không tuân theo các tiêu chuẩn mã hóa của dự án. Các nhà phát triển khác không gặp phải vấn đề này. Các tiêu chuẩn nằm trong tệp CLAUDE.md. Nguyên nhân có thể xảy ra nhất là gì?
+  scenario: Tạo mã bằng Claude Code
+  stem: Một nhà phát triển mới tham gia nhóm cho biết Claude Code không tuân theo tiêu chuẩn lập trình của dự án, trong khi các nhà phát triển khác không gặp vấn đề này. Các tiêu chuẩn được ghi trong tệp `CLAUDE.md`. Nguyên nhân nào có khả năng nhất?
   options:
-  - Phiên bản Mã Claude của nhà phát triển mới đã lỗi thời.
-  - Các tiêu chuẩn mã hóa nằm ở `~/.claude/CLAUDE.md` (cấp người dùng) trên máy của nhà phát triển khác, không có trong cấu hình cấp dự án.
+  - Phiên bản Claude Code của nhà phát triển mới đã cũ.
+  - Tiêu chuẩn lập trình nằm trong `~/.claude/CLAUDE.md` (cấu hình cấp người dùng) trên máy của nhà phát triển khác, chứ không phải trong cấu hình cấp dự án.
   - Tệp CLAUDE.md quá lớn.
-  - Các tiêu chuẩn sử dụng cú pháp mà Mã Claude không hỗ trợ.
+  - Tiêu chuẩn sử dụng cú pháp mà Claude Code không hỗ trợ.
   correct:
   - B
-  explanation: Cấu hình cấp người dùng không được chia sẻ thông qua kiểm soát phiên bản. Cần có cấu hình cấp dự án (.claude/CLAUDE.md hoặc CLAUDE.md gốc cho các tiêu chuẩn toàn nhóm.
+  explanation: Cấu hình cấp người dùng không được chia sẻ qua hệ thống kiểm soát phiên bản. Muốn áp dụng tiêu chuẩn cho toàn nhóm, cần đặt chúng trong cấu hình cấp dự án (`.claude/CLAUDE.md` hoặc `CLAUDE.md` ở thư mục gốc).
 - id: sgridworks-full-10
-  scenario: Tạo mã bằng mã Claude
-  stem: Bạn muốn tạo lệnh `/review` có sẵn cho mọi nhà phát triển khi họ sao chép repo. Bạn tạo ra nó ở đâu?
+  scenario: Tạo mã bằng Claude Code
+  stem: Bạn muốn tạo lệnh `/review` để mọi nhà phát triển đều có khi clone repository. Bạn nên tạo lệnh ở đâu?
   options:
-  - '`.claude/commands/review.md` trong kho dự án.'
-  - '`~/.claude/commands/review.md` trong thư mục chính của mỗi nhà phát triển.'
+  - 'Tại `.claude/commands/review.md` trong repository của dự án.'
+  - '`~/.claude/commands/review.md` trong thư mục home của mỗi nhà phát triển.'
   - Trong tệp CLAUDE.md gốc.
   - Trong `.claude/config.json`.
   correct:
   - A
-  explanation: Các lệnh trong phạm vi dự án trong `.claude/commands/` được kiểm soát theo phiên bản và tự động có sẵn cho tất cả các nhà phát triển.
+  explanation: Các command ở phạm vi dự án trong `.claude/commands/` được quản lý bằng version control và tự động có sẵn cho mọi nhà phát triển.
 - id: sgridworks-full-11
-  scenario: Tạo mã bằng mã Claude
-  stem: 'Các tệp thử nghiệm được trải rộng khắp cơ sở mã (ví dụ: `Button.test.tsx` bên cạnh `Button.tsx`) và tất cả phải tuân theo các quy ước thử nghiệm giống nhau bất kể vị trí. Cấu hình dễ bảo trì nhất là gì?'
+  scenario: Tạo mã bằng Claude Code
+  stem: 'Các tệp kiểm thử nằm rải rác trong cơ sở mã (ví dụ: `Button.test.tsx` đặt cạnh `Button.tsx`) và cần tuân theo cùng quy ước kiểm thử bất kể vị trí. Cấu hình nào dễ bảo trì nhất?'
   options:
-  - Thêm các quy ước kiểm tra vào CLAUDE.md gốc.
-  - 'Tạo các tệp quy tắc trong `.claude/rules/` với các mẫu hình cầu mặt trước YAML như `paths: ["**/*.test.tsx"]`.'
-  - Đặt CLAUDE.md vào mọi thư mục chứa các tệp kiểm tra.
-  - Tạo kỹ năng kiểm tra mà nhà phát triển phải sử dụng trước khi viết bài kiểm tra.
+  - Thêm quy ước kiểm thử vào `CLAUDE.md` ở thư mục gốc.
+  - 'Tạo tệp quy tắc trong `.claude/rules/` với glob pattern trong YAML frontmatter, chẳng hạn `paths: ["**/*.test.tsx"]`.'
+  - Đặt một tệp `CLAUDE.md` trong mọi thư mục có tệp kiểm thử.
+  - Tạo skill kiểm thử mà nhà phát triển phải gọi trước khi viết test.
   correct:
   - B
   explanation: Quy tắc dành riêng cho đường dẫn với mẫu toàn cầu áp dụng quy ước cho tệp theo loại bất kể vị trí thư mục, điều này lý tưởng cho các tệp thử nghiệm trải rộng khắp cơ sở mã.
 - id: sgridworks-full-12
-  scenario: Tạo mã bằng mã Claude
-  stem: Bạn cần cơ cấu lại một khối nguyên khối thành các vi dịch vụ, ảnh hưởng đến hàng chục tệp bằng nhiều cách tiếp cận hợp lệ. Bạn nên sử dụng chế độ nào?
+  scenario: Tạo mã bằng Claude Code
+  stem: Bạn cần tái cấu trúc một ứng dụng nguyên khối thành các dịch vụ nhỏ, ảnh hưởng đến hàng chục tệp và có nhiều phương án hợp lệ. Bạn nên dùng chế độ nào?
   options:
-  - Thực hiện trực tiếp với các hướng dẫn trả trước toàn diện.
-  - Chế độ lập kế hoạch để khám phá cơ sở mã, hiểu các phần phụ thuộc và thiết kế phương pháp tiếp cận trước khi thực hiện thay đổi.
-  - Thực hiện trực tiếp, thay đổi tập tin tăng dần.
-  - Thực hiện trực tiếp và chỉ chuyển sang chế độ kế hoạch nếu bị kẹt.
+  - Thực thi trực tiếp với chỉ dẫn toàn diện ngay từ đầu.
+  - Dùng plan mode để khám phá cơ sở mã, hiểu các phần phụ thuộc và thiết kế phương án trước khi sửa đổi.
+  - Thực thi trực tiếp và chỉnh sửa từng tệp một.
+  - Thực thi trực tiếp, chỉ chuyển sang plan mode nếu gặp khó khăn.
   correct:
   - B
-  explanation: Chế độ kế hoạch được thiết kế cho các nhiệm vụ phức tạp với những thay đổi quy mô lớn, nhiều cách tiếp cận hợp lệ và các quyết định kiến ​​trúc.
+  explanation: Plan mode được thiết kế cho các nhiệm vụ phức tạp, thay đổi trên quy mô lớn, có nhiều phương án hợp lệ và cần quyết định về kiến trúc.
 - id: sgridworks-full-13
-  scenario: Tạo mã bằng mã Claude
-  stem: Một nhà phát triển yêu cầu Claude chuyển đổi chữ ký hàm từ CamelCase thành Snake_case. Sau nhiều lần thử với các hướng dẫn văn xuôi khác nhau, kết quả không nhất quán. Kỹ thuật nào hoạt động tốt nhất?
+  scenario: Tạo mã bằng Claude Code
+  stem: Nhà phát triển yêu cầu Claude đổi tên hàm từ camelCase sang snake_case. Sau nhiều lần thử với các chỉ dẫn bằng văn xuôi khác nhau, kết quả vẫn không nhất quán. Kỹ thuật nào hiệu quả nhất?
   options:
-  - Hướng dẫn bằng văn bản chi tiết hơn.
-  - 2-3 ví dụ cụ thể về input/output cho thấy sự chuyển đổi chính xác.
-  - Một sự thay thế biểu thức chính quy.
-  - Âm nhắc hệ thống chặt chẽ hơn.
+  - Viết chỉ dẫn chi tiết hơn.
+  - Đưa ra 2–3 ví dụ đầu vào–đầu ra cụ thể cho thấy chính xác cách chuyển đổi.
+  - Dùng phép thay thế bằng biểu thức chính quy.
+  - Dùng giọng điệu nghiêm khắc hơn trong lời nhắc hệ thống.
   correct:
   - B
-  explanation: Ví dụ cụ thể là cách hiệu quả nhất để truyền đạt sự biến đổi khi văn xuôi tạo ra kết quả không nhất quán.
+  explanation: Ví dụ cụ thể là cách hiệu quả nhất để thể hiện phép chuyển đổi khi chỉ dẫn bằng văn xuôi tạo ra kết quả không nhất quán.
 - id: sgridworks-full-14
-  scenario: Tạo mã bằng mã Claude
-  stem: Một CLAUDE.md lớn (600 dòng) bao gồm các quy ước, thử nghiệm, triển khai và bảo mật API. Việc bảo trì đang trở nên khó khăn. Tái cấu trúc tốt nhất là gì?
+  scenario: Tạo mã bằng Claude Code
+  stem: Tệp `CLAUDE.md` dài (600 dòng) của bạn bao gồm quy ước API, kiểm thử, triển khai và bảo mật. Việc bảo trì ngày càng khó khăn. Cách tái cấu trúc nào tốt nhất?
   options:
-  - Thêm tiêu đề phần và mục lục.
-  - 'Chia thành các tệp tập trung trong `.claude/rules/` (ví dụ: `testing.md`, `api-conventions.md`, `deployment.md`).'
-  - Di chuyển đến tài liệu bên ngoài và liên kết từ CLAUDE.md.
-  - Tạo các tệp CLAUDE.md riêng biệt trong mỗi thư mục con.
+  - Thêm tiêu đề mục và mục lục.
+  - 'Tách thành các tệp tập trung theo chủ đề trong `.claude/rules/` (ví dụ: `testing.md`, `api-conventions.md`, `deployment.md`).'
+  - Chuyển nội dung sang tài liệu bên ngoài rồi liên kết từ `CLAUDE.md`.
+  - Tạo tệp `CLAUDE.md` riêng trong từng thư mục con.
   correct:
   - B
   explanation: '`.claude/rules/` được thiết kế để tổ chức các tệp quy tắc theo chủ đề cụ thể thay thế cho CLAUDE.md nguyên khối.'
 - id: sgridworks-full-15
-  scenario: Tạo mã bằng mã Claude
-  stem: Một kỹ năng tạo ra kết quả phân tích cơ sở mã dài dòng sử dụng ngữ cảnh quan trọng. Làm thế nào để bạn ngăn chặn nó làm ô nhiễm cuộc trò chuyện chính?
+  scenario: Tạo mã bằng Claude Code
+  stem: Một skill tạo đầu ra phân tích cơ sở mã dài dòng, tiêu tốn nhiều ngữ cảnh. Làm thế nào để ngăn đầu ra đó làm nhiễu cuộc trò chuyện chính?
   options:
-  - Giảm độ sâu phân tích
-  - 'Sử dụng `context: fork` trong bảng điều khiển SKILL.md để chạy kỹ năng trong bối cảnh tác nhân phụ bị cô lập.'
-  - Tóm tắt đầu ra bằng tay.
-  - 'Sử dụng `output: minimal` ở phần trước.'
+  - Giảm độ sâu phân tích.
+  - 'Dùng `context: fork` trong frontmatter của `SKILL.md` để chạy skill trong ngữ cảnh tác nhân con riêng biệt.'
+  - Tự tóm tắt đầu ra.
+  - 'Dùng `output: minimal` trong frontmatter.'
   correct:
   - B
-  explanation: '`context: fork` chạy kỹ năng này một cách riêng biệt, ngăn không cho đầu ra dài dòng sử dụng ngữ cảnh hội thoại chính.'
+  explanation: '`context: fork` chạy skill trong ngữ cảnh riêng biệt, tránh để đầu ra dài dòng chiếm dụng ngữ cảnh của cuộc trò chuyện chính.'
 - id: sgridworks-full-16
-  scenario: Tạo mã bằng mã Claude
-  stem: Monorepo của bạn có các gói React, Angular và Go. Mỗi nhu cầu tiêu chuẩn mã hóa khác nhau. Cấu hình dễ bảo trì nhất là gì?
+  scenario: Tạo mã bằng Claude Code
+  stem: Monorepo của bạn có các gói React, Angular và Go, mỗi gói cần tiêu chuẩn lập trình khác nhau. Cấu hình nào dễ bảo trì nhất?
   options:
-  - Đặt tất cả các tiêu chuẩn vào CLAUDE.md gốc với các tiêu đề cho từng công nghệ.
-  - Sử dụng `@import` trong CLAUDE.md của mỗi gói để bao gồm các tệp tiêu chuẩn có liên quan.
-  - Sao chép CLAUDE.md toàn diện trong mỗi thư mục gói.
-  - Sử dụng tính năng phát hiện thời gian chạy của ngôn ngữ của tệp hiện tại.
+  - Đặt mọi tiêu chuẩn trong `CLAUDE.md` ở thư mục gốc, chia theo tiêu đề cho từng công nghệ.
+  - Dùng `@import` trong `CLAUDE.md` của mỗi gói để đưa vào các tệp tiêu chuẩn liên quan.
+  - Sao chép một tệp `CLAUDE.md` đầy đủ vào từng thư mục gói.
+  - Dùng cơ chế phát hiện ngôn ngữ của tệp hiện tại trong thời gian chạy.
   correct:
   - B
-  explanation: '`@import` cho phép đưa vào có chọn lọc các tệp tiêu chuẩn có liên quan trên mỗi gói đồng thời tránh trùng lặp.'
+  explanation: '`@import` cho phép mỗi gói chỉ đưa vào các tệp tiêu chuẩn liên quan, đồng thời tránh lặp lại nội dung.'
 - id: sgridworks-full-17
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: Hệ thống nghiên cứu "tác động của AI đối với các ngành công nghiệp sáng tạo" nhưng báo cáo chỉ đề cập đến nghệ thuật thị giác, thiếu âm nhạc, viết lách và phim. Điều phối viên đã chia chủ đề thành "AI trong sáng tạo nghệ thuật kỹ thuật số", "AI trong thiết kế đồ họa" và "AI trong nhiếp ảnh". Nguyên nhân sâu xa là gì?
+  stem: Hệ thống nghiên cứu "tác động của AI đối với các ngành công nghiệp sáng tạo", nhưng báo cáo chỉ đề cập nghệ thuật thị giác mà bỏ qua âm nhạc, viết lách và điện ảnh. Tác nhân điều phối chia chủ đề thành "AI trong sáng tạo nghệ thuật kỹ thuật số", "AI trong thiết kế đồ họa" và "AI trong nhiếp ảnh". Nguyên nhân gốc rễ là gì?
   options:
-  - Tác nhân tổng hợp thiếu hướng dẫn phát hiện khoảng cách.
-  - Sự phân chia nhiệm vụ của người điều phối quá hẹp, chỉ bao gồm các chủ đề phụ về nghệ thuật thị giác.
-  - Các truy vấn của tác nhân tìm kiếm trên web không đủ rộng.
-  - Tác nhân phân tích tài liệu lọc ra nội dung không trực quan.
+  - Tác nhân tổng hợp thiếu chỉ dẫn để phát hiện các khoảng trống.
+  - Phân rã nhiệm vụ của tác nhân điều phối quá hẹp, chỉ giao các chủ đề con thuộc nghệ thuật thị giác.
+  - Truy vấn của tác nhân tìm kiếm web chưa đủ rộng.
+  - Tác nhân phân tích tài liệu loại bỏ nội dung không thuộc nghệ thuật thị giác.
   correct:
   - B
-  explanation: Sự phân rã của điều phối viên trực tiếp gây ra khoảng trống trong phạm vi phủ sóng khi chỉ giao các chủ đề phụ về nghệ thuật thị giác cho các tác nhân phụ.
+  explanation: Việc phân rã nhiệm vụ của tác nhân điều phối trực tiếp gây ra khoảng trống phạm vi bao phủ vì chỉ giao cho các tác nhân con những chủ đề thuộc nghệ thuật thị giác.
 - id: sgridworks-full-18
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: Các tác nhân con phân tích tài liệu và tìm kiếm trên web có thể chạy độc lập, nhưng việc tổng hợp cần có kết quả từ cả hai. Mẫu thực hiện tối ưu là gì?
+  stem: Tác nhân con tìm kiếm web và tác nhân con phân tích tài liệu có thể chạy độc lập, nhưng bước tổng hợp cần kết quả từ cả hai. Mẫu thực thi nào tối ưu?
   options:
-  - Chạy cả ba tuần tự.
-  - Phát ra hai lệnh gọi công cụ Tác vụ trong một phản hồi của điều phối viên (tìm kiếm trên web + phân tích tài liệu) để thực thi song song, sau đó gọi tổng hợp với cả hai kết quả.
-  - Chạy cả ba song song với cơ chế bỏ phiếu.
-  - 'Quy trình: tìm kiếm trên web -> phân tích tài liệu -> tổng hợp.'
+  - Chạy cả ba tác vụ tuần tự.
+  - Gửi hai lệnh gọi công cụ Task trong cùng một phản hồi của tác nhân điều phối (tìm kiếm web và phân tích tài liệu) để chạy song song, rồi gọi tác nhân tổng hợp với cả hai kết quả.
+  - Chạy cả ba tác vụ song song bằng cơ chế thăm dò trạng thái.
+  - 'Chuỗi xử lý: tìm kiếm web -> phân tích tài liệu -> tổng hợp.'
   correct:
   - B
-  explanation: Thực hiện song song thông qua nhiều lệnh gọi Tác vụ trong một phản hồi duy nhất, sau đó là tổng hợp sau khi cả hai hoàn tất.
+  explanation: Chạy song song bằng nhiều lệnh gọi Task trong cùng một phản hồi, sau đó tổng hợp khi cả hai tác vụ hoàn tất.
 - id: sgridworks-full-19
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: 'Tác nhân phụ tìm kiếm trên web đã hết thời gian chờ. Nó trả về: `{"status": "error", "message": "search unavailable"}`. Điều phối viên không thể đưa ra quyết định phục hồi. Phản hồi lỗi nên bao gồm những gì?'
+  stem: 'Tác nhân con tìm kiếm web hết thời gian chờ và trả về `{"status": "error", "message": "search unavailable"}`. Tác nhân điều phối không thể quyết định cách khôi phục. Phản hồi lỗi cần bao gồm thông tin gì?'
   options:
   - Chỉ là mã trạng thái HTTP.
-  - 'Bối cảnh lỗi có cấu trúc: loại lỗi, truy vấn đã thử, kết quả một phần và các phương pháp thay thế tiềm năng.'
+  - 'Ngữ cảnh lỗi có cấu trúc: loại lỗi, truy vấn đã thử, kết quả một phần và các phương án thay thế có thể áp dụng.'
   - Một bộ đếm thử lại.
   - Dấu vết ngăn xếp đầy đủ.
   correct:
   - B
-  explanation: Bối cảnh lỗi có cấu trúc cho phép đưa ra quyết định khôi phục điều phối viên thông minh.
+  explanation: Ngữ cảnh lỗi có cấu trúc giúp tác nhân điều phối đưa ra quyết định khôi phục phù hợp.
 - id: sgridworks-full-20
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: Tác nhân tổng hợp thường xuyên cần xác minh các sự kiện đơn giản (ngày tháng, tên, số liệu thống kê) trong quá trình tổng hợp. Hiện tại, điều này yêu cầu các chuyến đi khứ hồi của điều phối viên phải tăng thêm độ trễ 40%. 85% xác minh là kiểm tra thực tế đơn giản. Cách tiếp cận tốt nhất là gì?
+  stem: Tác nhân tổng hợp thường cần xác minh các dữ kiện đơn giản (ngày tháng, tên, số liệu thống kê) trong khi tổng hợp. Hiện tại, việc này cần trao đổi qua lại với tác nhân điều phối, làm tăng độ trễ 40%. Có 85% lượt xác minh chỉ là kiểm tra dữ kiện đơn giản. Cách tiếp cận nào tốt nhất?
   options:
-  - Đưa ra tổng hợp tất cả các công cụ tìm kiếm trên web để truy cập trực tiếp.
-  - Cung cấp tổng hợp một công cụ `verify_fact` có phạm vi để tra cứu đơn giản; việc xác minh phức tạp tiếp tục thông qua điều phối viên.
-  - Có tổng hợp tất cả các nhu cầu xác minh và trả lại chúng cùng một lúc.
-  - Yêu cầu tìm kiếm trên web chủ động lưu trữ ngữ cảnh bổ sung vào bộ nhớ đệm.
+  - Cấp cho tác nhân tổng hợp quyền dùng trực tiếp tất cả công cụ tìm kiếm web.
+  - Cấp cho tác nhân tổng hợp công cụ `verify_fact` có phạm vi giới hạn để tra cứu đơn giản; việc xác minh phức tạp tiếp tục thông qua tác nhân điều phối.
+  - Yêu cầu tác nhân tổng hợp gom tất cả nhu cầu xác minh rồi gửi lại cùng một lúc.
+  - Yêu cầu tác nhân tìm kiếm web chủ động lưu thêm ngữ cảnh vào bộ nhớ đệm.
   correct:
   - B
-  explanation: Công cụ xác minh theo phạm vi xử lý 85% trường hợp phổ biến trong khi vẫn giữ nguyên mẫu phối hợp cho các trường hợp phức tạp. Điều này tuân theo nguyên tắc đặc quyền tối thiểu.
+  explanation: Công cụ xác minh có phạm vi giới hạn xử lý 85% trường hợp phổ biến, đồng thời vẫn giữ nguyên mô hình điều phối cho trường hợp phức tạp. Cách này tuân theo nguyên tắc đặc quyền tối thiểu.
 - id: sgridworks-full-21
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: Các phát hiện của tiểu phần được trả về dưới dạng đoạn văn xuôi. Sau khi tổng hợp, thuộc tính nguồn sẽ bị mất. Sự thay đổi cấu trúc nào bảo tồn nguồn gốc?
+  stem: Các tác nhân con trả kết quả dưới dạng những đoạn văn xuôi. Sau khi tổng hợp, thông tin quy nguồn bị mất. Thay đổi cấu trúc nào giúp bảo toàn xuất xứ của các phát hiện?
   options:
-  - Yêu cầu tác nhân tổng hợp "luôn trích dẫn nguồn."
-  - Yêu cầu các tác nhân phụ xuất ra ánh xạ nguồn xác nhận quyền sở hữu có cấu trúc (URL nguồn, tên tài liệu, đoạn trích, ngày) mà tác nhân tổng hợp phải lưu giữ.
-  - Có tìm kiếm tổng hợp các URL trong văn xuôi.
-  - Thêm một bước phân bổ hậu xử lý.
+  - Yêu cầu tác nhân tổng hợp "luôn trích dẫn nguồn".
+  - Yêu cầu các tác nhân con xuất dữ liệu có cấu trúc ánh xạ từng khẳng định với nguồn (URL nguồn, tên tài liệu, trích đoạn, ngày) và yêu cầu tác nhân tổng hợp bảo toàn ánh xạ đó.
+  - Yêu cầu tác nhân tổng hợp tìm URL trong các đoạn văn xuôi.
+  - Thêm bước quy nguồn trong khâu hậu xử lý.
   correct:
   - B
-  explanation: Ánh xạ nguồn xác nhận quyền sở hữu có cấu trúc là bản sửa lỗi kiến ​​trúc. Cách tiếp cận dựa trên văn xuôi làm mất thông tin thông qua tóm tắt.
+  explanation: Ánh xạ có cấu trúc giữa khẳng định và nguồn là giải pháp ở cấp kiến trúc. Cách tiếp cận dựa trên văn xuôi làm mất thông tin trong quá trình tóm tắt.
 - id: sgridworks-full-22
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: 'Hai nguồn đáng tin cậy báo cáo số liệu tăng trưởng thị trường khác nhau: 15% và 22%. Việc tổng hợp nên xử lý việc này như thế nào?'
+  stem: 'Hai nguồn đáng tin cậy đưa ra số liệu tăng trưởng thị trường khác nhau: 15% và 22%. Tác nhân tổng hợp nên xử lý chênh lệch này như thế nào?'
   options:
-  - Trung bình đến 18,5%.
-  - Sử dụng nguồn gần đây hơn.
-  - Giữ nguyên cả hai giá trị bằng cách ghi nguồn và chú thích xung đột.
+  - Tính trung bình thành 18,5%.
+  - Dùng số liệu từ nguồn mới hơn.
+  - Giữ cả hai giá trị, ghi nguồn và chú thích mâu thuẫn giữa chúng.
   - Báo cáo giá trị thấp hơn để thận trọng.
   correct:
   - C
-  explanation: Giữ nguyên cả hai giá trị, chú thích xung đột và để người đọc đánh giá các nguồn.
+  explanation: Giữ cả hai giá trị, chú thích mâu thuẫn và để người đọc tự đánh giá các nguồn.
 - id: sgridworks-full-23
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: Danh sách `allowedTools` của điều phối viên bao gồm các công cụ tiêu chuẩn nhưng không bao gồm "Nhiệm vụ". Điều gì xảy ra khi nó cố gắng sinh ra các tác nhân phụ?
+  stem: Danh sách `allowedTools` của tác nhân điều phối có các công cụ tiêu chuẩn nhưng không có `Task`. Điều gì xảy ra khi tác nhân cố tạo các tác nhân con?
   options:
-  - Nó quay trở lại xử lý nội tuyến.
-  - Nó không thể sinh ra các tác nhân phụ vì Tác vụ không có trong các công cụ được phép của nó.
-  - Nó sinh ra các tác nhân phụ với quyền hạn chế.
-  - Nó tự động giành được quyền truy cập Nhiệm vụ.
+  - Tác nhân chuyển sang xử lý nội tuyến.
+  - Tác nhân không thể tạo tác nhân con vì `Task` không nằm trong danh sách công cụ được phép.
+  - Tác nhân tạo tác nhân con với quyền bị giới hạn.
+  - Tác nhân tự động được cấp quyền dùng `Task`.
   correct:
   - B
-  explanation: '`allowedTools` phải bao gồm rõ ràng "Nhiệm vụ" để người điều phối gọi các tác nhân phụ.'
+  explanation: '`allowedTools` phải liệt kê rõ `Task` thì tác nhân điều phối mới có thể gọi các tác nhân con.'
 - id: sgridworks-full-24
   scenario: Hệ thống nghiên cứu đa tác nhân
-  stem: Ba tác nhân phụ nghiên cứu các chủ đề phụ chồng chéo nhau, tạo ra những phát hiện trùng lặp. Làm thế nào để bạn giảm sự trùng lặp?
+  stem: Ba tác nhân con nghiên cứu các chủ đề chồng lấn và tạo ra những phát hiện trùng lặp. Làm thế nào để giảm sự trùng lặp?
   options:
-  - Thêm tính năng loại bỏ trùng lặp trong điều phối viên sau khi tất cả các tác nhân phụ hoàn tất.
-  - Phạm vi nghiên cứu phân vùng giữa các tác nhân phụ (chủ đề phụ hoặc loại nguồn riêng biệt) để giảm thiểu sự chồng chéo.
-  - Giảm xuống còn một tác nhân phụ.
-  - Yêu cầu mỗi đại lý phụ kiểm tra với điều phối viên trước mỗi lần tìm kiếm.
+  - Thêm bước loại bỏ phát hiện trùng lặp ở tác nhân điều phối sau khi mọi tác nhân con hoàn tất.
+  - Phân chia phạm vi nghiên cứu giữa các tác nhân con (chủ đề con hoặc loại nguồn riêng biệt) để giảm chồng lấn.
+  - Giảm số lượng xuống còn một tác nhân con.
+  - Yêu cầu từng tác nhân con hỏi tác nhân điều phối trước mỗi lượt tìm kiếm.
   correct:
   - B
-  explanation: Phạm vi phân vùng tại thời điểm phân công hiệu quả hơn so với việc loại bỏ trùng lặp hậu kỳ.
+  explanation: Phân chia phạm vi ngay khi giao nhiệm vụ hiệu quả hơn so với việc loại bỏ trùng lặp sau đó.
 - id: sgridworks-full-25
-  scenario: Năng suất của nhà phát triển với Claude
-  stem: Nhà phát triển cần tìm tất cả người gọi `processPayment()` trên cơ sở mã. Họ nên bắt đầu với công cụ tích hợp nào?
+  scenario: Năng suất nhà phát triển với Claude
+  stem: Nhà phát triển cần tìm tất cả nơi gọi `processPayment()` trong cơ sở mã. Họ nên bắt đầu với công cụ tích hợp nào?
   options:
-  - Glob để tìm tất cả các tệp JavaScript, sau đó Đọc từng tệp.
-  - Grep để tìm kiếm `processPayment` trong nội dung tệp trên cơ sở mã.
-  - Đọc để tải mọi tập tin và tìm kiếm thủ công.
-  - Bash để chạy tập lệnh tìm kiếm tùy chỉnh.
+  - Dùng `Glob` để tìm mọi tệp JavaScript, sau đó dùng `Read` cho từng tệp.
+  - Dùng `Grep` để tìm `processPayment` trong nội dung tệp trên toàn bộ cơ sở mã.
+  - Dùng `Read` để mở mọi tệp rồi tìm kiếm thủ công.
+  - Dùng `Bash` để chạy tập lệnh tìm kiếm tùy chỉnh.
   correct:
   - B
-  explanation: Grep là công cụ tích hợp để tìm kiếm nội dung - tìm kiếm nội dung tệp cho các mẫu như tên hàm.
+  explanation: '`Grep` là công cụ tích hợp để tìm kiếm trong nội dung tệp, chẳng hạn như tìm các mẫu tên hàm.'
 - id: sgridworks-full-26
-  scenario: Năng suất của nhà phát triển với Claude
-  stem: Nhà phát triển cần tìm tất cả các tệp khớp với `*.test.tsx` trong dự án. Công cụ nào?
+  scenario: Năng suất nhà phát triển với Claude
+  stem: Nhà phát triển cần tìm tất cả tệp khớp với `*.test.tsx` trong dự án. Nên dùng công cụ nào?
   options:
-  - grep
-  - Đọc
-  - Toàn cầu
-  - Bash với `find`
+  - '`Grep`'
+  - '`Read`'
+  - '`Glob`'
+  - '`Bash` với `find`'
   correct:
   - C
-  explanation: Glob dành cho việc khớp mẫu đường dẫn tệp - tìm tệp theo mẫu name/extension.
+  explanation: '`Glob` dùng để khớp mẫu đường dẫn và tìm tệp theo tên hoặc phần mở rộng.'
 - id: sgridworks-full-27
-  scenario: Năng suất của nhà phát triển với Claude
-  stem: Chỉnh sửa không thành công vì văn bản liên kết không phải là duy nhất trong tệp. Dự phòng chính xác là gì?
+  scenario: Năng suất nhà phát triển với Claude
+  stem: '`Edit` thất bại vì đoạn văn bản neo không xuất hiện duy nhất trong tệp. Phương án dự phòng phù hợp là gì?'
   options:
-  - Sử dụng Bash với `sed` để chỉnh sửa.
-  - Sử dụng Đọc để tải toàn bộ nội dung tệp, sau đó Viết toàn bộ tệp đã sửa đổi.
-  - Hãy thử Chỉnh sửa bằng văn bản liên kết nhỏ hơn.
-  - Chỉnh sửa thủ công tệp .
+  - Dùng `Bash` với `sed` để chỉnh sửa.
+  - Dùng `Read` để đọc toàn bộ nội dung tệp, sau đó dùng `Write` để ghi lại toàn bộ tệp đã sửa.
+  - Thử dùng `Edit` với đoạn văn bản neo ngắn hơn.
+  - Chỉnh sửa tệp thủ công.
   correct:
   - B
-  explanation: Khi Chỉnh sửa không thể tìm thấy văn bản liên kết duy nhất, Đọc + Viết là phương án dự phòng được ghi lại để sửa đổi tệp đáng tin cậy.
+  explanation: Khi `Edit` không thể tìm được đoạn văn bản neo duy nhất, dùng `Read` rồi `Write` là phương án dự phòng được ghi nhận để sửa tệp một cách đáng tin cậy.
 - id: sgridworks-full-28
-  scenario: Năng suất của nhà phát triển với Claude
-  stem: Máy chủ MCP cung cấp công cụ `search_issues` với tích hợp Jira chi tiết. Nhưng thay vào đó, nhân viên tiếp tục sử dụng Grep để tìm kiếm các tham chiếu vấn đề trong mã. Nguyên nhân có thể là gì?
+  scenario: Năng suất nhà phát triển với Claude
+  stem: Máy chủ MCP cung cấp công cụ `search_issues` tích hợp Jira chi tiết, nhưng tác nhân vẫn dùng `Grep` để tìm mã tham chiếu issue. Nguyên nhân có khả năng là gì?
   options:
-  - Các công cụ tích hợp luôn được ưu tiên.
-  - Mô tả của công cụ MCP không giải thích rõ ràng các khả năng của nó, khiến tác nhân thích các công cụ tích hợp quen thuộc hơn.
+  - Công cụ tích hợp luôn được ưu tiên hơn.
+  - Mô tả công cụ MCP không nêu rõ khả năng của công cụ, khiến tác nhân ưu tiên các công cụ tích hợp quen thuộc.
   - Máy chủ MCP chưa được kết nối.
-  - Grep luôn tốt hơn cho việc tìm kiếm.
+  - '`Grep` luôn tốt hơn cho việc tìm kiếm.'
   correct:
   - B
-  explanation: Các mô tả công cụ MCP mơ hồ khiến tác nhân mặc định sử dụng các lựa chọn thay thế tích hợp quen thuộc. Mô tả nâng cao khắc phục điều này.
+  explanation: Mô tả công cụ MCP mơ hồ khiến tác nhân mặc định dùng các công cụ tích hợp quen thuộc. Cải thiện mô tả có thể khắc phục vấn đề này.
 - id: sgridworks-full-29
-  scenario: Năng suất của nhà phát triển với Claude
-  stem: Một nhóm muốn chia sẻ cấu hình máy chủ MCP nhưng mỗi nhà phát triển cần có mã thông báo xác thực của riêng họ. Điều này nên được cấu hình như thế nào?
+  scenario: Năng suất nhà phát triển với Claude
+  stem: Nhóm muốn chia sẻ cấu hình máy chủ MCP, nhưng mỗi nhà phát triển cần dùng token xác thực riêng. Nên cấu hình như thế nào?
   options:
-  - Mỗi nhà phát triển định cấu hình máy chủ theo cách thủ công trong cấu hình cục bộ của họ.
-  - Sử dụng `.mcp.json` trong kho lưu trữ dự án với tính năng mở rộng biến môi trường `${JIRA_TOKEN}` để lấy thông tin xác thực.
-  - Cam kết mã thông báo cho `.mcp.json` của repo.
-  - Lưu trữ mã thông báo trong CLAUDE.md.
+  - Mỗi nhà phát triển tự cấu hình máy chủ trong tệp cấu hình cục bộ.
+  - Dùng `.mcp.json` trong repository của dự án, nội suy biến môi trường `${JIRA_TOKEN}` cho thông tin xác thực.
+  - Commit token vào `.mcp.json` của repository.
+  - Lưu token trong `CLAUDE.md`.
   correct:
   - B
-  explanation: '`.mcp.json` trong phạm vi dự án với tính năng mở rộng biến môi trường cho phép chia sẻ cấu hình với thông tin xác thực riêng lẻ.'
+  explanation: '`.mcp.json` ở phạm vi dự án kết hợp với nội suy biến môi trường cho phép chia sẻ cấu hình mà mỗi người vẫn dùng thông tin xác thực riêng.'
 - id: sgridworks-full-30
-  scenario: Năng suất của nhà phát triển với Claude
-  stem: Nhà phát triển thêm máy chủ MCP thử nghiệm cá nhân. Nó nên được cấu hình ở đâu?
+  scenario: Năng suất nhà phát triển với Claude
+  stem: Nhà phát triển thêm một máy chủ MCP thử nghiệm cho mục đích cá nhân. Nên cấu hình máy chủ ở đâu?
   options:
-  - '`.mcp.json` trong kho dự án có cờ "cá nhân".'
-  - '`~/.claude.json` (cấu hình trong phạm vi người dùng).'
-  - '`.mcp.local.json` trong thư mục dự án.'
-  - Một tệp cấu hình riêng được tham chiếu từ CLAUDE.md.
+  - 'Trong `.mcp.json` của repository dự án, kèm cờ "personal".'
+  - 'Trong `~/.claude.json` (cấu hình ở phạm vi người dùng).'
+  - 'Trong `.mcp.local.json` ở thư mục dự án.'
+  - Trong một tệp cấu hình riêng được tham chiếu từ `CLAUDE.md`.
   correct:
   - B
-  explanation: '`~/.claude.json` trong phạm vi người dùng dành cho máy chủ personal/experimental sẽ không ảnh hưởng đến đồng đội.'
+  explanation: '`~/.claude.json` ở phạm vi người dùng phù hợp cho máy chủ cá nhân hoặc thử nghiệm, không nên ảnh hưởng đến đồng đội.'
 - id: sgridworks-full-31
-  scenario: Mã Claude để tích hợp liên tục
-  stem: Công việc CI của bạn chạy `claude "Review this PR"` và bị treo. Cách khắc phục là gì?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: Công việc CI chạy `claude "Review this PR"` rồi bị treo. Cách khắc phục là gì?
   options:
   - Đặt `CLAUDE_HEADLESS=true`.
-  - Sử dụng `claude -p "Review this PR"` với cờ `-p` cho chế độ không tương tác.
+  - Dùng `claude -p "Review this PR"`; cờ `-p` bật chế độ không tương tác.
   - Chuyển hướng stdin từ `/dev/null`.
-  - Sử dụng `claude --batch "Review this PR"`.
+  - Dùng `claude --batch "Review this PR"`.
   correct:
   - B
-  explanation: Cờ `-p` (hoặc `--print`) là cách được ghi lại để chạy Mã Claude ở chế độ không tương tác cho CI/CD.
+  explanation: Cờ `-p` (hoặc `--print`) là cách được tài liệu hóa để chạy Claude Code ở chế độ không tương tác trong CI/CD.
 - id: sgridworks-full-32
-  scenario: Mã Claude để tích hợp liên tục
-  stem: Đầu ra đánh giá CI cần phải được cấu trúc JSON để nhận xét PR nội tuyến tự động. Những lá cờ nào?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: Đầu ra review trong CI cần ở dạng JSON có cấu trúc để tự động tạo bình luận PR nội tuyến. Nên dùng các cờ nào?
   options:
   - '`-p --verbose`'
   - '`-p --output-format json --json-schema <schema>`'
@@ -351,202 +351,202 @@ questions:
   - '`-p | jq`'
   correct:
   - B
-  explanation: '`--output-format json` với `--json-schema` tạo ra đầu ra có cấu trúc có thể phân tích cú pháp bằng máy.'
+  explanation: '`--output-format json` cùng `--json-schema` tạo ra đầu ra có cấu trúc mà máy có thể phân tích.'
 - id: sgridworks-full-33
-  scenario: Mã Claude để tích hợp liên tục
-  stem: Người quản lý của bạn muốn chuyển cả việc xem xét mã trước khi hợp nhất và phân tích nợ qua đêm sang lô API để tiết kiệm 50%. Điều gì đúng?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: Quản lý muốn chuyển cả review mã trước khi merge lẫn phân tích nợ kỹ thuật qua đêm sang batch API để tiết kiệm 50%. Phương án nào đúng?
   options:
-  - Chuyển đổi cả hai.
-  - Chuyển phân tích nợ qua đêm sang hàng loạt; giữ cho các đánh giá trước khi hợp nhất được đồng bộ. Hàng loạt có thời gian xử lý lên tới 24 giờ mà không có SLA độ trễ được đảm bảo.
-  - Giữ cả hai đồng bộ.
-  - Chuyển đổi cả hai với dự phòng thời gian chờ.
+  - Chuyển cả hai sang batch.
+  - Dùng batch cho phân tích nợ kỹ thuật qua đêm, nhưng giữ review trước khi merge ở chế độ đồng bộ. Batch có thể mất đến 24 giờ và không bảo đảm SLA về độ trễ.
+  - Giữ cả hai ở chế độ đồng bộ.
+  - Chuyển cả hai sang batch, kèm phương án dự phòng khi hết thời gian chờ.
   correct:
   - B
-  explanation: Batch API chỉ dành cho khối lượng công việc có độ trễ cao. Kiểm tra trước khi hợp nhất đang bị chặn và cần phản hồi theo thời gian thực.
+  explanation: Batch API chỉ phù hợp với khối lượng công việc có thể chấp nhận độ trễ. Kiểm tra trước khi merge là bước chặn quy trình và cần phản hồi kịp thời.
 - id: sgridworks-full-34
-  scenario: Mã Claude để tích hợp liên tục
-  stem: 'Bài đánh giá PR gồm 14 tệp đưa ra những phát hiện trái ngược nhau: gắn cờ một mẫu là có vấn đề trong một tệp trong khi phê duyệt mã giống hệt ở nơi khác. Cách khắc phục là gì?'
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: 'Review một PR gồm 14 tệp đưa ra các phát hiện mâu thuẫn: đánh dấu một mẫu là có vấn đề trong một tệp nhưng lại chấp thuận đoạn mã giống hệt ở nơi khác. Cách khắc phục là gì?'
   options:
-  - Sử dụng mô hình cửa sổ ngữ cảnh lớn hơn.
-  - Chia thành các lượt phân tích cục bộ cho mỗi tệp cộng với một lượt tích hợp nhiều tệp riêng biệt.
+  - Dùng mô hình có cửa sổ ngữ cảnh lớn hơn.
+  - Chia quy trình thành các lượt phân tích riêng từng tệp, sau đó thêm một lượt tổng hợp liên tệp.
   - Yêu cầu PR nhỏ hơn.
-  - Chạy ba đánh giá và lấy đa số phiếu bầu.
+  - Chạy ba lượt review rồi lấy kết quả theo đa số.
   correct:
   - B
-  explanation: Đánh giá nhiều lượt (mỗi tệp + tích hợp) giải quyết tình trạng giảm sự chú ý trong các đánh giá lớn.
+  explanation: Review nhiều lượt (phân tích từng tệp rồi tổng hợp liên tệp) giúp xử lý tình trạng suy giảm chú ý khi review thay đổi lớn.
 - id: sgridworks-full-35
-  scenario: Mã Claude để tích hợp liên tục
-  stem: Phiên Claude tương tự sẽ tạo mã và đánh giá nó. Quá trình đánh giá không tìm thấy vấn đề gì, nhưng một người đánh giá độc lập sau đó đã phát hiện ra lỗi. Tại sao?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: Cùng một phiên Claude vừa tạo mã vừa review mã đó. Lượt review không phát hiện vấn đề, nhưng người review độc lập sau đó tìm ra lỗi. Vì sao?
   options:
-  - Lời nhắc đánh giá không đầy đủ.
-  - Mô hình vẫn giữ nguyên bối cảnh lý luận thế hệ, khiến nó thiên về việc xác nhận các quyết định của chính mình.
-  - Mô hình không thể xem lại mã.
-  - Tư duy mở rộng không được kích hoạt.
+  - Lời nhắc review chưa đầy đủ.
+  - Mô hình vẫn giữ ngữ cảnh suy luận đã dùng để tạo mã, khiến nó thiên về xác nhận các quyết định của chính mình.
+  - Mô hình không thể review mã.
+  - Chưa bật chế độ extended thinking.
   correct:
   - B
-  explanation: Việc tự xem xét trong cùng một buổi học bị hạn chế do sai lệch bối cảnh lý luận được giữ lại.
+  explanation: Tự review trong cùng một phiên bị hạn chế bởi thiên kiến từ ngữ cảnh suy luận được giữ lại.
 - id: sgridworks-full-36
-  scenario: Mã Claude để tích hợp liên tục
-  stem: CI chạy lại các đánh giá sau các lần xác nhận mới. Những phát hiện trước đó được nhân đôi. Làm thế nào để bạn khắc phục điều này?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: CI chạy lại lượt review sau mỗi commit mới, khiến các phát hiện trước đó bị lặp lại. Cách khắc phục là gì?
   options:
-  - Xóa các bình luận trước đó trước mỗi lần chạy.
-  - Đưa các phát hiện đánh giá trước vào ngữ cảnh, hướng dẫn Claude chỉ báo cáo các vấn đề mới hoặc chưa được giải quyết.
-  - Sử dụng mẫu đánh giá khác để đánh giá lại.
-  - Chỉ xem lại các tập tin mới được thay đổi.
+  - Xóa các bình luận cũ trước mỗi lần chạy.
+  - Đưa các phát hiện từ lượt review trước vào ngữ cảnh và hướng dẫn Claude chỉ báo cáo vấn đề mới hoặc vấn đề vẫn chưa được giải quyết.
+  - Dùng mẫu review khác cho các lượt review lại.
+  - Chỉ review những tệp vừa thay đổi.
   correct:
   - B
-  explanation: Việc đưa những phát hiện trước đó vào sẽ ngăn chặn việc báo cáo trùng lặp trong khi vẫn duy trì được nhận thức về tất cả các vấn đề.
+  explanation: Đưa các phát hiện trước đó vào ngữ cảnh sẽ ngăn báo cáo trùng lặp mà vẫn giúp Claude nắm được mọi vấn đề.
 - id: sgridworks-full-37
-  scenario: Mã Claude để tích hợp liên tục
-  stem: Các thử nghiệm được tạo thường xuyên lặp lại các kịch bản thử nghiệm hiện có. Điều gì ngăn cản điều này?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: Các bài kiểm thử do CI tạo thường lặp lại những kịch bản đã có. Làm thế nào để ngăn việc này?
   options:
-  - Giới hạn số lượng bài kiểm tra được tạo.
-  - Cung cấp các tệp thử nghiệm hiện có trong ngữ cảnh để Claude tránh trùng lặp các kịch bản đã được đề cập.
-  - Chạy bộ lọc chống trùng lặp trên các thử nghiệm được tạo.
-  - Chỉ tạo thử nghiệm cho mã mới.
+  - Giới hạn số lượng kiểm thử được tạo.
+  - Đưa các tệp kiểm thử hiện có vào ngữ cảnh để Claude tránh lặp lại những kịch bản đã được bao phủ.
+  - Chạy bộ lọc khử trùng lặp trên các kiểm thử được tạo.
+  - Chỉ tạo kiểm thử cho mã mới.
   correct:
   - B
-  explanation: Nhận thức bối cảnh của các thử nghiệm hiện tại sẽ ngăn chặn sự trùng lặp tại thời điểm tạo.
+  explanation: Cung cấp ngữ cảnh về các kiểm thử hiện có sẽ giúp ngăn trùng lặp ngay từ lúc tạo.
 - id: sgridworks-full-38
-  scenario: Mã Claude để tích hợp liên tục
-  stem: Bạn muốn các thử nghiệm do CI tạo tuân theo các quy ước của dự án và sử dụng các thiết bị cố định có sẵn. Cách hiệu quả nhất để truyền đạt điều này là gì?
+  scenario: Claude Code trong quy trình tích hợp liên tục
+  stem: Bạn muốn các kiểm thử do CI tạo tuân theo quy ước của dự án và sử dụng các fixture sẵn có. Cách hiệu quả nhất để truyền đạt yêu cầu này là gì?
   options:
-  - Thêm "Tạo các bài kiểm tra chất lượng cao" vào lời nhắc CI.
-  - Ghi lại các tiêu chuẩn kiểm tra, tiêu chí kiểm tra có giá trị và các đồ đạc có sẵn trong CLAUDE.md.
-  - Chỉ định các mẫu thử nghiệm chính xác trong tập lệnh CI.
-  - Kiểm tra sau quá trình để thêm dữ liệu nhập vào vật cố định.
+  - Thêm câu "Tạo các bài kiểm thử chất lượng cao" vào lời nhắc CI.
+  - Ghi lại tiêu chuẩn kiểm thử, tiêu chí của một bài kiểm thử có giá trị và các fixture hiện có trong `CLAUDE.md`.
+  - Chỉ định chính xác mẫu kiểm thử trong tập lệnh CI.
+  - Hậu xử lý các bài kiểm thử để thêm câu lệnh import fixture.
   correct:
   - B
-  explanation: CLAUDE.md là cơ chế cung cấp bối cảnh dự án cho Mã Claude được gọi bởi CI.
+  explanation: '`CLAUDE.md` là cơ chế cung cấp ngữ cảnh dự án cho Claude Code khi được gọi từ CI.'
 - id: sgridworks-full-39
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Công cụ trích xuất của bạn sử dụng `tool_use` với lược đồ JSON. Nó không bao giờ tạo ra lỗi cú pháp JSON nhưng đôi khi đặt tên nhà cung cấp vào trường địa chỉ. Đây là loại lỗi gì?
+  stem: Công cụ trích xuất dùng `tool_use` cùng JSON Schema. Công cụ không bao giờ tạo JSON sai cú pháp nhưng đôi khi đặt tên nhà cung cấp vào trường địa chỉ. Đây là loại lỗi nào?
   options:
-  - Lỗi cú pháp lược đồ.
-  - Lỗi ngữ nghĩa -- tool_use loại bỏ lỗi cú pháp nhưng không loại bỏ lỗi logical/semantic.
+  - Lỗi cú pháp schema.
+  - Lỗi ngữ nghĩa — `tool_use` loại bỏ lỗi cú pháp nhưng không ngăn lỗi logic hoặc ngữ nghĩa.
   - Lỗi cấu hình.
-  - Ảo giác mô hình.
+  - Hiện tượng mô hình bịa thông tin.
   correct:
   - B
-  explanation: Việc sử dụng công cụ với lược đồ JSON giúp loại bỏ các lỗi cú pháp nhưng không thể ngăn ngừa các lỗi ngữ nghĩa (giá trị sai trường, mâu thuẫn logic).
+  explanation: Dùng công cụ với JSON Schema loại bỏ lỗi cú pháp nhưng không thể ngăn lỗi ngữ nghĩa (chẳng hạn giá trị nằm sai trường hoặc mâu thuẫn logic).
 - id: sgridworks-full-40
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Hóa đơn không có số điện thoại nhưng lược đồ của bạn đánh dấu `phone` là bắt buộc. Mô hình tạo ra một số điện thoại hợp lý. Làm thế nào để bạn khắc phục điều này?
+  stem: Hóa đơn không có số điện thoại nhưng schema quy định `phone` là trường bắt buộc. Mô hình bịa ra một số điện thoại có vẻ hợp lý. Khắc phục điều này như thế nào?
   options:
-  - Thêm "Không tạo ra giá trị" vào lời nhắc.
-  - Đặt trường `phone` là tùy chọn (nullable) để mô hình có thể trả về null khi thiếu thông tin.
-  - Xác thực sau số điện thoại dựa trên một thư mục.
-  - Xóa hoàn toàn trường điện thoại.
+  - Thêm chỉ dẫn "Không được bịa giá trị" vào lời nhắc.
+  - Đặt trường `phone` là tùy chọn (nullable) để mô hình có thể trả về `null` nếu thiếu thông tin.
+  - Xác thực số điện thoại sau khi trích xuất bằng cách đối chiếu với danh bạ.
+  - Xóa hoàn toàn trường `phone`.
   correct:
   - B
-  explanation: Các trường có thể rỗng cho phép mô hình báo hiệu "không tìm thấy" thay vì tạo ra các giá trị để đáp ứng các ràng buộc bắt buộc.
+  explanation: Trường có thể nhận giá trị rỗng cho phép mô hình biểu thị "không tìm thấy", thay vì bịa giá trị để đáp ứng ràng buộc bắt buộc.
 - id: sgridworks-full-41
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Xác thực không thành công trên 20% số lần trích xuất. Việc thử lại của bạn sẽ gửi lại lời nhắc tương tự. Tỷ lệ thành công khi thử lại chỉ là 8%. Bạn cải thiện bằng cách nào?
+  stem: 20% lượt trích xuất không vượt qua bước xác thực. Khi thử lại, bạn gửi cùng một lời nhắc và tỷ lệ thành công chỉ là 8%. Làm thế nào để cải thiện?
   options:
   - Thử lại 5 lần thay vì một lần.
-  - Bao gồm tài liệu gốc, trích xuất không thành công và các lỗi xác thực cụ thể trong lời nhắc thử lại để tự sửa mô hình.
-  - Hãy sử dụng một mô hình khác để thử lại.
-  - Ngưỡng xác nhận thấp hơn.
+  - Đưa tài liệu gốc, kết quả trích xuất thất bại và lỗi xác thực cụ thể vào lời nhắc thử lại để mô hình tự sửa.
+  - Dùng mô hình khác cho các lần thử lại.
+  - Hạ ngưỡng xác thực.
   correct:
   - B
-  explanation: Phản hồi thử lại khi có lỗi cung cấp cho mô hình thông tin cụ thể về sự cố.
+  explanation: Cung cấp phản hồi lỗi khi thử lại sẽ cho mô hình biết cụ thể điều gì đã sai.
 - id: sgridworks-full-42
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Một số lần thử lại không thành công là do thiếu thông tin (tài liệu nguồn đơn giản là không chứa dữ liệu). Bạn nên làm gì với những điều này?
+  stem: Một số lần thử lại thất bại vì thiếu thông tin (tài liệu nguồn không chứa dữ liệu đó). Bạn nên xử lý các trường hợp này như thế nào?
   options:
   - Tiếp tục thử lại với lời nhắc đã sửa đổi.
-  - Nhận biết rằng việc thử lại sẽ không hiệu quả khi thiếu thông tin trong nguồn và đánh dấu các trường đó là không có sẵn thay vì tiếp tục thử lại.
-  - Yêu cầu mô hình tìm kiếm các nguồn bên ngoài để tìm dữ liệu bị thiếu.
-  - Tạo ra các giá trị hợp lý
+  - Nhận biết rằng thử lại không hiệu quả khi thông tin không có trong nguồn; đánh dấu các trường đó là không khả dụng thay vì tiếp tục thử.
+  - Yêu cầu mô hình tìm dữ liệu còn thiếu từ các nguồn bên ngoài.
+  - Bịa các giá trị có vẻ hợp lý.
   correct:
   - B
-  explanation: Việc thử lại không thể gợi lên thông tin không tồn tại trong tài liệu nguồn.
+  explanation: Thử lại không thể tạo ra thông tin vốn không có trong tài liệu nguồn.
 - id: sgridworks-full-43
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Bạn cần trích xuất dữ liệu từ hóa đơn, hợp đồng, biên lai. Tài liệu đến mà không có nhãn loại. Làm cách nào để đảm bảo kết quả đầu ra có cấu trúc trong khi vẫn cho phép lựa chọn lược đồ chính xác?
+  stem: Bạn cần trích xuất dữ liệu từ hóa đơn, hợp đồng và biên lai, nhưng tài liệu không có nhãn loại. Làm thế nào để bảo đảm đầu ra có cấu trúc mà vẫn cho phép chọn đúng schema?
   options:
-  - 'Sử dụng `tool_choice: "auto"`.'
-  - 'Sử dụng `tool_choice: "any"` với ba công cụ trích xuất (một công cụ cho mỗi loại tài liệu).'
-  - Buộc `tool_choice` luôn sử dụng lược đồ hóa đơn.
-  - Sử dụng một lược đồ trích xuất chung duy nhất.
+  - 'Dùng `tool_choice: "auto"`.'
+  - 'Dùng `tool_choice: "any"` cùng ba công cụ trích xuất (mỗi loại tài liệu một công cụ).'
+  - Buộc `tool_choice` luôn dùng schema hóa đơn.
+  - Dùng một schema trích xuất chung.
   correct:
   - B
-  explanation: '`"any"` đảm bảo lệnh gọi công cụ trong khi cho phép mô hình chọn lược đồ trích xuất chính xác cho loại tài liệu.'
+  explanation: '`"any"` bảo đảm mô hình gọi một công cụ, đồng thời cho phép mô hình chọn schema trích xuất phù hợp với loại tài liệu.'
 - id: sgridworks-full-44
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Đường dẫn trích xuất của bạn báo cáo độ chính xác tổng thể là 97%. Người dùng báo cáo vấn đề với biên lai viết tay. Bạn nên kiểm tra số liệu nào trước khi triển khai?
+  stem: Pipeline trích xuất của bạn báo cáo độ chính xác tổng thể 97%, nhưng người dùng gặp vấn đề với biên lai viết tay. Trước khi triển khai, bạn nên kiểm tra chỉ số nào?
   options:
-  - Độ chính xác tổng thể với mẫu lớn hơn
-  - Độ chính xác theo loại tài liệu và trường để xác minh hiệu suất nhất quán trên tất cả các phân đoạn.
-  - Tốc độ xử lý cho từng loại tài liệu.
-  - Phân phối độ tin cậy của mô hình
+  - Độ chính xác tổng thể trên mẫu lớn hơn.
+  - Độ chính xác theo từng loại tài liệu và từng trường để xác minh hiệu suất nhất quán giữa các nhóm.
+  - Tốc độ xử lý theo từng loại tài liệu.
+  - Phân bố điểm tin cậy của mô hình.
   correct:
   - B
-  explanation: Độ chính xác phải được xác thực theo từng loại tài liệu và từng trường trước khi tự động hóa. Số liệu tổng hợp che dấu những lỗi cụ thể của từng phân khúc.
+  explanation: Trước khi tự động hóa, cần xác thực độ chính xác theo từng loại tài liệu và từng trường. Chỉ số tổng hợp có thể che giấu lỗi ở các nhóm cụ thể.
 - id: sgridworks-full-45
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Bạn đã tự động trích xuất với độ tin cậy cao. Làm thế nào để bạn phát hiện nếu độ chính xác giảm theo thời gian?
+  stem: Bạn đã tự động hóa các lượt trích xuất có độ tin cậy cao. Làm thế nào để phát hiện độ chính xác suy giảm theo thời gian?
   options:
-  - Chờ khiếu nại của người dùng.
-  - Triển khai lấy mẫu ngẫu nhiên phân tầng các trích xuất có độ tin cậy cao để đo tỷ lệ lỗi liên tục.
-  - Theo dõi điểm tin cậy của mô hình cho các xu hướng.
-  - Xác nhận lại hàng tháng với một bộ kiểm tra cố định.
+  - Chờ người dùng khiếu nại.
+  - Lấy mẫu ngẫu nhiên phân tầng từ các lượt trích xuất có độ tin cậy cao để liên tục đo tỷ lệ lỗi.
+  - Theo dõi xu hướng của điểm tin cậy từ mô hình.
+  - Xác thực lại hàng tháng bằng bộ kiểm thử cố định.
   correct:
   - B
-  explanation: Lấy mẫu phân tầng cung cấp khả năng giám sát liên tục về sự suy giảm chất lượng và các mẫu lỗi mới.
+  explanation: Lấy mẫu phân tầng cho phép theo dõi liên tục tình trạng suy giảm chất lượng và phát hiện các dạng lỗi mới.
 - id: sgridworks-full-46
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Danh mục enum của bạn có 5 giá trị. Đôi khi tài liệu không phù hợp với bất kỳ danh mục nào. Bạn xử lý việc này như thế nào?
+  stem: Enum danh mục của bạn có 5 giá trị, nhưng đôi khi tài liệu không thuộc danh mục nào. Bạn xử lý trường hợp này như thế nào?
   options:
-  - Buộc trận đấu gần nhất.
-  - Thêm `"other"` vào enum cộng với trường chuỗi `category_detail` để mô tả các danh mục mới.
-  - Thêm nhiều giá trị enum một cách chủ động.
-  - Bỏ qua các tài liệu không thể phân loại.
+  - Ép tài liệu vào danh mục gần đúng nhất.
+  - Thêm `"other"` vào enum và thêm trường chuỗi `category_detail` để mô tả những danh mục mới.
+  - Chủ động bổ sung thêm các giá trị enum.
+  - Bỏ qua tài liệu không thể phân loại.
   correct:
   - B
-  explanation: Mẫu chuỗi chi tiết + "khác" cung cấp khả năng phân loại có thể mở rộng.
+  explanation: Mẫu `"other"` kèm trường mô tả chi tiết giúp hệ thống phân loại có thể mở rộng.
 - id: sgridworks-full-47
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Trước khi xử lý hàng loạt 10.000 tài liệu, bạn nên làm gì trước tiên?
+  stem: Trước khi xử lý theo lô 10.000 tài liệu, bạn nên làm gì trước?
   options:
-  - Gửi tất cả 10.000 ngay lập tức.
-  - Trước tiên, hãy tinh chỉnh lời nhắc trên tập hợp mẫu để tối đa hóa tỷ lệ thành công ở lần vượt qua đầu tiên.
-  - Chia thành 100 lô 100.
-  - Xử lý 1.000 đầu tiên một cách đồng bộ.
+  - Gửi cả 10.000 tài liệu ngay lập tức.
+  - Trước tiên, tinh chỉnh lời nhắc trên một tập mẫu để tối đa hóa tỷ lệ thành công ngay lần đầu.
+  - Chia thành 100 lô, mỗi lô 100 tài liệu.
+  - Xử lý đồng bộ 1.000 tài liệu đầu tiên.
   correct:
   - B
-  explanation: Tinh chỉnh nhanh chóng mẫu trước khi chia tỷ lệ giúp giảm chi phí gửi lại lặp đi lặp lại.
+  explanation: Tinh chỉnh lời nhắc trên tập mẫu trước khi mở rộng quy mô giúp giảm chi phí gửi lại nhiều lần.
 - id: sgridworks-full-48
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: 'Lô 100 tài liệu của bạn có 5 lỗi: 3 tài liệu vượt quá giới hạn ngữ cảnh, 2 tài liệu có lỗi máy chủ tạm thời. Bạn xử lý chúng như thế nào?'
+  stem: 'Trong lô 100 tài liệu có 5 lỗi: 3 tài liệu vượt giới hạn ngữ cảnh và 2 tài liệu gặp lỗi máy chủ tạm thời. Bạn nên xử lý thế nào?'
   options:
   - Gửi lại toàn bộ lô.
-  - 'Chỉ gửi lại 5 lỗi bằng `custom_id`: chia nhỏ 3 tài liệu quá khổ và thử lại 2 lỗi tạm thời.'
-  - Hãy loại bỏ những thất bại.
-  - Đợi và gửi lại mà không có thay đổi.
+  - 'Chỉ gửi lại 5 trường hợp lỗi bằng `custom_id`: chia nhỏ 3 tài liệu quá dài và thử lại 2 lỗi tạm thời mà không thay đổi nội dung.'
+  - Bỏ qua các trường hợp lỗi.
+  - Chờ rồi gửi lại mà không thay đổi gì.
   correct:
   - B
-  explanation: Gửi lại có mục tiêu với các sửa đổi phù hợp (phân chia các vấn đề về ngữ cảnh, thử lại đơn giản đối với các lỗi tạm thời).
+  explanation: 'Chỉ gửi lại các trường hợp lỗi và áp dụng cách xử lý phù hợp: chia nhỏ tài liệu gây lỗi ngữ cảnh, còn lỗi tạm thời thì thử lại nguyên trạng.'
 - id: sgridworks-full-49
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Một bản trích xuất có cả `stated_total` và `line_items` riêng lẻ. Tổng các mục có tổng khác với tổng đã nêu. Cả hai đều được trích xuất chính xác. Hệ thống nên làm gì?
+  stem: Kết quả trích xuất có cả `stated_total` và các `line_items` riêng lẻ. Tổng các mục khác với tổng đã nêu, dù cả hai đều được trích xuất chính xác. Hệ thống nên làm gì?
   options:
-  - Điều chỉnh chi tiết đơn hàng để khớp với tổng số.
-  - Gắn cờ sự khác biệt bằng boolean `conflict_detected` và bao gồm cả `stated_total` và `calculated_total` để con người đánh giá.
-  - Chỉ tin tưởng vào tổng số đã nêu.
-  - Từ chối việc khai thác.
+  - Điều chỉnh các mục để khớp với tổng đã nêu.
+  - Đặt cờ boolean `conflict_detected` và cung cấp cả `stated_total` lẫn `calculated_total` để con người xem xét.
+  - Chỉ tin vào tổng đã nêu.
+  - Từ chối kết quả trích xuất.
   correct:
   - B
-  explanation: Xác thực tự sửa giúp trích xuất sự khác biệt cả về giá trị và cờ để duy trì độ chính xác trong khi cảnh báo các vấn đề ở cấp độ tài liệu.
+  explanation: Trích xuất chính xác cả hai giá trị rồi gắn cờ chênh lệch sẽ bảo toàn dữ liệu và đồng thời cảnh báo về vấn đề trong tài liệu.
 - id: sgridworks-full-50
   scenario: Trích xuất dữ liệu có cấu trúc
-  stem: Việc trích xuất của bạn xử lý tốt các hóa đơn chính thức nhưng gặp khó khăn với các biên lai không chính thức sử dụng chữ viết tắt và bố cục đa dạng. Những ví dụ ngắn gọn về hóa đơn chính thức không giúp ích được gì. Bạn nên thêm gì?
+  stem: Pipeline trích xuất xử lý tốt hóa đơn chính thức nhưng gặp khó khăn với biên lai không chính thức có chữ viết tắt và bố cục đa dạng. Ví dụ few-shot về hóa đơn chính thức không giúp ích. Bạn nên bổ sung điều gì?
   options:
-  - Ví dụ về hóa đơn chính thức hơn.
-  - Các ví dụ ngắn gọn thể hiện việc trích xuất từ ​​các tài liệu có định dạng khác nhau (chữ viết tắt, phép đo không chính thức, bố cục khác nhau).
-  - Bước xử lý trước giúp chuyển đổi tất cả tài liệu sang định dạng chuẩn.
-  - Một mô hình riêng được đào tạo trên các tài liệu không chính thức.
+  - Thêm ví dụ về hóa đơn chính thức.
+  - Thêm ví dụ few-shot minh họa cách trích xuất từ tài liệu có định dạng đa dạng (chữ viết tắt, cách ghi số đo không chính thức, bố cục khác nhau).
+  - Thêm bước tiền xử lý để chuyển mọi tài liệu sang một định dạng chuẩn.
+  - Dùng mô hình riêng được huấn luyện trên tài liệu không chính thức.
   correct:
   - B
-  explanation: Các ví dụ ngắn gọn cho thấy việc xử lý chính xác các cấu trúc tài liệu khác nhau (thử thách cụ thể) cho phép mô hình khái quát hóa thành các định dạng không chính thức.
+  explanation: Ví dụ few-shot cho thấy cách xử lý chính xác nhiều cấu trúc tài liệu khác nhau—đúng với thách thức cụ thể ở đây—giúp mô hình khái quát hóa sang các định dạng không chính thức.

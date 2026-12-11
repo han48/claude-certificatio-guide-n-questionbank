@@ -1,593 +1,593 @@
 source: lufeloga
 questions:
 - id: lufeloga-001
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Nhân viên đôi khi dừng giữa chừng, kết thúc cuộc trò chuyện bằng một dòng như "Tôi sẽ tra cứu vấn đề đó ngay bây giờ". Mọi công cụ mà tác nhân gọi đều trả về thành công và vòng lặp sẽ thoát ngay khi mô hình tạo ra văn bản. Lỗ hổng là gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Đôi khi tác nhân dừng giữa chừng và kết thúc hội thoại bằng câu như "Tôi sẽ tra cứu việc đó ngay bây giờ." Mọi công cụ tác nhân gọi đều trả về thành công, nhưng vòng lặp thoát ngay khi mô hình tạo văn bản. Sai sót nằm ở đâu?
   options:
-  - Kết thúc vòng lặp trên `end_turn` thay vì sự hiện diện của văn bản trợ lý.
-  - Tăng `maxTurns`, giới hạn vòng lặp trước khi tác vụ có thể hoàn thành.
-  - Hướng dẫn người mẫu hoàn thành tất cả công việc sử dụng công cụ trước khi tạo bản tường thuật.
-  - Nối từng kết quả của công cụ vào lịch sử để mô hình theo dõi những gì nó đã làm.
+  - Kết thúc vòng lặp dựa trên `end_turn`, thay vì dựa vào việc có văn bản của assistant hay không.
+  - Tăng `maxTurns` vì giới hạn này khiến vòng lặp kết thúc trước khi tác vụ hoàn tất.
+  - Hướng dẫn mô hình hoàn tất mọi thao tác công cụ trước khi tạo phần diễn giải.
+  - Thêm từng kết quả công cụ vào lịch sử để mô hình theo dõi những việc đã làm.
   correct:
   - A
-  explanation: Tín hiệu dừng có cấu trúc và một lượt có thể mang cả văn bản và khối `tool_use`. Xử lý văn bản dưới dạng các đoạn cắt ngắn hoàn thành công việc mà mô hình dự định tiếp tục.
+  explanation: Tín hiệu dừng có cấu trúc, và một lượt có thể đồng thời chứa văn bản cùng khối `tool_use`. Coi văn bản là dấu hiệu hoàn tất sẽ cắt ngang công việc mà mô hình định tiếp tục.
   why_not:
-    B: Nắp lặp là cầu chì an toàn, không bao giờ là cơ chế dừng chính; vòng lặp ở đây đang kết thúc sớm do thiết kế chứ không phải do cạn kiệt.
-    C: Prose không thể sửa chữa tình trạng chấm dứt cơ học xảy ra trước khi mô hình được tư vấn lại.
-    D: Việc bỏ kết quả của công cụ sẽ tạo ra một tác nhân mất dấu vết công việc của mình chứ không phải tác nhân dừng lại khi thông báo ý định.
+    B: Giới hạn số vòng lặp là cầu chì an toàn, không phải cơ chế dừng chính; ở đây vòng lặp kết thúc sớm do thiết kế, chứ không phải vì chạm giới hạn.
+    C: Chỉ dẫn bằng văn xuôi không thể khắc phục điều kiện kết thúc cơ học vốn dừng vòng lặp trước khi gọi lại mô hình.
+    D: Bỏ kết quả công cụ sẽ khiến tác nhân mất dấu công việc đã làm, chứ không khắc phục việc dừng khi chỉ mới nêu ý định.
 - id: lufeloga-002
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Chính sách yêu cầu xác minh danh tính bằng `get_customer` trước khi thực hiện bất kỳ khoản hoàn trả nào. Lời nhắc của hệ thống nêu rõ điều này và đã được xem xét để đảm bảo độ rõ ràng và 3% bản ghi vẫn hiển thị `process_refund` chạy trước. Nên làm gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Chính sách yêu cầu xác minh danh tính bằng `get_customer` trước khi thực hiện bất kỳ khoản hoàn tiền nào. System prompt đã nêu rõ yêu cầu và được rà soát về độ rõ ràng, nhưng 3% bản ghi vẫn cho thấy `process_refund` chạy trước. Nên làm gì?
   options:
-  - Thêm ngôn ngữ đặt hàng rõ ràng và hai ví dụ hoạt động vào lời nhắc hệ thống.
-  - Chặn `process_refund` theo chương trình cho đến khi `get_customer` trả về id.
-  - Buộc `get_customer` bằng `tool_choice` theo mọi yêu cầu trong cuộc trò chuyện.
-  - Định tuyến hoàn tiền tới đại lý phụ chỉ được gọi sau khi quá trình xác minh hoàn tất.
+  - Thêm chỉ dẫn rõ về thứ tự và hai ví dụ minh họa vào system prompt.
+  - Chặn `process_refund` bằng lập trình cho đến khi `get_customer` trả về ID khách hàng.
+  - Ép gọi `get_customer` bằng `tool_choice` trong mọi yêu cầu của hội thoại.
+  - Định tuyến yêu cầu hoàn tiền đến tác nhân phụ, chỉ gọi tác nhân này sau khi hoàn tất xác minh.
   correct:
   - B
-  explanation: Cổng điều kiện tiên quyết khiến cho cuộc gọi không theo thứ tự không thể thực hiện được về mặt cấu trúc thay vì chỉ đơn thuần là không được khuyến khích.
+  explanation: Cổng điều kiện tiên quyết khiến việc gọi công cụ sai thứ tự trở nên bất khả thi về mặt cấu trúc, thay vì chỉ bị khuyến cáo không nên làm.
   why_not:
-    A: Đây là cơ chế đã thất bại. Các lệnh nhắc nhở có tỷ lệ thất bại khác 0 và tỷ lệ đó là 3%.
-    C: 'Buộc công cụ theo mọi yêu cầu là cơ chế phù hợp ở phạm vi sai: tác nhân không bao giờ có thể trả lời câu trả lời cuối cùng.'
-    D: Việc chuyển cuộc gọi vào một tác nhân phụ sẽ di chuyển công việc mà không cần kiểm soát nó; không có gì ngăn cản tác nhân phụ được gọi sớm.
+    A: Đây chính là cơ chế đã thất bại. Chỉ dẫn trong prompt vẫn có xác suất thất bại khác 0 — và tỷ lệ đó là 3%.
+    C: 'Ép gọi công cụ trong mọi yêu cầu là dùng đúng cơ chế nhưng sai phạm vi: tác nhân sẽ không bao giờ có thể đưa ra câu trả lời cuối cùng.'
+    D: Chuyển việc gọi công cụ sang tác nhân phụ chỉ dời nhiệm vụ đi nơi khác mà không áp đặt thứ tự; không có gì ngăn tác nhân phụ được gọi quá sớm.
 - id: lufeloga-003
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Nhân viên hỗ trợ sẽ báo cáo trong quá trình xử lý cho một chuyên gia con người làm việc từ một hàng đợi riêng biệt và không có quyền truy cập vào bản ghi cuộc trò chuyện. Bản chuyển giao nên chứa những gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Trong khi xử lý, tác nhân chuyển vụ việc cho chuyên viên con người làm việc ở hàng đợi riêng và không thể truy cập bản ghi hội thoại. Nội dung bàn giao nên gồm những gì?
   options:
-  - Bảng điểm đầy đủ để chuyên gia có thể đưa ra nhận định độc lập.
-  - Ba tin nhắn cuối cùng cộng với phần đọc về giọng điệu hiện tại của khách hàng.
-  - Một liên kết phiên mà chuyên gia có thể mở để xem xét trường hợp trực tiếp.
-  - Id khách hàng, nguyên nhân cốt lõi, số tiền hoàn lại và hành động được đề xuất.
+  - Toàn bộ bản ghi hội thoại để chuyên viên có thể tự đưa ra nhận định.
+  - Ba tin nhắn gần nhất cùng nhận xét về tâm trạng hiện tại của khách hàng.
+  - Liên kết phiên để chuyên viên mở và xem trực tiếp vụ việc.
+  - ID khách hàng, nguyên nhân gốc, số tiền hoàn và hành động đề xuất.
   correct:
   - D
-  explanation: Một gói khép kín cung cấp cho chuyên gia danh tính, nguyên nhân, số tiền bị đe dọa và hành động được đề xuất, đó là mọi thứ cần thiết để hành động.
+  explanation: Gói thông tin tự đầy đủ cung cấp cho chuyên viên danh tính, nguyên nhân, số tiền liên quan và hành động đề xuất — tất cả những gì cần thiết để xử lý.
   why_not:
-    A: Việc bàn giao nguyên liệu thô sẽ chuyển công việc đọc thay vì kết luận và chuyên gia phải thực hiện lại việc chẩn đoán.
-    B: Ba tin nhắn là một phần của vụ án và giai điệu không phải là thông tin mà chuyên gia có thể hành động.
-    C: Tình huống cho biết chuyên gia không có quyền truy cập vào bản ghi, do đó, liên kết sẽ không được giải quyết.
+    A: Bàn giao tài liệu thô chỉ chuyển việc đọc chứ không chuyển kết luận, buộc chuyên viên phải chẩn đoán lại.
+    B: Ba tin nhắn chỉ là một phần của vụ việc, còn tâm trạng không phải thông tin giúp chuyên viên hành động.
+    C: Tình huống nêu rõ chuyên viên không thể truy cập bản ghi, nên liên kết đó sẽ không hữu ích.
 - id: lufeloga-004
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Ba công cụ MCP trả về trạng thái đơn hàng dưới dạng dấu thời gian Unix, chuỗi ISO 8601 và mã số tương ứng. Cả ba công cụ đều hoạt động tốt và kết quả đầu ra của chúng đều chính xác. Lý do của tác nhân về sự kiện nào đến trước là không nhất quán. Bình thường hóa thuộc về đâu?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Ba công cụ MCP trả về trạng thái đơn hàng lần lượt dưới dạng dấu thời gian Unix, chuỗi ISO 8601 và mã số. Cả ba công cụ đều hoạt động tốt và trả về kết quả chính xác, nhưng suy luận của tác nhân về sự kiện nào xảy ra trước lại không nhất quán. Nên chuẩn hóa dữ liệu ở đâu?
   options:
-  - Trong phần mô tả của mỗi công cụ, ghi lại định dạng dấu thời gian mà nó trả về.
-  - Trong lời nhắc hệ thống, như một quy tắc rõ ràng để so sánh ba định dạng.
-  - Trong hook `PreToolUse` viết lại từng yêu cầu trước khi nó được gửi đi.
-  - Trong hook `PostToolUse`, trước khi mô hình xử lý các giá trị được trả về.
+  - Trong mô tả từng công cụ, ghi rõ định dạng dấu thời gian mà công cụ trả về.
+  - Trong system prompt, dưới dạng quy tắc rõ ràng để so sánh ba định dạng.
+  - Trong hook `PreToolUse` để viết lại mỗi yêu cầu trước khi gửi đi.
+  - Trong hook `PostToolUse`, trước khi mô hình suy luận trên các giá trị được trả về.
   correct:
   - D
-  explanation: Kết quả được chuyển đổi một lần, dưới dạng mã, trước khi chúng được đưa vào lý luận của mô hình.
+  explanation: Kết quả được chuyển đổi một lần bằng mã trước khi được đưa vào ngữ cảnh suy luận của mô hình.
   why_not:
-    A: Việc ghi lại sự không nhất quán giúp mô hình điều chỉnh nó trên mỗi lần so sánh thay vì loại bỏ phương sai.
-    B: Quy tắc nhắc nhở yêu cầu mô hình thực hiện công việc chuyển đổi một cách đáng tin cậy trong mỗi lượt, đây chính xác là điều mà mô hình không thực hiện được.
-    C: Móc trước cuộc gọi chặn yêu cầu gửi đi; sự không đồng nhất nằm ở những gì mang lại.
+    A: Ghi lại sự khác biệt trong định dạng vẫn buộc mô hình phải tự xử lý mỗi lần so sánh, thay vì loại bỏ sự khác biệt đó.
+    B: Quy tắc trong prompt vẫn yêu cầu mô hình chuyển đổi đáng tin cậy ở mỗi lượt — chính là việc mô hình đang làm không nhất quán.
+    C: Hook trước khi gọi công cụ xử lý yêu cầu gửi đi; sự khác biệt nằm ở dữ liệu được trả về.
 - id: lufeloga-005
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Một đại lý con chuyên nghiệp nhận được lời nhắc đặt tên cho nhiệm vụ của nó và id khách hàng. Nó hoàn thành mọi nhiệm vụ được giao mà không có lỗi, tuy nhiên các giải pháp của nó liên tục vi phạm các ràng buộc mà khách hàng đã nêu trước đó trong cuộc trò chuyện. Điều gì giải thích điều này?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Một tác nhân phụ chuyên trách nhận prompt nêu nhiệm vụ và ID khách hàng. Tác nhân hoàn thành mọi nhiệm vụ được giao mà không lỗi, nhưng các phương án xử lý liên tục vi phạm những ràng buộc khách hàng đã nêu trước đó trong hội thoại. Điều gì giải thích hiện tượng này?
   options:
-  - Ngữ cảnh của tác nhân phụ bị cô lập nên các ràng buộc phải được trình bày lại trong dấu nhắc của nó.
-  - Điều phối viên thiếu `Task` trong `allowedTools` nên việc ủy ​​quyền chỉ là một phần.
-  - Ngữ cảnh của điều phối viên đã xuống cấp trước khi nó soạn lời nhắc ủy nhiệm.
-  - Các tác nhân phụ chỉ giữ lại bộ nhớ gốc trong lượt mà chúng được sinh ra.
+  - Ngữ cảnh của tác nhân phụ bị cô lập, vì vậy các ràng buộc phải được nhắc lại trong prompt giao việc.
+  - Tác nhân điều phối thiếu `Task` trong `allowedTools`, khiến việc ủy quyền chỉ diễn ra một phần.
+  - Ngữ cảnh của tác nhân điều phối đã suy giảm trước khi nó soạn prompt giao việc.
+  - Tác nhân phụ chỉ kế thừa bộ nhớ của tác nhân cha trong lượt chúng được khởi chạy.
   correct:
   - A
-  explanation: Tác nhân phụ nhìn thấy lời nhắc của nó và không có gì khác. Một ràng buộc được nêu với điều phối viên sẽ không bao giờ đạt được trừ khi nó được ghi vào ủy quyền.
+  explanation: Tác nhân phụ chỉ nhìn thấy prompt của chính nó. Ràng buộc được nêu với tác nhân điều phối sẽ không đến được tác nhân phụ trừ khi được đưa vào nội dung giao việc.
   why_not:
-    B: Nếu không có `Task`, điều phối viên hoàn toàn không thể tạo ra tác nhân phụ; ở đây tác nhân phụ chạy và hoàn thành công việc.
-    C: Sự xuống cấp sẽ tạo ra sự phân công thất thường trên toàn diện chứ không phải là sự thiếu sót nhất quán của một loại thông tin.
-    D: Không có cửa sổ kế thừa một phần. Các tác nhân phụ không kế thừa bộ nhớ gốc tại bất kỳ thời điểm nào.
+    B: Nếu thiếu `Task`, tác nhân điều phối hoàn toàn không thể khởi chạy tác nhân phụ; ở đây tác nhân phụ đã chạy và hoàn thành công việc.
+    C: Ngữ cảnh suy giảm sẽ khiến các nhiệm vụ được giao thiếu nhất quán trên diện rộng, chứ không gây ra việc bỏ sót nhất quán một loại thông tin.
+    D: Không có khoảng thời gian kế thừa một phần nào cả. Tác nhân phụ không kế thừa bộ nhớ của tác nhân cha.
 - id: lufeloga-006
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Bạn quay lại phiên điều tra đã bị tạm dừng năm ngày trước. Trong số 26 kết quả về công cụ được lưu trong bộ nhớ đệm, 24 kết quả là trạng thái đơn hàng đã thay đổi. Lý do mà phiên ghi lại về quyền lợi của khách hàng không bị ảnh hưởng bởi những thay đổi đó. Bạn làm nghề gì?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Bạn quay lại phiên điều tra đã tạm dừng năm ngày trước. Trong 26 kết quả công cụ được lưu trong bộ nhớ đệm, 24 kết quả là trạng thái đơn hàng đã thay đổi kể từ đó. Suy luận của phiên về quyền lợi của khách hàng không bị ảnh hưởng bởi những thay đổi này. Bạn nên làm gì?
   options:
-  - Tiếp tục phiên và gắn cờ trong mỗi phản hồi rằng trạng thái có thể cũ.
-  - Bắt đầu mới, đưa vào bản tóm tắt lý do và tìm nạp lại các trạng thái.
-  - Tiếp tục phiên và tìm nạp lại có chọn lọc 24 trạng thái đã thay đổi.
-  - Phân nhánh phiên để cả cuộc điều tra cũ và mới đều có sẵn.
+  - Tiếp tục phiên và ghi chú trong mỗi phản hồi rằng trạng thái có thể đã cũ.
+  - Bắt đầu phiên mới, đưa vào bản tóm tắt suy luận trước đó rồi truy vấn lại các trạng thái.
+  - Tiếp tục phiên và chỉ truy vấn lại 24 trạng thái đã thay đổi.
+  - Tạo nhánh từ phiên để giữ lại cả cuộc điều tra cũ lẫn cuộc điều tra mới.
   correct:
   - B
-  explanation: Khi phần lớn các kết quả của công cụ đã cũ, động thái đáng tin cậy là một phiên sạch sẽ chỉ chuyển tiếp phần còn sót lại, đó là lý do.
+  explanation: Khi phần lớn kết quả công cụ đã lỗi thời, cách đáng tin cậy là bắt đầu phiên mới và chỉ mang theo phần còn giá trị — trong trường hợp này là suy luận.
   why_not:
-    A: Một cảnh báo trước không ngăn mô hình suy luận về các giá trị cũ vẫn còn trong ngữ cảnh.
-    C: Tìm nạp lại có mục tiêu là cách gọi phù hợp khi hầu hết ngữ cảnh vẫn được giữ nguyên. Ở đây 24 trong số 26 kết quả không hợp lệ, do đó phiên này đã cũ thay vì hơi lỗi thời.
-    D: 'Việc phân nhánh duy trì đường cơ sở cho việc khám phá khác nhau, đây không phải là vấn đề: chỉ có một dòng điều tra và dữ liệu của nó đã hết hạn.'
+    A: Một cảnh báo không ngăn được mô hình suy luận dựa trên các giá trị cũ vẫn còn trong ngữ cảnh.
+    C: Truy vấn lại có chọn lọc phù hợp khi phần lớn ngữ cảnh vẫn còn đúng. Ở đây, 24/26 kết quả đã không còn hợp lệ, nên toàn bộ phiên đã lỗi thời chứ không chỉ hơi cũ.
+    D: 'Tạo nhánh hữu ích khi cần khám phá các hướng khác nhau, nhưng đó không phải vấn đề ở đây: chỉ có một hướng điều tra và dữ liệu của nó đã hết hạn.'
 - id: lufeloga-007
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: 'Hai câu nào mô tả chính xác `tool_choice`?
+  stem: 'Hai phát biểu nào mô tả đúng `tool_choice`?
 
 
     Chọn hai'
   options:
-  - Việc đặt `any` buộc phải gọi công cụ nhưng cho phép mô hình chọn cái nào.
-  - Việc buộc một công cụ cho mỗi yêu cầu sẽ ngăn cản câu trả lời văn bản cuối cùng.
-  - Cài đặt `auto` đảm bảo mô hình gọi ít nhất một công cụ mỗi lượt.
-  - Lựa chọn công cụ bắt buộc vẫn tiếp tục trong phần còn lại của cuộc trò chuyện.
+  - Đặt `any` buộc phải gọi một công cụ nhưng để mô hình tự chọn công cụ nào.
+  - Ép gọi một công cụ trong mọi yêu cầu sẽ ngăn tác nhân đưa ra câu trả lời cuối cùng bằng văn bản.
+  - Đặt `auto` bảo đảm mô hình gọi ít nhất một công cụ trong mỗi lượt.
+  - Lựa chọn công cụ bị ép buộc sẽ được giữ nguyên trong phần còn lại của hội thoại.
   correct:
   - A
   - B
-  explanation: '`any` đảm bảo cuộc gọi được thực hiện trong khi để lại lựa chọn cho kiểu máy. Nếu mọi yêu cầu đều phải gọi đến công cụ được đặt tên, thì lượt thực hiện câu trả lời cuối cùng sẽ được thực hiện bởi một lệnh gọi khác.'
+  explanation: '`any` bảo đảm có lệnh gọi công cụ nhưng để mô hình tự chọn công cụ nào. Nếu mọi yêu cầu đều bắt buộc gọi công cụ chỉ định, lượt lẽ ra chứa câu trả lời cuối cùng cũng sẽ bị dùng cho một lệnh gọi công cụ khác.'
   why_not:
-    C: '`auto` để mô hình tự do trả lời bằng văn bản mà không cần gọi bất cứ điều gì; đó chính xác là điểm khác biệt của nó với `any`.'
-    D: '`tool_choice` được đặt theo yêu cầu. Không có gì tự mình đưa nó về phía trước.'
+    C: '`auto` cho phép mô hình trả lời bằng văn bản mà không gọi công cụ nào; đây chính là điểm khác biệt so với `any`.'
+    D: '`tool_choice` được thiết lập cho từng yêu cầu. Thiết lập này không tự duy trì cho các yêu cầu sau.'
 - id: lufeloga-008
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Trước khi trả lời các câu hỏi về quyền, đại lý gọi `list_plans` để xem những gì tồn tại, sau đó gọi `get_plan` để tìm thứ mà nó cần. `list_plans` xuất hiện trong hầu hết mọi cuộc trò chuyện và danh mục thay đổi hai lần một năm. Một kỹ sư đề xuất lưu vào bộ nhớ đệm phản hồi của nó. Cách tiếp cận tốt hơn là gì?
+  stem: Trước khi trả lời câu hỏi về quyền lợi, tác nhân gọi `list_plans` để xem các gói hiện có, rồi gọi `get_plan` để lấy gói cần thiết. `list_plans` được gọi trong gần như mọi hội thoại, còn danh mục chỉ thay đổi hai lần mỗi năm. Một kỹ sư đề xuất lưu kết quả vào bộ nhớ đệm. Cách nào tốt hơn?
   options:
-  - Lưu phản hồi vào bộ đệm vì danh mục chỉ thay đổi hai lần một năm.
-  - Hợp nhất hai công cụ để một cuộc gọi duy nhất trả về danh mục và kế hoạch.
-  - Hiển thị danh mục gói dưới dạng tài nguyên MCP mà đại lý có thể tham khảo.
-  - Làm sắc nét mô tả để `list_plans` chỉ được gọi khi cần.
+  - Lưu kết quả vào bộ đệm vì danh mục chỉ thay đổi hai lần mỗi năm.
+  - Hợp nhất hai công cụ để một lệnh gọi trả về cả danh mục lẫn gói.
+  - Cung cấp danh mục gói dưới dạng tài nguyên MCP để tác nhân có thể tham khảo.
+  - Làm rõ mô tả để `list_plans` chỉ được gọi khi cần.
   correct:
   - C
-  explanation: Một tài nguyên cung cấp cho tác nhân khả năng hiển thị những gì tồn tại mà không cần gọi công cụ để hỏi.
+  explanation: Tài nguyên cho phép tác nhân xem nội dung hiện có mà không cần tốn một lệnh gọi công cụ để hỏi.
   why_not:
-    A: Bộ nhớ đệm có thể phòng thủ được và sẽ hữu ích, nhưng nó chỉ khiến cuộc gọi không cần thiết trở nên rẻ tiền. Bản thân cuộc gọi là thứ sẽ biến mất.
-    B: Hợp nhất kết hợp thao tác duyệt với thao tác tìm nạp và trả về dữ liệu danh mục mà tác nhân thường không cần.
-    D: Đại lý không gọi nhầm công cụ; nó gọi nó bởi vì nó thực sự không có cách nào khác để xem danh mục.
+    A: Lưu bộ đệm có thể chấp nhận được và hữu ích, nhưng chỉ làm cho lệnh gọi không cần thiết trở nên rẻ hơn; điều cần loại bỏ là chính lệnh gọi đó.
+    B: Hợp nhất sẽ gắn thao tác duyệt danh mục với thao tác lấy chi tiết, đồng thời trả về dữ liệu danh mục mà tác nhân thường không cần.
+    D: Tác nhân không gọi nhầm công cụ; nó gọi công cụ vì hiện không có cách nào khác để xem danh mục.
 - id: lufeloga-009
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Công cụ `run_report` lấy thông số văn bản tự do và trả về bảng được hiển thị, đối tượng JSON hoặc văn xuôi tùy thuộc vào nội dung được yêu cầu. Mô tả của nó rất kỹ lưỡng và chính xác, đồng thời công cụ luôn được chọn chính xác. Người tiêu dùng ở hạ nguồn thất bại với 20% cuộc gọi. Cách khắc phục chính xác là gì?
+  stem: Công cụ `run_report` nhận đặc tả dạng văn bản tự do và trả về bảng đã định dạng, đối tượng JSON hoặc văn xuôi tùy theo yêu cầu. Mô tả công cụ đầy đủ và chính xác, đồng thời công cụ luôn được chọn đúng, nhưng các thành phần tiêu thụ phía sau thất bại với 20% lệnh gọi. Cách khắc phục đúng là gì?
   options:
-  - Thêm một enum vào tham số đặc tả liệt kê các loại báo cáo được hỗ trợ.
-  - Chia nó thành các công cụ dành riêng cho mục đích cụ thể với hình dạng trả về được khai báo.
-  - Xử lý hậu kỳ đầu ra thành một hình dạng trước khi người tiêu dùng nhận được nó.
-  - Đổi tên nó và ghi lại hình dạng trả về khác nhau trong mô tả.
+  - Thêm enum vào tham số đặc tả để liệt kê các loại báo cáo được hỗ trợ.
+  - Tách thành các công cụ chuyên biệt theo mục đích, mỗi công cụ khai báo một kiểu dữ liệu trả về cố định.
+  - Hậu xử lý đầu ra thành một kiểu dữ liệu duy nhất trước khi gửi cho thành phần tiêu thụ.
+  - Đổi tên công cụ và ghi rõ các kiểu dữ liệu trả về khác nhau trong mô tả.
   correct:
   - B
-  explanation: Mỗi loại báo cáo sẽ trở thành một công cụ có tham số được nhập và một hình dạng trả về được khai báo duy nhất, đây là hợp đồng mà người tiêu dùng có thể dựa vào.
+  explanation: Mỗi loại báo cáo trở thành một công cụ có tham số được định kiểu và một kiểu dữ liệu trả về duy nhất, tạo thành hợp đồng đáng tin cậy cho các thành phần tiêu thụ.
   why_not:
-    A: Một enum hạn chế những gì đưa vào. Những gì thay đổi ở đây là những gì đưa ra, vì vậy người tiêu dùng tiếp tục vi phạm.
-    C: Lớp chuẩn hóa ẩn sự khác biệt với người tiêu dùng trong khi để lại ba hình dạng chạy qua hệ thống.
-    D: Mô tả đã chính xác và lựa chọn đã hoạt động; ghi lại sự khác biệt không loại bỏ nó.
+    A: Enum giới hạn dữ liệu đầu vào. Ở đây, vấn đề là kiểu dữ liệu đầu ra thay đổi, nên thành phần tiêu thụ vẫn sẽ gặp lỗi.
+    C: Lớp chuẩn hóa che giấu sự khác nhau với thành phần tiêu thụ nhưng vẫn để ba kiểu dữ liệu tiếp tục chạy trong hệ thống.
+    D: Mô tả đã chính xác và công cụ đã được chọn đúng; ghi lại sự khác biệt không loại bỏ được nó.
 - id: lufeloga-010
-  scenario: Đại lý giải quyết hỗ trợ khách hàng
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Đâu là cơ sở yếu nhất để leo thang cuộc trò chuyện với con người?
+  scenario: Tác nhân xử lý yêu cầu hỗ trợ khách hàng
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Cơ sở nào yếu nhất để chuyển một hội thoại cho nhân viên?
   options:
-  - Khách hàng đã yêu cầu nói chuyện một cách rõ ràng với một người.
-  - Yêu cầu nằm ngoài thẩm quyền được ghi trong văn bản của người đại diện.
-  - Nhân viên báo cáo mức độ tin cậy thấp đối với câu trả lời mà họ đưa ra.
-  - Ba lượt đã trôi qua mà không có tiến triển nào về vấn đề này.
+  - Khách hàng đã yêu cầu rõ ràng được nói chuyện với một người.
+  - Yêu cầu nằm ngoài phạm vi thẩm quyền đã được ghi lại của tác nhân.
+  - Tác nhân tự báo độ tin cậy thấp đối với câu trả lời của mình.
+  - Đã qua ba lượt mà vấn đề không có tiến triển.
   correct:
   - C
-  explanation: Điểm tự báo cáo là mô hình chấm điểm công việc của chính nó và nó ít tương quan với việc liệu trường hợp đó có thực sự nằm ngoài tác nhân hay không.
+  explanation: Điểm tự báo cáo là do mô hình tự đánh giá công việc của mình và ít tương quan với việc vụ việc có thực sự vượt quá khả năng của tác nhân hay không.
   why_not:
-    A: Một yêu cầu rõ ràng đối với một con người là tác nhân mạnh mẽ nhất và nó được thực hiện ngay lập tức.
-    B: Hành động bên ngoài thẩm quyền được ghi chép chính xác là sự leo thang ranh giới tồn tại cần được tôn trọng.
-    D: Sự thiếu tiến bộ có thể được quan sát từ bên ngoài và không phụ thuộc vào việc mô hình tự đánh giá.
+    A: Yêu cầu trực tiếp được gặp nhân viên là tín hiệu chuyển cấp mạnh nhất và cần được đáp ứng ngay.
+    B: Hành động vượt quá thẩm quyền đã ghi lại chính là ranh giới mà cơ chế chuyển cấp cần bảo vệ.
+    D: Việc không có tiến triển có thể quan sát được từ bên ngoài và không phụ thuộc vào việc mô hình tự đánh giá.
 - id: lufeloga-011
-  scenario: Tạo mã bằng mã Claude
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Các quy ước di chuyển cơ sở dữ liệu chỉ áp dụng khi ai đó chỉnh sửa tệp trong `migrations/`. Chúng phải tải mà không có ai gọi chúng và chúng không được chiếm bối cảnh khi tác phẩm ở nơi khác. Họ thuộc về đâu?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Quy ước migration cơ sở dữ liệu chỉ áp dụng khi có người chỉnh sửa tệp trong `migrations/`. Các quy ước này phải tự tải mà không cần ai gọi, đồng thời không chiếm ngữ cảnh khi công việc diễn ra ở nơi khác. Nên đặt chúng ở đâu?
   options:
-  - Trong một kỹ năng thuộc `.claude/skills/` được mô tả là bao gồm việc di chuyển.
-  - Trong dự án `CLAUDE.md`, dưới tiêu đề di chuyển được đánh dấu rõ ràng.
-  - Trong tệp quy tắc có hình cầu `paths` khớp với `migrations/`.
-  - Trong lệnh `.claude/commands/` chạy trước khi chạm vào quá trình di chuyển.
+  - Trong skill thuộc `.claude/skills/` có mô tả về migration.
+  - Trong `CLAUDE.md` của dự án, dưới tiêu đề Migration dễ nhận biết.
+  - Trong tệp quy tắc có glob `paths` khớp với `migrations/`.
+  - Trong lệnh thuộc `.claude/commands/` cần chạy trước khi sửa migration.
   correct:
   - C
-  explanation: Các quy tắc trong phạm vi đường dẫn sẽ tự động tải và chỉ khi một tệp phù hợp đang được chỉnh sửa, đây là cả hai yêu cầu cùng một lúc.
+  explanation: Quy tắc giới hạn theo đường dẫn tự động tải chỉ khi tệp khớp đang được chỉnh sửa, đáp ứng đồng thời cả hai yêu cầu.
   why_not:
-    A: Một kỹ năng được gọi theo yêu cầu. Mô tả của nó làm cho nó có thể được tìm thấy chứ không phải tự động, vì vậy các quy ước chỉ tải khi ai đó nghĩ đến việc hỏi.
-    B: '`CLAUDE.md` luôn được tải nên các quy ước sẽ chiếm ngữ cảnh trong mọi tác vụ không liên quan.'
-    D: Một lệnh phụ thuộc vào việc kỹ sư có nhớ chạy nó hay không, đó là quá trình tự động tải các quy tắc kịch bản.
+    A: Skill được gọi theo yêu cầu. Mô tả giúp tìm thấy skill chứ không khiến nó tự chạy, nên quy ước chỉ được tải khi ai đó nhớ gọi.
+    B: '`CLAUDE.md` luôn được tải, vì vậy các quy ước sẽ chiếm ngữ cảnh trong cả những tác vụ không liên quan.'
+    D: Lệnh phụ thuộc vào việc kỹ sư có nhớ chạy hay không, trong khi yêu cầu là quy tắc phải tự động tải.
 - id: lufeloga-012
-  scenario: Tạo mã bằng mã Claude
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Nhóm có quy trình phát hành chín bước chạy khoảng hai lần một tháng và quy ước đặt tên tệp áp dụng cho mọi tệp trong kho lưu trữ. Cả hai hiện đang được dán vào trò chuyện bằng tay. Họ nên được xử lý như thế nào?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Nhóm có quy trình phát hành gồm chín bước, thực hiện khoảng hai lần mỗi tháng, và một quy ước đặt tên tệp áp dụng cho mọi tệp trong kho lưu trữ. Hiện tại, cả hai đều được dán thủ công vào chat. Nên xử lý chúng thế nào?
   options:
-  - Quy trình phát hành như một kỹ năng, quy ước đặt tên trong `CLAUDE.md`.
-  - Cả hai đều là kỹ năng, để không cái nào tải cho đến khi nó trở nên phù hợp.
-  - Quy trình phát hành trong `CLAUDE.md`, quy ước đặt tên theo quy định.
-  - Thủ tục phát hành như một mệnh lệnh, quy ước đặt tên như một kỹ năng.
+  - Đặt quy trình phát hành trong skill, còn quy ước đặt tên trong `CLAUDE.md`.
+  - Đặt cả hai thành skill để chỉ tải khi cần.
+  - Đặt quy trình phát hành trong `CLAUDE.md`, còn quy ước đặt tên trong một rule.
+  - Đặt quy trình phát hành thành command, còn quy ước đặt tên thành skill.
   correct:
   - A
-  explanation: Một thủ tục dài cần hai lần một tháng là công việc theo yêu cầu; một quy ước chi phối mọi tệp là một tiêu chuẩn chung phải luôn được tải.
+  explanation: Quy trình dài chỉ cần dùng hai lần mỗi tháng là nội dung theo yêu cầu; quy ước áp dụng cho mọi tệp là tiêu chuẩn chung cần được tải mọi lúc.
   why_not:
-    B: Việc thực hiện quy ước đặt tên theo yêu cầu có nghĩa là nó vắng mặt trong nhiều chỉnh sửa mà không ai nghĩ đến việc áp dụng nó.
-    C: 'Điều này đảo ngược cả hai: quy trình chín bước chiếm bối cảnh vĩnh viễn trong khi quy tắc trên toàn kho lưu trữ chỉ tải đối với một số đường dẫn.'
-    D: Lệnh là nơi chứa hợp lý cho một thủ tục, nhưng việc đặt một quy ước chung đằng sau lệnh gọi theo yêu cầu sẽ lặp lại lỗi trong B.
+    B: Nếu quy ước đặt tên chỉ tải theo yêu cầu, nó sẽ vắng mặt trong nhiều lần chỉnh sửa mà người dùng không nghĩ đến việc gọi skill.
+    C: 'Cách này đảo ngược cả hai lựa chọn: quy trình chín bước chiếm ngữ cảnh thường trực, còn quy tắc áp dụng toàn kho chỉ tải cho một số đường dẫn.'
+    D: Command có thể phù hợp với quy trình, nhưng đặt quy ước chung sau một lệnh gọi theo yêu cầu sẽ lặp lại sai lầm ở B.
 - id: lufeloga-013
-  scenario: Tạo mã bằng mã Claude
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Một kỹ sư muốn các sở thích cá nhân của mình được áp dụng trong mọi kho lưu trữ mà cô ấy làm việc, trong khi các quy ước của nhóm phải tiếp cận được tất cả những người sao chép kho lưu trữ này. Cặp nào đúng?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Một kỹ sư muốn tùy chọn cá nhân được áp dụng trong mọi kho lưu trữ mình làm việc, còn quy ước của nhóm phải áp dụng cho tất cả những người clone kho này. Cặp cấu hình nào đúng?
   options:
-  - '`~/.claude/config.json` dành cho cô ấy, kho lưu trữ `CLAUDE.md` dành cho nhóm.'
-  - '`.claude/settings.yaml` dành cho cô ấy, thư mục `.claude/rules/` dành cho nhóm.'
-  - Kho lưu trữ `CLAUDE.md` cho cả hai, với kho lưu trữ của cô ấy nằm trong phần được đánh dấu rõ ràng.
-  - '`~/.claude/CLAUDE.md` dành cho cô ấy, kho lưu trữ `CLAUDE.md` dành cho nhóm.'
+  - '`~/.claude/config.json` cho tùy chọn cá nhân, `CLAUDE.md` trong kho lưu trữ cho nhóm.'
+  - '`.claude/settings.yaml` cho tùy chọn cá nhân, thư mục `.claude/rules/` cho nhóm.'
+  - Dùng `CLAUDE.md` trong kho lưu trữ cho cả hai, đặt tùy chọn cá nhân trong một mục được đánh dấu rõ ràng.
+  - '`~/.claude/CLAUDE.md` cho tùy chọn cá nhân, `CLAUDE.md` trong kho lưu trữ cho nhóm.'
   correct:
   - D
-  explanation: Cấu hình cấp người dùng theo dõi người dùng trên mọi kho lưu trữ và không bao giờ được chia sẻ; di chuyển ở cấp độ dự án với bản sao.
+  explanation: Cấu hình cấp người dùng đi theo người dùng qua mọi kho lưu trữ và không được chia sẻ; cấu hình cấp dự án đi cùng kho lưu trữ khi được clone.
   why_not:
-    A: Một nửa dự án đúng, nhưng hướng dẫn dành cho Claude có trong `CLAUDE.md`; không có `config.json` trong hệ thống phân cấp này.
-    B: '`.claude/rules/` là một ngôi nhà thực sự dành cho các hội nghị nhóm, nhưng tệp cài đặt không phải là nơi chứa các hướng dẫn cá nhân và cặp này sẽ đặt tệp của cô ấy vào trong kho lưu trữ.'
-    C: Bất cứ điều gì được cam kết với kho lưu trữ sẽ đến tay tất cả những người sao chép nó, vì vậy tùy chọn của cô ấy sẽ được áp dụng cho nhóm.
+    A: Phần cấu hình dự án đúng, nhưng chỉ dẫn cho Claude được đặt trong `CLAUDE.md`; hệ thống phân cấp này không dùng `config.json`.
+    B: '`.claude/rules/` là nơi phù hợp cho quy ước của nhóm, nhưng tệp settings không phải nơi đặt chỉ dẫn cá nhân; hơn nữa, cách này đặt tùy chọn của cô ấy trong kho lưu trữ.'
+    C: Mọi nội dung được commit vào kho sẽ đến với tất cả người clone, vì vậy tùy chọn cá nhân sẽ bị áp đặt lên cả nhóm.
 - id: lufeloga-014
-  scenario: Tạo mã bằng mã Claude
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Một nhà phát triển yêu cầu sửa lỗi vô hiệu hóa trong một hàm tiện ích. Cô ấy có dấu vết ngăn xếp và dữ liệu đầu vào bị lỗi, đồng thời hàm này không có phương thức gọi nào khác được thay đổi. Bước đầu tiên tốt nhất là gì?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Một nhà phát triển yêu cầu sửa lỗi truy cập giá trị null trong một hàm tiện ích. Cô ấy có stack trace và dữ liệu đầu vào gây lỗi; hàm này cũng không có nơi gọi nào khác nằm trong phạm vi thay đổi. Bước đầu tiên tốt nhất là gì?
   options:
-  - Vào chế độ kế hoạch để thay đổi được xác định phạm vi trước khi thực hiện bất kỳ chỉnh sửa nào.
-  - Hãy trực tiếp khắc phục và xem xét sự khác biệt có được với cô ấy.
-  - Trước tiên hãy viết một bài kiểm tra thất bại và lặp lại nó cho đến khi nó vượt qua.
-  - Khám phá các trang gọi của hàm trước khi thay đổi bất cứ điều gì.
+  - Chuyển sang plan mode để xác định phạm vi thay đổi trước khi chỉnh sửa.
+  - Sửa trực tiếp rồi cùng cô ấy xem lại diff.
+  - Trước tiên viết kiểm thử thất bại rồi lặp lại cho đến khi kiểm thử đạt.
+  - Khám phá các vị trí gọi hàm trước khi thay đổi bất cứ điều gì.
   correct:
   - B
-  explanation: Cách khắc phục bằng một tệp có nguyên nhân đã biết và đầu vào bị lỗi đã biết là trường hợp thực thi trực tiếp trong sách giáo khoa.
+  explanation: Sửa lỗi một tệp với nguyên nhân đã biết và dữ liệu đầu vào gây lỗi đã rõ là trường hợp điển hình phù hợp với thực thi trực tiếp.
   why_not:
-    A: Chế độ lập kế hoạch kiếm được chi phí cho các quyết định kiến ​​trúc và công việc có nhiều tệp; ở đây phạm vi là một chức năng và nguyên nhân đã được biết.
-    C: Lặp lại theo hướng thử nghiệm có giá trị khi hành vi không rõ ràng, nhưng đầu vào bị lỗi đã có sẵn và cách khắc phục chỉ là một dòng phán đoán.
-    D: Việc khám phá trang web cuộc gọi rất quan trọng khi chữ ký thay đổi; kịch bản cho biết người gọi không nằm trong phạm vi.
+    A: Plan mode xứng đáng với chi phí khi xử lý quyết định kiến trúc hoặc công việc nhiều tệp; ở đây phạm vi chỉ là một hàm và nguyên nhân đã rõ.
+    C: Phát triển theo hướng kiểm thử hữu ích khi hành vi chưa rõ, nhưng ở đây đã có dữ liệu đầu vào gây lỗi và cách sửa chỉ cần một dòng.
+    D: Khảo sát nơi gọi hàm quan trọng khi thay đổi chữ ký; tình huống nêu rõ các vị trí gọi không nằm trong phạm vi.
 - id: lufeloga-015
-  scenario: Tạo mã bằng mã Claude
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Một nhóm đang thêm giới hạn tốc độ cho một dịch vụ lần đầu tiên. Chưa có ai từng làm việc với nó trước đây và khi được hỏi họ muốn hành vi nào, họ không chắc mình cần chỉ định điều gì. Cách tiếp cận nào phù hợp nhất?
+  scenario: Tạo mã bằng Claude Code
+  domain: Cấu hình Claude Code & Quy trình làm việc
+  stem: Một nhóm lần đầu triển khai giới hạn tốc độ cho dịch vụ. Chưa ai từng làm việc với dịch vụ này, và khi được hỏi họ muốn hành vi ra sao, họ cũng không chắc cần xác định những gì. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Cung cấp các ví dụ về đầu vào và đầu ra của các yêu cầu có giới hạn và không giới hạn.
-  - Vào chế độ kế hoạch để thiết kế được xem xét trước khi thực hiện.
-  - Yêu cầu người đại diện đặt câu hỏi làm nổi bật những gì họ chưa xem xét.
-  - Trực tiếp triển khai phiên bản đầu tiên và tinh chỉnh nó khi có những khoảng trống.
+  - Cung cấp ví dụ đầu vào/đầu ra cho các yêu cầu bị giới hạn và không bị giới hạn.
+  - Chuyển sang plan mode để rà soát thiết kế trước khi triển khai.
+  - Yêu cầu tác nhân đặt câu hỏi để làm rõ những khía cạnh nhóm chưa xem xét.
+  - Triển khai phiên bản đầu tiên ngay rồi tinh chỉnh khi các thiếu sót xuất hiện.
   correct:
   - C
-  explanation: Mô hình phỏng vấn nêu lên những cân nhắc mà một nhóm mới tham gia vào một lĩnh vực không biết nêu ra, đó chính xác là khoảng trống đã nêu.
+  explanation: Cách tiếp cận phỏng vấn giúp làm rõ những khía cạnh mà nhóm mới với lĩnh vực này chưa biết cần hỏi — đúng với khoảng trống được nêu.
   why_not:
-    A: Ví dụ là công cụ mạnh nhất khi bạn biết sự chuyển đổi mà bạn muốn. Đội ngũ này vẫn chưa thể nói rõ điều đó.
-    B: Chế độ kế hoạch tạo ra một kế hoạch từ những yêu cầu bạn đưa ra và các yêu cầu đó là phần còn thiếu.
-    D: Xây dựng trước và khám phá các yêu cầu thông qua việc làm lại là cái giá mà cuộc phỏng vấn muốn tránh.
+    A: Ví dụ hữu ích nhất khi đã biết phép biến đổi mong muốn; nhóm này chưa thể mô tả điều đó.
+    B: Plan mode lập kế hoạch dựa trên yêu cầu bạn cung cấp, trong khi yêu cầu chính là điều còn thiếu.
+    D: Triển khai trước rồi khám phá yêu cầu thông qua việc làm lại sẽ gây ra đúng loại chi phí mà cách phỏng vấn nhằm tránh.
 - id: lufeloga-016
-  scenario: Tạo mã bằng mã Claude
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Hai giờ sau khi tái cấu trúc, tác nhân bắt đầu trích dẫn các mẫu điển hình của các dịch vụ đó thay vì những gì có trong kho lưu trữ này và lặp lại công việc mà nó đã hoàn thành. Mã nó tạo ra trước đó trong phiên là chính xác. Nên làm gì?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Sau hai giờ tái cấu trúc, tác nhân bắt đầu viện dẫn các khuôn mẫu thường thấy ở những dịch vụ tương tự thay vì những gì thực sự có trong kho lưu trữ này, đồng thời lặp lại công việc đã hoàn thành. Mã được tạo trước đó trong phiên vẫn chính xác. Nên làm gì?
   options:
-  - Di chuyển đến cấu hình mô hình với cửa sổ ngữ cảnh lớn hơn.
-  - Xóa bối cảnh và bắt đầu lại với những gì đã học được cho đến nay.
-  - Duy trì trạng thái tái cấu trúc vào bảng ghi nhớ và làm việc từ tệp đó.
-  - Tóm tắt phiên cho đến nay và tiếp tục trong cùng một phiên.
+  - Chuyển sang cấu hình mô hình có cửa sổ ngữ cảnh lớn hơn.
+  - Xóa ngữ cảnh và bắt đầu lại với những gì đã học được đến thời điểm này.
+  - Lưu trạng thái tái cấu trúc vào tệp scratchpad rồi tiếp tục dựa trên tệp đó.
+  - Tóm tắt phiên hiện tại rồi tiếp tục trong cùng phiên.
   correct:
   - C
-  explanation: Bàn di chuột di chuyển hoàn toàn các phát hiện ra khỏi cửa sổ, do đó chúng vẫn tồn tại trong quá trình xuống cấp và có thể được tham chiếu một cách có chủ ý.
+  explanation: Scratchpad đưa các phát hiện ra khỏi cửa sổ ngữ cảnh, giúp chúng không bị ảnh hưởng khi ngữ cảnh suy giảm và có thể được tham chiếu có chủ đích.
   why_not:
-    A: Một cửa sổ lớn hơn sẽ trì hoãn sự xuống cấp tương tự mà không giải quyết được vị trí của các phát hiện.
-    B: Việc xóa sẽ loại bỏ những khám phá cụ thể vốn là phần tốn kém của phiên.
-    D: Tóm tắt trong phiên là một bước hợp lý, nhưng nó để lại bản ghi trong cùng bối cảnh xuống cấp mà nó có ý định bảo vệ.
+    A: Cửa sổ lớn hơn chỉ trì hoãn sự suy giảm tương tự mà không giải quyết vấn đề các phát hiện đang nằm ở đâu.
+    B: Xóa ngữ cảnh cũng xóa những khám phá cụ thể — phần công việc tốn kém nhất của phiên.
+    D: Tóm tắt trong phiên là bước hợp lý, nhưng bản ghi vẫn nằm trong chính ngữ cảnh đang suy giảm mà ta muốn bảo vệ.
 - id: lufeloga-017
-  scenario: Tạo mã bằng mã Claude
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Nhân viên đánh giá mã tạo ra một báo cáo dài. Người đánh giá hành động ở phần đầu tiên và phần cuối cùng và luôn bỏ sót các vấn đề ở phần giữa, bao gồm cả những vấn đề nghiêm trọng. Bản thân những phát hiện này đã được xác minh là chính xác. Điều gì giải quyết vấn đề này?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Tác nhân rà soát mã tạo báo cáo dài. Người rà soát xử lý các mục ở đầu và cuối báo cáo nhưng liên tục bỏ sót vấn đề ở phần giữa, kể cả lỗi nghiêm trọng. Các phát hiện đã được xác minh là chính xác. Cách nào khắc phục được việc này?
   options:
-  - Giảm các phát hiện xuống dưới ngưỡng nghiêm trọng để báo cáo ngắn hơn.
-  - Chia báo cáo thành một nhận xét kèm theo mỗi tệp bị ảnh hưởng.
-  - Thêm một bản tóm tắt vào cuối để không có gì bị bỏ sót.
-  - Dẫn đầu bằng những phát hiện quan trọng và thêm các tiêu đề giúp nó có thể điều hướng được.
+  - Loại bỏ các phát hiện dưới ngưỡng nghiêm trọng để rút ngắn báo cáo.
+  - Chia báo cáo thành một comment cho mỗi tệp bị ảnh hưởng.
+  - Thêm phần tóm tắt ở cuối để không bỏ sót nội dung nào.
+  - Đưa phát hiện quan trọng lên đầu và thêm tiêu đề giúp người đọc dễ điều hướng.
   correct:
   - D
-  explanation: Tải trước những gì quan trọng và cung cấp cho cấu trúc nội dung rõ ràng sẽ hoạt động theo cách đọc dữ liệu đầu vào dài thay vì chống lại nó.
+  explanation: Đưa nội dung quan trọng lên trước và cấu trúc rõ ràng giúp phù hợp với cách người đọc tiếp nhận văn bản dài, thay vì chống lại cách đọc đó.
   why_not:
-    A: Việc lọc theo mức độ nghiêm trọng sẽ loại bỏ những phát hiện thực tế để giải quyết hiệu ứng vị trí và các vấn đề bị bỏ sót bao gồm cả những vấn đề nghiêm trọng.
-    B: Nhận xét trên mỗi tệp là một cải tiến thực sự trong cách phân phối, nhưng mỗi nhận xét vẫn có phần giữa mà người đọc có thể lướt qua.
-    C: Phần tóm tắt ở cuối củng cố phần cuối, vốn đã là một trong hai vị trí mà độc giả quan tâm.
+    A: Lọc theo mức độ nghiêm trọng sẽ loại bỏ phát hiện thực tế chỉ để né tránh hiệu ứng vị trí, trong khi các vấn đề bị bỏ sót còn gồm cả lỗi nghiêm trọng.
+    B: Comment riêng theo từng tệp có thể cải thiện cách phân phối, nhưng mỗi comment vẫn có phần giữa mà người đọc dễ lướt qua.
+    C: Tóm tắt ở cuối chỉ nhấn mạnh phần cuối — vốn đã là một trong hai vị trí mà người đọc chú ý.
 - id: lufeloga-018
-  scenario: Tạo mã bằng mã Claude
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Bạn phải đánh giá xem việc ngừng sử dụng có ảnh hưởng đến bất kỳ gói nào trong số 11 gói hay không, mỗi gói có khoảng 80 tệp với quy ước riêng. Mã liên quan được kết hợp chạy tới nhiều lần cửa sổ ngữ cảnh của bạn. Cách tiếp cận nào phù hợp?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Bạn cần xác định liệu một API sắp bị loại bỏ có ảnh hưởng đến gói nào trong số 11 gói hay không. Mỗi gói có khoảng 80 tệp và quy ước riêng; tổng lượng mã liên quan lớn gấp nhiều lần cửa sổ ngữ cảnh. Cách tiếp cận nào phù hợp?
   options:
-  - Grep biểu tượng trên tất cả các gói và đọc các dòng xung quanh mỗi lần truy cập.
-  - Ánh xạ từng gói từ quá trình nhập của nó trước khi đọc bất kỳ triển khai nào.
-  - Đọc sâu ba gói lớn nhất và khái quát hóa từ những gói đó.
-  - Ủy quyền một đại lý phụ có phạm vi cho mỗi gói, mỗi địa điểm gọi lại.
+  - Dùng Grep tìm biểu tượng trong mọi gói rồi đọc các dòng quanh từng kết quả.
+  - Lập bản đồ từng gói dựa trên các import trước khi đọc phần triển khai.
+  - Đọc sâu ba gói lớn nhất rồi khái quát cho các gói còn lại.
+  - Giao cho mỗi gói một tác nhân phụ có phạm vi rõ ràng và yêu cầu trả về các vị trí gọi.
   correct:
   - D
-  explanation: Mỗi tác nhân phụ tiếp thu việc khám phá trong bối cảnh riêng của nó và trả về một câu trả lời ngắn gọn, do đó điều phối viên chỉ đưa ra kết luận.
+  explanation: Mỗi tác nhân phụ thực hiện việc khảo sát trong ngữ cảnh riêng và trả về kết quả cô đọng, nhờ đó tác nhân điều phối chỉ cần giữ lại các kết luận.
   why_not:
-    A: Grep tìm thấy các lượt truy cập trực tiếp và bỏ lỡ mọi gói đổi tên biểu tượng đằng sau một trình bao bọc, có thể xảy ra trên 11 bộ quy ước.
-    B: Lập bản đồ cấu trúc là bước mở đầu phù hợp để hiểu một gói không quen thuộc, nhưng 11 bản đồ vẫn xuất hiện trong cùng một cửa sổ.
-    C: Việc khái quát hóa từ ba gói giả định tám gói còn lại tuân theo các quy ước của chúng, điều mà kịch bản phủ nhận một cách rõ ràng.
+    A: Grep tìm được các chỗ gọi trực tiếp nhưng bỏ sót gói nào đổi tên API thông qua wrapper — điều có thể xảy ra khi có 11 bộ quy ước khác nhau.
+    B: Lập bản đồ cấu trúc là bước khởi đầu phù hợp để hiểu một gói xa lạ, nhưng cả 11 bản đồ vẫn phải nằm trong cùng cửa sổ ngữ cảnh.
+    C: Khái quát từ ba gói giả định tám gói còn lại tuân theo cùng quy ước, trái với thông tin trong tình huống.
 - id: lufeloga-019
-  scenario: Tạo mã bằng mã Claude
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: 'Một phiên đang tiến gần đến giới hạn ngữ cảnh của nó. Đầu ra của công cụ mỗi đầu ra có hơn 40 trường, trong đó tổng đài viên sử dụng 4 trường và cuộc trò chuyện bao gồm một số chủ đề đã được giải quyết. Hai hành động nào là phù hợp?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: 'Một phiên sắp chạm giới hạn ngữ cảnh. Mỗi kết quả công cụ có hơn 40 trường nhưng tác nhân chỉ dùng 4 trường; ngoài ra, hội thoại còn có một số chủ đề đã được giải quyết. Hai hành động nào phù hợp?
 
 
     Chọn hai'
   options:
-  - Cắt bớt từng đầu ra của công cụ thành bốn trường mà tác nhân thực sự sử dụng.
-  - Chuyển sang cấu hình mô hình với cửa sổ ngữ cảnh lớn hơn.
-  - Tóm tắt các chủ đề đã giải quyết, giữ nguyên nguyên văn chủ đề đang hoạt động.
-  - Bắt đầu một phiên mới để bối cảnh rõ ràng từ thời điểm này.
+  - Rút gọn mỗi kết quả công cụ, chỉ giữ bốn trường mà tác nhân thực sự dùng.
+  - Chuyển sang cấu hình mô hình có cửa sổ ngữ cảnh lớn hơn.
+  - Tóm tắt các chủ đề đã giải quyết, đồng thời giữ nguyên văn chủ đề đang xử lý.
+  - Bắt đầu phiên mới để làm sạch ngữ cảnh từ thời điểm này.
   correct:
   - A
   - C
-  explanation: Ba mươi sáu trường không sử dụng cho mỗi cuộc gọi là sự tích lũy thuần túy và việc cắt bớt chúng là cách phục hồi rẻ nhất hiện có. Nén những gì đã được giải quyết trong khi vẫn bảo tồn những gì đang tồn tại là hình thức tóm tắt lũy tiến cần thực hiện.
+  explanation: Ba mươi sáu trường không dùng trong mỗi lệnh gọi chỉ làm ngữ cảnh phình ra; loại bỏ chúng là cách giải phóng dung lượng ít tốn kém nhất. Tóm tắt nội dung đã xử lý trong khi giữ nguyên phần đang hoạt động chính là cách dùng tóm tắt lũy tiến.
   why_not:
-    B: Một cửa sổ lớn hơn sẽ trì hoãn giới hạn mà không làm giảm những gì đang tiêu thụ nó.
-    D: Phiên sạch sẽ loại bỏ lịch sử đã giải quyết cùng với chuỗi hoạt động vẫn cần đến lịch sử đó.
+    B: Cửa sổ lớn hơn chỉ trì hoãn việc chạm giới hạn, không giảm lượng nội dung đang chiếm dung lượng.
+    D: Phiên mới sẽ loại bỏ cả lịch sử đã xử lý lẫn mạch công việc hiện tại vẫn cần dùng.
 - id: lufeloga-020
-  scenario: Tạo mã bằng mã Claude
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Điều nào trong số này không phải là phản hồi thích hợp cho một phiên tiếp cận giới hạn ngữ cảnh của nó?
+  scenario: Tạo mã bằng Claude Code
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Cách nào sau đây KHÔNG phù hợp khi một phiên sắp chạm giới hạn ngữ cảnh?
   options:
-  - Tóm tắt các phần của cuộc trò chuyện đã được giải quyết.
-  - Công cụ cắt bớt chi tiết xuất ra các trường mà tác nhân thực sự sử dụng.
-  - Duy trì trạng thái làm việc bên ngoài và tiếp tục từ tập tin đó.
-  - Xóa bối cảnh và bắt đầu lại mà không mang theo bản tóm tắt.
+  - Tóm tắt các phần hội thoại đã được xử lý.
+  - Rút gọn kết quả công cụ, chỉ giữ các trường mà tác nhân thực sự dùng.
+  - Lưu trạng thái làm việc bên ngoài rồi tiếp tục từ tệp đó.
+  - Xóa ngữ cảnh và bắt đầu lại mà không mang theo bản tóm tắt.
   correct:
   - D
-  explanation: Bắt đầu lại mà không có gì tiếp theo sẽ loại bỏ những phát hiện mà phiên họp đã thu thập được, đó là cái giá mà ba phần còn lại tránh được.
+  explanation: Bắt đầu lại mà không mang theo thông tin nào sẽ làm mất các phát hiện mà phiên đã tích lũy — chính là tổn thất mà ba cách còn lại tránh được.
   why_not:
-    A: Nén vật liệu đã lắng là cách tiêu chuẩn để lấy lại khoảng trống mà không làm mất sợi.
-    B: Việc cắt tỉa hiện trường sẽ loại bỏ sự tích lũy chưa bao giờ góp phần vào lý do.
-    C: Trạng thái bên ngoài là thứ cho phép công việc vượt qua ranh giới ngữ cảnh một cách nguyên vẹn.
+    A: Nén nội dung đã xử lý là cách tiêu chuẩn để giải phóng dung lượng mà không làm mất mạch công việc.
+    B: Loại bỏ các trường không cần thiết sẽ giảm lượng dữ liệu tích lũy vốn không đóng góp vào suy luận.
+    C: Lưu trạng thái bên ngoài giúp công việc vượt qua ranh giới ngữ cảnh mà vẫn nguyên vẹn.
 - id: lufeloga-021
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Điều phối viên sinh ra năm tác nhân phụ giống nhau cho mỗi truy vấn. Những câu hỏi hẹp xuất hiện với nội dung chồng chéo, và những câu hỏi rộng khiến toàn bộ khu vực không được khám phá. Mỗi subagent hoàn thành nhiệm vụ của mình thành công. Nguyên nhân sâu xa là gì?
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối khởi chạy cùng năm tác nhân phụ cho mọi truy vấn. Với câu hỏi hẹp, kết quả bị trùng lặp; với câu hỏi rộng, nhiều lĩnh vực bị bỏ sót. Từng tác nhân phụ đều hoàn thành nhiệm vụ được giao. Nguyên nhân gốc là gì?
   options:
-  - Các tác nhân phụ không thể nhìn thấy công việc của nhau, do đó sự chồng chéo sẽ không được chú ý.
-  - Việc phân tách được cố định thay vì xuất phát từ chính truy vấn.
-  - Bước tổng hợp không có tiêu chí để giải quyết các yêu cầu chồng chéo.
-  - Năm báo cáo đầy đủ vượt quá những gì điều phối viên có thể nắm giữ khi tổng hợp.
+  - Các tác nhân phụ không thể xem công việc của nhau nên không nhận ra phần bị trùng.
+  - Cách phân rã nhiệm vụ được cố định thay vì dựa trên chính truy vấn.
+  - Bước tổng hợp thiếu tiêu chí để xử lý các nhận định chồng lấn.
+  - Năm báo cáo đầy đủ vượt quá lượng thông tin tác nhân điều phối có thể giữ khi tổng hợp.
   correct:
   - B
-  explanation: Một quy trình cho mỗi truy vấn là quá nhiều máy móc cho một câu hỏi hẹp và quá ít cho một câu hỏi rộng, đó chính xác là hai triệu chứng được báo cáo.
+  explanation: Một quy trình cố định cho mọi truy vấn vừa quá phức tạp với câu hỏi hẹp, vừa không đủ với câu hỏi rộng — đúng với hai triệu chứng đã nêu.
   why_not:
-    A: Việc cách ly tác nhân phụ là theo thiết kế và điều phối viên là thành phần nhằm ngăn chặn sự chồng chéo bằng cách phân vùng phạm vi trước khi ủy quyền.
-    C: Việc loại bỏ trùng lặp khi tổng hợp sẽ sắp xếp đầu ra sau khi công việc dư thừa đã được thanh toán và không tác dụng gì đối với các khu vực chưa được phát hiện.
-    D: Mức trần công suất sẽ cắt bớt kết quả, không tạo ra phạm vi phủ sóng đồng thời bị trùng lặp và không đầy đủ.
+    A: Tác nhân phụ được cô lập theo thiết kế; tác nhân điều phối cần ngăn trùng lặp bằng cách chia phạm vi trước khi giao việc.
+    C: Loại trùng lặp ở bước tổng hợp chỉ dọn đầu ra sau khi công việc thừa đã được thực hiện, và không giải quyết được các lĩnh vực bị bỏ sót.
+    D: Giới hạn dung lượng sẽ cắt bớt kết quả, chứ không khiến độ bao phủ vừa trùng lặp vừa thiếu sót.
 - id: lufeloga-022
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Sau khi tổng hợp, báo cáo để lại hai câu hỏi phụ ban đầu chưa được trả lời. Nhóm muốn hệ thống tự thu hẹp những khoảng trống đó thay vì gửi một báo cáo chưa đầy đủ. Thiết kế nào phù hợp?
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Sau bước tổng hợp, báo cáo vẫn chưa trả lời hai câu hỏi phụ ban đầu. Nhóm muốn hệ thống tự lấp những khoảng trống này thay vì gửi báo cáo thiếu nội dung. Thiết kế nào phù hợp?
   options:
-  - Tăng số lượng đại lý phụ để có nhiều đất hơn trong lần đầu tiên.
-  - Yêu cầu tác nhân phụ tổng hợp gắn cờ cho từng khoảng trống để người đọc biết những gì còn thiếu.
-  - Chấm điểm các câu hỏi phụ, ủy quyền lại và tổng hợp lại.
-  - Yêu cầu mỗi đại lý phụ xác minh phạm vi bảo hiểm của chính mình trước khi trả lại cho điều phối viên.
+  - Tăng số tác nhân phụ để bao quát nhiều nội dung hơn ngay lần đầu.
+  - Yêu cầu tác nhân phụ tổng hợp đánh dấu từng khoảng trống để người đọc biết phần nào còn thiếu.
+  - Đánh giá mức độ bao phủ từng câu hỏi phụ, giao lại nhiệm vụ cần thiết rồi tổng hợp lần nữa.
+  - Yêu cầu từng tác nhân phụ tự xác minh phạm vi bao phủ trước khi trả kết quả cho tác nhân điều phối.
   correct:
   - C
-  explanation: Đánh giá sự tổng hợp dựa trên các câu hỏi phụ ban đầu và ủy quyền lại các truy vấn được nhắm mục tiêu là vòng lặp hội tụ phạm vi bao phủ.
+  explanation: Đối chiếu bản tổng hợp với các câu hỏi phụ ban đầu, rồi giao lại các truy vấn có mục tiêu, tạo thành vòng lặp giúp đạt đủ độ bao phủ.
   why_not:
-    A: Nhiều công việc song song hơn sẽ mở rộng vòng đầu tiên mà không cần kiểm tra xem các câu hỏi đã được trả lời hay chưa.
-    B: Chú thích các lỗ hổng là báo cáo trung thực và đáng làm, nhưng nhóm yêu cầu hệ thống đóng chúng lại chứ không phải mô tả chúng.
-    D: Một đại lý phụ có thể xác nhận nó đã hoàn thành nhiệm vụ của mình; nó không thể biết toàn bộ báo cáo vẫn bỏ sót những câu hỏi phụ nào.
+    A: Tăng lượng công việc song song chỉ mở rộng lượt đầu mà không kiểm tra xem các câu hỏi đã được trả lời hay chưa.
+    B: Đánh dấu khoảng trống là cách báo cáo trung thực và hữu ích, nhưng nhóm muốn hệ thống lấp chỗ trống chứ không chỉ mô tả chúng.
+    D: Tác nhân phụ có thể xác nhận đã hoàn thành nhiệm vụ riêng, nhưng không thể biết báo cáo tổng thể còn bỏ sót câu hỏi phụ nào.
 - id: lufeloga-023
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Điều phối viên cần bốn lần tìm kiếm tài liệu độc lập trước khi soạn thảo. Hiện tại, nó sinh ra một con mỗi lượt, mỗi lượt chờ đợi lượt trước đó quay trở lại và độ trễ gần gấp bốn lần so với mong đợi của nhóm. Nên thay đổi điều gì?
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối cần bốn lượt tìm kiếm tài liệu độc lập trước khi soạn thảo. Hiện tại, nó khởi chạy mỗi lượt ở một vòng riêng và chờ lượt trước hoàn tất, khiến độ trễ gần gấp bốn lần dự kiến. Nên thay đổi điều gì?
   options:
-  - Xây dựng một công cụ tìm kiếm tổng hợp chạy bốn tìm kiếm nội bộ.
-  - Yêu cầu tác nhân phụ đầu tiên phát ra lệnh gọi `Task` cho ba tác nhân còn lại bên dưới nó.
-  - Phát ra bốn lệnh gọi `Task` trong một phản hồi của điều phối viên.
-  - Giữ trình tự và thu hẹp phạm vi của từng tác nhân phụ để rút ngắn nó.
+  - Xây dựng một công cụ tìm kiếm tổng hợp để chạy cả bốn lượt tìm kiếm bên trong.
+  - Yêu cầu tác nhân phụ đầu tiên phát lệnh gọi `Task` để khởi chạy ba tác nhân còn lại bên dưới nó.
+  - Phát ra bốn lệnh gọi `Task` trong cùng một phản hồi của tác nhân điều phối.
+  - Giữ nguyên thứ tự tuần tự nhưng thu hẹp phạm vi của từng tác nhân phụ để giảm thời gian.
   correct:
   - C
-  explanation: Nhiều lệnh gọi `Task` trong một phản hồi sẽ bắt đầu bốn tìm kiếm cùng nhau trong khi mọi kết quả vẫn được trả về cho điều phối viên.
+  explanation: Nhiều lệnh gọi `Task` trong một phản hồi sẽ khởi chạy cả bốn lượt tìm kiếm cùng lúc, đồng thời mọi kết quả vẫn được trả về cho tác nhân điều phối.
   why_not:
-    A: Một công cụ tổng hợp xây dựng cơ sở hạ tầng mới để đạt được tính song song mà điều phối viên có thể thể hiện một cách tự nhiên.
-    B: Việc sinh sản lồng nhau thực hiện công việc đồng thời, nhưng nó di chuyển ba tác nhân phụ ra ngoài tầm nhìn của người điều phối và phá vỡ khả năng quan sát của hub-and-spoke.
-    D: Bốn bước nối tiếp ngắn hơn vẫn là bốn bước nối tiếp và việc tìm kiếm là độc lập.
+    A: Công cụ tổng hợp đòi hỏi xây dựng hạ tầng mới để đạt được tính song song mà tác nhân điều phối vốn đã có thể biểu đạt trực tiếp.
+    B: Khởi chạy lồng nhau vẫn chạy đồng thời, nhưng đưa ba tác nhân phụ ra ngoài tầm quan sát của tác nhân điều phối và phá vỡ khả năng quan sát theo mô hình hub-and-spoke.
+    D: Bốn bước tuần tự ngắn hơn vẫn là bốn bước tuần tự, dù các lượt tìm kiếm độc lập với nhau.
 - id: lufeloga-024
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Điều phối viên tạo ra một kế hoạch bằng văn bản đặt tên cho các tác nhân phụ nào sẽ chạy, sau đó tự trả lời câu hỏi mà không cần thực hiện tác nhân phụ nào. Các định nghĩa về tác nhân phụ là chính xác và lời nhắc của chúng đã được xem xét. Nguyên nhân có thể xảy ra nhất là gì?
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối viết ra kế hoạch chỉ rõ những tác nhân phụ nào cần chạy, nhưng sau đó tự trả lời câu hỏi mà không khởi chạy tác nhân phụ nào. Định nghĩa các tác nhân phụ chính xác và prompt của chúng đã được rà soát. Nguyên nhân có khả năng nhất là gì?
   options:
-  - '`Task` không có trong các công cụ được phép của điều phối viên nên không thể sinh sản.'
-  - Lời nhắc của hệ thống coi việc ủy ​​quyền là hướng dẫn thay vì hướng dẫn.
-  - Các mô tả tác nhân phụ không nêu rõ thời điểm áp dụng từng tác nhân phụ.
-  - '`maxTurns` quá thấp nên chuyến đi khứ hồi của đoàn có thể hoàn thành kịp thời.'
+  - '`Task` không có trong danh sách công cụ được phép của tác nhân điều phối nên nó không thể khởi chạy tác nhân phụ.'
+  - System prompt trình bày việc ủy quyền như một gợi ý thay vì yêu cầu bắt buộc.
+  - Mô tả tác nhân phụ không nêu rõ khi nào cần dùng từng tác nhân.
+  - '`maxTurns` quá thấp để hoàn tất lượt trao đổi ủy quyền.'
   correct:
   - A
-  explanation: Điều phối viên đưa ra lý do chính xác về việc ủy ​​quyền và sau đó không có cơ chế để hành động, đó chính xác là hình thức của việc lý luận nhưng không thực hiện.
+  explanation: Tác nhân điều phối suy luận đúng về việc cần ủy quyền nhưng không có cơ chế để thực hiện — đây chính là tình huống suy luận mà không hành động.
   why_not:
-    B: Việc ủy ​​quyền được diễn đạt nhẹ nhàng sẽ tạo ra sự sinh sản không nhất quán trong các lần chạy, chứ không phải là một kế hoạch đặt tên cho các tác nhân phụ phù hợp và sau đó không bao giờ gọi bất kỳ tác nhân nào.
-    C: Mô tả kém khiến tác nhân phụ được chọn sai; ở đây điều phối viên đặt tên đúng.
-    D: Trần xoay sẽ cắt ngắn công việc đang diễn ra thay vì ngăn cuộc gọi đầu tiên được phát ra.
+    B: Chỉ dẫn ủy quyền diễn đạt quá nhẹ sẽ khiến việc khởi chạy không nhất quán giữa các lần chạy, chứ không khiến tác nhân điều phối nêu đúng tác nhân phụ rồi không gọi bất kỳ tác nhân nào.
+    C: Mô tả kém khiến tác nhân phụ được chọn sai; trong trường hợp này, tác nhân điều phối đã nêu đúng các tác nhân.
+    D: Giới hạn lượt sẽ cắt ngang công việc đang diễn ra, chứ không ngăn lệnh gọi đầu tiên được phát ra.
 - id: lufeloga-025
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Điều phối viên phải lập báo cáo so sánh thị trường của ba công ty. Bước nào không thể chạy song song với các bước khác?
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Tác nhân điều phối cần lập báo cáo so sánh thị trường của ba công ty. Bước nào không thể chạy song song với các bước còn lại?
   options:
-  - Truy xuất bốn hồ sơ hàng quý gần đây nhất của mỗi công ty trong số ba công ty.
-  - Tìm kiếm tin tức gần đây cho từng công ty trong số ba công ty theo tên.
-  - Thu thập xếp hạng của nhà phân tích cho cả ba từ hai nguồn đăng ký.
-  - Viết bản đánh giá để so sánh ba công ty với nhau.
+  - Lấy bốn hồ sơ quý gần nhất của từng công ty.
+  - Tìm tin tức gần đây về từng công ty theo tên.
+  - Thu thập xếp hạng của chuyên gia phân tích cho cả ba công ty từ hai nguồn thuê bao.
+  - Viết phần đánh giá so sánh ba công ty với nhau.
   correct:
   - D
-  explanation: Việc so sánh tiêu tốn nguyên liệu của cả ba công ty nên nó chỉ có thể bắt đầu khi các bước thu thập đã quay trở lại.
+  explanation: Việc so sánh cần thông tin về cả ba công ty, nên chỉ có thể bắt đầu sau khi các bước thu thập dữ liệu hoàn tất.
   why_not:
-    A: Việc truy xuất hồ sơ là tùy theo công ty và không phụ thuộc vào điều gì khác trong danh sách.
-    B: Việc tìm kiếm tin tức là độc lập đối với mỗi công ty và có thể được phát hành ngay lập tức.
-    C: Bộ sưu tập xếp hạng chạm vào hai nguồn và không có đầu ra của bước nào khác.
+    A: Lấy hồ sơ cho từng công ty là độc lập và không phụ thuộc vào bước nào khác trong danh sách.
+    B: Tìm tin tức cho từng công ty là độc lập và có thể thực hiện ngay.
+    C: Thu thập xếp hạng từ hai nguồn không phụ thuộc vào đầu ra của bước nào khác.
 - id: lufeloga-026
   scenario: Hệ thống nghiên cứu đa tác nhân
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Điều phối viên hiển thị `analyze_content` cho các trang web được truy xuất và `analyze_document` cho các tệp được tải lên. Mỗi mô tả đều chính xác về công cụ riêng của nó và không có mô tả nào sai định dạng. Dấu vết hiển thị các tệp PDF đã tải lên được định tuyến tới `analyze_content` trong 38% trường hợp và cả hai đều được gọi trên cùng một mục. Cách khắc phục hiệu quả nhất là gì?
+  stem: Tác nhân điều phối cung cấp `analyze_content` cho các trang web được truy xuất và `analyze_document` cho các tệp tải lên. Mô tả của từng công cụ đều chính xác, không có lỗi. Nhật ký cho thấy PDF tải lên bị định tuyến đến `analyze_content` trong 38% trường hợp và đôi khi cả hai công cụ cùng được gọi cho một tài liệu. Cách khắc phục hiệu quả nhất là gì?
   options:
-  - Mở rộng mô tả của `analyze_content` cho đến khi nó loại trừ các tệp đã tải lên.
-  - Hợp nhất cả hai thành một công cụ phân nhánh nội bộ trên loại đầu vào.
+  - Mở rộng mô tả của `analyze_content` để nêu rõ công cụ này không dùng cho tệp tải lên.
+  - Gộp cả hai thành một công cụ tự phân nhánh dựa trên loại đầu vào.
   - Giới hạn `analyze_document` trong bộ công cụ của tác nhân phụ phân tích tài liệu.
-  - Đổi tên cả hai và yêu cầu mỗi mô tả cho biết khi mô tả kia áp dụng.
+  - Đổi tên cả hai công cụ và ghi trong từng mô tả trường hợp nên dùng công cụ còn lại.
   correct:
   - D
-  explanation: Những cái tên không cạnh tranh, cộng với những mô tả chỉ vào lãnh thổ của bên kia, sẽ xóa bỏ sự mơ hồ của cả hai bên cùng một lúc.
+  explanation: Tên công cụ không còn cạnh tranh, còn mô tả của mỗi công cụ sẽ chỉ rõ phạm vi của công cụ kia — nhờ vậy loại bỏ sự mơ hồ từ cả hai phía.
   why_not:
-    A: Việc thêm các loại trừ vào một bên khiến bên kia vẫn mô tả chính nó theo những thuật ngữ phù hợp với cả hai, do đó ranh giới chỉ được vẽ một nửa.
-    B: Việc hợp nhất sẽ loại bỏ sự nhầm lẫn bằng cách loại bỏ sự khác biệt, điều này làm mất đi tính đặc hiệu khiến hai công cụ trở nên đáng có.
-    C: Việc xác định phạm vi ngăn một tác nhân phụ tiếp cận sai công cụ, nhưng chính điều phối viên lại là thành phần thực hiện việc định tuyến sai.
+    A: Thêm điều kiện loại trừ cho một công cụ vẫn để công cụ kia mô tả chức năng theo cách phù hợp với cả hai, nên ranh giới chỉ được làm rõ một nửa.
+    B: Gộp công cụ loại bỏ nhầm lẫn bằng cách xóa bỏ sự phân biệt, nhưng cũng làm mất tính chuyên biệt vốn là lý do cần hai công cụ.
+    C: Giới hạn phạm vi ngăn một tác nhân phụ dùng nhầm công cụ, nhưng chính tác nhân điều phối đang định tuyến sai.
 - id: lufeloga-027
   scenario: Hệ thống nghiên cứu đa tác nhân
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Tác nhân con tổng hợp không có công cụ tìm kiếm theo thiết kế. Đánh giá cho thấy rằng trong 15% báo cáo cần xác nhận một con số duy nhất và một phần nhỏ các trường hợp đó yêu cầu đối chiếu các nguồn mâu thuẫn với nhau. Sự thay đổi hiệu quả nhất là gì?
+  stem: Theo thiết kế, tác nhân phụ tổng hợp không có công cụ tìm kiếm. Rà soát cho thấy trong 15% báo cáo, tác nhân cần xác minh một dữ kiện đơn lẻ; một phần nhỏ trong số này cần đối chiếu các nguồn mâu thuẫn. Thay đổi nào hiệu quả nhất?
   options:
-  - Cung cấp cho nó bộ công cụ `web_search` đầy đủ mà các tác nhân phụ nghiên cứu sử dụng.
-  - Cung cấp cho nó một công cụ `verify_fact` có phạm vi và định tuyến các mâu thuẫn đi lên.
-  - Giữ nguyên công cụ của nó và yêu cầu điều phối viên xác minh từng hình.
-  - Di chuyển xác minh vào bước báo cáo chạy sau khi tổng hợp.
+  - Cấp cho tác nhân này toàn bộ bộ công cụ `web_search` mà các tác nhân phụ nghiên cứu sử dụng.
+  - Cấp công cụ `verify_fact` có phạm vi giới hạn và chuyển các mâu thuẫn lên cấp điều phối.
+  - Giữ nguyên bộ công cụ hiện tại và yêu cầu tác nhân điều phối xác minh mọi dữ kiện.
+  - Chuyển bước xác minh sang công đoạn lập báo cáo sau khi tổng hợp.
   correct:
   - B
-  explanation: Một công cụ hẹp đáp ứng nhu cầu đơn giản thường xuyên được áp dụng, trong khi khả năng phán đoán khó hơn vẫn thuộc về thành phần có thể nhìn thấy tất cả các nguồn.
+  explanation: Công cụ chuyên biệt, phạm vi hẹp đáp ứng nhu cầu tra cứu đơn giản thường gặp; việc đánh giá phức tạp hơn vẫn do thành phần có thể xem tất cả nguồn thực hiện.
   why_not:
-    A: Việc trao cho một tác nhân tổng hợp bộ công cụ nghiên cứu đầy đủ là quyền truy cập quá rộng khiến các tác nhân sử dụng sai các công cụ ngoài chuyên môn của họ.
-    C: Việc xác minh trước mọi số liệu sẽ thanh toán chi phí cho 100% số liệu để phục vụ 15% số người cần nó.
-    D: Xác minh sau khi tổng hợp có nghĩa là xác nhận quyền sở hữu đã được ghi vào báo cáo trước khi có người kiểm tra.
+    A: Cấp toàn bộ bộ công cụ nghiên cứu cho tác nhân tổng hợp là quá rộng và dễ khiến tác nhân dùng sai công cụ ngoài chuyên môn.
+    C: Xác minh trước mọi dữ kiện sẽ tốn công cho 100% dữ kiện để xử lý 15% trường hợp cần xác minh.
+    D: Xác minh sau bước tổng hợp đồng nghĩa với việc nhận định đã được đưa vào báo cáo trước khi được kiểm tra.
 - id: lufeloga-028
   scenario: Hệ thống nghiên cứu đa tác nhân
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: 'Tác nhân phụ phân tích tài liệu gặp phải một số lỗi trong một lần chạy: một nguồn hết thời gian chờ và thành công khi thử lại, một tác nhân khác trả về lỗi ủy quyền liên tục và tác nhân thứ ba trả về 0 kết quả trùng khớp. Hai câu trả lời nào tuân theo hướng dẫn?
+  stem: 'Một tác nhân phụ phân tích tài liệu gặp một số tình huống trong một lần chạy: nguồn thứ nhất hết thời gian chờ nhưng thành công khi thử lại, nguồn thứ hai liên tục trả về lỗi phân quyền, còn nguồn thứ ba trả về 0 kết quả khớp. Hai cách xử lý nào phù hợp với hướng dẫn?
 
 
     Chọn hai'
   options:
-  - 'Trả lại `isError: false` cho lỗi ủy quyền vì không có gì phản hồi.'
-  - Báo cáo nguồn không khớp là kết quả trống hợp lệ chứ không phải là lỗi.
-  - Trả về `isError` với một danh mục, cờ có thể thử lại và nguyên nhân có thể đọc được.
-  - Trả về trạng thái `source unavailable` thống nhất để tất cả các lỗi đều giống nhau.
+  - 'Trả về `isError: false` cho lỗi phân quyền vì không có dữ liệu phản hồi.'
+  - Báo cáo nguồn không có kết quả khớp là kết quả rỗng hợp lệ, không phải lỗi.
+  - Trả về `isError` kèm loại lỗi, cờ cho biết có thể thử lại hay không và nguyên nhân dễ hiểu.
+  - Trả về trạng thái `source unavailable` giống nhau cho mọi lỗi.
   correct:
   - B
   - C
-  explanation: Một truy vấn thành công không khớp với thông tin nào, không phải lỗi và việc gắn nhãn cho nó là lỗi sẽ dẫn đến những lần thử lại vô nghĩa. Danh mục, khả năng thử lại và nguyên nhân có thể đọc được chính xác là những gì cho phép điều phối viên lựa chọn giữa thử lại, báo cáo và tiếp tục.
+  explanation: Truy vấn thành công nhưng không tìm thấy kết quả là thông tin hợp lệ, không phải lỗi; đánh dấu là lỗi sẽ gây ra những lần thử lại vô ích. Loại lỗi, khả năng thử lại và nguyên nhân dễ hiểu giúp tác nhân điều phối quyết định nên thử lại, chuyển cấp hay tiếp tục.
   why_not:
-    A: Báo cáo lỗi cấp phép dưới dạng kết quả trống sẽ âm thầm chuyển vấn đề thành câu trả lời và điều phối viên không bao giờ biết được rằng nó cần thông tin xác thực.
-    D: 'Một thông báo thống nhất là thứ ngăn cản quá trình phục hồi: điều phối viên không thể cho biết thời gian chờ đáng để thử lại từ một bức tường cấp phép sẽ không bao giờ tồn tại.'
+    A: Báo lỗi phân quyền như kết quả rỗng sẽ âm thầm biến lỗi thành câu trả lời; tác nhân điều phối sẽ không biết cần bổ sung thông tin xác thực.
+    D: 'Thông báo đồng nhất ngăn cản việc khôi phục: tác nhân điều phối không thể phân biệt lỗi hết thời gian chờ đáng để thử lại với lỗi phân quyền sẽ không tự hết.'
 - id: lufeloga-029
   scenario: Hệ thống nghiên cứu đa tác nhân
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Nhóm muốn kết nối trình theo dõi sự cố được sử dụng rộng rãi với máy chủ MCP được cộng đồng duy trì. Thay vào đó, một nhà phát triển đề xuất viết riêng của họ để giữ toàn quyền kiểm soát. Bạn nói gì với họ?
+  stem: Nhóm muốn kết nối trình theo dõi issue phổ biến thông qua máy chủ MCP cộng đồng được duy trì tốt. Một nhà phát triển đề xuất tự viết máy chủ để giữ toàn quyền kiểm soát. Bạn nên nói gì?
   options:
-  - Viết máy chủ tùy chỉnh vì việc kiểm soát tích hợp trung tâm là điều đáng giá.
-  - Viết máy chủ tùy chỉnh, vì trình theo dõi chạm vào mọi quy trình của nhóm.
-  - Bao bọc máy chủ cộng đồng trong một máy chủ tùy chỉnh để thêm hành vi dành riêng cho nhóm.
-  - Sử dụng máy chủ cộng đồng và giữ các bản dựng tùy chỉnh cho công việc cụ thể của nhóm.
+  - Tự viết máy chủ vì việc kiểm soát một tích hợp trọng yếu là đáng công sức.
+  - Tự viết máy chủ vì trình theo dõi được dùng trong mọi quy trình của nhóm.
+  - Bọc máy chủ cộng đồng bằng máy chủ tùy chỉnh để bổ sung hành vi riêng của nhóm.
+  - Dùng máy chủ cộng đồng, chỉ xây dựng giải pháp tùy chỉnh cho nhu cầu riêng của nhóm.
   correct:
   - D
-  explanation: Tích hợp tiêu chuẩn là nơi các máy chủ cộng đồng mạnh nhất và nỗ lực tùy chỉnh được dành riêng cho những gì chỉ nhóm này cần.
+  explanation: Máy chủ cộng đồng thường phù hợp nhất với các tích hợp tiêu chuẩn; chỉ nên dành công sức tùy chỉnh cho những yêu cầu riêng của nhóm.
   why_not:
-    A: Việc kiểm soát tích hợp tiêu chuẩn tốn rất ít chi phí và tốn kém cho việc duy trì liên tục bề mặt API mà người khác đã theo dõi.
-    B: Trình theo dõi đóng vai trò trung tâm như thế nào nhằm duy trì sự tích hợp tốt chứ không phải cho một sự tích hợp riêng biệt mà nhóm phải duy trì hiện tại.
-    C: Gói gọn là bản năng đúng đắn khi có thêm hành vi thực sự dành riêng cho nhóm, nhưng chưa có gì trong kịch bản cho biết là có bất kỳ hành vi nào.
+    A: Tự kiểm soát một tích hợp tiêu chuẩn thường đem lại ít lợi ích nhưng tạo thêm gánh nặng duy trì API mà nhà cung cấp cộng đồng vốn đã theo dõi.
+    B: Trình theo dõi càng trọng yếu thì càng nên dùng tích hợp được duy trì tốt, chứ không phải giải pháp riêng mà nhóm phải tự cập nhật.
+    C: Bọc máy chủ là hợp lý khi cần thêm hành vi thực sự riêng cho nhóm, nhưng tình huống chưa nêu nhu cầu như vậy.
 - id: lufeloga-030
   scenario: Hệ thống nghiên cứu đa tác nhân
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: 'Hai nguồn báo cáo về số lượng nhân viên của cùng một công ty: hồ sơ pháp lý đề ngày tháng 3 nêu rõ con số 4.200 và một bài báo đề ngày tháng 9 nêu rõ con số 3.850. Cả hai nguồn đều đáng tin cậy. Báo cáo phải có khả năng bảo vệ được đối với khách hàng. Đại lý nên làm gì?'
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: 'Hai nguồn báo cáo số nhân viên của cùng một công ty: hồ sơ quy định lập vào tháng 3 nêu 4.200 người, còn bài báo tháng 9 nêu 3.850 người. Cả hai nguồn đều đáng tin cậy. Báo cáo cần có căn cứ vững chắc để trình bày với khách hàng. Tác nhân nên làm gì?'
   options:
-  - Báo cáo cả hai số liệu kèm theo nguồn và ngày thu thập.
-  - Báo cáo số liệu hồ sơ vì hồ sơ pháp lý xếp hạng cao hơn báo chí đưa tin.
-  - Hãy báo cáo số liệu tháng 9 vì số liệu sau sẽ thay thế số liệu trước đó.
-  - Báo cáo giá trị trung bình của cả hai, kèm theo ghi chú mô tả phạm vi quan sát được.
+  - Báo cáo cả hai số liệu, kèm nguồn và ngày thu thập tương ứng.
+  - Báo cáo số liệu trong hồ sơ vì hồ sơ quy định có độ tin cậy cao hơn báo chí.
+  - Báo cáo số liệu tháng 9 vì dữ liệu mới hơn thay thế dữ liệu cũ.
+  - Báo cáo giá trị trung bình và ghi chú khoảng số liệu được quan sát.
   correct:
   - A
-  explanation: Với cả hai giá trị được ghi ngày tháng và được quy kết, người đọc có thể biết liệu đây là một sự mâu thuẫn hay một công ty đã suy thoái trong sáu tháng.
+  explanation: Khi có ngày tháng và nguồn cho cả hai giá trị, người đọc có thể tự đánh giá đây là mâu thuẫn hay công ty đã giảm nhân sự trong sáu tháng.
   why_not:
-    B: Việc xếp hạng các nguồn theo loại sẽ loại bỏ quan sát sau này về sức mạnh của quy tắc chung về độ tin cậy.
-    C: Việc thích con số mới hơn giả định rằng cả hai đang đo cùng một thời điểm, đó chính là điều mà ngày tháng sẽ được giải quyết.
-    D: Tính trung bình phát minh ra một con số mà không có nguồn nào báo cáo và không mô tả thời điểm nào.
+    B: Xếp hạng nguồn chỉ theo loại sẽ loại bỏ quan sát mới hơn dựa trên một quy tắc khái quát về độ tin cậy.
+    C: Ưu tiên số liệu mới hơn giả định rằng cả hai đo cùng một thời điểm, trong khi ngày tháng mới giúp làm rõ điều này.
+    D: Tính trung bình tạo ra con số mà không nguồn nào báo cáo và con số đó không ứng với thời điểm cụ thể nào.
 - id: lufeloga-031
-  scenario: Năng suất của nhà phát triển với Claude
+  scenario: Nâng cao năng suất nhà phát triển với Claude
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Một công việc phải chạy với mọi tệp kiểm tra thành phần trong monorepo. Quy ước là hậu tố `.test.tsx`, ba thư mục cũ vẫn sử dụng `.spec.tsx` và một số tệp thử nghiệm nhập các trình trợ giúp được chia sẻ trong khi các thư mục khác tự xác định. Điều gì tạo ra danh sách đầy đủ đáng tin cậy nhất?
+  stem: Một tác vụ cần chạy trên mọi tệp kiểm thử thành phần trong monorepo. Quy ước dùng hậu tố `.test.tsx`, nhưng ba thư mục cũ vẫn dùng `.spec.tsx`; một số tệp kiểm thử import helper dùng chung, số khác tự định nghĩa helper. Cách nào tạo danh sách đầy đủ đáng tin cậy nhất?
   options:
-  - Grep cho `describe(` và `it(`, thu thập mọi tệp phù hợp.
-  - Glob dành cho `**/*.test.tsx` và `**/*.spec.tsx`, sau đó hợp nhất cả hai.
-  - Grep để nhập những người trợ giúp được chia sẻ và thu thập các tệp đó.
-  - Glob tìm `**/*.tsx` và đọc từng tệp để quyết định đó là gì.
+  - Tìm `describe(` và `it(` bằng grep rồi thu thập mọi tệp khớp.
+  - Dùng glob cho `**/*.test.tsx` và `**/*.spec.tsx`, rồi gộp hai danh sách.
+  - Tìm các import helper dùng chung bằng grep rồi thu thập những tệp đó.
+  - Dùng glob cho `**/*.tsx` rồi đọc từng tệp để xác định loại tệp.
   correct:
   - B
-  explanation: Cả hai quy ước đặt tên đều là mẫu đường dẫn tệp, vì vậy hai khối bao phủ chính xác toàn bộ quần thể.
+  explanation: Cả hai quy ước đều là mẫu đường dẫn tệp, nên hai glob bao phủ chính xác toàn bộ tập hợp cần tìm.
   why_not:
-    A: Việc tìm kiếm tên hàm kiểm tra sẽ tìm thấy các tệp theo nội dung của chúng, bỏ sót bất kỳ bộ nào được viết bằng một bộ khai thác khác và bắt các tệp không phải kiểm tra có đề cập đến nó.
-    C: Kịch bản cho biết một số tệp thử nghiệm xác định các trình trợ giúp riêng của chúng, vì vậy điều này sẽ bỏ sót chúng khi xây dựng.
-    D: Đọc mọi tệp `.tsx` trong monorepo để phân loại nó có hiệu quả, với chi phí cao hơn nhiều so với hai mẫu.
+    A: Tìm tên hàm kiểm thử dựa trên nội dung nên có thể bỏ sót bộ kiểm thử dùng framework khác, đồng thời bắt nhầm tệp không phải kiểm thử chỉ có nhắc đến các hàm đó.
+    C: Đề bài nói rõ một số tệp tự định nghĩa helper, nên tìm import helper dùng chung sẽ bỏ sót chúng.
+    D: Đọc mọi tệp `.tsx` trong monorepo để phân loại vẫn làm được, nhưng tốn kém hơn nhiều so với khớp hai mẫu đường dẫn.
 - id: lufeloga-032
-  scenario: Năng suất của nhà phát triển với Claude
+  scenario: Nâng cao năng suất nhà phát triển với Claude
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Một hằng số cấu hình xuất hiện ở bảy vị trí trong một tệp và chỉ sự xuất hiện bên trong khối tổ chức mới thay đổi. Cuộc gọi `Edit` không thành công vì văn bản đích không phải là duy nhất. Bạn làm nghề gì?
+  stem: Một hằng số cấu hình xuất hiện bảy lần trong cùng một tệp, nhưng chỉ cần đổi lần xuất hiện trong khối staging. Lệnh `Edit` thất bại vì đoạn văn bản đích không duy nhất. Bạn nên làm gì?
   options:
-  - Mở rộng văn bản tìm kiếm với các dòng xung quanh cho đến khi kết quả khớp là duy nhất.
-  - Sử dụng bản chỉnh sửa thay thế tất cả và sau đó hoàn nguyên sáu thay đổi ngoài ý muốn.
-  - Đọc tệp, thay đổi lần xuất hiện dự định và ghi lại toàn bộ.
-  - Nối hằng số đã sửa vào cuối để giá trị sau sẽ thắng.
+  - Mở rộng đoạn tìm kiếm bằng các dòng lân cận cho đến khi chỉ còn một kết quả khớp.
+  - Dùng thao tác thay thế tất cả, rồi hoàn tác sáu thay đổi không mong muốn.
+  - Đọc tệp, sửa đúng lần xuất hiện cần đổi rồi ghi lại toàn bộ tệp.
+  - Thêm hằng số đã sửa vào cuối để giá trị mới ghi đè giá trị trước.
   correct:
   - C
-  explanation: Đọc toàn bộ nội dung và viết lại chúng là phương pháp dự phòng được ghi lại một cách chính xác vì nó không phụ thuộc vào một neo duy nhất hiện có.
+  explanation: Đọc toàn bộ nội dung rồi ghi lại là phương án dự phòng được khuyến nghị chính vì không cần dựa vào một đoạn neo duy nhất.
   why_not:
-    A: Việc mở rộng neo đôi khi có tác dụng và đáng để thử, nhưng nó phụ thuộc vào các đường xung quanh diễn ra khác nhau, điều mà bảy lần lặp lại trong một tệp khó có thể xảy ra.
-    B: Thực hiện sáu thay đổi sai để thực hiện một thay đổi đúng sẽ chỉ khiến tệp đúng nếu mỗi lần hoàn nguyên đều được thực hiện.
-    D: Việc thêm một định nghĩa trùng lặp sẽ thay đổi hành vi thông qua việc tạo bóng thay vì chỉnh sửa giá trị cần thay đổi.
+    A: Mở rộng đoạn neo đôi khi hiệu quả và đáng thử, nhưng phụ thuộc vào việc các dòng lân cận khác nhau — điều khó xảy ra khi cùng đoạn đó lặp lại bảy lần trong một tệp.
+    B: Tạo sáu thay đổi sai để thực hiện một thay đổi đúng chỉ cho kết quả chính xác nếu mọi thao tác hoàn tác đều thành công.
+    D: Thêm một định nghĩa trùng lặp sẽ thay đổi hành vi bằng cơ chế che khuất giá trị trước, thay vì sửa đúng giá trị cần đổi.
 - id: lufeloga-033
-  scenario: Năng suất của nhà phát triển với Claude
+  scenario: Nâng cao năng suất nhà phát triển với Claude
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Bạn cần mọi trang gọi của `validateToken`, được xuất từ ​​`auth/core.ts` và được xuất lại dưới các tên khác nhau bằng ba mô-đun trình bao bọc. Bản thân các trình bao bọc đã được ghi lại và chính xác. Bước đi đầu tiên đúng đắn là gì?
+  stem: Bạn cần tìm mọi nơi gọi `validateToken`, được export từ `auth/core.ts` và được ba module wrapper re-export dưới các tên khác nhau. Bản thân các wrapper đã được ghi nhận đầy đủ và chính xác. Bước đầu tiên phù hợp là gì?
   options:
-  - Grep cho toàn bộ kho lưu trữ `validateToken` và biên dịch các kết quả khớp được tìm thấy.
-  - Glob tìm các tệp trong `auth/` và đọc lần lượt từng tệp trong số chúng.
-  - Đọc thư viện và trình bao bọc cho mỗi tên được xuất, sau đó tìm kiếm từng tên.
-  - Grep để nhập `auth/core` và theo dõi các tệp đó.
+  - Tìm `validateToken` trong toàn bộ repository bằng grep rồi biên dịch các kết quả.
+  - Dùng glob tìm các tệp trong `auth/` rồi lần lượt đọc từng tệp.
+  - Đọc thư viện và các wrapper để liệt kê mọi tên được export, rồi tìm từng tên.
+  - Tìm các import của `auth/core` bằng grep rồi lần theo những tệp đó.
   correct:
   - C
-  explanation: Việc liệt kê các bí danh trước tiên sẽ biến một tìm kiếm chưa hoàn chỉnh thành một tập hợp tìm kiếm hoàn chỉnh.
+  explanation: Liệt kê các bí danh trước sẽ biến một truy vấn chưa đầy đủ thành một tập hợp truy vấn đầy đủ.
   why_not:
-    A: Tìm kiếm tên ban đầu chỉ tìm thấy những người gọi sử dụng nó và các trình bao bọc tồn tại chính xác để hiển thị các tên khác.
-    B: Người gọi trải rộng khắp cơ sở mã; đọc thư mục `auth/` mô tả nguồn chứ không phải người tiêu dùng.
-    D: Quá trình theo dõi nhập sẽ tự tìm thấy các trình bao bọc, sau đó dừng lại một bước mã gọi chúng bằng tên mới.
+    A: Tìm tên gốc chỉ tìm thấy những nơi gọi trực tiếp tên đó; các wrapper tồn tại chính là để cung cấp những tên khác.
+    B: Các nơi gọi nằm rải rác trong toàn bộ codebase; đọc thư mục `auth/` chỉ cho biết nơi định nghĩa, không phải nơi sử dụng.
+    D: Lần theo import sẽ tìm thấy chính các wrapper, rồi dừng trước một bước so với mã gọi chúng bằng tên mới.
 - id: lufeloga-034
-  scenario: Năng suất của nhà phát triển với Claude
+  scenario: Nâng cao năng suất nhà phát triển với Claude
   domain: Thiết kế công cụ & Tích hợp MCP
-  stem: Bạn phải hiểu cách đạt được thời gian thử lại trong một dịch vụ 28 tệp không quen thuộc trước khi thay đổi dịch vụ đó. Toàn bộ dịch vụ vừa vặn thoải mái bên trong cửa sổ ngữ cảnh của bạn. Cách tiếp cận nào phù hợp nhất?
+  stem: Trước khi sửa một dịch vụ lạ gồm 28 tệp, bạn cần hiểu đường đi của cơ chế exponential backoff khi retry. Toàn bộ dịch vụ dễ dàng nằm trong cửa sổ ngữ cảnh. Cách tiếp cận nào phù hợp nhất?
   options:
-  - Đọc tất cả 28 file theo thứ tự để không bỏ sót nội dung nào trong dịch vụ.
-  - Toàn cầu dành cho các tệp có tên tham chiếu đến logic thử lại hoặc lùi.
-  - Ủy quyền khảo sát cho một đại lý phụ và làm việc từ báo cáo mà nó trả về.
-  - Grep các điểm nhập thử lại, đọc chúng và theo dõi quá trình nhập của chúng.
+  - Đọc lần lượt cả 28 tệp để không bỏ sót bất kỳ phần nào của dịch vụ.
+  - Dùng glob tìm các tệp có tên gợi đến logic retry hoặc backoff.
+  - Giao việc khảo sát cho một tác nhân phụ rồi dựa vào báo cáo của nó.
+  - Tìm các điểm bắt đầu của luồng retry bằng grep, đọc chúng rồi lần theo các import.
   correct:
   - D
-  explanation: Tìm các điểm vào và theo dõi các lần nhập theo dõi đường dẫn thực tế thông qua dịch vụ, đây là điều đang được hỏi.
+  explanation: Tìm các điểm bắt đầu rồi lần theo import sẽ truy vết luồng thực tế trong dịch vụ — đúng điều cần tìm hiểu.
   why_not:
-    A: Đọc mọi thứ đều phù hợp ở đây, nhưng nó dành toàn bộ thời gian cho một câu hỏi về một luồng và chôn vùi câu trả lời trong tài liệu không liên quan.
-    B: Tên tệp là một đại diện yếu cho hành vi và logic dự phòng thường tồn tại trong các tệp được đặt tên cho mục đích khác.
-    C: Phái đoàn kiếm được chi phí khi tài liệu không phù hợp; kịch bản nói rằng nó có.
+    A: Đọc mọi thứ vẫn khả thi, nhưng sẽ dành toàn bộ thời gian cho một câu hỏi về một luồng cụ thể và làm chìm câu trả lời trong tài liệu không liên quan.
+    B: Tên tệp là dấu hiệu yếu về hành vi; logic backoff thường nằm trong tệp có tên gọi khác.
+    C: Chỉ nên chịu chi phí ủy quyền khi tài liệu quá lớn để xử lý trực tiếp; đề bài cho biết toàn bộ dịch vụ vừa vặn trong ngữ cảnh.
 - id: lufeloga-035
-  scenario: Năng suất của nhà phát triển với Claude
+  scenario: Nâng cao năng suất nhà phát triển với Claude
   domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Hai kỹ sư làm việc trong cùng một kho lưu trữ, trên cùng một phiên bản, có hành vi khác biệt đáng kể so với trợ lý. Cả hai đều đã thực hiện cam kết mới nhất. Bước đầu tiên để chẩn đoán nó là gì?
+  stem: Hai kỹ sư làm việc trên cùng repository, cùng phiên bản nhưng nhận thấy trợ lý có hành vi khác nhau rõ rệt. Cả hai đều đã lấy commit mới nhất. Bước đầu tiên để chẩn đoán là gì?
   options:
-  - Kiểm tra tập tin bộ nhớ nào mỗi phiên đã thực sự được tải.
-  - So sánh từng dòng tệp cài đặt cấp người dùng của họ để biết độ lệch.
-  - Yêu cầu cả hai sao chép lại kho lưu trữ để loại trừ việc kiểm tra cũ.
-  - Hợp nhất mọi quy ước dự án thành một tệp `CLAUDE.md`.
+  - Kiểm tra những tệp bộ nhớ nào mỗi phiên thực sự đã nạp.
+  - So sánh từng dòng các tệp cài đặt cấp người dùng để tìm khác biệt.
+  - Yêu cầu cả hai clone lại repository để loại trừ bản checkout cũ.
+  - Gộp mọi quy ước của dự án vào một tệp `CLAUDE.md`.
   correct:
   - A
-  explanation: Hành vi khác nhau trên mã giống hệt nhau có nghĩa là các hướng dẫn khác nhau đang được thực hiện và việc liệt kê những gì mỗi phiên được tải sẽ hiển thị trực tiếp điều đó.
+  explanation: Nếu cùng mã nhưng hành vi khác nhau thì các phiên đang nhận chỉ dẫn khác nhau; liệt kê những gì mỗi phiên đã nạp sẽ cho thấy trực tiếp sự khác biệt đó.
   why_not:
-    B: Các tệp ở cấp độ người dùng là một nguồn chính đáng của sự khác biệt, nhưng việc đọc chúng bằng tay sẽ đoán được nội dung được tải thay vì quan sát nó.
-    C: Cả hai kỹ sư đều có cùng một cam kết, vì vậy việc kiểm tra không phải là biến số.
-    D: Việc hợp nhất có thể che giấu sự khác biệt mà không bao giờ tiết lộ lớp nào đã gây ra sự khác biệt đó.
+    B: Tệp cấp người dùng có thể là nguồn gây khác biệt, nhưng đọc thủ công chỉ khiến ta phỏng đoán nội dung nào được nạp thay vì quan sát trực tiếp.
+    C: Cả hai kỹ sư đều ở cùng commit, nên bản checkout không phải biến số cần điều tra.
+    D: Gộp chỉ dẫn có thể che lấp khác biệt mà không cho biết lớp cấu hình nào đã gây ra nó.
 - id: lufeloga-036
-  scenario: Năng suất của nhà phát triển với Claude
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Quá trình xem xét trên 40 tệp đã thay đổi sẽ tạo ra các phát hiện mâu thuẫn với nhau và bỏ sót các vấn đề ở giữa tập hợp. Bản thân các tiêu chí đánh giá đã được xác nhận dựa trên những thay đổi nhỏ hơn. Đánh giá nên được phân tách như thế nào?
+  scenario: Nâng cao năng suất nhà phát triển với Claude
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Một lượt rà soát 40 tệp đã sửa đưa ra các phát hiện mâu thuẫn và bỏ sót vấn đề ở giữa tập tệp. Tiêu chí rà soát đã được kiểm chứng trên các thay đổi nhỏ hơn. Nên chia nhỏ việc rà soát như thế nào?
   options:
-  - Chạy đánh giá tương tự một lần nữa đối với cấp mô hình có khả năng hơn.
-  - Chỉ xem lại các tệp có khác biệt lớn nhất trong bộ thay đổi.
-  - Yêu cầu mô hình đọc lại toàn bộ trước khi đưa ra kết luận.
-  - Chạy các thẻ cục bộ cho mỗi tệp cộng với một thẻ tích hợp nhiều tệp riêng biệt.
+  - Chạy lại cùng lượt rà soát bằng một cấp mô hình mạnh hơn.
+  - Chỉ rà soát những tệp có diff lớn nhất trong bộ thay đổi.
+  - Yêu cầu mô hình đọc lại toàn bộ tập tệp trước khi kết luận.
+  - Rà soát riêng từng tệp, rồi thực hiện thêm một lượt rà soát tích hợp giữa các tệp.
   correct:
   - D
-  explanation: Các vấn đề cục bộ nhận được sự cho phép tập trung cho mỗi tệp và các tương tác tạo ra mâu thuẫn sẽ được cho phép riêng.
+  explanation: Rà soát riêng từng tệp tập trung vào vấn đề cục bộ; một lượt riêng sẽ phát hiện các tương tác giữa tệp có thể gây ra mâu thuẫn.
   why_not:
-    A: Sự chú ý tập trung vào 40 tệp bất kể cấp nào và các tiêu chí đã được biết là hoạt động ở quy mô nhỏ hơn.
-    B: Kích thước khác biệt là một đại diện kém cho rủi ro và cách tiếp cận này sẽ loại bỏ phạm vi bảo hiểm thay vì khôi phục nó.
-    C: Lần đọc thứ hai của cùng một đầu vào quá khổ sẽ tạo ra cùng một khoảng cách ở giữa.
+    A: Dù dùng cấp mô hình nào, sự chú ý vẫn bị dàn trải trên 40 tệp; hơn nữa, tiêu chí đã được chứng minh hiệu quả ở quy mô nhỏ.
+    B: Kích thước diff không phải thước đo rủi ro đáng tin cậy; cách này giảm phạm vi rà soát thay vì khôi phục độ bao phủ.
+    C: Đọc lại cùng một đầu vào quá lớn sẽ lặp lại điểm mù đối với các tệp ở giữa.
 - id: lufeloga-037
-  scenario: Năng suất của nhà phát triển với Claude
-  domain: Kiến trúc và điều phối tác nhân
+  scenario: Nâng cao năng suất nhà phát triển với Claude
+  domain: Kiến trúc tác nhân & Điều phối
   stem: Điều nào trong số này không mô tả cách hoạt động của vòng lặp tác nhân?
   options:
   - Nó tiếp tục trên `tool_use` và chấm dứt khi `end_turn` được trả về.
@@ -596,385 +596,385 @@ questions:
   - Mô hình quyết định ở mỗi bước nên gọi một công cụ hay trả lời.
   correct:
   - C
-  explanation: Đọc ngôn ngữ tự nhiên để suy ra sự hoàn thành được gọi là phản mẫu; tín hiệu có tính cấu trúc, không phải văn bản.
+  explanation: Suy ra việc hoàn tất bằng cách đọc ngôn ngữ tự nhiên là phản mẫu; tín hiệu kết thúc nằm ở cấu trúc, không phải nội dung văn bản.
   why_not:
     A: Đây là luồng điều khiển của vòng lặp chính xác như đã chỉ định.
-    B: Việc bổ sung các kết quả cho phép mô hình suy luận về những gì nó đã học được.
-    D: Việc ra quyết định dựa trên mô hình ở mỗi bước là điểm phân biệt vòng lặp tác nhân với một chuỗi cố định.
+    B: Thêm kết quả công cụ vào lịch sử cho phép mô hình suy luận dựa trên những gì nó đã tìm hiểu.
+    D: Để mô hình quyết định ở mỗi bước là điều phân biệt vòng lặp tác nhân với một chuỗi thao tác cố định.
 - id: lufeloga-038
-  scenario: Năng suất của nhà phát triển với Claude
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Chính sách nêu rõ rằng việc xóa vượt quá ngưỡng không bao giờ được thực hiện nếu không có sự chấp thuận được ghi lại. Việc xóa có thể được yêu cầu tại bất kỳ thời điểm nào trong phiên và quy tắc dựa trên lời nhắc hiện tại được tuân theo trong phần lớn các trường hợp. Cơ chế nào thực thi điều này?
+  scenario: Nâng cao năng suất nhà phát triển với Claude
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Chính sách quy định không được thực hiện thao tác xóa vượt ngưỡng nếu chưa có phê duyệt được ghi nhận. Yêu cầu xóa có thể xuất hiện bất kỳ lúc nào trong phiên; quy tắc hiện tại dựa trên prompt được tuân thủ trong đa số trường hợp. Cơ chế nào thực thi được chính sách này?
   options:
-  - Một hook `PreToolUse` chặn cuộc gọi và định tuyến cuộc gọi đó để phê duyệt.
-  - Móc `PostToolUse` ghi lại phê duyệt sau khi quá trình xóa hoàn tất.
-  - '`tool_choice` buộc công cụ phê duyệt phải bật sau khi có yêu cầu.'
-  - Quy tắc nhắc của hệ thống nêu rõ ngưỡng, cùng với hai ví dụ đã hoạt động.
+  - Hook `PreToolUse` chặn lệnh gọi và chuyển nó sang bước phê duyệt.
+  - Hook `PostToolUse` ghi nhận phê duyệt sau khi thao tác xóa hoàn tất.
+  - '`tool_choice` buộc chọn công cụ phê duyệt ở lượt sau khi có yêu cầu.'
+  - Quy tắc trong system prompt nêu ngưỡng, kèm hai ví dụ minh họa.
   correct:
   - A
-  explanation: Chặn trước khi thực hiện là điểm duy nhất mà việc xóa vẫn có thể được ngăn chặn thay vì chỉ được ghi chú.
+  explanation: Chặn trước khi thực thi là thời điểm duy nhất có thể ngăn việc xóa, thay vì chỉ ghi nhận rằng nó đã xảy ra.
   why_not:
-    B: Một hook sau thực thi tạo ra một dấu vết kiểm tra các thao tác xóa đã xảy ra, đây không phải là nghĩa của việc không bao giờ được phê duyệt.
-    C: Buộc một công cụ định hình những gì mô hình gọi tiếp theo; nó không dừng cuộc gọi mà mô hình đã quyết định thực hiện.
-    D: Các ví dụ nâng cao sự tuân thủ và để lại tỷ lệ thất bại còn sót lại, điều mà chính sách được viết là không bao giờ chấp nhận được.
+    B: Hook chạy sau khi thực thi chỉ tạo nhật ký kiểm toán về thao tác xóa đã xảy ra; điều đó không đáp ứng yêu cầu tuyệt đối là phải được phê duyệt trước.
+    C: Ép chọn một công cụ chỉ định hình lệnh gọi tiếp theo của mô hình; nó không chặn lệnh gọi mà mô hình đã quyết định thực hiện.
+    D: Ví dụ có thể cải thiện mức độ tuân thủ nhưng vẫn để lại một tỷ lệ vi phạm, không phù hợp với chính sách tuyệt đối.
 - id: lufeloga-039
-  scenario: Năng suất của nhà phát triển với Claude
-  domain: Kiến trúc và điều phối tác nhân
+  scenario: Nâng cao năng suất nhà phát triển với Claude
+  domain: Kiến trúc tác nhân & Điều phối
   stem: 'Hai phát biểu nào đúng về cấu hình tác nhân phụ?
 
 
     Chọn hai'
   options:
-  - Danh sách `allowedTools` hạn chế những công cụ mà đại lý phụ có thể gọi.
-  - Tác nhân phụ sẽ tự động kế thừa lịch sử hội thoại của điều phối viên.
-  - '`systemPrompt` của tác nhân phụ được kế thừa trừ khi nó được đặt rõ ràng.'
-  - Điều phối viên chỉ có thể sinh ra các tác nhân phụ nếu `Task` nằm trong số các công cụ của nó.
+  - Danh sách `allowedTools` giới hạn những công cụ mà tác nhân phụ có thể gọi.
+  - Tác nhân phụ tự động kế thừa lịch sử hội thoại của tác nhân điều phối.
+  - '`systemPrompt` của tác nhân phụ được kế thừa nếu không được đặt rõ ràng.'
+  - Tác nhân điều phối chỉ có thể khởi chạy tác nhân phụ nếu `Task` nằm trong danh sách công cụ.
   correct:
   - A
   - D
-  explanation: Hạn chế về công cụ cho mỗi tác nhân phụ là điều giúp giữ cho mỗi tác nhân nằm trong chuyên môn của nó. Nếu không có `Task`, điều phối viên có thể suy luận về việc ủy ​​quyền và không bao giờ thực sự ủy quyền.
+  explanation: Giới hạn công cụ riêng cho từng tác nhân phụ giúp chúng hoạt động đúng chuyên môn. Nếu không có `Task`, tác nhân điều phối có thể cân nhắc việc ủy quyền nhưng không thể thực sự giao việc.
   why_not:
-    B: Ngữ cảnh của tác nhân phụ bị cô lập, đó là lý do tại sao mọi điều nó cần biết đều phải được ghi vào dấu nhắc của nó.
-    C: Mỗi định nghĩa tác nhân phụ mang dấu nhắc hệ thống riêng của nó; không có di sản nào để dựa vào.
+    B: Ngữ cảnh của tác nhân phụ được cô lập, vì vậy mọi thông tin cần thiết phải được đưa vào prompt của nó.
+    C: Mỗi định nghĩa tác nhân phụ có system prompt riêng; không có cơ chế kế thừa để dựa vào.
 - id: lufeloga-040
-  scenario: Năng suất của nhà phát triển với Claude
-  domain: Kiến trúc và điều phối tác nhân
-  stem: Bạn muốn so sánh hai phương pháp tái cấu trúc mà cả hai đều bắt đầu từ cùng một phân tích cơ sở mã hoàn chỉnh và bạn muốn xem lại cả hai nhánh sau. Điều gì phù hợp?
+  scenario: Nâng cao năng suất nhà phát triển với Claude
+  domain: Kiến trúc tác nhân & Điều phối
+  stem: Bạn muốn so sánh hai cách tái cấu trúc, cùng bắt đầu từ một phân tích codebase hoàn chỉnh, và dự định xem lại cả hai nhánh sau này. Cách nào phù hợp?
   options:
-  - Phân nhánh phiên để mỗi cách tiếp cận phân nhánh từ đường cơ sở chung.
-  - Tiếp tục phiên phân tích hai lần liên tiếp bằng tên phiên của nó.
-  - Bắt đầu hai phiên mới, đưa bản tóm tắt phân tích vào mỗi phiên.
-  - Tiếp tục phiên gần đây nhất sau khi phương pháp đầu tiên kết thúc.
+  - Fork phiên để mỗi cách tiếp cận rẽ nhánh từ cùng một trạng thái nền.
+  - Tiếp tục phiên phân tích hai lần liên tiếp bằng tên phiên đó.
+  - Bắt đầu hai phiên mới và đưa bản tóm tắt phân tích vào mỗi phiên.
+  - Tiếp tục phiên gần nhất sau khi hoàn tất cách tiếp cận thứ nhất.
   correct:
   - A
-  explanation: Forking cung cấp hai nhánh độc lập chia sẻ phân tích mà không ghi đè lên nhánh kia.
+  explanation: Fork tạo ra hai nhánh độc lập cùng dùng chung kết quả phân tích, không nhánh nào ghi đè lên nhánh kia.
   why_not:
-    B: Tiếp tục cùng một phiên hai lần sẽ mở rộng một dòng công việc; lần chạy thứ hai kế thừa bất cứ điều gì lần chạy đầu tiên đã làm.
-    C: Các phiên làm việc mới với bản tóm tắt được chèn vào sẽ tách biệt các nhánh, nhưng phải trả giá bằng việc lấy lại bối cảnh mà đường cơ sở đã có đầy đủ.
-    D: Tiếp tục tuần tự hóa việc so sánh và để bối cảnh của cách tiếp cận đầu tiên định hình bối cảnh thứ hai.
+    B: Tiếp tục cùng một phiên hai lần vẫn mở rộng một luồng công việc duy nhất; lần chạy thứ hai kế thừa những gì lần đầu đã làm.
+    C: Phiên mới với bản tóm tắt giúp tách biệt hai nhánh, nhưng phải trả giá bằng việc tái tạo ngữ cảnh mà phiên nền đã nắm đầy đủ.
+    D: Làm tuần tự sẽ trì hoãn việc so sánh và để ngữ cảnh của cách tiếp cận đầu tiên ảnh hưởng đến cách tiếp cận thứ hai.
 - id: lufeloga-041
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Công việc hàng đêm phải chạy trợ lý mà không có bất kỳ tương tác nào và đưa ra những phát hiện mà máy có thể đọc được mà bước sau sẽ tự động đăng dưới dạng nhận xét nội tuyến. Lời kêu gọi nào đúng?
+  scenario: Claude Code trong quy trình CI
+  domain: Cấu hình & Quy trình làm việc của Claude Code
+  stem: Một tác vụ chạy hằng đêm phải khởi chạy trợ lý mà không cần tương tác và xuất kết quả ở định dạng máy đọc được, để bước sau tự động đăng chúng thành nhận xét nội tuyến. Cách gọi lệnh nào đúng?
   options:
-  - Đặt `CLAUDE_HEADLESS=1` và phân tích đầu ra tiêu chuẩn của công việc.
-  - Chạy với `--batch` và đọc tệp kết quả tổng hợp mà nó ghi.
+  - Đặt `CLAUDE_HEADLESS=1` rồi phân tích đầu ra chuẩn của tác vụ.
+  - Chạy với `--batch` rồi đọc tệp kết quả tổng hợp mà lệnh ghi ra.
   - Chạy với `-p`, `--output-format json` và `--json-schema`.
-  - Chạy tương tác trong vùng chứa và nắm bắt đầu ra của thiết bị đầu cuối.
+  - Chạy ở chế độ tương tác trong container rồi thu thập đầu ra terminal.
   correct:
   - C
-  explanation: Chế độ không tương tác sẽ ngăn chặn tình trạng treo và hai cờ đầu ra cùng nhau tạo ra các kết quả mà bước sau có thể đăng mà không cần phân tích văn xuôi.
+  explanation: Chế độ không tương tác tránh bị treo; hai cờ đầu ra kết hợp tạo ra kết quả mà bước sau có thể đăng mà không cần phân tích văn xuôi.
   why_not:
-    A: Không có biến môi trường như vậy và phân tích cú pháp đầu ra dạng tự do là đầu ra có cấu trúc tồn tại để thay thế.
-    B: Không có cờ `--batch` trên CLI; trộn là một thuộc tính của API, không phải của lệnh gọi Mã Claude.
-    D: Chạy tương tác trong CI là nguyên nhân khiến công việc chờ đợi đầu vào không bao giờ đến.
+    A: Không có biến môi trường như vậy; đầu ra có cấu trúc tồn tại để thay thế việc phân tích văn bản tự do.
+    B: CLI không có cờ `--batch`; xử lý theo lô là tính năng của API, không phải cách gọi Claude Code.
+    D: Chạy tương tác trong CI khiến tác vụ chờ đầu vào vốn sẽ không bao giờ đến.
 - id: lufeloga-042
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Quy trình xem xét một số yêu cầu kéo trong một lần chạy và người đánh giá nhận thấy nhận xét về một yêu cầu kéo mà mã tham chiếu thuộc về một yêu cầu kéo khác. Mỗi đánh giá riêng của mình là chính xác. Đường ống phải làm gì?
+  scenario: Claude Code trong quy trình CI
+  domain: Cấu hình & Quy trình làm việc của Claude Code
+  stem: Trong một lần chạy, pipeline rà soát nhiều pull request. Người rà soát thấy nhận xét trên một pull request lại dẫn chiếu đến mã thuộc pull request khác, dù từng lượt rà soát riêng lẻ đều chính xác. Pipeline nên làm gì?
   options:
-  - Xóa bối cảnh giữa các yêu cầu kéo trong cùng một phiên.
-  - Chạy từng yêu cầu kéo trong một phiên tách biệt với các phiên khác.
-  - Giảm số lượng yêu cầu kéo được xử lý trong một lần chạy.
-  - Hướng dẫn nhân viên chỉ xem xét sự khác biệt hiện tại mỗi lần.
+  - Xóa ngữ cảnh giữa các pull request trong cùng một phiên.
+  - Chạy mỗi pull request trong một phiên riêng, tách biệt với các phiên khác.
+  - Giảm số pull request được xử lý trong mỗi lần chạy.
+  - Hướng dẫn tác nhân chỉ xem xét diff hiện tại trong mỗi lượt.
   correct:
   - B
-  explanation: Các phiên riêng biệt khiến cho việc lây nhiễm chéo về mặt cấu trúc là không thể xảy ra thay vì điều mà đường ống phải nhớ để ngăn chặn.
+  explanation: Phiên riêng biệt loại trừ lẫn lộn ngữ cảnh ngay từ cấu trúc, thay vì buộc pipeline phải nhớ ngăn việc đó.
   why_not:
-    A: Việc xóa trong một phiên phụ thuộc vào việc việc xóa luôn được hoàn thành, đây là sự đảm bảo yếu hơn so với việc không bao giờ chia sẻ bối cảnh.
-    C: Ít yêu cầu kéo hơn mỗi lần chạy sẽ làm giảm tần suất xảy ra hiện tượng chảy máu mà không loại bỏ được nguyên nhân.
-    D: Một hướng dẫn yêu cầu mô hình không sử dụng ngữ cảnh vẫn ở phía trước nó.
+    A: Xóa ngữ cảnh trong cùng phiên phụ thuộc vào việc thao tác xóa luôn đầy đủ; điều này kém bảo đảm hơn so với việc không bao giờ chia sẻ ngữ cảnh.
+    C: Xử lý ít pull request hơn chỉ giảm tần suất lẫn ngữ cảnh mà không loại bỏ nguyên nhân.
+    D: Chỉ dẫn mô hình không dùng ngữ cảnh vẫn đang hiển thị trước mặt nó.
 - id: lufeloga-043
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Khi quá trình đánh giá chạy lại sau các lần xác nhận mới, nó sẽ đăng các nhận xét trùng lặp về các vấn đề đã được nêu ra và thảo luận trong chuỗi. Bản thân những phát hiện này là chính xác. Nên thay đổi điều gì?
+  scenario: Claude Code trong quy trình CI
+  domain: Cấu hình & Quy trình làm việc của Claude Code
+  stem: Sau khi có commit mới, lượt rà soát chạy lại và đăng nhận xét trùng lặp về các vấn đề đã được nêu và thảo luận trong thread. Các phát hiện vẫn chính xác. Nên thay đổi điều gì?
   options:
-  - Cung cấp những phát hiện trước đó và chỉ yêu cầu những vấn đề mới hoặc chưa được giải quyết.
-  - Chỉ xem lại sự khác biệt được đưa ra bởi cam kết gần đây nhất mỗi lần.
-  - Loại bỏ các nhận xét trùng lặp sau khi chúng được đăng lên chủ đề.
-  - Chạy đánh giá một lần khi yêu cầu kéo được mở lần đầu tiên.
+  - Cung cấp các phát hiện trước đó và chỉ yêu cầu báo cáo vấn đề mới hoặc chưa được xử lý.
+  - Mỗi lần chỉ rà soát diff do commit mới nhất tạo ra.
+  - Loại bỏ nhận xét trùng lặp sau khi chúng đã được đăng lên thread.
+  - Chỉ chạy rà soát một lần, khi pull request vừa được mở.
   correct:
   - A
-  explanation: Tác nhân lặp lại chính nó vì mỗi lần chạy đều bắt đầu mù; cung cấp cho nó những phát hiện trước đó là điều cho phép nó kể những điều mới từ những điều đã nói.
+  explanation: Tác nhân lặp lại vì mỗi lượt chạy bắt đầu mà không biết các kết quả trước đó; cung cấp chúng giúp phân biệt phát hiện mới với điều đã được nêu.
   why_not:
-    B: Việc hạn chế sự khác biệt mới nhất ẩn giấu các vấn đề mà các cam kết trước đó đã đưa ra và các cam kết sau này chưa bao giờ được chạm tới.
-    C: Tính năng loại bỏ trùng lặp hậu kỳ sẽ làm sạch luồng sau khi tiếng ồn đã đến tai các nhà phát triển.
-    D: Việc xem xét một lần sẽ từ bỏ mục đích chạy lại, tức là để nắm bắt những gì mà các cam kết mới đưa ra.
+    B: Chỉ xem diff mới nhất sẽ bỏ qua vấn đề do commit trước đưa vào nhưng các commit sau không đụng tới.
+    C: Khử trùng lặp sau đó chỉ làm sạch thread sau khi nhận xét thừa đã đến với nhà phát triển.
+    D: 'Chỉ rà soát một lần sẽ bỏ mất mục đích chạy lại: phát hiện những vấn đề do commit mới đưa vào.'
 - id: lufeloga-044
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Các thử nghiệm được tạo thường xuyên trùng lặp các kịch bản mà bộ hiện có đã bao gồm. Bản thân các bài kiểm tra trùng lặp đều chính xác và vượt qua. Điều gì giải quyết vấn đề này?
+  scenario: Claude Code trong quy trình CI
+  domain: Cấu hình & Quy trình làm việc của Claude Code
+  stem: Các bài kiểm thử được tạo thường trùng với những tình huống mà bộ kiểm thử hiện tại đã bao phủ. Những bài kiểm thử trùng lặp vẫn đúng và chạy thành công. Cách nào giải quyết vấn đề?
   options:
-  - Yêu cầu số lượng thử nghiệm được tạo nhỏ hơn trên mỗi lần chạy.
-  - Lọc các bản sao sau khi bước tạo hoàn tất.
-  - Chỉ tạo thử nghiệm cho các tệp hiện không có phạm vi phủ sóng.
-  - Cung cấp các tệp thử nghiệm hiện có trong ngữ cảnh trong quá trình tạo.
+  - Yêu cầu tạo ít bài kiểm thử hơn trong mỗi lần chạy.
+  - Lọc các trường hợp trùng lặp sau khi hoàn tất bước tạo.
+  - Chỉ tạo bài kiểm thử cho các tệp hiện chưa được bao phủ.
+  - Đưa các tệp kiểm thử hiện có vào ngữ cảnh khi tạo bài kiểm thử mới.
   correct:
   - D
-  explanation: Khi tác nhân có thể thấy những gì bộ phần mềm đã xác nhận, nó sẽ ngừng đề xuất nó.
+  explanation: Khi tác nhân thấy được những gì bộ kiểm thử đã xác nhận, nó sẽ tránh đề xuất lại các trường hợp đó.
   why_not:
-    A: Ít thử nghiệm hơn có nghĩa là ít trùng lặp hơn và cũng ít thử nghiệm mới hơn.
-    B: Việc lọc sau đó dành thời gian cho công việc bị loại bỏ và cần kiểm tra tính tương đương đáng tin cậy.
-    C: 'Phạm vi cấp độ tệp quá thô: một tệp bị che vẫn có thể có các nhánh chưa được phát hiện, đây là nơi thực hiện các thử nghiệm hữu ích.'
+    A: Tạo ít bài kiểm thử hơn vừa giảm số trường hợp trùng lặp, vừa giảm số bài kiểm thử mới.
+    B: Lọc sau khi tạo tiêu tốn công sức cho nội dung sẽ bị loại bỏ và đòi hỏi cách xác định tương đương đáng tin cậy.
+    C: 'Độ bao phủ ở cấp tệp quá thô: tệp đã có kiểm thử vẫn có thể còn nhánh chưa được bao phủ, nơi các bài kiểm thử mới hữu ích.'
 - id: lufeloga-045
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: 'Các bài kiểm tra mà công việc CI tạo ra có giá trị thấp: các xác nhận tầm thường, đồ đạc sai và phạm vi bao phủ của các đường dẫn không ai quan tâm. Lệnh gọi công việc và xử lý đầu ra đều chính xác. Sự thay đổi hiệu quả nhất là gì?'
+  scenario: Claude Code trong quy trình CI
+  domain: Cấu hình & Quy trình làm việc của Claude Code
+  stem: 'Các bài kiểm thử CI tạo ra có giá trị thấp: assertion quá đơn giản, fixture không phù hợp và bao phủ những luồng mà không ai quan tâm. Cách gọi tác vụ và xử lý đầu ra đều chính xác. Thay đổi nào hiệu quả nhất?'
   options:
-  - Ghi lại các tiêu chuẩn, điều gì làm cho bài kiểm tra có giá trị và các nội dung cố định.
-  - Thêm một vài ví dụ ngắn gọn về các bài kiểm tra được viết tốt vào lời nhắc được sử dụng trong CI.
-  - Nâng cấp mô hình mà công việc tích hợp liên tục thực hiện.
-  - Yêu cầu phiên bản thứ hai xem lại các bài kiểm tra được tạo trước khi chúng hạ cánh.
+  - Ghi lại các tiêu chuẩn, tiêu chí của một bài kiểm thử có giá trị và các fixture hiện có.
+  - Thêm vào prompt CI một vài ví dụ mẫu về bài kiểm thử được viết tốt.
+  - Nâng cấp cấp mô hình được tác vụ CI sử dụng.
+  - Yêu cầu một phiên bản khác rà soát bài kiểm thử được tạo trước khi đưa vào.
   correct:
   - A
-  explanation: Tất cả ba triệu chứng đều thiếu kiến ​​thức dự án và tệp dự án luôn được tải là nơi các lệnh chạy được gọi CI thu thập kiến ​​thức đó.
+  explanation: Cả ba triệu chứng đều bắt nguồn từ việc thiếu hiểu biết về dự án; tệp dự án luôn được nạp là nơi các lượt chạy qua CI có thể lấy thông tin đó.
   why_not:
-    B: Các ví dụ rất mạnh về định dạng và cho các lệnh gọi phán đoán không rõ ràng, nhưng chúng không thể cho tác nhân biết kho lưu trữ này có những nội dung cố định nào.
-    C: Một mô hình mạnh hơn vẫn không thể biết được con đường nào mà nhóm này cho là đáng thực hiện.
-    D: Đánh giá sẽ phát hiện những bài kiểm tra tồi sau khi chúng được viết thay vì tạo ra những bài kiểm tra tốt hơn.
+    B: Ví dụ hữu ích để minh họa định dạng và cách xử lý tình huống cần phán đoán, nhưng không thể cho tác nhân biết repository có những fixture nào.
+    C: Mô hình mạnh hơn vẫn không biết nhóm coi những luồng nào là đáng kiểm thử.
+    D: Rà soát sẽ phát hiện bài kiểm thử kém sau khi được viết, thay vì giúp tạo ra bài tốt hơn ngay từ đầu.
 - id: lufeloga-046
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Claude Cấu hình mã và quy trình làm việc
-  stem: Một mô-đun có một bộ các xác nhận đã xác định hành vi dự kiến ​​của nó, bao gồm cả các trường hợp đặc biệt của nó và việc triển khai hiện đang được viết dựa trên chúng. Kỹ thuật sàng lọc nào phù hợp?
+  scenario: Claude Code trong quy trình CI
+  domain: Cấu hình & Quy trình làm việc của Claude Code
+  stem: Một module có bộ assertion xác định hành vi mong đợi, bao gồm cả các trường hợp biên; phần triển khai hiện đang được viết dựa trên bộ đó. Kỹ thuật hoàn thiện nào phù hợp?
   options:
-  - Lặp lại bằng cách chia sẻ các bài kiểm tra thất bại cho đến khi bộ phần mềm vượt qua.
-  - Cung cấp hai hoặc ba ví dụ đầu vào và đầu ra để làm việc.
-  - Yêu cầu đại diện phỏng vấn nhóm về thiết kế của mô-đun.
-  - Vào chế độ kế hoạch trước khi viết bất kỳ mã triển khai nào.
+  - Lặp lại bằng cách cung cấp các bài kiểm thử thất bại cho đến khi cả bộ vượt qua.
+  - Cung cấp hai hoặc ba ví dụ đầu vào và đầu ra làm căn cứ triển khai.
+  - Yêu cầu tác nhân phỏng vấn nhóm về thiết kế module.
+  - Vào chế độ lập kế hoạch trước khi viết mã triển khai.
   correct:
   - A
-  explanation: Bộ này đã mã hóa thông số kỹ thuật nên mỗi lỗi là một hướng dẫn chính xác, có thể kiểm tra được cho lần lặp tiếp theo.
+  explanation: Bộ kiểm thử đã mã hóa đặc tả, vì vậy mỗi lỗi đưa ra chỉ dẫn chính xác và có thể kiểm chứng cho vòng lặp tiếp theo.
   why_not:
-    B: Các ví dụ truyền đạt một sự chuyển đổi khi không có đặc tả thực thi nào tồn tại; ở đây người ta đã làm rồi, chi tiết hơn.
-    C: Một cuộc phỏng vấn đưa ra những yêu cầu chưa ai nêu ra và các trường hợp khó khăn đã được nêu rõ.
-    D: Chế độ lập kế hoạch cân nhắc các phương pháp tiếp cận và cách tiếp cận ở đây là đáp ứng một bộ hiện có.
+    B: Ví dụ giúp mô tả phép biến đổi khi chưa có đặc tả thực thi; ở đây đã có một đặc tả chi tiết hơn dưới dạng bộ kiểm thử.
+    C: Phỏng vấn có thể làm rõ yêu cầu chưa được nêu, nhưng các trường hợp biên đã được xác định trong bộ kiểm thử.
+    D: Chế độ lập kế hoạch dùng để cân nhắc cách tiếp cận, trong khi nhiệm vụ ở đây là làm cho phần triển khai vượt qua bộ kiểm thử hiện có.
 - id: lufeloga-047
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Quy trình chạy hai khối lượng công việc. Kiểm tra trước khi hợp nhất sẽ chặn việc hợp nhất và yêu cầu tác nhân gọi các công cụ kho lưu trữ khi có lý do. Việc kiểm tra toàn bộ kho lưu trữ hàng tuần được đọc vào các buổi sáng thứ Hai và được nộp vào thứ Sáu trước đó. Mỗi cái nên được chạy như thế nào?
+  scenario: Claude Code trong quy trình CI
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Pipeline chạy hai loại tác vụ. Kiểm tra trước khi merge sẽ chặn thao tác merge và yêu cầu tác nhân gọi công cụ repository trong lúc suy luận. Một lượt kiểm tra toàn bộ repository hằng tuần được đọc vào sáng thứ Hai, nhưng được gửi từ thứ Sáu trước đó. Nên chạy mỗi tác vụ theo cách nào?
   options:
-  - Cả hai đều có lô API, vì cả hai đều là các công việc bị giới hạn và có thể lặp lại.
-  - Cả hai đều đồng bộ, vì lô không có độ trễ được đảm bảo.
-  - Hợp nhất trước với lô khi yêu cầu kéo mở và kiểm tra đồng bộ.
-  - Hợp nhất trước một cách đồng bộ và kiểm tra hàng tuần với lô API.
+  - Chạy cả hai bằng Batch API vì đều là tác vụ hữu hạn và có thể lặp lại.
+  - Chạy cả hai đồng bộ vì Batch không đảm bảo thời gian chờ tối thiểu.
+  - Chạy kiểm tra trước merge bằng Batch khi pull request mở, còn kiểm tra tuần chạy đồng bộ.
+  - Chạy kiểm tra trước merge đồng bộ, còn kiểm tra tuần bằng Batch API.
   correct:
   - D
-  explanation: Khối lượng công việc chặn, gọi công cụ diễn ra đồng bộ; người chịu được độ trễ sẽ tiết kiệm được.
+  explanation: Tác vụ chặn merge và cần gọi công cụ phải chạy đồng bộ; tác vụ chấp nhận độ trễ có thể dùng Batch để tiết kiệm chi phí.
   why_not:
-    A: 'Kiểm tra trước khi hợp nhất không thực hiện được hai điều kiện tiên quyết hàng loạt cùng một lúc: nó chặn một người và cần gọi công cụ trong một yêu cầu duy nhất.'
-    B: Chạy kiểm tra hàng tuần một cách đồng bộ là đúng nhưng phải trả giá đầy đủ cho công việc chỉ sau ba ngày chậm trễ.
-    C: Đây là lý do chính xác được áp dụng cho khối lượng công việc sai và giới hạn hàng loạt đối với lệnh gọi công cụ giữa yêu cầu khiến quá trình kiểm tra trước khi hợp nhất không thể thực hiện được.
+    A: 'Kiểm tra trước merge vi phạm đồng thời hai điều kiện của Batch: nó chặn người dùng và cần gọi công cụ trong cùng một yêu cầu.'
+    B: Chạy kiểm tra hằng tuần đồng bộ là hợp lệ, nhưng phải trả chi phí đầy đủ cho một tác vụ có thể chờ đến ba ngày.
+    C: Lập luận này đúng nhưng áp dụng nhầm tác vụ; Batch không hỗ trợ các lượt gọi công cụ giữa yêu cầu cần cho kiểm tra trước merge.
 - id: lufeloga-048
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Nhóm muốn phát hiện các lỗi nhỏ trong mã mà cùng một quy trình được tạo ra trước đó trong quá trình chạy. Cách tiếp cận nào kém hiệu quả nhất?
+  scenario: Claude Code trong quy trình CI
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Nhóm muốn phát hiện lỗi tinh vi trong đoạn mã mà chính pipeline đã tạo trước đó trong cùng lượt chạy. Cách tiếp cận nào kém hiệu quả nhất?
   options:
-  - Xem xét trong một trường hợp riêng biệt thiếu bối cảnh tạo.
-  - Yêu cầu phiên tạo xem xét kết quả đầu ra của chính nó trong khi suy nghĩ.
-  - Chia bài đánh giá thành các lượt chuyển cho mỗi tệp cộng với lượt chuyển qua nhiều tệp.
-  - Có đánh giá tự báo cáo độ tin cậy cho mỗi phát hiện để phân loại.
+  - Rà soát trong một phiên riêng biệt không có ngữ cảnh tạo mã.
+  - Yêu cầu phiên đã tạo mã tự rà soát đầu ra của mình và suy nghĩ thêm.
+  - Chia lượt rà soát thành các lượt theo từng tệp và một lượt rà soát liên tệp.
+  - Yêu cầu lượt rà soát tự báo cáo độ tin cậy cho từng phát hiện để ưu tiên xử lý.
   correct:
   - B
-  explanation: Phiên tạo ra mã mang theo lý do khiến mã có vẻ đúng và việc cân nhắc nhiều hơn trong cùng bối cảnh đó cũng không loại bỏ được mã đó.
+  explanation: Phiên tạo mã giữ lại lập luận khiến mã có vẻ đúng; suy xét thêm trong cùng ngữ cảnh không giúp loại bỏ thiên kiến đó.
   why_not:
-    A: Một phiên bản không có lý do của trình tạo sẽ không có cam kết đối với các quyết định mà nó đang kiểm tra.
-    C: Việc chia các đường chuyền làm giảm sự chú ý, đây là một thất bại khác và là một thất bại thực sự.
-    D: Sự tự tin trong mỗi lần phát hiện không tự phát hiện được các khiếm khuyết nhưng nó thu hút sự chú ý của người bảo trì một cách hữu ích.
+    A: Phiên rà soát không có lập luận của phiên tạo mã sẽ không bị ràng buộc bởi những quyết định đang được kiểm tra.
+    C: Chia lượt rà soát giúp xử lý vấn đề phân tán sự chú ý — đây là một vấn đề khác nhưng cũng có thật.
+    D: Độ tin cậy của từng phát hiện tự nó không phát hiện lỗi, nhưng giúp người bảo trì tập trung chú ý hữu ích hơn.
 - id: lufeloga-049
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Quá trình đánh giá báo cáo 14 kết quả cho mỗi yêu cầu kéo và các nhà phát triển hành động dựa trên 4. Sự ồn ào tập trung vào các quan sát liền kề về phong cách về các mẫu được thiết lập theo quy ước trong kho lưu trữ này. Một nhà phát triển đề xuất thêm "chỉ báo cáo các vấn đề có độ tin cậy cao" vào lời nhắc. Sự thay đổi hiệu quả nhất là gì?
+  scenario: Claude Code trong quy trình CI
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Mỗi pull request nhận 14 phát hiện từ lượt rà soát, nhưng nhà phát triển chỉ xử lý 4. Nhiễu chủ yếu là nhận xét gần với vấn đề phong cách về những mẫu vốn đã là quy ước trong repository. Một nhà phát triển đề xuất thêm câu “chỉ báo cáo vấn đề có độ tin cậy cao” vào prompt. Thay đổi nào hiệu quả nhất?
   options:
-  - Thêm hướng dẫn được đề xuất vì hướng dẫn này trực tiếp nhắm tới việc báo cáo quá mức.
-  - Yêu cầu người đại diện phê bình những phát hiện của mình và loại bỏ những phát hiện mà họ không thể biện minh.
-  - Đặt tên rõ ràng những lớp vấn đề nào cần báo cáo và những lớp nào cần bỏ qua.
-  - Đính kèm điểm tin cậy cho mỗi phát hiện và loại bỏ những điểm thấp.
+  - Thêm chỉ dẫn được đề xuất vì nó trực tiếp nhắm vào việc báo cáo quá nhiều.
+  - Yêu cầu tác nhân tự phê bình các phát hiện và bỏ những điều không thể biện minh.
+  - Nêu rõ loại vấn đề nào cần báo cáo và loại nào cần bỏ qua.
+  - Gắn điểm tin cậy vào từng phát hiện rồi loại bỏ các điểm thấp.
   correct:
   - C
-  explanation: Tiếng ồn rơi vào một danh mục có thể xác định được và tiêu chí đặt tên cho nó sẽ loại bỏ danh mục đó mà không ảnh hưởng đến kết quả mà các nhà phát triển hành động.
+  explanation: Nhiễu tập trung ở một nhóm vấn đề có thể xác định; nêu rõ nhóm đó trong tiêu chí sẽ loại bỏ nó mà không ảnh hưởng đến các phát hiện mà nhà phát triển cần xử lý.
   why_not:
-    A: 'Sự tự tin không phải là vấn đề: người đại diện rất tự tin về những quan sát về phong cách mà đội này đơn giản là không muốn.'
-    B: Việc tự phê bình sẽ giúp ích khi những khoảng trống thay đổi không thể đoán trước được; ở đây lớp không mong muốn ổn định và có thể đặt tên được, vì vậy nó có thể được loại trừ.
-    D: Ngưỡng số là bộ lọc độ tin cậy tương tự trong quần áo số và nó loại bỏ những kết quả chính xác cùng với những kết quả không mong muốn.
+    A: 'Độ tin cậy không phải vấn đề: tác nhân rất tin vào những nhận xét phong cách mà nhóm vốn không muốn nhận.'
+    B: Tự phê bình hữu ích khi các thiếu sót khó dự đoán; ở đây loại vấn đề không mong muốn ổn định và có thể gọi tên rõ ràng, nên chỉ cần loại trừ nó.
+    D: Ngưỡng số chỉ là bộ lọc độ tin cậy dưới dạng con số và sẽ loại bỏ cả phát hiện chính xác lẫn phát hiện không mong muốn.
 - id: lufeloga-050
-  scenario: Mã Claude để tích hợp liên tục
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: 'Công việc tích hợp liên tục phải tự động quyết định xem có nên chặn việc hợp nhất hay không. Hai phương pháp tiếp cận nào tạo ra đầu ra mà quy trình có thể dựa vào?
+  scenario: Claude Code trong quy trình CI
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Tác vụ CI phải tự động quyết định có chặn merge hay không. Hai cách tiếp cận nào tạo ra đầu ra đáng tin cậy để pipeline sử dụng?
 
 
     Chọn hai'
   options:
-  - Yêu cầu JSON trong lời nhắc và phân tích đầu ra văn bản của mô hình.
-  - Yêu cầu người đại diện viết văn xuôi và tìm kiếm từ khóa phán quyết.
-  - Xác định một công cụ có đầu vào là lược đồ kết quả và đọc `tool_use`.
-  - Chạy không đầu với `--output-format json` và lược đồ phán quyết đã khai báo.
+  - Yêu cầu JSON trong prompt rồi phân tích đầu ra văn bản của mô hình.
+  - Yêu cầu tác nhân viết văn xuôi rồi tìm từ khóa phán quyết.
+  - Định nghĩa một công cụ có đầu vào theo schema phán quyết rồi đọc `tool_use`.
+  - Chạy headless với `--output-format json` và schema phán quyết đã khai báo.
   correct:
   - C
   - D
-  explanation: Một lược đồ được gắn vào một công cụ sẽ làm cho phản hồi phù hợp về mặt cấu trúc thay vì hy vọng là phù hợp. Cờ CLI thực thi cùng một bảo đảm ở cấp độ gọi, đây là nơi một đường dẫn sử dụng nó.
+  explanation: Gắn schema vào công cụ buộc phản hồi tuân thủ cấu trúc thay vì chỉ hy vọng điều đó xảy ra. Các cờ CLI đưa ra cùng bảo đảm ở cấp gọi lệnh, nơi pipeline tiếp nhận kết quả.
   why_not:
-    A: Yêu cầu JSON trong văn xuôi hầu hết sẽ tạo ra JSON và một đường dẫn chặn sự hợp nhất không thể chạy trong hầu hết thời gian.
-    B: 'Tìm kiếm từ khóa qua văn xuôi là lựa chọn kém tin cậy nhất ở đây: một câu được phòng ngừa sẽ lật ngược phán quyết.'
+    A: Yêu cầu JSON trong văn xuôi chỉ tạo ra JSON trong phần lớn trường hợp; pipeline chặn merge không thể dựa vào kết quả chỉ đúng phần lớn thời gian.
+    B: 'Tìm từ khóa trong văn xuôi là lựa chọn kém tin cậy nhất: chỉ một câu trả lời dè dặt cũng có thể làm đảo ngược phán quyết.'
 - id: lufeloga-051
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Quy trình sử dụng công cụ sử dụng lược đồ JSON nghiêm ngặt và nhóm xác nhận rằng các vi phạm lược đồ và lỗi cú pháp JSON không còn xảy ra nữa. Hoạt động báo cáo rằng 8% hồ sơ mang số đơn đặt hàng trong trường số hóa đơn và 5% có các mục hàng không tổng hợp với tổng số đã khai báo. Nguyên nhân có thể xảy ra nhất là gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Pipeline dùng tool use với JSON schema nghiêm ngặt; nhóm xác nhận rằng lỗi cú pháp JSON và vi phạm schema đã hết. Bộ phận vận hành báo cáo 8% hồ sơ đặt số đơn mua hàng vào trường số hóa đơn, còn 5% có các dòng hàng không cộng thành tổng đã khai báo. Nguyên nhân có khả năng nhất là gì?
   options:
-  - Mô tả trường không phân biệt rõ ràng hai trường định danh.
-  - Các giá trị sai về mặt ngữ nghĩa mà lược đồ không có cách nào phát hiện được.
-  - Bố cục nguồn khác nhau nên cần có ít ví dụ để đảm bảo tính nhất quán.
-  - Mô hình đang tạo ra các giá trị cho các trường mà tài liệu không chứa.
+  - Mô tả trường chưa phân biệt rõ hai trường mã định danh.
+  - Giá trị sai về ngữ nghĩa, điều mà schema không thể phát hiện.
+  - Bố cục nguồn khác nhau nên cần ví dụ few-shot để trích xuất nhất quán.
+  - Mô hình bịa giá trị cho những trường không có trong tài liệu nguồn.
   correct:
   - B
-  explanation: Một lược đồ hạn chế hình dạng và kiểu. Cả hai triệu chứng đều là các giá trị được định dạng đúng nhưng có thể xảy ra sai, đó chính xác là việc thực thi lược đồ khoảng cách để ngỏ.
+  explanation: Schema ràng buộc cấu trúc và kiểu dữ liệu. Cả hai vấn đề đều là giá trị đúng định dạng nhưng sai nội dung — đúng là phần schema không thể bảo đảm.
   why_not:
-    A: Các mô tả sắc nét hơn sẽ giúp ích cho mã định danh bị đặt sai vị trí và chúng không nói gì về số học không cộng lại.
-    C: Biến thể bố cục tạo ra sự trích xuất không nhất quán, không có giá trị đáng tin cậy rơi vào trường sai.
-    D: Chế tạo điền vào các trường không có nguồn; ở đây nguồn có cả hai giá trị và chúng được đặt và tính tổng không chính xác.
+    A: Mô tả rõ hơn có thể giúp tránh đặt nhầm mã định danh, nhưng không giải quyết được phép tính tổng sai.
+    C: Khác biệt bố cục thường gây trích xuất thiếu nhất quán, chứ không khiến các giá trị chắc chắn bị đặt vào sai trường.
+    D: Bịa đặt lấp các trường không có dữ liệu nguồn; ở đây cả hai giá trị đều có trong nguồn nhưng bị gán hoặc cộng sai.
 - id: lufeloga-052
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Lược đồ hợp đồng bao gồm `governing_law`, `renewal_term` và `liability_cap` và 30% hợp đồng thực sự bỏ qua ít nhất một trong ba. Cách tiếp cận nào ít phù hợp nhất?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Schema hợp đồng gồm `governing_law`, `renewal_term` và `liability_cap`; trên thực tế, 30% hợp đồng thiếu ít nhất một trong ba trường. Cách tiếp cận nào ít phù hợp nhất?
   options:
-  - Giữ cả ba yêu cầu này để mọi bản ghi đều được hoàn tất.
-  - Khai báo chúng là null và hướng dẫn null khi mệnh đề vắng mặt.
-  - Thêm giá trị "không rõ ràng" cho các mệnh đề có mặt nhưng được diễn đạt một cách mơ hồ.
-  - Gắn cờ các bản ghi chứa giá trị rỗng để người đánh giá xác nhận sự thiếu sót.
+  - Đặt cả ba trường là bắt buộc để mọi bản ghi đến hệ thống sau đều đầy đủ.
+  - Cho phép giá trị null và hướng dẫn trả về null khi điều khoản không có trong tài liệu.
+  - Thêm giá trị "không rõ" cho điều khoản có mặt nhưng diễn đạt mơ hồ.
+  - Đánh dấu bản ghi có giá trị null để người rà soát xác nhận trường bị thiếu.
   correct:
   - A
-  explanation: Trường bắt buộc mà tài liệu không chứa sẽ khiến mô hình có một cách để đáp ứng lược đồ, đó là tạo ra một giá trị. Sự hoàn thiện được mua bằng sự chế tạo.
+  explanation: Nếu tài liệu không có một trường bắt buộc, mô hình chỉ có thể thỏa mãn schema bằng cách bịa giá trị. Đổi lấy sự đầy đủ là việc tạo dữ liệu giả.
   why_not:
-    B: Nullable cộng với một hướng dẫn rõ ràng mang lại cho sự vắng mặt một cách được ghi lại một cách trung thực.
-    C: Một giá trị "không rõ ràng" phân tách một mệnh đề bị thiếu với một mệnh đề hiện có nhưng không thể đọc được.
-    D: Việc gắn cờ các giá trị rỗng sẽ định tuyến các khoảng trống thực sự cho con người thay vì che đậy chúng.
+    B: Cho phép null cùng hướng dẫn rõ ràng giúp ghi nhận trung thực việc trường không xuất hiện.
+    C: Giá trị "không rõ" phân biệt điều khoản bị thiếu với điều khoản có mặt nhưng không thể diễn giải rõ.
+    D: Đánh dấu giá trị null chuyển các trường hợp thiếu dữ liệu thật sự cho con người xử lý, thay vì che giấu chúng.
 - id: lufeloga-053
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Lược đồ sản phẩm sử dụng một enum gồm tám danh mục bao gồm 94% danh sách. Phần còn lại là những sản phẩm thực sự mới lạ và một số danh sách riêng biệt được diễn đạt quá mơ hồ để có thể phân loại. Lược đồ nên thêm gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Schema sản phẩm dùng enum gồm tám danh mục, bao phủ 94% danh sách. Phần còn lại là các sản phẩm thực sự mới; thêm vào đó, một số danh sách diễn đạt quá mơ hồ để phân loại. Nên bổ sung gì vào schema?
   options:
-  - Bốn mươi danh mục thay cho tám danh mục, để các sản phẩm mới lạ có thể tìm thấy sự phù hợp.
-  - Trường danh mục có thể rỗng mà mô hình để trống khi không chắc chắn.
-  - Một thể loại văn bản tự do có bảng ánh xạ được duy trì ở phía dưới.
-  - Giá trị "khác" có trường chi tiết, cộng với giá trị "không rõ ràng".
+  - Thay tám danh mục bằng bốn mươi danh mục để có chỗ cho sản phẩm mới.
+  - Cho phép trường danh mục null để mô hình để trống khi không chắc chắn.
+  - Dùng danh mục văn bản tự do với bảng ánh xạ được duy trì ở bước sau.
+  - Thêm giá trị "khác" kèm trường mô tả chi tiết, cùng giá trị "không rõ".
   correct:
   - D
-  explanation: Cửa thoát hiểm mang những chi tiết riêng và sự mơ hồ có giá trị riêng thay vì chia sẻ giá trị mới lạ.
+  explanation: Lối thoát "khác" có trường chi tiết đi kèm; nội dung mơ hồ có giá trị riêng, không bị gộp với sản phẩm mới lạ.
   why_not:
-    A: Việc liệt kê bốn mươi danh mục theo đuổi một cái đuôi dài mới lạ theo định nghĩa, và sản phẩm xa lạ tiếp theo vẫn chưa có nhà.
-    B: 'Một giá trị rỗng sẽ thu gọn hai tình huống khác nhau: một sản phẩm mới và một sản phẩm không thể đọc được.'
-    C: Văn bản tự do từ bỏ sự đảm bảo của enum và chuyển vấn đề phân loại xuống phía dưới không thay đổi.
+    A: Liệt kê 40 danh mục vẫn không thể theo kịp phần đuôi dài vốn mới lạ theo định nghĩa; sản phẩm lạ tiếp theo vẫn không có danh mục.
+    B: 'Một giá trị null gộp hai trường hợp khác nhau: sản phẩm mới và sản phẩm không thể phân loại do thông tin mơ hồ.'
+    C: Văn bản tự do từ bỏ bảo đảm của enum và chuyển nguyên vẹn vấn đề phân loại xuống hệ thống sau.
 - id: lufeloga-054
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Ba loại tài liệu đến qua cùng một đường dẫn, mỗi loại có công cụ trích xuất và lược đồ riêng. Loại này không được xác định cho đến khi tài liệu được đọc và mọi tài liệu phải tạo ra một bản ghi có cấu trúc. Cài đặt `tool_choice` nào phù hợp?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Ba loại tài liệu đi qua cùng một pipeline, mỗi loại có công cụ trích xuất và schema riêng. Chỉ sau khi đọc tài liệu mới biết loại của nó, và mọi tài liệu đều phải tạo ra bản ghi có cấu trúc. Cấu hình `tool_choice` nào phù hợp?
   options:
-  - '`auto`, do đó mô hình có thể quyết định xem có cần trích xuất hay không.'
-  - Lựa chọn bắt buộc trên công cụ cho loại tài liệu phổ biến nhất.
-  - '`any`, do đó, một công cụ phải được gọi và mô hình sẽ chọn lược đồ.'
-  - Không có công cụ nào cả, quyết định lược đồ trong mã trước khi thực hiện cuộc gọi.
+  - '`auto`, để mô hình tự quyết định có cần trích xuất hay không.'
+  - Ép chọn công cụ dành cho loại tài liệu phổ biến nhất.
+  - '`any`, để buộc phải gọi công cụ và cho phép mô hình chọn schema.'
+  - Không dùng công cụ; quyết định schema trong mã trước khi gọi mô hình.
   correct:
   - C
-  explanation: Cuộc gọi được đảm bảo trong khi lựa chọn vẫn giữ nguyên thành phần đã thực sự đọc tài liệu.
+  explanation: Cách này bảo đảm có lệnh gọi công cụ, đồng thời để thành phần đã đọc tài liệu lựa chọn công cụ phù hợp.
   why_not:
-    A: '`auto` cho phép trả lời bằng văn bản và một đường dẫn yêu cầu bản ghi trên mọi tài liệu không thể chấp nhận văn xuôi.'
-    B: Buộc một loại sẽ đúng nếu loại đó được biết đến; ở đây nó định tuyến sai mọi tài liệu không phải là trường hợp phổ biến.
-    D: Việc quyết định mã yêu cầu phải phân loại tài liệu trước tiên, đây là bước mà mô hình được yêu cầu thực hiện.
+    A: '`auto` cho phép trả lời bằng văn bản; pipeline yêu cầu bản ghi cho mọi tài liệu nên không thể chấp nhận văn xuôi.'
+    B: Ép chọn một loại chỉ phù hợp nếu đã biết loại tài liệu; ở đây mọi tài liệu không thuộc loại phổ biến đều bị định tuyến sai.
+    D: Quyết định trong mã đòi hỏi phải phân loại tài liệu trước, chính là việc cần để mô hình thực hiện.
 - id: lufeloga-055
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Xác thực không thành công trên hai nhóm. Trong một, `effective_date` trả về là `03/04/2026` trong đó ISO 8601 được mong đợi. Mặt khác, `counterparty_registration` trống vì nó chỉ xuất hiện trong phần phụ lục chưa bao giờ là một phần của đầu vào. Nhóm tăng giới hạn thử lại kèm theo phản hồi xác thực. Điều đó sẽ đạt được điều gì?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Xác thực thất bại ở hai nhóm. Nhóm thứ nhất trả về `effective_date` ở dạng `03/04/2026` thay vì ISO 8601. Nhóm thứ hai để trống `counterparty_registration` vì trường này chỉ có trong phụ lục chưa được đưa vào đầu vào. Nhóm tăng giới hạn retry và đính kèm phản hồi xác thực. Việc này sẽ đạt được điều gì?
   options:
-  - Nó giải quyết cả hai nhóm, vì việc thử lại có phản hồi là biện pháp khắc phục tiêu chuẩn.
-  - Nó sửa ngày tháng và thúc đẩy mô hình phát minh ra số đăng ký.
-  - Nó cũng không giải quyết được vì việc thử lại chỉ giải quyết các lỗi API nhất thời.
-  - Nó sửa nhóm đăng ký bằng cách buộc đọc nguồn kỹ hơn.
+  - Giải quyết được cả hai nhóm vì retry kèm phản hồi là cách khắc phục tiêu chuẩn.
+  - Sửa được ngày tháng nhưng khiến mô hình bịa số đăng ký.
+  - Không giải quyết được nhóm nào vì retry chỉ khắc phục lỗi API tạm thời.
+  - Sửa được nhóm số đăng ký bằng cách buộc mô hình đọc kỹ nguồn hơn.
   correct:
   - B
-  explanation: Lỗi định dạng có thể sửa được từ cùng một nguồn; một giá trị không có trong đầu vào chỉ có thể được thỏa mãn bằng cách tạo ra một giá trị.
+  explanation: Có thể sửa lỗi định dạng dựa trên cùng nguồn; nhưng nếu giá trị không có trong đầu vào, mô hình chỉ có thể đáp ứng bằng cách bịa ra.
   why_not:
-    A: Thử lại với phản hồi thực sự là giải pháp khắc phục cho nhóm ngày và áp dụng nó cho nhóm thứ hai sẽ hiểu sai tài liệu bị thiếu là lỗi định dạng.
-    C: Việc thử lại với phản hồi xác thực hoàn toàn nhằm vào các lỗi về ngữ nghĩa và định dạng chứ không chỉ nhằm vào các lỗi truyền tải.
-    D: Đọc đi đọc lại nhiều lần cũng không tìm lại được con số nằm trong phần phụ lục không ai cung cấp.
+    A: Retry kèm phản hồi thực sự khắc phục được nhóm ngày tháng; áp dụng nó cho nhóm còn lại sẽ nhầm tài liệu bị thiếu với lỗi định dạng.
+    C: Retry kèm phản hồi xác thực nhằm xử lý lỗi ngữ nghĩa và định dạng, không chỉ lỗi truyền tải.
+    D: Đọc lại bao nhiêu lần cũng không thể tìm ra con số nằm trong phụ lục chưa được cung cấp.
 - id: lufeloga-056
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: Sự khác biệt giữa tổng số đã nêu của tài liệu và số tiền được ghi thành từng khoản phải xuất hiện trước khi hồ sơ được ghi vào sổ cái. Bản thân việc trích xuất tuân thủ lược đồ. Thiết kế nào làm được điều đó?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: Chênh lệch giữa tổng tiền tài liệu nêu và tổng các khoản mục phải được phát hiện trước khi bản ghi đến sổ cái. Bản thân dữ liệu trích xuất tuân thủ schema. Thiết kế nào đáp ứng yêu cầu?
   options:
-  - Trích xuất tổng số được tính bên cạnh số đã nêu và đánh dấu bất kỳ sự khác biệt nào.
-  - Thêm một boolean bắt buộc mà mô hình đặt ra sau khi kiểm tra số học của chính nó.
-  - Hạn chế trường tổng trong lược đồ ở các giá trị số có hai thập phân.
-  - Hãy thử trích xuất lại bất cứ khi nào sổ cái từ chối bản ghi đến.
+  - Trích xuất cả tổng đã tính lẫn tổng được nêu, rồi đánh dấu nếu hai giá trị khác nhau.
+  - Thêm trường boolean bắt buộc để mô hình tự đặt sau khi kiểm tra phép tính.
+  - Giới hạn trường tổng trong schema ở số có hai chữ số thập phân.
+  - Thử trích xuất lại mỗi khi sổ cái từ chối bản ghi.
   correct:
   - A
-  explanation: Việc nắm bắt cả hai số sẽ biến sự bất đồng vô hình thành sự so sánh trường mà mã có thể đánh giá.
+  explanation: Ghi nhận cả hai con số biến chênh lệch vốn khó nhận thấy thành phép so sánh trường mà mã có thể kiểm tra.
   why_not:
-    B: Một boolean tự đánh giá yêu cầu mô hình chấm điểm số học mà nó vừa thực hiện, trong cùng một bước đã tạo ra lỗi.
-    C: Ràng buộc số chi phối định dạng của tổng, không bao giờ liệu nó có khớp với các mục ở trên nó hay không.
-    D: Phản ứng với việc từ chối sổ cái là việc phát hiện sau khi bản ghi đã rời khỏi hệ thống.
+    B: Boolean tự đánh giá yêu cầu mô hình chấm phép tính mà chính nó vừa thực hiện, trong cùng lượt có thể đã tạo lỗi.
+    C: Ràng buộc số chỉ kiểm soát định dạng tổng, không kiểm tra tổng có khớp với các khoản mục hay không.
+    D: Chờ đến khi sổ cái từ chối mới xử lý nghĩa là phát hiện sau khi bản ghi đã rời pipeline.
 - id: lufeloga-057
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: 'Các tài liệu nghiên cứu trích dẫn nguồn theo hai cách: nội tuyến trong nội dung, hoặc tập hợp trong thư mục. Việc trích xuất các trường trích dẫn nhất quán trong từng kiểu nhưng khác nhau giữa chúng và lược đồ đều được đáp ứng trong cả hai trường hợp. Điều gì giải quyết vấn đề này?'
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Bài nghiên cứu trích dẫn nguồn theo hai cách: dẫn nguồn ngay trong nội dung hoặc tập hợp chúng trong thư mục tài liệu tham khảo. Các trường trích dẫn được trích xuất nhất quán trong từng kiểu nhưng khác nhau giữa hai kiểu, trong khi cả hai đều đáp ứng schema. Cách nào giải quyết vấn đề?'
   options:
-  - Thắt chặt các định nghĩa trường trích dẫn trong lược đồ trích xuất.
-  - Xử lý hậu kỳ các trích dẫn được trích xuất thành một hình dạng chung.
-  - Thử trích xuất lại bằng phản hồi xác thực khi kiểu khác nhau.
-  - Đưa ra một số ví dụ về cách trích xuất chính xác từ cả hai cấu trúc.
+  - Làm chặt định nghĩa các trường trích dẫn trong schema trích xuất.
+  - Hậu xử lý các trích dẫn đã trích xuất thành cùng một cấu trúc.
+  - Thử lại với phản hồi xác thực khi kiểu trích dẫn khác nhau.
+  - Cung cấp ví dụ few-shot về cách trích xuất chính xác từ cả hai cấu trúc.
   correct:
   - D
-  explanation: Hai ví dụ hoạt động cho thấy các trường giống nhau trông như thế nào khi tài liệu được trình bày theo từng cách, đây chính xác là sự mơ hồ khi diễn ra.
+  explanation: Hai ví dụ minh họa cho thấy cùng một trường cần được trích xuất ra sao trong mỗi kiểu trình bày — đúng vào điểm đang gây mơ hồ.
   why_not:
-    A: Lược đồ đã được đáp ứng bởi cả hai đầu ra, vì vậy việc thắt chặt nó sẽ hạn chế một hình dạng không thay đổi.
-    B: Việc chuẩn hóa sau đó sẽ chuẩn hóa đầu ra trong khi để mô hình diễn giải hai cấu trúc một cách khác nhau.
-    C: Phản hồi cần xác thực không thành công để kích hoạt và cả hai kiểu đều vượt qua xác thực.
+    A: Cả hai đầu ra đều đã đáp ứng schema, nên làm chặt schema sẽ ràng buộc cấu trúc vốn không phải điểm khác biệt.
+    B: Chuẩn hóa sau đó chỉ thống nhất đầu ra, còn mô hình vẫn diễn giải hai cấu trúc theo những cách khác nhau.
+    C: Cần có lỗi xác thực để kích hoạt phản hồi, trong khi cả hai kiểu đều vượt qua xác thực.
 - id: lufeloga-058
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Kỹ thuật nhanh chóng và đầu ra có cấu trúc
-  stem: 'Một lô 12.000 tài liệu trả về với 400 lỗi do vượt quá giới hạn ngữ cảnh. Dự kiến ​​sẽ xuất bản 50.000 tài liệu vào tháng tới. Hai hành động nào là phù hợp?
+  domain: Kỹ thuật prompt & Đầu ra có cấu trúc
+  stem: 'Một lô 12.000 tài liệu có 400 lỗi do vượt giới hạn ngữ cảnh. Tháng tới dự kiến chạy 50.000 tài liệu. Hai hành động nào phù hợp?
 
 
     Chọn hai'
   options:
-  - Chia đợt chạy sắp tới thành 5 đợt để hạn chế lỗi.
-  - Tinh chỉnh lời nhắc trên bộ mẫu trước khi chạy 50.000 tài liệu.
-  - Gửi lại toàn bộ lô với tính năng chia nhóm được áp dụng cho mọi tài liệu.
-  - Chỉ gửi lại các lỗi, được khóa bởi `custom_id`, sau khi được chia nhỏ.
+  - Chia lần chạy sắp tới thành năm lô để giới hạn phạm vi ảnh hưởng của lỗi.
+  - Tinh chỉnh prompt trên một tập mẫu trước khi chạy 50.000 tài liệu.
+  - Gửi lại toàn bộ lô sau khi chia nhỏ mọi tài liệu.
+  - Chỉ gửi lại các trường hợp lỗi đã chia nhỏ, dùng `custom_id` để xác định.
   correct:
   - B
   - D
-  explanation: Tinh chỉnh mẫu là điều giúp cho quá trình chạy 50.000 tài liệu không lặp lại điều này ở quy mô gấp bốn lần. ID tương quan tồn tại chính xác nên các lỗi có thể được xác định và tự xử lý lại.
+  explanation: Tinh chỉnh trên tập mẫu giúp tránh lặp lại vấn đề ở quy mô lớn gấp bốn lần. ID tương quan cho phép xác định và xử lý lại riêng các trường hợp thất bại.
   why_not:
-    A: Việc chia giới hạn bán kính vụ nổ mà không cải thiện tỷ lệ vượt qua lần đầu, do đó tỷ lệ tương tự vẫn không thành công.
-    C: Việc xử lý lại 11.600 tài liệu thành công sẽ trả tiền cho công việc đã được thực hiện và việc phân nhóm các tài liệu phù hợp sẽ làm giảm chất lượng chúng mà không có lý do.
+    A: Chia lô giới hạn phạm vi ảnh hưởng nhưng không cải thiện tỷ lệ thành công ở lần đầu, nên vẫn có cùng tỷ lệ lỗi.
+    C: Xử lý lại 11.600 tài liệu đã thành công là trả chi phí cho việc đã làm; chia nhỏ cả tài liệu vốn vừa ngữ cảnh còn làm giảm chất lượng không cần thiết.
 - id: lufeloga-059
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Trước khi loại bỏ đánh giá của con người đối với một loại tài liệu, nhóm đo lường độ chính xác ở cấp độ trường là 96% trên tất cả các loại tài liệu kết hợp lại, vượt qua ngưỡng đã thống nhất. Điều gì sẽ chi phối quyết định?
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Trước khi bỏ bước rà soát thủ công cho một loại tài liệu, nhóm đo độ chính xác theo trường trên tất cả loại tài liệu và đạt 96%, vượt ngưỡng đã thống nhất. Bằng chứng nào nên chi phối quyết định?
   options:
-  - Con số 96% vì nó đã vượt quá ngưỡng mà nhóm đã đồng ý.
-  - Độ chính xác được đo riêng trên loại tài liệu đó mà phần tổng hợp ẩn đi.
-  - Độ tin cậy tự báo cáo của đại lý về loại đó qua cửa sổ lấy mẫu.
-  - Tỷ lệ tổng thể mà người đánh giá hiện đang thay đổi kết quả đầu ra của nhân viên hỗ trợ.
+  - Con số 96% vì nó đã vượt ngưỡng mà nhóm thống nhất.
+  - Độ chính xác đo riêng trên loại tài liệu đó, vốn bị che khuất trong số liệu tổng hợp.
+  - Độ tin cậy do tác nhân tự báo cáo cho loại đó trong một khoảng lấy mẫu.
+  - Tỷ lệ tổng thể mà người rà soát hiện chỉnh sửa đầu ra của tác nhân.
   correct:
   - B
-  explanation: Quyết định được đưa ra trong phạm vi một loại tài liệu, vì vậy bằng chứng phải được xác định theo cùng một cách.
+  explanation: Quyết định chỉ áp dụng cho một loại tài liệu, nên bằng chứng cũng phải được đo riêng trong cùng phạm vi.
   why_not:
-    A: Tổng hợp tất cả các loại có thể vượt qua một ngưỡng trong khi một loại được tự động hóa nằm ngay dưới ngưỡng đó.
-    C: Độ tin cậy tự báo cáo là ước tính riêng của mô hình và nó cần hiệu chỉnh dựa trên dữ liệu được gắn nhãn trước khi nó có ý nghĩa gì.
-    D: Tỷ lệ thay đổi tổng thể là một tổng hợp khác và nó kế thừa vấn đề che giấu tương tự như con số chính xác.
+    A: Số liệu tổng hợp trên mọi loại có thể vượt ngưỡng dù loại sắp tự động hóa nằm thấp hơn nhiều.
+    C: Độ tin cậy tự báo cáo chỉ là ước tính của mô hình; cần hiệu chỉnh với dữ liệu đã gán nhãn trước khi có ý nghĩa.
+    D: Tỷ lệ chỉnh sửa tổng thể cũng là số liệu tổng hợp và có cùng vấn đề che khuất như độ chính xác tổng thể.
 - id: lufeloga-060
   scenario: Trích xuất dữ liệu có cấu trúc
-  domain: Quản lý bối cảnh và độ tin cậy
-  stem: Việc trích xuất không thể xác định giá trị vì từ ngữ nguồn thực sự không rõ ràng và hệ thống xuôi tuyến mong muốn trường này được điền. Đường ống phải làm gì?
+  domain: Quản lý ngữ cảnh & Độ tin cậy
+  stem: Quá trình trích xuất không thể xác định giá trị vì cách diễn đạt trong nguồn thực sự mơ hồ, trong khi hệ thống phía sau yêu cầu trường phải có giá trị. Pipeline nên làm gì?
   options:
-  - Trả lại kết quả có khả năng đọc cao nhất kèm theo ghi chú ghi lại phần mơ hồ.
-  - Trả về giá trị "không rõ ràng" được chỉ định và gắn cờ bản ghi để xem xét.
-  - Để trống trường này và để hệ thống xuôi dòng quyết định phải làm gì.
-  - Hãy thử trích xuất lại cho đến khi nó tạo ra một giá trị xác định, được điền sẵn.
+  - Trả về cách diễn giải có khả năng đúng nhất, kèm ghi chú về điểm mơ hồ.
+  - Trả về giá trị "không rõ" được chỉ định và đánh dấu bản ghi để rà soát.
+  - Để trống trường và để hệ thống phía sau tự quyết định cách xử lý.
+  - Thử trích xuất lại cho đến khi tạo ra một giá trị xác định và có nội dung.
   correct:
   - B
-  explanation: Sự mơ hồ được ghi lại như chính nó, bản ghi vẫn thỏa mãn lược đồ và con người được hướng đến trường hợp cần phán xét.
+  explanation: Ghi nhận sự mơ hồ đúng bản chất vẫn giúp bản ghi tuân thủ schema và chuyển trường hợp cần phán đoán cho con người.
   why_not:
-    A: Phỏng đoán có chú thích cuối trang vẫn là phỏng đoán trong trường và người tiêu dùng ở cuối trang đọc trường này hơn là ghi chú.
-    C: Một trường trống sẽ đẩy quyết định diễn giải lên một hệ thống có ít ngữ cảnh hơn trình trích xuất.
-    D: Sự lặp lại những từ ngữ mơ hồ sẽ tạo ra một câu trả lời tự tin mà không tạo ra câu trả lời đúng.
+    A: Một phỏng đoán kèm chú thích vẫn là phỏng đoán trong trường dữ liệu; hệ thống phía sau đọc trường đó chứ không phải ghi chú.
+    C: Trường trống đẩy quyết định diễn giải sang một hệ thống có ít ngữ cảnh hơn bộ trích xuất.
+    D: Lặp lại với cùng cách diễn đạt mơ hồ có thể tạo câu trả lời tự tin hơn mà không làm nó chính xác hơn.
