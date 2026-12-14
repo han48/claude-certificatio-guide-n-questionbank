@@ -1065,13 +1065,46 @@
           <span class="font-semibold">${letter}.</span> ${fmtWithGlossaryHighlights(option)}${question.why[letter] ? `<span class="mt-1 block text-xs text-slate-600">${fmtWithGlossaryHighlights(question.why[letter])}</span>` : ''}
         </div>`;
       }).join('');
+
+      // Build multi-language blocks for all languages that have a translation
+      const ALL_LANGS = [{ code: 'en', label: 'EN' }, { code: 'vi', label: 'VI' }, { code: 'ja', label: 'JA' }];
+      const otherLangs = ALL_LANGS.filter(l => l.code !== lang);
+      const multiExplanation = ALL_LANGS.filter(l => l.code === lang || true).map(l => {
+        const q2 = l.code === lang ? question : game.card.item[l.code];
+        if (!q2) return `<p class="text-sm text-slate-400"><span class="font-semibold text-slate-400">${l.label}:</span> ${l.code === 'vi' ? 'Chưa có bản dịch' : l.code === 'ja' ? '翻訳未対応' : 'No translation available'}</p>`;
+        if (!q2.explanation) return '';
+        return `<p class="text-sm text-slate-600"><span class="font-semibold text-slate-400">${l.label}:</span> ${fmtWithGlossaryHighlights(q2.explanation)}</p>`;
+      }).join('');
+
+      const multiQA = otherLangs.map(l => {
+        const q2 = game.card.item[l.code];
+        const noTrans = !q2;
+        const noTransLabel = l.code === 'vi' ? 'Chưa có bản dịch' : '翻訳未対応';
+        const qOpts = noTrans ? '' : q2.options.map((opt, idx) => {
+          const letter = LETTERS[idx];
+          const isCorrect = game.card.item.correct.includes(letter);
+          return `<div class="rounded border p-2 text-sm ${isCorrect ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200'}">
+            <span class="font-semibold">${letter}.</span> ${esc(opt)}
+          </div>`;
+        }).join('');
+        return `<details class="rounded-xl border border-slate-200 bg-slate-50">
+          <summary class="cursor-pointer px-4 py-2 text-sm font-semibold text-slate-600 select-none">${l.label}</summary>
+          <div class="space-y-2 p-4">
+            ${noTrans ? `<p class="text-sm text-slate-400">${noTransLabel}</p>` : `
+            <p class="text-sm whitespace-pre-line">${fmt(q2.stem)}</p>
+            <div class="space-y-1.5">${qOpts}</div>
+            ${q2.explanation ? `<p class="text-sm text-slate-600"><span class="font-semibold">${t.explanation}:</span> ${esc(q2.explanation)}</p>` : ''}`}
+          </div></details>`;
+      }).join('');
+
       return `<div class="space-y-3">
         ${feedback}
         <p class="text-xs text-slate-500"><span class="glossary-keyword-highlight">${t.studyKeywords}</span> ${t.studyKeywordHighlight}</p>
         <p class="text-sm"><span class="font-semibold">${t.yourAnswer}:</span> ${selectedLabels.map(fmtWithGlossaryHighlights).join(', ') || t.none}</p>
         <p class="text-sm"><span class="font-semibold">${t.correctAnswer}:</span> ${correctLabels.map(fmtWithGlossaryHighlights).join(', ')}</p>
         <div class="space-y-1.5">${options}</div>
-        ${question.explanation ? `<p class="text-sm text-slate-600"><span class="font-semibold">${t.explanation}:</span> ${fmtWithGlossaryHighlights(question.explanation)}</p>` : ''}
+        ${multiExplanation}
+        ${multiQA ? `<div class="space-y-2 pt-2 border-t border-slate-200">${multiQA}</div>` : ''}
       </div>`;
     }
     function studyNotice(t) {
