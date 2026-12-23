@@ -108,12 +108,45 @@
       border-radius: 0;
       box-shadow: none;
     }
+    @keyframes result-fail-rain {
+      to { background-position: -30px 42px; }
+    }
+    @keyframes result-fail-gloom {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(71, 85, 105, 0); }
+      50% { box-shadow: inset 0 0 32px 4px rgba(71, 85, 105, 0.16); }
+    }
+    .result-fail-effect {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-color: #94a3b8 !important;
+      background-color: #f1f5f9 !important;
+      animation: result-fail-gloom 3s ease-in-out infinite;
+    }
+    .result-fail-effect::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background-image: repeating-linear-gradient(106deg, transparent 0 14px, rgba(100, 116, 139, 0.24) 14px 16px, transparent 16px 30px);
+      background-size: 30px 42px;
+      animation: result-fail-rain 700ms linear infinite;
+    }
+    .result-fail-effect > * {
+      position: relative;
+      z-index: 1;
+    }
     @media (prefers-reduced-motion: reduce) {
       .study-card { transition: none; }
+      .result-fail-effect,
+      .result-fail-effect::before { animation: none; }
     }
   </style>
   <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
   <script src="questions-data.js"></script>
   <script src="questions-ja-data.js"></script>
   <script src="guides-data.js"></script>
@@ -141,6 +174,8 @@
     const STORAGE_KEY = 'lang';
     const SUPPORTED = ['en', 'vi', 'ja'];
     const EXAM_SIZE = 60;
+    const EXAM_UNSCORED = 10;
+    const EXAM_DURATION_SECONDS = 120 * 60;
     const PASS_SCALED = 720;
 
     const T = {
@@ -186,7 +221,17 @@
         guidesTitle: 'Guides',
         guidesDesc: 'Guides and questions follow the selected website language when a translation is available.',
         practiceTitle: 'Practice questions',
-        practiceDesc: 'Take a timed-free test with scoring and a pass/fail result. Each attempt uses up to 60 random questions.',
+        practiceDesc: 'Practice by question set or take a simulated exam.',
+        exam: 'Take an exam',
+        examHint: '60 scored + 10 simulated unscored questions, sampled by domain',
+        examInfo: 'This simulation adds 10 unscored questions, even where the guide specifies only 60 questions. Unscored questions are revealed after submission.',
+        examError: 'There are not enough unique guide-based questions in each domain to create this exam.',
+        unscored: 'Unscored',
+        unscoredQuestions: numbers => `Unscored questions: ${numbers.join(', ')}`,
+        domainLegend: 'Correct-answer rate: yellow 50–79%, orange 25–49%, red below 25%. No highlight at 80% or above.',
+        estimatedScore: 'Estimated practice score; the official scoring method may differ.',
+        timeRemaining: 'Time remaining',
+        timeExpired: 'Time expired. Your answered questions were submitted and scored automatically.',
         footer: 'Study material based on public exam guides. Not affiliated with Anthropic.',
         read: 'Read guide', langLabel: 'Website language', langHotkey: 'Press L to switch website language',
         practical: 'Practical', all: 'All',
@@ -206,6 +251,7 @@
         confirmSubmit: n => `${n} question(s) unanswered. Submit anyway?`,
         confirmQuit: 'Quit this test? Your answers will be lost.',
         result: 'Result', pass: 'PASS', fail: 'FAIL',
+        failEncouragement: 'Review the highlighted domains and try again. You are making progress.',
         score: 'Scaled score', correct: 'Correct', passMark: `Pass mark: ${PASS_SCALED} on a 100-1000 scale`,
         byDomain: 'By domain', domain: 'Domain', review: 'Review answers',
         onlyWrong: 'Show only incorrect', showAll: 'Show all',
@@ -261,7 +307,17 @@
         guidesTitle: 'Hướng dẫn',
         guidesDesc: 'Hướng dẫn và câu hỏi sẽ theo ngôn ngữ trang web đã chọn nếu có bản dịch.',
         practiceTitle: 'Câu hỏi luyện tập',
-        practiceDesc: 'Làm bài test có chấm điểm và kết quả đạt/không đạt. Mỗi lượt làm lấy tối đa 60 câu ngẫu nhiên.',
+        practiceDesc: 'Luyện tập theo bộ câu hỏi hoặc làm bài thi mô phỏng.',
+        exam: 'Làm bài thi',
+        examHint: '60 câu tính điểm + 10 câu không tính điểm mô phỏng, theo tỉ lệ domain',
+        examInfo: 'Đề mô phỏng thêm 10 câu không tính điểm, kể cả khi hướng dẫn chỉ ghi 60 câu. Các câu này được công bố sau khi nộp bài.',
+        examError: 'Không đủ câu hỏi riêng biệt theo guide ở từng domain để tạo đề thi.',
+        unscored: 'Không tính điểm',
+        unscoredQuestions: numbers => `Các câu không tính điểm: ${numbers.join(', ')}`,
+        domainLegend: 'Tỷ lệ trả lời đúng: vàng 50–79%, cam 25–49%, đỏ dưới 25%; từ 80% trở lên không tô màu.',
+        estimatedScore: 'Điểm luyện tập ước tính; cách chấm điểm chính thức có thể khác.',
+        timeRemaining: 'Thời gian còn lại',
+        timeExpired: 'Đã hết giờ. Các câu đã trả lời đã được tự động nộp và chấm điểm.',
         footer: 'Tài liệu học dựa trên hướng dẫn thi công khai. Không liên kết với Anthropic.',
         read: 'Đọc hướng dẫn', langLabel: 'Ngôn ngữ trang web', langHotkey: 'Nhấn L để đổi ngôn ngữ trang web',
         practical: 'Practical', all: 'All',
@@ -281,6 +337,7 @@
         confirmSubmit: n => `Còn ${n} câu chưa trả lời. Vẫn nộp bài?`,
         confirmQuit: 'Thoát bài test? Các câu trả lời sẽ bị mất.',
         result: 'Kết quả', pass: 'ĐẠT', fail: 'KHÔNG ĐẠT',
+        failEncouragement: 'Hãy xem lại các domain được tô màu và thử lại nhé. Bạn đang tiến bộ.',
         score: 'Điểm quy đổi', correct: 'Số câu đúng', passMark: `Điểm đạt: ${PASS_SCALED} trên thang 100-1000`,
         byDomain: 'Theo domain', domain: 'Domain', review: 'Xem lại đáp án',
         onlyWrong: 'Chỉ hiện câu sai', showAll: 'Hiện tất cả',
@@ -336,7 +393,17 @@
         guidesTitle: 'ガイド',
         guidesDesc: '翻訳がある場合、ガイドと問題は選択したWebサイトの言語で表示されます。',
         practiceTitle: '練習問題',
-        practiceDesc: '採点と合否判定付きの模擬試験に挑戦できます。1回につき最大60問がランダムに出題されます。',
+        practiceDesc: '問題セットで練習するか、模擬試験に挑戦できます。',
+        exam: '模擬試験を受ける',
+        examHint: '採点対象60問＋採点対象外の模擬問題10問をドメイン配分に沿って出題',
+        examInfo: 'ガイドに60問と記載されている場合も、模擬試験では採点対象外の10問を追加します。対象外の問題は提出後に表示されます。',
+        examError: '模擬試験の作成に必要な各ドメインの異なるガイド準拠問題が不足しています。',
+        unscored: '採点対象外',
+        unscoredQuestions: numbers => `採点対象外の問題: ${numbers.join('、')}`,
+        domainLegend: '正答率: 50～79% は黄色、25～49% はオレンジ、25% 未満は赤。80% 以上は色なし。',
+        estimatedScore: '練習用の推定スコアです。実際の採点方法とは異なる場合があります。',
+        timeRemaining: '残り時間',
+        timeExpired: '時間切れです。回答済みの問題を自動で提出し、採点しました。',
         footer: '公開されている試験ガイドに基づく学習教材です。Anthropic とは提携していません。',
         read: 'ガイドを読む', langLabel: 'Webサイトの言語', langHotkey: 'L キーでWebサイトの言語を切り替え',
         practical: '実践問題', all: 'すべて',
@@ -356,6 +423,7 @@
         confirmSubmit: n => `未回答の問題が ${n} 問あります。このまま提出しますか？`,
         confirmQuit: 'テストを終了しますか？回答は失われます。',
         result: '結果', pass: '合格', fail: '不合格',
+        failEncouragement: '色が付いたドメインを復習して、もう一度挑戦しましょう。',
         score: '換算スコア', correct: '正解', passMark: `合格ライン: 100〜1000 点中 ${PASS_SCALED} 点`,
         byDomain: 'ドメイン別', domain: 'ドメイン', review: '解答を確認',
         onlyWrong: '不正解のみ表示', showAll: 'すべて表示',
@@ -415,6 +483,8 @@
 
     let lang = getLang();
     let state = { view: 'home' };
+    let resultEffectInterval = null;
+    let resultEffectDismissHandler = null;
 
     const STUDY_PROGRESS_KEY = 'claude-certification-study-progress-v1';
     const loadedStudyProgress = loadStudyProgress();
@@ -598,12 +668,7 @@
       if (paper === 'all') return docs.flatMap((_, n) => norm(n));
       if (paper === 'weighted') {
         // random sample per domain in proportion to the exam weights (largest remainder rounding)
-        const w = weightsFor(cert);
-        const total = w.reduce((a, b) => a + b, 0);
-        const raw = w.map(x => EXAM_SIZE * x / total);
-        const counts = raw.map(Math.floor);
-        let left = EXAM_SIZE - counts.reduce((a, b) => a + b, 0);
-        raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => counts[i]++);
+        const counts = domainCounts(weightsFor(cert), EXAM_SIZE);
         const byDomain = {};
         docs.forEach((_, n) => norm(n).forEach(q => { const d = domainNum(q); (byDomain[d] = byDomain[d] || []).push(q); }));
         return shuffle(counts.flatMap((c, i) => shuffle(byDomain[i + 1] || []).slice(0, c)));
@@ -650,17 +715,143 @@
       return a;
     }
 
+    function domainCounts(weights, size) {
+      const total = weights.reduce((sum, weight) => sum + weight, 0);
+      const raw = weights.map(weight => size * weight / total);
+      const counts = raw.map(Math.floor);
+      const remaining = size - counts.reduce((sum, count) => sum + count, 0);
+      raw.map((value, i) => [value - counts[i], i])
+        .sort((a, b) => b[0] - a[0])
+        .slice(0, remaining).forEach(([, i]) => counts[i]++);
+      return counts;
+    }
+
+    function loadExam(cert) {
+      const weights = weightsFor(cert);
+      if (!weights || !availableSets(cert).includes('generated')) throw new Error('Missing exam configuration or guide-based questions');
+      const scoredCounts = domainCounts(weights, EXAM_SIZE);
+      const trialCounts = domainCounts(weights, EXAM_UNSCORED);
+      const byDomain = weights.map(() => []);
+      const seen = new Set();
+      loadSet(cert, 'generated', 'all').forEach(q => {
+        const domain = domainNum(q);
+        const stem = q.stem.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+        if (!stem || seen.has(stem) || !domain || domain > weights.length) return;
+        seen.add(stem);
+        byDomain[domain - 1].push(q);
+      });
+      const questions = byDomain.flatMap((pool, i) => {
+        const required = scoredCounts[i] + trialCounts[i];
+        if (pool.length < required) throw new Error(`Not enough questions in domain ${i + 1}: ${pool.length}/${required}`);
+        const selected = shuffle(pool).slice(0, required);
+        return selected.map((q, index) => ({ ...q, unscored: index >= scoredCounts[i] }));
+      });
+      return shuffle(questions);
+    }
+
     function startQuiz(cert, set, paper) {
+      clearExamTimer();
+      stopResultEffect();
       state = { view: 'loading' };
       render();
       try {
-        const questions = loadSet(cert, set, paper);
+        const questions = paper === 'exam' ? loadExam(cert) : loadSet(cert, set, paper);
         state = { view: 'quiz', cert, set, paper, questions, answers: questions.map(() => []), idx: 0 };
+        if (paper === 'exam') {
+          state.deadline = Date.now() + EXAM_DURATION_SECONDS * 1000;
+          state.timerId = setInterval(updateExamTimer, 1000);
+        }
       } catch (e) {
         console.error(e);
-        state = { view: 'error' };
+        state = { view: 'error', examError: paper === 'exam' };
       }
       render();
+      if (state.view === 'quiz' && state.paper === 'exam') updateExamTimer();
+    }
+
+    function clearExamTimer() {
+      if (state.timerId !== undefined) clearInterval(state.timerId);
+    }
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      return `${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+    function updateExamTimer() {
+      if (state.view !== 'quiz' || state.paper !== 'exam') return clearExamTimer();
+      const remaining = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      if (!remaining) return finishQuiz(true);
+      const timer = document.getElementById('examTimer');
+      if (timer) {
+        timer.textContent = `${T[lang].timeRemaining}: ${formatTime(remaining)}`;
+        timer.className = `font-mono font-semibold ${remaining <= 5 * 60 ? 'text-red-700' : 'text-slate-600'}`;
+      }
+    }
+    function finishQuiz(timeExpired = false) {
+      clearExamTimer();
+      stopResultEffect();
+      state.timeExpired = timeExpired;
+      state.graded = grade();
+      state.view = 'result';
+      state.onlyWrong = false;
+      render();
+      const scrollToTop = window.scrollY > 0;
+      playResultEffect(state.graded.pass, scrollToTop);
+      window.scrollTo(0, 0);
+    }
+
+    function stopResultEffect() {
+      if (resultEffectInterval !== null) {
+        clearInterval(resultEffectInterval);
+        resultEffectInterval = null;
+      }
+      if (resultEffectDismissHandler) {
+        window.removeEventListener('wheel', resultEffectDismissHandler);
+        window.removeEventListener('scroll', resultEffectDismissHandler);
+        resultEffectDismissHandler = null;
+      }
+      document.getElementById('resultSummary')?.classList.remove('result-fail-effect');
+      if (typeof window.confetti === 'function') window.confetti.reset();
+    }
+    function playResultEffect(passed, ignoreInitialScroll = false) {
+      stopResultEffect();
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      resultEffectDismissHandler = event => {
+        if (event.type === 'scroll' && ignoreInitialScroll) {
+          ignoreInitialScroll = false;
+          return;
+        }
+        stopResultEffect();
+      };
+      window.addEventListener('wheel', resultEffectDismissHandler, { once: true, passive: true });
+      window.addEventListener('scroll', resultEffectDismissHandler, { passive: true });
+      if (!passed) {
+        document.getElementById('resultSummary')?.classList.add('result-fail-effect');
+        return;
+      }
+      if (typeof window.confetti !== 'function') {
+        console.warn('Pass celebration skipped because canvas-confetti did not load.');
+        return;
+      }
+      const confetti = window.confetti;
+      const colors = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899'];
+      const launchBurst = () => {
+        confetti({ particleCount: 42, angle: 60, spread: 68, startVelocity: 52, ticks: 220, origin: { x: 0.15 + Math.random() * 0.2, y: 0.72 }, colors, disableForReducedMotion: true });
+        confetti({ particleCount: 42, angle: 120, spread: 68, startVelocity: 52, ticks: 220, origin: { x: 0.65 + Math.random() * 0.2, y: 0.72 }, colors, disableForReducedMotion: true });
+        if (burstNumber % 3 === 0) {
+          confetti({ particleCount: 70, spread: 95, startVelocity: 48, ticks: 220, origin: { x: 0.5, y: 0.65 }, colors, disableForReducedMotion: true });
+        }
+        burstNumber++;
+      };
+      let burstNumber = 0;
+      launchBurst();
+      resultEffectInterval = setInterval(launchBurst, 420);
+    }
+
+    function domainPerformanceClass(percent) {
+      if (percent < 25) return 'bg-red-100';
+      if (percent < 50) return 'bg-orange-100';
+      if (percent < 80) return 'bg-yellow-100';
+      return '';
     }
 
     /* ---------- scoring ---------- */
@@ -668,16 +859,18 @@
     function grade() {
       const { questions, answers } = state;
       const flags = questions.map((q, i) => isRight(q, answers[i]));
-      const correct = flags.filter(Boolean).length;
-      const scaled = Math.round(100 + 900 * correct / questions.length);
+      const scoredTotal = questions.filter(q => !q.unscored).length;
+      const correct = flags.filter((flag, i) => flag && !questions[i].unscored).length;
+      const scaled = Math.round(100 + 900 * correct / scoredTotal);
       const domains = {};
       questions.forEach((q, i) => {
+        if (q.unscored) return;
         const d = q.domain || '-';
         domains[d] = domains[d] || { total: 0, correct: 0 };
         domains[d].total++;
         if (flags[i]) domains[d].correct++;
       });
-      return { flags, correct, scaled, pass: scaled >= PASS_SCALED, domains };
+      return { flags, correct, scoredTotal, scaled, pass: scaled >= PASS_SCALED, domains };
     }
 
     /* ---------- views ---------- */
@@ -701,6 +894,7 @@
                 <span class="font-medium">${label}</span><span class="block text-xs ${hintCls}">${hint} · ${countQuestions(id, set)} ${t.questions}</span></button>`;
         const body = has
           ? `<div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+              ${sets.includes('generated') && weightsFor(id) ? `<button data-exam="${id}" class="col-span-2 px-3 py-2 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 text-left"><span class="font-medium">${t.exam}</span><span class="block text-xs text-emerald-100">${t.examHint}</span></button>` : ''}
               ${sets.includes('practical') ? btn('practical', t.practical, t.practicalHint, 'bg-indigo-600 text-white hover:bg-indigo-700', 'text-indigo-100') : ''}
               ${sets.includes('all') ? btn('all', t.all, t.allHint, 'border border-slate-300 hover:bg-slate-100', 'text-slate-500') : ''}
               ${sets.includes('generated') ? btn('generated', t.generated, t.generatedHint, 'border border-amber-300 bg-amber-50 hover:bg-amber-100', 'text-amber-700') : ''}
@@ -730,6 +924,7 @@
           <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${guides}</div></section>
         <section><h2 class="text-xl font-semibold text-slate-900">${t.practiceTitle}</h2>
           <p class="mt-1 text-sm text-slate-500">${t.practiceDesc}</p>
+          <p class="mt-1 text-xs text-slate-500">${t.examInfo}</p>
           <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${practice}</div></section>
         <section><h2 class="text-xl font-semibold text-slate-900">${t.refsTitle}</h2>
           <p class="mt-1 text-sm text-slate-500">${t.refsDesc}</p>
@@ -775,6 +970,7 @@
       const q = LQ(questions[idx]);
       const multi = q.correct.length > 1;
       const answeredCount = answers.filter(a => a.length).length;
+      const remaining = state.paper === 'exam' ? Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000)) : 0;
       const opts = q.options.map((o, i) => {
         const L = LETTERS[i], on = answers[idx].includes(L);
         return `<label class="flex gap-3 items-start p-3 rounded-lg border cursor-pointer ${on ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:bg-slate-50'}">
@@ -786,8 +982,9 @@
         return `<button data-goto="${i}" class="w-8 h-8 text-xs rounded ${cls}">${i + 1}</button>`;
       }).join('');
       return `<div class="space-y-5">
-        <div class="flex items-center justify-between text-sm text-slate-500">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
           <span>${t.question} ${idx + 1} ${t.of} ${questions.length} · ${answeredCount} ${t.answered}</span>
+          ${state.paper === 'exam' ? `<span id="examTimer" role="timer" aria-live="off" class="font-mono font-semibold ${remaining <= 5 * 60 ? 'text-red-700' : 'text-slate-600'}">${t.timeRemaining}: ${formatTime(remaining)}</span>` : ''}
           <button data-quit class="text-slate-500 hover:text-red-600">${t.quit}</button></div>
         <div class="h-1.5 bg-slate-200 rounded"><div class="h-1.5 bg-indigo-600 rounded" style="width:${(answeredCount / questions.length) * 100}%"></div></div>
         <div class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
@@ -811,12 +1008,15 @@
     function viewResult(t) {
       const g = state.graded, { questions, answers } = state;
       const rows = Object.entries(g.domains).sort().map(([d, v]) => {
-        const pct = Math.round(100 * v.correct / v.total);
-        return `<tr><td class="px-4 py-2">${esc(d)}</td><td class="px-4 py-2">${v.correct}/${v.total}</td><td class="px-4 py-2">${pct}%</td></tr>`;
+        const rate = 100 * v.correct / v.total;
+        const pct = Math.round(rate);
+        return `<tr class="${domainPerformanceClass(rate)}"><td class="px-4 py-2">${esc(d)}</td><td class="px-4 py-2">${v.correct}/${v.total}</td><td class="px-4 py-2">${pct}%</td></tr>`;
       }).join('');
+      const unscoredNumbers = questions.flatMap((q, i) => q.unscored ? [i + 1] : []);
       const items = questions.map((q, i) => ({ q, i })).filter(({ i }) => !state.onlyWrong || !g.flags[i]).map(({ q: q0, i }) => {
         const q = LQ(q0);
         const ok = g.flags[i];
+        const cardClass = q0.unscored ? 'border-amber-300 bg-amber-50' : ok ? 'border-emerald-200 bg-white' : 'border-red-200 bg-white';
         const optHtml = q.options.map((o, k) => {
           const L = LETTERS[k], isC = q.correct.includes(L), isU = answers[i].includes(L);
           const cls = isC ? 'border-emerald-400 bg-emerald-50' : isU ? 'border-red-300 bg-red-50' : 'border-slate-200';
@@ -824,8 +1024,10 @@
           const w = q.why[L] ? `<span class="block mt-1 text-xs text-slate-500">${fmt(q.why[L])}</span>` : '';
           return `<div class="p-2 rounded border text-sm ${cls}"><span class="font-semibold">${L}.</span> ${fmt(o)} <span class="font-bold">${mark}</span>${w}</div>`;
         }).join('');
-        return `<div class="rounded-xl border ${ok ? 'border-emerald-200' : 'border-red-200'} bg-white p-5 space-y-3">
-          <div class="flex justify-between text-xs"><span class="font-semibold">${t.question} ${i + 1}</span>
+        return `<div class="rounded-xl border ${cardClass} p-5 space-y-3">
+          <div class="flex justify-between items-center text-xs">
+            <span class="flex items-center gap-2"><span class="font-semibold">${t.question} ${i + 1}</span>
+              ${q0.unscored ? `<span class="rounded bg-amber-200 px-2 py-0.5 font-semibold text-amber-900">${t.unscored}</span>` : ''}</span>
             <span class="${ok ? 'text-emerald-700' : 'text-red-700'}">${ok ? '✓' : '✗'}</span></div>
           <p class="whitespace-pre-line">${fmt(q.stem)}</p>
           <div class="space-y-1.5">${optHtml}</div>
@@ -835,14 +1037,19 @@
         </div>`;
       }).join('');
       return `<div class="space-y-8">
-        <div class="rounded-xl border ${g.pass ? 'border-emerald-300 bg-emerald-50' : 'border-red-300 bg-red-50'} p-6 text-center">
+        <div id="resultSummary" class="rounded-xl border ${g.pass ? 'border-emerald-300 bg-emerald-50' : 'border-red-300 bg-red-50'} p-6 text-center">
           <p class="text-sm text-slate-500">${t.result}</p>
           <p class="text-4xl font-bold mt-1 ${g.pass ? 'text-emerald-700' : 'text-red-700'}">${g.pass ? t.pass : t.fail}</p>
-          <p class="mt-3">${t.score}: <span class="font-semibold">${g.scaled}</span> / 1000 · ${t.correct}: <span class="font-semibold">${g.correct}/${questions.length}</span></p>
-          <p class="mt-1 text-xs text-slate-500">${t.passMark}</p></div>
-        <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-sm text-left">
+          ${g.pass ? '' : `<p class="mt-1 text-sm text-slate-600">${t.failEncouragement}</p>`}
+          <p class="mt-3">${t.score}: <span class="font-semibold">${g.scaled}</span> / 1000 · ${t.correct}: <span class="font-semibold">${g.correct}/${g.scoredTotal}</span></p>
+          <p class="mt-1 text-xs text-slate-500">${t.passMark}</p>
+          ${state.paper === 'exam' ? `<p class="mt-2"><span class="inline-block rounded border border-amber-200 bg-amber-50 px-2 py-1 text-sm font-medium text-amber-900">${t.unscoredQuestions(unscoredNumbers)}</span></p>` : ''}
+          ${state.timeExpired ? `<p class="mt-1 text-sm font-medium text-red-700">${t.timeExpired}</p>` : ''}
+          ${state.paper === 'exam' ? `<p class="mt-1 text-xs text-slate-500">${t.estimatedScore}</p>` : ''}</div>
+        <div><div class="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table class="w-full text-sm text-left">
           <thead class="bg-slate-100 text-slate-600"><tr><th class="px-4 py-2">${t.byDomain}</th><th class="px-4 py-2">${t.correct}</th><th class="px-4 py-2">%</th></tr></thead>
           <tbody class="divide-y divide-slate-100">${rows}</tbody></table></div>
+          <p class="mt-2 text-xs text-slate-500">${t.domainLegend}</p></div>
         <div class="flex flex-wrap gap-2">
           <button data-retake class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">${t.retake}</button>
           <button data-home class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">${t.backHome}</button></div>
@@ -1236,7 +1443,7 @@
       const app = document.getElementById('app');
       if (state.view === 'home') app.innerHTML = viewHome(t) + viewModal(t);
       else if (state.view === 'loading') app.innerHTML = `<p class="text-slate-500">${t.loading}</p>`;
-      else if (state.view === 'error') app.innerHTML = `<p class="text-red-700">${t.loadError}</p><button data-home class="mt-4 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">${t.backHome}</button>`;
+      else if (state.view === 'error') app.innerHTML = `<p class="text-red-700">${state.examError ? t.examError : t.loadError}</p><button data-home class="mt-4 px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">${t.backHome}</button>`;
       else if (state.view === 'quiz') app.innerHTML = viewQuiz(t);
       else if (state.view === 'result') app.innerHTML = viewResult(t);
       else if (state.view === 'guide') app.innerHTML = viewGuide(t);
@@ -1337,7 +1544,7 @@
       if (m) openGuide(m[1]);
     }, true);
 
-    function goHome() { state = { view: 'home' }; render(); window.scrollTo(0, 0); }
+    function goHome() { clearExamTimer(); stopResultEffect(); state = { view: 'home' }; render(); window.scrollTo(0, 0); }
 
     // Hotkey "L" switches the website language.
     document.addEventListener('keydown', e => {
@@ -1399,6 +1606,7 @@
         return window.scrollTo(0, 0);
       }
       if (el.id === 'homeLink' || 'home' in d) return goHome();
+      if (d.exam) return startQuiz(d.exam, 'generated', 'exam');
       if (d.start) { const [c, s] = d.start.split('|'); state.modal = { cert: c, set: s }; return render(); }
       if (d.paper !== undefined) { const m = state.modal; return startQuiz(m.cert, m.set, d.paper); }
       if ('closeModal' in d || d.closeModal === '') { state.modal = null; return render(); }
@@ -1416,8 +1624,7 @@
         if ('submit' in d) {
           const left = state.answers.filter(a => !a.length).length;
           if (left && !confirm(t.confirmSubmit(left))) return;
-          state.graded = grade(); state.view = 'result'; state.onlyWrong = false;
-          render(); return window.scrollTo(0, 0);
+          return finishQuiz();
         }
       }
       if (state.view === 'result') {
