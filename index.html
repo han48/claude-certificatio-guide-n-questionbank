@@ -256,7 +256,9 @@
         byDomain: 'By domain', domain: 'Domain', review: 'Review answers',
         onlyWrong: 'Show only incorrect', showAll: 'Show all',
         yourAnswer: 'Your answer', correctAnswer: 'Correct answer', none: 'None',
-        explanation: 'Explanation', retake: 'New attempt', backHome: 'Back to home',
+        explanation: 'Explanation', explanationUnavailable: 'Explanation not available',
+        showTranslations: 'Show question and answers in other languages', hideTranslations: 'Hide translations', translationUnavailable: 'Translation not available',
+        retake: 'New attempt', backHome: 'Back to home',
         certs: {
           'cca-f': ['Claude Certified Architect - Foundations', 'Architecture, agentic design, tool integration and Claude Code.'],
           'ccao-f': ['Claude Certified Associate - Foundations', 'Non-technical: prompting, output evaluation, workflows and governance.'],
@@ -342,7 +344,9 @@
         byDomain: 'Theo domain', domain: 'Domain', review: 'Xem lại đáp án',
         onlyWrong: 'Chỉ hiện câu sai', showAll: 'Hiện tất cả',
         yourAnswer: 'Bạn chọn', correctAnswer: 'Đáp án đúng', none: 'Chưa chọn',
-        explanation: 'Giải thích', retake: 'Làm lại', backHome: 'Về trang chủ',
+        explanation: 'Giải thích', explanationUnavailable: 'Chưa có giải thích',
+        showTranslations: 'Hiện câu hỏi và đáp án bằng ngôn ngữ khác', hideTranslations: 'Ẩn bản dịch', translationUnavailable: 'Chưa có bản dịch',
+        retake: 'Làm lại', backHome: 'Về trang chủ',
         certs: {
           'cca-f': ['Claude Certified Architect - Foundations', 'Kiến trúc, thiết kế agentic, tích hợp công cụ và Claude Code.'],
           'ccao-f': ['Claude Certified Associate - Foundations', 'Phi kỹ thuật: viết prompt, đánh giá đầu ra, quy trình và quản trị.'],
@@ -428,7 +432,9 @@
         byDomain: 'ドメイン別', domain: 'ドメイン', review: '解答を確認',
         onlyWrong: '不正解のみ表示', showAll: 'すべて表示',
         yourAnswer: 'あなたの回答', correctAnswer: '正解', none: '未選択',
-        explanation: '解説', retake: 'もう一度挑戦', backHome: 'ホームに戻る',
+        explanation: '解説', explanationUnavailable: '解説がありません',
+        showTranslations: '他の言語で問題と選択肢を表示', hideTranslations: '翻訳を非表示', translationUnavailable: '翻訳がありません',
+        retake: 'もう一度挑戦', backHome: 'ホームに戻る',
         certs: {
           'cca-f': ['Claude Certified Architect - Foundations', 'アーキテクチャ、エージェント設計、ツール連携、Claude Code。'],
           'ccao-f': ['Claude Certified Associate - Foundations', '非技術者向け: プロンプト、出力評価、ワークフロー、ガバナンス。'],
@@ -1017,12 +1023,23 @@
         const q = LQ(q0);
         const ok = g.flags[i];
         const cardClass = q0.unscored ? 'border-amber-300 bg-amber-50' : ok ? 'border-emerald-200 bg-white' : 'border-red-200 bg-white';
-        const optHtml = q.options.map((o, k) => {
-          const L = LETTERS[k], isC = q.correct.includes(L), isU = answers[i].includes(L);
+        const renderOptions = question => question.options.map((o, k) => {
+          const L = LETTERS[k], isC = q0.correct.includes(L), isU = answers[i].includes(L);
           const cls = isC ? 'border-emerald-400 bg-emerald-50' : isU ? 'border-red-300 bg-red-50' : 'border-slate-200';
           const mark = isC ? '✓' : isU ? '✗' : '';
-          const w = q.why[L] ? `<span class="block mt-1 text-xs text-slate-500">${fmt(q.why[L])}</span>` : '';
+          const w = question.why[L] ? `<span class="block mt-1 text-xs text-slate-500">${fmt(question.why[L])}</span>` : '';
           return `<div class="p-2 rounded border text-sm ${cls}"><span class="font-semibold">${L}.</span> ${fmt(o)} <span class="font-bold">${mark}</span>${w}</div>`;
+        }).join('');
+        const explanations = ['en', 'vi', 'ja'].map(code => {
+          const text = (code === 'en' ? q0 : q0[code])?.explanation;
+          return `<p class="text-sm ${text ? 'text-slate-600' : 'text-slate-400'}"><span class="font-semibold">${code.toUpperCase()}:</span> ${text ? `<span lang="${code}">${fmt(text)}</span>` : esc(t.explanationUnavailable)}</p>`;
+        }).join('');
+        const translations = SUPPORTED.filter(code => code !== lang).map(code => {
+          const translated = code === 'en' ? q0 : q0[code];
+          return `<section class="space-y-2" lang="${code}">
+            <p class="text-sm font-semibold text-slate-700">${code.toUpperCase()}</p>
+            ${translated ? `<p class="whitespace-pre-line">${fmt(translated.stem)}</p><div class="space-y-1.5">${renderOptions(translated)}</div>` : `<p class="text-sm text-slate-500" lang="${lang}">${esc(t.translationUnavailable)}</p>`}
+          </section>`;
         }).join('');
         return `<div class="rounded-xl border ${cardClass} p-5 space-y-3">
           <div class="flex justify-between items-center text-xs">
@@ -1030,10 +1047,12 @@
               ${q0.unscored ? `<span class="rounded bg-amber-200 px-2 py-0.5 font-semibold text-amber-900">${t.unscored}</span>` : ''}</span>
             <span class="${ok ? 'text-emerald-700' : 'text-red-700'}">${ok ? '✓' : '✗'}</span></div>
           <p class="whitespace-pre-line">${fmt(q.stem)}</p>
-          <div class="space-y-1.5">${optHtml}</div>
+          <div class="space-y-1.5">${renderOptions(q)}</div>
           <p class="text-sm"><span class="font-semibold">${t.yourAnswer}:</span> ${answers[i].join(', ') || t.none}
             · <span class="font-semibold">${t.correctAnswer}:</span> ${q.correct.join(', ')}</p>
-          ${q.explanation ? `<p class="text-sm text-slate-600"><span class="font-semibold">${t.explanation}:</span> ${fmt(q.explanation)}</p>` : ''}
+          <div class="space-y-1"><p class="text-sm font-semibold text-slate-700">${t.explanation}:</p>${explanations}</div>
+          <button type="button" data-result-translations="${i}" aria-expanded="false" aria-controls="result-translations-${i}" class="text-sm font-medium text-indigo-600 hover:underline">${t.showTranslations}</button>
+          <div id="result-translations-${i}" hidden class="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4">${translations}</div>
         </div>`;
       }).join('');
       return `<div class="space-y-8">
@@ -1628,6 +1647,14 @@
         }
       }
       if (state.view === 'result') {
+        if (d.resultTranslations !== undefined) {
+          const panel = document.getElementById(`result-translations-${d.resultTranslations}`);
+          if (!panel) return;
+          panel.hidden = !panel.hidden;
+          el.setAttribute('aria-expanded', String(!panel.hidden));
+          el.textContent = panel.hidden ? t.showTranslations : t.hideTranslations;
+          return;
+        }
         if ('retake' in d) return startQuiz(state.cert, state.set, state.paper);
         if ('toggleWrong' in d) { state.onlyWrong = !state.onlyWrong; return render(); }
       }

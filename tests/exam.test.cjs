@@ -168,6 +168,59 @@ test('domain performance colors use the requested exclusive thresholds', () => {
   ]);
 });
 
+test('result explanations show all languages without inventing missing translations', () => {
+  const { run, elements } = app();
+  run(`startQuiz('cca-f', 'generated', '0');
+       state.questions = state.questions.slice(0, 1);
+       state.answers = [[]];
+       state.questions[0].explanation = 'English <answer>';
+       state.questions[0].vi.explanation = 'Vietnamese answer';
+       state.questions[0].ja.explanation = 'Japanese answer';
+       state.graded = grade(); state.view = 'result'; state.onlyWrong = false;`);
+  for (const language of ['en', 'vi', 'ja']) {
+    run(`lang = '${language}'; render()`);
+    const result = elements.app.innerHTML;
+    assert.match(result, /EN:<\/span> <span lang="en">English &lt;answer&gt;<\/span>/);
+    assert.match(result, /VI:<\/span> <span lang="vi">Vietnamese answer<\/span>/);
+    assert.match(result, /JA:<\/span> <span lang="ja">Japanese answer<\/span>/);
+  }
+  run(`delete state.questions[0].ja; state.questions[0].vi.explanation = ''; lang = 'vi'; render()`);
+  assert.match(elements.app.innerHTML, /VI:<\/span> Chưa có giải thích/);
+  assert.match(elements.app.innerHTML, /JA:<\/span> Chưa có giải thích/);
+  assert.match(elements.app.innerHTML, /EN:<\/span> <span lang="en">English &lt;answer&gt;<\/span>/);
+});
+
+test('result cards provide the other two question translations and report missing translations', () => {
+  const { run, elements } = app();
+  run(`startQuiz('cca-f', 'generated', '0');
+       state.questions = state.questions.slice(0, 1);
+       state.answers = [state.questions[0].correct.slice()];
+       state.questions[0].stem = 'English question';
+       state.questions[0].vi.stem = 'Vietnamese question';
+       state.questions[0].ja.stem = 'Japanese question';
+       state.questions[0].options[0] = 'English <option>';
+       state.questions[0].vi.options[0] = 'Vietnamese option';
+       state.questions[0].ja.options[0] = 'Japanese option';
+       state.graded = grade(); state.view = 'result'; state.onlyWrong = false;`);
+  for (const [language, otherLanguages] of [
+    ['en', ['vi', 'ja']], ['vi', ['en', 'ja']], ['ja', ['en', 'vi']]
+  ]) {
+    run(`lang = '${language}'; render()`);
+    const result = elements.app.innerHTML;
+    const panel = result.match(/<div id="result-translations-0" hidden[\s\S]*?<\/section>\s*<\/div>/)?.[0];
+    assert.ok(panel);
+    assert.match(result, /data-result-translations="0" aria-expanded="false" aria-controls="result-translations-0"/);
+    for (const code of otherLanguages) assert.match(panel, new RegExp(`<section class="space-y-2" lang="${code}">`));
+    assert.doesNotMatch(panel, new RegExp(`<section class="space-y-2" lang="${language}">`));
+    if (otherLanguages.includes('en')) assert.match(panel, /English &lt;option&gt;/);
+    if (otherLanguages.includes('vi')) assert.match(panel, /Vietnamese question[\s\S]*Vietnamese option/);
+    if (otherLanguages.includes('ja')) assert.match(panel, /Japanese question[\s\S]*Japanese option/);
+    assert.match(panel, /border-emerald-400 bg-emerald-50/);
+  }
+  run(`delete state.questions[0].ja; lang = 'vi'; render()`);
+  assert.match(elements.app.innerHTML, /<section class="space-y-2" lang="ja">[\s\S]*?Chưa có bản dịch/);
+});
+
 test('pass confetti repeats until dismissal and fail uses a persistent somber effect', () => {
   const { run, confettiCalls, summaryClasses, removedSummaryClasses, setReducedMotion, timerCount, advance, dispatch } = app();
   run('playResultEffect(true)');
